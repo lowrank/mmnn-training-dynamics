@@ -4265,6 +4265,20 @@ finite-rank projected direct-Taylor high output.  The formalization makes no
 claim that this remaining high-sector event has been constructed or assigned
 a probability.
 
+The finite-rank high output now has its own exact Gaussian small-ball
+interface.  Rather than asserting an ill-typed ambient `Lp` Gaussian law, the
+projected direct-Taylor high map is range-restricted and that finite-dimensional
+subspace is equipped with its induced Borel structure.  At every frozen
+non-amplitude environment, Lean proves the Gaussian law and the exact
+one-third covariance/Gram identity of this range-valued map, then transfers
+the generic fifth-singular-value small-ball theorem back to the ambient high
+output without changing its norm.  Consequently a single explicit fifth
+singular-value margin for the projected high map now yields the literal
+fifth-power bound.  Proving that margin at a useful scale, relating the
+small-ball radius to the relative residual threshold, and integrating the
+frozen-environment estimate remain open analytic steps; no ambient `Lp`
+measurability or unconditional entry probability is claimed.
+
 ## Verification policy
 
 - Each modified Lean module is checked directly with its own `lake build`
