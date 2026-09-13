@@ -608,6 +608,15 @@ amplitude/row-weight budget that is small relative to the source-linear
 five-direction margin; no score algebra or hidden differentiation remains
 implicit.
 
+The exact geometric handoff is now available on the same compactified chart.
+The physical hidden-coordinate first-kick displacement is defined relative to
+its initialized value, and its quotient off the diagonal or derivative on the
+diagonal is exactly `-sqrt(r) * expansion` times the compactified score.  The
+diagonal statement is obtained by transporting the dominated point-score
+derivative through the exact simultaneous-update identity, rather than by
+assuming a derivative of the gradient step.  Thus any future compactified
+score-energy lower bound has a literal physical divided-difference target.
+
 Two deterministic pieces of the eventual finite-covariance comparison are
 also compiled.  A three-factor operator product has the explicit telescoping
 operator-norm perturbation estimate used for `Kc^(1/2) * M_v * Ks^(1/2)`.
