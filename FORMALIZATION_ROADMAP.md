@@ -1,0 +1,66 @@
+# MMNN first-hitting theorem: Lean roadmap
+
+## Scope and source boundary
+
+This project targets Theorem `thm: main` (``Finite-width first hitting'')
+in [MMNN_GD.tex](MMNN_GD.tex), especially equations `main hitting
+conclusion`, `main geometric conclusion`, and `main explicit horizon`.
+It uses Lean `v4.34.0-rc2` and the matching Mathlib release.
+
+The manuscript's proof is intentionally divided at its actual logical
+interfaces.  We will not state the theorem as an axiom and we will not turn
+the probabilistic and analytic estimates into opaque assumptions without
+recording precisely what they must prove.
+
+## Economic dependency path
+
+1. **Scalar exponent ledger.** Formalize the ordered choices in
+   `lem: final scalar check`: the entry exponents determine `Q` and
+   `lambda`; these determine `K_anc` and `R`; then `M_eta` and `M_T`.
+   The first deliverable proves positivity and the strict rank/step-size
+   margins from the displayed formulas.
+2. **Deterministic descent kernel.** Formalize the discrete part of
+   `lem: decay`: a nonnegative one-step contraction gives a power bound,
+   a certified terminal power bound gives a hit, and the least hit is a
+   genuine first-hitting index.  This is independent of neural-network
+   representation details and can be reused by every later certificate.
+3. **Certificate-to-main-theorem bridge.** Package the concrete entry and
+   spatial event as a measurable outcome event.  On this event, the exact
+   GD trajectory supplies the one-step contraction and the scalar ledger
+   supplies the terminal bound.  Lean then derives the high-probability
+   first-hitting conclusion by event inclusion and measure monotonicity.
+4. **Analytic certificates, in paper order.** Discharge the certificate
+   fields from (a) exact first-update identities and shell geometry,
+   (b) target parametrix plus empirical ridge, (c) conditional Gaussian
+   split for the initialized residual, and (d) uniform tangent/Hessian
+   bounds on the stopped ball.  Each belongs in its own module and must
+   expose its failure probability.
+5. **Full model realization.** Define the sine MMNN, its population loss,
+   and exact simultaneous GD; connect the analytic certificates to the
+   concrete random initialization.  Only after all four analytic modules
+   are proved can the source theorem be exported with no certificate
+   hypotheses.
+
+## Current verified boundary
+
+The first milestone establishes the scalar recurrence, the exact logarithmic
+horizon in `main explicit horizon`, and the event-to-probability bridge as
+*axiom-free generic theorems*.  It is deliberately conditional only at the
+boundary where the manuscript still needs model-specific
+analytic/probabilistic work.  The formal statement records the required
+`good` event, its probability lower bound, positive target/rate, and the
+one-step GD contraction.  Lean derives the terminal scalar inequality from
+the displayed horizon.  A separate uniform-horizon certificate records the
+last `M_T` bound needed for the headline result.
+
+This is stronger documentation than an informal ``remaining work'' note:
+the final theorem can only be obtained by constructing those exact fields.
+
+## Verification policy
+
+- A changed Lean module is checked with `lake env lean <file>`.
+- A milestone that changes project-wide imports is checked with `lake build`.
+- `MMNNTrain/AxiomAudit.lean` is checked at every commit; its dependency
+  report is inspected for unintended axioms in the exported theorem chain.
+- Only the Lean files and roadmap introduced for a verified milestone are
+  staged.  The source manuscript remains unmodified.

@@ -1,0 +1,53 @@
+# Formalization status: first verified milestone
+
+## What is proved in Lean
+
+The modules below compile with Lean `v4.34.0-rc2` and Mathlib
+`v4.34.0-rc2`.
+
+| Manuscript component | Lean artifact | Status |
+| --- | --- | --- |
+| Repeated post-entry contraction | `OneStepDescent.power_bound` | proved |
+| Exponential loss decay | `OneStepDescent.exponential_bound` | proved |
+| Equation `main explicit horizon` | `paperHorizon`, `paperHorizon_terminal_bound` | proved |
+| First hit by that horizon | `hitsBy_paperHorizon`, `exists_firstHitBy` | proved |
+| High-probability event transfer | `highProbability_paperFirstHitting` | proved |
+| Fixed iteration horizon conclusion | `highProbability_boundedFirstHitting` | proved from an explicit uniform-horizon certificate |
+| Strict `R`, `M_eta`, `M_T` formula margins | `ExponentLedger.lean` | partial scalar ledger proved |
+
+`paperHorizon` is exactly the manuscript's
+`ceil(4 / (eta_infty n mu) * log(2 E / epsilon))` after setting
+`rate = eta_infty n mu / 2` and indexing the entry iterate as time zero.
+
+## Deliberate remaining obligations
+
+The source theorem is **not yet fully realized for the concrete MMNN**.
+The named certificate fields make the remaining work precise:
+
+- `ExactFirstHittingCertificate.on_good` must be constructed from the actual
+  MMNN population loss and exact simultaneous GD.  It is the formal landing
+  point for the PL, Hessian, stability, and stopped-trajectory closure in
+  `lem: decay` through `thm: post entry closure`.
+- `good_probability` must be obtained from the exact first-update/shell
+  event, target parametrix and empirical ridge, conditional Gaussian split,
+  and uniform spatial events.  It is not an assumed Gaussian theorem.
+- `UniformHorizonCertificate.horizon_bound` must be obtained from the full
+  scalar exponent ledger, the entry energy bound, and the final `M_T`
+  comparison.
+- The concrete sine network, random initialization, population `L²` loss,
+  and parameter gradient still need definitions.  No claim about their
+  analysis has been encoded as an axiom.
+
+Thus the project has a proved deterministic/probabilistic closure template,
+not a completed proof of the paper's finite-width theorem.
+
+## Reproduce verification
+
+```sh
+lake build
+lake env lean MMNNTrain/AxiomAudit.lean
+```
+
+The audit output should contain only Lean's standard foundational axioms
+(`propext`, `Classical.choice`, and `Quot.sound`), and no user-declared
+axioms or `sorry` placeholders.
