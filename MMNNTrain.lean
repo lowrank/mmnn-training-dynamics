@@ -5,6 +5,7 @@ import MMNNTrain.Descent
 import MMNNTrain.EntryMovement
 import MMNNTrain.ExponentLedger
 import MMNNTrain.FirstStepAlgebra
+import MMNNTrain.FirstStepKernel
 import MMNNTrain.FirstVariation
 import MMNNTrain.GradientInterface
 import MMNNTrain.HorizonComparison

@@ -26,6 +26,7 @@ contains no user axioms for the three exported theorems below. -/
 #print axioms MMNNTrain.isExactSimultaneousGD_populationGradient_of_update
 #print axioms MMNNTrain.concreteScheduledMMNNRun_gradient_interface
 #print axioms MMNNTrain.outerPhase_populationGradientStep
+#print axioms MMNNTrain.hiddenCoordinate_populationGradientStep_eq_integral_innerKernel
 #print axioms MMNNTrain.fullPeriodUniformMeasure_univ
 #print axioms MMNNTrain.outerWeightVariance_coe
 #print axioms MMNNTrain.initializationCoordinate_measurePreserving

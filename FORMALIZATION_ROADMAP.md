@@ -57,6 +57,11 @@ forms are now available without an operator-theory wrapper.  The next
 operator step is to control this concrete kernel along the entry shell, not
 to introduce a second abstract kernel model.
 
+The first population-gradient kick is also reduced exactly to the normalized
+finite inner-feature kernel.  The remaining entry work is therefore a
+quantitative statement about this exact identity under the initialization
+law, rather than a surrogate or frozen-residual update.
+
 ## Current verified boundary
 
 The first milestone establishes the scalar recurrence, the exact logarithmic
