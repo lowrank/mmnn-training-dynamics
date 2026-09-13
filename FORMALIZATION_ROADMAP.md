@@ -1249,6 +1249,16 @@ the missing identification to the exact Hilbert projection normalization and
 the measurable spectral construction.  It does not conflate a test-analysis
 Gram with `S₀† S₀`, nor does it select eigenspaces at eigenvalue crossings.
 
+An economical measurable regularization is now compiled for that same
+fixed-test matrix: `CᵀC + μ I` is positive definite when `μ > 0`, and its
+total finite-matrix inverse, applied to a raw amplitude vector, is jointly
+measurable in the environment and input.  This avoids a discontinuous hard
+threshold selection for the analysis Gram, using Mathlib's adjugate formula
+for the everywhere-defined matrix inverse.  It is only a regularized
+analysis-matrix candidate: no identification with `S₀†S₀`, covariance
+comparison, source parametrix, empirical ridge estimate, or actual `P_low`
+resolvent conclusion is asserted.
+
 The direct analytic prerequisite is more costly: Mathlib has the
 shifted-Legendre definitions but no bounded-interval `H^10` projection-tail
 or Bernstein-ellipse theorem.  The source-faithful Legendre proof must thus
