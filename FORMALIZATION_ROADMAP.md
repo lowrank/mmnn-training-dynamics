@@ -2090,7 +2090,7 @@ trajectory estimates remain outside this decomposition.
 The decomposition now yields its intended low-rank source-operator bridge.
 If the ambient direct-Taylor error has norm at most `delta`, retaining only
 the high sector approximates the actual source map in operator norm by
-`delta + tau`; the retained high domain has rank at most
+`delta + tau`; the approximation itself has range rank at most
 `(r + 1) (M + 1)`.  This is the finite compact-approximation input for a
 later covariance argument, but supplies neither that covariance argument nor
 an initialization probability estimate on its own.
