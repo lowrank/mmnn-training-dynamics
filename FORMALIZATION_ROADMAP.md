@@ -71,6 +71,12 @@ finite inner-feature kernel.  The remaining entry work is therefore a
 quantitative statement about this exact identity under the initialization
 law, rather than a surrogate or frozen-residual update.
 
+The recursive exact population-gradient run is now pulled back to every
+sample of that finite-product initialization space.  Thus the first-kick
+kernel identity is already a pointwise statement about the actual randomized
+experiment; measurability, shell geometry, and its probability bound remain
+separate quantitative obligations.
+
 The inner kernel itself now has its exact finite Gram identity and uniform
 sine bounds.  What remains is the random geometric lower bound and the
 conditional operator analysis, not elementary kernel positivity.
