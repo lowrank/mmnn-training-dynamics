@@ -2569,6 +2569,11 @@ regularization coercivity used by the inverse interface.  Separately, the
 raw high-sector covariance now has a named conditional approximation and
 range-rank package, avoiding repeated source-environment substitutions in a
 future ridge proof.
+Positive regularization now also transports that approximation to the actual
+resolvents: both raw and high-sector resolvents have norm at most `mu^-1`,
+and their difference is bounded by `mu^-1` times the covariance-Gram loss
+times `mu^-1`.  This is the ordinary exact resolvent identity and coercivity,
+not an unregularized lower ridge or a proof of `P_low`.
 This is algebraic, not the missing identification with the direct-Taylor
 analysis Gram, a post-kick covariance comparison, a target lower ridge, or
 the manuscript's `P_low` conclusion.
