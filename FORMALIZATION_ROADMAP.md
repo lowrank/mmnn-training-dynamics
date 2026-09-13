@@ -3802,6 +3802,13 @@ subspace approximant.  This proves neither a projection-residual estimate nor
 an approximation for the full `L²` sphere; it only identifies the exact
 normalization loss that such an analytic input will incur.
 
+Consequently the generic quadratic lower-form interface now accepts that
+ordinary residual directly: an `epsilon < 1` subspace residual yields the
+ambient lower margin `kappa - 4 * L * epsilon`.  The factor four is the
+existing nearby-vector loss applied after unit normalization.  This is still
+a conditional transport theorem; the relevant residual estimate for the MMNN
+test class remains unproved.
+
 The finite five-score initialization ledger now closes at the literal
 nonlinear score, under one explicitly named frozen-factor certificate.  The
 factorial full-entry event and its countable all-positive-order tail are

@@ -1,4 +1,5 @@
 import MMNNTrain.OperatorQuadraticNearbyVector
+import MMNNTrain.UnitSubspaceApproximation
 
 /-!
 Extension of a subspace lower form through an explicit approximation class.
@@ -37,6 +38,27 @@ theorem quadratic_lower_on_set_of_unit_subspace_approximation_of_norm_le
   have hloss : 2 * L * ‖f - (g : E)‖ ≤ 2 * L * epsilon :=
     mul_le_mul_of_nonneg_left hfg (mul_nonneg (by norm_num) hL)
   linarith
+
+/-- An ordinary subspace residual gives the preceding lower form after
+normalization, with the explicit additional factor-two approximation loss. -/
+theorem quadratic_lower_on_set_of_subspace_approximation_of_norm_le
+    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
+    (U : Submodule ℝ E) (S : Set E) (C : E →L[ℝ] E) (hself : IsSelfAdjoint C)
+    (hpositive : ∀ u : E, 0 ≤ inner ℝ (C u) u) (L kappa epsilon : ℝ) (hepsilon : epsilon < 1)
+    (hnorm : ‖C‖ ≤ L)
+    (hlower : ∀ g : U, ‖g‖ = 1 → kappa ≤ inner ℝ (C (g : E)) (g : E))
+    (happrox : ∀ f : E, f ∈ S → ‖f‖ = 1 → ∃ g : U, ‖f - (g : E)‖ ≤ epsilon) :
+    ∀ f : E, f ∈ S → ‖f‖ = 1 →
+      kappa - 4 * L * epsilon ≤ inner ℝ (C f) f := by
+  have hunit : ∀ f : E, f ∈ S → ‖f‖ = 1 →
+      ∃ g : U, ‖g‖ = 1 ∧ ‖f - (g : E)‖ ≤ 2 * epsilon := by
+    intro f hfS hf
+    obtain ⟨g, hfg⟩ := happrox f hfS hf
+    exact exists_unit_subspace_approximation_of_norm_sub_le U f epsilon hepsilon hf g hfg
+  have hresult := quadratic_lower_on_set_of_unit_subspace_approximation_of_norm_le U S C hself
+    hpositive L kappa (2 * epsilon) hnorm hlower hunit
+  convert hresult using 1
+  ring_nf
 
 end
 
