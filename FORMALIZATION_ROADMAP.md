@@ -294,6 +294,14 @@ conditional orthogonal Gaussian split, uniform fifth-singular-value margin,
 two-dimensional net/small-ball estimate, and surrogate-to-exact comparison
 are still all required for the lower shell.
 
+The exact amplitude dependence is now exposed rather than treated as a
+conditional Gaussian: for arbitrary environment, target, and test section,
+the score is the finite sum of its explicit offset--response linear
+coefficients and its explicit ordered-pair quadratic coefficients, provided
+exactly those coefficient integrands are integrable.  There is no constant
+term.  This identifies the necessary degree-two surrogate interface, but
+neither makes the score Gaussian nor proves its conditional small-ball bound.
+
 The final deterministic shell handoff is now named at the exact score-energy
 level: either a point or a compactified-chord lower section `q` implies that
 the corresponding squared simultaneous hidden displacement is at least
