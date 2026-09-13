@@ -48,6 +48,22 @@ def initializationOuterWeightMatrixParametricMatrixPairConditionalKernel
       (initializationOuterWeightMatrix n r))).map
     (outerWeightMatrixParametricMatrixPairFunctional n r P Q))
 
+/-- The measurable parametric matrix-pair conditional kernel is Markov. -/
+theorem initializationOuterWeightMatrixParametricMatrixPairConditionalKernel_isMarkovKernel
+    (n r : ℕ)
+    (P Q : ((Finset.univ \ initializationOuterWeightCoordinates n r :
+      Finset (InitializationCoordinate n r)) → ℝ) → Matrix (Fin r) (Fin r) ℝ)
+    (hP : Measurable P) (hQ : Measurable Q) :
+    IsMarkovKernel
+      (initializationOuterWeightMatrixParametricMatrixPairConditionalKernel n r P Q) := by
+  let _ : IsProbabilityMeasure
+      ((initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).map
+        (initializationOuterWeightMatrix n r)) :=
+    Measure.isProbabilityMeasure_map (measurable_initializationOuterWeightMatrix n r).aemeasurable
+  unfold initializationOuterWeightMatrixParametricMatrixPairConditionalKernel
+  apply Kernel.IsMarkovKernel.map
+  exact measurable_outerWeightMatrixParametricMatrixPairFunctional n r P Q hP hQ
+
 theorem initialization_outerWeightMatrixParametricMatrixPairFunctional_hasCondDistrib
     (n r : ℕ)
     (P Q : ((Finset.univ \ initializationOuterWeightCoordinates n r :

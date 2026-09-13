@@ -45,6 +45,42 @@ theorem IndepFun.hasCondDistrib_const
   rw [Measure.compProd_const]
   exact hIndependent.map_prod_eq_prod_map_map hX.aemeasurable hY.aemeasurable
 
+private theorem compProd_prodMkRight_eq_prod
+    {E X Y : Type*} [MeasurableSpace E] [MeasurableSpace X] [MeasurableSpace Y]
+    (κ : Kernel E X) (η : Kernel E Y) [IsSFiniteKernel κ] [IsSFiniteKernel η] :
+    κ ⊗ₖ Kernel.prodMkRight X η = κ ×ₖ η := by
+  ext e s hs
+  rw [Kernel.compProd_apply hs, Kernel.prod_apply, Measure.prod_apply hs]
+  rfl
+
+/-- Fiberwise independence upgrades a conditional pair law to a conditional law
+of its second coordinate given the environment and first coordinate. -/
+theorem HasCondDistrib.snd_given_fst_of_fiber_indep
+    {Ω E X Y : Type*} [MeasurableSpace Ω] [MeasurableSpace E]
+    [MeasurableSpace X] [MeasurableSpace Y] (μ : Measure Ω) [IsFiniteMeasure μ]
+    (environment : Ω → E) (pair : Ω → X × Y) (κ : Kernel E (X × Y))
+    [IsMarkovKernel κ] (hConditional : HasCondDistrib pair environment κ μ)
+    (hIndependent : ∀ e, IndepFun (@Prod.fst X Y) (@Prod.snd X Y) (κ e)) :
+    HasCondDistrib (fun ω ↦ (pair ω).snd)
+      (fun ω ↦ (environment ω, (pair ω).fst))
+      (Kernel.prodMkRight X κ.snd) μ := by
+  have hProduct : κ = κ.fst ×ₖ κ.snd := by
+    ext e s hs
+    have hFiber := (hIndependent e).map_prod_eq_prod_map_map measurable_fst.aemeasurable
+      measurable_snd.aemeasurable
+    have hId : (fun ω : X × Y ↦ (ω.1, ω.2)) = id := rfl
+    rw [hId, Measure.map_id] at hFiber
+    have hMeasure : κ e = (κ.fst ×ₖ κ.snd) e := by
+      rw [Kernel.prod_apply]
+      simpa only [Kernel.fst_apply, Kernel.snd_apply] using hFiber
+    exact congrArg (fun m ↦ m s) hMeasure
+  have hFactor : κ = κ.fst ⊗ₖ Kernel.prodMkRight X κ.snd :=
+    hProduct.trans (compProd_prodMkRight_eq_prod κ.fst κ.snd).symm
+  refine HasCondDistrib.of_compProd (κ := κ.fst)
+    (η := Kernel.prodMkRight X κ.snd) ?_
+  rw [← hFactor]
+  exact hConditional
+
 /-- An independent input retains its explicit conditional law after a
 measurable transformation which also reads the conditioning parameter. -/
 theorem IndepFun.hasCondDistrib_parametric_map

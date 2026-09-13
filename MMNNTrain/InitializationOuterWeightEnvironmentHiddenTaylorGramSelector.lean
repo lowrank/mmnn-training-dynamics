@@ -203,6 +203,48 @@ initializationOuterWeightMatrixEnvironmentHiddenTaylorNormal_hasCondDistrib_give
       n r M e
   exact IndepFun.hasCondDistrib_const hIndependent measurable_fst measurable_snd
 
+/-- The normal conditional kernel after retaining both the outer-free environment and phase. -/
+def initializationOuterWeightMatrixEnvironmentHiddenTaylorNormalConditionalKernel (n r M : ℕ) :
+    Kernel (OuterWeightMatrixEnvironment n r × (Fin n → Fin r → ℝ))
+      (Fin n → Fin r → ℝ) :=
+  Kernel.prodMkRight (Fin n → Fin r → ℝ)
+    (initializationOuterWeightMatrixEnvironmentHiddenTaylorProjectionConditionalKernel n r M).snd
+
+/-- The actual normal outer matrix has a global conditional law after environment
+and phase exposure. -/
+theorem
+initializationOuterWeightMatrixEnvironmentHiddenTaylorNormal_hasCondDistrib_given_environment_phase
+    (n r M : ℕ) :
+    HasCondDistrib
+      (fun z => (initializationOuterWeightMatrixEnvironmentHiddenTaylorProjectionPairFunctional
+        n r M z).snd)
+      (fun z =>
+        (outerWeightMatrixEnvironmentTuple n r z,
+          (initializationOuterWeightMatrixEnvironmentHiddenTaylorProjectionPairFunctional
+            n r M z).fst))
+      (initializationOuterWeightMatrixEnvironmentHiddenTaylorNormalConditionalKernel n r M)
+      (initializationProbabilitySpace n r :
+        Measure (InitializationCoordinate n r → ℝ)) := by
+  let _ : IsMarkovKernel
+      (initializationOuterWeightMatrixEnvironmentHiddenTaylorProjectionConditionalKernel
+        n r M) := by
+    unfold initializationOuterWeightMatrixEnvironmentHiddenTaylorProjectionConditionalKernel
+    exact initializationOuterWeightMatrixParametricMatrixPairConditionalKernel_isMarkovKernel n r
+      (outerWeightMatrixEnvironmentHiddenTaylorProjectionMatrix n r M)
+      (outerWeightMatrixEnvironmentHiddenTaylorNormalProjectionMatrix n r M)
+      (measurable_outerWeightMatrixEnvironmentHiddenTaylorProjectionMatrix n r M)
+      (measurable_outerWeightMatrixEnvironmentHiddenTaylorNormalProjectionMatrix n r M)
+  refine HasCondDistrib.snd_given_fst_of_fiber_indep
+    (initializationProbabilitySpace n r)
+    (outerWeightMatrixEnvironmentTuple n r)
+    (initializationOuterWeightMatrixEnvironmentHiddenTaylorProjectionPairFunctional n r M)
+    (initializationOuterWeightMatrixEnvironmentHiddenTaylorProjectionConditionalKernel n r M)
+    (initialization_outerWeightMatrixEnvironmentHiddenTaylorProjectionPair_hasCondDistrib n r M) ?_
+  intro e
+  exact
+    initializationOuterWeightMatrixEnvironmentHiddenTaylorProjectionConditionalKernel_fiber_indepFun
+      n r M e
+
 end
 
 end MMNNTrain
