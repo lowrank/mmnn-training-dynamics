@@ -59,7 +59,8 @@ The modules below compile with Lean `v4.34.0-rc2` and Mathlib
 | Finite Euclidean analysis of the initial field pair | `InitializationAmplitudeFiniteAnalysis.lean`, `initialization_outputAmplitudeVector_hasGaussianLaw_finiteAnalysis` | proved: every deterministic environment and finite `L²` test family gives a jointly Gaussian coefficient vector; no projection, approximation, or adaptive-family assertion |
 | Finite analysis rank bound | `InitializationAmplitudeFiniteRank.lean`, `finrank_range_initialAmplitudeCoefficientPairLinearMap` | proved: analysis against `m` output and `m` response tests per hidden coordinate has rank at most `m (r + 1)`; no singular subspace, threshold, or lower singular-value assertion |
 | Shifted-Legendre finite Gaussian analysis | `InitializationShiftedLegendreTests.lean`, `initialization_outputAmplitudeVector_hasGaussianLaw_shiftedLegendreAnalysis` | proved: Mathlib's shifted-Legendre polynomials provide fixed continuous normalized-`L²` test families and their joint finite coefficient law; no orthogonality, projection error, or Sobolev approximation assertion |
-| Componentwise Hilbert shifted-Legendre compression | `InitializationAmplitudeL2HilbertFields.lean`, `InitializationShiftedLegendre{L2,Hilbert}Projection.lean`, `finrank_range_initialShiftedLegendreL2HilbertCompression` | proved: the output/response fields are a `PiLp 2` Hilbert direct sum, whose genuine finite componentwise Legendre projection has rank at most `(r + 1)(M + 1)` and a finite Borel Gaussian image; no `H^10` tail, standardization, or singular-threshold assertion |
+| Componentwise Hilbert shifted-Legendre compression | `InitializationAmplitudeL2HilbertFields.lean`, `InitializationShiftedLegendre{L2,Hilbert}Projection.lean`, `finrank_range_initialShiftedLegendreL2HilbertCompression` | proved: the output/response fields are a `PiLp 2` Hilbert direct sum, whose genuine finite componentwise Legendre projection has rank at most `(r + 1)(M + 1)` and a finite Borel Gaussian image; no `H^10` tail or singular-threshold assertion |
+| Standardized source-amplitude bridge | `InitializationAmplitudeStandardization.lean`, `initialization_standardizedOutputAmplitudeVector_hasLaw_pi` | proved: at positive width `xi = sqrt n A_0` has exact product law `N(0, I / 3)`, and the source `L_0` and `S_0` maps are its exact `n^(-1/2)` rescalings of the physical Hilbert maps; no `H^10` compression or SVD projector |
 | Initialization Gaussian first and second moments | `InitializationMoments.lean`, `initialization_outerWeight_variance` | proved from Mathlib's exact Gaussian laws |
 | Initialization one-coordinate Gaussian tails | `InitializationTails.lean`, `initialization_outerWeight_measure_ge_le` | proved from Mathlib's sub-Gaussian MGF theorem; high-dimensional concentration remains open |
 | Initialization finite Gaussian row tails | `InitializationLinearTails.lean`, `initialization_outerWeight_row_weighted_measure_ge_le` | proved with its exact deterministic variance proxy |
@@ -277,8 +278,19 @@ shifted-Legendre span has at most `(r + 1)(M + 1)` generators; Mathlib's
 orthogonal projection gives its actual finite `L²` compression and its
 finite-subspace Borel structure permits the standard Gaussian continuous-image
 theorem. This is the physical-amplitude version of the source's `S_0` in
-`L²`, not its standardized `xi` or its required `H^10` tail bound; no SVD
-threshold or conditional-independence conclusion follows yet.
+`L²`, and was not yet its standardized `xi` or its required `H^10` tail
+bound; no SVD threshold or conditional-independence conclusion follows yet.
+
+The source normalization is now also literal in Lean.  At nonzero width the
+standardized vector `xi = sqrt n A_0` has product law `N(0, I / 3)`, proved by
+Mathlib's scalar Gaussian scaling and finite-product independence theorem.
+The Hilbert field and finite Legendre compression are rescaled by
+`(sqrt n)^(-1)` as maps on `xi`, and applying the standardized coordinate
+recovers the original physical field exactly.  Thus future singular values
+and threshold projectors will be attached to the source-normalized operator,
+not to an unnormalized coefficient representation.  This still supplies no
+Sobolev tail, finite-SVD projector, conditional independence, or adaptive
+entry estimate.
 
 ## Scale estimate
 
@@ -346,8 +358,12 @@ After the Hilbert direct-sum Legendre compression it is **14,252** module
 lines, **152** facade-import lines, and **193** audit lines (**14,597 Lean
 lines** total).
 
+After the standardized source-amplitude bridge it is **14,408** module lines,
+**153** facade-import lines, and **197** audit lines (**14,758 Lean lines**
+total).
+
 An axiom-free formalization of the entire source theorem is still estimated at
-**25,000--45,000 Lean lines**, so approximately **10,403--30,403 additional
+**25,000--45,000 Lean lines**, so approximately **10,242--30,242 additional
 lines** from this milestone.  The range is intentionally wide: the
 unformalized conditional Gaussian split, finite target parametrix/empirical
 ridge, and uniform stopped-ball tangent/Hessian analysis dominate both proof

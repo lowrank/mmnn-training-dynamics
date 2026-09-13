@@ -368,9 +368,9 @@ form `-eta * integral ((offset + X A) * (Y A) * kernel)`.  This is the
 economical endpoint for algebra: the field maps are linear in `A`, but the
 kicked curve is quadratic in `A`, so no environment-measurability or
 conditional-Gaussian conclusion may be inferred yet.  The manuscript's
-standardized variable `xi` is deliberately deferred; Lean's initialized
-vector is the physical `A_0`, avoiding unnecessary square-root and
-nonzero-width bookkeeping before compression is available.
+standardized variable `xi` was deliberately deferred while Lean's initialized
+vector stayed in physical `A_0` coordinates, avoiding unnecessary square-root
+and nonzero-width bookkeeping before compression was available.
 
 The output half of this pair now also has an environment-first normalized
 `L²` realization, built by reusing `outerFeatureSynthesis` at the canonical
@@ -443,6 +443,15 @@ economical `L²` precursor of `S_0`, but not yet the source's standardized
 Gaussian split. Those distinctions are essential because an SVD of the
 previous unnormalised coefficient map would have the wrong right singular
 subspaces.
+
+The normalization needed for the exact source operator is now proved rather
+than left implicit: for `n != 0`, `xi = sqrt n A_0` has literal finite product
+law `N(0, I / 3)`, and the source Hilbert maps `L_0` and `S_0` are defined as
+`(sqrt n)^(-1)` times the physical field and physical Legendre compression.
+The reconstruction lemma shows that feeding `sqrt n A_0` to `L_0` returns the
+physical field exactly.  This is the economical point to pay the scaling cost:
+it preserves the correct Hilbert geometry for the later finite-domain spectral
+step, but asserts neither an `H^10` error nor a singular threshold projector.
 To use it at entry we must first prove the relevant reference curve/operator
 factors through the complementary tuple.  The manuscript instead needs a
 larger but source-faithful amplitude split: expose the non-amplitude
