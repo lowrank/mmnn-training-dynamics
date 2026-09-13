@@ -628,6 +628,14 @@ checked, with the explicit `2*r*sites.card^2` prefactor.  This is a literal
 grid union only; passing from those sites to an interval needs a deterministic
 interpolation event and remains open.
 
+The relevant joint conditioning interface is now compiled as well: given the
+uniform fixed block, the entire hidden-weight matrix retains its exact
+finite-product law, and the vector of all fixed-pair hidden-coordinate chords
+is its explicit measurable image.  This makes the later row-by-row Gaussian
+calculation well scoped.  It does not yet prove a product kernel for that
+vector, a joint covariance formula, a Gaussian-square collapse, or any shell
+estimate.
+
 The scalar Gaussian-square average needed for a later row-by-row collapse is
 also proved exactly: for a centered `gaussianReal` of variance `v` and
 nonnegative `c`, the integral of `exp(-c*x^2/2)` is
