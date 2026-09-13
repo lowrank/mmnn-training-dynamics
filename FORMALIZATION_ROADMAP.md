@@ -3676,6 +3676,14 @@ The next deterministic bridge must therefore generalize the finite-net loss
 to an operator cap `B^2` (or rescale the operator), and a probabilistic
 amplitude-cap event is still absent.
 
+The underlying nearby-vector estimate is now generalized at the same level of
+generality: a positive self-adjoint operator of norm at most `L` loses
+`2 * L * ||g|| * ||f - g||` when a quadratic lower form is moved from `g` to
+`f`.  The former contraction lemma is its compiled `L = 1` specialization.
+This is the deterministic algebra needed for a `B^2`-aware net lift, but it
+does not construct the net, lower its bad-event probability, or produce the
+missing overlap-energy margin.
+
 The finite five-score initialization ledger now closes at the literal
 nonlinear score, under one explicitly named frozen-factor certificate.  The
 factorial full-entry event and its countable all-positive-order tail are
