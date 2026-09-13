@@ -3,10 +3,13 @@
 Lean formalization of the deterministic and probabilistic closure of the
 finite-width first-hitting theorem in `MMNN_GD.tex`.
 
+Verify only modified Lean targets, for example:
+
 ```sh
-lake build
-lake env lean MMNNTrain/AxiomAudit.lean
+lake build MMNNTrain.ChangedModule
 ```
+
+`MMNNTrain/AxiomAudit.lean` is checked only when that file is modified.
 
 See [FORMALIZATION_ROADMAP.md](FORMALIZATION_ROADMAP.md) for the source
 boundary, dependency order, and verification policy.  The exact completed

@@ -1499,7 +1499,8 @@ must complete the dynamical certificate.
 
 ## Publication policy
 
-`origin` is the private GitHub repository `lowrank/MMNN_TRAIN`.  Do not push
+`origin` is the private GitHub repository `lowrank/mmnn-training-dynamics`.
+Do not push
 incremental work.  The tracked `scripts/push_gate.sh` reports the number of
 local commits ahead of `origin/main` and exits successfully only at the
 20-commit milestone.  A successful gate permits, but does not replace,
