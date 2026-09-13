@@ -2274,9 +2274,18 @@ The needed operator comparison is now available in a reusable Hilbert-space
 form: if an operator of norm at most one is within `epsilon` of another, their
 output Grams differ in operator norm by at most `2 epsilon + epsilon²`.  The
 proof is the two-term adjoint expansion and Mathlib's norm-preserving adjoint,
-so it adds no MMNN-specific analytic assumption.  What remains is to apply it
-to the preceding source approximation and establish a lower bound for its
-finite-rank reference Gram; compactness alone cannot yield that ridge.
+so it adds no MMNN-specific analytic assumption.  It does not itself provide
+a lower bound for a finite-rank reference Gram; compactness alone cannot
+yield that ridge.
+
+That application is now formal: at every nonzero-width raw initialization,
+the normalized output covariance is within
+`2 (delta + tau) + (delta + tau)²` of the direct-Taylor high-sector output
+Gram whenever the existing source error is at most `delta`.  The reference
+Gram has range rank at most `(r + 1) (M + 1)`.  This is an exact
+finite-rank covariance approximation, but it remains one-sided information:
+without a lower spectral estimate for that high-sector Gram on the relevant
+target/residual space, it cannot supply the needed PL ridge.
 
 That comparison now has a deterministic operator-norm stability lemma.  Two
 bounded finite `L²` feature families with coordinatewise error at most
