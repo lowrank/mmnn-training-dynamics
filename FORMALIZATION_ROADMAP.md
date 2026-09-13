@@ -438,6 +438,17 @@ distributional interface, not the missing adaptive independence theorem after
 revealing `P(e) W`; it supplies neither a rank-five covariance margin nor a
 score small-ball estimate.
 
+The representation hypothesis for fiberwise independence is now discharged
+for this literal selector as well.  Pointwise in the frozen environment, the
+selected matrices equal the established coordinate tangential and normal star
+projection matrices.  Reusing the finite all-row independent-component family
+and grouping its two finite index sets proves that the phase and normal matrix
+coordinates are independent in every actual conditional-kernel fiber.  This
+is not a disintegration after observing the random phase coordinate `P(e) W`:
+the kernel is still conditioned only on the complete outer-free environment.
+That post-exposure conditional-independence statement, the rank-five margin,
+and every score small-ball estimate remain open.
+
 The final deterministic shell handoff is now named at the exact score-energy
 level: either a point or a compactified-chord lower section `q` implies that
 the corresponding squared simultaneous hidden displacement is at least

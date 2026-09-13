@@ -1,6 +1,8 @@
 import MMNNTrain.FiniteMatrixGramSelector
 import MMNNTrain.InitializationOuterWeightEnvironmentHiddenTaylorSubspace
+import MMNNTrain.InitializationOuterWeightStarProjectionMatrix
 import MMNNTrain.InitializationParametricOuterWeightMatrixPairConditionalGaussian
+import MMNNTrain.InitializationParametricOuterWeightMatrixProjectionFiberIndependence
 
 /-!
 The measurable finite Gram selector applied to the actual initial hidden
@@ -55,6 +57,39 @@ theorem outerWeightMatrixEnvironmentHiddenTaylorNormalProjectionMatrix_toEuclide
         (outerWeightMatrixEnvironmentHiddenTaylorSubspace n r M e).starProjection.toLinearMap := by
   rw [outerWeightMatrixEnvironmentHiddenTaylorNormalProjectionMatrix, map_sub,
     Matrix.toLpLin_one, outerWeightMatrixEnvironmentHiddenTaylorProjectionMatrix_toEuclideanLin_eq]
+
+/-- Pointwise, the selected phase matrix is the standard coordinate star-projection matrix. -/
+theorem outerWeightMatrixEnvironmentHiddenTaylorProjectionMatrix_eq_starProjectionMatrix
+    (n r M : ℕ) (e : OuterWeightMatrixEnvironment n r) :
+    outerWeightMatrixEnvironmentHiddenTaylorProjectionMatrix n r M e =
+      outerWeightStarProjectionMatrix r
+        (outerWeightMatrixEnvironmentHiddenTaylorSubspace n r M e) := by
+  rw [Matrix.ext_iff_mulVec]
+  intro row
+  rw [outerWeightStarProjectionMatrix_mulVec]
+  apply (EuclideanSpace.equiv (Fin r) ℝ).symm.injective
+  have h := DFunLike.congr_fun
+    (outerWeightMatrixEnvironmentHiddenTaylorProjectionMatrix_toEuclideanLin_eq n r M e)
+    (WithLp.toLp 2 row)
+  change WithLp.toLp 2
+    ((outerWeightMatrixEnvironmentHiddenTaylorProjectionMatrix n r M e).mulVec row) =
+      (outerWeightTangentialProjection r
+        (outerWeightMatrixEnvironmentHiddenTaylorSubspace n r M e))
+        ((EuclideanSpace.equiv (Fin r) ℝ).symm row)
+  rw [show outerWeightTangentialProjection r
+      (outerWeightMatrixEnvironmentHiddenTaylorSubspace n r M e) =
+        (outerWeightMatrixEnvironmentHiddenTaylorSubspace n r M e).starProjection by rfl]
+  exact h
+
+/-- Pointwise, the selected normal matrix is the standard coordinate normal projection. -/
+theorem outerWeightMatrixEnvironmentHiddenTaylorNormalProjectionMatrix_eq_normalProjectionMatrix
+    (n r M : ℕ) (e : OuterWeightMatrixEnvironment n r) :
+    outerWeightMatrixEnvironmentHiddenTaylorNormalProjectionMatrix n r M e =
+      outerWeightNormalProjectionMatrix r
+        (outerWeightMatrixEnvironmentHiddenTaylorSubspace n r M e) := by
+  rw [outerWeightMatrixEnvironmentHiddenTaylorNormalProjectionMatrix,
+    outerWeightNormalProjectionMatrix_eq_one_sub,
+    outerWeightMatrixEnvironmentHiddenTaylorProjectionMatrix_eq_starProjectionMatrix]
 
 /-- The actual environment-indexed tangential/normal outer-matrix action. -/
 def initializationOuterWeightMatrixEnvironmentHiddenTaylorProjectionPairFunctional (n r M : ℕ)
@@ -112,6 +147,39 @@ theorem
       (outerWeightMatrixEnvironmentHiddenTaylorNormalProjectionMatrix n r M)
       (measurable_outerWeightMatrixEnvironmentHiddenTaylorProjectionMatrix n r M)
       (measurable_outerWeightMatrixEnvironmentHiddenTaylorNormalProjectionMatrix n r M) e
+
+/-- In every frozen all-outer-free fiber, the selected phase and normal matrices are independent. -/
+theorem
+initializationOuterWeightMatrixEnvironmentHiddenTaylorProjectionConditionalKernel_fiber_indepFun
+    (n r M : ℕ) (e : OuterWeightMatrixEnvironment n r) :
+    IndepFun Prod.fst Prod.snd
+      (initializationOuterWeightMatrixEnvironmentHiddenTaylorProjectionConditionalKernel
+        n r M e) := by
+  apply initializationOuterWeightMatrixPairConditionalKernel_fiber_indepFun_of_starProjection
+    (outerWeightMatrixEnvironmentHiddenTaylorProjectionMatrix n r M)
+    (outerWeightMatrixEnvironmentHiddenTaylorNormalProjectionMatrix n r M)
+    (measurable_outerWeightMatrixEnvironmentHiddenTaylorProjectionMatrix n r M)
+    (measurable_outerWeightMatrixEnvironmentHiddenTaylorNormalProjectionMatrix n r M)
+    (outerWeightMatrixEnvironmentHiddenTaylorSubspace n r M)
+  intro env row
+  unfold outerWeightMatrixParametricMatrixPairFunctional
+  apply Prod.ext <;> funext k
+  · change (outerWeightMatrixEnvironmentHiddenTaylorProjectionMatrix n r M env).mulVec
+      (row k) =
+        (EuclideanSpace.equiv (Fin r) ℝ)
+          (outerWeightTangentialProjection r
+            (outerWeightMatrixEnvironmentHiddenTaylorSubspace n r M env)
+            ((EuclideanSpace.equiv (Fin r) ℝ).symm (row k)))
+    rw [outerWeightMatrixEnvironmentHiddenTaylorProjectionMatrix_eq_starProjectionMatrix,
+      outerWeightStarProjectionMatrix_mulVec]
+  · change (outerWeightMatrixEnvironmentHiddenTaylorNormalProjectionMatrix n r M env).mulVec
+      (row k) =
+        (EuclideanSpace.equiv (Fin r) ℝ)
+          (outerWeightNormalProjection r
+            (outerWeightMatrixEnvironmentHiddenTaylorSubspace n r M env)
+            ((EuclideanSpace.equiv (Fin r) ℝ).symm (row k)))
+    rw [outerWeightMatrixEnvironmentHiddenTaylorNormalProjectionMatrix_eq_normalProjectionMatrix,
+      outerWeightNormalProjectionMatrix_mulVec]
 
 end
 
