@@ -1,4 +1,5 @@
 import MMNNTrain.FiniteNetQuadraticLower
+import MMNNTrain.InitializationFrozenWeightedCosineCovarianceContraction
 import MMNNTrain.InitializationFrozenWeightedCosineCovarianceFiniteUnionChernoff
 import MMNNTrain.InitializationFrozenWeightedCosineCovarianceOperator
 
@@ -68,6 +69,29 @@ theorem frozenCosineCovariance_quadratic_lower_on_subtype_of_not_mem_finiteBadEv
   simpa only [C, xi] using
     (quadratic_lower_of_subtype_unit_finite_net_of_norm_le U C hself hpositive L hnormC kappa
       delta net hunit hnetlower hcover)
+
+/-- Outside a finite covariance bad event, a uniform standardized-amplitude
+cap gives the `B²`-scaled lower form on the unit sphere of the subspace net. -/
+theorem frozenCosineCovariance_quadratic_lower_on_subtype_of_not_mem_finiteBadEvent_of_abs_le
+    (U : Submodule ℝ (Lp ℝ 2 normalizedIntervalMeasure)) {ι : Type u} [Fintype ι]
+    (n r M : ℕ) (hn : n ≠ 0) (e : OuterWeightMatrixEnvironment n r)
+    (A : Fin n → Fin r → ℝ) (net : ι → U) (B kappa delta : ℝ) (hB : 0 ≤ B)
+    (z : InitializationCoordinate n r → ℝ)
+    (hxi : ∀ k, |initializationStandardizedOutputAmplitudeVector n r z k| ≤ B)
+    (hunit : ∀ i, ‖net i‖ = 1)
+    (hcover : ∀ g : U, ‖g‖ = 1 → ∃ i, ‖g - net i‖ ≤ delta)
+    (hgood : z ∉ initializationFrozenHiddenTaylorStandardizedCosineCovarianceFiniteBadEvent
+      n r M e A (fun i ↦ (net i : Lp ℝ 2 normalizedIntervalMeasure)) ((n : ℝ) * kappa)) :
+    ∀ g : U, ‖g‖ = 1 → kappa - 2 * B ^ 2 * delta ≤
+      inner ℝ
+        (outerWeightMatrixEnvironmentFrozenHiddenTaylorStandardizedCosineCovariance n r M e A
+          (fun k ↦ initializationStandardizedOutputAmplitudeVector n r z k)
+          (g : Lp ℝ 2 normalizedIntervalMeasure))
+        (g : Lp ℝ 2 normalizedIntervalMeasure) := by
+  apply frozenCosineCovariance_quadratic_lower_on_subtype_of_not_mem_finiteBadEvent_of_norm_le
+    U n r M hn e A net (B ^ 2) kappa delta z ?_ hunit hcover hgood
+  exact frozenStandardizedCosineCovariance_norm_le_sq_of_abs_le hn r M e A
+    (fun k ↦ initializationStandardizedOutputAmplitudeVector n r z k) B hB hxi
 
 end
 

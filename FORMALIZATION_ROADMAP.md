@@ -3755,6 +3755,14 @@ domain of the finite shifted-Legendre net to the literal covariance event;
 the cap event, Chernoff budget, net lower-energy certificate, and projection
 tail still need to be assembled on this restricted statement.
 
+The standardized amplitude cap has now been instantiated in the restricted
+statement: `|xi_k| <= B` and the finite covariance bad-event complement give
+`kappa - 2 * B^2 * delta` for every unit vector of the supplied subspace.
+Thus the finite shifted-Legendre net can consume the exact rank-one norm cap
+without an ambient cover.  The next bridge is the joint cap-and-covariance
+event on this subtype net, followed by a cardinality estimate and analytic
+projection-tail control.
+
 The finite five-score initialization ledger now closes at the literal
 nonlinear score, under one explicitly named frozen-factor certificate.  The
 factorial full-entry event and its countable all-positive-order tail are
