@@ -726,6 +726,12 @@ selected finite family of positive orders have the stated initialization-law
 tail sum.  The already-proved derivative bridge is sufficient to transfer it
 to the actual hidden Taylor event without further probability work.
 
+That transfer is now compiled.  Thus the finite selected-order/all-row tail
+statement controls the actual positive-order hidden derivatives of the
+initialized network.  It is the completed discrete hidden-Taylor input for a
+later complex-circle or direct outer-composition argument, not either closure
+itself.
+
 The same scale now survives the finite combinatorial step: all hidden rows
 and any selected finite set of positive orders have the corresponding
 explicit deterministic-block union bound.  This is the maximal finite
