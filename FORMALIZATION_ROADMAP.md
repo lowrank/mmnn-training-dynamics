@@ -2087,6 +2087,15 @@ The node-cardinality and other finite union-bound budget hypotheses remain
 explicit, so this is not yet a compatible selection of `delta`, mesh
 cardinality, width, and degree.
 
+For a deliberately constant-probability specialization, Lean now fixes
+`delta = 1/4`: nonzero widths and nonemptiness of the canonical radius-seven
+mesh discharge all five node, energy, bias, output, and outer finite-budget
+side conditions.  Conditional on the same mesh-resolved degree certificate,
+the resulting literal event has probability at least `1/2` and controls both
+direct-Taylor operators.  This removes finite ledger bookkeeping only; it
+does not prove an asymptotic failure rate or select a degree compatible with
+the manuscript exponents.
+
 The deterministic stopped-path reduction is now uniform in time: a single
 post-entry weighted-gradient-energy budget through horizon `N`, together with
 the manuscript radius inequality, puts every iterate through `N` in the same
