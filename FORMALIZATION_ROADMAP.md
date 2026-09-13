@@ -168,6 +168,12 @@ The same basic event now bounds every decoded tangent-kernel cross value by
 that explicit scalar.  This supplies an entry operator upper envelope, but
 does not deliver the lower spectral estimate required for PL.
 
+Intersecting this event with the almost-sure compact fixed-block support now
+adds the exact decoded frequency/phase/bias domain without reducing its real
+probability.  This is an economical interface for later uniform spatial
+estimates: it carries the already-proved entry upper bounds and compact fixed
+parameters, but not the missing shell lower bound.
+
 Integrating the same pointwise envelope gives a deterministic population-loss
 upper bound.  It is an exact entry-energy bookkeeping tool, not a proof that
 the randomly initialized loss has the manuscript's desired small constant.
