@@ -1168,6 +1168,14 @@ only target-projector contraction and the triangle inequality.  It does not
 produce the residual class, positivity of `alpha`, a target parametrix, or the
 source's distinct covariance-resolvent estimate.
 
+The same target-residual lower form now eliminates the high-Gram trace premise:
+the existing covariance-norm calculation supplies it from the direct-Taylor
+error.  The remaining finite-dimensional covariance input is an explicit
+nonnegative determinant lower bound for the two-coordinate high Gram, together
+with the displayed scalar positivity and target-projection residual hypotheses.
+This is a reduction of the certificate, not a determinant proof or a closure
+of the manuscript's resolvent route.
+
 The output-feature covariance used by that comparison is now isolated from
 the full tangent operator: it is the width-normalized finite-rank covariance
 of the direct outer-feature `L²` vectors, with exact PSD, self-adjoint, and

@@ -1,6 +1,7 @@
 import MMNNTrain.InitializationOutputCovarianceNorm
 import MMNNTrain.OperatorQuadraticNearbyVector
 import MMNNTrain.TargetHighGramCovarianceTransfer
+import MMNNTrain.TargetHighGramTraceUpper
 
 /-!
 The exact low-spectral-residual interface for initialized output covariance.
@@ -120,6 +121,32 @@ theorem normalizedOutputFeatureCovariance_quadratic_lower_on_set_of_targetProjec
           hepsilon_nonneg
       _ = 2 * epsilon := by ring
   linarith
+
+/-- The target residual lower form with the high-Gram trace discharged by the
+existing initialized-covariance norm estimate. -/
+theorem normalizedOutputCovariance_lower_of_targetProjectionResidual_det
+    (target : RealTrigPolynomial) {n r : ℕ} (hn : n ≠ 0)
+    (z : InitializationCoordinate n r → ℝ) (M : ℕ) {δ τ d : ℝ}
+    (hδ : ‖sourceInitialAmplitudeDirectTaylorEuclideanError
+      (nonAmplitudeEnvironmentTuple n r z) M‖ ≤ δ) (hτ : 0 < τ) (hd : 0 ≤ d)
+    (hdet : d ≤ (target.directTaylorHighTargetGram (nonAmplitudeEnvironmentTuple n r z) M τ).det)
+    (S : Set (Lp ℝ 2 normalizedIntervalMeasure)) (epsilon : ℝ) (hepsilon : epsilon < 1)
+    (hcoefficient : 0 ≤
+      d / ((1 + (δ + τ)) ^ 2 * (1 + target.centeredTargetL2Energy) *
+        max 1 target.centeredTargetL2Energy) - (2 * (δ + τ) + (δ + τ) ^ 2))
+    (hresidual : ∀ f : Lp ℝ 2 normalizedIntervalMeasure, f ∈ S → ‖f‖ = 1 →
+      ‖f - target.targetL2StarProjection f‖ ≤ epsilon) :
+    ∀ f : Lp ℝ 2 normalizedIntervalMeasure, f ∈ S → ‖f‖ = 1 →
+      (d / ((1 + (δ + τ)) ^ 2 * (1 + target.centeredTargetL2Energy) *
+        max 1 target.centeredTargetL2Energy) - (2 * (δ + τ) + (δ + τ) ^ 2)) *
+          (1 - epsilon) ^ 2 - 2 * epsilon ≤
+        inner ℝ (normalizedOutputFeatureCovariance (decodeInitialization z).1
+          (decodeInitialization z).2 f) f := by
+  exact normalizedOutputFeatureCovariance_quadratic_lower_on_set_of_targetProjection_residual
+    target hn z M hδ hτ
+    (fun a => target.directTaylorHighTargetGram_quadratic_lower_of_det_lower_of_error
+      hn (nonAmplitudeEnvironmentTuple n r z) M hδ hτ hd hdet a)
+    S epsilon hepsilon hcoefficient hresidual
 
 end RealTrigPolynomial
 
