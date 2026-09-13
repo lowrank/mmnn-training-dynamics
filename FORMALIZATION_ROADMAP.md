@@ -2292,6 +2292,12 @@ approximations within `delta + tau`.  It is a deterministic conditional
 bridge, not a degree selection, event probability, or covariance lower-ridge
 result.
 
+At the new explicit row-energy degree certificate, that residual premise is
+now discharged automatically.  Thus the same literal event directly carries
+raw covariance high-sector proximity at the certified tolerance and the
+existing finite range-rank budget.  This removes a scalar handoff but still
+does not furnish a lower form for the high covariance.
+
 Applying the standard output-Gram perturbation on that same event now gives
 the raw initialized covariance a high-sector covariance approximation with
 loss `2 (delta + tau) + (delta + tau)^2`, together with the familiar
