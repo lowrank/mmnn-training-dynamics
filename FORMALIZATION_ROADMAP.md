@@ -684,6 +684,13 @@ conditional-kernel tail, but it does not yet combine the support variance
 envelope with that kernel, integrate over the random block, or union over the
 selected orders and rows.
 
+The standard integration mechanism is now available as a small reusable
+interface: a `HasCondDistrib` kernel bound on a measurable conditioning set
+gives the simultaneous event measure as a restricted kernel integral and an
+immediate measure bound.  Thus the next hidden-tail theorem needs only the
+MMNN-specific support-uniform kernel estimate; it does not require another
+regular-conditional-probability development.
+
 The finite combinatorial endpoint is now also available for a deterministic
 block: all rows and any selected finite set of positive orders are unioned
 with their exact variance-proxy tails.  It deliberately retains those exact
