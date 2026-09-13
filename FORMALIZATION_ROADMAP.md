@@ -466,6 +466,15 @@ threshold singular subspace, singular vectors, or a conditional Gaussian
 factorization.  Those remain the next spectral module; the analytic `H^10`
 tail is an independent prerequisite for transferring this finite split to the
 source theorem.
+
+The exact Gram operator `S_0^* S_0` is now formalized on that Euclidean domain.
+Its Mathlib-derived symmetry, identity
+`inner (S_0^* S_0 xi) xi = ||S_0 xi||^2`, kernel equality, and finite-rank
+bound provide the common source-independent algebra for a threshold split.
+The economical next spectral code should build all thresholds from this one
+operator; no duplicate matrix or coefficient-map spectral representation is
+needed.  The required projector partition and small-piece norm estimate are
+still substantive work, and the separate analytic `H^10` tail remains open.
 To use it at entry we must first prove the relevant reference curve/operator
 factors through the complementary tuple.  The manuscript instead needs a
 larger but source-faithful amplitude split: expose the non-amplitude

@@ -62,6 +62,7 @@ The modules below compile with Lean `v4.34.0-rc2` and Mathlib
 | Componentwise Hilbert shifted-Legendre compression | `InitializationAmplitudeL2HilbertFields.lean`, `InitializationShiftedLegendre{L2,Hilbert}Projection.lean`, `finrank_range_initialShiftedLegendreL2HilbertCompression` | proved: the output/response fields are a `PiLp 2` Hilbert direct sum, whose genuine finite componentwise Legendre projection has rank at most `(r + 1)(M + 1)` and a finite Borel Gaussian image; no `H^10` tail or singular-threshold assertion |
 | Standardized source-amplitude bridge | `InitializationAmplitudeStandardization.lean`, `initialization_standardizedOutputAmplitudeVector_hasLaw_pi` | proved: at positive width `xi = sqrt n A_0` has exact product law `N(0, I / 3)`, and the source `L_0` and `S_0` maps are its exact `n^(-1/2)` rescalings of the physical Hilbert maps; no `H^10` compression or SVD projector |
 | Euclidean source compression and singular-value ledger | `InitializationAmplitude{EuclideanDomain,SourceSingularValues}.lean`, `card_support_sourceShiftedLegendreL2HilbertEuclideanSingularValues_le` | proved: the source-normalized compression is transferred from raw coordinates to `EuclideanSpace R (Fin n)`, with Mathlib’s ordered nonnegative singular values and at most `(r + 1)(M + 1)` nonzero values; no singular vectors, threshold projectors, or conditional split |
+| Source Gram operator | `InitializationAmplitudeSourceGram.lean`, `ker_sourceShiftedLegendreL2HilbertEuclideanGram` | proved: `S_0^* S_0` is symmetric positive, has exactly `ker S_0`, and its range has rank at most `(r + 1)(M + 1)`; threshold eigenspaces/projectors remain open |
 | Initialization Gaussian first and second moments | `InitializationMoments.lean`, `initialization_outerWeight_variance` | proved from Mathlib's exact Gaussian laws |
 | Initialization one-coordinate Gaussian tails | `InitializationTails.lean`, `initialization_outerWeight_measure_ge_le` | proved from Mathlib's sub-Gaussian MGF theorem; high-dimensional concentration remains open |
 | Initialization finite Gaussian row tails | `InitializationLinearTails.lean`, `initialization_outerWeight_row_weighted_measure_ge_le` | proved with its exact deterministic variance proxy |
@@ -304,6 +305,14 @@ that index.  This is a genuine finite SVD ledger, but it does not construct
 singular vectors or threshold subspaces, so no conditional independence claim
 is available yet.
 
+The corresponding Gram operator `S_0^* S_0` is now an explicit finite
+Euclidean linear map.  Mathlib proves its symmetry and identifies its
+quadratic form with the squared compression norm; its kernel is exactly the
+kernel of `S_0`, while its range retains the same finite-rank bound.  These
+are the exact reusable facts needed to separate zero, small, and large
+spectral directions.  They do not by themselves select a threshold or prove
+the projector identities in the manuscript.
+
 ## Scale estimate
 
 The line ledger counts module sources under `MMNNTrain/` **excluding** the
@@ -378,8 +387,12 @@ After the Euclidean-domain and source-singular-value bridge it is **14,580**
 module lines, **155** facade-import lines, and **202** audit lines (**14,937
 Lean lines** total).
 
+After the source Gram-operator interface it is **14,665** module lines,
+**156** facade-import lines, and **206** audit lines (**15,027 Lean lines**
+total).
+
 An axiom-free formalization of the entire source theorem is still estimated at
-**25,000--45,000 Lean lines**, so approximately **10,063--30,063 additional
+**25,000--45,000 Lean lines**, so approximately **9,973--29,973 additional
 lines** from this milestone.  The range is intentionally wide: the
 unformalized conditional Gaussian split, finite target parametrix/empirical
 ridge, and uniform stopped-ball tangent/Hessian analysis dominate both proof
