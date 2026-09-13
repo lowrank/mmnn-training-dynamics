@@ -1910,6 +1910,17 @@ the generic kernel to this actual coefficient vector, then prove a uniform
 complex-disk variance envelope before any finite mesh union.  No adaptive,
 unconditional, or uniform complex-field tail has been claimed here.
 
+That fixed-point specialization is now compiled as well: for every fixed
+complex `zeta`, the literal sum of one initialized outer-weight row against
+the actual complex hidden-coordinate vector has the stated conditional
+distribution given the complementary row environment, and its conditional
+complex norm tail is the `epsilon / 2` union of the two exact
+environment-evaluated real/imaginary variance proxies.  This is a genuine
+complex counterpart of the prior fixed-real-source conditional statement.
+It remains pointwise and conditional: integrating a useful uniform proxy,
+covering a complex disk, handling outer sine/response assembly, and all
+adaptive GD uses are separate obligations.
+
 Three independent finite closures now make the remaining large steps more
 specific.  The full-entry Gaussian budget is bounded by its exact charged
 coordinate count times a common tail cap; a nonzero positive target Fourier
