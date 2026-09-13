@@ -466,6 +466,18 @@ only a distributional reduction: proving that its covariance has a uniform
 positive fifth eigenvalue, choosing the coefficients from the point/chord
 charts, and deriving a small-ball bound all remain open.
 
+The frozen response is now also packaged as its literal finite covariance
+matrix: each entry is `outerWeightVariance` times the inner product of the
+two row-coefficient vectors and the inner product of their normal-projected
+test vectors.  This makes the covariance object consumed by the surrogate
+rank calculation explicit, without asserting a lower eigenvalue.  In the
+same frozen fiber, an arbitrary finite-dimensional linear postcomposition of
+the five-coordinate response now has a norm small-ball bound from a supplied
+`H H*` covariance representation and a supplied diagonal five-minor.  This
+strictly generalizes the existing coordinate-box handoff, but the required
+covariance representation, uniform minor, chart construction, and fiberwise
+probability bound remain hypotheses.
+
 The finite-dimensional singular-value handoff is now also explicit.  A
 strictly positive zero-indexed fifth singular value of any finite real
 linear map gives a range of dimension at least five, and Mathlib supplies the
