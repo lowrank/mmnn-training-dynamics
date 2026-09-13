@@ -1291,11 +1291,20 @@ Cauchy--Schwarz compression-error estimate.  The remaining work is to insert
 the full-entry Cauchy field envelope and calibrate the resulting projection
 rate.
 
+After substituting the smooth-core jet norm into that finite
+Hilbert--Schmidt bound, it is **25,884** module lines, **186** facade-import
+lines, and **276** audit lines (**26,346 Lean lines** total).  The actual
+direct-compression error is now bounded by Euclidean input energy times the
+squared standardized `H^10` jet Hilbert--Schmidt norm at the exact
+non-amplitude environment lift.  Transferring this lifted statement to a
+full initialization sample and then choosing a useful degree/rate remain
+separate obligations.
+
 The earlier **25,000--45,000** line estimate was a pre-tail inventory and is
 now obsolete: the current line count is close to its lower endpoint while the
 target parametrix/empirical ridge and stopped-ball tangent/Hessian certificate
 remain largely open.  The revised axiom-free estimate is **32,000--55,000
-Lean lines**, so approximately **5,737--28,737 additional lines** from this
+Lean lines**, so approximately **6,116--29,116 additional lines** from this
 milestone.  Raw line count is not semantic completion; the economic path
 remains direct finite sums, shared interval-integral lemmas, and Mathlib
 probability/analysis theorems rather than a new abstract operator layer.
@@ -1303,7 +1312,7 @@ probability/analysis theorems rather than a new abstract operator layer.
 ## Reproduce verification
 
 ```sh
-lake build MMNNTrain.InitializationSourceDirectTaylorHilbertSchmidtBound
+lake build MMNNTrain.InitializationSourceDirectTaylorH10HilbertSchmidtBound
 ```
 
 Subsequent verification is restricted to modified Lean files.  `AxiomAudit.lean`

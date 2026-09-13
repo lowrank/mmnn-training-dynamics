@@ -1385,6 +1385,15 @@ right economical interface for the compiled Cauchy field.  The next step is
 substitution of that field envelope, followed by degree/projection-rate
 calibration; neither is being hidden in this finite inequality.
 
+The first substitution is now compiled without changing environments: the
+same finite compression error is bounded by Euclidean input energy times the
+squared standardized smooth-core `H^10` jet Hilbert--Schmidt norm at the
+canonical non-amplitude environment lift.  This is deliberately the
+smallest valid bridge from the concrete `L²` columns to the analytic field.
+It does not assert that the lift satisfies full entry, nor identify its jets
+with those of an arbitrary initialized sample; that invariance transfer and
+the ensuing degree/rate calibration are the next distinct work.
+
 Three independent finite closures now make the remaining large steps more
 specific.  The full-entry Gaussian budget is bounded by its exact charged
 coordinate count times a common tail cap; a nonzero positive target Fourier
