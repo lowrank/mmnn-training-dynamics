@@ -481,6 +481,14 @@ inner products.  These are the three algebraic facts needed to map an
 orthogonal domain eigenfamily to codomain directions.  Selecting the first
 five eigenvectors and proving their common margin is still separate.
 
+That finite selection is now compiled under a supplied fifth-singular-value
+lower bound.  The first five `H^* H` eigenbasis vectors map to five nonzero,
+pairwise-orthogonal `H H^*` eigenvectors; their eigenvalues are the first five
+squared singular values and are all at least the supplied squared margin.
+This is the exact finite codomain direction package needed by a Gaussian
+covariance argument, but it still does not prove the manuscript's uniform
+singular margin for its source-specific operator.
+
 At the scalar level, the literal normal matrix response in every frozen
 environment is now identified pointwise with the already formalized
 fixed-subspace normal surrogate.  Pushing the actual phase-exposed conditional
