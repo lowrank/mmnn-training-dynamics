@@ -441,6 +441,14 @@ existing named high/small threshold projectors are iSup-eigenspace projections;
 the project has no equality yet between them and this eigenbasis selector, so
 this does not identify an existing projector or prove a covariance statement.
 
+The named high, small, and null direct-Taylor projectors now nevertheless
+have exact finite-orthonormal-subspace cutoff formulas.  This is enough to
+represent each literal projector by a finite sum over its selected spectral
+subspace.  It is not yet the sorted-global-eigenbasis indicator required by
+the diagonal resolvent theorem: Mathlib exposes the latter basis but has no
+public theorem equating its predicate-selected span with the corresponding
+iSup of eigenspaces.  That finite spectral-decomposition lemma remains open.
+
 There is now also a separate target-parametrix-to-covariance-ridge transfer.
 On a subspace, a defect `||f - C(Q f)|| ≤ epsilon ||f||` and the explicit
 dual-energy bound `<C(Q f),f> ≤ A <C f,f>` imply
