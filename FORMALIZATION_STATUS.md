@@ -92,6 +92,7 @@ The modules below compile with Lean `v4.34.0-rc2` and Mathlib
 | Fixed-projector Gaussian split | `InitializationAmplitudeProjectedGaussian.lean`, `initialization_sourceThresholdProjectedAmplitude_iIndepFun` | proved: the standardized Euclidean amplitude vector is independent of the complete complementary initialization tuple; for every fixed environment, positive threshold, and nonzero width, `P_h xi`, `P_s xi`, and `P_0 xi` are jointly Gaussian, mutually independent, and have the exact projected covariance bilinear form; this is not yet a conditional-law statement for the random environment |
 | Raw amplitude regular conditional law | `InitializationAmplitudeConditionalLaw.lean`, `initialization_standardizedOutputAmplitudeEuclideanVector_hasCondDistrib` | proved: conditioned on the complete non-amplitude tuple, the standardized Euclidean amplitude vector has its unchanged unconditional law through a constant kernel; this does not prove joint measurability or a conditional law for the environment-dependent threshold projections |
 | Parametric conditional-law transport | `InitializationParametricConditionalLaw.lean`, `IndepFun.hasCondDistrib_parametric_map` | proved: any jointly measurable map of an exposed environment and an independent input has its explicit environment-dependent conditional kernel; applying it to the threshold split still requires measurability of the environment-to-Gram field and its spectral projectors |
+| Unprojected source-coordinate Gram measurability | `InitializationSourceGramMeasurability.lean`, `measurable_uncurry_sourceInitialAmplitudeCoordinateGramApply` | proved: the normalized pointwise output/response source columns, their finite unprojected Gram matrix, and its raw coordinate action are measurable in the environment and amplitude input; no identification with the shifted-Legendre compression Gram, spectral subspace, or threshold projector is asserted |
 | Initialization Gaussian first and second moments | `InitializationMoments.lean`, `initialization_outerWeight_variance` | proved from Mathlib's exact Gaussian laws |
 | Initialization one-coordinate Gaussian tails | `InitializationTails.lean`, `initialization_outerWeight_measure_ge_le` | proved from Mathlib's sub-Gaussian MGF theorem; high-dimensional concentration remains open |
 | Initialization finite Gaussian row tails | `InitializationLinearTails.lean`, `initialization_outerWeight_row_weighted_measure_ge_le` | proved with its exact deterministic variance proxy |
@@ -778,8 +779,12 @@ After carrying direct Taylor remainders from derivative envelopes into the
 smooth-core `H^10` jet it is **17,789** module lines, **185** facade-import
 lines, and **274** audit lines (**18,248 Lean lines** total).
 
+After adding the unprojected finite source-coordinate Gram measurability
+layer it is **17,935** module lines, **186** facade-import lines, and **276**
+audit lines (**18,397 Lean lines** total).
+
 An axiom-free formalization of the entire source theorem is still estimated at
-**25,000--45,000 Lean lines**, so approximately **6,700--26,700 additional
+**25,000--45,000 Lean lines**, so approximately **6,600--26,600 additional
 lines** from this milestone.  The range is intentionally wide: the
 unformalized conditional Gaussian split, finite target parametrix/empirical
 ridge, and uniform stopped-ball tangent/Hessian analysis dominate both proof

@@ -693,6 +693,13 @@ concrete measurability of the environment-to-Gram field and of the threshold
 spectral map `(e, xi) ↦ P_i(e) xi`; threshold projectors can jump at eigenvalue
 crossings, so ordinary continuity cannot replace that proof.
 
+The first concrete Gram-field layer is now present: the normalized pointwise
+source columns give an unprojected finite coordinate Gram matrix whose entries
+and raw matrix action are jointly measurable.  The next required identification
+is with the *shifted-Legendre compressed* source Gram used by the existing
+threshold subspaces.  This unprojected result does not by itself make those
+subspaces or their projectors measurable.
+
 The direct analytic prerequisite is more costly: Mathlib has the
 shifted-Legendre definitions but no bounded-interval `H^10` projection-tail
 or Bernstein-ellipse theorem.  The source-faithful Legendre proof must thus
