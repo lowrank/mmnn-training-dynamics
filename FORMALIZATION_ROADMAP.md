@@ -87,6 +87,11 @@ Its joint continuity and normalized-source integrability are also proved, so
 the next shell/operator step is quantitative rather than a missing
 measurability or compactness prerequisite.
 
+Elementary deterministic synthesis bounds are also now available for the
+hidden coordinates and network output directly from the sine envelope.  They
+are the reusable boundedness input for later spatial and residual estimates,
+not a substitute for the needed random shell control.
+
 The Gaussian coordinates also have exact zero means and the stated variances
 under the finite-product initialization law.  This removes basic moment
 bookkeeping from the remaining probability work, but does not supply the

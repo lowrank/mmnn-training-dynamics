@@ -8,6 +8,7 @@ The modules below compile with Lean `v4.34.0-rc2` and Mathlib
 | Manuscript component | Lean artifact | Status |
 | --- | --- | --- |
 | Fixed/trainable MMNN architecture and rank factorization | `Architecture.lean`, `outerPhase_expanded` | proved |
+| Deterministic finite-width synthesis bounds | `NetworkBounds.lean`, `abs_network_le_outputBias_add_amplitudeSum` | proved from `|sin| ≤ 1` |
 | Four-block Euclidean/Frobenius geometry | `TrainableSpace.lean`, `TrainableMetric.lean` | proved, including the true Euclidean endpoint-to-path-length bridge |
 | Directional population-gradient contract | `GradientInterface.lean`, `IsPopulationGradientAt` | defined; population integral/coordinate calculation remains open |
 | Pointwise MMNN first variation on every affine parameter line | `FirstVariation.lean`, `hasDerivAt_network_parameterPerturb_along` | proved |

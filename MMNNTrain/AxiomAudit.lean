@@ -52,6 +52,7 @@ contains no user axioms for the three exported theorems below. -/
 #print axioms MMNNTrain.innerKernel_gram_nonneg
 #print axioms MMNNTrain.abs_innerKernel_le_two
 #print axioms MMNNTrain.continuous_innerKernel_joint
+#print axioms MMNNTrain.abs_network_le_outputBias_add_amplitudeSum
 #print axioms MMNNTrain.normalized_integral_sin_add_mul_sin_add_neg_pi_pi
 #print axioms MMNNTrain.integral_sin_add_mul_sin_add_fullPeriodUniformMeasure
 #print axioms MMNNTrain.learningRate_postEntry_bounds
