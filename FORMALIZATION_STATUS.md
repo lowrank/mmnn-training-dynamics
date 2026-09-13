@@ -24,13 +24,16 @@ The modules below compile with Lean `v4.34.0-rc2` and Mathlib
 | Exact first population-gradient update and induced hidden kick | `FirstStepAlgebra.lean`, `outerPhase_populationGradientStep` | proved algebraically; shell estimates remain open |
 | Exact finite-feature hidden kick kernel identity | `FirstStepKernel.lean`, `hiddenCoordinate_populationGradientStep_eq_integral_innerKernel` | proved for nonzero width; shell estimates remain open |
 | Finite inner-feature kernel Gram structure and sine bounds | `InnerKernel.lean`, `innerKernel_gram_nonneg` | proved; includes `|innerKernel| ≤ 2` at positive width |
+| Inner-kernel continuity and compact-source integrability | `InnerKernelRegularity.lean`, `continuous_innerKernel_joint` | proved; shell bounds remain open |
 | Finite tangent Gram kernel and positive semidefiniteness | `TangentKernel.lean`, `tangentKernel_quadraticForm_eq_trainableNormSq` | proved |
-| Population-gradient tangent energy identity | `PopulationTangentEnergy.lean`, `trainableNormSq_populationGradient_eq_iterated_tangentKernel_energy` | proved as an exact iterated integral |
+| Population-gradient tangent energy identity | `TangentEnergyFubini.lean`, `trainableNormSq_populationGradient_eq_product_tangentKernel_energy` | proved as an exact product-measure kernel energy |
 | Source-faithful finite-product initialization law | `Initialization.lean`, `initializationProbabilitySpace` | defined from actual continuous uniforms and Mathlib Gaussians |
 | Verified decoded initialization marginals | `InitializationMarginals.lean`, `initialization_outerWeight_hasLaw` | proved for representative uniform and Gaussian coordinates; concentration remains open |
 | Initialization coordinate independence and pair laws | `InitializationIndependence.lean`, `initialization_pair_hasLaw` | proved from Mathlib's finite product measure |
 | Initialization Gaussian first and second moments | `InitializationMoments.lean`, `initialization_outerWeight_variance` | proved from Mathlib's exact Gaussian laws |
+| Initialization one-coordinate Gaussian tails | `InitializationTails.lean`, `initialization_outerWeight_measure_ge_le` | proved from Mathlib's sub-Gaussian MGF theorem; high-dimensional concentration remains open |
 | Sampled exact population-gradient experiment | `InitializedRun.lean`, `initializedPopulationGradientRun_hiddenCoordinate_one_eq_integral_innerKernel` | proved pointwise on the actual finite-product sample space; no concentration claim |
+| Full-period sine phase correlation | `PhaseAveraging.lean`, `normalized_integral_sin_add_mul_sin_add_neg_pi_pi` | proved as an exact interval-integral identity |
 | Normalized interval loss and fixed trigonometric targets | `PopulationLoss.lean`, `populationLossTrace_nonneg` | defined and nonnegativity proved |
 | Target continuity and normalized-measure integrability | `TargetRegularity.lean` | proved |
 | MMNN residual continuity and square-integrability | `ResidualRegularity.lean`, `integrable_residual_sq_trig_normalizedIntervalMeasure` | proved |

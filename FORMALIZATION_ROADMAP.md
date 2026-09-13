@@ -57,8 +57,9 @@ forms are now available without an operator-theory wrapper.  The next
 operator step is to control this concrete kernel along the entry shell, not
 to introduce a second abstract kernel model.
 
-The exact population-gradient norm is now its iterated finite tangent-kernel
-energy.  This makes the later PL step a quantitative lower bound for this
+The exact population-gradient norm is now its finite product-measure
+tangent-kernel energy, after a compact-square integrability and Fubini
+argument.  This makes the later PL step a quantitative lower bound for this
 concrete energy, rather than a separate gradient identity.
 
 The deterministic post-entry bookkeeping now converts the manuscript's
@@ -82,10 +83,23 @@ The inner kernel itself now has its exact finite Gram identity and uniform
 sine bounds.  What remains is the random geometric lower bound and the
 conditional operator analysis, not elementary kernel positivity.
 
+Its joint continuity and normalized-source integrability are also proved, so
+the next shell/operator step is quantitative rather than a missing
+measurability or compactness prerequisite.
+
 The Gaussian coordinates also have exact zero means and the stated variances
 under the finite-product initialization law.  This removes basic moment
 bookkeeping from the remaining probability work, but does not supply the
 tail/concentration bounds or the conditional Gaussian split.
+
+The same coordinate laws now transfer Mathlib's sub-Gaussian MGF and
+one-sided tail bound to each representative initialized Gaussian coordinate.
+The remaining probability layer is genuinely multivariate and adaptive: it
+needs finite-dimensional concentration, the shell event, and the conditional
+Gaussian split, not another scalar-tail wrapper.  Separately, the exact
+full-period sine correlation identity is available for the random phase
+coordinates; connecting it to `fullPeriodUniformMeasure` is the next short
+measure-normalization step.
 
 ## Current verified boundary
 
