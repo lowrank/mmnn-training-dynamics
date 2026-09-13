@@ -60,7 +60,10 @@ to introduce a second abstract kernel model.
 The exact population-gradient norm is now its finite product-measure
 tangent-kernel energy, after a compact-square integrability and Fubini
 argument.  This makes the later PL step a quantitative lower bound for this
-concrete energy, rather than a separate gradient identity.
+concrete energy, rather than a separate gradient identity.  The corresponding
+energy-lower-bound-to-PL implication is now a one-line checked bridge, so the
+eventual parametrix needs only establish its exact displayed product-energy
+bound.
 
 The deterministic post-entry bookkeeping now converts the manuscript's
 weighted energy budget into an accumulated path-length bound and, through a

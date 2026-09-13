@@ -38,6 +38,7 @@ The modules below compile with Lean `v4.34.0-rc2` and Mathlib
 | Tangent-kernel cross envelope | `TangentKernelCrossBounds.lean`, `abs_tangentKernel_le_average_diagonal` | proved from the finite PSD Gram identity |
 | Uniform tangent-kernel cross envelope | `UniformTangentKernelBounds.lean`, `abs_tangentKernel_le_uniform_outputAmplitude_outerWeight` | proved from uniform coordinate bounds and the diagonal envelope |
 | Population-gradient tangent energy identity | `TangentEnergyFubini.lean`, `residualTangentKernel_product_integral_nonneg` | proved as a nonnegative exact product-measure kernel energy |
+| Concrete tangent-energy-to-PL bridge | `PopulationGradientPL.lean`, `populationGradient_pl_of_product_tangentKernel_energy_lower` | proved; only the model-specific product-energy lower bound remains |
 | Source-faithful finite-product initialization law | `Initialization.lean`, `initializationProbabilitySpace` | defined from actual continuous uniforms and Mathlib Gaussians |
 | Verified decoded initialization marginals | `InitializationMarginals.lean`, `initialization_outerWeight_hasLaw` | proved for representative uniform and Gaussian coordinates; concentration remains open |
 | Initialization coordinate independence and pair laws | `InitializationIndependence.lean`, `initialization_pair_hasLaw` | proved from Mathlib's finite product measure |
@@ -130,7 +131,7 @@ not a completed proof of the paper's finite-width theorem.
 
 ## Scale estimate
 
-At this milestone the checked Lean implementation contains 8,750 lines under
+At the just-published 20-commit milestone the checked Lean implementation contains 8,750 lines under
 `MMNNTrain/`, plus 86 facade-import lines and 110 audit lines (8,946 Lean
 lines in total).  An axiom-free formalization of the entire source theorem is
 estimated at **25,000--45,000 Lean lines**, so approximately **16,000--36,000

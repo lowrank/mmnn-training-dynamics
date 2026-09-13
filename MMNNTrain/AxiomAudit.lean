@@ -28,6 +28,7 @@ contains no user axioms for the three exported theorems below. -/
 #print axioms MMNNTrain.trainableNormSq_populationGradient_eq_iterated_tangentKernel_energy
 #print axioms MMNNTrain.trainableNormSq_populationGradient_eq_product_tangentKernel_energy
 #print axioms MMNNTrain.residualTangentKernel_product_integral_nonneg
+#print axioms MMNNTrain.populationGradient_pl_of_product_tangentKernel_energy_lower
 #print axioms MMNNTrain.ScheduledMMNNRun.postEntryPathLength_sq_le_manuscript_budget
 #print axioms MMNNTrain.ScheduledMMNNRun.trainableEuclideanDistance_postEntry_le_pathLength
 #print axioms MMNNTrain.ScheduledMMNNRun.trainableEuclideanDistance_postEntry_le_of_manuscript_budget

@@ -50,6 +50,7 @@ import MMNNTrain.PopulationGradientTheorem
 import MMNNTrain.PopulationLossDifferentiability
 import MMNNTrain.PopulationLossBounds
 import MMNNTrain.PopulationTangentEnergy
+import MMNNTrain.PopulationGradientPL
 import MMNNTrain.PostEntryPath
 import MMNNTrain.PhaseAveraging
 import MMNNTrain.PhaseLaw
