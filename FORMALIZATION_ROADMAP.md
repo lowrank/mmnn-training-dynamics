@@ -4169,6 +4169,15 @@ by a random fifth-minor proof.  It does not construct the measurable good
 event, prove its covariance floor, or bound its complement, so it is not an
 entry-shell or main-theorem result.
 
+The initialized post-entry entry alternative now specializes its auxiliary
+determinant lower-bound parameter to the literal two-by-two high-target Gram
+determinant.  Positive semidefiniteness proves the formal nonnegativity
+side-condition, so the logarithmic-degree route no longer carries a separate
+`d <= det` certificate.  This is an interface simplification, not a
+determinant lower bound: the coefficient positivity, calibrated `q` margin,
+target-projection residual estimate, probability ledger, and later trajectory
+tail remain explicit analytic obligations.
+
 ## Verification policy
 
 - Each modified Lean module is checked directly with its own `lake build`
