@@ -6,8 +6,13 @@ contains no user axioms for the three exported theorems below. -/
 #print axioms MMNNTrain.OneStepDescent.exponential_bound
 #print axioms MMNNTrain.outerPhase_expanded
 #print axioms MMNNTrain.populationLossTrace_nonneg
+#print axioms MMNNTrain.ScheduledMMNNRun.lossTrace_nonneg
+#print axioms MMNNTrain.ScheduledMMNNRun.postEntry_exact_update
 #print axioms MMNNTrain.simultaneousStep_hiddenWeight
+#print axioms MMNNTrain.trainableDistanceSq_simultaneousStep
 #print axioms MMNNTrain.learningRate_postEntry_bounds
+#print axioms MMNNTrain.learningRate_postEntry_bounds_parameters
+#print axioms MMNNTrain.RealTrigPolynomial.integrable_eval_normalizedIntervalMeasure
 #print axioms MMNNTrain.TrajectoryConditions.toOneStepDescent
 #print axioms MMNNTrain.TrajectoryConditions.captureBy_paperHorizon
 #print axioms MMNNTrain.ScheduledTrajectoryConditions.captureBy_paperHorizon

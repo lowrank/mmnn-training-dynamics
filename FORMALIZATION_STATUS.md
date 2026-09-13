@@ -8,10 +8,15 @@ The modules below compile with Lean `v4.34.0-rc2` and Mathlib
 | Manuscript component | Lean artifact | Status |
 | --- | --- | --- |
 | Fixed/trainable MMNN architecture and rank factorization | `Architecture.lean`, `outerPhase_expanded` | proved |
+| Four-block Euclidean/Frobenius geometry | `TrainableSpace.lean`, `trainableDistanceSq_simultaneousStep` | proved |
 | Normalized interval loss and fixed trigonometric targets | `PopulationLoss.lean`, `populationLossTrace_nonneg` | defined and nonnegativity proved |
+| Target continuity and normalized-measure integrability | `TargetRegularity.lean` | proved |
 | Exact simultaneous four-block update | `Training.lean`, `IsExactSimultaneousGD` | defined and coordinate equations proved |
+| Concrete scheduled MMNN run and its loss trace | `Run.lean`, `ScheduledMMNNRun.lossTrace` | defined and nonnegativity proved |
+| Post-entry reindexing of the exact update | `ScheduledMMNNRun.postEntry_exact_update` | proved |
 | Repeated post-entry contraction | `OneStepDescent.power_bound` | proved |
 | Two-stage learning-rate schedule | `learningRate_zero`, `learningRate_postEntry_bounds` | proved |
+| Concrete kick/limit/rate interpolation formulas | `ScheduleParameters.lean` | proved, conditional only on the large-width kick comparison |
 | Taylor, stability, step-size, and PL reduction (`lem: decay`) | `TrajectoryConditions.toOneStepDescent` | proved |
 | Exact scheduled trajectory reduction | `ScheduledTrajectoryConditions.captureBy_paperHorizon` | proved |
 | Exponential loss decay | `OneStepDescent.exponential_bound` | proved |
