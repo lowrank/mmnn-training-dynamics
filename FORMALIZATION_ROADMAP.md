@@ -1563,6 +1563,13 @@ step is still genuinely probabilistic: establish simultaneous useful row
 amplitudes from the conditional Gaussian laws and insert them into this
 finite aggregation.
 
+The rowwise aggregate now also bounds the actual source direct-Taylor
+compression error after the exact raw-to-environment lift.  Its right-hand
+side is precisely Euclidean amplitude energy times the separate output and
+response row sums.  Thus no additional representation or operator conversion
+is needed before a probabilistic row-amplitude theorem; only the quantitative
+row event and its degree calibration remain on this analytic branch.
+
 The first missing hidden input has also been separated from the old full-entry
 bound.  At Taylor order zero, a hidden coordinate is exactly one Gaussian
 hidden bias plus a finite Gaussian hidden-weight row.  Lean now proves its
