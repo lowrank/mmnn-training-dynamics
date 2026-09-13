@@ -1,6 +1,8 @@
 import MMNNTrain.FiniteMatrixGramProjectorExact
 import Mathlib.Analysis.InnerProductSpace.GramMatrix
 import Mathlib.Analysis.InnerProductSpace.Positive
+import Mathlib.Data.Fintype.Pi
+import Mathlib.Data.Fintype.Sigma
 import Mathlib.LinearAlgebra.Dimension.StrongRankCondition
 import Mathlib.LinearAlgebra.LinearIndependent.Lemmas
 
@@ -181,6 +183,147 @@ theorem exists_validGramSelection {r n : ℕ} (T : Matrix (Fin r) (Fin n) ℝ) :
     apply (linearIndependent_finSnoc.mp hIndependent).2
     rw [hColumns, hfspan]
     exact Submodule.subset_span ⟨j, rfl⟩
+
+/-- A valid tuple never repeats a source-column index. -/
+theorem ValidGramSelection.injective {r n q : ℕ} {T : Matrix (Fin r) (Fin n) ℝ}
+    {a : Fin q → Fin n} (h : ValidGramSelection T a) : Function.Injective a := by
+  intro i k hik
+  apply (matrixGramDet_ne_zero_iff_linearIndependent_cols _ |>.mp h.1).injective
+  change T.col (a i) = T.col (a k)
+  rw [hik]
+
+/-- The size of a valid tuple is bounded by the number of source columns. -/
+theorem ValidGramSelection.card_le_columns {r n q : ℕ} {T : Matrix (Fin r) (Fin n) ℝ}
+    {a : Fin q → Fin n} (h : ValidGramSelection T a) : q ≤ n :=
+  by simpa using Fintype.card_le_of_injective a h.injective
+
+/-- The finite universe of all column tuples whose length is at most `n`. -/
+def GramSelectionIndex (n : ℕ) := Σ q : Fin (n + 1), Fin q → Fin n
+
+noncomputable instance (n : ℕ) : Fintype (GramSelectionIndex n) := by
+  unfold GramSelectionIndex
+  exact Sigma.instFintype
+
+/-- A candidate index is valid when its tuple is a maximal Gram selection. -/
+def ValidGramSelectionIndex {r n : ℕ} (T : Matrix (Fin r) (Fin n) ℝ)
+    (i : GramSelectionIndex n) : Prop :=
+  ValidGramSelection T i.2
+
+/-- Every finite matrix has a valid member of its finite candidate universe. -/
+theorem exists_validGramSelectionIndex {r n : ℕ} (T : Matrix (Fin r) (Fin n) ℝ) :
+    ∃ i : GramSelectionIndex n, ValidGramSelectionIndex T i := by
+  obtain ⟨q, a, h⟩ := exists_validGramSelection T
+  exact ⟨⟨⟨q, Nat.lt_succ_of_le h.card_le_columns⟩, a⟩, h⟩
+
+/-- Validity for a fixed finite candidate index is a measurable condition. -/
+theorem measurableSet_validGramSelectionIndex {E : Type*} [MeasurableSpace E] {r n : ℕ}
+    (T : E → Matrix (Fin r) (Fin n) ℝ) (hT : Measurable T) (i : GramSelectionIndex n) :
+    MeasurableSet {e | ValidGramSelectionIndex (T e) i} := by
+  have hSet : {e | ValidGramSelectionIndex (T e) i} = matrixGramSelectionStratum T i.2 := by
+    ext e
+    simpa [ValidGramSelectionIndex] using (mem_matrixGramSelectionStratum_iff T i.2 e).symm
+  rw [hSet]
+  exact measurableSet_matrixGramSelectionStratum T hT i.2
+
+/-- A target agreeing with measurable functions on a finite measurable cover is measurable. -/
+theorem exists_measurable_eq_of_finset_cover {E Y ι : Type*} [MeasurableSpace E]
+    [MeasurableSpace Y] [Inhabited Y] (D : Set E) (s : Finset ι) (S : ι → Set E)
+    (f : ι → E → Y) (g : E → Y) (hS : ∀ i ∈ s, MeasurableSet (S i))
+    (hf : ∀ i ∈ s, Measurable (f i)) (hcover : ∀ e ∈ D, ∃ i ∈ s, e ∈ S i)
+    (hagree : ∀ i ∈ s, ∀ e ∈ D, e ∈ S i → f i e = g e) :
+    ∃ F : E → Y, Measurable F ∧ ∀ e ∈ D, F e = g e := by
+  classical
+  induction s using Finset.induction_on generalizing D with
+  | empty =>
+      refine ⟨fun _ ↦ default, measurable_const, fun e heD ↦ ?_⟩
+      obtain ⟨i, hi, _⟩ := hcover e heD
+      simp at hi
+  | insert a s ha ih =>
+      have hSa : MeasurableSet (S a) := hS a (by simp)
+      have hfa : Measurable (f a) := hf a (by simp)
+      have hSrest : ∀ i ∈ s, MeasurableSet (S i) := fun i hi ↦ hS i (by simp [hi])
+      have hfrest : ∀ i ∈ s, Measurable (f i) := fun i hi ↦ hf i (by simp [hi])
+      have hcoverRest : ∀ e ∈ D ∩ (S a)ᶜ, ∃ i ∈ s, e ∈ S i := by
+        rintro e ⟨heD, heNotA⟩
+        obtain ⟨i, hi, hei⟩ := hcover e heD
+        rcases Finset.mem_insert.mp hi with rfl | hi
+        · exact (heNotA hei).elim
+        · exact ⟨i, hi, hei⟩
+      have hagreeRest :
+          ∀ i ∈ s, ∀ e ∈ D ∩ (S a)ᶜ, e ∈ S i → f i e = g e :=
+        fun i hi e heD hei ↦ hagree i (by simp [hi]) e heD.1 hei
+      obtain ⟨F, hF, hFeq⟩ := ih (D := D ∩ (S a)ᶜ) hSrest hfrest hcoverRest hagreeRest
+      refine ⟨fun e ↦ if e ∈ S a then f a e else F e, Measurable.ite hSa hfa hF, ?_⟩
+      intro e heD
+      by_cases hea : e ∈ S a
+      · simpa [hea] using hagree a (by simp) e heD hea
+      · simpa [hea] using hFeq e ⟨heD, hea⟩
+
+/-- The total Gram formula associated with one bounded candidate tuple. -/
+def indexedMatrixGramProjector {r n : ℕ} (T : Matrix (Fin r) (Fin n) ℝ)
+    (i : GramSelectionIndex n) : Matrix (Fin r) (Fin r) ℝ :=
+  matrixGramProjector r i.1 (selectedColumns T i.2)
+
+/-- Each fixed bounded candidate supplies a measurable Gram-formula matrix field. -/
+theorem measurable_indexedMatrixGramProjector {E : Type*} [MeasurableSpace E] {r n : ℕ}
+    (T : E → Matrix (Fin r) (Fin n) ℝ) (hT : Measurable T) (i : GramSelectionIndex n) :
+    Measurable fun e ↦ indexedMatrixGramProjector (T e) i :=
+  measurable_matrixGramProjector r i.1 _ (measurable_selectedColumns T hT i.2)
+
+/-- A measurable finite Gram selection agrees pointwise with the exact Euclidean projector. -/
+theorem exists_measurable_indexedMatrixGramProjector {E : Type*} [MeasurableSpace E]
+    {r n : ℕ} (T : E → Matrix (Fin r) (Fin n) ℝ) (hT : Measurable T) :
+    ∃ P : E → Matrix (Fin r) (Fin r) ℝ, Measurable P ∧ ∀ e,
+      (P e).toEuclideanLin = (LinearMap.range (T e).toEuclideanLin).starProjection := by
+  let S : GramSelectionIndex n → Set E := fun i ↦ {e | ValidGramSelectionIndex (T e) i}
+  let f : GramSelectionIndex n → E → Matrix (Fin r) (Fin r) ℝ :=
+    fun i e ↦ indexedMatrixGramProjector (T e) i
+  let g : E → Matrix (Fin r) (Fin r) ℝ :=
+    fun e ↦ Matrix.toEuclideanLin.symm (LinearMap.range (T e).toEuclideanLin).starProjection
+  obtain ⟨P, hP, hPg⟩ := exists_measurable_eq_of_finset_cover Set.univ Finset.univ S f g
+    (fun i _ ↦ by simpa [S] using measurableSet_validGramSelectionIndex T hT i)
+    (fun i _ ↦ by simpa [f] using measurable_indexedMatrixGramProjector T hT i)
+    (fun e _ ↦ by
+      obtain ⟨i, hi⟩ := exists_validGramSelectionIndex (T e)
+      exact ⟨i, Finset.mem_univ _, hi⟩)
+    (fun i _ e _ hi ↦ by
+      apply Matrix.toEuclideanLin.injective
+      simpa [S, f, g, indexedMatrixGramProjector] using
+        hi.matrixGramProjector_selectedColumns_toEuclideanLin_eq)
+  refine ⟨P, hP, ?_⟩
+  intro e
+  rw [hPg e (by simp)]
+  simp [g]
+
+/-- A universal measurable coordinate representative of the column-space projector. -/
+theorem exists_measurable_finiteMatrixGramProjector (r n : ℕ) :
+    ∃ P : Matrix (Fin r) (Fin n) ℝ → Matrix (Fin r) (Fin r) ℝ, Measurable P ∧ ∀ B,
+      (P B).toEuclideanLin = (LinearMap.range B.toEuclideanLin).starProjection := by
+  simpa using exists_measurable_indexedMatrixGramProjector
+    (fun B : Matrix (Fin r) (Fin n) ℝ ↦ B) measurable_id
+
+/-- A fixed finite, measurable Gram-selector representative of every column-space projection. -/
+noncomputable def finiteMatrixGramProjector (r n : ℕ) :
+    Matrix (Fin r) (Fin n) ℝ → Matrix (Fin r) (Fin r) ℝ :=
+  Classical.choose (exists_measurable_finiteMatrixGramProjector r n)
+
+/-- The fixed selector is measurable. -/
+theorem measurable_finiteMatrixGramProjector (r n : ℕ) :
+    Measurable (finiteMatrixGramProjector r n) :=
+  (Classical.choose_spec (exists_measurable_finiteMatrixGramProjector r n)).1
+
+/-- The fixed selector is exactly the Euclidean orthogonal projection onto the column range. -/
+theorem finiteMatrixGramProjector_toEuclideanLin_eq_starProjection (r n : ℕ)
+    (B : Matrix (Fin r) (Fin n) ℝ) :
+    (finiteMatrixGramProjector r n B).toEuclideanLin =
+      (LinearMap.range B.toEuclideanLin).starProjection :=
+  (Classical.choose_spec (exists_measurable_finiteMatrixGramProjector r n)).2 B
+
+/-- Applying the fixed selector to a measurable matrix field is measurable. -/
+theorem Measurable.finiteMatrixGramProjector {E : Type*} [MeasurableSpace E] {r n : ℕ}
+    (T : E → Matrix (Fin r) (Fin n) ℝ) (hT : Measurable T) :
+    Measurable fun e ↦ finiteMatrixGramProjector r n (T e) :=
+  measurable_finiteMatrixGramProjector r n |>.comp hT
 
 end
 

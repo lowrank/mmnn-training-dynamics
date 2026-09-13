@@ -420,10 +420,14 @@ Gram determinant is equivalent to column independence, its maximality stratum
 is measurable, a valid tuple spans the complete source-column space, and its
 explicit Gram projector is exactly the original Euclidean star projection.
 Mathlib's finite spanning-basis theorem also gives at least one such tuple for
-every finite matrix, including rank zero.  The remaining selector step is the
-finite measurable assembly: bound and enumerate those tuples, choose one
-deterministically on the measurable strata, and paste the exact projectors
-across the resulting finite partition.
+every finite matrix, including rank zero.  The finite measurable assembly is
+now compiled: valid tuples are bounded by the source-column count, enumerated
+in a finite candidate type, and pasted by a finite measurable-cover induction
+into a fixed universal matrix selector.  Applied to the literal hidden Taylor
+matrix, that selector is measurable in the outer-weight environment and is
+exactly the star projection onto the named hidden Taylor phase space.  This
+completes the finite selector layer only; it neither supplies a rank-five
+margin nor establishes the later small-ball or analytic tail estimates.
 
 The final deterministic shell handoff is now named at the exact score-energy
 level: either a point or a compactified-chord lower section `q` implies that
