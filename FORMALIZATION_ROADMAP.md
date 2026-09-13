@@ -2033,6 +2033,14 @@ the mesh and remaining thresholds so that this witness is compatible with
 the probability ledger, and then proving ridge and stopped-path estimates,
 remain open.
 
+The deterministic stopped-path reduction is now uniform in time: a single
+post-entry weighted-gradient-energy budget through horizon `N`, together with
+the manuscript radius inequality, puts every iterate through `N` in the same
+Euclidean/Frobenius ball around the entry point.  Thus that future energy
+estimate will yield the required stopping invariant without redoing path
+bookkeeping.  The analytic energy bound, ball-uniform Hessian control, and
+PL inequality themselves are still not supplied.
+
 Three independent finite closures now make the remaining large steps more
 specific.  The full-entry Gaussian budget is bounded by its exact charged
 coordinate count times a common tail cap; a nonzero positive target Fourier
