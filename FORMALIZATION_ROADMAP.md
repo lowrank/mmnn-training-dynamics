@@ -4385,6 +4385,14 @@ orthonormality proof for this intended family and the corresponding rescaled
 finite-matrix fifth-margin certificate; neither is inferred merely from the
 classical name “shifted Legendre.”
 
+The normalized matrix handoff is now compiled as well.  Every row carries
+the same `sqrt (2m + 1)` factor as its test, and the covariance-scaled matrix
+operator is exactly the normalized finite-test map in the conditional
+lower-residual theorem.  Thus one future certificate consisting of normalized
+test orthonormality, a measurable environment event, and a positive fifth
+margin for this explicit matrix will feed the literal residual-floor ledger
+without any further conversion.  This does not construct that certificate.
+
 The residual floor itself is now a named initialized shell event.  Its
 complement is formally contained in the closed small-residual event, so the
 finite-test conditional small-ball theorem supplies its exact failure charge
