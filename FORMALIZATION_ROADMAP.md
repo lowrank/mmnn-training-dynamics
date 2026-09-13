@@ -2057,6 +2057,12 @@ estimate will yield the required stopping invariant without redoing path
 bookkeeping.  The analytic energy bound, ball-uniform Hessian control, and
 PL inequality themselves are still not supplied.
 
+Composing that invariant with the existing stopped-ball estimate now bounds
+the tangent-kernel diagonal at every post-entry iterate through the horizon,
+uniformly in the source input.  This is the exact deterministic input a later
+Hessian comparison can reuse; it does not estimate that Hessian or establish
+descent on its own.
+
 Three independent finite closures now make the remaining large steps more
 specific.  The full-entry Gaussian budget is bounded by its exact charged
 coordinate count times a common tail cap; a nonzero positive target Fourier
