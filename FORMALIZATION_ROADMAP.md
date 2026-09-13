@@ -608,6 +608,15 @@ amplitude/row-weight budget that is small relative to the source-linear
 five-direction margin; no score algebra or hidden differentiation remains
 implicit.
 
+The full finite entry event now instantiates this nonlinear envelope without
+any unstated random-coefficient step: every compactified-score coordinate has
+`|Q_i| <= n^2 * A^2 * W`, and the full row energy is at most
+`r * (n^2 * A^2 * W)^2`.  The proof obtains the unit-frequency condition from
+the packaged support event and uses its literal amplitude and outer-weight
+bounds.  This is an exact deterministic event implication; comparing that
+envelope to the positive source margin remains the final nonlinear
+anti-concentration budget.
+
 The exact geometric handoff is now available on the same compactified chart.
 The physical hidden-coordinate first-kick displacement is defined relative to
 its initialized value, and its quotient off the diagonal or derivative on the
