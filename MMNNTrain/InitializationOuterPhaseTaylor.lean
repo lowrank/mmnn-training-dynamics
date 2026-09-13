@@ -12,6 +12,13 @@ open MeasureTheory Set
 
 noncomputable section
 
+/-- The explicit positive-order derivative envelope for one rescaled outer
+affine phase. -/
+def outerPhaseDerivativeEnvelope {n r : ℕ} (fixed : FixedParameters n r)
+    (trainable : TrainableParameters n r) (k : Fin n) (m : ℕ) : ℝ :=
+  ∑ i, |fixed.outerWeight k i| *
+    ∑ j, |trainable.hiddenWeight i j| * |2 * fixed.innerFrequency j| ^ m
+
 /-- Rescaling commutes with the fixed outer affine map applied to the hidden
 coordinates. -/
 theorem sourceTaylorRescaled_outerPhase {n r : ℕ}
@@ -20,6 +27,17 @@ theorem sourceTaylorRescaled_outerPhase {n r : ℕ}
       fun t => fixed.outerBias k + ∑ i, fixed.outerWeight k i *
         sourceTaylorRescaled (hiddenCoordinate fixed trainable i) t := by
   rfl
+
+/-- The rescaled outer phase is smooth at every finite order. -/
+theorem contDiff_sourceTaylorRescaled_outerPhase {n r : ℕ}
+    (m : ℕ) (fixed : FixedParameters n r) (trainable : TrainableParameters n r) (k : Fin n) :
+    ContDiff ℝ m (sourceTaylorRescaled (outerPhase fixed trainable k)) := by
+  rw [sourceTaylorRescaled_outerPhase]
+  apply contDiff_const.add
+  apply ContDiff.sum
+  intro i _
+  exact contDiff_const.mul
+    (contDiff_sourceTaylorRescaled_hiddenCoordinate m fixed trainable i)
 
 /-- Every positive-order rescaled derivative of an outer phase is controlled
 by the fixed outer row times the hidden-coordinate envelopes. -/
@@ -63,6 +81,25 @@ theorem norm_iteratedDerivWithin_sourceTaylorRescaled_outerPhase_le {n r : ℕ}
         (norm_iteratedDerivWithin_sourceTaylorRescaled_hiddenCoordinate_le m hm
           fixed trainable i y hy)
         (abs_nonneg _)
+
+/-- The outer-phase derivative envelope is nonnegative. -/
+theorem outerPhaseDerivativeEnvelope_nonneg {n r : ℕ}
+    (fixed : FixedParameters n r) (trainable : TrainableParameters n r) (k : Fin n) (m : ℕ) :
+    0 ≤ outerPhaseDerivativeEnvelope fixed trainable k m := by
+  unfold outerPhaseDerivativeEnvelope
+  exact Finset.sum_nonneg fun i _ => mul_nonneg (abs_nonneg _)
+    (Finset.sum_nonneg fun j _ => mul_nonneg (abs_nonneg _) (pow_nonneg (abs_nonneg _) _))
+
+/-- The named outer-phase envelope controls every positive-order rescaled
+derivative. -/
+theorem norm_iteratedDerivWithin_sourceTaylorRescaled_outerPhase_le_envelope {n r : ℕ}
+    (m : ℕ) (hm : 0 < m) (fixed : FixedParameters n r)
+    (trainable : TrainableParameters n r) (k : Fin n) (y : ℝ)
+    (hy : y ∈ Icc (0 : ℝ) 1) :
+    ‖iteratedDerivWithin m (sourceTaylorRescaled (outerPhase fixed trainable k))
+        (Icc 0 1) y‖ ≤ outerPhaseDerivativeEnvelope fixed trainable k m := by
+  simpa only [outerPhaseDerivativeEnvelope] using
+    norm_iteratedDerivWithin_sourceTaylorRescaled_outerPhase_le m hm fixed trainable k y hy
 
 /-- An actual outer phase belongs to normalized source `L²`. -/
 theorem outerPhase_memLpTwo {n r : ℕ}

@@ -573,6 +573,15 @@ This completes the linear analytic layers.  The next, genuinely new task is
 to apply Mathlib's Faà di Bruno theorem to the final outer sine, and to bound
 the resulting finite partition sum economically.
 
+That Faà di Bruno step is now compiled.  Mathlib expresses every rescaled
+outer-feature derivative as a finite ordered-partition sum; bounding the
+sine derivative by one and each factor by the named outer-phase envelope
+gives an exact, finite derivative envelope and hence a direct factorial
+normalized-`L²` Taylor bound for every literal `outerFeature`.  The remaining
+analytic work is quantitative rather than structural: bound this envelope on
+the actual initialization event, do the same for cosine-weighted response
+columns, and assemble the simultaneous Hilbert--Schmidt compression tail.
+
 For every fixed non-amplitude environment, the Gaussian part of the displayed
 finite split is now a direct Mathlib consequence rather than a new
 probability development.  The standardized Euclidean vector has covariance

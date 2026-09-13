@@ -68,6 +68,7 @@ The modules below compile with Lean `v4.34.0-rc2` and Mathlib
 | Weighted affine-sine Taylor envelope | `InitializationAffineSineSumTaylor.lean`, `norm_sub_affineSineSum_sourceTaylorPolynomialTestL2_le` | proved: a finite weighted sum has degree-`≤ M` Taylor candidate with normalized-`L²` error at most `(sum_j |a_j| |2 omega_j|^(M+1)) / M!`; this is the varying part of a hidden coordinate, but not its outer-sine composition |
 | Actual hidden-coordinate Taylor envelope | `InitializationHiddenCoordinateTaylor.lean`, `norm_sub_hiddenCoordinate_sourceTaylorPolynomialTestL2_le` | proved: the MMNN hidden coordinate has the preceding weighted bound with its literal hidden weights and fixed inner frequencies; its bias cancels at every positive derivative order; this does not analyze the outer phase or sine |
 | Actual outer-phase Taylor envelope | `InitializationOuterPhaseTaylor.lean`, `norm_sub_outerPhase_sourceTaylorPolynomialTestL2_le` | proved: the MMNN outer affine phase has degree-`≤ M` Taylor candidate controlled by its fixed outer row times the literal hidden-coordinate envelopes; this completes the linear layers but not `sin (outerPhase)` |
+| Actual outer-feature Taylor envelope | `InitializationOuterFeatureTaylor.lean`, `norm_sub_outerFeature_sourceTaylorPolynomialTestL2_le` | proved: Mathlib Faà di Bruno gives a direct degree-`≤ M` Taylor candidate for `sin (outerPhase)`, with an explicit finite ordered-partition derivative envelope; no probabilistic coefficient event or simultaneous field tail is yet supplied |
 | Scalar polynomial best approximation | `InitializationShiftedLegendrePolynomialApproximation.lean`, `norm_sub_shiftedLegendreL2StarProjection_le_sourcePolynomialTestL2` | proved: for any installed orthogonal-projection instance, the scalar shifted-Legendre star projection is no farther than any degree-`≤ M` affine polynomial candidate; this does not construct a source-field candidate or bound an analytic tail |
 | Hilbert polynomial-candidate assembly | `InitializationShiftedLegendreHilbertCandidate.lean`, `sum_shiftedLegendreHilbertSingleLinearMap_sourcePolynomialTestL2_mem` | proved: the finite sum of canonical output/response injections of degree-`≤ M` scalar polynomial candidates belongs to the exact Hilbert compression subspace; no source-field approximation or analytic tail estimate |
 | Hilbert polynomial best approximation | `InitializationShiftedLegendreHilbertApproximation.lean`, `norm_sub_shiftedLegendreL2HilbertStarProjection_le_polynomialCandidate` | proved: for any installed orthogonal-projection instance, the finite Hilbert shifted-Legendre star projection is no farther than the assembled degree-`≤ M` polynomial candidate field; no source-specific candidate or error estimate |
@@ -371,6 +372,16 @@ remainder in normalized `L²`.  Thus the analytic work has reached the exact
 argument of each outer sine.  It has not yet established any derivative bound
 for the outer sine itself.
 
+The final outer-sine derivative step is now also proved, using Mathlib's
+installed Faà di Bruno theorem rather than a custom nested-derivative
+expansion.  For each order it gives the exact finite sum over ordered
+partitions of products of the outer-phase envelopes; the sine derivative
+factor is bounded by one.  The generic Taylor bridge consequently gives a
+direct normalized-`L²` remainder for each actual outer feature.  This is a
+deterministic columnwise statement: it does not bound the partition sum on a
+high-probability coefficient event, assemble output/response components, or
+establish the source `H^10`/Hilbert--Schmidt tail.
+
 The subsequent finite projection is now placed in the correct Hilbert space.
 The repository's raw `L² × (Fin r → L²)` product has neither the required
 Hilbert nor Borel structure, so the field pair is instead realized as the
@@ -635,8 +646,12 @@ After carrying the envelope through the fixed outer affine phase it is
 **16,469** module lines, **173** facade-import lines, and **248** audit lines
 (**16,890 Lean lines** total).
 
+After applying Faà di Bruno to the actual outer sine it is **16,620** module
+lines, **174** facade-import lines, and **250** audit lines (**17,044 Lean
+lines** total).
+
 An axiom-free formalization of the entire source theorem is still estimated at
-**25,000--45,000 Lean lines**, so approximately **8,110--28,110 additional
+**25,000--45,000 Lean lines**, so approximately **7,956--27,956 additional
 lines** from this milestone.  The range is intentionally wide: the
 unformalized conditional Gaussian split, finite target parametrix/empirical
 ridge, and uniform stopped-ball tangent/Hessian analysis dominate both proof
