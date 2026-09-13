@@ -432,6 +432,14 @@ argument.  Extending it to the actual residual still requires the manuscript's
 low-spectral-residual/shell mechanism; the residual is not automatically a
 target-space vector.
 
+The determinant/trace interface has now been composed through this transfer:
+at nonzero width, a supplied high-Gram certificate yields the literal
+initialized-covariance coefficient
+`d / (T * max 1 E) - (2 (delta + tau) + (delta + tau)²)` on the target
+subspace.  This closes only a repeated deterministic handoff.  Establishing
+positive `d`, a controlled `T`, and a Taylor error small enough to retain a
+positive coefficient is still the unresolved analytic certificate.
+
 The required deterministic extension is now isolated generically: for a
 positive self-adjoint operator of norm at most one, a lower form at a vector
 `g` implies a lower form at any `f` after the explicit loss
