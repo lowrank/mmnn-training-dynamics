@@ -823,6 +823,13 @@ shows the exact actual hidden derivative event has a finite tail series across
 all rows and orders.  The sole hidden-event gap is now the zeroth coefficient
 (together with an explicit small, rather than merely finite, failure budget).
 
+The full-entry event now supplies that zeroth coefficient deterministically.
+Its existing coordinate bounds and `|sin| ≤ 1` give the actual source-rescaled
+hidden value at the Taylor center the bound `((n : ℝ) + 1) H`.  Therefore the
+hidden majorant can be instantiated on the intersection of full entry and the
+factorial positive-order event; proving a useful probability lower bound for
+that intersection is the remaining probability bookkeeping.
+
 The same scale now survives the finite combinatorial step: all hidden rows
 and any selected finite set of positive orders have the corresponding
 explicit deterministic-block union bound.  This is the maximal finite
