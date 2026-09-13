@@ -4336,6 +4336,22 @@ for the residual-floor shell, but not its analytic certification: measurable
 dependence of the frozen residual, a useful good event, test contraction, and
 the uniform fifth margin are still hypotheses that must be constructed.
 
+The test-contraction hypothesis has now been eliminated for the natural
+choice of an orthonormal finite `L²` family.  Mathlib's finite Bessel
+inequality proves that the finite analysis map is contractive, and the
+frozen and conditional residual small-ball theorems expose this as a
+specialized interface.  The remaining residual-side certificates are therefore
+only joint scalar-norm measurability and a useful fifth singular-value margin
+on a measurable environment event.
+
+The projected-high fifth-margin module should not be used as a probability
+bound for the relative-residual shell: it upper-bounds the event that the
+projected high output is *small*, while that shell requires this same event to
+be likely.  It remains a valid anti-concentration certificate, but it cannot
+close the initialized target-projection good event by a union bound.  A new
+upper-tail or first-kick alignment mechanism is required for that numerator;
+the residual-floor bound above addresses only the denominator.
+
 ## Verification policy
 
 - Each modified Lean module is checked directly with its own `lake build`

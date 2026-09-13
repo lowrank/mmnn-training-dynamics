@@ -34,6 +34,23 @@ theorem sourceInitialAmplitudeOutputFiniteTestPostcompose_apply {m : ℕ}
     (f : Lp ℝ 2 normalizedIntervalMeasure) (j : Fin m) :
     sourceInitialAmplitudeOutputFiniteTestPostcompose tests f j = inner ℝ (tests j) f := rfl
 
+/-- Orthonormal normalized-`L²` tests define a contractive finite analysis
+map, by Mathlib's finite Bessel inequality. -/
+theorem norm_sourceInitialAmplitudeOutputFiniteTestPostcompose_le_of_orthonormal {m : ℕ}
+    (tests : Fin m → Lp ℝ 2 normalizedIntervalMeasure) (htests : Orthonormal ℝ tests)
+    (f : Lp ℝ 2 normalizedIntervalMeasure) :
+    ‖sourceInitialAmplitudeOutputFiniteTestPostcompose tests f‖ ≤ ‖f‖ := by
+  apply (sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)).mp
+  rw [EuclideanSpace.real_norm_sq_eq]
+  calc
+    ∑ i, (sourceInitialAmplitudeOutputFiniteTestPostcompose tests f i) ^ 2 =
+        ∑ i, ‖inner ℝ (tests i) f‖ ^ 2 := by
+      apply Finset.sum_congr rfl
+      intro i _
+      rw [sourceInitialAmplitudeOutputFiniteTestPostcompose_apply, Real.norm_eq_abs,
+        sq_abs]
+    _ ≤ ‖f‖ ^ 2 := by simpa using htests.sum_inner_products_le f (s := Finset.univ)
+
 /-- The initial residual expressed in standardized source-amplitude coordinates,
 with the complementary environment frozen. -/
 def sourceInitialResidualL2Field (target : RealTrigPolynomial) {n r : ℕ}
@@ -185,6 +202,26 @@ theorem measure_sourceInitialResidualL2Field_norm_le_of_finiteTests_fifthMargin
         exact (hcontractive _).trans hz
     _ ≤ _ := target.measure_sourceInitialResidualL2FiniteTestField_norm_le
       hn e tests hsigma hsingular
+
+/-- The contractivity certificate in the preceding residual small-ball bound
+is automatic for an orthonormal finite test family. -/
+theorem measure_sourceInitialResidualL2Field_norm_le_of_orthonormal_finiteTests_fifthMargin
+    (target : RealTrigPolynomial) {m n r : ℕ} (hn : n ≠ 0)
+    (e : NonAmplitudeEnvironment n r)
+    (tests : Fin m → Lp ℝ 2 normalizedIntervalMeasure) (htests : Orthonormal ℝ tests)
+    {sigma u : ℝ} (hsigma : 0 < sigma)
+    (hsingular : sigma ≤ LinearMap.singularValues
+      ((Real.sqrt (1 / 3 : ℝ) •
+        (sourceInitialAmplitudeOutputFiniteTestPostcompose tests).comp
+          (sourceInitialAmplitudeOutputL2HilbertEuclideanContinuousLinearMap e)).toLinearMap) 4) :
+    (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+      {z | ‖target.sourceInitialResidualL2Field e
+        (initializationStandardizedOutputAmplitudeEuclideanVector n r z)‖ ≤ u} ≤
+      (ENNReal.ofReal ((√(2 * Real.pi) * sigma)⁻¹) * ENNReal.ofReal (2 * u)) ^ 5 := by
+  exact target.measure_sourceInitialResidualL2Field_norm_le_of_finiteTests_fifthMargin
+    hn e tests
+    (norm_sourceInitialAmplitudeOutputFiniteTestPostcompose_le_of_orthonormal tests htests)
+    hsigma hsingular
 
 end RealTrigPolynomial
 

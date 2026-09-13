@@ -208,6 +208,31 @@ theorem measure_initialization_residualL2_norm_le_of_on
       (initializationStandardizedOutputAmplitudeEuclideanVector n r z) ≤ u
   rw [← target.sourceInitialResidualL2Norm_initialized_eq_residualL2_norm hn z]
 
+/-- For an orthonormal finite family, the residual lower-shell bound needs no
+separate test-contraction certificate. -/
+theorem measure_initialization_residualL2_norm_le_of_on_of_orthonormal
+    (target : RealTrigPolynomial) {m n r : ℕ} (hn : n ≠ 0)
+    (tests : Fin m → Lp ℝ 2 normalizedIntervalMeasure) (htests : Orthonormal ℝ tests)
+    (E : Set (NonAmplitudeEnvironment n r)) (hE : MeasurableSet E)
+    (hresidualMeasurable : Measurable
+      (fun ex : NonAmplitudeEnvironment n r × InitialAmplitudeEuclideanSpace n ↦
+        target.sourceInitialResidualL2Norm ex.1 ex.2))
+    {sigma u : ℝ} (hsigma : 0 < sigma)
+    (hsingular : ∀ e ∈ E, sigma ≤ LinearMap.singularValues
+      ((Real.sqrt (1 / 3 : ℝ) •
+        (sourceInitialAmplitudeOutputFiniteTestPostcompose tests).comp
+          (sourceInitialAmplitudeOutputL2HilbertEuclideanContinuousLinearMap e)).toLinearMap) 4) :
+    (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+      {z | ‖residualL2 (decodeInitialization z).1 (decodeInitialization z).2
+        target.continuous_eval‖ ≤ u} ≤
+      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).map
+        (nonAmplitudeEnvironmentTuple n r) Eᶜ +
+      (ENNReal.ofReal ((√(2 * Real.pi) * sigma)⁻¹) * ENNReal.ofReal (2 * u)) ^ 5 := by
+  exact target.measure_initialization_residualL2_norm_le_of_on
+    hn tests
+    (norm_sourceInitialAmplitudeOutputFiniteTestPostcompose_le_of_orthonormal tests htests)
+    E hE hresidualMeasurable hsigma hsingular
+
 end RealTrigPolynomial
 
 end
