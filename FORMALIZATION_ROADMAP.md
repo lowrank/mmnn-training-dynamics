@@ -2168,6 +2168,12 @@ probability `1 - 2 n^(-q)` and both named-degree tail bounds.  This exposes
 the failure exponent cleanly, but still does not prove that a chosen `q` is
 compatible with the mesh-dependent degree, ridge, or stopped-path budgets.
 
+On the same inverse-polynomial event, the actual source operator has the
+named high-sector approximation with residual `tolerance + tau` and range
+rank at most `(r + 1) (M + 1)`.  This is an explicit polynomial-probability
+compactness statement, not yet a covariance approximation or a training
+certificate.
+
 At that same general-`delta` degree, the event also carries the high-sector
 source approximation: for any positive spectral threshold `tau`, its residual
 is at most `tolerance + tau` and its range rank is at most
