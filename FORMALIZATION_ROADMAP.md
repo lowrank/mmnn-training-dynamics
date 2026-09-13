@@ -2295,6 +2295,15 @@ ledger and covariance approximation are synchronized on one event.  This
 still gives no lower spectrum for the random finite-rank Gram, no
 width-uniform degree calibration, and no stopped-path comparison.
 
+The exact conditional ridge handoff is now also in place: any lower quadratic
+bound `kappa` for that high-sector output Gram transfers to the raw
+initialized covariance with loss
+`2 (delta + tau) + (delta + tau)²`.  This reuses the generic
+operator-perturbation lower-form lemma rather than reproving covariance
+algebra.  The high-sector lower bound is still an explicit hypothesis—the
+substantial population/empirical parametrix step, not a consequence of the
+finite-rank approximation.
+
 That comparison now has a deterministic operator-norm stability lemma.  Two
 bounded finite `L²` feature families with coordinatewise error at most
 `epsilon` have normalized covariance operators within `2 B epsilon`; for
