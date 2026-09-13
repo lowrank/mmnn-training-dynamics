@@ -4359,6 +4359,17 @@ complement is formally contained in the closed small-residual event, so the
 finite-test conditional small-ball theorem supplies its exact failure charge
 without a strict-inequality conversion at later union-bound sites.
 
+That lower-residual shell is now intersected with full entry and given its
+combined real probability ledger: the finite coordinate Gaussian charge is
+added to the environment-complement plus fifth-power finite-test small-ball
+charge.  On this joint event, the residual floor discharges the *relative
+first-kick movement* premise in the existing determinant-to-post-kick-PL
+theorem whenever the displayed absolute movement radius is at most
+`rho * residualFloor`.  This is a genuine composition of the denominator
+control with the first-kick route, but it still leaves the raw
+target-projection residual condition, the direct-Taylor/Gram certificates,
+and the adaptive post-entry tail as separate unresolved analytic inputs.
+
 The projected-high fifth-margin module should not be used as a probability
 bound for the relative-residual shell: it upper-bounds the event that the
 projected high output is *small*, while that shell requires this same event to
