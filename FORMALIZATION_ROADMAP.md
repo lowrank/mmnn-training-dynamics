@@ -617,6 +617,14 @@ bounds.  This is an exact deterministic event implication; comparing that
 envelope to the positive source margin remains the final nonlinear
 anti-concentration budget.
 
+One part of the missing mesh argument is now quantitative: on the diagonal
+subchart, the compactified chord (equivalently the left derivative) is
+one-Lipschitz in its source coordinate under the unit-frequency event.  The
+proof reuses Mathlib's cosine Lipschitz estimate and normalized finite-sum
+averaging.  It intentionally does not claim a modulus for simultaneous
+changes of both chord endpoints or for the source-field postcomposition; a
+finite cover of the full compact chart still requires those estimates.
+
 The exact geometric handoff is now available on the same compactified chart.
 The physical hidden-coordinate first-kick displacement is defined relative to
 its initialized value, and its quotient off the diagonal or derivative on the
