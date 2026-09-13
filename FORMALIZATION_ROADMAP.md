@@ -1935,6 +1935,18 @@ translate the high-probability full-hidden disk event into a
 complementary-environment uniform coefficient bound and make the bound
 simultaneous over a disk before using a row or output union.
 
+The first half of that realization is now explicit.  For a fixed complex
+point, there is a measurable finite-row environment event asserting the
+uniform coefficient bound; membership in the actual full-hidden disk event
+implies membership in it with the displayed hidden envelope.  Independently,
+the conditional kernel integration lemma now bounds the simultaneous event
+``environment lies in any measurable coefficient-bound set and the complex
+row tail occurs'' by the zero-safe Gaussian cap times the environment-set
+measure.  The remaining composition is to specialize that measurable set to
+the full-hidden-induced bound uniformly over a disk and to combine its tail
+with the full-hidden failure ledger.  No disk-uniform outer-field theorem has
+yet been inferred.
+
 Three independent finite closures now make the remaining large steps more
 specific.  The full-entry Gaussian budget is bounded by its exact charged
 coordinate count times a common tail cap; a nonzero positive target Fourier
