@@ -2100,6 +2100,12 @@ missing population shell/parametrix lower bound and its empirical/stopped-path
 comparison are unchanged; this bridge only removes duplicate tangent-energy
 algebra from that future proof.
 
+The same normalized output covariance now has the complementary elementary
+upper bound `⟪C f,f⟫ <= ||f||²`: every outer sine feature has normalized
+`L²` norm at most one, and finite Cauchy--Schwarz averages its correlations.
+This supplies a reusable perturbation scale for a future covariance
+comparison, but cannot furnish the missing lower ridge estimate.
+
 ## Verification policy
 
 - Each modified Lean module is checked directly with its own `lake build`
