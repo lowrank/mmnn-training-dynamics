@@ -3714,6 +3714,14 @@ over `Fin n`.  Outside that event, Lean recovers every inequality
 supplies a usable probability ledger for the cap, although its usefulness
 still depends on selecting `B` against the net and covariance bad-event costs.
 
+Those two ledgers are now combined in one finite bad event: failure of either
+the covariance-net inequalities or the simultaneous standardized-amplitude
+cap.  Its measure is at most the supplied covariance failure budget plus the
+literal amplitude union tail, and its complement yields
+`kappa - 2 * B^2 * delta` on the supplied unit cover.  No new covariance tail
+or net has been assumed implicitly; the required finite-net energy certificate
+is still the principal remaining input to this joint event.
+
 The finite five-score initialization ledger now closes at the literal
 nonlinear score, under one explicitly named frozen-factor certificate.  The
 factorial full-entry event and its countable all-positive-order tail are
