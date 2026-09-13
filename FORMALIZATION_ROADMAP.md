@@ -2036,10 +2036,13 @@ residual, and the residual is at most
 displayed radius-seven outer-feature amplitude.  This expression bounds both
 the Euclidean direct-Taylor error operator and its direct-Taylor null sector.
 For fixed scalar parameters it also has a nonquantitative degree witness at
-every positive tolerance.  It is not a logarithmic degree schedule: choosing
-the mesh and remaining thresholds so that this witness is compatible with
-the probability ledger, and then proving ridge and stopped-path estimates,
-remain open.
+every positive tolerance.  Its generic scalar factor now additionally has
+the explicit choice `10 + ceil(4 log((4^11 11! C)/tolerance))`, where `C` is
+the positive residual amplitude, obtained by a library exponential-over-
+polynomial bound.  This still does not establish the manuscript rate:
+choosing the mesh and remaining thresholds so that the residual is compatible
+with the probability ledger, and then proving ridge and stopped-path
+estimates, remain open.
 
 The mesh dependency in this tail is now exposed rather than absorbed in an
 unnamed constant.  A certificate
