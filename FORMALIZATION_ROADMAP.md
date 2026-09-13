@@ -2021,6 +2021,18 @@ their literal finite union-bound terms.  Hence this is an honest initialized
 outer-feature event with a calibrated hidden core, not a selection of the
 remaining thresholds or a high-probability main-theorem estimate.
 
+The radius-seven Cauchy field now has its complete deterministic scalar tail:
+the Hilbert--Schmidt envelope factors exactly as `(1/2)^(M+1)` times a
+residual, and the residual is at most
+`sqrt(11) A_out (M+1)^11 sqrt(1 + r W^2)`, where `A_out` is the already
+displayed radius-seven outer-feature amplitude.  This expression bounds both
+the Euclidean direct-Taylor error operator and its direct-Taylor null sector.
+For fixed scalar parameters it also has a nonquantitative degree witness at
+every positive tolerance.  It is not a logarithmic degree schedule: choosing
+the mesh and remaining thresholds so that this witness is compatible with
+the probability ledger, and then proving ridge and stopped-path estimates,
+remain open.
+
 Three independent finite closures now make the remaining large steps more
 specific.  The full-entry Gaussian budget is bounded by its exact charged
 coordinate count times a common tail cap; a nonzero positive target Fourier
