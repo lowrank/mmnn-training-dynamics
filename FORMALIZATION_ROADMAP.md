@@ -429,6 +429,15 @@ exactly the star projection onto the named hidden Taylor phase space.  This
 completes the finite selector layer only; it neither supplies a rank-five
 margin nor establishes the later small-ball or analytic tail estimates.
 
+The selected phase now also reaches the existing all-row conditional Gaussian
+interface.  Its complementary measurable coordinate field is literally
+`I - P`; specializing the parametric outer-matrix kernel gives the actual
+pair `(P(e) W, (I - P(e)) W)` as a conditional distribution given the complete
+outer-free environment, and every such fiber is jointly Gaussian.  This is a
+distributional interface, not the missing adaptive independence theorem after
+revealing `P(e) W`; it supplies neither a rank-five covariance margin nor a
+score small-ball estimate.
+
 The final deterministic shell handoff is now named at the exact score-energy
 level: either a point or a compactified-chord lower section `q` implies that
 the corresponding squared simultaneous hidden displacement is at least
