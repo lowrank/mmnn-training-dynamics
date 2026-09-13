@@ -245,6 +245,11 @@ coefficientSum)`.  This is separate from the hidden-curve bound and is the
 right interface for keeping a full trainable block inside a later stopped
 ball.
 
+The exact trainable-distance identity now packages all four blocks into one
+time-one squared-distance bound: `eta^2` times the finite gradient-norm
+envelope.  It is a concrete movement budget for the actual first update, but
+cannot by itself prove the multi-step stopped-ball radius required later.
+
 Combining the output-coordinate movements with their entry bounds now gives
 post-kick output-bias and amplitude envelopes.  This is the economical
 precondition for later time-one residual regularity: no network expansion or

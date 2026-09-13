@@ -92,6 +92,7 @@ The modules below compile with Lean `v4.34.0-rc2` and Mathlib
 | Full entry first-kick hidden-coordinate movement | `InitializationFirstKickHiddenMovement.lean`, `fullEntryEvent_abs_hiddenCoordinate_populationGradientStep_sub_le` | proved as `2 n |η| (n A W) (B + n A + coefficientSum)` from the exact inner-kernel identity; upper bound only |
 | Full entry first-kick hidden parameter movement | `InitializationFirstKickHiddenParameterMovement.lean`, `fullEntryEvent_abs_hiddenWeight_populationGradientStep_sub_le` | proved as `|η| (n A W) (B + n A + coefficientSum)` by exact coordinate update; no shell claim |
 | Full entry post-kick output-block envelopes | `InitializationFirstKickOutputBounds.lean`, `fullEntryEvent_abs_populationGradientStep_outputAmplitude_le` | proved as entry bounds plus the exact movement scalar; no post-kick regularity or lower bound |
+| Full entry first-kick squared trainable distance | `InitializationFirstKickTrainableDistance.lean`, `fullEntryEvent_trainableDistanceSq_populationGradientStep_le` | proved from exact distance identity and four-block gradient-norm envelope; no stopped-ball claim |
 | Exact simultaneous four-block update | `Training.lean`, `IsExactSimultaneousGD` | defined and coordinate equations proved |
 | Concrete scheduled MMNN run and its loss trace | `Run.lean`, `ScheduledMMNNRun.lossTrace` | defined and nonnegativity proved |
 | Post-entry reindexing of the exact update | `ScheduledMMNNRun.postEntry_exact_update` | proved |

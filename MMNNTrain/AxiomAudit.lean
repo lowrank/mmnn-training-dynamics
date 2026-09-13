@@ -78,6 +78,7 @@ contains no user axioms for the three exported theorems below. -/
 #print axioms MMNNTrain.fullEntryEvent_abs_hiddenWeight_populationGradientStep_sub_le
 #print axioms MMNNTrain.fullEntryEvent_abs_populationGradientStep_outputBias_le
 #print axioms MMNNTrain.fullEntryEvent_abs_populationGradientStep_outputAmplitude_le
+#print axioms MMNNTrain.fullEntryEvent_trainableDistanceSq_populationGradientStep_le
 #print axioms MMNNTrain.initialization_outerWeight_row_weighted_variance
 #print axioms MMNNTrain.initialization_outerWeight_cross_moment_zero
 #print axioms MMNNTrain.initialization_outerWeight_second_moment
