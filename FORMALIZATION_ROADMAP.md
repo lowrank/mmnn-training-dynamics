@@ -2185,6 +2185,13 @@ reference output-covariance ridge to a lower bound with ridge loss
 population/empirical comparison will use; the reference ridge and the random
 feature approximation are still the central missing inputs.
 
+Composing that transfer with the existing output-covariance PL lemma now
+gives the actual population-gradient PL inequality at the residual, with
+coefficient `n * 2 * (kappa - 2 epsilon)`.  No positivity of the degraded
+coefficient is assumed or hidden: establishing a useful positive ridge still
+requires the missing population lower bound and a sufficiently small random
+feature error.
+
 ## Verification policy
 
 - Each modified Lean module is checked directly with its own `lake build`
