@@ -2295,6 +2295,12 @@ its rank bound `(r + 1) (M + 1)` to the output map.  A covariance perturbation
 estimate and, crucially, a population or empirical lower ridge are still
 required before this can address the theorem's covariance provider.
 
+The same source factorization now gives the stronger operator statement that
+the raw initialized normalized output covariance has norm at most one at
+nonzero width.  It is just the product of the contractive output map and its
+adjoint, and will control cross terms when a future low-spectral-residual
+argument extends target-space coercivity.  It remains an upper bound only.
+
 The needed operator comparison is now available in a reusable Hilbert-space
 form: if an operator of norm at most one is within `epsilon` of another, their
 output Grams differ in operator norm by at most `2 epsilon + epsilon²`.  The
