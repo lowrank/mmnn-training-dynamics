@@ -266,6 +266,12 @@ finite expansion and the existing mode identities, avoiding an expensive
 double-sum Parseval detour.  It provides target-space coordinates for later
 parametrix work but does not establish the required covariance inversion.
 
+Expanding only the second target factor then yields the exact finite
+population-norm identity: the constant coefficient is squared with weight
+one, and every positive sine/cosine coefficient is squared with weight one
+half.  This formalizes the source's fixed-target normalization bookkeeping;
+it still does not control the random MMNN covariance on that target space.
+
 The target population norm is now also bounded directly by its finite
 coefficient `ℓ¹` envelope.  This is useful deterministic input for entry-loss
 bookkeeping but does not impose the source theorem's separate normalization

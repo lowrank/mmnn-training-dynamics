@@ -70,6 +70,7 @@ import MMNNTrain.StoppedPath
 import MMNNTrain.TargetRegularity
 import MMNNTrain.TargetMean
 import MMNNTrain.TargetCoefficientRecovery
+import MMNNTrain.TargetExactPopulationNorm
 import MMNNTrain.TargetPopulationBounds
 import MMNNTrain.TargetChordBounds
 import MMNNTrain.TrigonometricOrthogonality
