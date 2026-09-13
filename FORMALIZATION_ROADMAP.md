@@ -493,6 +493,15 @@ ambient compression-error bound.  This is the economic interface at which a
 future `H^10` Hilbert--Schmidt tail will enter; it is not a claim that the
 source tail has been proved in `L²` or `H^10`.
 
+The complementary `L²` best-approximation interface is now proved too: the
+ambient finite compression is no farther from `L_0 xi` than any member of the
+finite componentwise shifted-Legendre subspace.  This uses Mathlib's
+orthogonal-projection minimum directly and gives the economic handoff for a
+future Taylor or ellipse candidate.  The unresolved work is deliberately
+kept separate: polynomial membership, an analytic norm estimate, the
+interval `H^10` realization, and the inverse inequality are not supplied by
+this `L²` lemma.
+
 For every fixed non-amplitude environment, the Gaussian part of the displayed
 finite split is now a direct Mathlib consequence rather than a new
 probability development.  The standardized Euclidean vector has covariance
@@ -517,9 +526,9 @@ large development, Mathlib's complex Taylor-series geometric approximation
 and Cauchy derivative bounds could yield a finite degree-`M` compression with
 the same `(r + 1)(M + 1)` dimension.  It can enter the proof only after a
 formal bridge proves the exact approximation interface needed here.  In
-particular, Taylor degree membership is insufficient: the route still needs
-an inverse inequality and a best-approximation bridge to the exact Legendre
-`H^10` tail.  It is a plan, not a replacement claim for the manuscript's
+particular, Taylor degree membership is insufficient: the now-compiled `L²`
+best-approximation bridge still needs an inverse inequality to yield the
+exact Legendre `H^10` tail.  It is a plan, not a replacement claim for the manuscript's
 Legendre projector.  Mathlib has the reusable `L²` best-approximation,
 degree-span, Taylor-remainder, and geometric-tail APIs, but no interval
 Sobolev norm, Legendre approximation theorem, or inverse inequality.  The

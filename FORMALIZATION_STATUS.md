@@ -65,6 +65,7 @@ The modules below compile with Lean `v4.34.0-rc2` and Mathlib
 | Source Gram operator | `InitializationAmplitudeSourceGram.lean`, `sourceShiftedLegendreL2HilbertEuclideanGram_isPositive` | proved: `S_0^* S_0` is symmetric positive, has exactly `ker S_0`, and its range has rank at most `(r + 1)(M + 1)` |
 | Source threshold subspaces and contraction | `InitializationAmplitude{ThresholdSubspaces,ThresholdContraction}.lean`, `opNorm_sourceShiftedLegendreL2HilbertEuclideanCompression_comp_sourceSmallSingularProjection_le` | proved: actual high/small/null Gram-eigenspace subspaces, orthogonal projectors and ranges, active rank bound, `P_h + P_s + P_0 = I`, `S_0 P_0 = 0`, and `||S_0 P_s||_op <= tau`; no analytic `H^10` transfer or conditional Gaussian split |
 | Compression-error transfer to the null sector | `InitializationAmplitudeCompressionTailTransfer.lean`, `opNorm_sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap_comp_sourceNullSingularProjection_le_of_compressionError` | proved in the current ambient `L²` realization: `L_0 P_0 = (L_0-S_0)P_0`, so any supplied ambient operator-norm compression bound controls the null sector; this does not supply the required `H^10` Hilbert--Schmidt tail |
+| Finite-compression best approximation | `InitializationAmplitudeCompressionApproximation.lean`, `norm_sub_sourceShiftedLegendreL2HilbertEuclideanCompressionAmbient_le` | proved in ambient `L²`: the actual Legendre compression is no farther from `L_0 xi` than any supplied member of its finite shifted-Legendre subspace; this is an interface for a future analytic approximant, not an `H^10` tail or polynomial-membership theorem |
 | Fixed-projector Gaussian split | `InitializationAmplitudeProjectedGaussian.lean`, `initialization_sourceThresholdProjectedAmplitude_iIndepFun` | proved: the standardized Euclidean amplitude vector is independent of the complete complementary initialization tuple; for every fixed environment, positive threshold, and nonzero width, `P_h xi`, `P_s xi`, and `P_0 xi` are jointly Gaussian, mutually independent, and have the exact projected covariance bilinear form; this is not yet a conditional-law statement for the random environment |
 | Initialization Gaussian first and second moments | `InitializationMoments.lean`, `initialization_outerWeight_variance` | proved from Mathlib's exact Gaussian laws |
 | Initialization one-coordinate Gaussian tails | `InitializationTails.lean`, `initialization_outerWeight_measure_ge_le` | proved from Mathlib's sub-Gaussian MGF theorem; high-dimensional concentration remains open |
@@ -340,6 +341,14 @@ This is deliberately a reduction, not the manuscript's estimate: the latter
 is an `H^10` Hilbert--Schmidt tail and can instantiate this pattern only after
 the interval Sobolev realization and analytic tail are formalized.
 
+The exact `L²` best-approximation bridge is now compiled as well: for every
+field `g` in the finite componentwise shifted-Legendre subspace, the ambient
+compression error of `L_0 xi` is at most `||L_0 xi - g||`.  It packages
+Mathlib's orthogonal-projection minimum once, so a later Taylor/ellipse
+candidate need only establish finite-subspace membership and an analytic
+norm bound.  It does not establish either prerequisite, and it makes no
+statement in `H^10`.
+
 The Gaussian part of the finite split is now also proved for each fixed
 environment.  The standardized Euclidean amplitude vector has covariance
 `I/3`; Mathlib's Gaussian independence criterion then turns the pairwise
@@ -467,8 +476,12 @@ After carrying amplitude/environment independence through standardization and
 the Euclidean equivalence it is **15,501** module lines, **160** facade-import
 lines, and **222** audit lines (**15,883 Lean lines** total).
 
+After adding the reusable ambient `L²` best-approximation bridge it is
+**15,547** module lines, **161** facade-import lines, and **224** audit lines
+(**15,932 Lean lines** total).
+
 An axiom-free formalization of the entire source theorem is still estimated at
-**25,000--45,000 Lean lines**, so approximately **9,117--29,117 additional
+**25,000--45,000 Lean lines**, so approximately **9,068--29,068 additional
 lines** from this milestone.  The range is intentionally wide: the
 unformalized conditional Gaussian split, finite target parametrix/empirical
 ridge, and uniform stopped-ball tangent/Hessian analysis dominate both proof
