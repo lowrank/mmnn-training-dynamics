@@ -2049,6 +2049,13 @@ operator bounds.  It is only a deterministic substitution; choosing an
 integer mesh size `N` compatible with the calibrated finite-node probability
 cost remains a separate scalar closure.
 
+There is now an explicit deterministic integer choice for that certificate:
+take one plus the natural ceiling of
+`r W sqrt(energyBound) sqrt(n) exp(7) 14 / D`.  Lean proves this positive
+choice satisfies the mesh-resolution inequality for `D > 0` and `W >= 0`.
+It resolves only the interpolation denominator; its induced mesh cardinality
+has not been reconciled with the probability-budget logarithms.
+
 After that substitution, the direct error and null-sector operators share a
 single mesh-resolved degree certificate with amplitude
 `exp(pi + epsilon + D)`.  Lean also supplies a degree witness for every
