@@ -479,8 +479,11 @@ prove their subspace sum is top; their standard orthogonal projectors and the
 active-rank bound are also compiled.  The null projector is already shown to
 satisfy `S_0 P_0 = 0`.  The threshold spaces are now proved pairwise
 orthogonal, and Mathlib's finite orthogonal-family projection-sum theorem
-gives `P_h + P_s + P_0 = I`.  The next spectral obligation is therefore the
-restricted small-piece norm `||S_0 P_s||_op <= tau`.
+gives `P_h + P_s + P_0 = I`.  A finite orthogonal eigenspace-sum calculation
+now proves the restricted small-piece norm `||S_0 P_s||_op <= tau` from the
+Gram quadratic-form identity.  The finite deterministic spectral split is
+therefore complete; it does not by itself transfer the split to the source's
+`H^10` fields or establish conditional Gaussian independence.
 
 The direct analytic prerequisite is more costly: Mathlib has the
 shifted-Legendre definitions but no bounded-interval `H^10` projection-tail
@@ -489,8 +492,11 @@ be developed locally.  As an economic alternative to evaluate before that
 large development, Mathlib's complex Taylor-series geometric approximation
 and Cauchy derivative bounds could yield a finite degree-`M` compression with
 the same `(r + 1)(M + 1)` dimension.  It can enter the proof only after a
-formal bridge proves the exact approximation interface needed here; it is a
-plan, not a replacement claim for the manuscript's Legendre projector.
+formal bridge proves the exact approximation interface needed here.  In
+particular, Taylor degree membership is insufficient: the route still needs
+an inverse inequality and a best-approximation bridge to the exact Legendre
+`H^10` tail.  It is a plan, not a replacement claim for the manuscript's
+Legendre projector.
 To use it at entry we must first prove the relevant reference curve/operator
 factors through the complementary tuple.  The manuscript instead needs a
 larger but source-faithful amplitude split: expose the non-amplitude

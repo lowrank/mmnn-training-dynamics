@@ -6,8 +6,9 @@ import Mathlib.Analysis.InnerProductSpace.Spectrum
 /-!
 Threshold spectral subspaces for the positive Gram operator `S₀† S₀`.
 The threshold is squared because the Gram eigenvalues are squared singular
-values.  This file constructs the actual orthogonal projectors, but does not
-yet prove their sum-to-identity formula or the small-singular operator bound.
+values.  This file constructs the actual orthogonal projectors and their
+sum-to-identity formula; the small-singular operator bound is proved in the
+companion contraction module.
 -/
 
 namespace MMNNTrain
