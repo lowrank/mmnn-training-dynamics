@@ -3787,6 +3787,13 @@ not claim approximation of the full `L²` sphere.  To use it for the manuscript
 one must prove the relevant regularity/projection-tail estimate for the actual
 test class, rather than rely on finite dimensionality alone.
 
+The frozen covariance now consumes that projection interface on the same joint
+net-and-amplitude event: its restricted lower form extends to an explicitly
+approximable ambient unit class with lower margin
+`(kappa - 2 * B^2 * delta) - 2 * B^2 * epsilon`.  This is the exact analytic
+tail slot left by the finite-dimensional route.  No regularity class, value of
+`epsilon`, or global `L²` approximation has been fabricated.
+
 The finite five-score initialization ledger now closes at the literal
 nonlinear score, under one explicitly named frozen-factor certificate.  The
 factorial full-entry event and its countable all-positive-order tail are
