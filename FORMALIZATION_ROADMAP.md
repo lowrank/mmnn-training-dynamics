@@ -603,6 +603,15 @@ half the complementary-row-environment integral of that literal Gaussian
 hidden-chord damping factor.  This identifies the initialization population
 kernel, but gives neither a shell chord bound nor a lower profile, parametrix,
 or empirical-ridge estimate.
+
+The matching hidden-row identity is now also exact.  After conditioning on
+the complete complement of one hidden-weight row, an initial hidden-coordinate
+chord is a centered Gaussian with literal variance
+`trainableVariance * sum_j (innerFeature_j(x) - innerFeature_j(y))^2`.
+The hidden bias cancels before this conditioning.  This records the second
+raw Gaussian layer needed to study the damping factor above, but it supplies
+no lower bound on that inner-feature chord energy, no small-ball or shell
+event, and no adaptive conditional assertion.
 The output-amplitude block is additionally packaged as its exact finite
 joint Gaussian vector, while the real Gaussian characteristic identities give
 the sine/cosine moments required after a valid split.  We will use Mathlib's
