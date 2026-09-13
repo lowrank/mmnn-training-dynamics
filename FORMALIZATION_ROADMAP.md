@@ -2162,6 +2162,12 @@ first-order failure rate: it does not select the manuscript's sharper failure
 exponent, bound mesh-dependent degree growth, or provide covariance and
 trajectory estimates.
 
+The same interface is now parameterized by every natural polynomial exponent:
+with `delta = n^(-q)`, nonzero width gives positivity and `delta <= 1`, hence
+probability `1 - 2 n^(-q)` and both named-degree tail bounds.  This exposes
+the failure exponent cleanly, but still does not prove that a chosen `q` is
+compatible with the mesh-dependent degree, ridge, or stopped-path budgets.
+
 At that same general-`delta` degree, the event also carries the high-sector
 source approximation: for any positive spectral threshold `tau`, its residual
 is at most `tolerance + tau` and its range rank is at most
