@@ -408,6 +408,15 @@ equations exactly.  This is preparation for the source's ridge argument, not
 its missing target parametrix, empirical comparison, or target-space
 resolvent estimate.
 
+The scalar cutoff calculation behind resolvent domination is also now
+available in an assumption-explicit finite-Hilbert form.  If `x` is a
+`K`-eigenvector with eigenvalue at most `2 mu`, a supplied resolvent identity
+`K (R x) + mu R x = x`, and nonnegative resolvent quadratic form give
+`||x||² ≤ 3 mu <R x,x>`.  This is exactly the one-eigenvector algebra behind
+the source cutoff factor three.  It does not construct the resolvent or sum
+over the low spectral projector, and it does not establish the required
+comparison from the full tangent operator to output covariance.
+
 The exact output field is now also `bias • 1 + outerFeatureSynthesis amplitude`
 in normalized `L²`, and the output covariance maps into the span of those
 features.  Consequently the source's low-residual mechanism cannot be
