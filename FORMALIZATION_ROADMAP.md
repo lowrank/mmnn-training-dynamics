@@ -69,12 +69,13 @@ replaces one of those quantitative arguments; it must not be interpreted as
 progress toward the theorem.
 
 Measured by logical closure rather than lines, the project is presently about
-47% complete: the exact model, gradient/descent bridge, initialization law,
-finite tail ledgers, and certificate-to-hitting implication are compiled, but
-none of the four quantitative certificate providers (entry shell,
-covariance/ridge, conditional analytic outer field, stopped-path regularity)
-is complete.  In particular it is still below 50% toward an unconditional
-statement of `thm: main`.
+48% complete: the exact model, gradient/descent bridge, initialization law,
+finite tail ledgers, compactified first-kick score factorization, and
+certificate-to-hitting implication are compiled, but none of the four
+quantitative certificate providers (entry shell, covariance/ridge,
+conditional analytic outer field, stopped-path regularity) is complete.  In
+particular it is still below 50% toward an unconditional statement of
+`thm: main`.
 
 The finite tangent Gram kernel and its positive-semidefinite finite quadratic
 forms are now available without an operator-theory wrapper.  The next
@@ -624,6 +625,15 @@ proof reuses Mathlib's cosine Lipschitz estimate and normalized finite-sum
 averaging.  It intentionally does not claim a modulus for simultaneous
 changes of both chord endpoints or for the source-field postcomposition; a
 finite cover of the full compact chart still requires those estimates.
+
+The score-to-energy splice is also exact on this event.  The literal
+compactified score row is its source-linear Euclidean response plus the
+quadratic-remainder row.  Since the entry event supplies a coordinate bound
+`E = n^2 * A^2 * W`, its row-norm error is `sqrt(r) * E`, not `E`.  Therefore
+a source row-norm margin `sqrt(r) * L` gives exact score root energy at least
+`sqrt(r) * (L - E)` and score energy at least `r * (L - E)^2` when the margin
+is nonnegative.  A uniform source margin and the full-chart finite cover are
+still required before this deterministic splice can produce the entry shell.
 
 The exact geometric handoff is now available on the same compactified chart.
 The physical hidden-coordinate first-kick displacement is defined relative to
