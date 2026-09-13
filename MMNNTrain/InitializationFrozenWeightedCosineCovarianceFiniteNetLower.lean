@@ -1,4 +1,5 @@
 import MMNNTrain.FiniteNetQuadraticLower
+import MMNNTrain.InitializationFrozenWeightedCosineCovarianceContraction
 import MMNNTrain.InitializationFrozenWeightedCosineCovarianceFiniteUnionChernoff
 import MMNNTrain.InitializationFrozenWeightedCosineCovarianceOperator
 
@@ -64,6 +65,26 @@ theorem frozenCosineCovariance_quadratic_lower_of_not_mem_finiteBadEvent_of_norm
   simpa only [C, xi] using
     (quadratic_lower_of_unit_finite_net_of_norm_le C hself hpositive L hnormC kappa delta f hunit
       hnetlower hcover)
+
+/-- Outside the finite frozen-covariance bad event, a uniform cap on the
+standardized amplitudes gives the corresponding `B²`-scaled net loss. -/
+theorem frozenCosineCovariance_quadratic_lower_of_not_mem_finiteBadEvent_of_abs_le
+    {ι : Type u} [Fintype ι] (n r M : ℕ) (hn : n ≠ 0) (e : OuterWeightMatrixEnvironment n r)
+    (A : Fin n → Fin r → ℝ) (f : ι → Lp ℝ 2 normalizedIntervalMeasure)
+    (B kappa delta : ℝ) (hB : 0 ≤ B) (z : InitializationCoordinate n r → ℝ)
+    (hxi : ∀ k, |initializationStandardizedOutputAmplitudeVector n r z k| ≤ B)
+    (hunit : ∀ i, ‖f i‖ = 1)
+    (hcover : ∀ g : Lp ℝ 2 normalizedIntervalMeasure, ‖g‖ = 1 → ∃ i, ‖g - f i‖ ≤ delta)
+    (hgood : z ∉ initializationFrozenHiddenTaylorStandardizedCosineCovarianceFiniteBadEvent
+      n r M e A f ((n : ℝ) * kappa)) :
+    ∀ g : Lp ℝ 2 normalizedIntervalMeasure, ‖g‖ = 1 →
+      kappa - 2 * B ^ 2 * delta ≤ inner ℝ
+        (outerWeightMatrixEnvironmentFrozenHiddenTaylorStandardizedCosineCovariance n r M e A
+          (fun k ↦ initializationStandardizedOutputAmplitudeVector n r z k) g) g := by
+  apply frozenCosineCovariance_quadratic_lower_of_not_mem_finiteBadEvent_of_norm_le n r M hn e A
+    f (B ^ 2) kappa delta z ?_ hunit hcover hgood
+  exact frozenStandardizedCosineCovariance_norm_le_sq_of_abs_le hn r M e A
+    (fun k ↦ initializationStandardizedOutputAmplitudeVector n r z k) B hB hxi
 
 /-- Outside the finite frozen-covariance bad event, a covered unit net and a
 contraction bound yield a lower form on every unit direction. -/

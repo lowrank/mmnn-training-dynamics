@@ -3699,6 +3699,13 @@ bookkeeping was duplicated.  This is ready to accept the deterministic
 `B^2` cap, but it still assumes an external amplitude cap and leaves the
 finite net and energy-lower certificate open.
 
+The amplitude cap is now plugged into that bridge exactly: on the finite
+covariance bad-event complement and under `|xi_k| <= B` for every row, Lean
+proves the unit-sphere lower form `kappa - 2 * B^2 * delta`.  This uses the
+compiled rank-one norm cap rather than a fictitious contraction.  It remains
+conditional on the simultaneous cap, a finite unit cover, and the uniform
+overlap-energy lower bound needed to make the bad-event tail effective.
+
 The finite five-score initialization ledger now closes at the literal
 nonlinear score, under one explicitly named frozen-factor certificate.  The
 factorial full-entry event and its countable all-positive-order tail are
