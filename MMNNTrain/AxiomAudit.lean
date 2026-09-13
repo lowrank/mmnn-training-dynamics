@@ -150,6 +150,7 @@ contains no user axioms for the three exported theorems below. -/
 #print axioms MMNNTrain.sourceHighSingularSubspace_le_gram_range
 #print axioms MMNNTrain.finrank_sourceHighSupSmallSingularSubspace_le
 #print axioms MMNNTrain.sourceThresholdSubspaces_sup_eq_top
+#print axioms MMNNTrain.sourceThresholdProjections_sum_eq_id
 #print axioms MMNNTrain.sourceNullSingularSubspace_eq_ker_compression
 #print axioms MMNNTrain.range_sourceHighSingularProjection
 #print axioms MMNNTrain.sourceShiftedLegendreL2HilbertEuclideanCompression_comp_sourceNullSingularProjection

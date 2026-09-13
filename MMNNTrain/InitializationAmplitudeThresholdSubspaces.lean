@@ -1,5 +1,6 @@
 import MMNNTrain.InitializationAmplitudeSourceGram
 import Mathlib.Analysis.InnerProductSpace.Projection.Basic
+import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
 import Mathlib.Analysis.InnerProductSpace.Spectrum
 
 /-!
@@ -175,6 +176,86 @@ noncomputable def sourceNullSingularProjection {n r : ℕ}
   letI : CompleteSpace (sourceNullSingularSubspace e M) :=
     FiniteDimensional.complete ℝ (sourceNullSingularSubspace e M)
   exact (sourceNullSingularSubspace e M).starProjection
+
+/-- High and small threshold subspaces are orthogonal. -/
+theorem sourceHighSingularSubspace_orthogonal_small {n r : ℕ}
+    (e : NonAmplitudeEnvironment n r) (M : ℕ) (τ : ℝ) :
+    sourceHighSingularSubspace e M τ ⟂ sourceSmallSingularSubspace e M τ := by
+  rw [sourceHighSingularSubspace, sourceSmallSingularSubspace,
+    Submodule.isOrtho_iSup_left]
+  intro s
+  rw [Submodule.isOrtho_iSup_right]
+  intro t
+  by_cases hs : τ ^ 2 ≤ s
+  · rw [ite_eq_left hs]
+    by_cases ht : 0 < t ∧ t < τ ^ 2
+    · rw [ite_eq_left ht]
+      apply (sourceShiftedLegendreL2HilbertEuclideanGram_isSymmetric e M).orthogonalFamily_eigenspaces.isOrtho
+      intro hst
+      rw [← hst] at ht
+      exact (not_lt_of_ge hs) ht.2
+    · rw [ite_eq_right ht]
+      exact Submodule.isOrtho_bot_right
+  · rw [ite_eq_right hs]
+    exact Submodule.isOrtho_bot_left
+
+/-- High and null threshold subspaces are orthogonal. -/
+theorem sourceHighSingularSubspace_orthogonal_null {n r : ℕ}
+    (e : NonAmplitudeEnvironment n r) (M : ℕ) {τ : ℝ} (hτ : 0 < τ) :
+    sourceHighSingularSubspace e M τ ⟂ sourceNullSingularSubspace e M := by
+  rw [sourceHighSingularSubspace, Submodule.isOrtho_iSup_left]
+  intro s
+  by_cases hs : τ ^ 2 ≤ s
+  · rw [ite_eq_left hs]
+    apply (sourceShiftedLegendreL2HilbertEuclideanGram_isSymmetric e M).orthogonalFamily_eigenspaces.isOrtho
+    exact ne_of_gt (lt_of_lt_of_le (sq_pos_of_pos hτ) hs)
+  · rw [ite_eq_right hs]
+    exact Submodule.isOrtho_bot_left
+
+/-- Small and null threshold subspaces are orthogonal. -/
+theorem sourceSmallSingularSubspace_orthogonal_null {n r : ℕ}
+    (e : NonAmplitudeEnvironment n r) (M : ℕ) (τ : ℝ) :
+    sourceSmallSingularSubspace e M τ ⟂ sourceNullSingularSubspace e M := by
+  rw [sourceSmallSingularSubspace, Submodule.isOrtho_iSup_left]
+  intro s
+  by_cases hs : 0 < s ∧ s < τ ^ 2
+  · rw [ite_eq_left hs]
+    apply (sourceShiftedLegendreL2HilbertEuclideanGram_isSymmetric e M).orthogonalFamily_eigenspaces.isOrtho
+    exact ne_of_gt hs.1
+  · rw [ite_eq_right hs]
+    exact Submodule.isOrtho_bot_left
+
+/-- The three threshold projectors sum to the identity. -/
+theorem sourceThresholdProjections_sum_eq_id {n r : ℕ}
+    (e : NonAmplitudeEnvironment n r) (M : ℕ) {τ : ℝ} (hτ : 0 < τ) :
+    sourceHighSingularProjection e M τ + sourceSmallSingularProjection e M τ +
+      sourceNullSingularProjection e M = ContinuousLinearMap.id ℝ _ := by
+  let V : Fin 3 → Submodule ℝ (InitialAmplitudeEuclideanSpace n) :=
+    ![sourceHighSingularSubspace e M τ, sourceSmallSingularSubspace e M τ,
+      sourceNullSingularSubspace e M]
+  let _ : ∀ i : Fin 3, CompleteSpace (V i) := fun i =>
+    FiniteDimensional.complete ℝ (V i)
+  have hV : OrthogonalFamily ℝ (fun i => V i) fun i => (V i).subtypeₗᵢ := by
+    apply OrthogonalFamily.of_pairwise
+    intro i j hij
+    change V i ⟂ V j
+    fin_cases i <;> fin_cases j
+    · exact False.elim (hij rfl)
+    · simpa [V] using sourceHighSingularSubspace_orthogonal_small e M τ
+    · simpa [V] using sourceHighSingularSubspace_orthogonal_null e M hτ
+    · simpa [V] using (sourceHighSingularSubspace_orthogonal_small e M τ).symm
+    · exact False.elim (hij rfl)
+    · simpa [V] using (sourceSmallSingularSubspace_orthogonal_null e M τ)
+    · simpa [V] using (sourceHighSingularSubspace_orthogonal_null e M hτ).symm
+    · simpa [V] using (sourceSmallSingularSubspace_orthogonal_null e M τ).symm
+    · exact False.elim (hij rfl)
+  have htop : ⨆ i, V i = ⊤ := by
+    simpa [V] using sourceThresholdSubspaces_sup_eq_top e M τ
+  apply ContinuousLinearMap.ext
+  intro x
+  simpa [add_assoc, V, Fin.sum_univ_succ, sourceHighSingularProjection, sourceSmallSingularProjection,
+    sourceNullSingularProjection] using
+    hV.sum_projection_of_mem_iSup x (htop.ge Submodule.mem_top)
 
 /-- The high projector has precisely the designated threshold subspace as
 its range. -/

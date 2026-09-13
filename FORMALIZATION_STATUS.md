@@ -63,7 +63,7 @@ The modules below compile with Lean `v4.34.0-rc2` and Mathlib
 | Standardized source-amplitude bridge | `InitializationAmplitudeStandardization.lean`, `initialization_standardizedOutputAmplitudeVector_hasLaw_pi` | proved: at positive width `xi = sqrt n A_0` has exact product law `N(0, I / 3)`, and the source `L_0` and `S_0` maps are its exact `n^(-1/2)` rescalings of the physical Hilbert maps; no `H^10` compression or SVD projector |
 | Euclidean source compression and singular-value ledger | `InitializationAmplitude{EuclideanDomain,SourceSingularValues}.lean`, `card_support_sourceShiftedLegendreL2HilbertEuclideanSingularValues_le` | proved: the source-normalized compression is transferred from raw coordinates to `EuclideanSpace R (Fin n)`, with Mathlib’s ordered nonnegative singular values and at most `(r + 1)(M + 1)` nonzero values; no singular vectors, threshold projectors, or conditional split |
 | Source Gram operator | `InitializationAmplitudeSourceGram.lean`, `sourceShiftedLegendreL2HilbertEuclideanGram_isPositive` | proved: `S_0^* S_0` is symmetric positive, has exactly `ker S_0`, and its range has rank at most `(r + 1)(M + 1)` |
-| Source threshold subspaces and projectors | `InitializationAmplitudeThresholdSubspaces.lean`, `sourceThresholdSubspaces_sup_eq_top` | proved: actual high/small/null Gram-eigenspace subspaces, their orthogonal projectors and ranges, their spanning decomposition, active rank bound, and `S_0 P_0 = 0`; the projector-sum identity and small-piece norm estimate remain open |
+| Source threshold subspaces and projectors | `InitializationAmplitudeThresholdSubspaces.lean`, `sourceThresholdProjections_sum_eq_id` | proved: actual high/small/null Gram-eigenspace subspaces, their orthogonal projectors and ranges, spanning decomposition, active rank bound, `P_h + P_s + P_0 = I`, and `S_0 P_0 = 0`; only the small-piece norm estimate remains open |
 | Initialization Gaussian first and second moments | `InitializationMoments.lean`, `initialization_outerWeight_variance` | proved from Mathlib's exact Gaussian laws |
 | Initialization one-coordinate Gaussian tails | `InitializationTails.lean`, `initialization_outerWeight_measure_ge_le` | proved from Mathlib's sub-Gaussian MGF theorem; high-dimensional concentration remains open |
 | Initialization finite Gaussian row tails | `InitializationLinearTails.lean`, `initialization_outerWeight_row_weighted_measure_ge_le` | proved with its exact deterministic variance proxy |
@@ -321,9 +321,10 @@ self-adjoint spectral theorem, plus Gram positivity, proves that these three
 spaces span the entire Euclidean amplitude space.  Their standard orthogonal
 projections have the declared ranges, and the high-plus-small rank is at most
 `(r + 1)(M + 1)`.  The compression also annihilates the null projector
-exactly, giving the source equation `S_0 P_0 = 0`.  This is not yet the displayed operator identity
-`P_h + P_s + P_0 = I`: that requires the corresponding mutual-orthogonality
-and projection-sum calculation.  Nor is it the required
+exactly, giving the source equation `S_0 P_0 = 0`.  The three threshold
+spaces are pairwise orthogonal at positive threshold; reusing Mathlib's
+finite orthogonal-family projection sum now proves the displayed identity
+`P_h + P_s + P_0 = I`.  This still does not prove the required
 `||S_0 P_s||_op <= tau` estimate.
 
 The analytic compression remains the dominant source-facing gap.  An audit
@@ -418,8 +419,11 @@ After the positive-Gram and threshold-subspace milestone it is **14,903**
 module lines, **157** facade-import lines, and **213** audit lines
 (**15,273 Lean lines** total).
 
+After the projector-sum refinement it is **14,984** module lines, **157**
+facade-import lines, and **214** audit lines (**15,355 Lean lines** total).
+
 An axiom-free formalization of the entire source theorem is still estimated at
-**25,000--45,000 Lean lines**, so approximately **9,727--29,727 additional
+**25,000--45,000 Lean lines**, so approximately **9,645--29,645 additional
 lines** from this milestone.  The range is intentionally wide: the
 unformalized conditional Gaussian split, finite target parametrix/empirical
 ridge, and uniform stopped-ball tangent/Hessian analysis dominate both proof

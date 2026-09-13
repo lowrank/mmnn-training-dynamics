@@ -477,9 +477,10 @@ appropriate eigenspaces and the null space is the zero eigenspace.  Gram
 positivity and Mathlib's finite-dimensional self-adjoint spectral theorem
 prove their subspace sum is top; their standard orthogonal projectors and the
 active-rank bound are also compiled.  The null projector is already shown to
-satisfy `S_0 P_0 = 0`.  The next spectral obligation is narrow:
-prove the mutual-orthogonality/projection-sum calculation and the restricted
-small-piece norm `||S_0 P_s||_op <= tau`.
+satisfy `S_0 P_0 = 0`.  The threshold spaces are now proved pairwise
+orthogonal, and Mathlib's finite orthogonal-family projection-sum theorem
+gives `P_h + P_s + P_0 = I`.  The next spectral obligation is therefore the
+restricted small-piece norm `||S_0 P_s||_op <= tau`.
 
 The direct analytic prerequisite is more costly: Mathlib has the
 shifted-Legendre definitions but no bounded-interval `H^10` projection-tail
