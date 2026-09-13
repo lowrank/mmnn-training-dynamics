@@ -48,6 +48,8 @@ The modules below compile with Lean `v4.34.0-rc2` and Mathlib
 | Amplitude/environment product split | `InitializationAmplitudeEnvironment.lean`, `initialization_outputAmplitudeVector_indepFun_nonAmplitudeEnvironmentTuple` | proved: the full output-amplitude vector is independent of the tuple of every non-amplitude coordinate; no trained-curve measurability claim |
 | Deterministic Gaussian amplitude images | `InitializationAmplitudeGaussianImages.lean`, `initialization_outputAmplitudeVector_hasGaussianLaw_prod` | proved: any deterministic continuous-linear image, and any fixed pair of such images, is jointly Gaussian; covariance-zero independence remains deferred to actual source projectors |
 | Decoder invariance off the amplitude block | `InitializationNonAmplitudeInvariance.lean`, `decodeInitialization_fixed_eq_of_agreeOnNonAmplitudeCoordinates` | proved: the decoded fixed parameters, output bias, hidden biases, and hidden weights factor through the non-amplitude coordinates; the output-amplitude block is intentionally unconstrained |
+| Canonical non-amplitude lift | `InitializationNonAmplitudeLift.lean`, `decodeInitialization_fixed_eq_nonAmplitudeEnvironmentLift` | proved: setting all amplitudes to zero and restoring the complementary tuple preserves the decoded fixed and non-amplitude trainable data |
+| Initial features as environment-measurable scalars | `InitialFeatureEnvironmentMeasurability.lean`, `measurable_initialOuterFeatureFromEnvironment` | proved: initial hidden coordinates and outer features have direct measurable finite-tuple formulas and exactly recover the decoded initial features |
 | Initialization Gaussian first and second moments | `InitializationMoments.lean`, `initialization_outerWeight_variance` | proved from Mathlib's exact Gaussian laws |
 | Initialization one-coordinate Gaussian tails | `InitializationTails.lean`, `initialization_outerWeight_measure_ge_le` | proved from Mathlib's sub-Gaussian MGF theorem; high-dimensional concentration remains open |
 | Initialization finite Gaussian row tails | `InitializationLinearTails.lean`, `initialization_outerWeight_row_weighted_measure_ge_le` | proved with its exact deterministic variance proxy |
@@ -229,6 +231,14 @@ source conditioning order.  The entry curve after the kick remains amplitude
 dependent, so the still-missing finite-rank compression and fixed-projector
 split—not another independence lemma—is the next indispensable step.
 
+This factorization is now constructive as well as extensional: every
+non-amplitude tuple has a canonical raw lift with zero output amplitudes, and
+the initial hidden coordinates and outer features are explicit measurable
+scalars of that tuple.  Thus the pre-kick feature operator can be defined
+environment-first without record-measurability boilerplate.  What remains is
+to express and compress the two *amplitude-linear* initial fields and prove
+the analytic Legendre/H10 estimates that create the source projectors.
+
 ## Scale estimate
 
 The line ledger counts module sources under `MMNNTrain/` **excluding** the
@@ -254,8 +264,12 @@ After the full amplitude/environment split and decoder-invariance interfaces
 it is **12,887** module lines, **138** facade-import lines, and **177** audit
 lines (**13,202 Lean lines** total).
 
+After the canonical lift and direct initial-feature measurability interfaces
+it is **13,111** module lines, **140** facade-import lines, and **179** audit
+lines (**13,430 Lean lines** total).
+
 An axiom-free formalization of the entire source theorem is still estimated at
-**25,000--45,000 Lean lines**, so approximately **11,798--31,798 additional
+**25,000--45,000 Lean lines**, so approximately **11,570--31,570 additional
 lines** from this milestone.  The range is intentionally wide: the
 unformalized conditional Gaussian split, finite target parametrix/empirical
 ridge, and uniform stopped-ball tangent/Hessian analysis dominate both proof

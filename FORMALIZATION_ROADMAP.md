@@ -344,6 +344,20 @@ conditioning infrastructure.  The next economical source module must define
 and compress the two initial amplitude fields; only then can its singular
 projectors be treated as fixed while the residual Gaussian component is
 integrated.
+The initial hidden coordinates and outer features now have direct measurable
+formulas on that finite environment tuple, and a zero-amplitude raw lift
+recovers the same fixed/non-amplitude decoded data.  This avoids adding
+measurable-space instances to parameter records.  It is the exact point at
+which the source's environment-dependent finite coefficient map can be
+introduced.
+
+For the subsequent spectral step, Mathlib has finite-dimensional symmetric
+eigenbases and orthogonal projections but no turnkey threshold-SVD projector
+package.  The economical faithful route is therefore to prove the analytic
+Legendre compression first, yielding a finite coefficient map, then take
+threshold spans of its finite-domain adjoint-composition.  Applying spectral
+machinery directly to the source's infinite Sobolev codomain would be both
+more expensive and outside the available finite-dimensional API.
 To use it at entry we must first prove the relevant reference curve/operator
 factors through the complementary tuple.  The manuscript instead needs a
 larger but source-faithful amplitude split: expose the non-amplitude
