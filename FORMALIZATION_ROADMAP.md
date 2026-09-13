@@ -627,6 +627,13 @@ finite Taylor compression has the required entire extension.  The sole
 remaining Cauchy-side issue is quantitative: establish a simultaneous useful
 circle bound, then turn it into the finite-order coefficient event.
 
+That final analytic handoff is now specialized to the actual outer sine and
+cosine-response columns: any source-rescaled circle bound immediately
+instantiates their geometric Taylor envelopes.  Consequently a later
+probability event does not need another custom differentiation proof or a
+Legendre comparison; it must only provide the stated circle bounds with a
+radius that yields the required degree rate.
+
 The deterministic growth input for such a bound is now also explicit:
 `‖sin z‖ ≤ exp |Im z|`, with a finite weighted-sum corollary.  This is the
 economical replacement for a new complex-analysis library layer.  It leaves
