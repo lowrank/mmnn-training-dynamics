@@ -93,6 +93,7 @@ The modules below compile with Lean `v4.34.0-rc2` and Mathlib
 | Raw amplitude regular conditional law | `InitializationAmplitudeConditionalLaw.lean`, `initialization_standardizedOutputAmplitudeEuclideanVector_hasCondDistrib` | proved: conditioned on the complete non-amplitude tuple, the standardized Euclidean amplitude vector has its unchanged unconditional law through a constant kernel; this does not prove joint measurability or a conditional law for the environment-dependent threshold projections |
 | Parametric conditional-law transport | `InitializationParametricConditionalLaw.lean`, `IndepFun.hasCondDistrib_parametric_map` | proved: any jointly measurable map of an exposed environment and an independent input has its explicit environment-dependent conditional kernel; applying it to the threshold split still requires measurability of the environment-to-Gram field and its spectral projectors |
 | Unprojected source-coordinate Gram measurability | `InitializationSourceGramMeasurability.lean`, `measurable_uncurry_sourceInitialAmplitudeCoordinateGramApply` | proved: the normalized pointwise output/response source columns, their finite unprojected Gram matrix, and its raw coordinate action are measurable in the environment and amplitude input; no identification with the shifted-Legendre compression Gram, spectral subspace, or threshold projector is asserted |
+| Fixed-test source analysis-Gram measurability | `InitializationCompressedSourceGramMeasurability.lean`, `measurable_uncurry_sourceShiftedLegendreAnalysisGramApply` | proved: the shifted-Legendre test coefficients, finite analysis matrix, its coordinate `CᵀC` Gram, and raw action are measurable in the environment and amplitude input; this does not identify `CᵀC` with the Hilbert compression Gram or make a spectral-projector claim |
 | Initialization Gaussian first and second moments | `InitializationMoments.lean`, `initialization_outerWeight_variance` | proved from Mathlib's exact Gaussian laws |
 | Initialization one-coordinate Gaussian tails | `InitializationTails.lean`, `initialization_outerWeight_measure_ge_le` | proved from Mathlib's sub-Gaussian MGF theorem; high-dimensional concentration remains open |
 | Initialization finite Gaussian row tails | `InitializationLinearTails.lean`, `initialization_outerWeight_row_weighted_measure_ge_le` | proved with its exact deterministic variance proxy |
@@ -783,8 +784,14 @@ After adding the unprojected finite source-coordinate Gram measurability
 layer it is **17,935** module lines, **186** facade-import lines, and **276**
 audit lines (**18,397 Lean lines** total).
 
+After adding measurable fixed shifted-Legendre test analysis and its finite
+coordinate `CᵀC` Gram, it is **18,055** module lines, **186** facade-import
+lines, and **276** audit lines (**18,517 Lean lines** total).  This layer is
+an analysis-coordinate object, not a replacement for the Hilbert projector
+Gram used by the source threshold split.
+
 An axiom-free formalization of the entire source theorem is still estimated at
-**25,000--45,000 Lean lines**, so approximately **6,600--26,600 additional
+**25,000--45,000 Lean lines**, so approximately **6,483--26,483 additional
 lines** from this milestone.  The range is intentionally wide: the
 unformalized conditional Gaussian split, finite target parametrix/empirical
 ridge, and uniform stopped-ball tangent/Hessian analysis dominate both proof
@@ -795,14 +802,8 @@ rather than a new abstract operator layer.
 ## Reproduce verification
 
 ```sh
-lake build MMNNTrain.InitializationAmplitudeSourceGram \
-  MMNNTrain.InitializationAmplitudeThresholdSubspaces \
-  MMNNTrain.InitializationAmplitudeThresholdContraction \
-  MMNNTrain.InitializationAmplitudeCompressionTailTransfer \
-  MMNNTrain.InitializationAmplitudeProjectedGaussian MMNNTrain
-lake env lean MMNNTrain/AxiomAudit.lean
+lake build MMNNTrain.InitializationCompressedSourceGramMeasurability
 ```
 
-The audit output should contain only Lean's standard foundational axioms
-(`propext`, `Classical.choice`, and `Quot.sound`), and no user-declared
-axioms or `sorry` placeholders.
+Subsequent verification is restricted to modified Lean files.  `AxiomAudit.lean`
+is checked only when that file itself is modified.

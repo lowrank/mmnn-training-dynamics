@@ -700,6 +700,14 @@ is with the *shifted-Legendre compressed* source Gram used by the existing
 threshold subspaces.  This unprojected result does not by itself make those
 subspaces or their projectors measurable.
 
+The fixed-test analysis layer is now also measurable: integrating every
+standardized source column against each concrete shifted-Legendre test yields
+a finite coefficient matrix `C`, and its coordinate `CᵀC` Gram and raw action
+are jointly measurable in the environment and amplitude input.  This narrows
+the missing identification to the exact Hilbert projection normalization and
+the measurable spectral construction.  It does not conflate a test-analysis
+Gram with `S₀† S₀`, nor does it select eigenspaces at eigenvalue crossings.
+
 The direct analytic prerequisite is more costly: Mathlib has the
 shifted-Legendre definitions but no bounded-interval `H^10` projection-tail
 or Bernstein-ellipse theorem.  The source-faithful Legendre proof must thus
@@ -884,10 +892,11 @@ the final theorem can only be obtained by constructing those exact fields.
 
 ## Verification policy
 
-- A changed Lean module is checked with `lake env lean <file>`.
-- A milestone that changes project-wide imports is checked with `lake build`.
-- `MMNNTrain/AxiomAudit.lean` is checked at every commit; its dependency
-  report is inspected for unintended axioms in the exported theorem chain.
+- Each modified Lean module is checked directly with its own `lake build`
+  target (or `lake env lean <file>` when appropriate).
+- Do not run a façade or whole-project build as routine verification; those
+  rebuild unrelated modules and are too slow for incremental milestones.
+- `MMNNTrain/AxiomAudit.lean` is checked only when that file is modified.
 - Only the Lean files and roadmap introduced for a verified milestone are
   staged.  The source manuscript remains unmodified.
 
