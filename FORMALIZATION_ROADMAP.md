@@ -301,6 +301,15 @@ the corresponding squared simultaneous hidden displacement is at least
 anti-concentration target explicit, but neither supplies it nor asserts a
 probability law for the quadratic score.
 
+The complementary reverse-triangle splice is now compiled as well.  If the
+initialized hidden chord has squared energy at most `initialBound`, the exact
+chord-score lower section gives a post-kick chord norm at least
+`sqrt(r * expansion^2 * q) - sqrt(initialBound)`.  Squaring is available only
+under the explicit nonnegative-margin (kick-dominance) hypothesis.  This is
+the deterministic triangle-inequality step used by the shell argument; it
+does not establish the score lower bound, the margin, or any event
+probability.
+
 The exact score sections now have the compact regularity needed before a
 finite-net argument: at every fixed environment and output-amplitude block,
 continuous targets give continuous point-score energy in the section and
