@@ -639,6 +639,19 @@ normalized source section with bound
 deterministic source-section error it needs; its explicit cardinality and
 the nodewise covariance-minor certificate are still open.
 
+The cardinality part is now explicit as well.  For every positive integer
+`N`, the affine grid on `[-1,1]` has `N + 1` nodes and its Cartesian endpoint
+grid has exactly `(N + 1)^2` nodes; it covers every endpoint pair in the
+`ℓ¹` metric within `4 / N`.  On the full entry event the amplitude-free
+residual has the sharper envelope `B + T` whenever `|target| <= T`, so the
+actual compactified source sections at covered endpoints differ by at most
+`(B + T) * (4 / N)` in normalized `L²`.  Finally, if every hidden-response
+component has `L²` norm at most `C`, its Euclidean source response changes by
+at most `sqrt(r) * C` times that section distance.  These are deterministic
+finite-net ingredients only: providing the response envelope in the relevant
+conditional experiment and the nodewise five-minor certificates remains the
+probabilistic entry-shell gap.
+
 The score-to-energy splice is also exact on this event.  The literal
 compactified score row is its source-linear Euclidean response plus the
 quadratic-remainder row.  Since the entry event supplies a coordinate bound
