@@ -3569,6 +3569,13 @@ primitive for a future truncation argument, but it is neither an operator
 concentration result nor a truncation/recentering estimate or a union over a
 chart.
 
+The same bound is now specialized to one fixed `L²` direction of the frozen
+standardized cosine covariance: the event for
+`n * <R_xi f, f>` is literally the weighted-square event whose weights are
+the squared cosine-feature overlaps with `f`.  This supplies the exact
+fixed-direction lower tail required before a net or matrix argument, but no
+uniform direction, covariance-operator concentration, or fifth-minor margin.
+
 The finite five-score initialization ledger now closes at the literal
 nonlinear score, under one explicitly named frozen-factor certificate.  The
 factorial full-entry event and its countable all-positive-order tail are
