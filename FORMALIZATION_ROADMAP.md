@@ -654,6 +654,16 @@ finite union gives a complex-norm tail.  This is intentionally not a circle
 supremum or a net argument, and it has not yet been transported across the
 randomized uniform fixed block.
 
+The requisite conditional-law bridge is now compiled.  The uniform
+frequencies, phases, and outer biases are a measurable fixed block, the
+relevant row-linear coefficient functional is jointly measurable with a
+hidden-weight row, and that row has its unconditional law as a constant
+conditional distribution given the block.  The functional consequently has
+its explicit parameter-dependent conditional kernel.  The remaining step is
+to express the fixed-block variance proxy measurably and transport the
+displayed tail; this module does not silently treat the conditional inequality
+as proved.
+
 The deterministic growth input for such a bound is now also explicit:
 `‖sin z‖ ≤ exp |Im z|`, with a finite weighted-sum corollary.  This is the
 economical replacement for a new complex-analysis library layer.  It leaves
