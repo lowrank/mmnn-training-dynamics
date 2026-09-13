@@ -647,6 +647,13 @@ under source rescaling.  This validates the complex-growth propagation but
 also shows why a coordinatewise envelope alone is not an economic rate proof;
 the remaining event must exploit sharper row-level Gaussian control.
 
+That row-level calculation is now formalized at one deterministic complex
+point after removing the hidden bias.  Its real and imaginary parts are each
+explicit Gaussian row functionals with exact variance proxies, and their
+finite union gives a complex-norm tail.  This is intentionally not a circle
+supremum or a net argument, and it has not yet been transported across the
+randomized uniform fixed block.
+
 The deterministic growth input for such a bound is now also explicit:
 `‖sin z‖ ≤ exp |Im z|`, with a finite weighted-sum corollary.  This is the
 economical replacement for a new complex-analysis library layer.  It leaves
