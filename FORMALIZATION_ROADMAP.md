@@ -1255,6 +1255,15 @@ does not supply that identity or its remainder estimate, so it does not prove
 the target parametrix, spectral cutoff, conditional Gaussian field estimate,
 or any PL inequality by itself.
 
+The exact initialization run now has a distinct entry-PL handoff.  A raw
+output-covariance lower form and a uniform outer-feature `L²` displacement
+from raw initialization to the literal first gradient iterate imply the PL
+inequality for that post-entry iterate.  This uses the recursive run, rather
+than an abstract parameter pair, but keeps the first-kick displacement and
+raw covariance lower form as visible hypotheses.  Uniform PL on the
+subsequent stopped trajectory, as well as the requisite high-probability
+event, remains unproved.
+
 The output-feature covariance used by that comparison is now isolated from
 the full tangent operator: it is the width-normalized finite-rank covariance
 of the direct outer-feature `L²` vectors, with exact PSD, self-adjoint, and
