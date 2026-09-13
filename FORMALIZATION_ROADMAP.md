@@ -647,9 +647,13 @@ the one-dimensional analytic identity; it does not supply the joint
 conditioning, independence, or chord lower bound needed for a population
 profile.
 Its deterministic one-hidden-row specialization is now compiled with the
-literal row-linear variance `trainableVariance * sum_j a_j^2`.  The remaining
-step is to multiply those exact factors across independently exposed rows;
-no cross-row factorization is claimed by this one-row theorem.
+literal row-linear variance `trainableVariance * sum_j a_j^2`.
+That finite-row multiplication is now proved for deterministic coefficients:
+the actual row sums are jointly independent, established from their joint
+Gaussian linear image and vanishing cross-row covariance, and their quadratic
+Laplace average is the literal product of the row factors.  Connecting this
+deterministic profile to the random inner feature vector under conditional
+integration, and then to the raw outer covariance, remains a separate step.
 The output-amplitude block is additionally packaged as its exact finite
 joint Gaussian vector, while the real Gaussian characteristic identities give
 the sine/cosine moments required after a valid split.  We will use Mathlib's
