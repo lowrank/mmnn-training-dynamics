@@ -301,6 +301,14 @@ the corresponding squared simultaneous hidden displacement is at least
 anti-concentration target explicit, but neither supplies it nor asserts a
 probability law for the quadratic score.
 
+The exact score sections now have the compact regularity needed before a
+finite-net argument: at every fixed environment and output-amplitude block,
+continuous targets give continuous point-score energy in the section and
+jointly continuous chord-score energy in its endpoints.  The proof uses only
+compact-source parametric integration.  It supplies no anti-concentration or
+lower energy, but removes regularity as an obstruction to a future surrogate
+net comparison.
+
 The generic conditional-probability transport is now available at the right
 boundary: an almost-everywhere fiber small-ball bound for a Markov kernel, or
 for a `HasCondDistrib` pair, integrates to the joint bad-event bound.  It
