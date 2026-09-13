@@ -12,6 +12,11 @@ contains no user axioms for the three exported theorems below. -/
 #print axioms MMNNTrain.trainableDistanceSq_simultaneousStep
 #print axioms MMNNTrain.parameterPerturb_neg_eq_simultaneousStep
 #print axioms MMNNTrain.ScheduledMMNNRun.postEntry_distanceSq_step_le
+#print axioms MMNNTrain.hasDerivAt_network_parameterPerturb
+#print axioms MMNNTrain.hasDerivAt_residual_sq_parameterPerturb
+#print axioms MMNNTrain.networkFirstVariation_eq_trainableInner
+#print axioms MMNNTrain.hasDerivAt_normalizedIntegral_of_dominated_loc_of_deriv_le
+#print axioms MMNNTrain.hasDerivAt_populationLoss_along_parameterPerturb_of_dominated
 #print axioms MMNNTrain.learningRate_postEntry_bounds
 #print axioms MMNNTrain.learningRate_postEntry_bounds_parameters
 #print axioms MMNNTrain.RealTrigPolynomial.integrable_eval_normalizedIntervalMeasure
@@ -24,3 +29,4 @@ contains no user axioms for the three exported theorems below. -/
 #print axioms MMNNTrain.highProbability_boundedFirstHitting
 #print axioms MMNNTrain.explicit_ledger_example
 #print axioms MMNNTrain.selectedRankExponent_strict_margin
+#print axioms MMNNTrain.paperHorizon_succ_le_selectedLogarithmicHorizon

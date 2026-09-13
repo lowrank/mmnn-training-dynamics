@@ -1,4 +1,4 @@
-# Formalization status: first verified milestone
+# Formalization status: verified implementation boundary
 
 ## What is proved in Lean
 
@@ -9,7 +9,11 @@ The modules below compile with Lean `v4.34.0-rc2` and Mathlib
 | --- | --- | --- |
 | Fixed/trainable MMNN architecture and rank factorization | `Architecture.lean`, `outerPhase_expanded` | proved |
 | Four-block Euclidean/Frobenius geometry | `TrainableSpace.lean`, `trainableDistanceSq_simultaneousStep` | proved |
-| Directional population-gradient contract | `GradientInterface.lean`, `IsPopulationGradientAt` | defined; concrete differentiability remains open |
+| Directional population-gradient contract | `GradientInterface.lean`, `IsPopulationGradientAt` | defined; population integral/coordinate calculation remains open |
+| Pointwise MMNN first variation on every affine parameter line | `FirstVariation.lean`, `hasDerivAt_network_parameterPerturb_along` | proved |
+| Pointwise residual-square derivative | `ResidualFirstVariation.lean`, `hasDerivAt_residual_sq_parameterPerturb_along` | proved |
+| Tangent feature / Euclidean pairing identity | `TangentAlgebra.lean`, `networkFirstVariation_eq_trainableInner` | proved |
+| Differentiation-under-integral route | `PopulationDerivativePlan.lean`, `hasDerivAt_normalizedIntegral_of_dominated_loc_of_deriv_le` | Mathlib theorem specialized; compact domination remains open |
 | Normalized interval loss and fixed trigonometric targets | `PopulationLoss.lean`, `populationLossTrace_nonneg` | defined and nonnegativity proved |
 | Target continuity and normalized-measure integrability | `TargetRegularity.lean` | proved |
 | MMNN residual continuity and square-integrability | `ResidualRegularity.lean`, `integrable_residual_sq_trig_normalizedIntervalMeasure` | proved |
@@ -24,6 +28,7 @@ The modules below compile with Lean `v4.34.0-rc2` and Mathlib
 | Exact scheduled trajectory reduction | `ScheduledTrajectoryConditions.captureBy_paperHorizon` | proved |
 | Exponential loss decay | `OneStepDescent.exponential_bound` | proved |
 | Equation `main explicit horizon` | `paperHorizon`, `paperHorizon_terminal_bound` | proved |
+| Ceiling and entry-shift comparison with `(log n)^{M_T}` | `HorizonComparison.lean`, `paperHorizon_succ_le_selectedLogarithmicHorizon` | proved from its explicit real budget inequality |
 | First hit by that horizon | `hitsBy_paperHorizon`, `exists_firstHitBy` | proved |
 | High-probability event transfer | `highProbability_paperFirstHitting` | proved |
 | Fixed iteration horizon conclusion | `highProbability_boundedFirstHitting` | proved from an explicit uniform-horizon certificate |
@@ -52,10 +57,13 @@ The named certificate fields make the remaining work precise:
   comparison.
 - The concrete sine network and population `L²` loss are defined, and their
   residual is continuous and square-integrable on the normalized source
-  interval.  The directional-gradient predicate is defined, but the required
-  pointwise and under-the-integral differentiability calculation remains open.
-  Random initialization and its analysis also remain to be formalized.  No
-  claim about these analytic obligations has been encoded as an axiom.
+  interval.  Its exact pointwise first variation, residual-square derivative,
+  and four-block tangent pairing are now proved.  The directional-gradient
+  predicate still needs the model-specific measurable-slice and compact
+  domination proof required to invoke the supplied Mathlib integral theorem,
+  followed by the integral-coordinate algebra.  Random initialization and
+  its analysis also remain to be formalized.  No claim about these analytic
+  obligations has been encoded as an axiom.
 
 Thus the project has a proved deterministic/probabilistic closure template,
 not a completed proof of the paper's finite-width theorem.

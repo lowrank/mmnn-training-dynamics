@@ -36,11 +36,17 @@ recording precisely what they must prove.
    split for the initialized residual, and (d) uniform tangent/Hessian
    bounds on the stopped ball.  Each belongs in its own module and must
    expose its failure probability.
-5. **Full model realization.** Define the sine MMNN, its population loss,
-   and exact simultaneous GD; connect the analytic certificates to the
-   concrete random initialization.  Only after all four analytic modules
-   are proved can the source theorem be exported with no certificate
-   hypotheses.
+5. **Concrete population-gradient realization.** The sine MMNN, population
+   loss, exact simultaneous GD, pointwise first variation, and tangent
+   pairing are now present.  Next use the standard dominated-differentiation
+   theorem on the compact source interval, define the integral-coordinate
+   gradient, and prove its four-block pairing formula.  This is the shortest
+   route from the concrete model to `IsPopulationGradientAt`.
+6. **Full probabilistic realization.** Connect the resulting concrete GD
+   trajectory to the first-update shell, target parametrix, conditional
+   Gaussian split, and uniform tangent/Hessian events.  Only after all four
+   analytic modules are proved can the source theorem be exported with no
+   certificate hypotheses.
 
 ## Current verified boundary
 
@@ -53,6 +59,14 @@ analytic/probabilistic work.  The formal statement records the required
 one-step GD contraction.  Lean derives the terminal scalar inequality from
 the displayed horizon.  A separate uniform-horizon certificate records the
 last `M_T` bound needed for the headline result.
+
+The concrete model now supplies an exact pointwise parameter derivative and
+the source ceiling/index bookkeeping.  The remaining gradient step is not a
+new analytic conjecture: it is the explicit compact-domination and
+integral-coordinate calculation demanded by Mathlib's standard
+differentiate-under-the-integral theorem.  The high-probability shell,
+operator, and stopped-trajectory estimates remain the genuinely large
+analytic component.
 
 This is stronger documentation than an informal ``remaining work'' note:
 the final theorem can only be obtained by constructing those exact fields.
