@@ -855,6 +855,11 @@ manuscript's full analytic tail: the randomized outer-row coefficient step,
 finite field synthesis, useful failure-rate calibration, and all target and
 stopped-trajectory certificates remain distinct work.
 
+The same hidden remainder is now written at actual source points against the
+implemented `sourceTaylorPolynomial`.  This removes the last affine-coordinate
+translation before outer affine-map propagation, but it makes no uniform
+supremum, outer sine, response-column, or Hilbert-field assertion.
+
 The same scale now survives the finite combinatorial step: all hidden rows
 and any selected finite set of positive orders have the corresponding
 explicit deterministic-block union bound.  This is the maximal finite
