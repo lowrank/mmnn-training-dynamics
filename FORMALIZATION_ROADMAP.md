@@ -1245,6 +1245,16 @@ displayed, existing direct-Taylor error bound; it neither establishes the
 high-sector target parametrix/remainder nor identifies this raw covariance
 comparison with the post-kick reference-field comparison from the paper.
 
+The high-sector endpoint is now explicit rather than an abstract operator
+placeholder.  A generic finite-rank covariance-resolvent energy module proves
+both inverse identities, self-adjointness, nonnegative and sharp ridge energy,
+covariance-range contraction, and the half-ridge parametrix estimate.  Thus a
+literal identity `v = B_high h + remainder` gives the full normalized tangent
+resolvent bound with coefficient `mu` after the raw-to-high comparison.  This
+does not supply that identity or its remainder estimate, so it does not prove
+the target parametrix, spectral cutoff, conditional Gaussian field estimate,
+or any PL inequality by itself.
+
 The output-feature covariance used by that comparison is now isolated from
 the full tangent operator: it is the width-normalized finite-rank covariance
 of the direct outer-feature `L²` vectors, with exact PSD, self-adjoint, and

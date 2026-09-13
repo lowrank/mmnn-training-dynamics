@@ -1,5 +1,6 @@
 import MMNNTrain.InitializationRawOutputCovarianceRidgeResolvent
 import MMNNTrain.InitializationRawOutputCovarianceRidgeStability
+import MMNNTrain.FiniteRankCovarianceRidgeEnergy
 import MMNNTrain.OuterCovariancePL
 import MMNNTrain.RealHilbertRidgeOrder
 
@@ -151,6 +152,40 @@ theorem rawInitializationNormalizedL2TangentRidgeResolvent_quadratic_le_high_of_
           z M τ (mu / 2) (by linarith) f) f :=
       rawInitializationOutputFeatureCovarianceRidgeResolvent_quadratic_le_high_of_error
         hn z M hδ hτ hmu hsmall f
+
+/-- A supplied reconstruction through the high direct-Taylor covariance now
+controls the full normalized tangent resolvent.  The deterministic covariance
+comparison and all finite-rank resolvent-energy hypotheses are discharged;
+the reconstruction and its remainder bound are the remaining analytic input. -/
+theorem rawInitializationNormalizedL2TangentRidgeResolvent_quadratic_le_of_directTaylorHigh_reconstruction
+    {n r : ℕ} (hn : n ≠ 0) (z : InitializationCoordinate n r → ℝ) (M : ℕ)
+    {δ τ mu : ℝ} (hδ : ‖sourceInitialAmplitudeDirectTaylorEuclideanError
+      (nonAmplitudeEnvironmentTuple n r z) M‖ ≤ δ) (hτ : 0 < τ) (hmu : 0 < mu)
+    (hsmall : 2 * (δ + τ) + (δ + τ) ^ 2 ≤ mu / 2)
+    (v h remainder : Lp ℝ 2 normalizedIntervalMeasure)
+    (hreconstruct : v =
+      rawInitializationOutputFeatureDirectTaylorHighCovariance z M τ h + remainder) :
+    mu * inner ℝ (rawInitializationNormalizedL2TangentRidgeResolvent z mu hmu v) v ≤
+      2 * mu * ‖h‖ * (‖v‖ + ‖remainder‖) + 4 * ‖remainder‖ ^ 2 := by
+  let T := sourceInitialAmplitudeOutputL2HilbertEuclideanDirectTaylorHighApproximation
+    (nonAmplitudeEnvironmentTuple n r z) M τ
+  have hhalf : 0 < mu / 2 := by linarith
+  calc
+    mu * inner ℝ (rawInitializationNormalizedL2TangentRidgeResolvent z mu hmu v) v ≤
+        mu * inner ℝ
+          (rawInitializationOutputFeatureDirectTaylorHighCovarianceRidgeResolvent
+            z M τ (mu / 2) hhalf v) v :=
+      mul_le_mul_of_nonneg_left
+        (rawInitializationNormalizedL2TangentRidgeResolvent_quadratic_le_high_of_error
+          hn z M hδ hτ hmu hsmall v)
+        hmu.le
+    _ ≤ 2 * mu * ‖h‖ * (‖v‖ + ‖remainder‖) + 4 * ‖remainder‖ ^ 2 := by
+      change mu * inner ℝ (finiteRankCovarianceResolvent T (mu / 2) hhalf v) v ≤ _
+      apply finiteRankCovarianceHalfRidgeResolvent_quadratic_le_of_reconstruction
+        T hmu v h remainder
+      simpa only [T, rawInitializationOutputFeatureDirectTaylorHighCovariance,
+        sourceInitialAmplitudeOutputL2HilbertEuclideanDirectTaylorHighCovariance,
+        ContinuousLinearMap.comp_apply] using hreconstruct
 
 end
 
