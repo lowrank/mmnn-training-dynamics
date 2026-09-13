@@ -310,6 +310,15 @@ the deterministic triangle-inequality step used by the shell argument; it
 does not establish the score lower bound, the margin, or any event
 probability.
 
+The full-entry specialization now supplies both old-energy hypotheses without
+new analysis: the initialized hidden-point and hidden-chord squared energies
+are bounded respectively by `r * ((n + 1) * H)^2` and
+`r * (n * H * |x-y|)^2`.  Thus the point and chord reverse-triangle bounds
+produce the literal post-kick lower energies once their corresponding score
+section and kick-dominance margin are provided.  These are deterministic
+shell interfaces only; the adaptive uniform score lower bound and its
+quantitative margin remain the open entry provider.
+
 The exact score sections now have the compact regularity needed before a
 finite-net argument: at every fixed environment and output-amplitude block,
 continuous targets give continuous point-score energy in the section and
