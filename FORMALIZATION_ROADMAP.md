@@ -4207,6 +4207,14 @@ any later valid conditional Gaussian estimate be charged directly in the
 initialized-entry good-event union bound, while leaving that analytic estimate
 as the next open obligation.
 
+The sharper representation has also been compiled: after removing the
+`span {1, target}` component, the initialized residual is exactly the
+off-target standardized source output, not just bounded by its norm.  Thus the
+raw target-projection event is definitionally equal to the corresponding
+off-target source-output event.  Future Gaussian analysis should use this
+equality rather than the coarser sufficient event; proving its conditional
+tail or small-ball estimate is still open.
+
 ## Verification policy
 
 - Each modified Lean module is checked directly with its own `lake build`
