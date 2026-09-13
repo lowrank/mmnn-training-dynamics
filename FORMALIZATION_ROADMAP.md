@@ -545,7 +545,17 @@ their exact composed source-Gram covariance and a direct fifth-margin to
 five-direction small-ball handoff.  Thus a source proof for a concrete point
 or chord needs no new probability layer once it supplies the required
 deterministic margin; its remaining task is to relate this linear field to
-the manuscript's phase-conditioned surrogate and then to the exact score.
+the manuscript's phase-conditioned surrogate.
+
+The physical first-kick connection is now exact at the only valid linear
+level.  Pairing the source response against the residual-weighted point
+section is precisely the linear amplitude polynomial of the corresponding
+point score; the residual-weighted chord is the difference of these source
+pairings.  Consequently each exact point or chord score is now compiled as
+that literal source-linear response plus its displayed quadratic amplitude
+remainder (or the difference of the two quadratic remainders).  This does
+not make the exact score Gaussian: the remaining nonlinear comparison must
+control that quadratic remainder rather than silently dropping it.
 
 Two deterministic pieces of the eventual finite-covariance comparison are
 also compiled.  A three-factor operator product has the explicit telescoping

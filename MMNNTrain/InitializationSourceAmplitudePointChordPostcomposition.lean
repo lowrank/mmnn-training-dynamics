@@ -76,6 +76,20 @@ theorem sourceAmplitudeHiddenResponseSectionPostcompose_apply {r : ℕ}
     sourceAmplitudeHiddenResponseSectionPostcompose i v f = inner ℝ v (f (some i)) := by
   rfl
 
+/-- On standardized physical amplitudes, a scalar source-section response is
+exactly the `L²` pairing against the physical initial hidden-response field. -/
+theorem sourceAmplitudeHiddenResponseSectionPostcompose_standardized_apply
+    {n r : ℕ} (hn : n ≠ 0) (e : NonAmplitudeEnvironment n r) (a : Fin n → ℝ)
+    (i : Fin r) (v : Lp ℝ 2 normalizedIntervalMeasure) :
+    sourceAmplitudeHiddenResponseSectionPostcompose i v
+      (sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap e
+        ((EuclideanSpace.equiv (Fin n) ℝ).symm (Real.sqrt (n : ℝ) • a))) =
+      inner ℝ v (initialHiddenResponseL2LinearMap e i a) := by
+  rw [sourceAmplitudeHiddenResponseSectionPostcompose_apply,
+    sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap_standardized_apply hn e]
+  change inner ℝ v (initialAmplitudeL2HilbertLinearMap e a (some i)) = _
+  rw [initialAmplitudeL2HilbertLinearMap_apply_some]
+
 /-- The Euclidean source-section postcomposition has the same coordinate pairings. -/
 theorem sourceAmplitudeHiddenResponseSectionEuclideanPostcompose_apply {r : ℕ}
     (v : Lp ℝ 2 normalizedIntervalMeasure) (f : InitialAmplitudeL2HilbertField r) (i : Fin r) :
