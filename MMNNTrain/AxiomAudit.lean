@@ -131,6 +131,9 @@ contains no user axioms for the three exported theorems below. -/
 #print axioms MMNNTrain.finrank_initialAmplitudeCoefficientPair
 #print axioms MMNNTrain.finrank_range_initialAmplitudeCoefficientPairLinearMap
 #print axioms MMNNTrain.initialization_outputAmplitudeVector_hasGaussianLaw_shiftedLegendreAnalysis
+#print axioms MMNNTrain.normalizedInterval_iteratedDeriv_memLpTwo
+#print axioms MMNNTrain.normalizedIntervalH10Norm_sq
+#print axioms MMNNTrain.normalizedIntervalH10JetHSNorm_sq
 #print axioms MMNNTrain.degree_realShiftedLegendrePolynomial
 #print axioms MMNNTrain.mem_span_realShiftedLegendrePolynomial_of_mem_degreeLE
 #print axioms MMNNTrain.sourcePolynomialTestL2_coeFn_ae

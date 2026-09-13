@@ -59,6 +59,7 @@ The modules below compile with Lean `v4.34.0-rc2` and Mathlib
 | Finite Euclidean analysis of the initial field pair | `InitializationAmplitudeFiniteAnalysis.lean`, `initialization_outputAmplitudeVector_hasGaussianLaw_finiteAnalysis` | proved: every deterministic environment and finite `L²` test family gives a jointly Gaussian coefficient vector; no projection, approximation, or adaptive-family assertion |
 | Finite analysis rank bound | `InitializationAmplitudeFiniteRank.lean`, `finrank_range_initialAmplitudeCoefficientPairLinearMap` | proved: analysis against `m` output and `m` response tests per hidden coordinate has rank at most `m (r + 1)`; no singular subspace, threshold, or lower singular-value assertion |
 | Shifted-Legendre finite Gaussian analysis | `InitializationShiftedLegendreTests.lean`, `initialization_outputAmplitudeVector_hasGaussianLaw_shiftedLegendreAnalysis` | proved: Mathlib's shifted-Legendre polynomials provide fixed continuous normalized-`L²` test families and their joint finite coefficient law; no orthogonality, projection error, or Sobolev approximation assertion |
+| Bounded-interval smooth-core `H^10` and finite-column HS norm | `BoundedIntervalSobolev10.lean`, `normalizedIntervalH10Norm_sq`, `normalizedIntervalH10JetHSNorm_sq` | proved: the first eleven normalized-`L²` derivatives of a `C^10` function form a finite Hilbert jet with exact squared norm, and finite column families have the required square-sum HS accounting; no weak-Sobolev completion, Legendre inverse inequality, Bernstein-ellipse tail, or operator-to-column identification |
 | Algebraic shifted-Legendre degree span | `InitializationShiftedLegendrePolynomialSpan.lean`, `mem_span_realShiftedLegendrePolynomial_of_mem_degreeLE` | proved: after mapping Mathlib's integral shifted-Legendre polynomials to `ℝ`, the first `M + 1` span every real polynomial of degree at most `M`; the evaluation-to-`L²` membership bridge remains separate |
 | Polynomial-to-`L²` Legendre membership | `InitializationShiftedLegendrePolynomialL2Span.lean`, `sourcePolynomialTestL2_mem_shiftedLegendreL2Subspace_of_mem_degreeLE` | proved: affine evaluation carries every degree-`≤ M` real polynomial into the exact scalar normalized-`L²` shifted-Legendre test subspace; no analytic error bound |
 | Polynomial candidate pointwise/`L²` API | `InitializationShiftedLegendrePolynomialL2Span.lean`, `sourcePolynomialTestL2_coeFn_ae` | proved: the affine polynomial representative agrees almost everywhere with its pointwise function and preserves zero, addition, and scalar multiplication; it exactly recovers each existing shifted-Legendre test |
@@ -763,8 +764,12 @@ After adding the finite output-feature ridge normal equations it is
 **17,513** module lines, **182** facade-import lines, and **268** audit lines
 (**17,963 Lean lines** total).
 
+After adding the bounded-interval smooth-core `H^10` jet and finite-column
+Hilbert--Schmidt square identity it is **17,633** module lines, **183**
+facade-import lines, and **271** audit lines (**18,087 Lean lines** total).
+
 An axiom-free formalization of the entire source theorem is still estimated at
-**25,000--45,000 Lean lines**, so approximately **7,000--27,000 additional
+**25,000--45,000 Lean lines**, so approximately **6,900--26,900 additional
 lines** from this milestone.  The range is intentionally wide: the
 unformalized conditional Gaussian split, finite target parametrix/empirical
 ridge, and uniform stopped-ball tangent/Hessian analysis dominate both proof

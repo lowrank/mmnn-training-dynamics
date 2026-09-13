@@ -506,8 +506,17 @@ finite componentwise shifted-Legendre subspace.  This uses Mathlib's
 orthogonal-projection minimum directly and gives the economic handoff for a
 future Taylor or ellipse candidate.  The unresolved work is deliberately
 kept separate: componentwise field membership, an analytic norm estimate, the
-interval `H^10` realization, and the inverse inequality are not supplied by
-this `L²` lemma.
+full weak interval `H^10` completion, and the inverse inequality are not
+supplied by this `L²` lemma.
+
+The smooth-core interval realization is now present economically: a `C^10`
+function maps to the finite `PiLp 2` jet of derivative orders `0` through
+`10`, whose squared norm is exactly the sum of its normalized-`L²` derivative
+norms.  The same construction supplies the finite-column square-sum quantity
+needed for a Hilbert--Schmidt estimate.  It deliberately is not yet a weak
+Sobolev completion, and it does not prove the source's Legendre inverse or
+Bernstein-ellipse tail; those are now isolated scalar analytic obligations
+rather than implicit representation gaps.
 
 For each scalar component, the degree-span bridge now also instantiates that
 minimum directly: the shifted-Legendre star-projection error is bounded by
