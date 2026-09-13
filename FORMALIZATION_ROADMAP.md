@@ -691,6 +691,12 @@ immediate measure bound.  Thus the next hidden-tail theorem needs only the
 MMNN-specific support-uniform kernel estimate; it does not require another
 regular-conditional-probability development.
 
+The zero-proxy branch required by that estimate is now explicit: for nonzero
+width, a vanishing exact variance proxy forces every corresponding hidden
+Taylor coefficient and derivative to be zero, so every strictly positive tail
+event is null.  A quantitative uniform-tail proof may therefore split on the
+proxy without losing the zero case to a vacuous sub-Gaussian denominator.
+
 The finite combinatorial endpoint is now also available for a deterministic
 block: all rows and any selected finite set of positive orders are unioned
 with their exact variance-proxy tails.  It deliberately retains those exact
