@@ -14,6 +14,7 @@ import MMNNTrain.OuterFeatureLipschitz
 import MMNNTrain.Initialization
 import MMNNTrain.InitializationAllOuterWeightTails
 import MMNNTrain.InitializationAllOutputAmplitudeTails
+import MMNNTrain.InitializationAllGaussianTails
 import MMNNTrain.InitializationIndependence
 import MMNNTrain.InitializationCrossMoments
 import MMNNTrain.InitializationLinearTails

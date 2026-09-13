@@ -186,6 +186,10 @@ two-sided maximum tail.  It is a direct finite-product consequence of the
 implemented Gaussian law, not a substitute for the conditional Gaussian
 split in the entry argument.
 
+Those two concrete Gaussian block events are now combined with their exact
+finite union bound.  The resulting event is useful entry bookkeeping, but it
+does not yet include hidden trainable blocks, spatial nets, or adaptivity.
+
 Finally, the generic certificate-to-hitting theorem is specialized to the
 actual finite-product initialization and recursively defined population-GD
 run.  Hence completing the source theorem can only mean constructing its
