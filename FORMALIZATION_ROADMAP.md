@@ -4279,6 +4279,19 @@ small-ball radius to the relative residual threshold, and integrating the
 frozen-environment estimate remain open analytic steps; no ambient `Lp`
 measurability or unconditional entry probability is claimed.
 
+The frozen high-sector bound now also has a conditional-law integration
+bridge.  The scalar high norm is conditioned on the complete non-amplitude
+environment; given an explicit measurability proof for this environment/
+amplitude map, Lean identifies the resulting kernel as the constant
+standardized-amplitude Gaussian law pushed through the frozen high map.  A
+fifth-singular-value margin on any measurable environment event then gives an
+unconditional initialized high-norm small-ball estimate with precisely the
+complement of that event as an additional charge.  This is the correct
+probability ledger for a random high-sector certificate.  The required
+measurability of the environment-dependent direct-Taylor spectral selection,
+construction of the good environment event, its fifth margin, and the later
+relative-residual radius comparison remain explicit open obligations.
+
 ## Verification policy
 
 - Each modified Lean module is checked directly with its own `lake build`
