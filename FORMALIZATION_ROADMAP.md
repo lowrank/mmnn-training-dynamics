@@ -3586,6 +3586,12 @@ scalar Chernoff tail.  A cardinality or upper cap alone is insufficient (all
 weights could vanish), and no present theorem supplies this support-floor
 certificate uniformly over a covariance chart.
 
+That support-floor tail is now transported to a fixed quadratic direction of
+the frozen standardized cosine covariance.  Its hypothesis is exactly a
+lower floor for the squared cosine-feature overlaps on the named support, so
+there is no unspoken spectral claim.  It remains a one-direction estimate and
+does not provide the support certificate, a finite net, or an operator bound.
+
 The same bound is now specialized to one fixed `L²` direction of the frozen
 standardized cosine covariance: the event for
 `n * <R_xi f, f>` is literally the weighted-square event whose weights are
