@@ -3645,6 +3645,12 @@ the literal sum of `m`-power tails.  This is the form a normalized finite net
 would consume, but the net and the required uniform energy lower bound are
 still absent.
 
+The standardized frozen cosine covariance is now compiled as a positive,
+self-adjoint finite-rank operator.  Hence the existing nearby-vector lower
+form can be used without reproving its quadratic algebra once a finite cover,
+net lower margin, and an operator-norm cap are supplied.  Those three inputs
+are not produced by positivity and self-adjointness alone.
+
 The finite five-score initialization ledger now closes at the literal
 nonlinear score, under one explicitly named frozen-factor certificate.  The
 factorial full-entry event and its countable all-positive-order tail are
