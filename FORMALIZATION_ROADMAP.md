@@ -316,6 +316,18 @@ construction: establish a measurable linear Gaussian surrogate from unused
 outer-row directions, prove its uniform rank-five covariance margin over the
 point/chord chart, and only then compare that surrogate to the exact score.
 
+The first fixed-geometry precursor to that route is now compiled.  For a
+prescribed deterministic submodule `V` of one outer row's Euclidean space and
+prescribed row coefficients `d`, the sum of the actual outer rows after
+orthogonal projection to `Vᗮ` is defined explicitly.  Pairing it with a fixed
+test vector is proved equal to its literal finite weighted sum of independent
+outer-weight coordinates, and that scalar has `HasGaussianLaw`.  This is the
+right normality interface for a later projected-row calculation, but it has
+no covariance normalization or rank-five lower bound and, crucially, neither
+the random phase span nor the measurable conditional law after exposing its
+parallel components.  It therefore does not yet yield the adaptive surrogate
+or any score small-ball estimate.
+
 The final deterministic shell handoff is now named at the exact score-energy
 level: either a point or a compactified-chord lower section `q` implies that
 the corresponding squared simultaneous hidden displacement is at least
