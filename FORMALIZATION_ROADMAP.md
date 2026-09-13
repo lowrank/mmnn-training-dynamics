@@ -3558,6 +3558,16 @@ hidden/outer score comparison; the current exact score ledger still names the
 unscaled good event, so this new probability theorem is not yet an
 unconditional score or hitting bound.
 
+The first deterministic companion is now compiled in
+`InitializationFullEntryScaledFactorialCauchyHiddenTail`.  It defines the
+measurable full-entry/rescaled-tail good event and transfers its literal
+all-positive-order derivative bounds to every source-rescaled hidden Taylor
+remainder.  The geometric ratio remains `1 / 2`; its numerator is exactly
+multiplied by the calibrated amplitude `L`.  This removes the compatibility
+gap between the calibrated probability event and the hidden-coordinate
+remainder, but deliberately does not yet claim an outer phase, nonlinear
+response, score, or anti-concentration transfer.
+
 ## Verification policy
 
 - Each modified Lean module is checked directly with its own `lake build`
