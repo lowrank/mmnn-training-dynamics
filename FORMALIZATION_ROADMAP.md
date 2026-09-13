@@ -600,6 +600,14 @@ is to establish that envelope with `q < 1` on a high-probability initialization
 event and then sum its finite column prefactors. No new Legendre orthogonality
 or inverse estimate is required.
 
+The analytic handoff now uses Mathlib's actual higher-order Cauchy estimate,
+not a bespoke coefficient theorem: an entire complex extension of a real
+source column, together with a uniform circle bound of radius `R` around each
+rescaled interval point, gives the compiled envelope with `q = R⁻¹`.  This
+makes the remaining analytic target fully concrete: construct the MMNN
+complex extension and prove its high-probability disk/circle bound with a
+fixed `R > 1`.  It does not yet provide either premise.
+
 The first genuine probabilistic component of that event is now explicit.  At
 every positive Taylor order, a rescaled hidden-coordinate derivative is a
 finite linear functional of exactly one hidden-weight row.  That row is
