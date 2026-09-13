@@ -771,6 +771,14 @@ the formal bridge from those particular continuations to that recovery premise
 is still required; central derivative tails alone are not silently treated as
 a complex-disk bound.
 
+The outer Gaussian layer now also has a reusable row-linear interface.
+Conditioning outside one outer-weight row leaves the explicit Gaussian kernel
+for every deterministic coefficient vector, together with its exact
+two-sided tail.  This is the correct second-stage mechanism from the source
+proof; the remaining work is to construct the hidden Taylor coefficient
+vector as a measurable conditioning environment and control it on the hidden
+analytic event.
+
 The same scale now survives the finite combinatorial step: all hidden rows
 and any selected finite set of positive orders have the corresponding
 explicit deterministic-block union bound.  This is the maximal finite
