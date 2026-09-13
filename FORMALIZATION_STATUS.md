@@ -137,6 +137,7 @@ The modules below compile with Lean `v4.34.0-rc2` and Mathlib
 | Full-entry factorial outer-sine tail | `InitializationFullEntryFactorialOuterSineTail.lean`, `initializationFullEntryFactorialCauchyHiddenGoodEvent_outerFeature_abs_sub_sin_hiddenTaylorCandidates_le` | proved: Mathlib's 1-Lipschitz sine bound transfers the outer-affine error to every actual outer feature; the sine of the finite phase candidate is not thereby a finite polynomial, and field/probability closure remains separate |
 | Full-entry factorial outer-response tail | `InitializationFullEntryFactorialOuterResponseTail.lean`, `initializationFullEntryFactorialCauchyHiddenGoodEvent_outerWeightCosineFeature_abs_sub_hiddenTaylorCandidate_le` | proved: Mathlib's 1-Lipschitz cosine bound and the entry outer-weight cap control every actual outer-weight cosine response against its hidden-Taylor phase candidate; it is not yet an outer Taylor polynomial or field estimate |
 | Full-entry complex outer Cauchy tail | `InitializationFullEntryComplexOuterCauchyTail.lean`, `fullEntryEvent_normalizedIntervalH10Norm_sub_outerFeature_sourceTaylorPolynomial_le_of_complex` | proved: a radius-two source-circle bound on the actual complex outer feature gives an unconditional-on-entry `H^10` outer Taylor tail with geometric factor `1/2`; its explicit amplitude is deliberately coarse, so degree/rate calibration and field assembly remain open |
+| Full-entry complex outer-response Cauchy tail | `InitializationFullEntryComplexOuterResponseCauchyTail.lean`, `fullEntryEvent_normalizedIntervalH10Norm_sub_outerWeightCosineFeature_sourceTaylorPolynomial_le_of_complex` | proved: the shared full-entry complex outer-phase bound gives every actual cosine response column the same radius-two geometric `H^10` Taylor tail, with its entry outer-weight factor; field assembly and economical degree calibration remain open |
 | Taylor-series majorant interface | `InitializationTaylorSeriesMajorant.lean`, `abs_sub_taylorWithinEval_le_of_taylor_expansion` | proved: a central Cauchy-scale derivative envelope bounds Taylor coefficients and, with an explicit exact Taylor-series recovery premise, gives the finite geometric remainder; derivative bounds alone are not promoted to analyticity |
 | Conditional-kernel event integration | `ConditionalKernelTailIntegration.lean`, `HasCondDistrib.measure_inter_preimage_le_mul` | proved: any measurable conditional-kernel bound on a conditioning set transports to its simultaneous event probability by an exact restricted-kernel integral; it asserts no MMNN-specific tail or concentration estimate |
 | Outer-weight row conditional Gaussian law | `InitializationOuterWeightRowConditionalLaw.lean`, `initialization_outerWeightRowVector_hasCondDistrib` | proved: every initialized outer-weight row is jointly Gaussian, independent of its complete complementary coordinate tuple, and has its unconditional law as a constant conditional distribution; no analytic outer-column linear functional, tail, or adaptive assertion |
@@ -1259,11 +1260,18 @@ has a coefficient criterion, and the tangent diagonal has a true stopped-ball
 envelope.  Threshold calibration, covariance/ridge, and uniform
 Hessian/descent certification remain open.
 
+After sharing the complex outer-phase disk bound with the cosine response
+columns, it is **25,487** module lines, **186** facade-import lines, and
+**276** audit lines (**25,949 Lean lines** total).  Every actual initialized
+outer and response column has a radius-two, factor-`1/2` Cauchy `H^10` tail
+on full entry.  The remaining analytic task is finite field aggregation with
+a usable degree/rate calibration, not existence of a columnwise tail.
+
 The earlier **25,000--45,000** line estimate was a pre-tail inventory and is
 now obsolete: the current line count is close to its lower endpoint while the
 target parametrix/empirical ridge and stopped-ball tangent/Hessian certificate
 remain largely open.  The revised axiom-free estimate is **32,000--55,000
-Lean lines**, so approximately **6,177--29,177 additional lines** from this
+Lean lines**, so approximately **6,051--29,051 additional lines** from this
 milestone.  Raw line count is not semantic completion; the economic path
 remains direct finite sums, shared interval-integral lemmas, and Mathlib
 probability/analysis theorems rather than a new abstract operator layer.
@@ -1271,9 +1279,7 @@ probability/analysis theorems rather than a new abstract operator layer.
 ## Reproduce verification
 
 ```sh
-lake build MMNNTrain.InitializationFullEntryGaussianBudgetFiniteSum
-lake build MMNNTrain.TargetCenteredEnergyCoefficient
-lake build MMNNTrain.StoppedBallTangentCertificate
+lake build MMNNTrain.InitializationFullEntryComplexOuterResponseCauchyTail
 ```
 
 Subsequent verification is restricted to modified Lean files.  `AxiomAudit.lean`

@@ -65,17 +65,17 @@ private theorem norm_sourceCircle_image_le_seven
     _ ≤ 2 * 3 + 1 := by gcongr
     _ = 7 := by norm_num
 
-/-- Every radius-two source circle is bounded on full entry by the explicit
-outer Cauchy envelope. -/
-theorem fullEntryEvent_sourceTaylorRescaledComplexOuterFeature_circle_bound
+/-- Every radius-two source circle has an explicit full-entry complex outer
+phase bound. -/
+theorem fullEntryEvent_sourceTaylorRescaledComplexOuterPhase_circle_bound
     {n r : ℕ} (B A W H : ℝ) (hH : 0 ≤ H)
     {z : InitializationCoordinate n r → ℝ}
     (hz : z ∈ fullEntryEvent n r B A W H) (k : Fin n)
     (y : ℝ) (hy : y ∈ Icc (0 : ℝ) 1)
     (ζ : ℂ) (hζ : ζ ∈ sphere (y : ℂ) 2) :
-    ‖sourceTaylorRescaledComplexOuterFeature
+    ‖sourceTaylorRescaledComplexOuterPhase
       (decodeInitialization z).1 (decodeInitialization z).2 k ζ‖ ≤
-      entryComplexOuterFeatureRadiusTwoEnvelope n r W H := by
+      Real.pi + (r : ℝ) * W * entryComplexHiddenRadiusSevenEnvelope n H := by
   let fixed := (decodeInitialization z).1
   let trainable := (decodeInitialization z).2
   let D : ℝ := entryComplexHiddenRadiusSevenEnvelope n H
@@ -118,9 +118,35 @@ theorem fullEntryEvent_sourceTaylorRescaledComplexOuterFeature_circle_bound
       _ = (r : ℝ) * W := by
         simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin,
           nsmul_eq_mul]
-  unfold sourceTaylorRescaledComplexOuterFeature complexOuterFeature
-  exact norm_complexOuterFeature_le_exp_of_norm_le fixed trainable k hD hhidden
+  unfold sourceTaylorRescaledComplexOuterPhase
+  exact norm_complexOuterPhase_le_of_norm_le fixed trainable k hD hhidden
     houterBias houter (2 * ζ - 1) (norm_sourceCircle_image_le_seven hy hζ)
+
+/-- Every radius-two source circle is bounded on full entry by the explicit
+outer Cauchy envelope. -/
+theorem fullEntryEvent_sourceTaylorRescaledComplexOuterFeature_circle_bound
+    {n r : ℕ} (B A W H : ℝ) (hH : 0 ≤ H)
+    {z : InitializationCoordinate n r → ℝ}
+    (hz : z ∈ fullEntryEvent n r B A W H) (k : Fin n)
+    (y : ℝ) (hy : y ∈ Icc (0 : ℝ) 1)
+    (ζ : ℂ) (hζ : ζ ∈ sphere (y : ℂ) 2) :
+    ‖sourceTaylorRescaledComplexOuterFeature
+      (decodeInitialization z).1 (decodeInitialization z).2 k ζ‖ ≤
+      entryComplexOuterFeatureRadiusTwoEnvelope n r W H := by
+  unfold sourceTaylorRescaledComplexOuterFeature complexOuterFeature
+  calc
+    ‖Complex.sin (complexOuterPhase (decodeInitialization z).1
+        (decodeInitialization z).2 k (2 * ζ - 1))‖ ≤
+        Real.exp ‖complexOuterPhase (decodeInitialization z).1
+          (decodeInitialization z).2 k (2 * ζ - 1)‖ :=
+      norm_complex_sin_le_exp_norm _
+    _ ≤ Real.exp (Real.pi + (r : ℝ) * W *
+        entryComplexHiddenRadiusSevenEnvelope n H) := by
+      gcongr
+      simpa only [sourceTaylorRescaledComplexOuterPhase] using
+        (fullEntryEvent_sourceTaylorRescaledComplexOuterPhase_circle_bound
+          B A W H hH hz k y hy ζ hζ)
+    _ = entryComplexOuterFeatureRadiusTwoEnvelope n r W H := by rfl
 
 /-- The preceding actual source-circle estimate gives the full-entry outer
 Taylor `H^10` tail with geometric factor `1/2`.  The amplitude remains the

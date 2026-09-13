@@ -1358,6 +1358,13 @@ the missing *existence* of an outer analytic tail, but its amplitude is far
 too coarse to settle the manuscript's economical degree/rate or the field
 aggregation; those remain separate, quantified obligations.
 
+The same shared phase disk bound now supplies the actual cosine--outer-weight
+response Cauchy tail as well.  Thus both output and response columns have a
+radius-two, factor-`1/2` full-entry analytic tail, without duplicating the
+hidden-disk proof.  The next analytic module should aggregate these finite
+columnwise bounds into the tangent field and expose exactly how the coarse
+amplitudes determine the required Taylor degree.
+
 Three independent finite closures now make the remaining large steps more
 specific.  The full-entry Gaussian budget is bounded by its exact charged
 coordinate count times a common tail cap; a nonzero positive target Fourier
