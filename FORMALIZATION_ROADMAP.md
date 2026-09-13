@@ -1280,6 +1280,17 @@ is with the *shifted-Legendre compressed* source Gram used by the existing
 threshold subspaces.  This unprojected result does not by itself make those
 subspaces or their projectors measurable.
 
+That unprojected source-coordinate matrix is now also certified as the
+literal Hilbert Gram of a finite direct sum of normalized `L²` source columns.
+Its positive ridge therefore has a total measurable inverse action and an
+exact finite linear-system identity, with no hard spectral selector.  This is
+an economical conditional-law input for a source-coordinate approximation,
+but it deliberately makes no identification with the direct-Taylor Euclidean
+Gram, the shifted-Legendre compressed Hilbert Gram, empirical covariance, or
+the manuscript's `P_low` resolvent.  In particular, it does not eliminate the
+finite-jet/environment-measurability lemma still needed for the direct-Taylor
+field.
+
 The fixed-test analysis layer is now also measurable: integrating every
 standardized source column against each concrete shifted-Legendre test yields
 a finite coefficient matrix `C`, and its coordinate `CᵀC` Gram and raw action
