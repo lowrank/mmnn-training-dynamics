@@ -1525,6 +1525,13 @@ analytic tail is fully formalized as
 threshold-aware scalar degree calibration, then the entirely separate
 covariance/ridge and stopped-trajectory arguments.
 
+For fixed finite parameters and every positive tolerance, a degree satisfying
+this explicit full-entry certificate now exists by Mathlib's standard fact
+that a fixed polynomial times a geometric sequence tends to zero.  This is
+only a nonquantitative inhabitation result.  In particular, it neither proves
+the manuscript's logarithmic degree scale nor repairs the exponentially coarse
+full-entry amplitude identified below.
+
 ### Analytic-tail rate audit
 
 The preceding statement closes the *deterministic full-entry implication*,
@@ -1712,6 +1719,17 @@ calibration together with the selected-order/node budgets; this does not yet
 give a complex disk or outer-layer event.  The exact Markov fallback
 `1 / (3 tau)` is retained only for coarse integrability bookkeeping.
 
+The previously abstract real source mesh is now concrete.  For every positive
+integer `N`, the finite set `{0, 1/N, ..., N/N}` has exactly `N + 1` sites in
+`[0,1]` and covers that interval at radius `1/N`.  Substitution gives the
+literal bad-event budget
+`(N + 1) * r * sum_{m in orders} nodeTail(m) +
+  2 * r * n * exp (-(3 * tau / 2))` and, off that single event on the
+almost-sure unit-frequency support, the uniform order-`m` derivative bound
+with interpolation term `sqrt(tau) * sqrt(n * 4^(m+1)) / N`.  This seals mesh
+existence and cardinality, but not a rate-compatible choice of `N`, node
+threshold, energy threshold, or orders.
+
 The random-fixed-block finite grid is now packaged as well.  Its literal
 ENNReal failure sum runs over deterministic sites, hidden rows, and selected
 positive orders, and each summand is the unconditional fixed-point Gaussian
@@ -1758,6 +1776,14 @@ with weighted row constant
 deterministic disk-cover statement: the hidden bias, a finite disk cover and
 its cardinality, a useful row-modulus tail, and all outer propagation remain
 open.
+
+The same complex transfer now has an `l²` row-energy specialization:
+the mesh interpolation term is at most
+`sqrt(tau) * sqrt(n) * (Omega * exp (Omega * R)) * delta` under a
+row squared-energy cap.  It reuses the real all-row energy event rather than
+paying a coordinatewise or `l¹` maximum.  This improves the deterministic
+complex handoff only; the unproved disk net and stochastic node/bias/outer
+closures remain exactly as above.
 
 Three independent finite closures now make the remaining large steps more
 specific.  The full-entry Gaussian budget is bounded by its exact charged
