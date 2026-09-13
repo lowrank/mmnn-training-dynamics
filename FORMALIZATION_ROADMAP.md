@@ -608,6 +608,13 @@ makes the remaining analytic target fully concrete: construct the MMNN
 complex extension and prove its high-probability disk/circle bound with a
 fixed `R > 1`.  It does not yet provide either premise.
 
+At the hidden layer, the complex-extension premise is now closed: the finite
+inner sine sum has an explicit entire complex continuation, and rescaling it
+has exactly the real source restriction used by the direct Taylor machinery.
+Consequently, the remaining Cauchy premise for a hidden coordinate is only a
+uniform circle bound.  The outer affine/sine continuation and its bound still
+need to be propagated separately.
+
 More economically, the eventual direct `H^10` remainder proof consumes that
 estimate only at derivative order `M + 1`.  A separate compiled interface now
 accepts precisely this finite-order envelope.  Thus the random analytic event
