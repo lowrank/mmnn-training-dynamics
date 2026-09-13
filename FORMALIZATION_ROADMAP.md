@@ -1264,6 +1264,16 @@ raw covariance lower form as visible hypotheses.  Uniform PL on the
 subsequent stopped trajectory, as well as the requisite high-probability
 event, remains unproved.
 
+The first-kick displacement premise has now been discharged on the existing
+full-entry event.  The exact hidden-coordinate kick bound is transferred
+through the fixed outer row and the standard one-Lipschitz sine estimate, then
+from its uniform pointwise form into normalized source `L²`.  Thus the literal
+post-entry iterate satisfies the PL handoff under full entry and the raw
+covariance lower form with the explicit loss `r W [2 n |etaKick| (n A W)
+(B + n A + coefficientSum)]`.  This removes only a deterministic upper
+movement obligation: establishing that raw covariance lower form, its
+probability, and every later stopped-path estimate remain open.
+
 The output-feature covariance used by that comparison is now isolated from
 the full tangent operator: it is the width-normalized finite-rank covariance
 of the direct outer-feature `L²` vectors, with exact PSD, self-adjoint, and
