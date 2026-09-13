@@ -2263,8 +2263,11 @@ initialization sample, without conditioning or probability claims.  A
 low-rank approximation of that source map now has the first of those
 transports: the normalized output coordinate is contractive from the
 Euclidean source-amplitude space to `L²`, by finite Cauchy--Schwarz and the
-unit outer-feature bound.  Rank transport and a covariance perturbation
-estimate are still required before this can address a ridge.
+unit outer-feature bound.  Projecting the existing direct-Taylor high-sector
+approximation consequently preserves its operator residual and transports
+its rank bound `(r + 1) (M + 1)` to the output map.  A covariance perturbation
+estimate and, crucially, a population or empirical lower ridge are still
+required before this can address the theorem's covariance provider.
 
 That comparison now has a deterministic operator-norm stability lemma.  Two
 bounded finite `L²` feature families with coordinatewise error at most
