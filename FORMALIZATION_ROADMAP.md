@@ -348,6 +348,24 @@ construction now packages an arbitrary pair `(P(e) W_k, Q(e) W_k)` and its
 fixed-environment joint Gaussian law, so a future disintegration lemma can
 reuse a single pair interface instead of redoing measurability bookkeeping.
 
+That interface has a conditional fiberwise closure under an explicit,
+checkable representation hypothesis.  If measurable matrices `P` and `Q`
+pointwise realize the tangential and normal star projections for a frozen
+subspace `V(e)` (the selector `V` itself need not be measurable), then in
+every pair-kernel fiber the two coordinates are independent.  The theorem is
+only a fiber statement: it neither constructs the matrix coordinates from the
+compressed hidden curve nor promotes the rowwise result to an all-row
+conditional exposure theorem.  Those are the remaining probability-interface
+tasks, before any rank-five or small-ball estimate.
+
+Separately, the complete unprojected outer-weight matrix is now proved
+independent of the tuple of every non-outer initialization coordinate and has
+the corresponding constant conditional kernel.  For a fixed subspace, its
+all-row tangential/normal pair is also jointly Gaussian by one continuous
+linear image of that matrix.  This supplies the correct joint reservoir for
+the later assembly, but deliberately does not infer all-row independence from
+rowwise facts.
+
 The final deterministic shell handoff is now named at the exact score-energy
 level: either a point or a compactified-chord lower section `q` implies that
 the corresponding squared simultaneous hidden displacement is at least
