@@ -4423,6 +4423,13 @@ determinant expansion into the already measurable coefficient integrals.  No
 unsupported determinant-to-singular-value inference is made: proving a
 quantitative conversion and a favorable probability bound remains required.
 
+The full-entry lower-residual ledger is now instantiated with this determinant
+event rather than an abstract measurable set.  Its sole margin hypothesis is
+the pointwise implication from the displayed determinant threshold to the
+fifth singular value of the covariance-scaled `5 × n` analysis operator.
+Thus the remaining task is a concrete finite-matrix inequality plus its
+probability estimate, not event bookkeeping.
+
 The same finite trigonometric margin now feeds the existing full-entry
 probability ledger directly.  Consequently a future measurable environment
 event with this margin yields the literal full-entry/lower-residual-shell
