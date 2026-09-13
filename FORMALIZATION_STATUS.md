@@ -65,6 +65,7 @@ The modules below compile with Lean `v4.34.0-rc2` and Mathlib
 | Polynomial candidate pointwise/`L²` API | `InitializationShiftedLegendrePolynomialL2Span.lean`, `sourcePolynomialTestL2_coeFn_ae` | proved: the affine polynomial representative agrees almost everywhere with its pointwise function and preserves zero, addition, and scalar multiplication; it exactly recovers each existing shifted-Legendre test |
 | Uniform polynomial error transfer | `InitializationShiftedLegendrePolynomialErrorTransfer.lean`, `norm_sub_sourcePolynomialTestL2_le_of_abs_sub_le` | proved: an everywhere (or a.e.) pointwise error bound from any scalar `L²` field to an affine polynomial candidate gives the same normalized-`L²` error, using only the source measure's unit mass; no analytic candidate is constructed |
 | Taylor candidate and `L²` remainder interface | `InitializationSourceTaylorPolynomial.lean`, `norm_sub_sourceTaylorPolynomialTestL2_le` | proved: any explicit `(M+1)`-st derivative envelope `C` for a source component rescaled to `[0,1]` yields a degree-`≤ M` affine polynomial candidate and normalized-`L²` error at most `C / M!`; no nested-sine derivative envelope or `H^10` tail is asserted |
+| Direct Taylor remainder to smooth-core `H^10` | `InitializationSourceTaylorH10Jet.lean`, `normalizedIntervalH10Norm_sub_sourceTaylorPolynomial_le` | proved: eleven pointwise derivative envelopes for an actual Taylor remainder yield its normalized bounded-interval `H^10` jet bound by their Euclidean sum; deriving useful source envelopes, a Legendre-projection comparison, the analytic rate, and the HS column sum remains open |
 | Affine-sine Taylor envelope | `InitializationAffineSineTaylor.lean`, `norm_sub_affineSine_sourceTaylorPolynomialTestL2_le` | proved: an affine sine has direct degree-`≤ M` Taylor candidate with normalized-`L²` error at most `|2 omega|^(M+1) / M!`; this treats the inner sine feature only, not the nonlinear outer composition |
 | Weighted affine-sine Taylor envelope | `InitializationAffineSineSumTaylor.lean`, `norm_sub_affineSineSum_sourceTaylorPolynomialTestL2_le` | proved: a finite weighted sum has degree-`≤ M` Taylor candidate with normalized-`L²` error at most `(sum_j |a_j| |2 omega_j|^(M+1)) / M!`; this is the varying part of a hidden coordinate, but not its outer-sine composition |
 | Actual hidden-coordinate Taylor envelope | `InitializationHiddenCoordinateTaylor.lean`, `norm_sub_hiddenCoordinate_sourceTaylorPolynomialTestL2_le` | proved: the MMNN hidden coordinate has the preceding weighted bound with its literal hidden weights and fixed inner frequencies; its bias cancels at every positive derivative order; this does not analyze the outer phase or sine |
@@ -773,8 +774,12 @@ After adding parametric conditional-law transport for jointly measurable
 environment/input maps it is **17,704** module lines, **184** facade-import
 lines, and **272** audit lines (**18,160 Lean lines** total).
 
+After carrying direct Taylor remainders from derivative envelopes into the
+smooth-core `H^10` jet it is **17,789** module lines, **185** facade-import
+lines, and **274** audit lines (**18,248 Lean lines** total).
+
 An axiom-free formalization of the entire source theorem is still estimated at
-**25,000--45,000 Lean lines**, so approximately **6,800--26,800 additional
+**25,000--45,000 Lean lines**, so approximately **6,700--26,700 additional
 lines** from this milestone.  The range is intentionally wide: the
 unformalized conditional Gaussian split, finite target parametrix/empirical
 ridge, and uniform stopped-ball tangent/Hessian analysis dominate both proof

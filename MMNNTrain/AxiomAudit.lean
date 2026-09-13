@@ -144,6 +144,8 @@ contains no user axioms for the three exported theorems below. -/
 #print axioms MMNNTrain.sourceTaylorPolynomial_mem_degreeLE
 #print axioms MMNNTrain.abs_sub_sourcePolynomialTest_sourceTaylorPolynomial_le
 #print axioms MMNNTrain.norm_sub_sourceTaylorPolynomialTestL2_le
+#print axioms MMNNTrain.normalizedIntervalH10Norm_le_of_derivative_envelopes
+#print axioms MMNNTrain.normalizedIntervalH10Norm_sub_sourceTaylorPolynomial_le
 #print axioms MMNNTrain.norm_iteratedDerivWithin_sourceTaylorRescaled_affineSine_le
 #print axioms MMNNTrain.norm_sub_affineSine_sourceTaylorPolynomialTestL2_le
 #print axioms MMNNTrain.norm_sub_shiftedLegendreL2StarProjection_le_sourcePolynomialTestL2

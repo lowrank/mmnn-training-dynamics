@@ -518,6 +518,15 @@ Sobolev completion, and it does not prove the source's Legendre inverse or
 Bernstein-ellipse tail; those are now isolated scalar analytic obligations
 rather than implicit representation gaps.
 
+The direct Taylor route now reaches this smooth-core norm as well.  A
+pointwise envelope for each of the first eleven derivatives of the actual
+Taylor remainder controls its corresponding normalized-`L²` coordinate, and
+the `PiLp` jet norm is bounded by the Euclidean sum of those envelopes.  Thus
+the next analytic work is specifically to derive useful nested-sine derivative
+envelopes and compare the direct polynomial candidate with the required
+Legendre compression; no `H^10` conclusion is being inferred from the earlier
+scalar `L²` tail alone.
+
 For each scalar component, the degree-span bridge now also instantiates that
 minimum directly: the shifted-Legendre star-projection error is bounded by
 the error of any affine degree-`≤ M` polynomial candidate.  This avoids a
