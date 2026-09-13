@@ -1313,6 +1313,15 @@ analytic component.
 This is stronger documentation than an informal ``remaining work'' note:
 the final theorem can only be obtained by constructing those exact fields.
 
+On the full-entry factorial hidden analytic good event, the uniform hidden
+source-Taylor error now propagates through the literal finite outer affine
+phase with exactly the finite `r W` factor.  This is the economical direct
+finite-sum route: no auxiliary operator layer or independent outer-tail event
+is introduced.  The next nonlinear step is a sine-Lipschitz transfer from
+that candidate phase; it still does not turn the sine of a polynomial into a
+finite polynomial, so the outer analytic approximation and field-level
+closure remain genuine obligations.
+
 ## Verification policy
 
 - Each modified Lean module is checked directly with its own `lake build`
