@@ -37,6 +37,32 @@ def HasFrozenCandidateFiveFactorCertificate
           (outerWeightMatrixEnvironmentHiddenTaylorSubspace n r M ep.1)
           ((EuclideanSpace.equiv (Fin r) ℝ).symm (u i))‖ ^ 2)
 
+/-- The same finite covariance certificate, required only on a selected measurable
+environment event.  Its complement is charged by the eventwise kernel integration lemma. -/
+def HasFrozenCandidateFiveFactorCertificateOn
+    (n r M : ℕ) (target : ℝ → ℝ) (v : Fin 5 → ℝ → ℝ) (u : Fin 5 → Fin r → ℝ)
+    (s : ℝ) (E : Set (OuterWeightMatrixEnvironment n r × (Fin n → Fin r → ℝ))) : Prop :=
+  ∀ ep ∈ E,
+    (∀ i j : Fin 5, i ≠ j →
+      (∑ k, outerWeightMatrixEnvironmentFrozenHiddenTaylorCoefficient n r M ep.1 ep.2
+        target (v i) k *
+        outerWeightMatrixEnvironmentFrozenHiddenTaylorCoefficient n r M ep.1 ep.2
+          target (v j) k) = 0 ∨
+      inner ℝ
+        (outerWeightNormalProjection r
+          (outerWeightMatrixEnvironmentHiddenTaylorSubspace n r M ep.1)
+          ((EuclideanSpace.equiv (Fin r) ℝ).symm (u i)))
+        (outerWeightNormalProjection r
+          (outerWeightMatrixEnvironmentHiddenTaylorSubspace n r M ep.1)
+          ((EuclideanSpace.equiv (Fin r) ℝ).symm (u j))) = 0) ∧
+    (∀ i : Fin 5,
+      s ^ 2 ≤ (outerWeightVariance r : ℝ) *
+        (∑ k, outerWeightMatrixEnvironmentFrozenHiddenTaylorCoefficient n r M ep.1 ep.2
+          target (v i) k ^ 2) *
+        ‖outerWeightNormalProjection r
+          (outerWeightMatrixEnvironmentHiddenTaylorSubspace n r M ep.1)
+          ((EuclideanSpace.equiv (Fin r) ℝ).symm (u i))‖ ^ 2)
+
 end
 
 end MMNNTrain

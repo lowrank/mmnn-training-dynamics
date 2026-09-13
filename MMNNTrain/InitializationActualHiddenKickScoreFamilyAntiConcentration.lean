@@ -1,6 +1,7 @@
 import MMNNTrain.FiniteFiveBoxAntiConcentrationTransfer
 import MMNNTrain.InitializationFrozenHiddenTaylorCandidateScoreFamilyIntegrable
 import MMNNTrain.InitializationFrozenHiddenTaylorCandidateScoreFamilyFactorCertificate
+import MMNNTrain.InitializationFrozenHiddenTaylorCandidateScoreFamilyEventSmallBall
 import MMNNTrain.InitializationFrozenHiddenTaylorCandidateScoreFamilyUnconditionalSmallBall
 import MMNNTrain.InitializationFrozenHiddenTaylorScoreComparisonErrorEnvelope
 import MMNNTrain.InitializationFullEntryCompactifiedSectionMesh
@@ -157,6 +158,34 @@ theorem measure_initializationActualHiddenKickScoreFamily_finFive_abs_le_of_fact
           (2 * (t + initializationFullEntryHiddenTaylorScoreComparisonEnvelope
             n r M A W H (B + T) V))) ^ 5 := by
       rfl
+
+/-- A five-factor certificate required only on a measurable exposed-environment event transfers
+to the literal initialized score after charging both environment complements. -/
+theorem measure_initializationActualHiddenKickScoreFamily_finFive_abs_le_of_factor_certificate_on
+    {n r : ℕ} (B A W H T V : ℝ) (M : ℕ) {target : ℝ → ℝ} {v : Fin 5 → ℝ → ℝ}
+    (a : Fin 5 → Fin r) (htarget : Continuous target) (hv : ∀ j, Continuous (v j))
+    (hcenter : 1 ≤ ((n : ℝ) + 1) * H) (hB : 0 ≤ B) (hA : 0 ≤ A)
+    (hW : 0 ≤ W) (hH : 0 ≤ H) (hT : 0 ≤ T) (hV : 0 ≤ V)
+    (htargetBound : ∀ x, |target x| ≤ T)
+    (hsection : ∀ j : Fin 5, ∀ y ∈ Icc (-1 : ℝ) 1, |v j y| ≤ V)
+    (E : Set (OuterWeightMatrixEnvironment n r × (Fin n → Fin r → ℝ)))
+    (hE : MeasurableSet E) {s t : ℝ} (hs : 0 < s)
+    (hfactor : HasFrozenCandidateFiveFactorCertificateOn n r M target v
+      (initializationCoordinateCovectorFamily a) s E) :
+    (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+      {z | ∀ i, |initializationActualHiddenKickScoreFamily n r 5 target v a z i| ≤ t} ≤
+      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+          (initializationFullEntryFactorialCauchyHiddenGoodEvent n r B A W H)ᶜ +
+        ((initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).map
+          (initializationFrozenHiddenTaylorCandidateScoreFamilyConditioningEnvironment n r M)
+          Eᶜ +
+          (ENNReal.ofReal ((√(2 * Real.pi) * s)⁻¹) * ENNReal.ofReal
+            (2 * (t + initializationFullEntryHiddenTaylorScoreComparisonEnvelope
+              n r M A W H (B + T) V))) ^ 5) := by
+  apply measure_initializationActualHiddenKickScoreFamily_finFive_abs_le_of_candidate_bound_of_target_envelope
+    B A W H T V M a htarget hv hcenter hB hA hW hH hT hV htargetBound hsection t
+  exact initializationFrozenHiddenTaylorCandidateScoreFamily_finFive_abs_le_of_explicit_factors_on
+    n r M htarget hv (initializationCoordinateCovectorFamily a) E hE hs hfactor
 
 end
 

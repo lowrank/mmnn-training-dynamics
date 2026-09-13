@@ -3532,6 +3532,23 @@ not construct that certificate (in particular, no fifth-minor claim), choose
 thresholds with a useful asymptotic decay, establish an entry-shell event, or
 give an unconditional first-hitting conclusion.
 
+The covariance certificate is now also localized to a measurable exposed
+environment event.  Conditional-kernel integration then charges that event's
+complement and needs the five covariance zeroes and variance floor only on
+the event itself.  Combining this localized frozen-candidate result with the
+exact-score Taylor transfer gives a literal score-box bound with three terms:
+the factorial-good-event complement, the exposed-environment complement, and
+the enlarged-radius Gaussian fifth-power term.  This is the correct shape for
+a future random fifth-minor estimate; it makes no global normal-projection
+margin claim.
+
+The fixed factorial-Cauchy threshold has also been audited quantitatively.
+From order nine its Gaussian tail has a geometric majorant, hence a finite
+total tail bound, but the finitely many earlier unscaled charges preclude a
+useful small union budget.  The missing probability mechanism is therefore a
+row-aware rescaled all-order threshold schedule with a summable failure
+allocation, not merely another proof of summability.
+
 ## Verification policy
 
 - Each modified Lean module is checked directly with its own `lake build`
