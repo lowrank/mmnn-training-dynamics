@@ -3622,6 +3622,14 @@ probability bookkeeping a deterministic finite net will need, but does not
 construct a net, establish its covering/Lipschitz property, or control the
 covariance outside the supplied family.
 
+That finite-union ledger now also accepts uniform mass-and-cap data across
+the supplied directions.  If every direction has the same total overlap
+energy lower bound, coordinate cap, and strict separation, its bad event is
+bounded by the literal finite sum of the common `m`-power Chernoff factor.
+This is the economical route from uniform deterministic overlap estimates to
+a net failure budget; no such net or uniform overlap estimates have been
+proved.
+
 The finite five-score initialization ledger now closes at the literal
 nonlinear score, under one explicitly named frozen-factor certificate.  The
 factorial full-entry event and its countable all-positive-order tail are
