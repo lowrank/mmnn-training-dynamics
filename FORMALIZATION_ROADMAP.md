@@ -4407,6 +4407,15 @@ standardized amplitudes.  It does **not** replace the shifted-Legendre
 polynomial-compression route: a positive measurable fifth-margin event for
 this distinct trigonometric analysis matrix remains to be supplied.
 
+The remaining trigonometric margin is now wholly finite-dimensional.  The
+literal `5 × n` source-column coefficient matrix is measurable entrywise, and
+after the exact `sqrt (1 / 3)` covariance scaling it is definitionally the
+operator in the conditional lower-residual shell theorem.  Thus that theorem
+now consumes the proved Fourier orthonormality and norm-measurability facts
+without further interfaces.  This reduction neither proves continuity or
+measurability of the fifth singular value as an event nor supplies a positive
+lower bound for it.
+
 The residual floor itself is now a named initialized shell event.  Its
 complement is formally contained in the closed small-residual event, so the
 finite-test conditional small-ball theorem supplies its exact failure charge
