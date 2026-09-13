@@ -1640,6 +1640,14 @@ all positive orders, complex-circle control, a rate-calibrated *all-order*
 simultaneous event, and outer propagation remain separate and are not being
 inferred from this finite initialization statement.
 
+For the positive-order branch, the factorial-Cauchy normalized Gaussian
+exponent now has the dimension-free lower bound `3/512` at every order.  This
+rules out an exponential-in-degree `16^M` calibration loss and leaves a
+finite row/order union with only a logarithmic amplitude scale.  The actual
+finite failure-budget theorem and its combination with the zeroth-order event
+are still to be assembled; no all-order or complex-circle conclusion follows
+from this numerical lemma alone.
+
 Three independent finite closures now make the remaining large steps more
 specific.  The full-entry Gaussian budget is bounded by its exact charged
 coordinate count times a common tail cap; a nonzero positive target Fourier
