@@ -572,6 +572,14 @@ remaining join is precise: substitute the full-entry envelopes into this
 finite HS sum, then prove the threshold/degree asymptotics; it does not
 require a new infinite-dimensional operator theory.
 
+That substitution is now itself compiled.  On full entry, the complete
+source-normalized direct-Taylor `H^10` HS remainder is bounded by one finite,
+threshold-only expression.  No stochastic or analytic conclusion is folded
+into this statement.  The sole analytic tail gap on this route is now to show
+that this displayed expression is at most `n^-20` for admissible thresholds
+and a concrete degree `M`; its proof must audit the ordered-partition growth
+instead of borrowing the unformalized Bernstein-ellipse argument.
+
 For each scalar component, the degree-span bridge now also instantiates that
 minimum directly: the shifted-Legendre star-projection error is bounded by
 the error of any affine degree-`≤ M` polynomial candidate.  This avoids a
