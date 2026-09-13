@@ -13,6 +13,10 @@ open scoped Interval
 
 noncomputable section
 
+/-- The concrete full-period phase law is a probability measure. -/
+instance : IsProbabilityMeasure fullPeriodUniformMeasure :=
+  IsProbabilityMeasure.mk fullPeriodUniformMeasure_univ
+
 /-- Integrating against the concrete full-period marginal is normalized
 Lebesgue integration over its defining interval. -/
 theorem integral_fullPeriodUniformMeasure_eq_intervalIntegral (f : ℝ → ℝ) :

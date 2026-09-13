@@ -42,6 +42,8 @@ import MMNNTrain.InitializationFirstKickResidualBounds
 import MMNNTrain.InitializationFirstKickTangentBounds
 import MMNNTrain.InitializationFirstKickResidualSplit
 import MMNNTrain.InitializationIndependence
+import MMNNTrain.InitializationCoordinateExclusion
+import MMNNTrain.InitializationAmplitudeGaussianVector
 import MMNNTrain.InitializationCrossMoments
 import MMNNTrain.InitializationLinearTails
 import MMNNTrain.InitializationMaxTails
@@ -93,6 +95,8 @@ import MMNNTrain.ResidualL2OutputDecomposition
 import MMNNTrain.PostEntryPath
 import MMNNTrain.PhaseAveraging
 import MMNNTrain.PhaseLaw
+import MMNNTrain.ConditionalPhaseProduct
+import MMNNTrain.GaussianPhaseMoments
 import MMNNTrain.ResidualRegularity
 import MMNNTrain.ResidualBounds
 import MMNNTrain.ResidualChordBounds

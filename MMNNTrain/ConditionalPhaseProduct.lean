@@ -1,0 +1,53 @@
+import MMNNTrain.PhaseLaw
+import Mathlib.MeasureTheory.Integral.Prod
+
+/-!
+The non-adaptive Fubini form of full-period phase averaging.  The functions
+`a` and `b` depend only on the first product coordinate, so the phase remains
+an independent second coordinate.  This deliberately does not address a
+curve selected using that phase or any other adaptive random input.
+-/
+
+namespace MMNNTrain
+
+open MeasureTheory
+
+noncomputable section
+
+/-- Full-period phase averaging commutes with integration over an independent
+finite base measure. -/
+theorem integral_sin_add_mul_sin_add_prod_fullPeriodUniformMeasure
+    {α : Type*} [MeasurableSpace α] (μ : Measure α) [IsFiniteMeasure μ]
+    (a b : α → ℝ) (ha : Measurable a) (hb : Measurable b) :
+    (∫ z : α × ℝ, Real.sin (a z.1 + z.2) * Real.sin (b z.1 + z.2)
+      ∂μ.prod fullPeriodUniformMeasure) =
+      ∫ u, Real.cos (a u - b u) / 2 ∂μ := by
+  let f : α × ℝ → ℝ := fun z =>
+    Real.sin (a z.1 + z.2) * Real.sin (b z.1 + z.2)
+  have hf_meas : Measurable f := by
+    dsimp [f]
+    fun_prop
+  have hf_integrable : Integrable f (μ.prod fullPeriodUniformMeasure) := by
+    apply Integrable.of_bound hf_meas.aestronglyMeasurable 1
+    filter_upwards with z
+    rw [Real.norm_eq_abs, abs_mul]
+    calc
+      |Real.sin (a z.1 + z.2)| * |Real.sin (b z.1 + z.2)| ≤
+          1 * |Real.sin (b z.1 + z.2)| :=
+        mul_le_mul_of_nonneg_right (Real.abs_sin_le_one _) (abs_nonneg _)
+      _ ≤ 1 * 1 :=
+        mul_le_mul_of_nonneg_left (Real.abs_sin_le_one _) (by norm_num)
+      _ = 1 := by norm_num
+  calc
+    (∫ z : α × ℝ, Real.sin (a z.1 + z.2) * Real.sin (b z.1 + z.2)
+      ∂μ.prod fullPeriodUniformMeasure) =
+        ∫ u, ∫ φ, f (u, φ) ∂fullPeriodUniformMeasure ∂μ := by
+          exact integral_prod f hf_integrable
+    _ = ∫ u, Real.cos (a u - b u) / 2 ∂μ := by
+      apply integral_congr_ae
+      filter_upwards with u
+      exact integral_sin_add_mul_sin_add_fullPeriodUniformMeasure (a u) (b u)
+
+end
+
+end MMNNTrain

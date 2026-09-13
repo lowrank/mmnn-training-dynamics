@@ -323,6 +323,29 @@ finite correlation-weighted outer synthesis, and the residual is
 conditional phase/Gaussian calculation, because the entry curve depends on
 the same initialization used by the output features.
 
+The exact finite-product conditioning primitive is now available economically:
+one chosen coordinate is independent of every measurable statistic of the
+tuple of all remaining coordinates.  It is a prerequisite, not a shortcut.
+Fubini now also gives the corresponding full-period sine covariance whenever
+the offsets are measurable functions of an independent base factor.  These
+two small interfaces will be reused rather than re-proving product-measure
+algebra in the eventual conditional calculation.
+The output-amplitude block is additionally packaged as its exact finite
+joint Gaussian vector, while the real Gaussian characteristic identities give
+the sine/cosine moments required after a valid split.  We will use Mathlib's
+Gaussian image/zero-covariance independence results only for deterministic
+or already-exposed orthogonal projectors; formalizing a generic projector
+theorem before the source compression exists would cost roughly 150--250
+lines without yet advancing the adaptive theorem.
+To use it at entry we must first prove the relevant reference curve/operator
+factors through the complementary tuple.  The manuscript instead needs a
+larger but source-faithful amplitude split: expose the non-amplitude
+environment, compress the two initial amplitude fields, take fixed singular
+projectors, and condition only on the high-singular amplitude component.  The
+remaining projected Gaussian is then independent of the reference feature
+operator.  This avoids the invalid and more expensive route of conditioning
+directly on the adaptive entry curve or shell event.
+
 All four trainable blocks are now packaged at time one: the output block uses
 its entry threshold plus `|eta| S`, while the hidden block uses `H + |eta| T
 S`.  This is the completed deterministic upper-envelope interface for the

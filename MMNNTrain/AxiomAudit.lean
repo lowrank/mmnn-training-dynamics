@@ -112,6 +112,8 @@ contains no user axioms for the three exported theorems below. -/
 #print axioms MMNNTrain.initialization_outerWeight_cross_moment_zero
 #print axioms MMNNTrain.initialization_outerWeight_second_moment
 #print axioms MMNNTrain.ae_mem_fullPeriod_initialization_outerBias
+#print axioms MMNNTrain.initialization_coordinate_indepFun_measurable_otherStatistic
+#print axioms MMNNTrain.initialization_outputAmplitudeVector_hasGaussianLaw
 #print axioms MMNNTrain.ae_mem_allInnerFrequencyUnitEvent
 #print axioms MMNNTrain.ae_mem_allUniformFixedBlockEvent
 #print axioms MMNNTrain.initialization_outerBias_sin_add_mul_sin_add_integral
@@ -137,6 +139,8 @@ contains no user axioms for the three exported theorems below. -/
 #print axioms MMNNTrain.abs_hiddenTangentCoefficient_le
 #print axioms MMNNTrain.normalized_integral_sin_add_mul_sin_add_neg_pi_pi
 #print axioms MMNNTrain.integral_sin_add_mul_sin_add_fullPeriodUniformMeasure
+#print axioms MMNNTrain.integral_sin_add_mul_sin_add_prod_fullPeriodUniformMeasure
+#print axioms MMNNTrain.integral_sin_add_mul_sin_add_gaussianReal_zero
 #print axioms MMNNTrain.learningRate_postEntry_bounds
 #print axioms MMNNTrain.learningRate_postEntry_bounds_parameters
 #print axioms MMNNTrain.RealTrigPolynomial.integrable_eval_normalizedIntervalMeasure

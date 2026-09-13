@@ -43,6 +43,8 @@ The modules below compile with Lean `v4.34.0-rc2` and Mathlib
 | Source-faithful finite-product initialization law | `Initialization.lean`, `initializationProbabilitySpace` | defined from actual continuous uniforms and Mathlib Gaussians |
 | Verified decoded initialization marginals | `InitializationMarginals.lean`, `initialization_outerWeight_hasLaw` | proved for representative uniform and Gaussian coordinates; concentration remains open |
 | Initialization coordinate independence and pair laws | `InitializationIndependence.lean`, `initialization_pair_hasLaw` | proved from Mathlib's finite product measure |
+| Coordinate exclusion interface | `InitializationCoordinateExclusion.lean`, `initialization_coordinate_indepFun_measurable_otherStatistic` | proved: one coordinate is independent of every measurable statistic of the complete complementary coordinate tuple; it applies only after proving that the statistic excludes that coordinate |
+| Initialized amplitude-vector Gaussian law | `InitializationAmplitudeGaussianVector.lean`, `initialization_outputAmplitudeVector_hasGaussianLaw` | proved: the complete output-amplitude block has its exact finite product Gaussian law and is jointly Gaussian; no random-projector or conditional assertion |
 | Initialization Gaussian first and second moments | `InitializationMoments.lean`, `initialization_outerWeight_variance` | proved from Mathlib's exact Gaussian laws |
 | Initialization one-coordinate Gaussian tails | `InitializationTails.lean`, `initialization_outerWeight_measure_ge_le` | proved from Mathlib's sub-Gaussian MGF theorem; high-dimensional concentration remains open |
 | Initialization finite Gaussian row tails | `InitializationLinearTails.lean`, `initialization_outerWeight_row_weighted_measure_ge_le` | proved with its exact deterministic variance proxy |
@@ -61,6 +63,8 @@ The modules below compile with Lean `v4.34.0-rc2` and Mathlib
 | Initialized-network source chord control | `InitializedNetworkChord.lean`, `ae_abs_decodedInitialization_network_sub_le_weighted_outer_hidden_sum` | proved almost surely from simultaneous frequency support and the finite chord calculation |
 | Initialized-residual source chord control | `InitializedResidualChord.lean`, `ae_abs_decodedInitialization_residual_sub_le_network_add_target_lipschitzEnvelope` | proved almost surely with exact decoded network and target envelopes |
 | Full-period sine phase correlation | `InitializationPhaseCorrelation.lean`, `initialization_outerBias_sin_add_mul_sin_add_integral` | proved for every actual initialized outer-phase coordinate |
+| Non-adaptive product phase averaging | `ConditionalPhaseProduct.lean`, `integral_sin_add_mul_sin_add_prod_fullPeriodUniformMeasure` | proved by Fubini for a measurable base factor and an independent full-period phase; no adaptive curve or shell-event claim |
+| Centered Gaussian phase moments | `GaussianPhaseMoments.lean`, `integral_sin_add_mul_sin_add_gaussianReal_zero` | proved exactly from Mathlib's Gaussian characteristic function; unconditional only, with no adaptive conditioning claim |
 | Normalized interval loss and fixed trigonometric targets | `PopulationLoss.lean`, `populationLossTrace_nonneg` | defined and nonnegativity proved |
 | Target continuity and normalized-measure integrability | `TargetRegularity.lean` | proved |
 | Positive trigonometric target-mode energies | `TrigonometricOrthogonality.lean`, `normalized_integral_cos_pi_nat_sq` | proved exactly as `1/2` under the normalized source measure |
@@ -197,6 +201,22 @@ now finite normalized integrals/sums, and the actual residual is exactly
 deterministic inputs for the source's conditional phase/Gaussian calculation.
 They do not remove its adaptive-dependence issue or establish a ridge bound.
 
+The product initialization now also has the exact coordinate-exclusion
+interface: any coordinate is independent of every measurable statistic of all
+remaining coordinates.  Together with the new Fubini lemma, this gives the
+correct non-adaptive phase calculation under a literal product law.  It is
+intentionally not an adaptive-field theorem: the entry curve or shell event
+may use the excluded coordinate, and therefore requires the manuscript's
+finite-rank conditional Gaussian split before either interface can be applied.
+
+The output-amplitude block is now an actual jointly Gaussian finite vector
+with its exact product law, and the one-dimensional Gaussian characteristic
+moments are available as real sine/cosine integral formulas.  This is the
+economical input for fixed orthogonal projector images once the source's
+environment-measurable compression has been formalized.  It does not make
+projectors chosen from the amplitudes independent, nor does it condition on
+the adaptive shell event.
+
 ## Scale estimate
 
 The line ledger counts module sources under `MMNNTrain/` **excluding** the
@@ -214,8 +234,12 @@ total).  At the current output-covariance/residual-split milestone it is
 is **12,307** module lines, **131** facade-import lines, and **170** audit
 lines (**12,608 Lean lines** total).
 
+After the product-conditioning, joint-amplitude-Gaussian, and Gaussian-phase
+interfaces it is **12,638** module lines, **135** facade-import lines, and
+**174** audit lines (**12,947 Lean lines** total).
+
 An axiom-free formalization of the entire source theorem is still estimated at
-**25,000--45,000 Lean lines**, so approximately **12,392--32,392 additional
+**25,000--45,000 Lean lines**, so approximately **12,053--32,053 additional
 lines** from this milestone.  The range is intentionally wide: the
 unformalized conditional Gaussian split, finite target parametrix/empirical
 ridge, and uniform stopped-ball tangent/Hessian analysis dominate both proof
