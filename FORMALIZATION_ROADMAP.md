@@ -582,6 +582,14 @@ analytic work is quantitative rather than structural: bound this envelope on
 the actual initialization event, do the same for cosine-weighted response
 columns, and assemble the simultaneous Hilbert--Schmidt compression tail.
 
+The cosine-weighted response columns are now covered economically as well.
+A common outer-bias shift by `pi/2` identifies `cos (outerPhase)` with the
+already-treated sine feature, and multiplying by the fixed outer weight just
+scales its envelope.  Both source column families therefore have explicit
+componentwise Taylor remainders.  The next analytic module must turn the
+random coefficient bounds into a joint finite-field/Hilbert--Schmidt tail;
+it should not redo the nested-sine derivative calculation.
+
 For every fixed non-amplitude environment, the Gaussian part of the displayed
 finite split is now a direct Mathlib consequence rather than a new
 probability development.  The standardized Euclidean vector has covariance
