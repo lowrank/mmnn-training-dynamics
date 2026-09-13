@@ -528,6 +528,15 @@ mass of the source measure and Mathlib's standard `Lp` bound, so Taylor or
 ellipse work need only establish the genuine pointwise analytic estimate.
 This does not construct that estimate or replace the missing `H^10` tail.
 
+The real-variable Taylor route now has its complete algebraic and
+measure-theoretic endpoint in Lean.  The candidate is defined directly as a
+degree-`≤ M` polynomial in the affine source coordinate; if the rescaled
+component has an `(M+1)`-st derivative bound `C` on `[0,1]`, Mathlib's Taylor
+theorem yields normalized-`L²` error at most `C / M!`.  Thus the nested-sine
+analytic module need only prove an explicit derivative envelope.  This is an
+economical `L²` compression route, not a claim that the stronger source
+`H^10` tail or its downstream shell consequences have been proved.
+
 For every fixed non-amplitude environment, the Gaussian part of the displayed
 finite split is now a direct Mathlib consequence rather than a new
 probability development.  The standardized Euclidean vector has covariance

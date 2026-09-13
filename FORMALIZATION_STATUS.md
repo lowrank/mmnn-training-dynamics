@@ -63,6 +63,7 @@ The modules below compile with Lean `v4.34.0-rc2` and Mathlib
 | Polynomial-to-`L²` Legendre membership | `InitializationShiftedLegendrePolynomialL2Span.lean`, `sourcePolynomialTestL2_mem_shiftedLegendreL2Subspace_of_mem_degreeLE` | proved: affine evaluation carries every degree-`≤ M` real polynomial into the exact scalar normalized-`L²` shifted-Legendre test subspace; no analytic error bound |
 | Polynomial candidate pointwise/`L²` API | `InitializationShiftedLegendrePolynomialL2Span.lean`, `sourcePolynomialTestL2_coeFn_ae` | proved: the affine polynomial representative agrees almost everywhere with its pointwise function and preserves zero, addition, and scalar multiplication; it exactly recovers each existing shifted-Legendre test |
 | Uniform polynomial error transfer | `InitializationShiftedLegendrePolynomialErrorTransfer.lean`, `norm_sub_sourcePolynomialTestL2_le_of_abs_sub_le` | proved: an everywhere (or a.e.) pointwise error bound from any scalar `L²` field to an affine polynomial candidate gives the same normalized-`L²` error, using only the source measure's unit mass; no analytic candidate is constructed |
+| Taylor candidate and `L²` remainder interface | `InitializationSourceTaylorPolynomial.lean`, `norm_sub_sourceTaylorPolynomialTestL2_le` | proved: any explicit `(M+1)`-st derivative envelope `C` for a source component rescaled to `[0,1]` yields a degree-`≤ M` affine polynomial candidate and normalized-`L²` error at most `C / M!`; no nested-sine derivative envelope or `H^10` tail is asserted |
 | Scalar polynomial best approximation | `InitializationShiftedLegendrePolynomialApproximation.lean`, `norm_sub_shiftedLegendreL2StarProjection_le_sourcePolynomialTestL2` | proved: for any installed orthogonal-projection instance, the scalar shifted-Legendre star projection is no farther than any degree-`≤ M` affine polynomial candidate; this does not construct a source-field candidate or bound an analytic tail |
 | Hilbert polynomial-candidate assembly | `InitializationShiftedLegendreHilbertCandidate.lean`, `sum_shiftedLegendreHilbertSingleLinearMap_sourcePolynomialTestL2_mem` | proved: the finite sum of canonical output/response injections of degree-`≤ M` scalar polynomial candidates belongs to the exact Hilbert compression subspace; no source-field approximation or analytic tail estimate |
 | Hilbert polynomial best approximation | `InitializationShiftedLegendreHilbertApproximation.lean`, `norm_sub_shiftedLegendreL2HilbertStarProjection_le_polynomialCandidate` | proved: for any installed orthogonal-projection instance, the finite Hilbert shifted-Legendre star projection is no farther than the assembled degree-`≤ M` polynomial candidate field; no source-specific candidate or error estimate |
@@ -324,6 +325,16 @@ neither a Taylor polynomial nor a source-field analytic estimate; it only
 removes the measure-theoretic conversion that those estimates would otherwise
 repeat.
 
+The Taylor candidate is now a concrete affine-coordinate polynomial rather
+than an abstract `PolynomialModule` object.  Mathlib's Taylor remainder,
+combined with its degree bound and the normalized-source support, proves that
+any displayed `(M+1)`-st derivative envelope `C` gives a degree-`≤ M`
+candidate with `L²` error at most `C / M!`.  This is the shortest verified
+route from a real-variable derivative estimate to the existing compression
+subspace.  It does not establish the required polynomial-size derivative
+envelope for the actual nested-sine source columns, nor does it substitute for
+the manuscript's `H^10` tail where that stronger norm is genuinely used.
+
 The subsequent finite projection is now placed in the correct Hilbert space.
 The repository's raw `L² × (Fin r → L²)` product has neither the required
 Hilbert nor Borel structure, so the field pair is instead realized as the
@@ -567,6 +578,10 @@ After adding the a.e./uniform pointwise-to-`L²` polynomial error bridge it is
 After adding the raw amplitude regular conditional-law interface it is
 **15,977** module lines, **168** facade-import lines, and **235** audit lines
 (**16,380 Lean lines** total).
+
+After adding the direct Taylor candidate and normalized-`L²` remainder
+interface it is **16,076** module lines, **169** facade-import lines, and
+**238** audit lines (**16,483 Lean lines** total).
 
 An axiom-free formalization of the entire source theorem is still estimated at
 **25,000--45,000 Lean lines**, so approximately **8,737--28,737 additional
