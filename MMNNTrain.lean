@@ -21,6 +21,7 @@ import MMNNTrain.InitializationLossBounds
 import MMNNTrain.InitializationTangentBounds
 import MMNNTrain.InitializationOutputBlockGoodEvent
 import MMNNTrain.InitializationBasicEntryEvent
+import MMNNTrain.InitializationBasicEntryCrossBounds
 import MMNNTrain.InitializationIndependence
 import MMNNTrain.InitializationCrossMoments
 import MMNNTrain.InitializationLinearTails

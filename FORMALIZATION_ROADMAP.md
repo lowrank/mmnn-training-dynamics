@@ -161,6 +161,10 @@ explicit finite failure probability.  This is the completed elementary upper
 half of entry bookkeeping; its missing lower-kernel event remains the central
 analytic task.
 
+The same basic event now bounds every decoded tangent-kernel cross value by
+that explicit scalar.  This supplies an entry operator upper envelope, but
+does not deliver the lower spectral estimate required for PL.
+
 Integrating the same pointwise envelope gives a deterministic population-loss
 upper bound.  It is an exact entry-energy bookkeeping tool, not a proof that
 the randomly initialized loss has the manuscript's desired small constant.

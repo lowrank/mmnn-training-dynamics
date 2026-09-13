@@ -71,6 +71,7 @@ The modules below compile with Lean `v4.34.0-rc2` and Mathlib
 | Coordinatewise deterministic entry-loss envelope | `InitializationLossBounds.lean`, `populationLoss_trig_le_entry_envelope_sq` | proved from output-bias and output-amplitude coordinate bounds |
 | Output-block initialization good event | `InitializationOutputBlockGoodEvent.lean`, `initialization_outputBlock_good_measure_lower_bound` | proved with finite tail probability and a decoded entry-loss conclusion |
 | Basic initialization entry event | `InitializationBasicEntryEvent.lean`, `initialization_basicEntry_measure_lower_bound` | proved with decoded entry-loss and tangent-diagonal upper envelopes; no kernel lower bound |
+| Basic entry tangent-kernel cross envelope | `InitializationBasicEntryCrossBounds.lean`, `basicEntryEvent_abs_decoded_tangentKernel_le` | proved for all decoded source pairs on the basic entry event |
 | Exact simultaneous four-block update | `Training.lean`, `IsExactSimultaneousGD` | defined and coordinate equations proved |
 | Concrete scheduled MMNN run and its loss trace | `Run.lean`, `ScheduledMMNNRun.lossTrace` | defined and nonnegativity proved |
 | Post-entry reindexing of the exact update | `ScheduledMMNNRun.postEntry_exact_update` | proved |
