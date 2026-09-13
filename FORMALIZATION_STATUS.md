@@ -36,6 +36,7 @@ The modules below compile with Lean `v4.34.0-rc2` and Mathlib
 | Concrete scheduled MMNN run and its loss trace | `Run.lean`, `ScheduledMMNNRun.lossTrace` | defined and nonnegativity proved |
 | Post-entry reindexing of the exact update | `ScheduledMMNNRun.postEntry_exact_update` | proved |
 | Exact one-step post-entry parameter movement | `EntryMovement.lean`, `postEntry_distanceSq_step_le` | proved; only a gradient-norm estimate remains model-specific |
+| Post-entry weighted-energy path budget | `PostEntryPath.lean`, `postEntryPathLength_sq_le_manuscript_budget` | proved for accumulated segment length; endpoint geometry remains separate |
 | Repeated post-entry contraction | `OneStepDescent.power_bound` | proved |
 | Two-stage learning-rate schedule | `learningRate_zero`, `learningRate_postEntry_bounds` | proved |
 | Concrete kick/limit/rate interpolation formulas | `ScheduleParameters.lean` | proved, conditional only on the large-width kick comparison |

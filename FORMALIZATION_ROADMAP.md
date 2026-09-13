@@ -61,6 +61,11 @@ The exact population-gradient norm is now its iterated finite tangent-kernel
 energy.  This makes the later PL step a quantitative lower bound for this
 concrete energy, rather than a separate gradient identity.
 
+The deterministic post-entry bookkeeping also now converts the manuscript's
+weighted energy budget into its accumulated path-length bound.  The later
+stopped-ball proof still needs an endpoint geometric bridge and the actual
+regularity/PL estimates that supply that budget.
+
 The first population-gradient kick is also reduced exactly to the normalized
 finite inner-feature kernel.  The remaining entry work is therefore a
 quantitative statement about this exact identity under the initialization

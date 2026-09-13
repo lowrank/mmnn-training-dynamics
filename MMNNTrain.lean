@@ -20,6 +20,7 @@ import MMNNTrain.PopulationGradient
 import MMNNTrain.PopulationGradientTheorem
 import MMNNTrain.PopulationLossDifferentiability
 import MMNNTrain.PopulationTangentEnergy
+import MMNNTrain.PostEntryPath
 import MMNNTrain.ResidualRegularity
 import MMNNTrain.ResidualFirstVariation
 import MMNNTrain.Run
