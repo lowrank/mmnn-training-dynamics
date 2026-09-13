@@ -1201,6 +1201,15 @@ algebraic composition: it does not prove a relative residual estimate, a
 quantitative determinant lower bound, or the manuscript's different
 covariance-resolvent/stopped-shell closure.
 
+The row-energy direct-Taylor initialization route has the corresponding
+probability-to-PL handoff.  Its literal finite failure ledger, together with a
+supplied global lower form for the high-sector covariance on that event, now
+yields the initialized population-gradient PL inequality on every accepted
+sample, with loss `2 (delta + tau) + (delta + tau)^2`.  This retains the
+global high-sector lower form as an explicit analytic premise; it does not
+establish a target parametrix, empirical lower ridge, or a post-entry/stopped
+trajectory estimate.
+
 The output-feature covariance used by that comparison is now isolated from
 the full tangent operator: it is the width-normalized finite-rank covariance
 of the direct outer-feature `L²` vectors, with exact PSD, self-adjoint, and
