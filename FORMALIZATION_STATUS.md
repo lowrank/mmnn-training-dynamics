@@ -20,6 +20,8 @@ The modules below compile with Lean `v4.34.0-rc2` and Mathlib
 | Concrete population-loss directional derivative | `PopulationLossDifferentiability.lean`, `hasDerivAt_populationLoss_parameterPerturb` | proved for every continuous target |
 | Coordinatewise population gradient and tangent pairing | `PopulationGradient.lean`, `trainableInner_populationGradient` | proved for every continuous target |
 | Concrete population-gradient interface | `PopulationGradientTheorem.lean`, `isPopulationGradientAt_populationGradient` | proved for every continuous target |
+| Concrete scheduled MMNN population-gradient run | `ConcreteRun.lean`, `concreteScheduledMMNNRun_gradient_interface` | proved at every iterate |
+| Exact first population-gradient update and induced hidden kick | `FirstStepAlgebra.lean`, `outerPhase_populationGradientStep` | proved algebraically; shell estimates remain open |
 | Normalized interval loss and fixed trigonometric targets | `PopulationLoss.lean`, `populationLossTrace_nonneg` | defined and nonnegativity proved |
 | Target continuity and normalized-measure integrability | `TargetRegularity.lean` | proved |
 | MMNN residual continuity and square-integrability | `ResidualRegularity.lean`, `integrable_residual_sq_trig_normalizedIntervalMeasure` | proved |

@@ -24,6 +24,8 @@ contains no user axioms for the three exported theorems below. -/
 #print axioms MMNNTrain.trainableInner_populationGradient
 #print axioms MMNNTrain.isPopulationGradientAt_populationGradient
 #print axioms MMNNTrain.isExactSimultaneousGD_populationGradient_of_update
+#print axioms MMNNTrain.concreteScheduledMMNNRun_gradient_interface
+#print axioms MMNNTrain.outerPhase_populationGradientStep
 #print axioms MMNNTrain.learningRate_postEntry_bounds
 #print axioms MMNNTrain.learningRate_postEntry_bounds_parameters
 #print axioms MMNNTrain.RealTrigPolynomial.integrable_eval_normalizedIntervalMeasure
