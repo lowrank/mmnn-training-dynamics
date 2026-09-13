@@ -544,6 +544,14 @@ This establishes the required conditioning order at the unconditional
 finite-product level, but it does not by itself construct the conditional law
 of projectors whose coefficients are random functions of that tuple.
 
+That raw statement is now expressed as an actual regular conditional law:
+given the complete complementary tuple, the standardized Euclidean amplitude
+vector has a constant kernel equal to its marginal law.  It is the exact
+non-adaptive foundation for the source's conditioning order.  It deliberately
+does not cover the threshold-projected vector: proving its kernel requires
+joint measurability of the environment-indexed spectral projectors, which is
+not supplied by the current finite-eigenspace construction.
+
 The direct analytic prerequisite is more costly: Mathlib has the
 shifted-Legendre definitions but no bounded-interval `H^10` projection-tail
 or Bernstein-ellipse theorem.  The source-faithful Legendre proof must thus

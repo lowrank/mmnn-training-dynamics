@@ -74,6 +74,7 @@ The modules below compile with Lean `v4.34.0-rc2` and Mathlib
 | Compression-error transfer to the null sector | `InitializationAmplitudeCompressionTailTransfer.lean`, `opNorm_sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap_comp_sourceNullSingularProjection_le_of_compressionError` | proved in the current ambient `L²` realization: `L_0 P_0 = (L_0-S_0)P_0`, so any supplied ambient operator-norm compression bound controls the null sector; this does not supply the required `H^10` Hilbert--Schmidt tail |
 | Finite-compression best approximation | `InitializationAmplitudeCompressionApproximation.lean`, `norm_sub_sourceShiftedLegendreL2HilbertEuclideanCompressionAmbient_le` | proved in ambient `L²`: the actual Legendre compression is no farther from `L_0 xi` than any supplied member of its finite shifted-Legendre subspace; this is an interface for a future analytic approximant, not an `H^10` tail or polynomial-membership theorem |
 | Fixed-projector Gaussian split | `InitializationAmplitudeProjectedGaussian.lean`, `initialization_sourceThresholdProjectedAmplitude_iIndepFun` | proved: the standardized Euclidean amplitude vector is independent of the complete complementary initialization tuple; for every fixed environment, positive threshold, and nonzero width, `P_h xi`, `P_s xi`, and `P_0 xi` are jointly Gaussian, mutually independent, and have the exact projected covariance bilinear form; this is not yet a conditional-law statement for the random environment |
+| Raw amplitude regular conditional law | `InitializationAmplitudeConditionalLaw.lean`, `initialization_standardizedOutputAmplitudeEuclideanVector_hasCondDistrib` | proved: conditioned on the complete non-amplitude tuple, the standardized Euclidean amplitude vector has its unchanged unconditional law through a constant kernel; this does not prove joint measurability or a conditional law for the environment-dependent threshold projections |
 | Initialization Gaussian first and second moments | `InitializationMoments.lean`, `initialization_outerWeight_variance` | proved from Mathlib's exact Gaussian laws |
 | Initialization one-coordinate Gaussian tails | `InitializationTails.lean`, `initialization_outerWeight_measure_ge_le` | proved from Mathlib's sub-Gaussian MGF theorem; high-dimensional concentration remains open |
 | Initialization finite Gaussian row tails | `InitializationLinearTails.lean`, `initialization_outerWeight_row_weighted_measure_ge_le` | proved with its exact deterministic variance proxy |
@@ -405,6 +406,13 @@ formula.  This is not silently upgraded to conditioning on a random
 environment or adaptive shell: that regular-conditional interface remains
 open.
 
+The raw conditioning order is now also stated through Mathlib's literal
+regular-conditional interface: given the complete non-amplitude tuple, the
+standardized Euclidean amplitude vector has its unchanged marginal law through
+a constant kernel.  This is an exact finite-product consequence, not a claim
+about the environment-dependent threshold projections.  Their conditional
+law still requires a joint measurability theorem for the spectral construction.
+
 The analytic compression remains the dominant source-facing gap.  An audit
 found no installed bounded-interval `H^10`/Legendre-tail or Bernstein-ellipse
 theorem in Mathlib.  The direct source-faithful Legendre route therefore
@@ -555,6 +563,10 @@ After exposing the pointwise/`L²` candidate compatibility API it is
 After adding the a.e./uniform pointwise-to-`L²` polynomial error bridge it is
 **15,917** module lines, **167** facade-import lines, and **234** audit lines
 (**16,318 Lean lines** total).
+
+After adding the raw amplitude regular conditional-law interface it is
+**15,977** module lines, **168** facade-import lines, and **235** audit lines
+(**16,380 Lean lines** total).
 
 An axiom-free formalization of the entire source theorem is still estimated at
 **25,000--45,000 Lean lines**, so approximately **8,737--28,737 additional

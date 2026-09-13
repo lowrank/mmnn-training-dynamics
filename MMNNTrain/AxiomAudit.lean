@@ -174,6 +174,7 @@ contains no user axioms for the three exported theorems below. -/
 #print axioms MMNNTrain.covariance_sourceThresholdProjectedAmplitude_inner
 #print axioms MMNNTrain.initialization_sourceThresholdProjectedAmplitude_iIndepFun
 #print axioms MMNNTrain.initialization_standardizedOutputAmplitudeEuclideanVector_indepFun_nonAmplitudeEnvironmentTuple
+#print axioms MMNNTrain.initialization_standardizedOutputAmplitudeEuclideanVector_hasCondDistrib
 #print axioms MMNNTrain.ae_mem_allInnerFrequencyUnitEvent
 #print axioms MMNNTrain.ae_mem_allUniformFixedBlockEvent
 #print axioms MMNNTrain.initialization_outerBias_sin_add_mul_sin_add_integral
