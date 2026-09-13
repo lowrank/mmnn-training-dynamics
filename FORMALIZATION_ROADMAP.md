@@ -3706,6 +3706,14 @@ compiled rank-one norm cap rather than a fictitious contraction.  It remains
 conditional on the simultaneous cap, a finite unit cover, and the uniform
 overlap-energy lower bound needed to make the bad-event tail effective.
 
+The simultaneous-cap input is now a literal Gaussian event.  Each standardized
+amplitude has the compiled `N(0, 1 / 3)` law, so its two-sided tail is at most
+`2 * exp(-B^2 / (2 * (1 / 3)))`; a finite union gives the corresponding sum
+over `Fin n`.  Outside that event, Lean recovers every inequality
+`|xi_k| <= B`, exactly matching the deterministic covariance cap.  This
+supplies a usable probability ledger for the cap, although its usefulness
+still depends on selecting `B` against the net and covariance bad-event costs.
+
 The finite five-score initialization ledger now closes at the literal
 nonlinear score, under one explicitly named frozen-factor certificate.  The
 factorial full-entry event and its countable all-positive-order tail are
