@@ -605,6 +605,18 @@ actual initialized amplitude Hilbert field with the two newly bounded column
 families and instantiate this lemma; only then should probability bounds be
 applied to the resulting envelope.
 
+That field-coordinate identification is now completed with no new analytic
+machinery.  A finite amplitude-sum lemma converts scalar errors to the
+explicit `sum_k |a_k| C_k` bound.  It applies directly to the output
+outer-feature synthesis and, after an `Lp` equality proof, to every actual
+hidden-bias tangent coordinate.  The remaining deterministic assembly is
+therefore only a finite `Option (Fin r)` candidate construction with the
+already-proved component injection inequality and degree closure.  The next
+analytic task is then quantitative: bound the one displayed random envelope
+on the initialization event.  This remains an `L²` compression route and
+does not substitute for the manuscript's stronger `H^10`/Hilbert--Schmidt
+tail wherever that is required downstream.
+
 For every fixed non-amplitude environment, the Gaussian part of the displayed
 finite split is now a direct Mathlib consequence rather than a new
 probability development.  The standardized Euclidean vector has covariance
