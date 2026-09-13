@@ -555,6 +555,14 @@ column when `10 ≤ M`.  What remains is to assemble these random column bounds
 into a high-probability Hilbert--Schmidt/operator estimate and choose `M` for
 the required rate; no Legendre-tail conclusion is being substituted.
 
+The same column bounds are now deterministic on the existing full entry
+event: its outer-weight and hidden-weight thresholds dominate the concrete
+Faà di Bruno envelope, yielding threshold-only `H^10` direct-Taylor bounds
+for every output and response column.  This removes the coefficient-level
+randomness from the scalar estimate.  The next distinct step is a finite
+component/column Hilbert--Schmidt assembly, followed by an asymptotic choice
+of thresholds and Taylor degree; neither is hidden in this event transfer.
+
 For each scalar component, the degree-span bridge now also instantiates that
 minimum directly: the shifted-Legendre star-projection error is bounded by
 the error of any affine degree-`≤ M` polynomial candidate.  This avoids a
