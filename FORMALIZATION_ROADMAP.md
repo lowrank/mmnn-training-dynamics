@@ -1715,6 +1715,24 @@ probabilistic finite-site and analytic interpolation interfaces, but its
 modulus budget remains uncalibrated at the required rate; neither a complex
 disk nor an outer response conclusion follows.
 
+The analogous complex hidden fixed-point interface is now compiled.  On a
+bounded complex disk, the existing real and imaginary variance-proxy bounds
+are inserted into the centered hidden-coordinate tail, giving the common
+explicit bound
+`4 exp(-(eps/2)^2 / (2 (exp(2 Ω R)/3)))`.  A literal finite union over
+deterministic complex sites and hidden rows is also available, retaining the
+exact per-site real/imaginary proxies when desired.  These are fixed-block
+statements only and do not include the hidden bias; they are not a complex
+circle or disk supremum.
+
+A deterministic complex mesh bridge now states the missing analytic step
+exactly: a genuine disk-covering hypothesis, per-inner-feature complex
+moduli `L_j`, and the weighted row modulus `sum_j |w_ij| L_j` transfer node
+bounds to all covered points.  The bridge intentionally leaves the choice of
+`L_j`, the row-modulus probability event, and mesh cardinality to the future
+complex-field proof.  It supplies no stochastic supremum, outer response,
+or Cauchy/Taylor degree conclusion by itself.
+
 Three independent finite closures now make the remaining large steps more
 specific.  The full-entry Gaussian budget is bounded by its exact charged
 coordinate count times a common tail cap; a nonzero positive target Fourier
