@@ -65,6 +65,7 @@ The modules below compile with Lean `v4.34.0-rc2` and Mathlib
 | Deterministic trigonometric residual envelope | `ResidualBounds.lean`, `abs_residual_trig_le_outputBias_add_amplitudeSum_add_coefficientSum` | proved from the network and target coefficient envelopes |
 | Deterministic trigonometric residual chord envelope | `ResidualChordBounds.lean`, `abs_residual_sub_le_network_add_target_lipschitzEnvelope` | proved from the finite network and target source-chord envelopes |
 | Deterministic trigonometric population-loss envelope | `PopulationLossBounds.lean`, `populationLoss_trig_le_outputBias_amplitude_coefficient_envelope_sq` | proved from the residual envelope and normalized source measure |
+| Coordinatewise deterministic entry-loss envelope | `InitializationLossBounds.lean`, `populationLoss_trig_le_entry_envelope_sq` | proved from output-bias and output-amplitude coordinate bounds |
 | Exact simultaneous four-block update | `Training.lean`, `IsExactSimultaneousGD` | defined and coordinate equations proved |
 | Concrete scheduled MMNN run and its loss trace | `Run.lean`, `ScheduledMMNNRun.lossTrace` | defined and nonnegativity proved |
 | Post-entry reindexing of the exact update | `ScheduledMMNNRun.postEntry_exact_update` | proved |

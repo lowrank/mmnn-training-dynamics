@@ -135,6 +135,11 @@ pointwise residual envelope for the actual trigonometric target.  This
 removes a routine boundedness step from the initialized-residual and spatial
 event work, while leaving their probability estimates open.
 
+The entry population loss is now bounded directly from coordinatewise output
+bias and output-amplitude envelopes.  Later tail-event complements can supply
+those hypotheses without reproving the normalized integral estimate; this is
+only initial energy bookkeeping, not the entry-shell lower bound.
+
 Integrating the same pointwise envelope gives a deterministic population-loss
 upper bound.  It is an exact entry-energy bookkeeping tool, not a proof that
 the randomly initialized loss has the manuscript's desired small constant.
