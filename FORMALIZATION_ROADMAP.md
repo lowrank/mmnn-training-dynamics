@@ -478,6 +478,16 @@ strictly generalizes the existing coordinate-box handoff, but the required
 covariance representation, uniform minor, chart construction, and fiberwise
 probability bound remain hypotheses.
 
+The carrier is now tied exactly to the manuscript's frozen normal surrogate:
+each coordinate of the finite normal-response action, evaluated on the
+normal member of the selected projection pair, is the corresponding
+fixed-subspace normal scalar surrogate.  This is a literal finite-sum
+identity, so it removes no probability or covariance hypothesis.  In
+particular it is deliberately not an identification with the actual score or
+first kick: the latter's cosine phase still depends on the full outer matrix.
+Formal frozen phases, frozen residual coefficients, and the deterministic
+surrogate-to-exact comparison are the next necessary bridge.
+
 The finite-dimensional singular-value handoff is now also explicit.  A
 strictly positive zero-indexed fifth singular value of any finite real
 linear map gives a range of dimension at least five, and Mathlib supplies the
