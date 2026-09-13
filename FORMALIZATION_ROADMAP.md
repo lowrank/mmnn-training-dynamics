@@ -677,6 +677,12 @@ fixed Taylor order.  This removes a support bookkeeping step from the future
 transport, but an almost-everywhere variance bound is not a conditional tail
 inequality and supplies none of the required simultaneous control.
 
+At a complex point, the corresponding real and imaginary hidden-row variance
+proxies are now bounded by `exp (2 Ω R) / 3` on a radius-`R` disk with
+frequency scale `Ω`.  This is the exact deterministic variance input for the
+pointwise complex tail, but it neither improves that tail automatically nor
+upgrades it to a net or circle-supremum event.
+
 The deterministic growth input for such a bound is now also explicit:
 `‖sin z‖ ≤ exp |Im z|`, with a finite weighted-sum corollary.  This is the
 economical replacement for a new complex-analysis library layer.  It leaves
