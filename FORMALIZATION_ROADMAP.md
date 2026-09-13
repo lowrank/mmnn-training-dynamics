@@ -1609,6 +1609,12 @@ argument.  The resulting fixed-source, one-row unconditional tail has now
 been stated with precisely that cap as its sole hypothesis, so this handoff
 does not need to be rebuilt when the analytic field estimate is available.
 
+The variance comparison needed to instantiate such a cap is now isolated:
+a strictly positive pointwise proxy bounded by `v` gives the uniform kernel
+tail with denominator `2v`.  The zero-proxy case is intentionally not folded
+into the reciprocal-denominator argument.  Thus a future field bound must
+either retain positivity or dispatch the degenerate rows separately.
+
 The first missing hidden input has also been separated from the old full-entry
 bound.  At Taylor order zero, a hidden coordinate is exactly one Gaussian
 hidden bias plus a finite Gaussian hidden-weight row.  Lean now proves its
