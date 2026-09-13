@@ -28,6 +28,7 @@ The modules below compile with Lean `v4.34.0-rc2` and Mathlib
 | Finite inner-feature kernel Gram structure and sine bounds | `InnerKernel.lean`, `innerKernel_gram_nonneg` | proved; includes `|innerKernel| ≤ 2` at positive width |
 | Inner-feature chord control | `InnerFeatureLipschitz.lean`, `abs_innerFeature_sub_le_of_abs_innerFrequency_le_one` | proved from Mathlib's sine Lipschitz bound |
 | Hidden-curve and outer-phase chord control | `HiddenCurveLipschitz.lean`, `abs_hiddenCoordinate_sub_le_weighted_sum_of_abs_innerFrequency_le_one` | proved as exact finite weighted-sum bounds |
+| Outer-feature chord control | `OuterFeatureLipschitz.lean`, `abs_outerFeature_sub_le_weighted_hidden_sum_of_abs_innerFrequency_le_one` | proved as an exact finite upper chord bound under unit-bounded inner frequencies |
 | Inner-kernel continuity and compact-source integrability | `InnerKernelRegularity.lean`, `continuous_innerKernel_joint` | proved; shell bounds remain open |
 | Finite tangent Gram kernel and positive semidefiniteness | `TangentKernel.lean`, `tangentKernel_quadraticForm_eq_trainableNormSq` | proved |
 | Population-gradient tangent energy identity | `TangentEnergyFubini.lean`, `residualTangentKernel_product_integral_nonneg` | proved as a nonnegative exact product-measure kernel energy |

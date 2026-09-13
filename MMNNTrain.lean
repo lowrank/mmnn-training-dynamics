@@ -10,6 +10,7 @@ import MMNNTrain.FirstVariation
 import MMNNTrain.GradientInterface
 import MMNNTrain.HorizonComparison
 import MMNNTrain.HiddenCurveLipschitz
+import MMNNTrain.OuterFeatureLipschitz
 import MMNNTrain.Initialization
 import MMNNTrain.InitializationIndependence
 import MMNNTrain.InitializationCrossMoments

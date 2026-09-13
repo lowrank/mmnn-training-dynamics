@@ -97,6 +97,10 @@ and fixed outer phase.  Together with the actual compact-frequency support,
 this removes the elementary upper-chord component of the entry-shell proof;
 the nondegeneracy/lower-chord event is still the difficult missing part.
 
+The same elementary chord calculation now reaches each outer sine feature.
+It is a finite upper bound only; the randomized lower-chord condition needed
+for shell geometry remains a separate analytic obligation.
+
 Elementary deterministic synthesis bounds are also now available for the
 hidden coordinates and network output directly from the sine envelope.  They
 are the reusable boundedness input for later spatial and residual estimates,
