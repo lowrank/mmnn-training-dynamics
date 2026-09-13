@@ -1517,6 +1517,14 @@ compiled `(1/2)^(M+1)` factor.  The only analytic task left on this branch is
 to choose thresholds and a degree making that scalar product sufficiently
 small for the source theorem.
 
+That product now bounds actual operators, not just a residual envelope: on
+full entry it controls both the Euclidean direct-compression error and the
+source restricted to the direct-Taylor null sector.  Thus the missing
+analytic tail is fully formalized as
+`2^{-(M+1)} sqrt(11) A_out (M+1)^11 sqrt(1+rW^2)`.  What remains is an honest
+threshold-aware scalar degree calibration, then the entirely separate
+covariance/ridge and stopped-trajectory arguments.
+
 Three independent finite closures now make the remaining large steps more
 specific.  The full-entry Gaussian budget is bounded by its exact charged
 coordinate count times a common tail cap; a nonzero positive target Fourier

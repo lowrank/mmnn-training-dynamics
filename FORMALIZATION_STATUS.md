@@ -1433,11 +1433,19 @@ source-normalized residual is at most
 finite analytic residual estimate itself; only its multiplication by the
 geometric factor and the threshold-aware degree calibration remain.
 
+After propagating that residual through the radius-two Cauchy factor, it is
+**27,864** module lines, **186** facade-import lines, and **276** audit lines
+(**28,326 Lean lines** total).  On full entry, both the Euclidean
+direct-compression error and the direct-null source operator are bounded by
+`2^(-(M+1)) sqrt(11) A_out (M+1)^11 sqrt(1+r W^2)`.  The analytic tail is
+therefore explicit and compiled; only a threshold-aware scalar choice of
+degree, followed by covariance/ridge and stopped-dynamics work, remains.
+
 The earlier **25,000--45,000** line estimate was a pre-tail inventory and is
 now obsolete: the current line count is close to its lower endpoint while the
 target parametrix/empirical ridge and stopped-ball tangent/Hessian certificate
 remain largely open.  The revised axiom-free estimate is **32,000--55,000
-Lean lines**, so approximately **4,207--27,207 additional lines** from this
+Lean lines**, so approximately **4,136--27,136 additional lines** from this
 milestone.  Raw line count is not semantic completion; the economic path
 remains direct finite sums, shared interval-integral lemmas, and Mathlib
 probability/analysis theorems rather than a new abstract operator layer.
@@ -1476,6 +1484,7 @@ lake build MMNNTrain.InitializationSourceNormalizationCancellation
 lake build MMNNTrain.InitializationFullEntryComplexEnvelopeCommonFactor
 lake build MMNNTrain.InitializationFullEntryComplexEnvelopeResponseFactor
 lake build MMNNTrain.InitializationFullEntryComplexTaylorH10ResidualExplicitBound
+lake build MMNNTrain.InitializationFullEntryComplexTaylorH10ExplicitTail
 ```
 
 Subsequent verification is restricted to modified Lean files.  `AxiomAudit.lean`
