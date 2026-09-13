@@ -1581,6 +1581,14 @@ prospective coefficient field is measurable, complement-measurable, or
 adapted along gradient descent; those are separate obligations and no
 adaptive conclusion is drawn here.
 
+For a deterministic coefficient vector, the corresponding finite union over
+all `n` initialized outer-weight rows is also compiled, with the literal
+finite row sum multiplying the unchanged one-row Gaussian tail.  This is a
+useful bookkeeping endpoint for fixed coefficient tests, but it cannot by
+itself replace the conditional parametric interface: a hidden-field
+coefficient vector is random and its complement-measurability must first be
+proved.
+
 The first missing hidden input has also been separated from the old full-entry
 bound.  At Taylor order zero, a hidden coordinate is exactly one Gaussian
 hidden bias plus a finite Gaussian hidden-weight row.  Lean now proves its
