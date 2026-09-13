@@ -216,6 +216,12 @@ the same event.  This factors out the only nontrivial finite sum needed for
 the hidden gradient and first-kick upper estimates; it makes no assertion
 about the tangent operator's lower spectrum.
 
+Multiplying the two shared scalar envelopes inside one normalized integral
+now gives the hidden-bias and hidden-weight population-gradient coordinates.
+This is deliberately kept coordinatewise: a later finite norm calculation
+can count blocks once, while the missing lower shell remains a separate
+probabilistic question.
+
 Integrating the same pointwise envelope gives a deterministic population-loss
 upper bound.  It is an exact entry-energy bookkeeping tool, not a proof that
 the randomly initialized loss has the manuscript's desired small constant.

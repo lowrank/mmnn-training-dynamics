@@ -86,6 +86,7 @@ The modules below compile with Lean `v4.34.0-rc2` and Mathlib
 | Full entry scalar chord and kernel envelopes | `InitializationFullEntryChord.lean`, `fullEntryEvent_abs_decodedInitialization_residual_sub_le_scalar` | proved as the finite `n² r A W H` network chord scalar plus the target envelope; tangent cross bound transfers exactly |
 | Full entry output-coordinate gradient envelopes | `InitializationFullEntryOutputGradientBounds.lean`, `fullEntryEvent_abs_decodedPopulationGradient_outputAmplitude_le` | proved from the residual envelope and unit outer-feature bound; no gradient lower bound |
 | Full entry hidden tangent-coordinate envelopes | `InitializationFullEntryTangentBounds.lean`, `fullEntryEvent_abs_networkTangentFeature_hiddenWeight_le_scalar` | proved as `n A W` from finite output-amplitude/outer-weight rows; upper bound only |
+| Full entry hidden-coordinate gradient envelopes | `InitializationFullEntryHiddenGradientBounds.lean`, `fullEntryEvent_abs_decodedPopulationGradient_hiddenWeight_le` | proved as `(n A W) (B + n A + coefficientSum)` by the shared integral envelope; no gradient-norm conclusion |
 | Exact simultaneous four-block update | `Training.lean`, `IsExactSimultaneousGD` | defined and coordinate equations proved |
 | Concrete scheduled MMNN run and its loss trace | `Run.lean`, `ScheduledMMNNRun.lossTrace` | defined and nonnegativity proved |
 | Post-entry reindexing of the exact update | `ScheduledMMNNRun.postEntry_exact_update` | proved |
