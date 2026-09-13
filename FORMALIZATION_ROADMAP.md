@@ -69,10 +69,10 @@ replaces one of those quantitative arguments; it must not be interpreted as
 progress toward the theorem.
 
 Measured by logical closure rather than lines, the project is presently about
-48% complete: the exact model, gradient/descent bridge, initialization law,
-finite tail ledgers, compactified first-kick score factorization, and
-certificate-to-hitting implication are compiled, but none of the four
-quantitative certificate providers (entry shell, covariance/ridge,
+49% complete: the exact model, gradient/descent bridge, initialization law,
+finite tail ledgers, compactified first-kick score factorization and mesh
+regularity, and certificate-to-hitting implication are compiled, but none of
+the four quantitative certificate providers (entry shell, covariance/ridge,
 conditional analytic outer field, stopped-path regularity) is complete.  In
 particular it is still below 50% toward an unconditional statement of
 `thm: main`.
@@ -576,9 +576,10 @@ fundamental theorem of calculus proves the exact interval-average formula
 `q_(x,y)(z) = integral_(0..1) partial_1 K(y + t*(x-y), z) dt`, including
 the diagonal.  The derivative is jointly continuous in its point and source
 variables, while every fixed compactified section is continuous in the
-integration variable.  What is not yet compiled is joint continuity (and
-the quantitative mesh estimates) of the full `(x,y,z)` chart and the
-uniform margin construction on it.
+integration variable.  The same average formula now proves joint continuity
+of the full `(x,y,z)` chart, with no diagonal case split.  The remaining
+analytic issue is a finite cover with a usable cardinality and a uniform
+source-margin certificate, not removable-singularity regularity.
 
 The first two of those follow-on interfaces are now concrete.  Under the
 unit inner-frequency event, both the derivative and every compactified kernel
@@ -625,6 +626,18 @@ proof reuses Mathlib's cosine Lipschitz estimate and normalized finite-sum
 averaging.  It intentionally does not claim a modulus for simultaneous
 changes of both chord endpoints or for the source-field postcomposition; a
 finite cover of the full compact chart still requires those estimates.
+
+That provisional diagonal statement is now upgraded to the complete
+deterministic chart modulus.  Under the same unit-frequency event, the
+compactified chord is one-Lipschitz in each chord endpoint and in its third
+integration variable; hence
+`|q(x,y,z) - q(x',y',z')| <= |x-x'| + |y-y'| + |z-z'|`.  The endpoint proofs
+use the segment-average derivative formula, so they remain valid on the
+diagonal.  A residual envelope `|R_0(z)| <= R` transfers this to the actual
+normalized source section with bound
+`R * (|x-x'| + |y-y'|)`.  Thus a future finite cover has the exact
+deterministic source-section error it needs; its explicit cardinality and
+the nodewise covariance-minor certificate are still open.
 
 The score-to-energy splice is also exact on this event.  The literal
 compactified score row is its source-linear Euclidean response plus the
