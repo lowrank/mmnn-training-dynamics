@@ -4416,6 +4416,13 @@ without further interfaces.  This reduction neither proves continuity or
 measurability of the fifth singular value as an event nor supplies a positive
 lower bound for it.
 
+There is now a fully concrete measurable event candidate for that finite
+problem: a lower threshold on the determinant of the `5 × 5` row Gram of the
+trigonometric analysis matrix.  Its measurability follows from the finite
+determinant expansion into the already measurable coefficient integrals.  No
+unsupported determinant-to-singular-value inference is made: proving a
+quantitative conversion and a favorable probability bound remains required.
+
 The same finite trigonometric margin now feeds the existing full-entry
 probability ledger directly.  Consequently a future measurable environment
 event with this margin yields the literal full-entry/lower-residual-shell
