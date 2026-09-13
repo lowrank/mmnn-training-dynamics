@@ -522,6 +522,14 @@ response kernel has zero off-diagonal covariance whenever either displayed
 deterministic orthogonality holds.  The uniform positive margin is still the
 source-specific analytic step.
 
+The formula is now assembled for every pair of coordinates of every finite
+normal-response kernel.  In particular, a proposed five-coordinate response
+has its complete conditional covariance matrix as an explicit finite product
+of row-weight Gram entries and normal-projected test-vector Gram entries.
+Joint Gaussianity was already proved for this same kernel, so the remaining
+small-ball provider is only the choice of five deterministic coefficient
+pairs whose displayed diagonal factors have a uniform positive lower bound.
+
 The economical small-ball continuation is now fixed: do not develop a
 multivariate Gaussian density.  It suffices for the covariance provider to
 produce five orthogonal response coordinates with independent Gaussian laws
