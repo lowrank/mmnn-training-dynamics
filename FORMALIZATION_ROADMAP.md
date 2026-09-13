@@ -576,8 +576,8 @@ fundamental theorem of calculus proves the exact interval-average formula
 the diagonal.  The derivative is jointly continuous in its point and source
 variables, while every fixed compactified section is continuous in the
 integration variable.  What is not yet compiled is joint continuity (and
-the quantitative mesh estimates) of the full `(x,y,z)` chart, its `L²`
-postcomposition, and transport from that chart to the exact first-kick score.
+the quantitative mesh estimates) of the full `(x,y,z)` chart and the
+uniform margin construction on it.
 
 The first two of those follow-on interfaces are now concrete.  Under the
 unit inner-frequency event, both the derivative and every compactified kernel
@@ -587,8 +587,20 @@ the physical hidden response, and its standardized source-amplitude
 postcomposition, are exactly the linear coefficient score for the literal
 compactified section.  This is a new linear source field, not a claim about
 the old raw two-point score or the full quadratic first-kick score.  The
-remaining tasks are joint chart regularity/mesh control and a derivative-aware
-comparison from this source-linear field to the nonlinear kick.
+remaining tasks are joint chart regularity/mesh control and a uniform control
+of the amplitude-quadratic component relative to this source-linear field.
+
+That derivative-aware transport is now exact at the score level.  The
+generalized score paired with the literal compactified kernel is the quotient
+of the two physical point scores off the diagonal.  On the diagonal, Mathlib's
+dominated differentiation theorem applies with the derivative envelope above,
+so it equals the actual derivative of the physical point-score field.  Hence
+one definitionally compactified point-score divided difference agrees with the
+literal kernel score on the entire chart.  The accompanying nested
+fundamental-theorem formula retains the source integral outside the segment
+integral, so it makes no unproved Fubini interchange.  What remains nonlinear
+is exactly the amplitude-quadratic score component and its uniform comparison
+with the source-linear field.
 
 Two deterministic pieces of the eventual finite-covariance comparison are
 also compiled.  A three-factor operator product has the explicit telescoping
