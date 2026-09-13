@@ -1,4 +1,5 @@
 import MMNNTrain.InnerKernelRegularity
+import MMNNTrain.InnerKernelCrossBounds
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
@@ -77,6 +78,47 @@ theorem continuous_innerKernelLeftDerivative_right {n r : ℕ} (fixed : FixedPar
   exact continuous_finsetSum Finset.univ fun j _ ↦
     continuous_const.mul (continuous_innerFeature fixed j)
 
+/-- Under the unit-frequency event, every derivative section has the uniform
+supremum bound used by the compactified chart. -/
+theorem abs_innerKernelLeftDerivative_le_one {n r : ℕ} (fixed : FixedParameters n r)
+    (hn : 0 < n) (hfrequency : ∀ j, |fixed.innerFrequency j| ≤ 1) (x z : ℝ) :
+    |innerKernelLeftDerivative fixed x z| ≤ 1 := by
+  have hterm (j : Fin n) :
+      |(fixed.innerFrequency j * Real.cos (fixed.innerFrequency j * x + fixed.innerPhase j)) *
+          innerFeature fixed j z| ≤ 1 := by
+    rw [abs_mul, abs_mul]
+    calc
+      |fixed.innerFrequency j| * |Real.cos (fixed.innerFrequency j * x + fixed.innerPhase j)| *
+          |innerFeature fixed j z| ≤ (1 * 1) * |innerFeature fixed j z| :=
+        mul_le_mul_of_nonneg_right
+          (mul_le_mul (hfrequency j) (Real.abs_cos_le_one _) (abs_nonneg _) (by norm_num))
+          (abs_nonneg _)
+      _ ≤ 1 * 1 * 1 :=
+        mul_le_mul_of_nonneg_left (abs_innerFeature_le_one fixed j z) (by norm_num)
+      _ = 1 := by ring
+  have hsum :
+      |∑ j, (fixed.innerFrequency j * Real.cos (fixed.innerFrequency j * x + fixed.innerPhase j)) *
+          innerFeature fixed j z| ≤ (n : ℝ) := by
+    calc
+      |∑ j, (fixed.innerFrequency j * Real.cos (fixed.innerFrequency j * x + fixed.innerPhase j)) *
+          innerFeature fixed j z| ≤
+          ∑ j, |(fixed.innerFrequency j *
+            Real.cos (fixed.innerFrequency j * x + fixed.innerPhase j)) * innerFeature fixed j z| :=
+        Finset.abs_sum_le_sum_abs _ Finset.univ
+      _ ≤ ∑ _j : Fin n, (1 : ℝ) := Finset.sum_le_sum fun j _ ↦ hterm j
+      _ = (n : ℝ) := by simp
+  have hnReal : 0 < (n : ℝ) := by exact_mod_cast hn
+  unfold innerKernelLeftDerivative
+  rw [abs_mul]
+  calc
+    |1 / (n : ℝ)| *
+        |∑ j, (fixed.innerFrequency j * Real.cos (fixed.innerFrequency j * x + fixed.innerPhase j)) *
+          innerFeature fixed j z| ≤ |1 / (n : ℝ)| * (n : ℝ) :=
+      mul_le_mul_of_nonneg_left hsum (abs_nonneg _)
+    _ = 1 := by
+      rw [abs_of_pos (one_div_pos.mpr hnReal)]
+      field_simp
+
 /-- The manuscript's compactified divided difference for a finite inner-kernel
 section: a literal quotient off the diagonal and the first derivative on it. -/
 def innerKernelCompactifiedChord {n r : ℕ} (fixed : FixedParameters n r)
@@ -95,6 +137,24 @@ theorem innerKernelCompactifiedChord_eq_quotient {n r : ℕ} (fixed : FixedParam
     innerKernelCompactifiedChord fixed x y z =
       (innerKernel fixed x z - innerKernel fixed y z) / (x - y) := by
   simp [innerKernelCompactifiedChord, hxy]
+
+/-- Under the unit-frequency event, every point or compactified chord kernel
+section is uniformly bounded by one. -/
+theorem abs_innerKernelCompactifiedChord_le_one {n r : ℕ} (fixed : FixedParameters n r)
+    (hn : 0 < n) (hfrequency : ∀ j, |fixed.innerFrequency j| ≤ 1) (x y z : ℝ) :
+    |innerKernelCompactifiedChord fixed x y z| ≤ 1 := by
+  by_cases hxy : x = y
+  · subst y
+    rw [innerKernelCompactifiedChord_eq_derivative]
+    exact abs_innerKernelLeftDerivative_le_one fixed hn hfrequency x z
+  · rw [innerKernelCompactifiedChord_eq_quotient fixed hxy, abs_div]
+    have hsub := abs_innerKernel_sub_left_le_of_abs_innerFrequency_le_one
+      fixed hn x y z hfrequency
+    calc
+      |innerKernel fixed x z - innerKernel fixed y z| / |x - y| ≤ |x - y| / |x - y| :=
+        div_le_div_of_nonneg_right hsub (abs_nonneg _)
+      _ = 1 := by
+        exact div_self (abs_ne_zero.mpr (sub_ne_zero.mpr hxy))
 
 /-- The compactified chord is the average of the first kernel derivative along
 the source segment.  This is the manuscript's removable-singularity identity. -/

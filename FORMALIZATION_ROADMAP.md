@@ -579,6 +579,17 @@ integration variable.  What is not yet compiled is joint continuity (and
 the quantitative mesh estimates) of the full `(x,y,z)` chart, its `L²`
 postcomposition, and transport from that chart to the exact first-kick score.
 
+The first two of those follow-on interfaces are now concrete.  Under the
+unit inner-frequency event, both the derivative and every compactified kernel
+section have uniform absolute bound one.  A continuous target therefore gives
+a residual-weighted compactified section in normalized `L²`; its pairing with
+the physical hidden response, and its standardized source-amplitude
+postcomposition, are exactly the linear coefficient score for the literal
+compactified section.  This is a new linear source field, not a claim about
+the old raw two-point score or the full quadratic first-kick score.  The
+remaining tasks are joint chart regularity/mesh control and a derivative-aware
+comparison from this source-linear field to the nonlinear kick.
+
 Two deterministic pieces of the eventual finite-covariance comparison are
 also compiled.  A three-factor operator product has the explicit telescoping
 operator-norm perturbation estimate used for `Kc^(1/2) * M_v * Ks^(1/2)`.
