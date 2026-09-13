@@ -600,7 +600,13 @@ literal kernel score on the entire chart.  The accompanying nested
 fundamental-theorem formula retains the source integral outside the segment
 integral, so it makes no unproved Fubini interchange.  What remains nonlinear
 is exactly the amplitude-quadratic score component and its uniform comparison
-with the source-linear field.
+with the source-linear field.  That component is now named for the literal
+compactified score and has the sharp deterministic bound
+`|Q| <= (sum_k |a_k|) * sum_l |a_l| * |outerWeight_l,i|` under the unit
+frequency event.  Thus the nonlinear bridge is reduced to a quantitative
+amplitude/row-weight budget that is small relative to the source-linear
+five-direction margin; no score algebra or hidden differentiation remains
+implicit.
 
 Two deterministic pieces of the eventual finite-covariance comparison are
 also compiled.  A three-factor operator product has the explicit telescoping
