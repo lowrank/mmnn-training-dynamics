@@ -52,6 +52,7 @@ import MMNNTrain.TrigonometricOrthogonality
 import MMNNTrain.TangentIntegrability
 import MMNNTrain.TangentBounds
 import MMNNTrain.TangentKernel
+import MMNNTrain.TangentKernelBounds
 import MMNNTrain.TangentEnergyFubini
 import MMNNTrain.TangentEnergyPositivity
 import MMNNTrain.Training

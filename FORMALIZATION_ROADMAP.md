@@ -111,6 +111,11 @@ terms of the output amplitudes and outer weights.  These remove elementary
 pointwise bounds from the later tangent/Hessian regularity argument, whose
 uniform stopped-ball estimates remain open.
 
+Those componentwise envelopes now combine into a direct diagonal bound for
+the concrete finite tangent kernel.  The bound is still pointwise and
+parameter-dependent, so it neither supplies a stopped-ball uniform bound nor
+the operator lower bound required by the PL certificate.
+
 Combining that synthesis bound with the target coefficient norm gives a
 pointwise residual envelope for the actual trigonometric target.  This
 removes a routine boundedness step from the initialized-residual and spatial
