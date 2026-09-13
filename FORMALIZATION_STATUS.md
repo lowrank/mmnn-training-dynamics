@@ -13,7 +13,10 @@ The modules below compile with Lean `v4.34.0-rc2` and Mathlib
 | Pointwise MMNN first variation on every affine parameter line | `FirstVariation.lean`, `hasDerivAt_network_parameterPerturb_along` | proved |
 | Pointwise residual-square derivative | `ResidualFirstVariation.lean`, `hasDerivAt_residual_sq_parameterPerturb_along` | proved |
 | Tangent feature / Euclidean pairing identity | `TangentAlgebra.lean`, `networkFirstVariation_eq_trainableInner` | proved |
-| Differentiation-under-integral route | `PopulationDerivativePlan.lean`, `hasDerivAt_normalizedIntegral_of_dominated_loc_of_deriv_le` | Mathlib theorem specialized; compact domination remains open |
+| Joint first-variation regularity and base pairing integrability | `VariationRegularity.lean` | proved |
+| Tangent-coordinate regularity and pairing integrability | `TangentIntegrability.lean` | proved |
+| Compact-source uniform domination | `CompactDomination.lean`, `exists_integrable_const_norm_bound_on_unitSquare` | proved for every jointly continuous integrand |
+| Differentiation-under-integral route | `PopulationDerivativePlan.lean`, `hasDerivAt_normalizedIntegral_of_dominated_loc_of_deriv_le` | Mathlib theorem specialized; concrete line-residual instantiation remains open |
 | Normalized interval loss and fixed trigonometric targets | `PopulationLoss.lean`, `populationLossTrace_nonneg` | defined and nonnegativity proved |
 | Target continuity and normalized-measure integrability | `TargetRegularity.lean` | proved |
 | MMNN residual continuity and square-integrability | `ResidualRegularity.lean`, `integrable_residual_sq_trig_normalizedIntervalMeasure` | proved |
@@ -59,11 +62,12 @@ The named certificate fields make the remaining work precise:
   residual is continuous and square-integrable on the normalized source
   interval.  Its exact pointwise first variation, residual-square derivative,
   and four-block tangent pairing are now proved.  The directional-gradient
-  predicate still needs the model-specific measurable-slice and compact
-  domination proof required to invoke the supplied Mathlib integral theorem,
-  followed by the integral-coordinate algebra.  Random initialization and
-  its analysis also remain to be formalized.  No claim about these analytic
-  obligations has been encoded as an axiom.
+  predicate still needs the parameter-line residual continuity and resulting
+  measurable-slice/compact-domination instantiation required to invoke the
+  supplied Mathlib integral theorem, followed by the integral-coordinate
+  algebra.  Random initialization and its analysis also remain to be
+  formalized.  No claim about these analytic obligations has been encoded as
+  an axiom.
 
 Thus the project has a proved deterministic/probabilistic closure template,
 not a completed proof of the paper's finite-width theorem.

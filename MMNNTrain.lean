@@ -1,4 +1,5 @@
 import MMNNTrain.Architecture
+import MMNNTrain.CompactDomination
 import MMNNTrain.Descent
 import MMNNTrain.EntryMovement
 import MMNNTrain.ExponentLedger
@@ -13,8 +14,10 @@ import MMNNTrain.Run
 import MMNNTrain.Schedule
 import MMNNTrain.ScheduleParameters
 import MMNNTrain.TargetRegularity
+import MMNNTrain.TangentIntegrability
 import MMNNTrain.Training
 import MMNNTrain.TrainableSpace
 import MMNNTrain.TangentAlgebra
 import MMNNTrain.Trajectory
+import MMNNTrain.VariationRegularity
 import MMNNTrain.MainTheorem

@@ -38,10 +38,12 @@ recording precisely what they must prove.
    expose its failure probability.
 5. **Concrete population-gradient realization.** The sine MMNN, population
    loss, exact simultaneous GD, pointwise first variation, and tangent
-   pairing are now present.  Next use the standard dominated-differentiation
-   theorem on the compact source interval, define the integral-coordinate
-   gradient, and prove its four-block pairing formula.  This is the shortest
-   route from the concrete model to `IsPopulationGradientAt`.
+   pairing are now present.  The source regularity, tangent-coordinate
+   integrability, and compact-rectangle domination lemmas are also proved.
+   Next instantiate the standard dominated-differentiation theorem for the
+   parameter-line residual square, define the integral-coordinate gradient,
+   and prove its four-block pairing formula.  This is the shortest route from
+   the concrete model to `IsPopulationGradientAt`.
 6. **Full probabilistic realization.** Connect the resulting concrete GD
    trajectory to the first-update shell, target parametrix, conditional
    Gaussian split, and uniform tangent/Hessian events.  Only after all four
