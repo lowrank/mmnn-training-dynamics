@@ -3779,6 +3779,14 @@ probabilistic hypothesis left in this ledger is the uniform overlap-energy
 lower bound on those finite net directions; no such lower bound has yet been
 derived for the shifted-Legendre net.
 
+The projection route now has its exact deterministic closure interface.  A
+lower form on a subspace unit sphere extends, with an additional
+`2 * L * epsilon` loss, to any explicitly supplied class of ambient unit
+vectors that is `epsilon`-approximable by unit subspace vectors.  This does
+not claim approximation of the full `L²` sphere.  To use it for the manuscript
+one must prove the relevant regularity/projection-tail estimate for the actual
+test class, rather than rely on finite dimensionality alone.
+
 The finite five-score initialization ledger now closes at the literal
 nonlinear score, under one explicitly named frozen-factor certificate.  The
 factorial full-entry event and its countable all-positive-order tail are
