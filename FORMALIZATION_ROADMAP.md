@@ -2280,6 +2280,13 @@ initialized covariance with exactly the same perturbative loss.  The reference
 lower form remains a hypothesis, so this isolates rather than resolves the
 population/empirical ridge provider.
 
+Finally, that conditional lower-form statement is paired with the exact
+feature-level row-energy event ledger: the original finite probability lower
+bound and the pointwise raw-covariance conclusion now occur in one theorem.
+Both the factored-residual inequality and the high-sector lower form are still
+displayed hypotheses, so it is an honest provider interface rather than a
+new probability or spectral estimate.
+
 The radius-seven event's probability ledger is now partially calibrated at
 the same semantic boundary.  The existing node, hidden-row-energy, and
 hidden-bias thresholds are instantiated from one positive failure budget
