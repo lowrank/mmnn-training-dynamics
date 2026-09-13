@@ -1358,6 +1358,13 @@ conversion preserves the capture-or-PL disjunction.  This is pure scalar
 bookkeeping, not a choice of `nmu`; proving that identity with a positive
 usable `nmu` is part of the remaining exponent and high-Gram ledger.
 
+The normalized first-kick alternative is now reindexed to time zero of the
+actual recursively defined initialized post-entry run.  This is the precise
+entry interface consumed by the first-hitting certificate: either its initial
+post-entry loss is already below the target, or it has the standard trajectory
+PL form.  It adds no tail estimate; uniform PL, Taylor descent, and stopping
+control for later post-entry times remain the decisive unresolved inputs.
+
 The output-feature covariance used by that comparison is now isolated from
 the full tangent operator: it is the width-normalized finite-rank covariance
 of the direct outer-feature `L²` vectors, with exact PSD, self-adjoint, and
