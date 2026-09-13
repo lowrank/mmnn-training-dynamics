@@ -887,6 +887,13 @@ small-ball interface for a dynamic frozen coefficient array.  It does **not**
 prove any covariance floor, fifth minor, chart uniformity, or comparison with
 the exact nonlinear score.
 
+The resulting dynamic `q = 5` wrapper now states the literal conditional box
+bound under exactly the frozen row-Gram/projection-Gram orthogonality and
+diagonal-floor hypotheses consumed by the static response theorem.  Thus no
+conditional-kernel transport remains between such a finite certificate and
+the frozen candidate's small-ball bound; constructing those hypotheses
+uniformly remains the analytic gap.
+
 The final deterministic shell handoff is now named at the exact score-energy
 level: either a point or a compactified-chord lower section `q` implies that
 the corresponding squared simultaneous hidden displacement is at least
