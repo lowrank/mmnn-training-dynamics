@@ -2260,9 +2260,11 @@ the output-feature columns agree pointwise, hence their normalized `L²`
 representatives and covariance agree exactly.  Combining this transport with
 the preceding source-Gram identity puts the source covariance at the raw
 initialization sample, without conditioning or probability claims.  A
-low-rank approximation of that source map still needs a contraction/rank
-transport and a covariance perturbation estimate before it can address a
-ridge.
+low-rank approximation of that source map now has the first of those
+transports: the normalized output coordinate is contractive from the
+Euclidean source-amplitude space to `L²`, by finite Cauchy--Schwarz and the
+unit outer-feature bound.  Rank transport and a covariance perturbation
+estimate are still required before this can address a ridge.
 
 That comparison now has a deterministic operator-norm stability lemma.  Two
 bounded finite `L²` feature families with coordinatewise error at most
