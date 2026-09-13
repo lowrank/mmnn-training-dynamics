@@ -2131,6 +2131,13 @@ operator bounds at that named degree.  This closes fixed-parameter degree
 selection, but neither the half-probability level nor the degree's dependence
 on mesh-dependent thresholds is the manuscript's final width-rate closure.
 
+Combining that event with the direct-Taylor three-sector calculation now gives
+a literal high-probability low-rank source approximation: on the same event,
+the actual source map is within `2 tolerance` in operator norm of its named
+high-sector approximation, whose range rank is at most `(r + 1) (M + 1)` at
+the explicit degree.  This is a fixed-parameter compactness input only; it
+does not identify a covariance ridge or control the training trajectory.
+
 The deterministic stopped-path reduction is now uniform in time: a single
 post-entry weighted-gradient-energy budget through horizon `N`, together with
 the manuscript radius inequality, puts every iterate through `N` in the same
