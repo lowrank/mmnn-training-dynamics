@@ -210,6 +210,12 @@ normalized-integral envelope and `|outerFeature| <= 1`, leaving no duplicated
 integrability work.  These are coordinatewise upper estimates, not a
 gradient-norm bound or a first-kick shell estimate.
 
+The hidden tangent coefficient and its hidden-bias/hidden-weight tangent
+feature coordinates are likewise bounded by the finite row scalar `n A W` on
+the same event.  This factors out the only nontrivial finite sum needed for
+the hidden gradient and first-kick upper estimates; it makes no assertion
+about the tangent operator's lower spectrum.
+
 Integrating the same pointwise envelope gives a deterministic population-loss
 upper bound.  It is an exact entry-energy bookkeeping tool, not a proof that
 the randomly initialized loss has the manuscript's desired small constant.

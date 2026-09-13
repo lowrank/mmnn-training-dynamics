@@ -65,6 +65,9 @@ contains no user axioms for the three exported theorems below. -/
 #print axioms MMNNTrain.fullEntryEvent_abs_decoded_tangentKernel_le
 #print axioms MMNNTrain.fullEntryEvent_abs_decodedPopulationGradient_outputBias_le
 #print axioms MMNNTrain.fullEntryEvent_abs_decodedPopulationGradient_outputAmplitude_le
+#print axioms MMNNTrain.fullEntryEvent_abs_hiddenTangentCoefficient_le_scalar
+#print axioms MMNNTrain.fullEntryEvent_abs_networkTangentFeature_hiddenBias_le_scalar
+#print axioms MMNNTrain.fullEntryEvent_abs_networkTangentFeature_hiddenWeight_le_scalar
 #print axioms MMNNTrain.initialization_outerWeight_row_weighted_variance
 #print axioms MMNNTrain.initialization_outerWeight_cross_moment_zero
 #print axioms MMNNTrain.initialization_outerWeight_second_moment
