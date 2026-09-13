@@ -1412,6 +1412,14 @@ real remaining probability work: a uniform finite-prefix/factorial-growth
 estimate or a different summable schedule, rather than an invalid inference
 from eventual geometric decay.
 
+The analytic and finite-compression branches now meet at the right semantic
+level.  Direct Taylor remainders use only fixed data and hidden
+bias/weight coordinates, so the raw initialization and canonical
+non-amplitude lift have literally equal remainder functions, H10 jets, and
+finite Hilbert--Schmidt norm.  The next theorem can therefore substitute the
+raw full-entry Cauchy field envelope into the lifted compression inequality
+without assuming that the lift itself is a full-entry sample.
+
 Three independent finite closures now make the remaining large steps more
 specific.  The full-entry Gaussian budget is bounded by its exact charged
 coordinate count times a common tail cap; a nonzero positive target Fourier
