@@ -357,6 +357,14 @@ a finite-rank high map cannot have the overstrong global `L²` lower bound.
 The explicit weighted matrix lower bound remains the unresolved analytic
 parametrix/provider.
 
+At a raw initialization, that target-only matrix lower form now transfers
+through the high-source covariance approximation to the actual output
+covariance, with loss `2 (delta + tau) + (delta + tau)²` on every vector in
+the target subspace.  This preserves the correct scope of the finite-rank
+argument.  Extending it to the actual residual still requires the manuscript's
+low-spectral-residual/shell mechanism; the residual is not automatically a
+target-space vector.
+
 The output-feature covariance used by that comparison is now isolated from
 the full tangent operator: it is the width-normalized finite-rank covariance
 of the direct outer-feature `L²` vectors, with exact PSD, self-adjoint, and
