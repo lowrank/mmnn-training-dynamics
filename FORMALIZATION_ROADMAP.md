@@ -4311,6 +4311,20 @@ radius and its cost in the projected-high shell bridge without adding a new
 concentration theorem.  The high-sector and residual-lower-shell charges are
 still open.
 
+The residual-lower shell now has the correct frozen-environment Gaussian
+interface.  A finite deterministic family of normalized-`L²` tests is applied
+to the affine standardized residual, including its output-bias/target offset.
+Lean proves the literal initialization identity, the joint Gaussian law of
+the centered test vector, and its scaled Gram covariance.  The existing
+translation-uniform density estimate is lifted to the finite-dimensional
+Hilbert fifth-singular-value theorem, yielding a fifth-power bound for a
+small residual-test norm; a supplied contractivity certificate transfers that
+bound to the full frozen residual norm.  Thus a residual floor fails with the
+displayed small-ball charge once a test-map fifth margin and contraction are
+provided.  This does not establish either certificate, their uniformity on a
+good environment event, the test-field measurability needed by conditional
+integration, or an unconditional lower-residual probability.
+
 ## Verification policy
 
 - Each modified Lean module is checked directly with its own `lake build`
