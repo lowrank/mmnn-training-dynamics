@@ -305,6 +305,14 @@ are stopped-ball regularity inputs only.  They do not imply a lower spectrum:
 the next theorem-facing bridge must use the normalized population tangent
 operator and a low-spectral-residual estimate at the learned entry iterate.
 
+The same parameter ceilings, together with the unchanged unit inner-frequency
+support, now give deterministic source-chord envelopes after the kick for both
+the network and residual.  The network coefficient is
+`n² r (A + |eta| S) W (H + |eta| n A W S)`, with
+`S = B + n A + coefficientSum`; the residual adds the target Lipschitz
+envelope.  This is still only an upper regularity bound, and therefore cannot
+supply the adaptive lower shell or the covariance low-spectral estimate.
+
 The exact entry algebra and normalization required by that bridge are now
 isolated without adding any analytic assumption.  The residual after the
 simultaneous kick has the source's four-term output-block split: the old
@@ -368,17 +376,21 @@ target-space vector.
 The required deterministic extension is now isolated generically: for a
 positive self-adjoint operator of norm at most one, a lower form at a vector
 `g` implies a lower form at any `f` after the explicit loss
-`2 ||g|| ||f-g||`.  Thus the remaining low-spectral-residual provider has an
-exact, minimal target: control the distance from the actual residual to a
-target-space comparison vector.  No such closeness is claimed by this
-algebraic lemma.
+`2 ||g|| ||f-g||`.  This is an auxiliary target-subspace coercivity
+interface; it does not identify the manuscript's low-spectral filter or
+assert that target-projection distance alone is sufficient.  No such
+closeness is claimed by this algebraic lemma.
 
 Composing this with the high-sector target Gram now yields the literal
 initialized-covariance lower form at any residual: use its orthogonal target
 projection, lose `2 (delta + tau) + (delta + tau)²` in the target coefficient,
 and lose the cross term `2 ||P f|| ||f-P f||`.  The formula makes the remaining
-low-spectral-residual goal quantitative and testable, while deliberately not
-asserting the unproved bound on `||f-P f||`.
+target-projection route quantitative and testable, while deliberately not
+asserting the unproved bound on `||f-P f||`.  The manuscript's actual entry
+argument instead controls a covariance-resolvent low-spectral filter of the
+entry residual, so this auxiliary route cannot replace the missing resolvent
+domination, target parametrix, empirical ridge, and conditional Gaussian
+split.
 
 The output-feature covariance used by that comparison is now isolated from
 the full tangent operator: it is the width-normalized finite-rank covariance
