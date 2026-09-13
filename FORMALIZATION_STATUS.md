@@ -83,6 +83,7 @@ The modules below compile with Lean `v4.34.0-rc2` and Mathlib
 | Full-entry direct Taylor `H^10` column tails | `InitializationFullEntryH10TaylorTail.lean`, `fullEntryEvent_normalizedIntervalH10Norm_sub_outerFeature_sourceTaylorPolynomial_le` | proved: the full-entry coordinate thresholds replace all actual outer/response derivative envelopes by deterministic finite `H^10` direct-Taylor bounds, column by column; no field aggregation, Legendre projection, analytic rate, or `n^-20` assertion |
 | Direct-Taylor source-column `H^10` Hilbert--Schmidt assembly | `InitializationDirectTaylorH10Field.lean`, `sourceInitialAmplitudeDirectTaylorRemainderH10JetHSNorm_le` | proved: all actual output/response direct-Taylor remainder jets, including their exact `n^(-1/2)` source normalization, have a finite deterministic `H^10` Hilbert--Schmidt bound by the sum of their explicit envelopes; no amplitude synthesis/operator action, probability, rate, or projection identity |
 | Full-entry direct-Taylor source `H^10` Hilbert--Schmidt tail | `InitializationFullEntryDirectTaylorH10Field.lean`, `fullEntryEvent_sourceInitialAmplitudeDirectTaylorRemainderH10JetHSNorm_le` | proved: the finite source-normalized direct-Taylor remainder HS sum is bounded on the full-entry event by an explicit threshold-only envelope; no analytic degree rate, probability statement, or Legendre assertion |
+| Atomic full-entry envelope obstruction | `AtomicEnvelopeNoGo.lean`, `entryOuterFeatureH10TaylorTailEnvelope_atomic_lower_bound` | proved: the singleton ordered partition and zeroth `H^10` derivative give a lower bound `(2 n r W H)^(M+1) / M!` on the current full-entry certificate RHS; this is an obstruction to that certificate’s logarithmic-degree rate, not a lower bound on the actual Taylor error |
 | Full-entry projected Taylor tail | `InitializationEntryTaylorTail.lean`, `fullEntryEvent_norm_sub_initialAmplitudeL2HilbertStarProjection_le` | proved: the existing full-entry event replaces every random Taylor coefficient by a deterministic finite ordered-partition envelope, and Mathlib projection optimality gives the same bound for the actual finite Hilbert projection; any stronger `H^10`/Hilbert--Schmidt transfer remains open |
 | High-probability `L²` projected Taylor-tail event | `InitializationEntryTaylorTail.lean`, `initialization_initializedAmplitudeL2TaylorTailGoodEvent_measure_lower_bound` | proved: the full-entry inclusion and monotonicity of `measureReal` package the exact existing finite Gaussian-union lower bound for the actual projected-tail event; this is only the displayed deterministic `L²` envelope, not the manuscript's `n^-20` `H^10` Hilbert--Schmidt tail |
 | Scalar polynomial best approximation | `InitializationShiftedLegendrePolynomialApproximation.lean`, `norm_sub_shiftedLegendreL2StarProjection_le_sourcePolynomialTestL2` | proved: for any installed orthogonal-projection instance, the scalar shifted-Legendre star projection is no farther than any degree-`≤ M` affine polynomial candidate; this does not construct a source-field candidate or bound an analytic tail |
@@ -835,8 +836,14 @@ lines, **186** facade-import lines, and **276** audit lines (**19,963 Lean
 lines** total).  This joins the finite compression to the real source map in
 `L²`; an `H^10` synthesis/operator realization remains separate.
 
+After formally recording the atomic-partition obstruction in the current
+full-entry certificate, it is **19,574** module lines, **186** facade-import
+lines, and **276** audit lines (**20,036 Lean lines** total).  This is a
+negative closure audit: it prevents an invalid logarithmic-degree tail claim
+from that certificate but does not bound the actual remainder below.
+
 An axiom-free formalization of the entire source theorem is still estimated at
-**25,000--45,000 Lean lines**, so approximately **5,037--25,037 additional
+**25,000--45,000 Lean lines**, so approximately **4,964--24,964 additional
 lines** from this milestone.  The range is intentionally wide: the
 unformalized conditional Gaussian split, finite target parametrix/empirical
 ridge, and uniform stopped-ball tangent/Hessian analysis dominate both proof
@@ -847,7 +854,7 @@ rather than a new abstract operator layer.
 ## Reproduce verification
 
 ```sh
-lake build MMNNTrain.InitializationSourceDirectTaylorBridge
+lake env lean MMNNTrain/AtomicEnvelopeNoGo.lean
 ```
 
 Subsequent verification is restricted to modified Lean files.  `AxiomAudit.lean`

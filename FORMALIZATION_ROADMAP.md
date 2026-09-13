@@ -572,13 +572,25 @@ remaining join is precise: substitute the full-entry envelopes into this
 finite HS sum, then prove the threshold/degree asymptotics; it does not
 require a new infinite-dimensional operator theory.
 
-That substitution is now itself compiled.  On full entry, the complete
+That substitution is now itself compiled. On full entry, the complete
 source-normalized direct-Taylor `H^10` HS remainder is bounded by one finite,
-threshold-only expression.  No stochastic or analytic conclusion is folded
-into this statement.  The sole analytic tail gap on this route is now to show
-that this displayed expression is at most `n^-20` for admissible thresholds
-and a concrete degree `M`; its proof must audit the ordered-partition growth
-instead of borrowing the unformalized Bernstein-ellipse argument.
+threshold-only expression. A compiled atomic-partition audit proves that this
+*certificate* is at least `(2 n r W H)^(M+1) / M!` in its outer-column
+zeroth-derivative contribution. Thus, for the probability-useful coordinate
+thresholds and `M = O(log n)`, this full-entry route cannot establish the
+required `n^-20` bound. This is not a lower bound on the true Taylor error.
+
+The economic repair is a different event, not a larger full-entry threshold:
+prove a high-probability complex analytic-envelope event for the initialized
+columns, retain the already compiled direct finite Taylor compression, and
+use the Taylor series directly. Under a disk bound for the rescaled source
+`g(t)=f(2t-1)` on `|t| ≤ 5/4` (which stays inside the manuscript's `|x|<4`
+domain), geometric coefficient bounds would give an `H^10` direct-Taylor
+tail of order `A (M+1)^10 (5/4)^(-M)`. Summing the finite column envelopes
+and taking `M = ceil(c log n)` can then yield `n^-20`. The missing theorem is
+therefore the high-probability analytic-envelope event and its coefficient
+decay, not a Legendre inverse inequality; this plan makes no claim that event
+is currently formalized.
 
 The direct finite compression is also now tied exactly to the actual source
 operator: componentwise, `L₀ ξ - T_M ξ` is the finite sum of standardized
