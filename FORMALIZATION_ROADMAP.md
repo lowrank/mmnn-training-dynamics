@@ -3535,6 +3535,14 @@ inside each coefficient.  This supplies the quadratic identity needed before a
 compressed-surrogate entry margin can be formulated; it does not prove a
 positive energy, a shell event, or a five-score covariance minor.
 
+The same quantity now has its exact probabilistic role in each exposed fiber:
+the conditional variance of the frozen normal response is `outerWeightVariance`
+times this weighted `L²` energy times the squared normal-projection norm of
+the chosen covector.  This joins the compressed surrogate's coefficient-energy
+calculation to its independent Gaussian complement without a new covariance
+assumption.  A uniform positive energy lower bound and covectors with a
+uniform nonzero normal component are still the missing entry-margin inputs.
+
 The finite five-score initialization ledger now closes at the literal
 nonlinear score, under one explicitly named frozen-factor certificate.  The
 factorial full-entry event and its countable all-positive-order tail are
