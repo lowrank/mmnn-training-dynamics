@@ -894,6 +894,13 @@ conditional-kernel transport remains between such a finite certificate and
 the frozen candidate's small-ball bound; constructing those hypotheses
 uniformly remains the analytic gap.
 
+The generic finite Gaussian box estimate now also has a deterministic
+translation wrapper: a jointly Gaussian five-vector plus any fixed five-vector
+has the same covariance and coordinate variances, and the density argument is
+uniform in its mean.  This is the economical bridge needed to add the exposed
+tangential component to the frozen normal family; it still cannot manufacture
+the five covariance certificates.
+
 The final deterministic shell handoff is now named at the exact score-energy
 level: either a point or a compactified-chord lower section `q` implies that
 the corresponding squared simultaneous hidden displacement is at least
