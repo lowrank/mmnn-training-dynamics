@@ -2304,6 +2304,13 @@ algebra.  The high-sector lower bound is still an explicit hypothesis—the
 substantial population/empirical parametrix step, not a consequence of the
 finite-rank approximation.
 
+This conditional handoff has now been packaged on the same general-delta
+event: a uniform eventwise high-sector lower form implies the degraded lower
+form for every raw initialized covariance on an event of probability at least
+`1 - 2 delta`.  It is the exact interface a future population/empirical
+ridge provider must discharge, and it adds neither an unproved lower-spectrum
+claim nor a trajectory conclusion.
+
 That comparison now has a deterministic operator-norm stability lemma.  Two
 bounded finite `L²` feature families with coordinatewise error at most
 `epsilon` have normalized covariance operators within `2 B epsilon`; for
