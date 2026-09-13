@@ -4240,6 +4240,14 @@ radius.  This is only the frozen-environment probability component: it does
 not construct the chart, verify those hypotheses, or integrate over the
 random complementary environment.
 
+The off-target source field now has a deterministic compression handoff.  Its
+norm is at most the norm of the projected finite shifted-Legendre compression
+plus the ambient compression error, and that two-term relative estimate
+directly implies the raw target-projection residual premise of the entry
+theorem.  Thus the missing analytic tail has a precise form: control the
+finite compression probabilistically and prove a suitable ambient
+compression-error estimate.  Neither term is claimed to be bounded here.
+
 ## Verification policy
 
 - Each modified Lean module is checked directly with its own `lake build`
