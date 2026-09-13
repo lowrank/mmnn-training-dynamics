@@ -1554,6 +1554,15 @@ the Gaussian law rather than the full-entry coordinate maxima.  No
 `M = O(log n)` schedule is claimed until that new event and its failure budget
 are proved.
 
+The deterministic rowwise endpoint is now field-ready: the actual output
+circle amplitude, the actual outer-weight cosine response amplitude, and a
+heterogeneous finite Hilbert--Schmidt sum can all retain separate output-row
+and response-row bounds.  This removes the last forced common-amplitude
+substitution before a probabilistic complex-field estimate.  The missing
+step is still genuinely probabilistic: establish simultaneous useful row
+amplitudes from the conditional Gaussian laws and insert them into this
+finite aggregation.
+
 Three independent finite closures now make the remaining large steps more
 specific.  The full-entry Gaussian budget is bounded by its exact charged
 coordinate count times a common tail cap; a nonzero positive target Fourier
