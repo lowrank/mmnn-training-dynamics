@@ -1589,6 +1589,16 @@ itself replace the conditional parametric interface: a hidden-field
 coefficient vector is random and its complement-measurability must first be
 proved.
 
+That complement-measurability has now been proved for the actual hidden
+coordinate vector at one fixed real source point: removing outer-weight row
+`k` leaves every hidden bias, hidden weight, and fixed sine coordinate needed
+to reconstruct its coefficients.  Consequently the literal scalar
+`sum_i hidden_i(x) * outerWeight_{k,i}` has the displayed conditional law and
+pointwise variance-proxy tail.  This is a concrete use of the parametric
+interface, but remains one row and one real point; uniform source, complex
+circle, outer bias/sine, unconditional integration, and all-row steps are
+still open.
+
 The first missing hidden input has also been separated from the old full-entry
 bound.  At Taylor order zero, a hidden coordinate is exactly one Gaussian
 hidden bias plus a finite Gaussian hidden-weight row.  Lean now proves its
