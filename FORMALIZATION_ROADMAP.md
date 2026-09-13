@@ -4178,6 +4178,16 @@ determinant lower bound: the coefficient positivity, calibrated `q` margin,
 target-projection residual estimate, probability ledger, and later trajectory
 tail remain explicit analytic obligations.
 
+The raw target-projection residual has now been reduced exactly to the
+output-amplitude field.  Since both the fixed target and the output-bias
+coordinate lie in `span {1, target}`, their orthogonal components cancel;
+orthogonal best approximation bounds what remains by the outer-feature
+synthesis, or at initialization by the environment-first amplitude `L²`
+field.  Thus the high-Gram entry hypothesis can consume one relative
+amplitude-field estimate directly.  Establishing that estimate with a useful
+probability and scale is still an analytic Gaussian-field task; no crude
+coordinatewise entry bound is being misrepresented as such a result.
+
 ## Verification policy
 
 - Each modified Lean module is checked directly with its own `lake build`
