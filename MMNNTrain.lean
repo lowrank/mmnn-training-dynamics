@@ -49,6 +49,7 @@ import MMNNTrain.InitializationAmplitudeGaussianImages
 import MMNNTrain.InitializationNonAmplitudeInvariance
 import MMNNTrain.InitializationNonAmplitudeLift
 import MMNNTrain.InitialFeatureEnvironmentMeasurability
+import MMNNTrain.InitializationAmplitudeLinearFields
 import MMNNTrain.InitializationCrossMoments
 import MMNNTrain.InitializationLinearTails
 import MMNNTrain.InitializationMaxTails

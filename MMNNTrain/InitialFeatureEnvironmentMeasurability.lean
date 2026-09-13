@@ -56,18 +56,43 @@ private def environmentHiddenWeight {n r : ℕ} (i : Fin r) (j : Fin n) :
 
 /-- The initial hidden-coordinate expression, evaluated directly from the
 complementary finite environment. -/
+def initialInnerFeatureFromEnvironment {n r : ℕ}
+    (e : NonAmplitudeEnvironment n r) (j : Fin n) (x : ℝ) : ℝ :=
+  Real.sin (environmentInnerFrequency j e * x + environmentInnerPhase j e)
+
+/-- The fixed outer weight, evaluated directly from the complementary finite
+environment. -/
+def initialOuterWeightFromEnvironment {n r : ℕ}
+    (e : NonAmplitudeEnvironment n r) (k : Fin n) (i : Fin r) : ℝ :=
+  environmentOuterWeight k i e
+
+/-- The initial output bias, evaluated directly from the complementary finite
+environment. -/
+def initialOutputBiasFromEnvironment {n r : ℕ}
+    (e : NonAmplitudeEnvironment n r) : ℝ :=
+  e (nonAmplitudeCoordinate .outputBias (by simp))
+
+/-- The initial hidden-coordinate expression, evaluated directly from the
+complementary finite environment. -/
 def initialHiddenCoordinateFromEnvironment {n r : ℕ}
     (e : NonAmplitudeEnvironment n r) (i : Fin r) (x : ℝ) : ℝ :=
   environmentHiddenBias i e +
     ∑ j, environmentHiddenWeight i j e *
-      Real.sin (environmentInnerFrequency j e * x + environmentInnerPhase j e)
+      initialInnerFeatureFromEnvironment e j x
+
+/-- The initial outer phase, evaluated directly from the complementary finite
+environment. -/
+def initialOuterPhaseFromEnvironment {n r : ℕ}
+    (e : NonAmplitudeEnvironment n r) (k : Fin n) (x : ℝ) : ℝ :=
+  environmentOuterBias k e +
+    ∑ i, initialOuterWeightFromEnvironment e k i *
+      initialHiddenCoordinateFromEnvironment e i x
 
 /-- The initial outer feature, evaluated directly from the complementary
 finite environment. -/
 def initialOuterFeatureFromEnvironment {n r : ℕ}
     (e : NonAmplitudeEnvironment n r) (k : Fin n) (x : ℝ) : ℝ :=
-  Real.sin (environmentOuterBias k e +
-    ∑ i, environmentOuterWeight k i e * initialHiddenCoordinateFromEnvironment e i x)
+  Real.sin (initialOuterPhaseFromEnvironment e k x)
 
 private theorem measurable_environmentInnerFrequency {n r : ℕ} (j : Fin n) :
     Measurable (environmentInnerFrequency (r := r) j) :=
@@ -93,6 +118,30 @@ private theorem measurable_environmentHiddenWeight {n r : ℕ} (i : Fin r) (j : 
     Measurable (environmentHiddenWeight i j) :=
   measurable_pi_apply _
 
+/-- The direct initial inner-feature scalar is measurable in the finite
+complementary initialization environment. -/
+theorem measurable_initialInnerFeatureFromEnvironment {n r : ℕ}
+    (j : Fin n) (x : ℝ) :
+    Measurable (fun e : NonAmplitudeEnvironment n r =>
+      initialInnerFeatureFromEnvironment e j x) := by
+  unfold initialInnerFeatureFromEnvironment
+  exact (((measurable_environmentInnerFrequency j).mul_const x).add
+    (measurable_environmentInnerPhase j)).sin
+
+/-- The direct initial outer-weight scalar is measurable in the finite
+complementary initialization environment. -/
+theorem measurable_initialOuterWeightFromEnvironment {n r : ℕ}
+    (k : Fin n) (i : Fin r) :
+    Measurable (fun e : NonAmplitudeEnvironment n r =>
+      initialOuterWeightFromEnvironment e k i) :=
+  measurable_environmentOuterWeight k i
+
+/-- The direct initial output-bias scalar is measurable in the finite
+complementary initialization environment. -/
+theorem measurable_initialOutputBiasFromEnvironment {n r : ℕ} :
+    Measurable (initialOutputBiasFromEnvironment (n := n) (r := r)) :=
+  measurable_pi_apply _
+
 /-- The direct initial hidden-coordinate scalar is measurable in the finite
 complementary initialization environment. -/
 theorem measurable_initialHiddenCoordinateFromEnvironment {n r : ℕ}
@@ -104,8 +153,20 @@ theorem measurable_initialHiddenCoordinateFromEnvironment {n r : ℕ}
   apply Finset.measurable_sum _
   intro j hj
   exact (measurable_environmentHiddenWeight i j).mul
-    (((measurable_environmentInnerFrequency j).mul_const x).add
-      (measurable_environmentInnerPhase j)).sin
+    (measurable_initialInnerFeatureFromEnvironment j x)
+
+/-- The direct initial outer-phase scalar is measurable in the finite
+complementary initialization environment. -/
+theorem measurable_initialOuterPhaseFromEnvironment {n r : ℕ}
+    (k : Fin n) (x : ℝ) :
+    Measurable (fun e : NonAmplitudeEnvironment n r =>
+      initialOuterPhaseFromEnvironment e k x) := by
+  unfold initialOuterPhaseFromEnvironment
+  apply (measurable_environmentOuterBias k).add
+  apply Finset.measurable_sum _
+  intro i hi
+  exact (measurable_initialOuterWeightFromEnvironment k i).mul
+    (measurable_initialHiddenCoordinateFromEnvironment i x)
 
 /-- The direct initial outer-feature scalar is measurable in the finite
 complementary initialization environment. -/
@@ -114,11 +175,28 @@ theorem measurable_initialOuterFeatureFromEnvironment {n r : ℕ}
     Measurable (fun e : NonAmplitudeEnvironment n r =>
       initialOuterFeatureFromEnvironment e k x) := by
   unfold initialOuterFeatureFromEnvironment
-  apply ((measurable_environmentOuterBias k).add ?_).sin
-  apply Finset.measurable_sum _
-  intro i hi
-  exact (measurable_environmentOuterWeight k i).mul
-    (measurable_initialHiddenCoordinateFromEnvironment i x)
+  exact (measurable_initialOuterPhaseFromEnvironment k x).sin
+
+/-- The direct inner feature realizes the decoded initial fixed feature. -/
+theorem initialInnerFeatureFromEnvironment_nonAmplitudeEnvironmentTuple
+    {n r : ℕ} (z : InitializationCoordinate n r → ℝ) (j : Fin n) (x : ℝ) :
+    initialInnerFeatureFromEnvironment (nonAmplitudeEnvironmentTuple n r z) j x =
+      innerFeature (decodeInitialization z).1 j x := by
+  rfl
+
+/-- The direct outer weight realizes the decoded initial fixed outer weight. -/
+theorem initialOuterWeightFromEnvironment_nonAmplitudeEnvironmentTuple
+    {n r : ℕ} (z : InitializationCoordinate n r → ℝ) (k : Fin n) (i : Fin r) :
+    initialOuterWeightFromEnvironment (nonAmplitudeEnvironmentTuple n r z) k i =
+      (decodeInitialization z).1.outerWeight k i := by
+  rfl
+
+/-- The direct output bias realizes the decoded initial output bias. -/
+theorem initialOutputBiasFromEnvironment_nonAmplitudeEnvironmentTuple
+    {n r : ℕ} (z : InitializationCoordinate n r → ℝ) :
+    initialOutputBiasFromEnvironment (nonAmplitudeEnvironmentTuple n r z) =
+      (decodeInitialization z).2.outputBias := by
+  rfl
 
 /-- The direct hidden-coordinate expression realizes the decoded initial
 hidden coordinate on the complementary tuple of a raw sample. -/
@@ -127,11 +205,26 @@ theorem initialHiddenCoordinateFromEnvironment_nonAmplitudeEnvironmentTuple
     initialHiddenCoordinateFromEnvironment (nonAmplitudeEnvironmentTuple n r z) i x =
       hiddenCoordinate (decodeInitialization z).1 (decodeInitialization z).2 i x := by
   change z (.hiddenBias i) +
-      ∑ j, z (.hiddenWeight i j) * Real.sin (z (.innerFrequency j) * x + z (.innerPhase j)) =
+      ∑ j, z (.hiddenWeight i j) * initialInnerFeatureFromEnvironment
+        (nonAmplitudeEnvironmentTuple n r z) j x =
     (decodeInitialization z).2.hiddenBias i +
       ∑ j, (decodeInitialization z).2.hiddenWeight i j *
         Real.sin ((decodeInitialization z).1.innerFrequency j * x +
           (decodeInitialization z).1.innerPhase j)
+  rfl
+
+/-- The direct outer phase realizes the decoded initial outer phase. -/
+theorem initialOuterPhaseFromEnvironment_nonAmplitudeEnvironmentTuple
+    {n r : ℕ} (z : InitializationCoordinate n r → ℝ) (k : Fin n) (x : ℝ) :
+    initialOuterPhaseFromEnvironment (nonAmplitudeEnvironmentTuple n r z) k x =
+      outerPhase (decodeInitialization z).1 (decodeInitialization z).2 k x := by
+  change z (.outerBias k) +
+      ∑ i, z (.outerWeight k i) *
+        initialHiddenCoordinateFromEnvironment (nonAmplitudeEnvironmentTuple n r z) i x =
+    (decodeInitialization z).1.outerBias k +
+      ∑ i, (decodeInitialization z).1.outerWeight k i *
+        hiddenCoordinate (decodeInitialization z).1 (decodeInitialization z).2 i x
+  simp only [initialHiddenCoordinateFromEnvironment_nonAmplitudeEnvironmentTuple]
   rfl
 
 /-- The direct outer-feature expression realizes the decoded initial outer
@@ -140,13 +233,8 @@ theorem initialOuterFeatureFromEnvironment_nonAmplitudeEnvironmentTuple
     {n r : ℕ} (z : InitializationCoordinate n r → ℝ) (k : Fin n) (x : ℝ) :
     initialOuterFeatureFromEnvironment (nonAmplitudeEnvironmentTuple n r z) k x =
       outerFeature (decodeInitialization z).1 (decodeInitialization z).2 k x := by
-  change Real.sin (z (.outerBias k) +
-      ∑ i, z (.outerWeight k i) *
-        initialHiddenCoordinateFromEnvironment (nonAmplitudeEnvironmentTuple n r z) i x) =
-    Real.sin ((decodeInitialization z).1.outerBias k +
-      ∑ i, (decodeInitialization z).1.outerWeight k i *
-        hiddenCoordinate (decodeInitialization z).1 (decodeInitialization z).2 i x)
-  simp only [initialHiddenCoordinateFromEnvironment_nonAmplitudeEnvironmentTuple]
+  unfold initialOuterFeatureFromEnvironment
+  rw [initialOuterPhaseFromEnvironment_nonAmplitudeEnvironmentTuple]
   rfl
 
 end

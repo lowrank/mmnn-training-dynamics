@@ -50,6 +50,7 @@ The modules below compile with Lean `v4.34.0-rc2` and Mathlib
 | Decoder invariance off the amplitude block | `InitializationNonAmplitudeInvariance.lean`, `decodeInitialization_fixed_eq_of_agreeOnNonAmplitudeCoordinates` | proved: the decoded fixed parameters, output bias, hidden biases, and hidden weights factor through the non-amplitude coordinates; the output-amplitude block is intentionally unconstrained |
 | Canonical non-amplitude lift | `InitializationNonAmplitudeLift.lean`, `decodeInitialization_fixed_eq_nonAmplitudeEnvironmentLift` | proved: setting all amplitudes to zero and restoring the complementary tuple preserves the decoded fixed and non-amplitude trainable data |
 | Initial features as environment-measurable scalars | `InitialFeatureEnvironmentMeasurability.lean`, `measurable_initialOuterFeatureFromEnvironment` | proved: initial hidden coordinates and outer features have direct measurable finite-tuple formulas and exactly recover the decoded initial features |
+| Initial amplitude-linear field split | `InitializationAmplitudeLinearFields.lean`, `initialHiddenCoordinate_populationGradientStep_eq_amplitudeFields` | proved: the raw initial residual and hidden response factor through two finite amplitude-linear maps and give the exact simultaneous first hidden kick; no compression, projector, or probability assertion |
 | Initialization Gaussian first and second moments | `InitializationMoments.lean`, `initialization_outerWeight_variance` | proved from Mathlib's exact Gaussian laws |
 | Initialization one-coordinate Gaussian tails | `InitializationTails.lean`, `initialization_outerWeight_measure_ge_le` | proved from Mathlib's sub-Gaussian MGF theorem; high-dimensional concentration remains open |
 | Initialization finite Gaussian row tails | `InitializationLinearTails.lean`, `initialization_outerWeight_row_weighted_measure_ge_le` | proved with its exact deterministic variance proxy |
@@ -239,6 +240,16 @@ environment-first without record-measurability boilerplate.  What remains is
 to express and compress the two *amplitude-linear* initial fields and prove
 the analytic Legendre/H10 estimates that create the source projectors.
 
+The next source identity is now formalized exactly in the repository's
+physical amplitude coordinates.  With the complementary environment fixed,
+the initial output synthesis and the hidden cosine--outer-weight response are
+finite linear maps of the amplitude vector.  The initial residual is their
+output field plus the amplitude-free bias/target offset, and the pre-existing
+simultaneous-kick kernel theorem rewrites the first hidden update through
+those two maps.  This is the coordinatewise form of the source conditional
+entry map.  It deliberately does not call the kicked curve amplitude-linear:
+the integrand contains the product of the two fields.
+
 ## Scale estimate
 
 The line ledger counts module sources under `MMNNTrain/` **excluding** the
@@ -268,8 +279,12 @@ After the canonical lift and direct initial-feature measurability interfaces
 it is **13,111** module lines, **140** facade-import lines, and **179** audit
 lines (**13,430 Lean lines** total).
 
+After the exact raw-amplitude field split it is **13,329** module lines,
+**141** facade-import lines, and **180** audit lines (**13,650 Lean lines**
+total).
+
 An axiom-free formalization of the entire source theorem is still estimated at
-**25,000--45,000 Lean lines**, so approximately **11,570--31,570 additional
+**25,000--45,000 Lean lines**, so approximately **11,350--31,350 additional
 lines** from this milestone.  The range is intentionally wide: the
 unformalized conditional Gaussian split, finite target parametrix/empirical
 ridge, and uniform stopped-ball tangent/Hessian analysis dominate both proof

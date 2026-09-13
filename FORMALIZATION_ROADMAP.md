@@ -358,6 +358,19 @@ Legendre compression first, yielding a finite coefficient map, then take
 threshold spans of its finite-domain adjoint-composition.  Applying spectral
 machinery directly to the source's infinite Sobolev codomain would be both
 more expensive and outside the available finite-dimensional API.
+
+The raw-amplitude version of the two initial source fields is now exact:
+`initialOutputAmplitudeLinearMap` is the initial sine synthesis and
+`initialHiddenResponseLinearMap` is the coordinatewise cosine--outer-weight
+response.  Their residual-offset factorization and the already proved finite
+inner-kernel kick identity give the coordinatewise simultaneous update in the
+form `-eta * integral ((offset + X A) * (Y A) * kernel)`.  This is the
+economical endpoint for algebra: the field maps are linear in `A`, but the
+kicked curve is quadratic in `A`, so no environment-measurability or
+conditional-Gaussian conclusion may be inferred yet.  The manuscript's
+standardized variable `xi` is deliberately deferred; Lean's initialized
+vector is the physical `A_0`, avoiding unnecessary square-root and
+nonzero-width bookkeeping before compression is available.
 To use it at entry we must first prove the relevant reference curve/operator
 factors through the complementary tuple.  The manuscript instead needs a
 larger but source-faithful amplitude split: expose the non-amplitude
