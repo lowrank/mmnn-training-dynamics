@@ -613,6 +613,13 @@ raw Gaussian layer needed to study the damping factor above, but it supplies
 no lower bound on that inner-feature chord energy, no small-ball or shell
 event, and no adaptive conditional assertion.
 
+As a separate upper-tail consequence, every one-row initial hidden-coordinate
+chord at fixed source points has a proved unconditional two-sided tail with
+variance proxy `4/3` (for positive input width).  It comes from the exact
+conditional row law and `|sin u - sin v| ≤ 2`.  This is useful for coarse
+initial-curve envelopes, but it is neither a finite-union shell event nor the
+lower chord/small-ball estimate that drives the first kick.
+
 The scalar Gaussian-square average needed for a later row-by-row collapse is
 also proved exactly: for a centered `gaussianReal` of variance `v` and
 nonnegative `c`, the integral of `exp(-c*x^2/2)` is
