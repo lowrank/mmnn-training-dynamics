@@ -1372,6 +1372,12 @@ itself.  The economic unresolved question is now quantitative: make the
 degree dominate the displayed coarse amplitude and transport the resulting
 field tail through the target compression/ridge argument.
 
+The field-to-`L²` representation step is now exact as well: every concrete
+direct-Taylor `L²` remainder is the zero derivative component of its compiled
+smooth-core jet, including the source normalization.  Consequently the
+remaining analytic compression problem is a finite operator/projection rate,
+not an ambiguity between the pointwise, `H^10`, and Hilbert-field models.
+
 Three independent finite closures now make the remaining large steps more
 specific.  The full-entry Gaussian budget is bounded by its exact charged
 coordinate count times a common tail cap; a nonzero positive target Fourier
