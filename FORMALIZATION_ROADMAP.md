@@ -2120,8 +2120,16 @@ The remaining degree premise in that constant-probability statement is now
 existentially discharged at every fixed positive tolerance.  Thus Lean has a
 literal canonical-mesh event of probability at least `1/2` and some degree
 with both direct-Taylor operator bounds, for each fixed nonzero width and
-positive slack.  The witness is deliberately nonquantitative, so this does
-not establish the required logarithmic degree or width-uniform tail rate.
+positive slack.  That preceding existence witness is deliberately
+nonquantitative, so by itself it does not establish a logarithmic degree or
+width-uniform tail rate.
+
+That same constant-probability event now has the displayed mesh-resolved
+logarithmic degree as a concrete witness: at every positive tolerance its
+canonical `delta = 1/4` mesh event has probability at least `1/2` and both
+operator bounds at that named degree.  This closes fixed-parameter degree
+selection, but neither the half-probability level nor the degree's dependence
+on mesh-dependent thresholds is the manuscript's final width-rate closure.
 
 The deterministic stopped-path reduction is now uniform in time: a single
 post-entry weighted-gradient-energy budget through horizon `N`, together with
