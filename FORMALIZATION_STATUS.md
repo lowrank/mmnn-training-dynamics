@@ -115,6 +115,7 @@ The modules below compile with Lean `v4.34.0-rc2` and Mathlib
 | All-positive-order actual hidden derivative tail | `InitializationUniformFixedHiddenTaylorDerivativeAllOrderTail.lean`, `initialization_uniformFixedBlockHiddenTaylorDerivativeAllPositiveOrderThresholdFamily_absTail_measure_le_four_pow_div_three` | proved: the countable union over all hidden rows and positive derivative orders has the explicit product-indexed Gaussian `tsum` bound for any positive threshold family; summability of a chosen schedule, a circle bound, and outer propagation remain separate |
 | Complex outer deterministic envelope | `InitializationComplexOuterEnvelope.lean`, `norm_complexOuterFeature_le_exp_of_norm_le` | proved: a uniform complex hidden-coordinate disk bound and explicit outer bias/row-`ℓ¹` bounds propagate pointwise through the outer phase, sine, and cosine-response columns; no probability or disk-supremum event is asserted |
 | Outer-row linear conditional tail | `InitializationOuterWeightRowLinearTail.lean`, `initialization_outerWeight_row_weighted_absTail_measure_le` | proved: every deterministic linear functional of one initialized outer-weight row has its explicit Gaussian conditional kernel and two-sided tail with the exact row-linear variance proxy; random hidden coefficients and nonlinear outer propagation remain separate |
+| Complex hidden Taylor recovery | `InitializationComplexHiddenTaylorExpansion.lean`, `hasRescaledTaylorExpansionOn_hiddenCoordinate` | proved: the entire complex hidden continuation identifies the actual source-rescaled hidden coordinate with its central `iteratedDerivWithin` Taylor series on `[0,1]`; no random all-order coefficient event or outer consequence is asserted |
 | Taylor-series majorant interface | `InitializationTaylorSeriesMajorant.lean`, `abs_sub_taylorWithinEval_le_of_taylor_expansion` | proved: a central Cauchy-scale derivative envelope bounds Taylor coefficients and, with an explicit exact Taylor-series recovery premise, gives the finite geometric remainder; derivative bounds alone are not promoted to analyticity |
 | Conditional-kernel event integration | `ConditionalKernelTailIntegration.lean`, `HasCondDistrib.measure_inter_preimage_le_mul` | proved: any measurable conditional-kernel bound on a conditioning set transports to its simultaneous event probability by an exact restricted-kernel integral; it asserts no MMNN-specific tail or concentration estimate |
 | Outer-weight row conditional Gaussian law | `InitializationOuterWeightRowConditionalLaw.lean`, `initialization_outerWeightRowVector_hasCondDistrib` | proved: every initialized outer-weight row is jointly Gaussian, independent of its complete complementary coordinate tuple, and has its unconditional law as a constant conditional distribution; no analytic outer-column linear functional, tail, or adaptive assertion |
@@ -1108,8 +1109,14 @@ lines** total).  Deterministic coefficient vectors now have their exact
 outer-row Gaussian kernel/tail interface; making the hidden analytic
 coefficients eligible random environment functions remains open.
 
+After adding complex hidden Taylor recovery, it is **23,768** module lines,
+**186** facade-import lines, and **276** audit lines (**24,230 Lean lines**
+total).  The actual initialized hidden coordinate now satisfies the exact
+Taylor-series premise required by the majorant interface; its all-order random
+derivative envelope and outer propagation remain open.
+
 An axiom-free formalization of the entire source theorem is still estimated at
-**25,000--45,000 Lean lines**, so approximately **833--20,833 additional
+**25,000--45,000 Lean lines**, so approximately **770--20,770 additional
 lines** from the current milestone.  The range is intentionally wide: the
 unformalized conditional Gaussian split, finite target parametrix/empirical
 ridge, and uniform stopped-ball tangent/Hessian analysis dominate both proof
@@ -1120,7 +1127,7 @@ rather than a new abstract operator layer.
 ## Reproduce verification
 
 ```sh
-lake build MMNNTrain.InitializationOuterWeightRowLinearTail
+lake build MMNNTrain.InitializationComplexHiddenTaylorExpansion
 ```
 
 Subsequent verification is restricted to modified Lean files.  `AxiomAudit.lean`

@@ -779,6 +779,14 @@ proof; the remaining work is to construct the hidden Taylor coefficient
 vector as a measurable conditioning environment and control it on the hidden
 analytic event.
 
+The entire-continuation gap at the hidden layer is now closed.  Mathlib's
+complex Taylor-series theorem, together with the existing real/complex
+derivative identification, proves exact central Taylor recovery for every
+source-rescaled hidden coordinate on `[0,1]`.  Thus the majorant's remaining
+hidden-side obligation is quantitative: turn the all-order Gaussian tail
+schedule into the Cauchy-scale derivative envelope needed for a useful disk
+or direct remainder estimate.
+
 The same scale now survives the finite combinatorial step: all hidden rows
 and any selected finite set of positive orders have the corresponding
 explicit deterministic-block union bound.  This is the maximal finite
