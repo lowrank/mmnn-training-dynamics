@@ -222,6 +222,56 @@ theorem measure_initialization_residualL2_norm_le_of_on_of_orthonormal_finiteTes
     _ ≤ _ := target.measure_initialization_sourceInitialResidualL2FiniteTestNorm_le_of_on
       hn tests E hE htestMeasurable hsigma hsingular
 
+/-- The initialized lower-residual shell at a prescribed radius. -/
+def initializationResidualL2LowerShellEvent
+    (target : RealTrigPolynomial) {n r : ℕ} (residualFloor : ℝ) :
+    Set (InitializationCoordinate n r → ℝ) :=
+  {z | residualFloor ≤ ‖residualL2 (decodeInitialization z).1 (decodeInitialization z).2
+    target.continuous_eval‖}
+
+/-- Failure of the lower-residual shell is contained in the corresponding
+closed small-residual event. -/
+theorem compl_initializationResidualL2LowerShellEvent_subset_norm_le
+    (target : RealTrigPolynomial) {n r : ℕ} (residualFloor : ℝ) :
+    (initializationResidualL2LowerShellEvent target (n := n) (r := r) residualFloor)ᶜ ⊆
+      {z | ‖residualL2 (decodeInitialization z).1 (decodeInitialization z).2
+        target.continuous_eval‖ ≤ residualFloor} := by
+  intro z hz
+  change ¬residualFloor ≤ ‖residualL2 (decodeInitialization z).1
+    (decodeInitialization z).2 target.continuous_eval‖ at hz
+  exact le_of_lt (lt_of_not_ge hz)
+
+/-- The conditional finite-test bound charges failure of the literal
+lower-residual shell by the same good-environment complement and fifth-power
+small-ball factor. -/
+theorem measure_compl_initializationResidualL2LowerShellEvent_le_of_on_of_orthonormal_finiteTests
+    (target : RealTrigPolynomial) {m n r : ℕ} (hn : n ≠ 0)
+    (tests : Fin m → Lp ℝ 2 normalizedIntervalMeasure) (htests : Orthonormal ℝ tests)
+    (E : Set (NonAmplitudeEnvironment n r)) (hE : MeasurableSet E)
+    (htestMeasurable : Measurable
+      (fun ex : NonAmplitudeEnvironment n r × InitialAmplitudeEuclideanSpace n ↦
+        target.sourceInitialResidualL2FiniteTestNorm ex.1 tests ex.2))
+    {sigma residualFloor : ℝ} (hsigma : 0 < sigma)
+    (hsingular : ∀ e ∈ E, sigma ≤ LinearMap.singularValues
+      ((Real.sqrt (1 / 3 : ℝ) •
+        (sourceInitialAmplitudeOutputFiniteTestPostcompose tests).comp
+          (sourceInitialAmplitudeOutputL2HilbertEuclideanContinuousLinearMap e)).toLinearMap) 4) :
+    (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+      (initializationResidualL2LowerShellEvent target (n := n) (r := r) residualFloor)ᶜ ≤
+      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).map
+        (nonAmplitudeEnvironmentTuple n r) Eᶜ +
+      (ENNReal.ofReal ((√(2 * Real.pi) * sigma)⁻¹) *
+        ENNReal.ofReal (2 * residualFloor)) ^ 5 := by
+  calc
+    (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+        (initializationResidualL2LowerShellEvent target (n := n) (r := r) residualFloor)ᶜ ≤
+      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+        {z | ‖residualL2 (decodeInitialization z).1 (decodeInitialization z).2
+          target.continuous_eval‖ ≤ residualFloor} :=
+      measure_mono (target.compl_initializationResidualL2LowerShellEvent_subset_norm_le residualFloor)
+    _ ≤ _ := target.measure_initialization_residualL2_norm_le_of_on_of_orthonormal_finiteTests
+      hn tests htests E hE htestMeasurable (u := residualFloor) hsigma hsingular
+
 end RealTrigPolynomial
 
 end

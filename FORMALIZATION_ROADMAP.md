@@ -4354,6 +4354,11 @@ non-measurably-registered `Lp` field.  This is the appropriate analytic
 certificate to construct from continuous deterministic test functions and the
 already available environment/source-coordinate measurability lemmas.
 
+The residual floor itself is now a named initialized shell event.  Its
+complement is formally contained in the closed small-residual event, so the
+finite-test conditional small-ball theorem supplies its exact failure charge
+without a strict-inequality conversion at later union-bound sites.
+
 The projected-high fifth-margin module should not be used as a probability
 bound for the relative-residual shell: it upper-bounds the event that the
 projected high output is *small*, while that shell requires this same event to
