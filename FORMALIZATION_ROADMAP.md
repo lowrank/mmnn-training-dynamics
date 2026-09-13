@@ -2179,9 +2179,10 @@ support, it gives the complex phase and sine envelope at that same
 `sqrt(sigma) sqrt(r)` modulus.  A nonnegative summand of a capped row also
 gives the exact response-column coefficient bound `|w_{k i}| <= sqrt(sigma)`,
 so the cosine-response disk envelope is `sqrt(sigma)` times the outer
-envelope.  This is deterministic disk propagation only: the support-adjoined
-event has not yet been assigned a probability ledger, and no source-circle,
-Cauchy field, all-order tail, or training claim follows from it.
+envelope.  The compact-support intersection is almost surely equal to its
+row-energy predecessor, so it retains that event's exact finite real
+probability ledger without an independence assertion.  No source-circle,
+Cauchy field, all-order tail, or training claim follows from this transfer.
 
 The Cauchy handoff from this event is now compiled as well.  A radius-two
 source circle over `[0,1]` maps under `z |-> 2 z - 1` into the (deliberately

@@ -162,6 +162,67 @@ theorem initializationComplexDiskLatticeFullHiddenOuterRowEnergyFeatureGoodEvent
           n r R N energyBound ε σ) :=
       mul_le_mul_of_nonneg_right hweight (Real.exp_pos _).le
 
+/-- Adjoining the compact fixed support event changes the row-energy disk
+event only on a null set. -/
+theorem ae_eq_initializationComplexDiskLatticeFullHiddenOuterRowEnergyFeatureGoodEvent
+    (n r : ℕ) (R : ℝ) (N : ℕ) (nodeBound energyBound biasBound ε σ : ℝ) :
+    initializationComplexDiskLatticeFullHiddenOuterRowEnergyFeatureGoodEvent
+      n r R N nodeBound energyBound biasBound ε σ =ᵐ[
+        (initializationProbabilitySpace n r :
+          Measure (InitializationCoordinate n r → ℝ))]
+      initializationComplexDiskLatticeFullHiddenOuterRowEnergyGoodEvent
+        n r R N nodeBound energyBound biasBound ε σ := by
+  filter_upwards [ae_mem_allUniformFixedBlockEvent n r] with z hz
+  apply propext
+  change (z ∈ initializationComplexDiskLatticeFullHiddenOuterRowEnergyGoodEvent
+      n r R N nodeBound energyBound biasBound ε σ ∧
+      z ∈ allUniformFixedBlockEvent n r) ↔
+    z ∈ initializationComplexDiskLatticeFullHiddenOuterRowEnergyGoodEvent
+      n r R N nodeBound energyBound biasBound ε σ
+  exact ⟨And.left, fun hrow => ⟨hrow, hz⟩⟩
+
+/-- The feature-level row-energy event retains the exact probability of its
+row-energy disk predecessor. -/
+theorem initialization_complexDiskLatticeFullHiddenOuterRowEnergyFeatureGoodEvent_measure_eq_rowEnergyGoodEvent
+    (n r : ℕ) (R : ℝ) (N : ℕ) (nodeBound energyBound biasBound ε σ : ℝ) :
+    (initializationProbabilitySpace n r :
+      Measure (InitializationCoordinate n r → ℝ)).real
+      (initializationComplexDiskLatticeFullHiddenOuterRowEnergyFeatureGoodEvent
+        n r R N nodeBound energyBound biasBound ε σ) =
+      (initializationProbabilitySpace n r :
+        Measure (InitializationCoordinate n r → ℝ)).real
+        (initializationComplexDiskLatticeFullHiddenOuterRowEnergyGoodEvent
+          n r R N nodeBound energyBound biasBound ε σ) :=
+  measureReal_congr
+    (ae_eq_initializationComplexDiskLatticeFullHiddenOuterRowEnergyFeatureGoodEvent
+      n r R N nodeBound energyBound biasBound ε σ)
+
+/-- The finite hidden/lattice and outer-row-energy ledger transfers unchanged
+to the feature-level row-energy disk event. -/
+theorem initialization_complexDiskLatticeFullHiddenOuterRowEnergyFeatureGoodEvent_measureReal_lower
+    (n r : ℕ) (R nodeBound energyBound biasBound : ℝ) (N : ℕ)
+    (hn : n ≠ 0) (hr : r ≠ 0)
+    (hR : 0 < R) (hN : 0 < N) (hnodeBound : 0 < nodeBound)
+    (henergyBound : 0 ≤ energyBound) (hbiasBound : 0 ≤ biasBound)
+    {ε σ : ℝ} (hε : 0 ≤ ε) (hσ : 0 ≤ σ) :
+    1 - (initializationComplexDiskLatticeEnergyFailureBudget
+      n r R N nodeBound energyBound).toReal -
+        2 * (r : ℝ) * Real.exp (-biasBound ^ 2 /
+          (2 * (trainableVariance n : ℝ))) -
+        (n : ℝ) * (complexDiskLatticeMesh R N).card *
+          (4 * Real.exp (-(ε / 2) ^ 2 /
+            (2 * ((initializationComplexDiskLatticeFullHiddenEnvelope
+              n R N nodeBound energyBound biasBound) ^ 2 / 3)))) -
+        2 * (n : ℝ) * (r : ℝ) * Real.exp (-(3 * σ / 2)) ≤
+      (initializationProbabilitySpace n r :
+        Measure (InitializationCoordinate n r → ℝ)).real
+        (initializationComplexDiskLatticeFullHiddenOuterRowEnergyFeatureGoodEvent
+          n r R N nodeBound energyBound biasBound ε σ) := by
+  rw [initialization_complexDiskLatticeFullHiddenOuterRowEnergyFeatureGoodEvent_measure_eq_rowEnergyGoodEvent]
+  exact initialization_complexDiskLatticeFullHiddenOuterRowEnergyGoodEvent_measureReal_lower
+    n r R nodeBound energyBound biasBound N hn hr hR hN hnodeBound henergyBound
+    hbiasBound hε hσ
+
 end
 
 end MMNNTrain
