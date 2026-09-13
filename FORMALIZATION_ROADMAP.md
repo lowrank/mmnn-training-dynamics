@@ -1678,6 +1678,25 @@ and choose/count a concrete mesh.  The currently available row-max bound can
 supply that modulus deterministically, but is the known rate-uneconomical
 route; no logarithmic-degree conclusion is inferred from these interfaces.
 
+The fixed-point tail is now also transported through the randomized uniform
+fixed block.  For every deterministic `t ∈ [0,1]`, one positive hidden
+derivative is represented by a measurable phase-shifted row functional; its
+conditional kernel has the `4^m / 3` tail on unit-frequency support, and the
+support is then integrated out.  Thus the actual initialized derivative has
+the corresponding unconditional one-row, one-point tail.  A separate
+fixed-block finite-grid theorem charges the literal sum over grid sites,
+hidden rows, and selected positive orders.  The combined *random-fixed-block*
+finite-grid event has not yet been packaged, and neither theorem controls the
+intervening source points.
+
+For the mesh modulus itself, Cauchy--Schwarz now replaces the forced hidden
+row `l¹` expression by the product of hidden-row and frequency `l²` energies.
+This is the economical deterministic interface for a Gaussian row-norm
+event.  The required exponential concentration of the initialized row
+`sum_j hiddenWeight(i,j)^2` is not available in the current Mathlib/project
+library; the existing coordinatewise tail route would recover only the known
+rate-uneconomical bound.  No row-norm probability estimate is claimed here.
+
 Three independent finite closures now make the remaining large steps more
 specific.  The full-entry Gaussian budget is bounded by its exact charged
 coordinate count times a common tail cap; a nonzero positive target Fourier

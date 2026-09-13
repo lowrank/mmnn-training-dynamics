@@ -26,7 +26,7 @@ def finiteSourceGridBadEvent [Fintype ι] (sites : Finset ℝ)
 /-- A finite source grid costs the literal sum of the pointwise finite-label
 failure probabilities.  No measurability assumption is needed for this
 subadditive measure bound. -/
-theorem measureReal_finiteSourceGridBadEvent_le [Fintype ι]
+theorem measureReal_finiteSourceGridBadEvent_le [MeasurableSpace Ω] [Fintype ι]
     (μ : Measure Ω) (sites : Finset ℝ) (bad : ℝ → ι → Set Ω) :
     μ.real (finiteSourceGridBadEvent sites bad) ≤
       ∑ t ∈ sites, ∑ q, μ.real (bad t q) := by
@@ -42,7 +42,7 @@ theorem measureReal_finiteSourceGridBadEvent_le [Fintype ι]
 
 /-- Supplied pointwise source-grid/label bounds sum to a bound for their
 finite bad-event union. -/
-theorem measureReal_finiteSourceGridBadEvent_le_of_site_bounds [Fintype ι]
+theorem measureReal_finiteSourceGridBadEvent_le_of_site_bounds [MeasurableSpace Ω] [Fintype ι]
     (μ : Measure Ω) (sites : Finset ℝ) (bad : ℝ → ι → Set Ω)
     (bound : ℝ → ι → ℝ)
     (hbound : ∀ t ∈ sites, ∀ q, μ.real (bad t q) ≤ bound t q) :
