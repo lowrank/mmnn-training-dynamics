@@ -3824,6 +3824,13 @@ event transports.  These declarations use only Lean's standard trusted
 axioms.  This is an audit of the conditional bridge, not evidence that any of
 its still-explicit analytic or probabilistic hypotheses has been discharged.
 
+The generic projection-tail transport now consumes the literal orthogonal
+projection residual `||f - U.starProjection f|| <= epsilon` directly.  This
+matches the existing shifted-Legendre approximation APIs and produces the
+same `kappa - 4 * L * epsilon` lower margin through the already-audited
+normalization bridge.  It only removes an existential packaging step: no
+uniform residual bound for the relevant covariance test class is claimed.
+
 The finite five-score initialization ledger now closes at the literal
 nonlinear score, under one explicitly named frozen-factor certificate.  The
 factorial full-entry event and its countable all-positive-order tail are

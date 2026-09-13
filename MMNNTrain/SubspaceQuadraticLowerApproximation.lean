@@ -60,6 +60,23 @@ theorem quadratic_lower_on_set_of_subspace_approximation_of_norm_le
   convert hresult using 1
   ring_nf
 
+/-- An orthogonal-projection residual supplies the ordinary subspace
+approximation required by the lower-form transport. -/
+theorem quadratic_lower_on_set_of_starProjection_residual_of_norm_le
+    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
+    (U : Submodule ℝ E) [U.HasOrthogonalProjection] (S : Set E) (C : E →L[ℝ] E)
+    (hself : IsSelfAdjoint C) (hpositive : ∀ u : E, 0 ≤ inner ℝ (C u) u)
+    (L kappa epsilon : ℝ) (hepsilon : epsilon < 1) (hnorm : ‖C‖ ≤ L)
+    (hlower : ∀ g : U, ‖g‖ = 1 → kappa ≤ inner ℝ (C (g : E)) (g : E))
+    (hresidual : ∀ f : E, f ∈ S → ‖f‖ = 1 → ‖f - U.starProjection f‖ ≤ epsilon) :
+    ∀ f : E, f ∈ S → ‖f‖ = 1 →
+      kappa - 4 * L * epsilon ≤ inner ℝ (C f) f := by
+  refine quadratic_lower_on_set_of_subspace_approximation_of_norm_le U S C hself hpositive L
+    kappa epsilon hepsilon hnorm hlower ?_
+  intro f hfS hf
+  refine ⟨U.orthogonalProjectionOnto f, ?_⟩
+  simpa using hresidual f hfS hf
+
 end
 
 end MMNNTrain
