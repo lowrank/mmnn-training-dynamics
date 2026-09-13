@@ -3763,6 +3763,14 @@ without an ambient cover.  The next bridge is the joint cap-and-covariance
 event on this subtype net, followed by a cardinality estimate and analytic
 projection-tail control.
 
+The same joint finite bad event now directly yields the restricted conclusion:
+outside the covariance-net or amplitude-cap union, the lower form is
+`kappa - 2 * B^2 * delta` on every unit vector of the supplied subspace.
+This makes the finite shifted-Legendre route use one honest event throughout.
+The failure budget still needs to be specialized to the subtype net's overlap
+energy, and a projection-tail argument is still needed before any ambient
+unit-sphere conclusion can follow.
+
 The finite five-score initialization ledger now closes at the literal
 nonlinear score, under one explicitly named frozen-factor certificate.  The
 factorial full-entry event and its countable all-positive-order tail are

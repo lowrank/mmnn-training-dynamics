@@ -1,6 +1,7 @@
 import MMNNTrain.FiniteNetQuadraticLower
 import MMNNTrain.InitializationFrozenWeightedCosineCovarianceContraction
 import MMNNTrain.InitializationFrozenWeightedCosineCovarianceFiniteUnionChernoff
+import MMNNTrain.InitializationFrozenWeightedCosineCovarianceNetAmplitudeBadEvent
 import MMNNTrain.InitializationFrozenWeightedCosineCovarianceOperator
 
 /-!
@@ -92,6 +93,36 @@ theorem frozenCosineCovariance_quadratic_lower_on_subtype_of_not_mem_finiteBadEv
     U n r M hn e A net (B ^ 2) kappa delta z ?_ hunit hcover hgood
   exact frozenStandardizedCosineCovariance_norm_le_sq_of_abs_le hn r M e A
     (fun k ↦ initializationStandardizedOutputAmplitudeVector n r z k) B hB hxi
+
+/-- Outside the joint covariance-net and amplitude-cap bad event, the frozen
+covariance has the `B²`-scaled lower form on the subspace unit sphere. -/
+theorem frozenCosineCovariance_quadratic_lower_on_subtype_of_not_mem_netAmplitudeBadEvent
+    (U : Submodule ℝ (Lp ℝ 2 normalizedIntervalMeasure)) {ι : Type u} [Fintype ι]
+    (n r M : ℕ) (hn : n ≠ 0) (e : OuterWeightMatrixEnvironment n r)
+    (A : Fin n → Fin r → ℝ) (net : ι → U) (B kappa delta : ℝ) (hB : 0 ≤ B)
+    (z : InitializationCoordinate n r → ℝ)
+    (hunit : ∀ i, ‖net i‖ = 1)
+    (hcover : ∀ g : U, ‖g‖ = 1 → ∃ i, ‖g - net i‖ ≤ delta)
+    (hz : z ∉ initializationFrozenHiddenTaylorStandardizedCosineCovarianceNetAmplitudeBadEvent
+      n r M e A (fun i ↦ (net i : Lp ℝ 2 normalizedIntervalMeasure)) ((n : ℝ) * kappa) B) :
+    ∀ g : U, ‖g‖ = 1 → kappa - 2 * B ^ 2 * delta ≤
+      inner ℝ
+        (outerWeightMatrixEnvironmentFrozenHiddenTaylorStandardizedCosineCovariance n r M e A
+          (fun k ↦ initializationStandardizedOutputAmplitudeVector n r z k)
+          (g : Lp ℝ 2 normalizedIntervalMeasure))
+        (g : Lp ℝ 2 normalizedIntervalMeasure) := by
+  change z ∉ (initializationFrozenHiddenTaylorStandardizedCosineCovarianceFiniteBadEvent
+    n r M e A (fun i ↦ (net i : Lp ℝ 2 normalizedIntervalMeasure)) ((n : ℝ) * kappa) ∪
+      initializationAllStandardizedOutputAmplitudeAbsTailEvent n r B) at hz
+  apply frozenCosineCovariance_quadratic_lower_on_subtype_of_not_mem_finiteBadEvent_of_abs_le
+    U n r M hn e A net B kappa delta hB z ?_ hunit hcover ?_
+  · apply abs_standardizedOutputAmplitude_le_of_not_mem_allTail n r z
+    intro hcap
+    apply hz
+    exact Set.mem_union_right _ hcap
+  · intro hcov
+    apply hz
+    exact Set.mem_union_left _ hcov
 
 end
 
