@@ -1502,6 +1502,13 @@ remaining simplifications are scalar source-normalization cancellation and
 the known response/output amplitude relation; only after them can a concrete
 threshold-dependent degree schedule be assessed.
 
+Those scalar simplifications are now compiled.  For nonzero width the source
+normalization cancels `sqrt(n)` exactly, any common nonnegative component
+factor exits the square root, and the response amplitude is exactly `W`
+times the output amplitude.  What remains is the one explicit polynomial
+residual envelope containing `sqrt(1 + r W^2)`, followed by a genuinely
+quantitative threshold/degree selection.
+
 Three independent finite closures now make the remaining large steps more
 specific.  The full-entry Gaussian budget is bounded by its exact charged
 coordinate count times a common tail cap; a nonzero positive target Fourier

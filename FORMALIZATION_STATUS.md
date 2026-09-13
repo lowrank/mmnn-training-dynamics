@@ -1416,11 +1416,20 @@ envelopes.  Only scalar cancellation of `sqrt(n)|sqrt(n)^(-1)|`, amplitude
 simplification, and the resulting degree/threshold calibration remain on
 this tail branch.
 
+After proving the scalar normalization and response-amplitude algebra, it
+is **27,727** module lines, **186** facade-import lines, and **276** audit
+lines (**28,189 Lean lines** total).  For nonzero width,
+`sqrt(n)|sqrt(n)^(-1)| = 1`; a common nonnegative factor exits the
+output/response square root; and the exact response relation gives the
+remaining `sqrt(1+r W^2)` factor.  The next theorem can therefore state one
+fully explicit polynomial residual envelope before selecting thresholds and
+degree.
+
 The earlier **25,000--45,000** line estimate was a pre-tail inventory and is
 now obsolete: the current line count is close to its lower endpoint while the
 target parametrix/empirical ridge and stopped-ball tangent/Hessian certificate
 remain largely open.  The revised axiom-free estimate is **32,000--55,000
-Lean lines**, so approximately **4,368--27,368 additional lines** from this
+Lean lines**, so approximately **4,273--27,273 additional lines** from this
 milestone.  Raw line count is not semantic completion; the economic path
 remains direct finite sums, shared interval-integral lemmas, and Mathlib
 probability/analysis theorems rather than a new abstract operator layer.
@@ -1455,6 +1464,9 @@ lake build MMNNTrain.InitializationFullEntryComplexEnvelopeAggregation
 lake build MMNNTrain.InitializationFullEntryComplexTaylorH10OutputResidualBound
 lake build MMNNTrain.InitializationFullEntryComplexTaylorH10ResponseResidualBound
 lake build MMNNTrain.InitializationFullEntryComplexTaylorH10ResidualBound
+lake build MMNNTrain.InitializationSourceNormalizationCancellation
+lake build MMNNTrain.InitializationFullEntryComplexEnvelopeCommonFactor
+lake build MMNNTrain.InitializationFullEntryComplexEnvelopeResponseFactor
 ```
 
 Subsequent verification is restricted to modified Lean files.  `AxiomAudit.lean`
