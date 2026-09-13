@@ -123,6 +123,7 @@ The modules below compile with Lean `v4.34.0-rc2` and Mathlib
 | All-order factorial Cauchy hidden event | `InitializationFactorialCauchyAllOrderEvent.lean`, `initialization_uniformFixedBlockHiddenTaylorDerivativeAllPositiveOrder_factorialCauchyThreshold_absTail_measure_le` | proved: the actual all-positive hidden derivative event has the factorial Cauchy Gaussian `tsum`, finite across all hidden rows and selected positive orders; the zeroth-order event and a quantitative small-failure bound remain separate |
 | Full-entry hidden zeroth Taylor bound | `InitializationFullEntryHiddenZeroTaylorBound.lean`, `fullEntryEvent_hidden_zeroTaylorDerivative_norm_le` | proved: the existing full-entry coordinate event bounds every actual source-rescaled hidden value at the Taylor center by `((n : ℝ) + 1) * H`; no new probability, positive-order, circle, or outer claim |
 | Full-entry factorial hidden geometric tail | `InitializationFullEntryHiddenGeometricTail.lean`, `fullEntryEvent_factorialCauchyHidden_abs_sub_taylorWithinEval_le` | proved: full entry plus avoidance of the all-positive factorial Cauchy event yields the actual hidden-coordinate geometric Taylor remainder; the intersection probability and all outer/field propagation remain separate |
+| Good-event/tail intersection lower bound | `MeasureRealIntersectionTailLowerBound.lean`, `measureReal_inter_compl_lower_of_measure_le` | proved: in a finite measure space, any good-event lower bound and tail-event upper bound give the standard lower bound for their intersection with the tail complement; no independence or MMNN-specific probability claim |
 | Taylor-series majorant interface | `InitializationTaylorSeriesMajorant.lean`, `abs_sub_taylorWithinEval_le_of_taylor_expansion` | proved: a central Cauchy-scale derivative envelope bounds Taylor coefficients and, with an explicit exact Taylor-series recovery premise, gives the finite geometric remainder; derivative bounds alone are not promoted to analyticity |
 | Conditional-kernel event integration | `ConditionalKernelTailIntegration.lean`, `HasCondDistrib.measure_inter_preimage_le_mul` | proved: any measurable conditional-kernel bound on a conditioning set transports to its simultaneous event probability by an exact restricted-kernel integral; it asserts no MMNN-specific tail or concentration estimate |
 | Outer-weight row conditional Gaussian law | `InitializationOuterWeightRowConditionalLaw.lean`, `initialization_outerWeightRowVector_hasCondDistrib` | proved: every initialized outer-weight row is jointly Gaussian, independent of its complete complementary coordinate tuple, and has its unconditional law as a constant conditional distribution; no analytic outer-column linear functional, tail, or adaptive assertion |
@@ -1166,8 +1167,14 @@ After joining full entry with the factorial positive-order event, it is
 coordinate the stated geometric Taylor remainder; only its quantitative
 probability and subsequent outer/field aggregation remain open.
 
+After adding the finite-measure intersection bridge, it is **24,349** module
+lines, **186** facade-import lines, and **276** audit lines (**24,811 Lean
+lines** total).  The standard final probability composition is reusable; it
+still needs the factorial-tail real upper bound and the existing full-entry
+lower bound as inputs.
+
 An axiom-free formalization of the entire source theorem is still estimated at
-**25,000--45,000 Lean lines**, so approximately **220--20,220 additional
+**25,000--45,000 Lean lines**, so approximately **189--20,189 additional
 lines** from the current milestone.  The range is intentionally wide: the
 unformalized conditional Gaussian split, finite target parametrix/empirical
 ridge, and uniform stopped-ball tangent/Hessian analysis dominate both proof
@@ -1178,7 +1185,7 @@ rather than a new abstract operator layer.
 ## Reproduce verification
 
 ```sh
-lake build MMNNTrain.InitializationFullEntryHiddenGeometricTail
+lake build MMNNTrain.MeasureRealIntersectionTailLowerBound
 ```
 
 Subsequent verification is restricted to modified Lean files.  `AxiomAudit.lean`

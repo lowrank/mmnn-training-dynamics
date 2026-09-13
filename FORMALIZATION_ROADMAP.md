@@ -837,6 +837,11 @@ hidden coordinate.  This is the completed hidden analytic-tail *implication*;
 what remains is its small-failure probability and propagation through the
 random outer rows and finite field assembly.
 
+The probability composition itself is now a reusable finite-measure lemma:
+an entry-event lower bound minus a tail-event upper bound controls the
+intersection with the tail complement, with no fictitious independence
+assumption.  Supplying its two MMNN inputs is the next narrow task.
+
 The same scale now survives the finite combinatorial step: all hidden rows
 and any selected finite set of positive orders have the corresponding
 explicit deterministic-block union bound.  This is the maximal finite
