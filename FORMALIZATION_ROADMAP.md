@@ -2225,6 +2225,15 @@ Cauchy branches; its residual remains explicit.  Quantitative degree
 calibration, covariance/ridge comparison, and stopped-path use for this
 sharper branch remain unproved.
 
+The sharper residual has now been simplified without losing its row-energy
+gain: for nonzero width and `M >= 10`, it is at most
+`sqrt(11) A_row (M+1)^11 sqrt(1 + r sigma)`, where `A_row` is the actual
+row-energy circle amplitude.  Thus the branch has the same
+geometric-times-polynomial scalar shape as the earlier Cauchy route, with
+`sqrt(sigma)` rather than a coordinatewise outer-weight scale.  This is only
+the analytic residual reduction; it does not yet select a degree or close a
+probability, covariance, or stopped-path estimate.
+
 The Cauchy handoff from this event is now compiled as well.  A radius-two
 source circle over `[0,1]` maps under `z |-> 2 z - 1` into the (deliberately
 loose) radius-seven disk.  Consequently the preceding event gives every
