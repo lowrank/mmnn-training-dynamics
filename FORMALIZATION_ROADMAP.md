@@ -3545,9 +3545,18 @@ margin claim.
 The fixed factorial-Cauchy threshold has also been audited quantitatively.
 From order nine its Gaussian tail has a geometric majorant, hence a finite
 total tail bound, but the finitely many earlier unscaled charges preclude a
-useful small union budget.  The missing probability mechanism is therefore a
-row-aware rescaled all-order threshold schedule with a summable failure
-allocation, not merely another proof of summability.
+useful small union budget.  This probability gap is now closed by the common
+row-aware rescaling
+`sqrt(1 + (512 / 3) log (20 r / delta))`: for `0 < delta <= 20 r`, Lean proves
+that the literal countable positive-order derivative event has probability at
+most `delta`.  The proof first bounds the unscaled all-natural-order tail by
+the deliberately coarse constant `20`, then uses the uniform exponent
+`3 / 512` to obtain the calibrated finite-row bound.  The rescaling preserves
+the Cauchy ratio `1 / 2`, but multiplies its deterministic envelope.  Thus the
+remaining analytic transfer is to propagate this scaled envelope through the
+hidden/outer score comparison; the current exact score ledger still names the
+unscaled good event, so this new probability theorem is not yet an
+unconditional score or hitting bound.
 
 ## Verification policy
 
