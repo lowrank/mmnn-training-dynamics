@@ -131,6 +131,7 @@ import MMNNTrain.L2TangentRange
 import MMNNTrain.L2TangentAnalysis
 import MMNNTrain.OuterFeatureL2
 import MMNNTrain.OuterFeatureGram
+import MMNNTrain.OuterFeatureRidge
 import MMNNTrain.OuterFeatureSynthesis
 import MMNNTrain.OuterEmpiricalCovariance
 import MMNNTrain.OuterCovarianceApply

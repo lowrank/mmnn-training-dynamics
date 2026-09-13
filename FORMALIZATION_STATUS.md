@@ -154,6 +154,7 @@ The modules below compile with Lean `v4.34.0-rc2` and Mathlib
 | Output-feature covariance and residual split | `OuterFeatureL2.lean`, `OuterEmpiricalCovariance.lean`, `NetworkTargetL2Split.lean` | proved: direct outer-feature `L²` representatives, their finite normalized covariance's PSD/self-adjoint energy identity, and `residualL2 = networkL2 - targetL2`; no empirical concentration or ridge estimate |
 | Output synthesis, field decomposition, and covariance range | `OuterFeatureSynthesis.lean`, `NetworkL2OutputDecomposition.lean`, `OuterCovarianceRange.lean` | proved: exact finite outer synthesis and network expansion, and covariance range in the finite output-feature span; no spectral lower bound |
 | Output Gram/action and full residual decomposition | `OuterFeatureGram.lean`, `OuterCovarianceApply.lean`, `ResidualL2OutputDecomposition.lean` | proved: outer Gram PSD/integral entries, covariance's exact finite action, and `residualL2 = bias • 1 + synthesis - target`; no conditioned covariance or ridge bound |
+| Finite output-feature ridge normal equations | `OuterFeatureRidge.lean`, `normalizedOuterFeatureGramRidge_mulVec_nonsing_inv` | proved: a positive ridge makes the width-normalized empirical coefficient Gram matrix positive definite and exactly invertible; this is coefficient-side algebra only, not the manuscript's target-space parametrix or uniform empirical-ridge estimate |
 | Exact simultaneous four-block update | `Training.lean`, `IsExactSimultaneousGD` | defined and coordinate equations proved |
 | Concrete scheduled MMNN run and its loss trace | `Run.lean`, `ScheduledMMNNRun.lossTrace` | defined and nonnegativity proved |
 | Post-entry reindexing of the exact update | `ScheduledMMNNRun.postEntry_exact_update` | proved |
@@ -244,6 +245,14 @@ now finite normalized integrals/sums, and the actual residual is exactly
 `bias • 1 + synthesis - target` in the same Hilbert space.  These are the
 deterministic inputs for the source's conditional phase/Gaussian calculation.
 They do not remove its adaptive-dependence issue or establish a ridge bound.
+
+The finite coefficient-side normal equation is now isolated as well.  For
+every positive ridge parameter, the width-normalized output-feature Gram
+matrix plus `mu • 1` is positive definite and its nonsingular inverse solves
+the exact finite system.  This records the elementary algebra an eventual
+ridge proof will use, but it does not compare empirical and population
+operators, construct the target parametrix, or establish a target-space
+resolvent bound.
 
 The product initialization now also has the exact coordinate-exclusion
 interface: any coordinate is independent of every measurable statistic of all
@@ -750,8 +759,12 @@ After packaging that actual `L²` projected-tail event with its explicit
 full-entry probability lower bound it is **17,439** module lines, **181**
 facade-import lines, and **266** audit lines (**17,886 Lean lines** total).
 
+After adding the finite output-feature ridge normal equations it is
+**17,513** module lines, **182** facade-import lines, and **268** audit lines
+(**17,963 Lean lines** total).
+
 An axiom-free formalization of the entire source theorem is still estimated at
-**25,000--45,000 Lean lines**, so approximately **7,100--27,100 additional
+**25,000--45,000 Lean lines**, so approximately **7,000--27,000 additional
 lines** from this milestone.  The range is intentionally wide: the
 unformalized conditional Gaussian split, finite target parametrix/empirical
 ridge, and uniform stopped-ball tangent/Hessian analysis dominate both proof

@@ -308,6 +308,13 @@ derive the shell-uniform empirical covariance comparison and target-ridge
 estimate for this operator; neither statement follows from finite-rank
 positivity alone.
 
+The coefficient-side ridge algebra is now also compiled economically: adding
+`mu • 1` to the width-normalized output-feature Gram matrix is positive
+definite for `mu > 0`, hence its nonsingular inverse solves the finite normal
+equations exactly.  This is preparation for the source's ridge argument, not
+its missing target parametrix, empirical comparison, or target-space
+resolvent estimate.
+
 The exact output field is now also `bias • 1 + outerFeatureSynthesis amplitude`
 in normalized `L²`, and the output covariance maps into the span of those
 features.  Consequently the source's low-residual mechanism cannot be
