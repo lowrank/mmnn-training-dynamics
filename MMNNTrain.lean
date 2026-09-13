@@ -14,6 +14,8 @@ import MMNNTrain.InitializationIndependence
 import MMNNTrain.InitializationMarginals
 import MMNNTrain.InitializationMoments
 import MMNNTrain.InitializationTails
+import MMNNTrain.InitializationUniformSupport
+import MMNNTrain.InitializationPhaseCorrelation
 import MMNNTrain.InitializedRun
 import MMNNTrain.InnerKernel
 import MMNNTrain.InnerKernelRegularity
@@ -26,6 +28,7 @@ import MMNNTrain.PopulationLossDifferentiability
 import MMNNTrain.PopulationTangentEnergy
 import MMNNTrain.PostEntryPath
 import MMNNTrain.PhaseAveraging
+import MMNNTrain.PhaseLaw
 import MMNNTrain.ResidualRegularity
 import MMNNTrain.ResidualFirstVariation
 import MMNNTrain.Run
@@ -35,6 +38,7 @@ import MMNNTrain.TargetRegularity
 import MMNNTrain.TangentIntegrability
 import MMNNTrain.TangentKernel
 import MMNNTrain.TangentEnergyFubini
+import MMNNTrain.TangentEnergyPositivity
 import MMNNTrain.Training
 import MMNNTrain.TrainableSpace
 import MMNNTrain.TrainableMetric

@@ -27,6 +27,7 @@ contains no user axioms for the three exported theorems below. -/
 #print axioms MMNNTrain.concreteScheduledMMNNRun_gradient_interface
 #print axioms MMNNTrain.trainableNormSq_populationGradient_eq_iterated_tangentKernel_energy
 #print axioms MMNNTrain.trainableNormSq_populationGradient_eq_product_tangentKernel_energy
+#print axioms MMNNTrain.residualTangentKernel_product_integral_nonneg
 #print axioms MMNNTrain.ScheduledMMNNRun.postEntryPathLength_sq_le_manuscript_budget
 #print axioms MMNNTrain.ScheduledMMNNRun.trainableEuclideanDistance_postEntry_le_pathLength
 #print axioms MMNNTrain.outerPhase_populationGradientStep
@@ -39,6 +40,8 @@ contains no user axioms for the three exported theorems below. -/
 #print axioms MMNNTrain.initialization_outerWeight_variance
 #print axioms MMNNTrain.initialization_outputAmplitude_variance
 #print axioms MMNNTrain.initialization_outerWeight_measure_ge_le
+#print axioms MMNNTrain.ae_mem_fullPeriod_initialization_outerBias
+#print axioms MMNNTrain.initialization_outerBias_sin_add_mul_sin_add_integral
 #print axioms MMNNTrain.initializedPopulationGradientRun_gradient_interface
 #print axioms MMNNTrain.initializedPopulationGradientRun_hiddenCoordinate_one_eq_integral_innerKernel
 #print axioms MMNNTrain.tangentKernel_quadraticForm_eq_trainableNormSq
@@ -46,6 +49,7 @@ contains no user axioms for the three exported theorems below. -/
 #print axioms MMNNTrain.abs_innerKernel_le_two
 #print axioms MMNNTrain.continuous_innerKernel_joint
 #print axioms MMNNTrain.normalized_integral_sin_add_mul_sin_add_neg_pi_pi
+#print axioms MMNNTrain.integral_sin_add_mul_sin_add_fullPeriodUniformMeasure
 #print axioms MMNNTrain.learningRate_postEntry_bounds
 #print axioms MMNNTrain.learningRate_postEntry_bounds_parameters
 #print axioms MMNNTrain.RealTrigPolynomial.integrable_eval_normalizedIntervalMeasure

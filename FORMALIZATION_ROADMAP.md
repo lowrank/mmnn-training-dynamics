@@ -94,12 +94,12 @@ tail/concentration bounds or the conditional Gaussian split.
 
 The same coordinate laws now transfer Mathlib's sub-Gaussian MGF and
 one-sided tail bound to each representative initialized Gaussian coordinate.
-The remaining probability layer is genuinely multivariate and adaptive: it
-needs finite-dimensional concentration, the shell event, and the conditional
-Gaussian split, not another scalar-tail wrapper.  Separately, the exact
-full-period sine correlation identity is available for the random phase
-coordinates; connecting it to `fullPeriodUniformMeasure` is the next short
-measure-normalization step.
+The compact uniform coordinates have their exact almost-sure support, and the
+full-period sine correlation has been transferred all the way to each actual
+outer-bias coordinate.  The remaining probability layer is genuinely
+multivariate and adaptive: it needs finite-dimensional concentration, the
+shell event, and the conditional Gaussian split, not another scalar-tail or
+one-coordinate phase wrapper.
 
 ## Current verified boundary
 
