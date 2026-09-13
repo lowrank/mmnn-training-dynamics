@@ -1968,9 +1968,15 @@ literal finite matrix-entry charge
 full-hidden/all-output lower bound; it assumes no independence and makes no
 conditional product-tail claim.  This is deliberately a coarse
 coordinatewise-outer event, rather than a rate-calibrated row/field Gaussian
-estimate.  Outer sine/response assembly, useful threshold/degree
-calibration, and every adaptive or stopped-trajectory estimate remain open;
-no disk-uniform outer-field or main-theorem assertion has been inferred.
+estimate.  The probability-one compact support of the fixed block can now be
+adjoined at no ledger cost.  Its outer-bias bound `|b_k| <= pi`, together with
+the disk pairing bound `D`, yields on the same event the simultaneous phase,
+sine, and response-column bounds `pi + D`, `exp(pi + D)`, and
+`W exp(pi + D)`, respectively.  These are individual-column disk envelopes,
+not an output-amplitude-weighted field sum or a Cauchy/Taylor rate.  Useful
+threshold/degree calibration and every adaptive or stopped-trajectory
+estimate remain open; no disk-uniform outer-field or main-theorem assertion
+has been inferred.
 
 Three independent finite closures now make the remaining large steps more
 specific.  The full-entry Gaussian budget is bounded by its exact charged
