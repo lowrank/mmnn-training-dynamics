@@ -365,6 +365,19 @@ all-row tangential/normal pair is also jointly Gaussian by one continuous
 linear image of that matrix.  This supplies the correct joint reservoir for
 the later assembly, but deliberately does not infer all-row independence from
 rowwise facts.
+The distinct-row independence calculation is now compiled as well: different
+Euclidean outer rows are independent, and a tangential image from one row is
+independent of a normal image from another.  Together with the same-row split,
+this supplies the finite cross-block ingredients for a future all-matrix
+independence aggregation; that aggregation itself is not yet stated.
+
+For the all-row adaptive formulation, a measurable common pair of `r` by `r`
+matrices selected from the all-outer-free environment now has an explicit
+conditional kernel for its actions on every outer row simultaneously, with a
+proved conditional-distribution identity and fiber evaluation formula.  Its
+frozen all-matrix Gaussian and independence corollaries are intentionally not
+claimed yet; the immediate next reuse is to combine this kernel with the
+cross-block split once the actual phase projector coordinates are constructed.
 
 The final deterministic shell handoff is now named at the exact score-energy
 level: either a point or a compactified-chord lower section `q` implies that
