@@ -3562,6 +3562,13 @@ frozen outer environment already contains the amplitudes, so the missing
 small-ball provider must expose phases without exposing `xi`; this conditioning
 interface cannot be replaced by the present deterministic identities.
 
+Choosing any nonnegative Laplace parameter now turns that exact product into a
+compiled measure-real lower-tail Chernoff bound for one fixed nonnegative
+weighted amplitude quadratic form.  This is the correct scalar small-ball
+primitive for a future truncation argument, but it is neither an operator
+concentration result nor a truncation/recentering estimate or a union over a
+chart.
+
 The finite five-score initialization ledger now closes at the literal
 nonlinear score, under one explicitly named frozen-factor certificate.  The
 factorial full-entry event and its countable all-positive-order tail are
