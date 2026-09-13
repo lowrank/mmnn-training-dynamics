@@ -2255,6 +2255,11 @@ The existential witness has now been replaced by its literal scalar schedule:
 same certificate directly.  The word “logarithmic” here is only in that
 fixed scalar amplitude; no width-uniform growth bound is claimed.
 
+Instantiating the covariance bridge at this named degree now removes both the
+existential degree witness and the residual premise from the fixed-parameter
+row-energy covariance approximation.  The remaining covariance obstruction
+is therefore precisely the high-sector lower form, not Taylor-tail algebra.
+
 The Cauchy handoff from this event is now compiled as well.  A radius-two
 source circle over `[0,1]` maps under `z |-> 2 z - 1` into the (deliberately
 loose) radius-seven disk.  Consequently the preceding event gives every
