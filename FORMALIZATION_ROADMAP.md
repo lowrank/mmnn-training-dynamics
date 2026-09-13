@@ -1427,6 +1427,15 @@ missing analytic tail is no longer a representation or field-assembly gap;
 the remaining analytic question is whether a concrete degree and threshold
 choice makes this displayed envelope small enough for the source theorem.
 
+The resulting finite quantities are now in their economical normal forms.
+The Cauchy field is exactly the square root of `n` output-column energy plus
+`r n` response-column energy; the target's centered two-coordinate synthesis
+has the corresponding weighted Pythagorean identity.  On the probability
+side, any explicit summable per-order exponential majorant composes directly
+with the finite full-entry budget.  These reductions identify the unproved
+work precisely: construct a useful majorant and degree schedule, then prove
+the actual population/empirical ridge and stopped-trajectory conditions.
+
 Three independent finite closures now make the remaining large steps more
 specific.  The full-entry Gaussian budget is bounded by its exact charged
 coordinate count times a common tail cap; a nonzero positive target Fourier
