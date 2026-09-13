@@ -1,7 +1,7 @@
 import MMNNTrain.InitializationAmplitudeProjectedGaussian
 import MMNNTrain.InitializationSourceOutputCovariance
 import MMNNTrain.GaussianHilbertCovarianceFiveSmallBall
-import MMNNTrain.GaussianFiniteFamilyHilbertSmallBall
+import MMNNTrain.GaussianFiniteNetHilbertSmallBall
 
 /-!
 Exact Gaussian covariance for continuous postcompositions of the source
@@ -154,6 +154,43 @@ theorem measure_exists_norm_le_of_finite_postcompose_sourceAmplitude_fifthMargin
       covariance_postcompose_sourceInitialAmplitudeL2HilbertEuclidean_eq_gram
         hn e (A p) a b)
     hσ hsingular
+
+/-- A finite-net approximation of a source-amplitude postcomposition family
+transfers its net small-ball estimate to every chart point.  All later chart
+geometry is isolated in the displayed deterministic approximation hypothesis. -/
+theorem measure_exists_norm_le_of_postcompose_sourceAmplitude_fifthMargin_of_finite_net
+    {ι κ : Type*} {n r : ℕ} [Fintype ι]
+    {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F]
+    [FiniteDimensional ℝ F] [MeasurableSpace F] [BorelSpace F]
+    (hn : n ≠ 0) (e : NonAmplitudeEnvironment n r)
+    (A : κ → InitialAmplitudeL2HilbertField r →L[ℝ] F) (net : ι → κ)
+    {σ u δ : ℝ} (hσ : 0 < σ)
+    (hsingular : ∀ i, σ ≤ LinearMap.singularValues
+      ((Real.sqrt (1 / 3 : ℝ) •
+        (A (net i)).comp
+          (sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap e)).toLinearMap)
+      4)
+    (hcover : ∀ k z, ∃ i,
+      ‖A k (sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap e
+        (initializationStandardizedOutputAmplitudeEuclideanVector n r z)) -
+        A (net i) (sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap e
+          (initializationStandardizedOutputAmplitudeEuclideanVector n r z))‖ ≤ δ) :
+    (initializationProbabilitySpace n r)
+      {z | ∃ k, ‖A k (sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap e
+        (initializationStandardizedOutputAmplitudeEuclideanVector n r z))‖ ≤ u} ≤
+      ∑ _ : ι,
+        (ENNReal.ofReal ((√(2 * Real.pi) * σ)⁻¹) *
+          ENNReal.ofReal (2 * (u + δ))) ^ 5 := by
+  simpa using measure_exists_norm_le_of_hilbertGaussian_fifthMargin_of_finite_net
+    (fun k z => A k (sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap e
+      (initializationStandardizedOutputAmplitudeEuclideanVector n r z))) net
+    (fun i => (Real.sqrt (1 / 3 : ℝ) •
+      (A (net i)).comp (sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap e)).toLinearMap)
+    (fun i => hasGaussianLaw_postcompose_sourceInitialAmplitudeL2HilbertEuclidean e (A (net i)))
+    (fun i a b =>
+      covariance_postcompose_sourceInitialAmplitudeL2HilbertEuclidean_eq_gram
+        hn e (A (net i)) a b)
+    hσ hsingular hcover
 
 end
 

@@ -525,6 +525,32 @@ Its source-amplitude specialization now takes a literal finite family of
 postcompositions of the existing `T_e` and invokes that wrapper directly.
 Consequently a future net needs no additional probabilistic bookkeeping at
 all: only its finite family of `A_alpha` maps and their common margin.
+The continuum-to-net transfer is compiled separately as well: any pointwise
+`delta` approximation of an arbitrary Hilbert field by such a finite net
+changes the radius only from `u` to `u + delta`.  Its source-amplitude
+specialization has the same explicit hypothesis for a family of
+postcompositions.  This is deliberately agnostic about the chart metric;
+the manuscript's compact point/chord geometry must still prove the required
+finite cover and approximation estimate.
+
+The point/chord indexing layer now has literal source-amplitude maps: each
+finite inner-kernel point section and each two-endpoint chord difference is
+an `L²` section, and pairing every hidden-response coordinate against it is a
+continuous finite-dimensional postcomposition of the existing source field.
+Those fields are explicitly Gaussian.  This is intentionally only a linear
+surrogate interface: it is not identified with the exact quadratic first-kick
+score, and it has no fifth-margin assertion.
+
+Two deterministic pieces of the eventual finite-covariance comparison are
+also compiled.  A three-factor operator product has the explicit telescoping
+operator-norm perturbation estimate used for `Kc^(1/2) * M_v * Ks^(1/2)`.
+And a positive, explicitly continuous scalar fifth singular value has a
+uniform positive lower bound on a nonempty compact set.  The crucial bridge
+from operator convergence to that scalar continuity/stability remains open:
+Mathlib supplies neither a singular-value perturbation theorem nor the
+needed infinite-dimensional `L²` statement.  A sound source closure must
+therefore establish a fixed finite `5 x 5` coercivity/minor certificate (or
+develop the missing approximation-number theory); this gap is now explicit.
 
 At the scalar level, the literal normal matrix response in every frozen
 environment is now identified pointwise with the already formalized
