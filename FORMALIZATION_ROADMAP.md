@@ -1311,6 +1311,21 @@ at the literal first simultaneous update.  These hypotheses remain visible:
 the formalization has not produced their probability estimate, proved the
 relative projection residual, or established a second-step/trajectory bound.
 
+A generic relative-residual transport is also available for the next PL
+conversion: if the first kick moves a residual by at most `rho` times its raw
+norm, then the old quadratic energy bound transfers to the post-kick residual
+with a loss of exactly `2 * rho` in its margin.  The theorem is
+denominator-free and does not claim that this relative movement condition
+holds; deriving it with a useful positive margin is the next analytic task.
+
+The transport now has the literal full-entry population-loss form.  Any raw
+first-kick energy certificate with the already compiled absolute residual
+movement envelope gives a post-kick PL inequality after supplying only the
+displayed relative comparison of that envelope to the raw residual norm.  In
+particular, the determinant/target-projection certificate can be fed into this
+theorem without redoing covariance algebra.  Positivity of the resulting
+margin and proof of the relative comparison remain open analytic inputs.
+
 The output-feature covariance used by that comparison is now isolated from
 the full tangent operator: it is the width-normalized finite-rank covariance
 of the direct outer-feature `L²` vectors, with exact PSD, self-adjoint, and
