@@ -901,6 +901,19 @@ uniform in its mean.  This is the economical bridge needed to add the exposed
 tangential component to the frozen normal family; it still cannot manufacture
 the five covariance certificates.
 
+That translation has now been applied to the **full frozen candidate** itself.
+The exposed tangential family is measurable, its coordinate is exactly the
+frozen tangential score, and it is added to the conditioned normal family.
+At an initialization sample the resulting finite family is exactly the
+frozen hidden-Taylor candidate score family, with a stated conditional law.
+Each exposed fiber is the static normal-response kernel translated by that
+tangential vector, hence is jointly Gaussian with the same explicit
+coordinate covariance and variance.  The dynamic `q = 5` box bound now
+consumes precisely the same frozen Gram-factor certificates as its normal
+summand.  This remains a result about the frozen candidate: no
+surrogate-to-exact nonlinear-score comparison, uniform fifth minor, or
+unconditional chart estimate has been asserted.
+
 The final deterministic shell handoff is now named at the exact score-energy
 level: either a point or a compactified-chord lower section `q` implies that
 the corresponding squared simultaneous hidden displacement is at least
