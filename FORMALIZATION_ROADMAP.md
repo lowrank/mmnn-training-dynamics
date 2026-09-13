@@ -1950,10 +1950,17 @@ raw node sum and its mesh-cardinality compression are compiled, followed by
 the corresponding real full-hidden ledger.  It has also been unioned over all
 output rows, with the exact finite charge
 `n * |mesh| * 4 exp(-(epsilon / 2)^2 / (2 (H^2 / 3)))` and its real
-full-hidden ledger.  Crucially, no unconditional outer-row tail is asserted:
-every charged event remains inside `FullGood`.  What remains is a deterministic
-modulus that extends lattice data to the disk, outer sine/response assembly,
-and every adaptive or stopped-trajectory estimate; no disk-uniform outer-field
+full-hidden ledger.  A deterministic lattice-to-disk transfer is now compiled
+as well.  The complex inner sine modulus induces a hidden-coordinate modulus,
+which induces the exact weighted outer-row modulus.  Thus `FullGood`,
+avoidance of the charged all-output lattice event, and the explicit two-layer
+bound
+`sum_i |outerWeight(k,i)| sum_j |hiddenWeight(i,j)| exp(R) <= M`
+give every output row the disk bound `epsilon + M (2 R / N)`.  Crucially, no
+unconditional outer-row tail is asserted: every charged event remains inside
+`FullGood`, and no probability estimate for this two-layer modulus has been
+proved.  What remains is that modulus tail, outer sine/response assembly, and
+every adaptive or stopped-trajectory estimate; no disk-uniform outer-field
 theorem has been inferred.
 
 Three independent finite closures now make the remaining large steps more
