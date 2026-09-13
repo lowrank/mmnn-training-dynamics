@@ -4188,6 +4188,16 @@ amplitude-field estimate directly.  Establishing that estimate with a useful
 probability and scale is still an analytic Gaussian-field task; no crude
 coordinatewise entry bound is being misrepresented as such a result.
 
+That amplitude field is now identified exactly with the output coordinate of
+the already-standardized Euclidean Gaussian source map.  The identity applies
+the source map to `sqrt n` times the physical amplitude, including the
+Euclidean equivalence used by the covariance library, and then specializes it
+at an initialization sample.  Consequently the raw target-projection premise
+accepts a relative bound on the source output with no untracked normalization
+factor.  This exposes, but does not solve, the remaining task: a probability
+and scale estimate for that source-output event conditional on the relevant
+non-amplitude environment.
+
 ## Verification policy
 
 - Each modified Lean module is checked directly with its own `lake build`
