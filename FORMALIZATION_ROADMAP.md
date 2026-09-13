@@ -1978,6 +1978,17 @@ threshold/degree calibration and every adaptive or stopped-trajectory
 estimate remain open; no disk-uniform outer-field or main-theorem assertion
 has been inferred.
 
+The Cauchy handoff from this event is now compiled as well.  A radius-two
+source circle over `[0,1]` maps under `z |-> 2 z - 1` into the (deliberately
+loose) radius-seven disk.  Consequently the preceding event gives every
+outer-feature column the common circle amplitude
+`exp(pi + epsilon + r W sqrt(energyBound) sqrt(n) exp(7) (14 / N))`, and
+every response column `W` times that amplitude.  The existing Cauchy
+implementation turns both bounds directly into per-column geometric `H^10`
+Taylor tails with ratio `1/2`.  This remains a columnwise initialization
+closure: an amplitude-weighted finite field, a useful degree schedule, and
+all covariance and stopped-path claims remain separate.
+
 Three independent finite closures now make the remaining large steps more
 specific.  The full-entry Gaussian budget is bounded by its exact charged
 coordinate count times a common tail cap; a nonzero positive target Fourier
