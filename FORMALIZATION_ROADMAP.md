@@ -3666,6 +3666,16 @@ tail controls that bad event; constructing the cover, proving the contraction,
 and establishing the uniform energy margin needed for a useful tail remain
 the unresolved covariance closure.
 
+The missing deterministic norm hypothesis is now made explicit: if every
+standardized amplitude obeys `|xi_k| <= B`, then the frozen covariance has
+operator norm at most `B^2`, by the existing unit `L²` row bound and the norm
+of a rank-one operator.  This is an exact reusable cap, not a Gaussian event.
+In particular the previously compiled contraction input follows only in the
+special case `B <= 1`; realistic simultaneous Gaussian caps have `B > 1`.
+The next deterministic bridge must therefore generalize the finite-net loss
+to an operator cap `B^2` (or rescale the operator), and a probabilistic
+amplitude-cap event is still absent.
+
 The finite five-score initialization ledger now closes at the literal
 nonlinear score, under one explicitly named frozen-factor certificate.  The
 factorial full-entry event and its countable all-positive-order tail are
