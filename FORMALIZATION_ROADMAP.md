@@ -407,6 +407,13 @@ offset plus the initial output synthesis equals `residualL2` at every raw
 initialization sample.  This is the literal `d + X_0 A_0` part of the source
 entry formula.  It contributes no smallness estimate and does not turn the
 quadratic hidden-kick integrand `(d + X_0 A_0) Y_0 A_0` into a linear field.
+
+At the exact first rate `etaKick = sqrt r * Lambda / n`, the normalized
+kernel form of the first hidden update now cancels its width factor and has
+coefficient `sqrt r * Lambda`, under the necessary `n != 0` hypothesis.  It
+is rewritten through the two amplitude fields, matching the source's
+conditional entry-map normalization.  This is algebra only: the integral is
+still quadratic in the amplitudes and has no claimed `H^10` or shell bound.
 To use it at entry we must first prove the relevant reference curve/operator
 factors through the complementary tuple.  The manuscript instead needs a
 larger but source-faithful amplitude split: expose the non-amplitude

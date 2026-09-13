@@ -17,6 +17,15 @@ namespace MMNNTrain
 noncomputable def etaKick (n r : ℕ) (expansion : ℝ) : ℝ :=
   Real.sqrt (r : ℝ) * expansion / n
 
+/-- Multiplying the manuscript's first-kick rate by a nonzero width cancels
+the displayed denominator exactly. -/
+theorem width_mul_etaKick {n r : ℕ} (expansion : ℝ) (hn : n ≠ 0) :
+    (n : ℝ) * etaKick n r expansion = Real.sqrt (r : ℝ) * expansion := by
+  unfold etaKick
+  have hnReal : (n : ℝ) ≠ 0 := by
+    exact_mod_cast hn
+  field_simp [hnReal]
+
 /-- The post-entry limiting rate `1 / (n (log n)^M_eta)`. -/
 noncomputable def etaInfinity (n : ℕ) (stepExponent : ℝ) : ℝ :=
   1 / ((n : ℝ) * (Real.log (n : ℝ)) ^ stepExponent)
