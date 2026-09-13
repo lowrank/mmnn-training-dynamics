@@ -4215,6 +4215,15 @@ off-target source-output event.  Future Gaussian analysis should use this
 equality rather than the coarser sufficient event; proving its conditional
 tail or small-ball estimate is still open.
 
+For every fixed complementary environment and deterministic `L²` test, the
+corresponding scalar observation of that off-target source output now has the
+exact Gaussian law and one-third source-Gram covariance.  The development
+states this cylindrically: the ambient `Lp` type has no registered measurable
+space in the present library, so an `Lp`-valued Gaussian-law assertion would
+be ill-typed.  A finite-test or separately constructed measurable-kernel
+argument is therefore required for the remaining conditional probability
+bound; the source-field result does not claim to have supplied it.
+
 ## Verification policy
 
 - Each modified Lean module is checked directly with its own `lake build`
