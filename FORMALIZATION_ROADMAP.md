@@ -2049,6 +2049,13 @@ operator bounds.  It is only a deterministic substitution; choosing an
 integer mesh size `N` compatible with the calibrated finite-node probability
 cost remains a separate scalar closure.
 
+After that substitution, the direct error and null-sector operators share a
+single mesh-resolved degree certificate with amplitude
+`exp(pi + epsilon + D)`.  Lean also supplies a degree witness for every
+positive tolerance at fixed scalar parameters.  This is deliberately only an
+existence interface: it does not select `N`, relate `D` to the probability
+thresholds, or prove the manuscript's logarithmic degree scale.
+
 The deterministic stopped-path reduction is now uniform in time: a single
 post-entry weighted-gradient-energy budget through horizon `N`, together with
 the manuscript radius inequality, puts every iterate through `N` in the same
