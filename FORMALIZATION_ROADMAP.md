@@ -621,6 +621,12 @@ route reaches the actual initialized output columns without any continuation
 assumption.  The response-column continuation and, decisively, a useful
 uniform complex-circle bound for these nested functions remain open.
 
+The cosine--outer-weight response columns now have the same continuation and
+restriction bridge.  Thus every output/response column entering the direct
+finite Taylor compression has the required entire extension.  The sole
+remaining Cauchy-side issue is quantitative: establish a simultaneous useful
+circle bound, then turn it into the finite-order coefficient event.
+
 The deterministic growth input for such a bound is now also explicit:
 `‖sin z‖ ≤ exp |Im z|`, with a finite weighted-sum corollary.  This is the
 economical replacement for a new complex-analysis library layer.  It leaves
