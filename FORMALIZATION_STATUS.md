@@ -71,6 +71,7 @@ The modules below compile with Lean `v4.34.0-rc2` and Mathlib
 | Complex Cauchy-to-geometric envelope bridge | `InitializationComplexCauchyEnvelope.lean`, `hasRescaledCauchyTaylorCoefficientEnvelope_of_complex` | proved: Mathlib's higher-order Cauchy estimate transports an entire complex extension and uniform circle bound into the exact real rescaled derivative envelope used by the direct Taylor tail; no MMNN extension, random disk event, or outer-column estimate is asserted |
 | Complex hidden-coordinate extension | `InitializationComplexHiddenExtension.lean`, `sourceTaylorRescaledComplexHiddenCoordinate_restricts` | proved: every initialized hidden coordinate has an explicit entire complex continuation whose rescaled real-axis restriction is exactly the existing source Taylor function; no complex circle bound, outer continuation, or random event |
 | Complex outer-feature extension | `InitializationComplexOuterExtension.lean`, `sourceTaylorRescaledComplexOuterFeature_restricts` | proved: initialized outer phases and sine features have explicit entire complex continuations with their exact rescaled real-axis restrictions, ready for the Cauchy bridge; no complex circle bound, response extension, or probability claim |
+| Complex sine envelope | `ComplexSineEnvelope.lean`, `norm_complex_sin_le_exp_abs_im` | proved: `‖sin z‖ ≤ exp |Im z|`, its radial corollary, and a finite weighted-sum version; no MMNN disk event or random bound |
 | Finite-order geometric direct Taylor tail | `InitializationFiniteOrderGeometricTaylorH10Tail.lean`, `normalizedIntervalH10Norm_sub_sourceTaylorPolynomial_le_of_finite_geometric_envelope` | proved: the same direct `H^10` tail uses only the order-`M+1` derivative envelope it actually consumes, avoiding an unnecessary all-orders premise; no actual MMNN coefficient bound or probability assertion |
 | Affine-sine Taylor envelope | `InitializationAffineSineTaylor.lean`, `norm_sub_affineSine_sourceTaylorPolynomialTestL2_le` | proved: an affine sine has direct degree-`≤ M` Taylor candidate with normalized-`L²` error at most `|2 omega|^(M+1) / M!`; this treats the inner sine feature only, not the nonlinear outer composition |
 | Weighted affine-sine Taylor envelope | `InitializationAffineSineSumTaylor.lean`, `norm_sub_affineSineSum_sourceTaylorPolynomialTestL2_le` | proved: a finite weighted sum has degree-`≤ M` Taylor candidate with normalized-`L²` error at most `(sum_j |a_j| |2 omega_j|^(M+1)) / M!`; this is the varying part of a hidden coordinate, but not its outer-sine composition |
@@ -911,8 +912,13 @@ After adding the entire complex outer-phase/feature extension, it is
 actual hidden and outer sine columns; the missing analytic result is a useful
 uniform circle bound (and the response extension) rather than continuation.
 
+After adding the sharp complex-sine envelope, it is **21,027** module lines,
+**186** facade-import lines, and **276** audit lines (**21,489 Lean lines**
+total).  The deterministic complex growth estimate needed for circle bounds
+is now available, but no parameter event has yet made it uniformly useful.
+
 An axiom-free formalization of the entire source theorem is still estimated at
-**25,000--45,000 Lean lines**, so approximately **3,572--23,572 additional
+**25,000--45,000 Lean lines**, so approximately **3,511--23,511 additional
 lines** from the current milestone.  The range is intentionally wide: the
 unformalized conditional Gaussian split, finite target parametrix/empirical
 ridge, and uniform stopped-ball tangent/Hessian analysis dominate both proof
@@ -923,7 +929,7 @@ rather than a new abstract operator layer.
 ## Reproduce verification
 
 ```sh
-lake build MMNNTrain.InitializationComplexOuterExtension
+lake env lean MMNNTrain/ComplexSineEnvelope.lean
 ```
 
 Subsequent verification is restricted to modified Lean files.  `AxiomAudit.lean`

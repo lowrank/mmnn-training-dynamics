@@ -621,6 +621,12 @@ route reaches the actual initialized output columns without any continuation
 assumption.  The response-column continuation and, decisively, a useful
 uniform complex-circle bound for these nested functions remain open.
 
+The deterministic growth input for such a bound is now also explicit:
+`‖sin z‖ ≤ exp |Im z|`, with a finite weighted-sum corollary.  This is the
+economical replacement for a new complex-analysis library layer.  It leaves
+open the high-probability control of the hidden and outer imaginary parts
+that would make the resulting circle bound polynomially useful.
+
 More economically, the eventual direct `H^10` remainder proof consumes that
 estimate only at derivative order `M + 1`.  A separate compiled interface now
 accepts precisely this finite-order envelope.  Thus the random analytic event
