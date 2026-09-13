@@ -59,6 +59,7 @@ The modules below compile with Lean `v4.34.0-rc2` and Mathlib
 | Finite Euclidean analysis of the initial field pair | `InitializationAmplitudeFiniteAnalysis.lean`, `initialization_outputAmplitudeVector_hasGaussianLaw_finiteAnalysis` | proved: every deterministic environment and finite `L²` test family gives a jointly Gaussian coefficient vector; no projection, approximation, or adaptive-family assertion |
 | Finite analysis rank bound | `InitializationAmplitudeFiniteRank.lean`, `finrank_range_initialAmplitudeCoefficientPairLinearMap` | proved: analysis against `m` output and `m` response tests per hidden coordinate has rank at most `m (r + 1)`; no singular subspace, threshold, or lower singular-value assertion |
 | Shifted-Legendre finite Gaussian analysis | `InitializationShiftedLegendreTests.lean`, `initialization_outputAmplitudeVector_hasGaussianLaw_shiftedLegendreAnalysis` | proved: Mathlib's shifted-Legendre polynomials provide fixed continuous normalized-`L²` test families and their joint finite coefficient law; no orthogonality, projection error, or Sobolev approximation assertion |
+| Componentwise Hilbert shifted-Legendre compression | `InitializationAmplitudeL2HilbertFields.lean`, `InitializationShiftedLegendre{L2,Hilbert}Projection.lean`, `finrank_range_initialShiftedLegendreL2HilbertCompression` | proved: the output/response fields are a `PiLp 2` Hilbert direct sum, whose genuine finite componentwise Legendre projection has rank at most `(r + 1)(M + 1)` and a finite Borel Gaussian image; no `H^10` tail, standardization, or singular-threshold assertion |
 | Initialization Gaussian first and second moments | `InitializationMoments.lean`, `initialization_outerWeight_variance` | proved from Mathlib's exact Gaussian laws |
 | Initialization one-coordinate Gaussian tails | `InitializationTails.lean`, `initialization_outerWeight_measure_ge_le` | proved from Mathlib's sub-Gaussian MGF theorem; high-dimensional concentration remains open |
 | Initialization finite Gaussian row tails | `InitializationLinearTails.lean`, `initialization_outerWeight_row_weighted_measure_ge_le` | proved with its exact deterministic variance proxy |
@@ -268,6 +269,17 @@ approximation error, or a lower singular-value estimate.
 
 The first source-facing test family is now concrete: Mathlib's `Polynomial.shiftedLegendre` is mapped to real coefficients and evaluated at `(x + 1) / 2` on the manuscript's `[-1,1]` interval. These continuous functions give deterministic normalized-`L²` output and response tests, so their complete finite coefficient vector is jointly Gaussian by the existing finite-analysis theorem. No use is made of unformalized Legendre orthogonality, a projection identity, a polynomial tail bound, or an `H^10` estimate; those remain the analytic compression work.
 
+The subsequent finite projection is now placed in the correct Hilbert space.
+The repository's raw `L² × (Fin r → L²)` product has neither the required
+Hilbert nor Borel structure, so the field pair is instead realized as the
+finite `PiLp 2` direct sum indexed by `Option (Fin r)`. The componentwise
+shifted-Legendre span has at most `(r + 1)(M + 1)` generators; Mathlib's
+orthogonal projection gives its actual finite `L²` compression and its
+finite-subspace Borel structure permits the standard Gaussian continuous-image
+theorem. This is the physical-amplitude version of the source's `S_0` in
+`L²`, not its standardized `xi` or its required `H^10` tail bound; no SVD
+threshold or conditional-independence conclusion follows yet.
+
 ## Scale estimate
 
 The line ledger counts module sources under `MMNNTrain/` **excluding** the
@@ -330,8 +342,12 @@ total).
 
 After concrete shifted-Legendre finite analysis it is **13,952** module lines, **149** facade-import lines, and **189** audit lines (**14,290 Lean lines** total).
 
+After the Hilbert direct-sum Legendre compression it is **14,252** module
+lines, **152** facade-import lines, and **193** audit lines (**14,597 Lean
+lines** total).
+
 An axiom-free formalization of the entire source theorem is still estimated at
-**25,000--45,000 Lean lines**, so approximately **10,710--30,710 additional
+**25,000--45,000 Lean lines**, so approximately **10,403--30,403 additional
 lines** from this milestone.  The range is intentionally wide: the
 unformalized conditional Gaussian split, finite target parametrix/empirical
 ridge, and uniform stopped-ball tangent/Hessian analysis dominate both proof

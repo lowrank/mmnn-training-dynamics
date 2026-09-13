@@ -429,6 +429,20 @@ the right cheap finite-rank interface for a later compressed operator.  It is
 not a claim that the source's analytic map has this rank, nor a substitute for
 the required compression error or positive singular-value estimate.
 The first such test family is now implemented from Mathlib's `Polynomial.shiftedLegendre`: after mapping its integer coefficients to `ℝ`, evaluation at `(x + 1) / 2` gives continuous tests on the manuscript's source interval `[-1,1]`. Their normalized-`L²` representatives instantiate the finite Gaussian-analysis interface componentwise. This is economical reuse of the available polynomial library, but Mathlib's basic shifted-Legendre API is not being misrepresented as an `L²` orthogonality, projection-tail, or Sobolev approximation theorem; each of those estimates is still an explicit later obligation.
+
+The actual finite `L²` projector is now available in the correct geometry.
+The original product `L² × (Fin r → L²)` has a sup-product norm and no Borel
+or inner-product instance suitable for this step, so the amplitude field is
+re-realized in Mathlib's `PiLp 2` direct sum over `Option (Fin r)`. Its
+componentwise shifted-Legendre span has at most `(r + 1)(M + 1)` generators;
+the standard orthogonal projector defines a physical-amplitude finite
+compression into that Borel finite Hilbert subspace, whose image is jointly
+Gaussian by the existing continuous-linear image theorem. This is the
+economical `L²` precursor of `S_0`, but not yet the source's standardized
+`L_0`, its `H^10` compression error, a threshold SVD, or the conditional
+Gaussian split. Those distinctions are essential because an SVD of the
+previous unnormalised coefficient map would have the wrong right singular
+subspaces.
 To use it at entry we must first prove the relevant reference curve/operator
 factors through the complementary tuple.  The manuscript instead needs a
 larger but source-faithful amplitude split: expose the non-amplitude
