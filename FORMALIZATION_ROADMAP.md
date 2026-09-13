@@ -4257,6 +4257,14 @@ the target-projection premise directly.  The outstanding work is to establish
 that relative high-sector estimate with useful probability, not to re-prove
 the deterministic direct-Taylor tail.
 
+Finally, the full-entry logarithmic Cauchy degree is now substituted directly
+into this projected-high residual condition.  On the full-entry event, its
+source-error contribution is rigorously discharged, leaving exactly one
+entry-side analytic probabilistic condition: a relative bound for the
+finite-rank projected direct-Taylor high output.  The formalization makes no
+claim that this remaining high-sector event has been constructed or assigned
+a probability.
+
 ## Verification policy
 
 - Each modified Lean module is checked directly with its own `lake build`
