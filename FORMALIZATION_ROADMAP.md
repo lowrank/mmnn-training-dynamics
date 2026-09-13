@@ -1648,6 +1648,12 @@ finite failure-budget theorem and its combination with the zeroth-order event
 are still to be assembled; no all-order or complex-circle conclusion follows
 from this numerical lemma alone.
 
+The numerical scale is now fixed explicitly as
+`sqrt((512/3) log(2 r s / delta))` for `r` rows and `s` selected positive
+orders, and Lean proves that the resulting factorial-Cauchy threshold has
+the required normalized exponent.  Only the finite union bookkeeping remains
+before this becomes a selected-order probability event.
+
 Three independent finite closures now make the remaining large steps more
 specific.  The full-entry Gaussian budget is bounded by its exact charged
 coordinate count times a common tail cap; a nonzero positive target Fourier
