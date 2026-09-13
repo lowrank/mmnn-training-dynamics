@@ -2147,6 +2147,14 @@ upper bound `⟪C f,f⟫ <= ||f||²`: every outer sine feature has normalized
 This supplies a reusable perturbation scale for a future covariance
 comparison, but cannot furnish the missing lower ridge estimate.
 
+That comparison now has a deterministic operator-norm stability lemma.  Two
+bounded finite `L²` feature families with coordinatewise error at most
+`epsilon` have normalized covariance operators within `2 B epsilon`; for
+the actual outer sine features this becomes `2 epsilon`, since each feature
+has norm at most one.  It is a finite feature-family estimate only: no random
+approximation event, population lower ridge, or stopped-path comparison has
+yet been supplied.
+
 ## Verification policy
 
 - Each modified Lean module is checked directly with its own `lake build`
