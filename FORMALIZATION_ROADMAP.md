@@ -1856,6 +1856,25 @@ disk envelope.  The complex node sum is also separately compressed to
 term.  These are finite-event closures only: they do not give an all-order
 complex analytic tail, include hidden biases, or supply an outer response.
 
+The complex *centred* disk event now also has a logarithmic threshold
+calibration after cardinality compression.  With
+`K = 4 (N + 1)^2 r`, its node threshold is
+`sqrt((8 / 3) exp(2 R) log(8 K / delta))` and its energy threshold is
+`(2 / 3) log(4 r n / delta)`.  Lean verifies the exact real ledger is at
+most `delta`, and transports this through the named `ENNReal` ledger to give
+the centred event real probability at least `1 - delta`.  The disk dependence
+`exp(2 R) / 3` is retained in the proof and has not been absorbed into a
+fictional universal constant.
+
+The hidden bias has now been restored separately.  A finite all-row bias
+event costs exactly `2 r exp(-b^2 / (2 trainableVariance n))`; its complement
+is intersected with the centred disk event.  On the resulting event Lean
+proves a uniform bound for the actual `complexHiddenCoordinate`, equal to the
+centred disk envelope plus `b`, and its failure budget is the centred ledger
+plus that explicit bias tail.  Thus the previous complex result is no longer
+merely centred, although allocating this additional bias term within a final
+all-order budget and controlling the outer rows/field remain open.
+
 Three independent finite closures now make the remaining large steps more
 specific.  The full-entry Gaussian budget is bounded by its exact charged
 coordinate count times a common tail cap; a nonzero positive target Fourier

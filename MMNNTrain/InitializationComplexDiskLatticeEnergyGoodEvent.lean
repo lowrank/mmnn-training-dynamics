@@ -137,8 +137,9 @@ theorem initializationComplexDiskLatticeEnergyGoodEvent_centeredComplexHiddenCoo
         (√energyBound * √(n : ℝ) * Real.exp R) * (2 * R / N) := by
   have hfrequency : ∀ j, |(decodeInitialization z).1.innerFrequency j| ≤ 1 := by
     change ∀ j, |z (.innerFrequency j)| ≤ 1
-    change ∀ j, |z (.innerFrequency j)| ≤ 1 at hz
-    exact hz.1
+    have hfixed := hz.1
+    change ∀ j, |z (.innerFrequency j)| ≤ 1 at hfixed
+    exact hfixed
   simpa using
     norm_initializationCenteredComplexHiddenCoordinate_le_of_actual_complexDiskLattice_energy_mesh
       R 1 nodeBound N hz.2 hR hN (by norm_num) hfrequency i hζ
