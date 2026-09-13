@@ -39,6 +39,7 @@ The modules below compile with Lean `v4.34.0-rc2` and Mathlib
 | Initialization one-coordinate Gaussian tails | `InitializationTails.lean`, `initialization_outerWeight_measure_ge_le` | proved from Mathlib's sub-Gaussian MGF theorem; high-dimensional concentration remains open |
 | Initialization finite Gaussian row tails | `InitializationLinearTails.lean`, `initialization_outerWeight_row_weighted_measure_ge_le` | proved with its exact deterministic variance proxy |
 | Initialization finite row maximum tail | `InitializationMaxTails.lean`, `initialization_outerWeight_row_absTail_measure_le` | proved by a finite union bound for one actual outer-weight row |
+| Initialization outer-weight matrix maximum tail | `InitializationAllOuterWeightTails.lean`, `initialization_outerWeight_matrix_absTail_measure_le` | proved by a finite double-union bound for the actual `n × r` outer-weight block |
 | Initialization outer-row covariance | `InitializationCrossMoments.lean`, `initialization_outerWeight_cross_moment_zero` | proved exactly from product independence and Gaussian moments |
 | Initialization weighted outer-row variance | `InitializationRowVariance.lean`, `initialization_outerWeight_row_weighted_variance` | proved exactly with the common Gaussian variance |
 | Almost-sure compact initialization support | `InitializationUniformSupport.lean`, `ae_mem_fullPeriod_initialization_outerBias` | proved from the actual restricted continuous-uniform coordinate laws |

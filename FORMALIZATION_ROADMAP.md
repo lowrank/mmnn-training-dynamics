@@ -157,6 +157,11 @@ for one row.  These are source-faithful finite-dimensional estimates.  A
 simultaneous all-row/all-block event and the adaptive Gaussian split still
 need their own careful probability accounting.
 
+The corresponding finite double union bound now controls the whole
+initialized outer-weight matrix.  It deliberately covers only that `n × r`
+block; combining parameter families and proving the adaptive good event are
+still separate tasks.
+
 Finally, the generic certificate-to-hitting theorem is specialized to the
 actual finite-product initialization and recursively defined population-GD
 run.  Hence completing the source theorem can only mean constructing its
