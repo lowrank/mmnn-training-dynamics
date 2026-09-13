@@ -1958,10 +1958,19 @@ bound
 `sum_i |outerWeight(k,i)| sum_j |hiddenWeight(i,j)| exp(R) <= M`
 give every output row the disk bound `epsilon + M (2 R / N)`.  Crucially, no
 unconditional outer-row tail is asserted: every charged event remains inside
-`FullGood`, and no probability estimate for this two-layer modulus has been
-proved.  What remains is that modulus tail, outer sine/response assembly, and
-every adaptive or stopped-trajectory estimate; no disk-uniform outer-field
-theorem has been inferred.
+`FullGood`.  An economical probability closure for the displayed modulus is
+now compiled as well.  Intersecting the preceding event with the complement
+of the existing maximum outer-weight-entry tail at threshold `W`, Cauchy--
+Schwarz on each already-controlled hidden row gives
+`M = r W sqrt(energyBound) sqrt(n) exp(R)`.  Its real ledger subtracts the
+literal finite matrix-entry charge
+`sum_k sum_i 2 exp(-W^2 / (2 outerWeightVariance(r)))` from the preceding
+full-hidden/all-output lower bound; it assumes no independence and makes no
+conditional product-tail claim.  This is deliberately a coarse
+coordinatewise-outer event, rather than a rate-calibrated row/field Gaussian
+estimate.  Outer sine/response assembly, useful threshold/degree
+calibration, and every adaptive or stopped-trajectory estimate remain open;
+no disk-uniform outer-field or main-theorem assertion has been inferred.
 
 Three independent finite closures now make the remaining large steps more
 specific.  The full-entry Gaussian budget is bounded by its exact charged
