@@ -1303,6 +1303,14 @@ coercivity premise.  What remains is to provide that raw-residual certificate
 from the high-Gram/target-projection analysis on an event of controlled
 probability, and then to extend control beyond the first update.
 
+That high-Gram handoff is now compiled at the raw residual.  On full entry,
+the direct-Taylor error bound, positive regularization scale, Gram determinant
+lower bound, nonnegative high-Gram margin, and the *raw residual's* relative
+target-projection bound yield the explicit full gradient-energy lower bound
+at the literal first simultaneous update.  These hypotheses remain visible:
+the formalization has not produced their probability estimate, proved the
+relative projection residual, or established a second-step/trajectory bound.
+
 The output-feature covariance used by that comparison is now isolated from
 the full tangent operator: it is the width-normalized finite-rank covariance
 of the direct outer-feature `L²` vectors, with exact PSD, self-adjoint, and
