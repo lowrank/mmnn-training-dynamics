@@ -1399,11 +1399,20 @@ amplitude, and output/response residual bounds aggregate monotonically into
 the Hilbert--Schmidt residual.  An explicit component-residual bound and an
 economical degree/threshold calibration remain the active analytic gap.
 
+After proving the two component residual bounds, it is **27,582** module
+lines, **186** facade-import lines, and **276** audit lines (**28,044 Lean
+lines** total).  For `M >= 10`, both output and response residual components
+are bounded by their actual Cauchy amplitudes times
+`|sqrt(n)^(-1)| sqrt(11) (M+1)^11`; the finite output/response aggregate is
+also exactly factored by `sqrt(n)`.  The next step is substitution into the
+full residual and cancellation of the source normalization, followed by a
+threshold-aware degree choice.
+
 The earlier **25,000--45,000** line estimate was a pre-tail inventory and is
 now obsolete: the current line count is close to its lower endpoint while the
 target parametrix/empirical ridge and stopped-ball tangent/Hessian certificate
 remain largely open.  The revised axiom-free estimate is **32,000--55,000
-Lean lines**, so approximately **4,633--27,633 additional lines** from this
+Lean lines**, so approximately **4,418--27,418 additional lines** from this
 milestone.  Raw line count is not semantic completion; the economic path
 remains direct finite sums, shared interval-integral lemmas, and Mathlib
 probability/analysis theorems rather than a new abstract operator layer.
@@ -1434,6 +1443,9 @@ lake build MMNNTrain.InitializationDirectTaylorCauchyFactorMonotonicity
 lake build MMNNTrain.InitializationFullEntryComplexTaylorH10FactorialRatio
 lake build MMNNTrain.InitializationFullEntryComplexEnvelopeAmplitudeRelation
 lake build MMNNTrain.InitializationFullEntryComplexTaylorH10ResidualAggregation
+lake build MMNNTrain.InitializationFullEntryComplexEnvelopeAggregation
+lake build MMNNTrain.InitializationFullEntryComplexTaylorH10OutputResidualBound
+lake build MMNNTrain.InitializationFullEntryComplexTaylorH10ResponseResidualBound
 ```
 
 Subsequent verification is restricted to modified Lean files.  `AxiomAudit.lean`

@@ -1487,6 +1487,14 @@ Hilbert--Schmidt residual.  The remaining analytic task is now a concrete
 polynomial envelope for those two components and a threshold/degree choice,
 not a hidden finite-sum or factorial identity.
 
+The concrete component envelope is now proved.  At every derivative order
+through ten and every `M >= 10`, each residual component is at most its
+actual complex Cauchy amplitude times
+`|sqrt(n)^(-1)| sqrt(11) (M+1)^11`; the output/response square-root
+aggregation factors exactly by `sqrt(n)`.  Thus the remaining tail work is
+strictly the final substitution/cancellation and its threshold-aware degree
+calibration, not a missing derivative or finite-sum estimate.
+
 Three independent finite closures now make the remaining large steps more
 specific.  The full-entry Gaussian budget is bounded by its exact charged
 coordinate count times a common tail cap; a nonzero positive target Fourier
