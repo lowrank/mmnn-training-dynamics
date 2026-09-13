@@ -712,8 +712,9 @@ only then does the selected finite order/row union need a conditional version.
 That integration is now completed for one row and one positive order: the
 simultaneous initialization event consisting of the unit-frequency block
 support and the tail exceedance has the explicit ENNReal probability bound.
-The support intersection is retained deliberately; the next exact step is to
-remove it with the established almost-sure support before taking finite unions.
+The almost-sure support has now removed that intersection, yielding the
+unconditional one-row, one-order initialization tail.  The remaining discrete
+tail task is its finite union over the selected orders and rows.
 
 The same scale now survives the finite combinatorial step: all hidden rows
 and any selected finite set of positive orders have the corresponding

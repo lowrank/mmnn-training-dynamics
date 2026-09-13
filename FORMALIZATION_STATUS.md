@@ -106,6 +106,7 @@ The modules below compile with Lean `v4.34.0-rc2` and Mathlib
 | Uniform fixed-block hidden Taylor conditional kernel tail | `InitializationUniformFixedHiddenTaylorConditionalTailTransport.lean`, `uniformFixedBlockHiddenTaylorConditionalKernel_absTail_measure_le` | proved: the named regular conditional kernel is the fixed-block Gaussian-row pushforward and obeys its exact one-order two-sided tail at each block; no support-uniform simplification, integration over the block, order/row union, net, circle, or outer claim |
 | Uniform fixed-block conditional hidden Taylor tail | `InitializationUniformFixedHiddenTaylorKernelUniformTail.lean`, `uniformFixedBlockHiddenTaylorConditionalKernel_absTail_measure_le_four_pow_div_three` | proved: on the measurable unit-frequency fixed-block support, the named conditional kernel has the explicit one-row, one-positive-order `4^m / 3` tail; no integration, union, circle, or outer claim |
 | Integrated uniform fixed-block hidden Taylor tail | `InitializationUniformFixedHiddenTaylorIntegratedTail.lean`, `initialization_uniformFixedBlockHiddenTaylorLinearFunctional_absTail_inter_unitEvent_le` | proved: the support-intersected one-row, one-positive-order event has its explicit initialization-law ENNReal bound by conditional-kernel integration; it does not yet remove the a.s. support intersection, union, or control a circle/outer layer |
+| Unconditional uniform fixed-block hidden Taylor tail | `InitializationUniformFixedHiddenTaylorUnconditionalTail.lean`, `initialization_uniformFixedBlockHiddenTaylorLinearFunctional_absTail_measure_le_four_pow_div_three` | proved: the unit-frequency fixed-block support holds a.e., so one row and one positive order have the unconditional explicit initialization-law `4^m / 3` tail; no finite union, circle, or outer claim |
 | Conditional-kernel event integration | `ConditionalKernelTailIntegration.lean`, `HasCondDistrib.measure_inter_preimage_le_mul` | proved: any measurable conditional-kernel bound on a conditioning set transports to its simultaneous event probability by an exact restricted-kernel integral; it asserts no MMNN-specific tail or concentration estimate |
 | Outer-weight row conditional Gaussian law | `InitializationOuterWeightRowConditionalLaw.lean`, `initialization_outerWeightRowVector_hasCondDistrib` | proved: every initialized outer-weight row is jointly Gaussian, independent of its complete complementary coordinate tuple, and has its unconditional law as a constant conditional distribution; no analytic outer-column linear functional, tail, or adaptive assertion |
 | Full-entry direct Taylor `H^10` column tails | `InitializationFullEntryH10TaylorTail.lean`, `fullEntryEvent_normalizedIntervalH10Norm_sub_outerFeature_sourceTaylorPolynomial_le` | proved: the full-entry coordinate thresholds replace all actual outer/response derivative envelopes by deterministic finite `H^10` direct-Taylor bounds, column by column; no field aggregation, Legendre projection, analytic rate, or `n^-20` assertion |
@@ -1037,8 +1038,14 @@ Lean lines** total).  The one-row/order support-intersected event now has an
 actual initialization-law bound; removing the almost-sure support intersection
 and forming the finite conditional union remain open.
 
+After removing the support intersection, it is **22,719** module lines,
+**186** facade-import lines, and **276** audit lines (**23,181 Lean lines**
+total).  One randomized fixed block, row, and positive order now have the
+unconditional explicit tail; only the finite union and the complex/outer
+closures remain on this analytic branch.
+
 An axiom-free formalization of the entire source theorem is still estimated at
-**25,000--45,000 Lean lines**, so approximately **1,910--21,910 additional
+**25,000--45,000 Lean lines**, so approximately **1,819--21,819 additional
 lines** from the current milestone.  The range is intentionally wide: the
 unformalized conditional Gaussian split, finite target parametrix/empirical
 ridge, and uniform stopped-ball tangent/Hessian analysis dominate both proof
@@ -1049,7 +1056,7 @@ rather than a new abstract operator layer.
 ## Reproduce verification
 
 ```sh
-lake build MMNNTrain.InitializationUniformFixedHiddenTaylorIntegratedTail
+lake build MMNNTrain.InitializationUniformFixedHiddenTaylorUnconditionalTail
 ```
 
 Subsequent verification is restricted to modified Lean files.  `AxiomAudit.lean`
