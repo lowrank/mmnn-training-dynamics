@@ -376,10 +376,15 @@ matrices selected from the all-outer-free environment now has an explicit
 conditional kernel for its actions on every outer row simultaneously, with a
 proved conditional-distribution identity and fiber evaluation formula.  Its
 frozen all-matrix kernel is now jointly Gaussian by one finite linear image.
-All-matrix independence is intentionally not claimed yet: the available
-same-row and cross-row split facts still need a finite `PiLp` covariance
-aggregation.  The immediate next reuse is to combine this kernel with the
-cross-block split once the actual phase projector coordinates are constructed.
+For a fixed subspace, the `Fin 2 × Fin n` family of all tangential and normal
+Euclidean row components is now `iIndepFun`, by a joint Gaussian image and
+the same-row/cross-row covariance split.  This is the finite all-row
+independence statement actually needed before grouping components.  A
+function-space `IndepFun` packager for the two matrices is still not named,
+because its direct `PiLp` transport is only a representation issue.  The
+immediate substantive next step remains construction of the actual measurable
+phase-projector coordinates, after which the existing all-row kernel can use
+this componentwise split.
 
 The final deterministic shell handoff is now named at the exact score-energy
 level: either a point or a compactified-chord lower section `q` implies that
