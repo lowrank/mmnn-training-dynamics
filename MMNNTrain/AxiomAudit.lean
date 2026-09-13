@@ -60,6 +60,8 @@ contains no user axioms for the three exported theorems below. -/
 #print axioms MMNNTrain.initialization_fullEntry_measure_lower_bound
 #print axioms MMNNTrain.fullEntryEvent_decoded_remainingTrainable_bounds
 #print axioms MMNNTrain.fullEntryEvent_abs_decodedInitialization_residual_le
+#print axioms MMNNTrain.fullEntryEvent_abs_decodedInitialization_residual_sub_le_scalar
+#print axioms MMNNTrain.fullEntryEvent_abs_decoded_tangentKernel_le
 #print axioms MMNNTrain.initialization_outerWeight_row_weighted_variance
 #print axioms MMNNTrain.initialization_outerWeight_cross_moment_zero
 #print axioms MMNNTrain.initialization_outerWeight_second_moment

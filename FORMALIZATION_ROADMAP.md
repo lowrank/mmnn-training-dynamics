@@ -192,6 +192,12 @@ pointwise envelopes `B + n A` and `B + n A + target.coefficientSum`.  These
 will be the deterministic boundedness input for any first-kick integral
 estimate, while the lower shell geometry remains entirely unproved.
 
+The same full event now reduces the network source chord to the explicit
+finite scalar `n^2 r A W H` and adds the target chord scalar for the residual.
+Its tangent-kernel cross envelope is also inherited verbatim.  These are
+upper regularity estimates only: they deliberately do not assert the lower
+chord geometry or positive spectral lower bound needed by the first update.
+
 Integrating the same pointwise envelope gives a deterministic population-loss
 upper bound.  It is an exact entry-energy bookkeeping tool, not a proof that
 the randomly initialized loss has the manuscript's desired small constant.
