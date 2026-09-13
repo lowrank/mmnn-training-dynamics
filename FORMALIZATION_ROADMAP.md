@@ -623,6 +623,10 @@ The same fixed-pair upper tail has now been unioned across the `r` hidden
 rows, with literal prefactor `2*r`.  No source mesh or interpolation is
 present yet, so this still does not control all source pairs or establish any
 shell geometry.
+For any prescribed finite source set, the ordered site-pair version is also
+checked, with the explicit `2*r*sites.card^2` prefactor.  This is a literal
+grid union only; passing from those sites to an interval needs a deterministic
+interpolation event and remains open.
 
 The scalar Gaussian-square average needed for a later row-by-row collapse is
 also proved exactly: for a centered `gaussianReal` of variance `v` and
