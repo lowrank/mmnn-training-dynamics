@@ -506,8 +506,14 @@ For each scalar component, the degree-span bridge now also instantiates that
 minimum directly: the shifted-Legendre star-projection error is bounded by
 the error of any affine degree-`≤ M` polynomial candidate.  This avoids a
 second projection proof when the analytic candidate is eventually available;
-it does not turn scalar candidates into the simultaneous output/response
-Hilbert-field candidate required by the source.
+it does not determine the source-specific simultaneous output/response
+candidate required by the source.
+
+The accompanying finite assembly is now compiled: canonical linear component
+injections map scalar shifted-Legendre members to the Hilbert subspace, and a
+finite sum of degree-bounded polynomial components is therefore in the exact
+compression subspace.  The remaining analytic task is to construct those
+polynomials from the actual source field and prove their norm error.
 
 For every fixed non-amplitude environment, the Gaussian part of the displayed
 finite split is now a direct Mathlib consequence rather than a new
