@@ -11,12 +11,14 @@ import MMNNTrain.GradientInterface
 import MMNNTrain.HorizonComparison
 import MMNNTrain.Initialization
 import MMNNTrain.InitializationIndependence
+import MMNNTrain.InitializationLinearTails
 import MMNNTrain.InitializationMarginals
 import MMNNTrain.InitializationMoments
 import MMNNTrain.InitializationTails
 import MMNNTrain.InitializationUniformSupport
 import MMNNTrain.InitializationPhaseCorrelation
 import MMNNTrain.InitializedRun
+import MMNNTrain.InitializedMainTheorem
 import MMNNTrain.InnerKernel
 import MMNNTrain.InnerKernelRegularity
 import MMNNTrain.LineNetworkRegularity
@@ -34,6 +36,7 @@ import MMNNTrain.ResidualFirstVariation
 import MMNNTrain.Run
 import MMNNTrain.Schedule
 import MMNNTrain.ScheduleParameters
+import MMNNTrain.StoppedPath
 import MMNNTrain.TargetRegularity
 import MMNNTrain.TangentIntegrability
 import MMNNTrain.TangentKernel

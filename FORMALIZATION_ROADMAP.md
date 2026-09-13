@@ -101,6 +101,18 @@ multivariate and adaptive: it needs finite-dimensional concentration, the
 shell event, and the conditional Gaussian split, not another scalar-tail or
 one-coordinate phase wrapper.
 
+A deterministic weighted row sum now has the exact summed Gaussian variance
+proxy and its Chernoff tail bound.  This is the reusable finite-dimensional
+input for the outer-row part of the entry event; it does not control the
+adaptive fields.  The stopped-path energy calculation now also yields the
+actual Euclidean ball-radius conclusion after its displayed scalar budget.
+
+Finally, the generic certificate-to-hitting theorem is specialized to the
+actual finite-product initialization and recursively defined population-GD
+run.  Hence completing the source theorem can only mean constructing its
+specific certificate on this exact experiment; no abstract outcome model is
+left in the final logical bridge.
+
 ## Current verified boundary
 
 The first milestone establishes the scalar recurrence, the exact logarithmic

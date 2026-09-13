@@ -32,6 +32,7 @@ The modules below compile with Lean `v4.34.0-rc2` and Mathlib
 | Initialization coordinate independence and pair laws | `InitializationIndependence.lean`, `initialization_pair_hasLaw` | proved from Mathlib's finite product measure |
 | Initialization Gaussian first and second moments | `InitializationMoments.lean`, `initialization_outerWeight_variance` | proved from Mathlib's exact Gaussian laws |
 | Initialization one-coordinate Gaussian tails | `InitializationTails.lean`, `initialization_outerWeight_measure_ge_le` | proved from Mathlib's sub-Gaussian MGF theorem; high-dimensional concentration remains open |
+| Initialization finite Gaussian row tails | `InitializationLinearTails.lean`, `initialization_outerWeight_row_weighted_measure_ge_le` | proved with its exact deterministic variance proxy |
 | Almost-sure compact initialization support | `InitializationUniformSupport.lean`, `ae_mem_fullPeriod_initialization_outerBias` | proved from the actual restricted continuous-uniform coordinate laws |
 | Sampled exact population-gradient experiment | `InitializedRun.lean`, `initializedPopulationGradientRun_hiddenCoordinate_one_eq_integral_innerKernel` | proved pointwise on the actual finite-product sample space; no concentration claim |
 | Full-period sine phase correlation | `InitializationPhaseCorrelation.lean`, `initialization_outerBias_sin_add_mul_sin_add_integral` | proved for every actual initialized outer-phase coordinate |
@@ -42,7 +43,7 @@ The modules below compile with Lean `v4.34.0-rc2` and Mathlib
 | Concrete scheduled MMNN run and its loss trace | `Run.lean`, `ScheduledMMNNRun.lossTrace` | defined and nonnegativity proved |
 | Post-entry reindexing of the exact update | `ScheduledMMNNRun.postEntry_exact_update` | proved |
 | Exact one-step post-entry parameter movement | `EntryMovement.lean`, `postEntry_distanceSq_step_le` | proved; only a gradient-norm estimate remains model-specific |
-| Post-entry weighted-energy path budget | `PostEntryPath.lean`, `trainableEuclideanDistance_postEntry_le_pathLength` | proved through the true Euclidean endpoint bridge |
+| Post-entry weighted-energy path budget | `StoppedPath.lean`, `trainableEuclideanDistance_postEntry_le_of_manuscript_budget` | proved through the true Euclidean endpoint and scalar-radius bridge |
 | Repeated post-entry contraction | `OneStepDescent.power_bound` | proved |
 | Two-stage learning-rate schedule | `learningRate_zero`, `learningRate_postEntry_bounds` | proved |
 | Concrete kick/limit/rate interpolation formulas | `ScheduleParameters.lean` | proved, conditional only on the large-width kick comparison |
@@ -54,6 +55,7 @@ The modules below compile with Lean `v4.34.0-rc2` and Mathlib
 | First hit by that horizon | `hitsBy_paperHorizon`, `exists_firstHitBy` | proved |
 | High-probability event transfer | `highProbability_paperFirstHitting` | proved |
 | Fixed iteration horizon conclusion | `highProbability_boundedFirstHitting` | proved from an explicit uniform-horizon certificate |
+| Certificate theorem on the actual initialized MMNN experiment | `InitializedMainTheorem.lean`, `highProbability_initializedMMNN_paperFirstHitting` | proved; the concrete certificate construction remains open |
 | Entry, rank, step, and time exponent formulas | `ExponentLedger.lean` | selection margins and the worked ledger example proved |
 
 `paperHorizon` is exactly the manuscript's
