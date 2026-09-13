@@ -401,6 +401,14 @@ its range, and its fixed-point identities.  The next step remains genuinely
 quantitative: a population covariance/profile parametrix and then its uniform
 empirical ridge comparison; neither follows from this finite geometry.
 
+For the nonconstant branch, the centered-coordinate synthesis now has an
+explicit a.e. pointwise representative and a checked finite-dimensional
+`L²`-to-`C⁰` squared envelope.  With centered energy `E > 0` and coefficient
+envelope `C`, it is bounded by `(2 + 2 C²/E) ||f||²` pointwise a.e.  This is
+only the fixed-target norm-equivalence ingredient used by a future cutoff
+parametrix; it provides neither a derivative bound nor a covariance, shell,
+or ridge estimate.
+
 The direct-Taylor high-sector output Gram has now been restricted exactly to
 those two target coordinates.  Its target quadratic form is a concrete
 weighted `2 × 2` Gram matrix (the Gram of the adjoint high map on `1` and the
@@ -528,6 +536,16 @@ comparison, with the population parametrix, uniform covariance concentration,
 and Loewner comparison deliberately retained as hypotheses.  It neither
 constructs the population operator nor proves the empirical ridge estimate.
 
+The preceding empirical-order step is now also explicit: an operator-norm
+error `||C_emp - C_pop|| ≤ epsilon ≤ mu/2` yields the exact shifted quadratic
+order `C_pop + (mu/2) I ≤ C_emp + mu I`.  A separate assumption-explicit
+composition then turns the required empirical-resolvent-versus-population-
+resolvent quadratic order into the displayed parametrix ridge bound.  The
+last inversion-order implication is intentionally not hidden: the available
+Mathlib C-star inverse-order API is complex-Hilbert, whereas these operators
+act on real `L²`; a valid real proof or a checked complexification remains
+open, as do concentration and the population parametrix.
+
 The exact output field is now also `bias • 1 + outerFeatureSynthesis amplitude`
 in normalized `L²`, and the output covariance maps into the span of those
 features.  Consequently the source's low-residual mechanism cannot be
@@ -550,6 +568,20 @@ Fubini now also gives the corresponding full-period sine covariance whenever
 the offsets are measurable functions of an independent base factor.  These
 two small interfaces will be reused rather than re-proving product-measure
 algebra in the eventual conditional calculation.
+The exact finite-product version is now proved for a chosen initialized outer
+bias: offsets may be arbitrary measurable functions of *all* remaining
+coordinates, and averaging that bias replaces the sine product by one half
+the cosine of their difference.  This is the legitimate non-adaptive phase
+step toward a population kernel.  It does not apply to an offset selected
+using that phase through training, nor does it supply the shell-uniform or
+quantitative profile bounds.
+The actual initialized outer phase is now factored through this interface:
+its offset excluding row `k`'s own bias is a measurable explicit finite sum,
+so the same-row raw output-feature correlation is exactly the expectation of
+one half the cosine of the two offset difference.  This removes the last
+scalar phase-average shortcut from the population-kernel route.  Averaging
+the remaining weights and proving the shell-localized Gaussian profile are
+still separate analytic work.
 The output-amplitude block is additionally packaged as its exact finite
 joint Gaussian vector, while the real Gaussian characteristic identities give
 the sine/cosine moments required after a valid split.  We will use Mathlib's
