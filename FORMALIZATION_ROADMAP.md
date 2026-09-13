@@ -465,6 +465,30 @@ only a distributional reduction: proving that its covariance has a uniform
 positive fifth eigenvalue, choosing the coefficients from the point/chord
 charts, and deriving a small-ball bound all remain open.
 
+The finite-dimensional singular-value handoff is now also explicit.  A
+strictly positive zero-indexed fifth singular value of any finite real
+linear map gives a range of dimension at least five, and Mathlib supplies the
+corresponding positive squared eigenvalue of its domain Gram operator
+`T^* T`.  This is deliberately only an algebraic consequence of a supplied
+margin: it neither constructs the five response coordinates nor transfers
+the conclusion to the manuscript's codomain covariance `H H^*`.
+
+At the scalar level, the literal normal matrix response in every frozen
+environment is now identified pointwise with the already formalized
+fixed-subspace normal surrogate.  Consequently its variance can be read from
+that surrogate once its conditional fiber is pushed forward.  This exact
+rewriting still gives no positive lower bound: establishing one uniformly for
+five chart-selected responses is the unresolved covariance theorem.
+
+The economical small-ball continuation is now fixed: do not develop a
+multivariate Gaussian density.  It suffices for the covariance provider to
+produce five orthogonal response coordinates with independent Gaussian laws
+and variances at least `s^2`; the scalar Gaussian interval-density bound and
+finite product independence then give the required five-coordinate box bound
+of order `(u / s)^5`.  Mathlib has the scalar Gaussian and independence APIs
+needed for that reduction, but no ready theorem converting the manuscript's
+`H^* H` singular-value margin into those five codomain covariance coordinates.
+
 The final deterministic shell handoff is now named at the exact score-energy
 level: either a point or a compactified-chord lower section `q` implies that
 the corresponding squared simultaneous hidden displacement is at least
@@ -2112,6 +2136,15 @@ that a fixed polynomial times a geometric sequence tends to zero.  This is
 only a nonquantitative inhabitation result.  In particular, it neither proves
 the manuscript's logarithmic degree scale nor repairs the exponentially coarse
 full-entry amplitude identified below.
+
+The scalar calibration is now explicit as well.  The strictly positive
+full-entry amplitude is inserted into the existing logarithmic
+geometric-times-polynomial degree lemma, yielding a parameter-only degree at
+every positive tolerance.  Its certificate feeds the actual Euclidean
+direct-Taylor error and direct-Taylor null-sector operator bounds, rather
+than merely producing an existential degree.  Because that degree still uses
+the coarse full-entry amplitude, this is not a proof of the manuscript's
+`O(log n)` schedule or its high-probability analytic-tail claim.
 
 ### Analytic-tail rate audit
 
