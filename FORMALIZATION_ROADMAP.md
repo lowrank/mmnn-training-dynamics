@@ -646,6 +646,10 @@ nonnegative `c`, the integral of `exp(-c*x^2/2)` is
 the one-dimensional analytic identity; it does not supply the joint
 conditioning, independence, or chord lower bound needed for a population
 profile.
+Its deterministic one-hidden-row specialization is now compiled with the
+literal row-linear variance `trainableVariance * sum_j a_j^2`.  The remaining
+step is to multiply those exact factors across independently exposed rows;
+no cross-row factorization is claimed by this one-row theorem.
 The output-amplitude block is additionally packaged as its exact finite
 joint Gaussian vector, while the real Gaussian characteristic identities give
 the sine/cosine moments required after a valid split.  We will use Mathlib's
