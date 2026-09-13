@@ -1921,6 +1921,20 @@ It remains pointwise and conditional: integrating a useful uniform proxy,
 covering a complex disk, handling outer sine/response assembly, and all
 adaptive GD uses are separate obligations.
 
+The full generic tail ladder is now compiled.  If a complementary-environment
+complex coefficient vector is bounded coordinatewise in norm by a positive
+`H`, each real/imaginary outer-row variance proxy is at most `H^2 / 3` and
+the conditional complex norm tail is at most
+`4 exp(-(epsilon / 2)^2 / (2 (H^2 / 3)))`.  The proof treats a zero component
+proxy correctly by widening its sub-Gaussian MGF to the positive envelope,
+rather than substituting into a reciprocal denominator.  A generic
+conditional-to-unconditional transport, and its fixed-complex-hidden-point
+specialization, then convert any such uniform kernel cap to the literal
+initialized outer-row sum.  This still leaves the key realization step:
+translate the high-probability full-hidden disk event into a
+complementary-environment uniform coefficient bound and make the bound
+simultaneous over a disk before using a row or output union.
+
 Three independent finite closures now make the remaining large steps more
 specific.  The full-entry Gaussian budget is bounded by its exact charged
 coordinate count times a common tail cap; a nonzero positive target Fourier
