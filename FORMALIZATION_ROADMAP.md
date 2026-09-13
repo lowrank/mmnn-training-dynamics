@@ -3595,6 +3595,14 @@ energy-and-cap reduction: it proves neither of those deterministic bounds for
 the cosine covariance, nor a net, operator concentration, or fifth-minor
 margin.
 
+The same reduction is now wired directly to one frozen cosine-covariance
+direction: total squared feature-overlap energy, a coordinatewise squared
+overlap cap, and the same strict separation produce the explicit `m`-power
+tail for `n * <R_xi f, f>`.  Thus a future covariance proof can provide
+energy-and-cap estimates instead of a manually selected support.  It is still
+one fixed direction and does not prove these estimates, a covering argument,
+or any operator lower bound.
+
 That support-floor tail is now transported to a fixed quadratic direction of
 the frozen standardized cosine covariance.  Its hypothesis is exactly a
 lower floor for the squared cosine-feature overlaps on the named support, so
