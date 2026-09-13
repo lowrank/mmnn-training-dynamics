@@ -61,6 +61,7 @@ The modules below compile with Lean `v4.34.0-rc2` and Mathlib
 | Shifted-Legendre finite Gaussian analysis | `InitializationShiftedLegendreTests.lean`, `initialization_outputAmplitudeVector_hasGaussianLaw_shiftedLegendreAnalysis` | proved: Mathlib's shifted-Legendre polynomials provide fixed continuous normalized-`L²` test families and their joint finite coefficient law; no orthogonality, projection error, or Sobolev approximation assertion |
 | Componentwise Hilbert shifted-Legendre compression | `InitializationAmplitudeL2HilbertFields.lean`, `InitializationShiftedLegendre{L2,Hilbert}Projection.lean`, `finrank_range_initialShiftedLegendreL2HilbertCompression` | proved: the output/response fields are a `PiLp 2` Hilbert direct sum, whose genuine finite componentwise Legendre projection has rank at most `(r + 1)(M + 1)` and a finite Borel Gaussian image; no `H^10` tail or singular-threshold assertion |
 | Standardized source-amplitude bridge | `InitializationAmplitudeStandardization.lean`, `initialization_standardizedOutputAmplitudeVector_hasLaw_pi` | proved: at positive width `xi = sqrt n A_0` has exact product law `N(0, I / 3)`, and the source `L_0` and `S_0` maps are its exact `n^(-1/2)` rescalings of the physical Hilbert maps; no `H^10` compression or SVD projector |
+| Euclidean source compression and singular-value ledger | `InitializationAmplitude{EuclideanDomain,SourceSingularValues}.lean`, `card_support_sourceShiftedLegendreL2HilbertEuclideanSingularValues_le` | proved: the source-normalized compression is transferred from raw coordinates to `EuclideanSpace R (Fin n)`, with Mathlib’s ordered nonnegative singular values and at most `(r + 1)(M + 1)` nonzero values; no singular vectors, threshold projectors, or conditional split |
 | Initialization Gaussian first and second moments | `InitializationMoments.lean`, `initialization_outerWeight_variance` | proved from Mathlib's exact Gaussian laws |
 | Initialization one-coordinate Gaussian tails | `InitializationTails.lean`, `initialization_outerWeight_measure_ge_le` | proved from Mathlib's sub-Gaussian MGF theorem; high-dimensional concentration remains open |
 | Initialization finite Gaussian row tails | `InitializationLinearTails.lean`, `initialization_outerWeight_row_weighted_measure_ge_le` | proved with its exact deterministic variance proxy |
@@ -292,6 +293,17 @@ not to an unnormalized coefficient representation.  This still supplies no
 Sobolev tail, finite-SVD projector, conditional independence, or adaptive
 entry estimate.
 
+The finite SVD must also use the right domain geometry.  The raw Lean type
+`Fin n -> R` has a product/sup norm, so it cannot be assigned the Euclidean
+inner product used by the manuscript without changing its normed-space
+structure.  The standardized coordinate and both source maps are therefore
+transferred through Mathlib's `EuclideanSpace R (Fin n)` equivalence.  The
+source compression now has Mathlib's decreasing nonnegative singular-value
+sequence, with support cardinality at most `(r + 1)(M + 1)` and zero tail from
+that index.  This is a genuine finite SVD ledger, but it does not construct
+singular vectors or threshold subspaces, so no conditional independence claim
+is available yet.
+
 ## Scale estimate
 
 The line ledger counts module sources under `MMNNTrain/` **excluding** the
@@ -362,8 +374,12 @@ After the standardized source-amplitude bridge it is **14,408** module lines,
 **153** facade-import lines, and **197** audit lines (**14,758 Lean lines**
 total).
 
+After the Euclidean-domain and source-singular-value bridge it is **14,580**
+module lines, **155** facade-import lines, and **202** audit lines (**14,937
+Lean lines** total).
+
 An axiom-free formalization of the entire source theorem is still estimated at
-**25,000--45,000 Lean lines**, so approximately **10,242--30,242 additional
+**25,000--45,000 Lean lines**, so approximately **10,063--30,063 additional
 lines** from this milestone.  The range is intentionally wide: the
 unformalized conditional Gaussian split, finite target parametrix/empirical
 ridge, and uniform stopped-ball tangent/Hessian analysis dominate both proof

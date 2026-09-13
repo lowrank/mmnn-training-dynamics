@@ -452,6 +452,20 @@ The reconstruction lemma shows that feeding `sqrt n A_0` to `L_0` returns the
 physical field exactly.  This is the economical point to pay the scaling cost:
 it preserves the correct Hilbert geometry for the later finite-domain spectral
 step, but asserts neither an `H^10` error nor a singular threshold projector.
+
+That spectral step also requires changing the amplitude *domain* geometry.
+Lean's raw coordinate type `Fin n -> R` uses the product norm, not the
+Euclidean norm of the manuscript's `R^n`, so it has no compatible inner-product
+instance.  The source-normalized field and compression are now transported to
+`EuclideanSpace R (Fin n)` through Mathlib's standard continuous linear
+equivalence.  On this exact Euclidean map, Mathlib supplies an ordered,
+nonnegative singular-value sequence; its positive support is proved to have
+cardinality at most `(r + 1)(M + 1)` and its later values are zero.  This
+reuses the library spectral ledger without pretending that it has supplied a
+threshold singular subspace, singular vectors, or a conditional Gaussian
+factorization.  Those remain the next spectral module; the analytic `H^10`
+tail is an independent prerequisite for transferring this finite split to the
+source theorem.
 To use it at entry we must first prove the relevant reference curve/operator
 factors through the complementary tuple.  The manuscript instead needs a
 larger but source-faithful amplitude split: expose the non-amplitude
