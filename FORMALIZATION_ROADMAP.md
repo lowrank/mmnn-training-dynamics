@@ -454,6 +454,17 @@ on `(environment, P(environment) W)`, without choosing a measurable subspace
 map.  The disintegration interface is therefore closed; the rank-five margin
 and every score small-ball estimate remain open.
 
+The next finite bridge is now compiled as well.  For any number `q` of
+coordinates, explicit row weights and test vectors define a continuous linear
+map from the phase-exposed normal matrix to `Fin q -> ℝ`.  Its actual raw
+sample response has the corresponding mapped conditional kernel given
+`(environment, P(environment) W)`, that kernel is Markov, and each frozen
+fiber is jointly Gaussian.  In particular, the manuscript's five-coordinate
+surrogate has an exact probabilistic container by taking `q = 5`.  This is
+only a distributional reduction: proving that its covariance has a uniform
+positive fifth eigenvalue, choosing the coefficients from the point/chord
+charts, and deriving a small-ball bound all remain open.
+
 The final deterministic shell handoff is now named at the exact score-energy
 level: either a point or a compactified-chord lower section `q` implies that
 the corresponding squared simultaneous hidden displacement is at least
