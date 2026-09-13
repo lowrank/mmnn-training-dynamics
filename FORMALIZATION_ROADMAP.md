@@ -493,6 +493,15 @@ ambient compression-error bound.  This is the economic interface at which a
 future `H^10` Hilbert--Schmidt tail will enter; it is not a claim that the
 source tail has been proved in `L²` or `H^10`.
 
+For every fixed non-amplitude environment, the Gaussian part of the displayed
+finite split is now a direct Mathlib consequence rather than a new
+probability development.  The standardized Euclidean vector has covariance
+`I/3`; the joint Gaussian law of its three fixed projector images and the
+orthogonality of their ranges give mutual independence and the projected
+covariance formula.  The remaining source statement is conditional on a
+random exposed environment, so this fixed-parameter result must not be
+presented as its regular-conditional upgrade.
+
 The direct analytic prerequisite is more costly: Mathlib has the
 shifted-Legendre definitions but no bounded-interval `H^10` projection-tail
 or Bernstein-ellipse theorem.  The source-faithful Legendre proof must thus
