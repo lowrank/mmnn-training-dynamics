@@ -181,6 +181,28 @@ initializationOuterWeightMatrixEnvironmentHiddenTaylorProjectionConditionalKerne
     rw [outerWeightMatrixEnvironmentHiddenTaylorNormalProjectionMatrix_eq_normalProjectionMatrix,
       outerWeightNormalProjectionMatrix_mulVec]
 
+/-- Within every frozen fiber, the normal matrix has a constant conditional law
+after phase exposure. -/
+theorem
+initializationOuterWeightMatrixEnvironmentHiddenTaylorNormal_hasCondDistrib_given_phase
+    (n r M : ℕ) (e : OuterWeightMatrixEnvironment n r) :
+    HasCondDistrib Prod.snd Prod.fst
+      (Kernel.const (Fin n → Fin r → ℝ)
+        ((initializationOuterWeightMatrixEnvironmentHiddenTaylorProjectionConditionalKernel
+          n r M e).map Prod.snd))
+      (initializationOuterWeightMatrixEnvironmentHiddenTaylorProjectionConditionalKernel
+        n r M e) := by
+  let _ : IsFiniteKernel
+      (initializationOuterWeightMatrixEnvironmentHiddenTaylorProjectionConditionalKernel
+        n r M) := by
+    unfold initializationOuterWeightMatrixEnvironmentHiddenTaylorProjectionConditionalKernel
+    unfold initializationOuterWeightMatrixParametricMatrixPairConditionalKernel
+    infer_instance
+  have hIndependent :=
+    initializationOuterWeightMatrixEnvironmentHiddenTaylorProjectionConditionalKernel_fiber_indepFun
+      n r M e
+  exact IndepFun.hasCondDistrib_const hIndependent measurable_fst measurable_snd
+
 end
 
 end MMNNTrain

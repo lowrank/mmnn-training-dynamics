@@ -33,6 +33,18 @@ private theorem compProd_id_prod_const_eq_map_prod
   intro a
   congr 1
 
+/-- Independent measurable variables have the constant conditional law of the second variable. -/
+theorem IndepFun.hasCondDistrib_const
+    {Ω 𝓧 𝓨 : Type*} [MeasurableSpace Ω] [MeasurableSpace 𝓧] [MeasurableSpace 𝓨]
+    {μ : Measure Ω} {X : Ω → 𝓧} {Y : Ω → 𝓨} [IsFiniteMeasure μ]
+    (hIndependent : IndepFun X Y μ)
+    (hX : Measurable X) (hY : Measurable Y) :
+    HasCondDistrib Y X (Kernel.const 𝓧 (μ.map Y)) μ := by
+  refine ⟨(hX.prodMk hY).aemeasurable, ?_⟩
+  change μ.map (fun ω => (X ω, Y ω)) = _
+  rw [Measure.compProd_const]
+  exact hIndependent.map_prod_eq_prod_map_map hX.aemeasurable hY.aemeasurable
+
 /-- An independent input retains its explicit conditional law after a
 measurable transformation which also reads the conditioning parameter. -/
 theorem IndepFun.hasCondDistrib_parametric_map
