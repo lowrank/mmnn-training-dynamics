@@ -914,6 +914,21 @@ summand.  This remains a result about the frozen candidate: no
 surrogate-to-exact nonlinear-score comparison, uniform fifth minor, or
 unconditional chart estimate has been asserted.
 
+The finite surrogate-to-exact comparison is now also available at the
+correct deterministic boundary.  For five continuous score sections and
+selected output coordinates, the literal exact initialized hidden-kick score
+family differs coordinatewise from the full frozen hidden-Taylor candidate by
+the already proved factorial-good-event Taylor budget.  Consequently, on any
+specified good event on which that budget is at most `delta`, the radius-`t`
+exact five-score box is contained in the frozen-candidate radius-`t + delta`
+box; measure monotonicity gives the corresponding upper bound for the
+intersection with that good event.  This is deliberately an
+anti-concentration transfer only.  It does not make the exact nonlinear score
+conditionally Gaussian, bound the comparison budget uniformly, provide the
+good event's probability, construct the five covariance factors, or give the
+uniform fifth-minor/chart certificate still required for an entry-shell
+probability estimate.
+
 The final deterministic shell handoff is now named at the exact score-energy
 level: either a point or a compactified-chord lower section `q` implies that
 the corresponding squared simultaneous hidden displacement is at least
