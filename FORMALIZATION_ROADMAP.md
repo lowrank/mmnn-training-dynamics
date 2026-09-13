@@ -787,6 +787,13 @@ hidden-side obligation is quantitative: turn the all-order Gaussian tail
 schedule into the Cauchy-scale derivative envelope needed for a useful disk
 or direct remainder estimate.
 
+A first all-order schedule is now compiled: the threshold matched to the
+variance scale `4^m / 3` makes the `m`th Gaussian exponent exactly `-m`, and
+the positive-order numerical tail series is finite.  It proves countable
+probability summability economically, but it deliberately does not solve the
+analytic tradeoff: the Cauchy majorant needs a factorial times subunit
+geometric envelope, together with a quantitatively small failure budget.
+
 The same scale now survives the finite combinatorial step: all hidden rows
 and any selected finite set of positive orders have the corresponding
 explicit deterministic-block union bound.  This is the maximal finite
