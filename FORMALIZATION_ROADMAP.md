@@ -810,6 +810,13 @@ remaining transfer through the positive-order subtype and the separate
 zeroth-order hidden-coordinate event are finite bookkeeping obligations, not
 a new analytic growth estimate.
 
+The positive-order restriction is now compiled too, by transporting the
+numerical NNReal series through its real coercion and Mathlib's standard
+subtype summability theorem.  Thus the exact derivative-order index used by
+the hidden event is covered; only its finite row product and the zeroth-order
+component still stand between this schedule and one complete hidden analytic
+good event.
+
 The same scale now survives the finite combinatorial step: all hidden rows
 and any selected finite set of positive orders have the corresponding
 explicit deterministic-block union bound.  This is the maximal finite
