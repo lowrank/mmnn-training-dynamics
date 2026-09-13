@@ -2242,6 +2242,13 @@ geometric-times-polynomial scalar shape as the earlier Cauchy route, with
 the analytic residual reduction; it does not yet select a degree or close a
 probability, covariance, or stopped-path estimate.
 
+The resulting scalar tail now has a named row-energy degree certificate.  On
+the row-energy event it bounds both the Euclidean direct-Taylor error and the
+null sector, and the generic geometric-times-polynomial theorem supplies an
+existential certificate for each fixed positive tolerance.  This is still a
+fixed-parameter existence result—not a logarithmic-width, mesh-compatible,
+or probability-rate selection.
+
 The Cauchy handoff from this event is now compiled as well.  A radius-two
 source circle over `[0,1]` maps under `z |-> 2 z - 1` into the (deliberately
 loose) radius-seven disk.  Consequently the preceding event gives every
