@@ -280,6 +280,20 @@ integral or probabilistic argument.  The essential missing half remains a
 uniform lower anti-concentration estimate for the adaptive kick-score field
 over points and compactified chord sections.
 
+The exact adaptive score field is now isolated before any lower-bound
+argument: `initialHiddenKickPointScore` and
+`initialHiddenKickChordScore` retain both appearances of the initial output
+amplitudes, while the latter is defined as a difference of point scores rather
+than by an unjustified differentiation under the integral.  The squared
+Euclidean point and chord displacements of the actual simultaneous
+`etaKick` update are exactly `r * expansion^2` times the corresponding sum of
+squared scores.  Consequently, a future uniform score lower bound transfers
+directly to first-kick shell geometry without freezing the residual.  This is
+only the deterministic handoff: the source's compressed hidden-phase space,
+conditional orthogonal Gaussian split, uniform fifth-singular-value margin,
+two-dimensional net/small-ball estimate, and surrogate-to-exact comparison
+are still all required for the lower shell.
+
 At the parameter-coordinate level, the hidden bias and hidden weights have
 the sharper exact-step movement ceiling `|eta| (n A W) (B + n A +
 coefficientSum)`.  This is separate from the hidden-curve bound and is the
