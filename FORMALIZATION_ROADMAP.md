@@ -1897,6 +1897,19 @@ must be made complement-measurable and assigned a useful simultaneous
 variance envelope before that row tail can be conditioned, unioned, and used
 for the outer analytic field.
 
+The complex conditional-law machinery is now available at the right
+abstraction boundary.  A measurable complex coefficient map on a
+complementary outer-row environment has an explicit complex conditional
+kernel and a pointwise `epsilon / 2` real/imaginary norm-tail bound; a
+deterministic family of such coefficient vectors also has the literal finite
+union over all output rows.  Moreover, at one fixed complex point the actual
+hidden-coordinate vector has been reconstructed from that complementary
+environment and proved measurable, reusing the existing environment accessors
+rather than duplicating them.  The next step is narrowly identified: apply
+the generic kernel to this actual coefficient vector, then prove a uniform
+complex-disk variance envelope before any finite mesh union.  No adaptive,
+unconditional, or uniform complex-field tail has been claimed here.
+
 Three independent finite closures now make the remaining large steps more
 specific.  The full-entry Gaussian budget is bounded by its exact charged
 coordinate count times a common tail cap; a nonzero positive target Fourier

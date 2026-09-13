@@ -16,7 +16,7 @@ noncomputable section
 
 /-- Embed an initialization coordinate known not to lie in outer-weight row
 `k` into that row's complementary finite environment. -/
-private def outerWeightRowEnvironmentCoordinate {n r : ℕ} (k : Fin n)
+def outerWeightRowEnvironmentCoordinate {n r : ℕ} (k : Fin n)
     (c : InitializationCoordinate n r)
     (hc : ∀ i : Fin r, c ≠ .outerWeight k i) :
     (Finset.univ \ initializationOuterWeightRowCoordinates n r k :
@@ -26,25 +26,25 @@ private def outerWeightRowEnvironmentCoordinate {n r : ℕ} (k : Fin n)
     rcases Finset.mem_image.mp h with ⟨i, -, rfl⟩
     exact hc i rfl⟩⟩
 
-private def outerWeightRowEnvironmentInnerFrequency {n r : ℕ} (k : Fin n)
+def outerWeightRowEnvironmentInnerFrequency {n r : ℕ} (k : Fin n)
     (j : Fin n) :
     ((Finset.univ \ initializationOuterWeightRowCoordinates n r k :
       Finset (InitializationCoordinate n r)) → ℝ) → ℝ :=
   fun e => e (outerWeightRowEnvironmentCoordinate k (.innerFrequency j) (by simp))
 
-private def outerWeightRowEnvironmentInnerPhase {n r : ℕ} (k : Fin n)
+def outerWeightRowEnvironmentInnerPhase {n r : ℕ} (k : Fin n)
     (j : Fin n) :
     ((Finset.univ \ initializationOuterWeightRowCoordinates n r k :
       Finset (InitializationCoordinate n r)) → ℝ) → ℝ :=
   fun e => e (outerWeightRowEnvironmentCoordinate k (.innerPhase j) (by simp))
 
-private def outerWeightRowEnvironmentHiddenBias {n r : ℕ} (k : Fin n)
+def outerWeightRowEnvironmentHiddenBias {n r : ℕ} (k : Fin n)
     (i : Fin r) :
     ((Finset.univ \ initializationOuterWeightRowCoordinates n r k :
       Finset (InitializationCoordinate n r)) → ℝ) → ℝ :=
   fun e => e (outerWeightRowEnvironmentCoordinate k (.hiddenBias i) (by simp))
 
-private def outerWeightRowEnvironmentHiddenWeight {n r : ℕ} (k : Fin n)
+def outerWeightRowEnvironmentHiddenWeight {n r : ℕ} (k : Fin n)
     (i : Fin r) (j : Fin n) :
     ((Finset.univ \ initializationOuterWeightRowCoordinates n r k :
       Finset (InitializationCoordinate n r)) → ℝ) → ℝ :=
