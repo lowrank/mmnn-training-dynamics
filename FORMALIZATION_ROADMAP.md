@@ -489,9 +489,19 @@ finite product independence then give the required five-coordinate box bound
 of order `(u / s)^5`.  The scalar closed-ball bound is now compiled with the
 explicit constant `(sqrt(2*pi) * s)^(-1) * (2*u)`, both for `gaussianReal`
 and for a scalar `HasGaussianLaw`; the `Fin 5` product theorem is also
-compiled from `iIndepFun`.  Mathlib has the needed independence APIs, but no
-ready theorem converting the manuscript's `H^* H` singular-value margin into
-those five codomain covariance coordinates.
+compiled from `iIndepFun`.  Mathlib's jointly-Gaussian zero-covariance theorem
+now closes the remaining generic connector, so diagonal covariance data alone
+feeds that box bound.  What remains is source-specific: no ready theorem
+converts the manuscript's `H^* H` singular-value margin into those five
+codomain covariance coordinates.
+
+The phase-exposed normal-response kernel now consumes this generic result
+directly at `q = 5`: supplied zero off-diagonal response covariances and a
+common coordinate variance floor imply its literal conditional box
+small-ball estimate.  Its joint Gaussian-law premise is already discharged
+by the raw-sample conditional kernel.  Thus the only unproved hypotheses in
+this probabilistic step are exactly the five response covariance identities
+and their uniform positive lower bound.
 
 The final deterministic shell handoff is now named at the exact score-energy
 level: either a point or a compactified-chord lower section `q` implies that
