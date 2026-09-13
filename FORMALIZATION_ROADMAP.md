@@ -3576,6 +3576,12 @@ the squared cosine-feature overlaps with `f`.  This supplies the exact
 fixed-direction lower tail required before a net or matrix argument, but no
 uniform direction, covariance-operator concentration, or fifth-minor margin.
 
+An arbitrary finite external family of such directions can now be unioned
+with its literal sum of fixed-direction Chernoff bounds.  This completes the
+probability bookkeeping a deterministic finite net will need, but does not
+construct a net, establish its covering/Lipschitz property, or control the
+covariance outside the supplied family.
+
 The finite five-score initialization ledger now closes at the literal
 nonlinear score, under one explicitly named frozen-factor certificate.  The
 factorial full-entry event and its countable all-positive-order tail are
