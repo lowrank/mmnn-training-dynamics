@@ -1989,6 +1989,14 @@ Taylor tails with ratio `1/2`.  This remains a columnwise initialization
 closure: an amplitude-weighted finite field, a useful degree schedule, and
 all covariance and stopped-path claims remain separate.
 
+The finite field aggregation is now available in the exact standardized
+source coordinates used by the compression operator.  The output and all
+response `H^10` remainder jets are combined by one finite Hilbert--Schmidt
+square-root sum of their radius-two Cauchy envelopes; no additional analytic
+or probabilistic estimate is used.  This is still only the field envelope:
+substitution into the source compression inequality, quantitative degree
+calibration, covariance, and stopped-path conclusions remain separate.
+
 Three independent finite closures now make the remaining large steps more
 specific.  The full-entry Gaussian budget is bounded by its exact charged
 coordinate count times a common tail cap; a nonzero positive target Fourier
