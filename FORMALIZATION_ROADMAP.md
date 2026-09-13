@@ -526,9 +526,26 @@ so the latter is literally the existing singleton normal-response action with
 phase-exposed coefficients.  This is the manuscript's algebraic
 `tilde Z_v = tilde Z_v^parallel + tilde Z_v^perp` bridge for one scalar
 section, not yet a conditional probability statement: a parameter-dependent
-conditional-map lemma and measurability of those coefficient integrals remain
-before the frozen normal fiber law can be applied.  Uniform point/chord charts,
-the covariance minor, and the small-ball bound remain after that.
+conditional-map lemma and measurability of those coefficient integrals are the
+required next ingredients for applying the frozen normal fiber law.  Uniform
+point/chord charts, the covariance minor, and the small-ball bound remain
+after that.
+
+That conditional-map gap is now closed.  A reusable `HasCondDistrib`
+parameter-dependent mapping lemma takes a measurable function of both the
+conditioning variable and its conditionally distributed input.  Separately,
+the finite hidden-Taylor phase, sine/cosine features, residual, coefficient
+integrand, and coefficient vector are jointly measurable in the outer-free
+environment and exposed tangential matrix.  Combining them gives an exact
+conditional law for the frozen normal-score summand after exposure of
+`(environment, tangential matrix)`: its kernel is the existing normal kernel,
+followed by the deterministic coefficient-dependent action.  The raw
+Taylor-candidate score's exact split identifies this variable as its normal
+summand.  What remains is to identify each fiber of this dependent kernel
+with the existing static normal-response Gaussian kernel, quantify its
+five-dimensional covariance margin uniformly over the point/chord chart, and
+derive the uniform small-ball bound; none of those probability or lower-bound
+claims is made by this bridge.
 
 The finite-dimensional singular-value handoff is now also explicit.  A
 strictly positive zero-indexed fifth singular value of any finite real
