@@ -1408,11 +1408,19 @@ also exactly factored by `sqrt(n)`.  The next step is substitution into the
 full residual and cancellation of the source normalization, followed by a
 threshold-aware degree choice.
 
+After substituting those components into the full residual, it is **27,632**
+module lines, **186** facade-import lines, and **276** audit lines (**28,094
+Lean lines** total).  The complete residual is now bounded by the exact
+`sqrt(n)*sqrt(U^2+r V^2)` expression with both explicit polynomial component
+envelopes.  Only scalar cancellation of `sqrt(n)|sqrt(n)^(-1)|`, amplitude
+simplification, and the resulting degree/threshold calibration remain on
+this tail branch.
+
 The earlier **25,000--45,000** line estimate was a pre-tail inventory and is
 now obsolete: the current line count is close to its lower endpoint while the
 target parametrix/empirical ridge and stopped-ball tangent/Hessian certificate
 remain largely open.  The revised axiom-free estimate is **32,000--55,000
-Lean lines**, so approximately **4,418--27,418 additional lines** from this
+Lean lines**, so approximately **4,368--27,368 additional lines** from this
 milestone.  Raw line count is not semantic completion; the economic path
 remains direct finite sums, shared interval-integral lemmas, and Mathlib
 probability/analysis theorems rather than a new abstract operator layer.
@@ -1446,6 +1454,7 @@ lake build MMNNTrain.InitializationFullEntryComplexTaylorH10ResidualAggregation
 lake build MMNNTrain.InitializationFullEntryComplexEnvelopeAggregation
 lake build MMNNTrain.InitializationFullEntryComplexTaylorH10OutputResidualBound
 lake build MMNNTrain.InitializationFullEntryComplexTaylorH10ResponseResidualBound
+lake build MMNNTrain.InitializationFullEntryComplexTaylorH10ResidualBound
 ```
 
 Subsequent verification is restricted to modified Lean files.  `AxiomAudit.lean`

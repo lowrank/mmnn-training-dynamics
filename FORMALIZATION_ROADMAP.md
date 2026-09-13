@@ -1495,6 +1495,13 @@ aggregation factors exactly by `sqrt(n)`.  Thus the remaining tail work is
 strictly the final substitution/cancellation and its threshold-aware degree
 calibration, not a missing derivative or finite-sum estimate.
 
+Those component estimates are now substituted into the literal full
+Hilbert--Schmidt residual.  The result is exactly `sqrt(n) sqrt(U^2+r V^2)`
+with the displayed explicit output and response polynomial envelopes.  The
+remaining simplifications are scalar source-normalization cancellation and
+the known response/output amplitude relation; only after them can a concrete
+threshold-dependent degree schedule be assessed.
+
 Three independent finite closures now make the remaining large steps more
 specific.  The full-entry Gaussian budget is bounded by its exact charged
 coordinate count times a common tail cap; a nonzero positive target Fourier
