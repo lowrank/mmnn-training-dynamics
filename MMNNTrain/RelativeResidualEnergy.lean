@@ -1,4 +1,5 @@
 import Mathlib.Analysis.Normed.Group.Basic
+import Mathlib.Analysis.SpecialFunctions.Sqrt
 
 /-!
 Deterministic transport of a quadratic energy lower bound across a relative
@@ -54,5 +55,43 @@ theorem relative_residual_energy_lower
       mul_le_mul_of_nonneg_left hnew_sq (mul_nonneg hm hmargin)
     _ = (1 + rho) ^ 2 * (m * (q - 2 * rho) * ‖old‖ ^ 2) := by ring
     _ ≤ (1 + rho) ^ 2 * G := hscaled
+
+/-- Either the new residual is already below the target squared norm, or a
+small absolute displacement supplies the relative movement premise needed for
+the transported energy lower bound. -/
+theorem relative_residual_energy_or_norm_sq_le
+    {E : Type*} [NormedAddCommGroup E] (old new : E)
+    (m q rho D G epsilon : ℝ) (hm : 0 ≤ m) (hepsilon : 0 ≤ epsilon)
+    (hrho : 0 < rho) (hmargin : 0 ≤ q - 2 * rho)
+    (henergy : m * (q * ‖old‖ ^ 2 - 2 * ‖old‖ * D) ≤ G)
+    (hmovement : ‖new - old‖ ≤ D)
+    (hsmall : (1 + rho) * D ≤ rho * Real.sqrt (2 * epsilon)) :
+    ‖new‖ ^ 2 ≤ 2 * epsilon ∨
+      m * (q - 2 * rho) * ‖new‖ ^ 2 ≤ (1 + rho) ^ 2 * G := by
+  by_cases hcaptured : ‖new‖ ^ 2 ≤ 2 * epsilon
+  · exact Or.inl hcaptured
+  right
+  have hnew_gt : Real.sqrt (2 * epsilon) < ‖new‖ := by
+    apply lt_of_not_ge
+    intro hle
+    have hsq : ‖new‖ ^ 2 ≤ Real.sqrt (2 * epsilon) ^ 2 :=
+      (sq_le_sq₀ (norm_nonneg _) (Real.sqrt_nonneg _)).mpr hle
+    rw [Real.sq_sqrt (by linarith)] at hsq
+    exact hcaptured hsq
+  have hnew_le : ‖new‖ ≤ D + ‖old‖ := by
+    calc
+      ‖new‖ = ‖(new - old) + old‖ := by
+        congr 1
+        abel
+      _ ≤ ‖new - old‖ + ‖old‖ := norm_add_le _ _
+      _ ≤ D + ‖old‖ := by linarith
+  have hold_lower : ‖new‖ - D ≤ ‖old‖ := by linarith
+  have hsmall_lt : (1 + rho) * D < rho * ‖new‖ :=
+    hsmall.trans_lt (mul_lt_mul_of_pos_left hnew_gt hrho)
+  have hrelative : D ≤ rho * ‖old‖ := by
+    have hlocal : D < rho * (‖new‖ - D) := by nlinarith
+    exact hlocal.le.trans (mul_le_mul_of_nonneg_left hold_lower hrho.le)
+  exact relative_residual_energy_lower old new m q rho D G hm hrho.le hmargin
+    henergy hmovement hrelative
 
 end MMNNTrain

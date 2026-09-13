@@ -1334,6 +1334,23 @@ residual-movement comparison.  Thus no global finite-rank coercivity or
 unproved trajectory assertion is hidden in the handoff; obtaining those two
 conditions with a useful probability bound is still the active analytic gap.
 
+The relative-movement condition now has the correct first-hitting alternative:
+if the explicit absolute first-kick residual envelope is at most
+`rho / (1 + rho)` times the target residual scale, then either the literal
+post-kick loss has already reached that target or the transported PL bound
+holds.  This turns the relative condition into a deterministic scalar ledger
+condition, rather than a new random analytic estimate.  The high-Gram margin,
+the target-projection certificate, and the target-scale scalar comparison
+still need quantitative verification on the required good event.
+
+The determinant/high-Gram target-projection route has been composed through
+this capture-or-PL alternative.  Thus its first-kick output is now exactly the
+entry bifurcation needed for the main proof: immediate target capture, or a
+quantified post-entry PL inequality.  The target-projection residual,
+high-Gram determinant/margin, and the scalar small-step condition remain
+explicit hypotheses; no probability claim or stopped-trajectory extension has
+been inferred from this deterministic composition.
+
 The output-feature covariance used by that comparison is now isolated from
 the full tangent operator: it is the width-normalized finite-rank covariance
 of the direct outer-feature `L²` vectors, with exact PSD, self-adjoint, and
