@@ -1793,6 +1793,32 @@ paying a coordinatewise or `l¹` maximum.  This improves the deterministic
 complex handoff only; the unproved disk net and stochastic node/bias/outer
 closures remain exactly as above.
 
+The finite real mesh ledger now has an explicit scalar calibration.  For a
+nonempty selected set of orders bounded by `M`, the common node threshold
+`sqrt((2 * 4^M / 3) * log(4 (N + 1) r |orders| / delta))` makes every
+node-row-order tail consume at most its equal share of `delta / 2`; the
+independent all-row-energy threshold `(2 / 3) log(4 r n / delta)` makes its
+tail exactly `delta / 2`.  Lean proves that the resulting *real* finite
+ledger is at most `delta`, subject to the displayed positivity and logarithm
+side conditions.  This deliberately does not assert an all-order or
+rate-compatible selection of `M`, `N`, and `delta`, and it has not yet been
+rewritten through the named good event's `ENNReal` budget.
+
+The complex continuum branch now has a genuine same-disk finite geometry and
+an actual initialization event.  The signed lattice filtered to the
+radius-`R` disk has at most `4 (N + 1)^2` nodes, retains every node in that
+disk, and covers it at radius `2 R / N`.  The lattice-node event is a literal
+finite union over those nodes and hidden rows, combined with the existing
+all-row `l²` energy event; its failure bound is exactly the corresponding
+finite Gaussian node sum plus `2 r n exp(-3 tau / 2)`.  Off that single
+actual event, the centred hidden coordinate is uniformly bounded on the disk
+by the lattice node bound plus
+`sqrt(tau) sqrt(n) Omega exp(Omega R) (2 R / N)`.  The raw finite sum is
+retained rather than prematurely compressed by the cardinality bound.  This
+is still a centred-hidden-coordinate result: hidden biases, a useful
+dimension-dependent complex threshold, outer propagation, and the
+all-order analytic rate remain open.
+
 Three independent finite closures now make the remaining large steps more
 specific.  The full-entry Gaussian budget is bounded by its exact charged
 coordinate count times a common tail cap; a nonzero positive target Fourier
