@@ -1600,9 +1600,11 @@ probabilistic starting point.  Conditional transport at order zero is now
 also compiled: the uniform fixed block is integrated out, and a union at
 half the threshold with the independent hidden bias gives an unconditional
 one-hidden-row tail.  This deliberately uses a simple two-term bound rather
-than an unproved joint Gaussian assertion.  A finite-row union, all positive
-orders, complex-circle control, and outer propagation remain separate and
-are not being inferred from this one-row statement.
+than an unproved joint Gaussian assertion.  The literal finite union over
+all hidden rows is now compiled as well.  It is still only the zeroth order:
+all positive orders, complex-circle control, a rate-calibrated simultaneous
+event, and outer propagation remain separate and are not being inferred from
+this finite initialization statement.
 
 Three independent finite closures now make the remaining large steps more
 specific.  The full-entry Gaussian budget is bounded by its exact charged
