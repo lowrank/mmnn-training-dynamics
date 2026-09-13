@@ -9,11 +9,14 @@ The modules below compile with Lean `v4.34.0-rc2` and Mathlib
 | --- | --- | --- |
 | Fixed/trainable MMNN architecture and rank factorization | `Architecture.lean`, `outerPhase_expanded` | proved |
 | Four-block Euclidean/Frobenius geometry | `TrainableSpace.lean`, `trainableDistanceSq_simultaneousStep` | proved |
+| Directional population-gradient contract | `GradientInterface.lean`, `IsPopulationGradientAt` | defined; concrete differentiability remains open |
 | Normalized interval loss and fixed trigonometric targets | `PopulationLoss.lean`, `populationLossTrace_nonneg` | defined and nonnegativity proved |
 | Target continuity and normalized-measure integrability | `TargetRegularity.lean` | proved |
+| MMNN residual continuity and square-integrability | `ResidualRegularity.lean`, `integrable_residual_sq_trig_normalizedIntervalMeasure` | proved |
 | Exact simultaneous four-block update | `Training.lean`, `IsExactSimultaneousGD` | defined and coordinate equations proved |
 | Concrete scheduled MMNN run and its loss trace | `Run.lean`, `ScheduledMMNNRun.lossTrace` | defined and nonnegativity proved |
 | Post-entry reindexing of the exact update | `ScheduledMMNNRun.postEntry_exact_update` | proved |
+| Exact one-step post-entry parameter movement | `EntryMovement.lean`, `postEntry_distanceSq_step_le` | proved; only a gradient-norm estimate remains model-specific |
 | Repeated post-entry contraction | `OneStepDescent.power_bound` | proved |
 | Two-stage learning-rate schedule | `learningRate_zero`, `learningRate_postEntry_bounds` | proved |
 | Concrete kick/limit/rate interpolation formulas | `ScheduleParameters.lean` | proved, conditional only on the large-width kick comparison |
@@ -47,9 +50,12 @@ The named certificate fields make the remaining work precise:
 - `UniformHorizonCertificate.horizon_bound` must be obtained from the full
   scalar exponent ledger, the entry energy bound, and the final `M_T`
   comparison.
-- The concrete sine network, random initialization, population `L²` loss,
-  and parameter gradient still need definitions.  No claim about their
-  analysis has been encoded as an axiom.
+- The concrete sine network and population `L²` loss are defined, and their
+  residual is continuous and square-integrable on the normalized source
+  interval.  The directional-gradient predicate is defined, but the required
+  pointwise and under-the-integral differentiability calculation remains open.
+  Random initialization and its analysis also remain to be formalized.  No
+  claim about these analytic obligations has been encoded as an axiom.
 
 Thus the project has a proved deterministic/probabilistic closure template,
 not a completed proof of the paper's finite-width theorem.

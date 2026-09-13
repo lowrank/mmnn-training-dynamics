@@ -1,7 +1,10 @@
 import MMNNTrain.Architecture
 import MMNNTrain.Descent
+import MMNNTrain.EntryMovement
 import MMNNTrain.ExponentLedger
+import MMNNTrain.GradientInterface
 import MMNNTrain.PopulationLoss
+import MMNNTrain.ResidualRegularity
 import MMNNTrain.Run
 import MMNNTrain.Schedule
 import MMNNTrain.ScheduleParameters
