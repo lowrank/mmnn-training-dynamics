@@ -4416,6 +4416,13 @@ without further interfaces.  This reduction neither proves continuity or
 measurability of the fifth singular value as an event nor supplies a positive
 lower bound for it.
 
+The same finite trigonometric margin now feeds the existing full-entry
+probability ledger directly.  Consequently a future measurable environment
+event with this margin yields the literal full-entry/lower-residual-shell
+probability bound using only its environment-complement charge and the
+fifth-power small-ball term.  This is still an initialization-shell ledger,
+not the target-projection, ridge, or stopped-GD closure.
+
 The residual floor itself is now a named initialized shell event.  Its
 complement is formally contained in the closed small-residual event, so the
 finite-test conditional small-ball theorem supplies its exact failure charge
