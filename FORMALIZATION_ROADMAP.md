@@ -395,12 +395,13 @@ coordinate. On that environment,
 corresponding `m`th source-rescaled hidden-coordinate derivative at zero. This
 is the literal finite phase/Taylor column field from the manuscript, including
 the hidden-bias contribution at order zero, rather than a surrogate Gram
-matrix. For every fixed subspace, the coordinate matrices of its tangential
-and normal star projections are also defined explicitly, act by `mulVec`
-exactly as the corresponding Euclidean projections, and satisfy `Q = I - P`.
-Thus the remaining selector work is finite and explicit: stratify the phase
-matrix by a deterministic nonzero minor, prove the resulting projector matrix
-measurable, and identify its range with the phase-column span. These results
+matrix. Its associated phase space is now defined exactly as the range of the
+Taylor matrix's Euclidean linear map. For every fixed subspace, the coordinate
+matrices of its tangential and normal star projections are also defined
+explicitly, act by `mulVec` exactly as the corresponding Euclidean
+projections, and satisfy `Q = I - P`. Thus the remaining selector work is
+finite and explicit: stratify the phase matrix by a deterministic nonzero
+minor and prove the resulting coordinate projector measurable. These results
 do not choose that minor, establish a rank-five margin, or prove a small-ball
 estimate.
 
