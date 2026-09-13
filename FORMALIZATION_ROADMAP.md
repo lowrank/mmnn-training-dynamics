@@ -52,6 +52,30 @@ recording precisely what they must prove.
    analytic modules are proved can the source theorem be exported with no
    certificate hypotheses.
 
+## Line estimate and completion boundary
+
+This is a planning estimate, not evidence that the missing results hold.  The
+direct Lean modules currently total about 34,000 lines.  Reusing the existing
+finite-dimensional, measure-theoretic, and calculus results in Mathlib, the
+remaining quantified work is estimated at roughly 45,000--70,000 additional
+Lean lines: about 10--15k for the first-update shell, 12--20k for the
+population/empirical covariance and ridge comparison, 15--25k for the
+conditional all-order analytic field and outer response, 8--12k for the
+stopped-path Hessian/descent closure, and 3--5k for scalar selections and
+final wiring.  Thus a realistic end-to-end development is approximately
+80,000--105,000 lines before generated build artifacts.  This estimate can
+fall only if a directly applicable Mathlib theorem or a prior verified module
+replaces one of those quantitative arguments; it must not be interpreted as
+progress toward the theorem.
+
+Measured by logical closure rather than lines, the project is presently about
+40--45% complete: the exact model, gradient/descent bridge, initialization
+law, many finite tail ledgers, and certificate-to-hitting implication are
+compiled, but none of the four quantitative certificate providers (entry
+shell, covariance/ridge, conditional analytic outer field, stopped-path
+regularity) is complete.  In particular it is not over 50% toward an
+unconditional statement of `thm: main`.
+
 The finite tangent Gram kernel and its positive-semidefinite finite quadratic
 forms are now available without an operator-theory wrapper.  The next
 operator step is to control this concrete kernel along the entry shell, not
@@ -1818,6 +1842,19 @@ retained rather than prematurely compressed by the cardinality bound.  This
 is still a centred-hidden-coordinate result: hidden biases, a useful
 dimension-dependent complex threshold, outer propagation, and the
 all-order analytic rate remain open.
+
+Both finite ledgers are now connected to their actual named good events.  On
+the real branch, the `ENNReal` failure ledger converts exactly to the
+calibrated real expression, so the existing interval event has probability at
+least `1 - delta` under the finite-positive-order, cutoff, and strict
+node-threshold hypotheses.  On the complex branch, the almost-sure
+unit-frequency support is intersected with the complement of the explicit
+disk-lattice/row-energy event, again with probability at least one minus its
+literal `ENNReal` ledger; on that event it yields the stated *centred* hidden
+disk envelope.  The complex node sum is also separately compressed to
+`4 (N + 1)^2 r` times its common one-node tail, retaining the exact energy
+term.  These are finite-event closures only: they do not give an all-order
+complex analytic tail, include hidden biases, or supply an outer response.
 
 Three independent finite closures now make the remaining large steps more
 specific.  The full-entry Gaussian budget is bounded by its exact charged
