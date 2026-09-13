@@ -56,6 +56,7 @@ The modules below compile with Lean `v4.34.0-rc2` and Mathlib
 | Target continuity and normalized-measure integrability | `TargetRegularity.lean` | proved |
 | Positive trigonometric target-mode energies | `TrigonometricOrthogonality.lean`, `normalized_integral_cos_pi_nat_sq` | proved exactly as `1/2` under the normalized source measure |
 | Trigonometric target population-norm envelope | `TargetPopulationBounds.lean`, `populationNormSq_eval_le_coefficient_sum_sq` | proved from coefficient `ℓ¹` control |
+| Trigonometric target source-chord envelope | `TargetChordBounds.lean`, `abs_eval_sub_le_lipschitzEnvelope` | proved from finite Fourier coefficient and frequency weights |
 | MMNN residual continuity and square-integrability | `ResidualRegularity.lean`, `integrable_residual_sq_trig_normalizedIntervalMeasure` | proved |
 | Deterministic trigonometric residual envelope | `ResidualBounds.lean`, `abs_residual_trig_le_outputBias_add_amplitudeSum_add_coefficientSum` | proved from the network and target coefficient envelopes |
 | Deterministic trigonometric population-loss envelope | `PopulationLossBounds.lean`, `populationLoss_trig_le_outputBias_amplitude_coefficient_envelope_sq` | proved from the residual envelope and normalized source measure |

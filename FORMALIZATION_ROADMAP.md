@@ -175,6 +175,11 @@ coefficient `ℓ¹` envelope.  This is useful deterministic input for entry-loss
 bookkeeping but does not impose the source theorem's separate normalization
 assumption on the target structure.
 
+The fixed trigonometric target now also has a finite explicit source-chord
+envelope, obtained directly from Mathlib's sine and cosine Lipschitz bounds.
+It will combine with the MMNN chord estimates in spatial regularity work; it
+does not address target-space parametrix invertibility.
+
 The outer-row Gaussian bookkeeping now includes an exact variance equality
 for every deterministic linear functional and a finite maximum-tail event
 for one row.  These are source-faithful finite-dimensional estimates.  A

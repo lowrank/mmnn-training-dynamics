@@ -52,6 +52,7 @@ import MMNNTrain.ScheduleParameters
 import MMNNTrain.StoppedPath
 import MMNNTrain.TargetRegularity
 import MMNNTrain.TargetPopulationBounds
+import MMNNTrain.TargetChordBounds
 import MMNNTrain.TrigonometricOrthogonality
 import MMNNTrain.TangentIntegrability
 import MMNNTrain.TangentBounds
