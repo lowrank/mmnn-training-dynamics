@@ -1697,6 +1697,24 @@ event.  The required exponential concentration of the initialized row
 library; the existing coordinatewise tail route would recover only the known
 rate-uneconomical bound.  No row-norm probability estimate is claimed here.
 
+For completeness, the exact row-energy expectation and its Markov fallback
+are now compiled: for positive width,
+`P(tau ≤ sum_j hiddenWeight(i,j)^2) ≤ 1/(3 tau)`.  This uses the actual
+Gaussian second moment and Mathlib's Markov inequality rather than a
+coordinate union, but is only polynomial in `tau`.  It is useful for coarse
+integrability bookkeeping and is explicitly **not** an exponential
+concentration replacement or a path to the claimed failure rate.
+
+The random-fixed-block finite grid is now packaged as well.  Its literal
+ENNReal failure sum runs over deterministic sites, hidden rows, and selected
+positive orders, and each summand is the unconditional fixed-point Gaussian
+tail.  The deterministic mesh-good event consumes the complement of the
+fixed-block grid tail plus a separately supplied row-modulus bound, yielding
+the uniform real-interval derivative envelope.  This precisely joins the
+probabilistic finite-site and analytic interpolation interfaces, but its
+modulus budget remains uncalibrated at the required rate; neither a complex
+disk nor an outer response conclusion follows.
+
 Three independent finite closures now make the remaining large steps more
 specific.  The full-entry Gaussian budget is bounded by its exact charged
 coordinate count times a common tail cap; a nonzero positive target Fourier
