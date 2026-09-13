@@ -1395,6 +1395,13 @@ hitting event for the actual initialization law.  This is an end-to-end
 conditional reduction, not the main theorem: construction and probability
 control of that good event are still the outstanding analytic work.
 
+One analytic entry premise is now discharged on full entry.  The existing
+radius-two Cauchy estimate selects an explicit logarithmic direct-Taylor
+degree and supplies the exact source-error bound `delta` required by the
+high-Gram certificate.  This removes no determinant, target-projection, or
+probability requirement, and its fixed-envelope degree has not been shown to
+match the manuscript's economical width-dependent schedule.
+
 The output-feature covariance used by that comparison is now isolated from
 the full tangent operator: it is the width-normalized finite-rank covariance
 of the direct outer-feature `L²` vectors, with exact PSD, self-adjoint, and
