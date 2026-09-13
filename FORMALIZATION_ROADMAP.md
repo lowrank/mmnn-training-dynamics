@@ -1563,6 +1563,18 @@ step is still genuinely probabilistic: establish simultaneous useful row
 amplitudes from the conditional Gaussian laws and insert them into this
 finite aggregation.
 
+The first missing hidden input has also been separated from the old full-entry
+bound.  At Taylor order zero, a hidden coordinate is exactly one Gaussian
+hidden bias plus a finite Gaussian hidden-weight row.  Lean now proves its
+exact variance proxy
+`trainableVariance n * (1 + sum_j sin(phase_j - frequency_j)^2)`, hence the
+one-row bound `((n : ℝ) + 1) * trainableVariance n` and its two-sided tail.
+This replaces the deterministic magnitude `((n : ℝ) + 1) H` as the correct
+probabilistic starting point.  The fixed block is still a deterministic
+parameter in that theorem; conditional transport, finite-row union, and
+outer propagation remain unproved and are not being inferred from this
+one-row statement.
+
 Three independent finite closures now make the remaining large steps more
 specific.  The full-entry Gaussian budget is bounded by its exact charged
 coordinate count times a common tail cap; a nonzero positive target Fourier
