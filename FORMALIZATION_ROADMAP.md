@@ -2063,6 +2063,11 @@ uniformly in the source input.  This is the exact deterministic input a later
 Hessian comparison can reuse; it does not estimate that Hessian or establish
 descent on its own.
 
+The same stopped-path budget consequently controls absolute off-diagonal
+tangent-kernel values by the same envelope at every iterate.  This is just
+the finite positive-semidefinite cross-kernel inequality applied after the
+diagonal bound, so it adds no analytic Hessian or adaptive estimate.
+
 Three independent finite closures now make the remaining large steps more
 specific.  The full-entry Gaussian budget is bounded by its exact charged
 coordinate count times a common tail cap; a nonzero positive target Fourier
