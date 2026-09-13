@@ -4419,9 +4419,12 @@ lower bound for it.
 There is now a fully concrete measurable event candidate for that finite
 problem: a lower threshold on the determinant of the `5 × 5` row Gram of the
 trigonometric analysis matrix.  Its measurability follows from the finite
-determinant expansion into the already measurable coefficient integrals.  No
-unsupported determinant-to-singular-value inference is made: proving a
-quantitative conversion and a favorable probability bound remains required.
+determinant expansion into the already measurable coefficient integrals.  A
+strictly positive threshold now proves that the matrix has row rank five,
+making the covariance-scaled operator onto and its fifth singular value
+pointwise positive.  What remains is quantitative: convert the determinant
+threshold into one uniform positive singular-value lower bound and estimate
+the event probability.
 
 The full-entry lower-residual ledger is now instantiated with this determinant
 event rather than an abstract measurable set.  Its sole margin hypothesis is
