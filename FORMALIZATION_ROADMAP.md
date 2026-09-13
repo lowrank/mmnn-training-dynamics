@@ -1436,6 +1436,14 @@ with the finite full-entry budget.  These reductions identify the unproved
 work precisely: construct a useful majorant and degree schedule, then prove
 the actual population/empirical ridge and stopped-trajectory conditions.
 
+The direct compression is now an actual continuous Euclidean operator, not
+only a raw-coordinate formula.  Its full-entry operator norm is bounded by
+the same finite Cauchy envelope as every fixed vector.  Moreover both output
+and response envelopes factor exactly as `(1/2)^(M+1)` times an explicit
+finite derivative/factorial expression.  This is the right economical
+input for a degree calibration; no logarithmic choice is asserted until the
+remaining expression and threshold dependence are controlled.
+
 Three independent finite closures now make the remaining large steps more
 specific.  The full-entry Gaussian budget is bounded by its exact charged
 coordinate count times a common tail cap; a nonzero positive target Fourier

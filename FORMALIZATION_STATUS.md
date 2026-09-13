@@ -1343,11 +1343,20 @@ per-order exponential majorant yields a good-event lower bound.  Selecting
 such a majorant, a useful Taylor degree, the covariance/ridge comparison,
 and all stopped-trajectory estimates remain open.
 
+After extracting the common Cauchy factor and lifting the error to a
+Euclidean continuous operator, it is **26,811** module lines, **186**
+facade-import lines, and **276** audit lines (**27,273 Lean lines** total).
+Both column envelopes contain the exact factor `(1/2)^(M+1)`, and literal
+full entry bounds the Euclidean direct-compression error in both fixed-vector
+and operator norm by the assembled envelope.  The residual finite
+factorial/threshold expression still requires a justified degree schedule;
+this does not establish covariance, ridge, or GD descent.
+
 The earlier **25,000--45,000** line estimate was a pre-tail inventory and is
 now obsolete: the current line count is close to its lower endpoint while the
 target parametrix/empirical ridge and stopped-ball tangent/Hessian certificate
 remain largely open.  The revised axiom-free estimate is **32,000--55,000
-Lean lines**, so approximately **5,423--28,423 additional lines** from this
+Lean lines**, so approximately **5,189--28,189 additional lines** from this
 milestone.  Raw line count is not semantic completion; the economic path
 remains direct finite sums, shared interval-integral lemmas, and Mathlib
 probability/analysis theorems rather than a new abstract operator layer.
@@ -1364,6 +1373,9 @@ lake build MMNNTrain.InitializationFullEntryDirectTaylorCompressionCauchyBound
 lake build MMNNTrain.InitializationFullEntryComplexTaylorH10EnvelopeSum
 lake build MMNNTrain.TargetCenteredSynthesisNorm
 lake build MMNNTrain.InitializationFullEntryFactorialExponentProbability
+lake build MMNNTrain.InitializationFullEntryComplexTaylorH10EnvelopeFactor
+lake build MMNNTrain.TargetCenteredCoordinateCoercivity
+lake build MMNNTrain.InitializationFullEntryDirectTaylorEuclideanErrorCauchy
 ```
 
 Subsequent verification is restricted to modified Lean files.  `AxiomAudit.lean`
