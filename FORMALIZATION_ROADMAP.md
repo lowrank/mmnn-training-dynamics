@@ -655,10 +655,12 @@ Laplace average is the literal product of the row factors.  This product has
 now been transported through the exact kernel conditioned on the uniform
 fixed block: the entire hidden-chord vector is the pushforward of the
 unchanged hidden-matrix law, and its conditional quadratic average is the
-same literal product with the fixed sine-chord coefficient vector.  Averaging
-that profile over the fixed block and identifying it with the raw outer
-covariance remain separate steps; neither a chord lower bound, a shell event,
-nor an empirical or adaptive estimate follows from this conditional identity.
+same literal product with the fixed sine-chord coefficient vector.  The
+remaining fixed-block averaging has now also been identified exactly with the
+raw same-row outer-feature covariance: it is the fixed-block integral of that
+product, divided by two.  This closes the inexpensive initial population
+profile reduction, but neither a chord lower bound, a shell event, nor an
+empirical or adaptive estimate follows from the identity.
 The output-amplitude block is additionally packaged as its exact finite
 joint Gaussian vector, while the real Gaussian characteristic identities give
 the sine/cosine moments required after a valid split.  We will use Mathlib's
