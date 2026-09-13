@@ -2021,6 +2021,14 @@ their literal finite union-bound terms.  Hence this is an honest initialized
 outer-feature event with a calibrated hidden core, not a selection of the
 remaining thresholds or a high-probability main-theorem estimate.
 
+Those two remaining finite charges now have named logarithmic thresholds as
+well.  The radius-seven output-lattice tail and the outer-weight entry tail
+each equal `delta / 2` at their displayed thresholds, so together with the
+calibrated hidden core the actual outer-feature event has probability at
+least `1 - 2 delta`.  All logarithm-domain and finite-cardinality conditions
+remain explicit.  This is a finite initialization ledger, not yet a choice
+of `delta`, mesh size, or width exponents compatible with the final theorem.
+
 The radius-seven Cauchy field now has its complete deterministic scalar tail:
 the Hilbert--Schmidt envelope factors exactly as `(1/2)^(M+1)` times a
 residual, and the residual is at most
