@@ -489,6 +489,12 @@ This is the exact finite codomain direction package needed by a Gaussian
 covariance argument, but it still does not prove the manuscript's uniform
 singular margin for its source-specific operator.
 
+The same family is now normalized to an orthonormal `Fin 5` codomain family
+without changing its `H H^*` eigen equations or squared lower margin.  This
+matches the coordinate form consumed by the finite Gaussian small-ball
+reduction.  Connecting these abstract directions to the manuscript's
+conditional surrogate covariance remains the still-open analytic step.
+
 At the scalar level, the literal normal matrix response in every frozen
 environment is now identified pointwise with the already formalized
 fixed-subspace normal surrogate.  Pushing the actual phase-exposed conditional
