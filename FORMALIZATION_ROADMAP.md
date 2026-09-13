@@ -348,6 +348,15 @@ its range, and its fixed-point identities.  The next step remains genuinely
 quantitative: a population covariance/profile parametrix and then its uniform
 empirical ridge comparison; neither follows from this finite geometry.
 
+The direct-Taylor high-sector output Gram has now been restricted exactly to
+those two target coordinates.  Its target quadratic form is a concrete
+weighted `2 × 2` Gram matrix (the Gram of the adjoint high map on `1` and the
+centered target), and any lower bound for that matrix transfers to the high
+covariance on the target subspace.  This is the correct finite reduction:
+a finite-rank high map cannot have the overstrong global `L²` lower bound.
+The explicit weighted matrix lower bound remains the unresolved analytic
+parametrix/provider.
+
 The output-feature covariance used by that comparison is now isolated from
 the full tangent operator: it is the width-normalized finite-rank covariance
 of the direct outer-feature `L²` vectors, with exact PSD, self-adjoint, and
