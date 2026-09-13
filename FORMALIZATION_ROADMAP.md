@@ -1115,6 +1115,13 @@ No positive determinant is asserted: in particular, a constant target has
 zero centered coordinate and needs a rank-one treatment rather than an
 invented two-coordinate gap.
 
+The qualitative determinant branch is now explicit as well: because the high
+target Gram is positive semidefinite, any supplied nonzero determinant is
+strictly positive by Mathlib's positive-definiteness criterion.  This can
+consume a future linear-independence proof through the existing determinant
+equivalence, but remains nonquantitative and therefore cannot replace the
+uniform determinant lower bound required for the theorem.
+
 The trace premise is now discharged economically for the direct-Taylor high
 Gram.  The initialized output covariance has norm at most one, and its existing
 direct-Taylor approximation transfers this to

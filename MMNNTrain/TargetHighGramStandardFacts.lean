@@ -45,6 +45,16 @@ theorem directTaylorHighTargetGram_det_ne_zero_iff_linearIndependent
   rw [directTaylorHighTargetGram]
   exact Matrix.det_gram_ne_zero_iff_linearIndependent
 
+/-- A nonzero determinant of the positive-semidefinite high target Gram is
+strictly positive.  This is qualitative and supplies no uniform lower constant. -/
+theorem directTaylorHighTargetGram_det_pos_of_ne_zero
+    (target : RealTrigPolynomial) {n r : ℕ} (e : NonAmplitudeEnvironment n r)
+    (M : ℕ) (τ : ℝ) (hdet : (target.directTaylorHighTargetGram e M τ).det ≠ 0) :
+    0 < (target.directTaylorHighTargetGram e M τ).det := by
+  have hposDef : (target.directTaylorHighTargetGram e M τ).PosDef :=
+    (target.directTaylorHighTargetGram_posSemidef e M τ).posDef_iff_det_ne_zero.mpr hdet
+  exact hposDef.det_pos
+
 end RealTrigPolynomial
 
 end
