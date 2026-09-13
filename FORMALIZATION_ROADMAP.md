@@ -3730,6 +3730,15 @@ This is the exact probabilistic input for the compiled `B^2` net lower form;
 constructing the finite cover and proving the stated uniform energy certificate
 remain open and are not represented as established facts.
 
+The finite-net route has now been moved off the infinite-dimensional ambient
+`L²` sphere, which cannot admit the required finite cover.  Lean proves, via
+Mathlib compactness, existence of a finite unit `delta`-net for every
+finite-dimensional Hilbert space and hence for the scalar shifted-Legendre
+subspace.  This corrects the geometric domain of the net argument.  The result
+has no cardinality/entropy estimate and is not yet transferred through the
+subspace inclusion or an analytic projection-tail bound, so it does not yet
+feed the covariance probability ledger.
+
 The finite five-score initialization ledger now closes at the literal
 nonlinear score, under one explicitly named frozen-factor certificate.  The
 factorial full-entry event and its countable all-positive-order tail are
