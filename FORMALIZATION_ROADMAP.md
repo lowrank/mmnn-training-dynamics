@@ -1322,6 +1322,13 @@ that candidate phase; it still does not turn the sine of a polynomial into a
 finite polynomial, so the outer analytic approximation and field-level
 closure remain genuine obligations.
 
+That sine-Lipschitz transfer is now compiled, using Mathlib's
+`Real.abs_sin_sub_sin_le` directly.  It gives a sourcewise outer-feature tail
+against the sine of the finite hidden-Taylor phase candidate, with no new
+probability loss.  This is a useful nonlinear propagation step but not a
+polynomial approximation: the remaining outer analytic Taylor/field route
+cannot be omitted.
+
 ## Verification policy
 
 - Each modified Lean module is checked directly with its own `lake build`

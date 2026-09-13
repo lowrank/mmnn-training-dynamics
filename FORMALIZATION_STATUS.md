@@ -129,6 +129,7 @@ The modules below compile with Lean `v4.34.0-rc2` and Mathlib
 | Source-interval hidden Taylor tail | `InitializationFullEntryFactorialHiddenSourceTail.lean`, `initializationFullEntryFactorialCauchyHiddenGoodEvent_hiddenCoordinate_abs_sub_sourceTaylorPolynomial_le` | proved: on the full-entry factorial good event, every actual hidden coordinate has its source-interval Taylor-polynomial error at each point of `[-1,1]`; no uniform scalar simplification, outer, or field claim |
 | Uniform source hidden Taylor tail | `InitializationFullEntryFactorialHiddenUniformTail.lean`, `initializationFullEntryFactorialCauchyHiddenGoodEvent_hiddenCoordinate_abs_sub_sourceTaylorPolynomial_le_uniform` | proved: the same hidden source tail has uniform geometric envelope `2 ((n : ℝ) + 1) H 2^(-(M+1))` on `[-1,1]`; no outer affine/sine or field aggregation claim |
 | Full-entry factorial outer-affine tail | `InitializationFullEntryFactorialOuterPhaseTail.lean`, `initializationFullEntryFactorialCauchyHiddenGoodEvent_outerPhase_abs_sub_hiddenTaylorCandidates_le` | proved: the literal finite outer affine phase differs from the weighted sum of the hidden source Taylor candidates by `r W` times the uniform hidden envelope; outer sine, field aggregation, and probability calibration remain separate |
+| Full-entry factorial outer-sine tail | `InitializationFullEntryFactorialOuterSineTail.lean`, `initializationFullEntryFactorialCauchyHiddenGoodEvent_outerFeature_abs_sub_sin_hiddenTaylorCandidates_le` | proved: Mathlib's 1-Lipschitz sine bound transfers the outer-affine error to every actual outer feature; the sine of the finite phase candidate is not thereby a finite polynomial, and field/probability closure remains separate |
 | Taylor-series majorant interface | `InitializationTaylorSeriesMajorant.lean`, `abs_sub_taylorWithinEval_le_of_taylor_expansion` | proved: a central Cauchy-scale derivative envelope bounds Taylor coefficients and, with an explicit exact Taylor-series recovery premise, gives the finite geometric remainder; derivative bounds alone are not promoted to analyticity |
 | Conditional-kernel event integration | `ConditionalKernelTailIntegration.lean`, `HasCondDistrib.measure_inter_preimage_le_mul` | proved: any measurable conditional-kernel bound on a conditioning set transports to its simultaneous event probability by an exact restricted-kernel integral; it asserts no MMNN-specific tail or concentration estimate |
 | Outer-weight row conditional Gaussian law | `InitializationOuterWeightRowConditionalLaw.lean`, `initialization_outerWeightRowVector_hasCondDistrib` | proved: every initialized outer-weight row is jointly Gaussian, independent of its complete complementary coordinate tuple, and has its unconditional law as a constant conditional distribution; no analytic outer-column linear functional, tail, or adaptive assertion |
@@ -1208,11 +1209,18 @@ lines (**25,148 Lean lines** total).  The finite `r W` amplification is now
 an explicit proved bound; outer sine, field synthesis, and the analytic
 probability calibration remain open.
 
+After the sine-Lipschitz transfer, it is **24,728** module lines, **186**
+facade-import lines, and **276** audit lines (**25,190 Lean lines** total).
+The actual outer feature is now compared to the sine of the finite hidden
+Taylor phase candidate at the same geometric rate.  That candidate is not a
+polynomial, so an outer analytic approximation and all field-level closure
+remain open.
+
 The earlier **25,000--45,000** line estimate was a pre-tail inventory and is
 now obsolete: the current line count is close to its lower endpoint while the
 target parametrix/empirical ridge and stopped-ball tangent/Hessian certificate
 remain largely open.  The revised axiom-free estimate is **32,000--55,000
-Lean lines**, so approximately **6,852--29,852 additional lines** from this
+Lean lines**, so approximately **6,810--29,810 additional lines** from this
 milestone.  Raw line count is not semantic completion; the economic path
 remains direct finite sums, shared interval-integral lemmas, and Mathlib
 probability/analysis theorems rather than a new abstract operator layer.
@@ -1220,7 +1228,7 @@ probability/analysis theorems rather than a new abstract operator layer.
 ## Reproduce verification
 
 ```sh
-lake build MMNNTrain.InitializationFullEntryFactorialOuterPhaseTail
+lake build MMNNTrain.InitializationFullEntryFactorialOuterSineTail
 ```
 
 Subsequent verification is restricted to modified Lean files.  `AxiomAudit.lean`
