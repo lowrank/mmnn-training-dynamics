@@ -1349,6 +1349,15 @@ economical finite-dimensional coordinate interface for a later parametrix;
 it does not identify that Gram matrix with the MMNN population covariance,
 prove an energy lower bound, or establish an empirical ridge.
 
+The analytic-tail branch now has an actual full-entry closure for one outer
+sine feature.  A radius-two source circle maps inside the radius-seven
+complex input disk; the existing complex hidden and outer envelopes then give
+the explicit bound `exp (pi + r W (H + n H exp 7))`, and Mathlib's Cauchy
+bridge yields a geometric `H^10` Taylor tail with ratio `1/2`.  This removes
+the missing *existence* of an outer analytic tail, but its amplitude is far
+too coarse to settle the manuscript's economical degree/rate or the field
+aggregation; those remain separate, quantified obligations.
+
 ## Verification policy
 
 - Each modified Lean module is checked directly with its own `lake build`
