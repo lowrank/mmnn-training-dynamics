@@ -2311,6 +2311,12 @@ form for every raw initialized covariance on an event of probability at least
 ridge provider must discharge, and it adds neither an unproved lower-spectrum
 claim nor a trajectory conclusion.
 
+Specializing that interface to `delta = n^(-q)` gives the same conditional
+initialized-covariance lower form at every polynomial inverse-width failure
+budget, with probability at least `1 - 2 n^(-q)`.  This exposes the
+probability exponent without claiming that the reference lower form or the
+mesh-dependent degree has the final manuscript rate.
+
 That comparison now has a deterministic operator-norm stability lemma.  Two
 bounded finite `L²` feature families with coordinatewise error at most
 `epsilon` have normalized covariance operators within `2 B epsilon`; for
