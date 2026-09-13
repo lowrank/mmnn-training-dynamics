@@ -557,6 +557,28 @@ remainder (or the difference of the two quadratic remainders).  This does
 not make the exact score Gaussian: the remaining nonlinear comparison must
 control that quadratic remainder rather than silently dropping it.
 
+The quadratic comparison now has a literal deterministic first bound.  With
+`Q_x` the displayed double amplitude sum in the exact point score,
+`|Q_x|` is at most
+`2 * (sum_k |a_k|) * sum_l |a_l| * |outerWeight_l,i|`; the corresponding
+two-point difference is at most the same expression with constant `4`.
+The compiled rewrite uses this `Q_x` definition directly in the exact
+source-linear score decomposition, so there is no unrecorded algebraic
+identification.  This is only an upper remainder estimate: a usable
+surrogate-to-exact lower bound still needs a high-probability amplitude and
+row-weight budget that is small relative to the source linear margin.
+
+The literal finite inner-kernel compactification is now separate from the
+older raw two-point difference interface.  Its diagonal is the explicit
+first-source derivative, its off-diagonal value is the quotient, and the
+fundamental theorem of calculus proves the exact interval-average formula
+`q_(x,y)(z) = integral_(0..1) partial_1 K(y + t*(x-y), z) dt`, including
+the diagonal.  The derivative is jointly continuous in its point and source
+variables, while every fixed compactified section is continuous in the
+integration variable.  What is not yet compiled is joint continuity (and
+the quantitative mesh estimates) of the full `(x,y,z)` chart, its `L²`
+postcomposition, and transport from that chart to the exact first-kick score.
+
 Two deterministic pieces of the eventual finite-covariance comparison are
 also compiled.  A three-factor operator product has the explicit telescoping
 operator-norm perturbation estimate used for `Kc^(1/2) * M_v * Ks^(1/2)`.
