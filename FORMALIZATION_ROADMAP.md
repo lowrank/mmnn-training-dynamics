@@ -227,6 +227,12 @@ gradient coordinates into first-kick displacements of at most `|eta|` times
 the residual scalar.  This settles the routine finite update algebra without
 assuming any sign or contraction property.
 
+The hidden-coordinate first kick is now also bounded directly from its exact
+normalized inner-kernel integral: `2 n |eta| (n A W) (B + n A +
+coefficientSum)`.  The factor two is the existing elementary kernel bound;
+this is a deterministic movement ceiling, not the positive lower displacement
+or random shell separation used in the manuscript.
+
 Integrating the same pointwise envelope gives a deterministic population-loss
 upper bound.  It is an exact entry-energy bookkeeping tool, not a proof that
 the randomly initialized loss has the manuscript's desired small constant.
