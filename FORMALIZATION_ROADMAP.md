@@ -612,6 +612,14 @@ The hidden bias cancels before this conditioning.  This records the second
 raw Gaussian layer needed to study the damping factor above, but it supplies
 no lower bound on that inner-feature chord energy, no small-ball or shell
 event, and no adaptive conditional assertion.
+
+The scalar Gaussian-square average needed for a later row-by-row collapse is
+also proved exactly: for a centered `gaussianReal` of variance `v` and
+nonnegative `c`, the integral of `exp(-c*x^2/2)` is
+`(sqrt (1 + c*v))^{-1}`, including the zero-variance endpoint.  This is only
+the one-dimensional analytic identity; it does not supply the joint
+conditioning, independence, or chord lower bound needed for a population
+profile.
 The output-amplitude block is additionally packaged as its exact finite
 joint Gaussian vector, while the real Gaussian characteristic identities give
 the sine/cosine moments required after a valid split.  We will use Mathlib's
