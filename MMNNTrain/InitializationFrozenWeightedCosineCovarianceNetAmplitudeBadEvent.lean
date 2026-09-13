@@ -1,4 +1,5 @@
 import MMNNTrain.InitializationFrozenWeightedCosineCovarianceFiniteNetLower
+import MMNNTrain.InitializationFrozenWeightedCosineCovarianceFiniteUnionChernoffEnergy
 import MMNNTrain.InitializationStandardizedOutputAmplitudeTails
 
 /-!
@@ -53,6 +54,29 @@ theorem initialization_frozenCosineCovariance_netAmplitudeBadEvent_measureReal_l
     _ ≤ p + ∑ _k : Fin n, 2 * Real.exp (-B ^ 2 / (2 * (1 / 3 : ℝ))) := by
       gcongr
       exact initialization_allStandardizedOutputAmplitude_absTail_measure_le n r hn hB
+
+/-- Under a uniform unit-ball overlap-energy certificate, the joint bad event
+has the literal finite covariance Chernoff budget plus the amplitude-cap tail. -/
+theorem initialization_frozenCosineCovariance_netAmplitudeBadEvent_chernoff_of_sum_lower
+    {ι : Type u} [Fintype ι] (n r M m : ℕ) (hn : n ≠ 0) (e : OuterWeightMatrixEnvironment n r)
+    (A : Fin n → Fin r → ℝ) (f : ι → Lp ℝ 2 normalizedIntervalMeasure)
+    (threshold B c lower mass : ℝ) (hB : 0 ≤ B) (hc : 0 ≤ c) (hlower : 0 ≤ lower)
+    (hnorm : ∀ i, ‖f i‖ ≤ 1)
+    (hmass : ∀ i, mass ≤ ∑ k,
+      (inner ℝ
+        (outerWeightMatrixEnvironmentFrozenHiddenTaylorCosineFeatureL2 n r M e A k) (f i)) ^ 2)
+    (hseparation : (m : ℝ) + (n : ℝ) * lower < mass) :
+    (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).real
+      (initializationFrozenHiddenTaylorStandardizedCosineCovarianceNetAmplitudeBadEvent
+        n r M e A f threshold B) ≤
+      (∑ _i : ι, Real.exp (c * threshold / 2) *
+        (Real.sqrt (1 + c * lower * (1 / 3 : ℝ)))⁻¹ ^ m) +
+      ∑ _k : Fin n, 2 * Real.exp (-B ^ 2 / (2 * (1 / 3 : ℝ))) := by
+  apply initialization_frozenCosineCovariance_netAmplitudeBadEvent_measureReal_le n r M hn e A f
+    threshold B (∑ _i : ι, Real.exp (c * threshold / 2) *
+      (Real.sqrt (1 + c * lower * (1 / 3 : ℝ)))⁻¹ ^ m) hB
+  exact initialization_frozenCosineCovariance_finiteBadEvent_chernoff_of_sum_lower
+    n r M m hn e A f threshold c lower mass hc hlower hnorm hmass hseparation
 
 /-- Outside the joint finite-net covariance and amplitude-cap bad event, the
 frozen covariance has the `B²`-scaled lower form on the supplied unit cover. -/

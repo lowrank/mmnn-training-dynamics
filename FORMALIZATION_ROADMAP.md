@@ -3722,6 +3722,14 @@ literal amplitude union tail, and its complement yields
 or net has been assumed implicitly; the required finite-net energy certificate
 is still the principal remaining input to this joint event.
 
+The joint event now has an explicit energy-specialized failure bound.  For a
+supplied finite unit-ball family with uniform total cosine-overlap energy and
+the strict Chernoff separation, its probability is bounded by the finite sum
+of covariance Chernoff factors plus the finite standardized-amplitude tail.
+This is the exact probabilistic input for the compiled `B^2` net lower form;
+constructing the finite cover and proving the stated uniform energy certificate
+remain open and are not represented as established facts.
+
 The finite five-score initialization ledger now closes at the literal
 nonlinear score, under one explicitly named frozen-factor certificate.  The
 factorial full-entry event and its countable all-positive-order tail are
