@@ -591,6 +591,15 @@ environment.  This is the exact Gaussian characteristic calculation, not a
 population lower bound.  It remains to specialize `a` to hidden-curve chord
 differences, integrate the complementary environment, and obtain the
 shell-uniform localized profile required by the manuscript.
+
+That specialization is now exact as well.  The difference of two initial
+outer phases cancels its row bias and is the row-linear functional whose
+coefficients are the corresponding hidden-coordinate chord differences.
+Its conditional law and cosine moment therefore have the literal damping
+`exp(-(outerWeightVariance * sum_i (h_i(x)-h_i(y))²)/2)`.  This is the
+source's Gaussian kernel before averaging the complementary environment; it
+does not yet give an unconditional covariance-kernel equality, a shell chord
+bound, or any lower profile/parametrix estimate.
 The output-amplitude block is additionally packaged as its exact finite
 joint Gaussian vector, while the real Gaussian characteristic identities give
 the sine/cosine moments required after a valid split.  We will use Mathlib's
