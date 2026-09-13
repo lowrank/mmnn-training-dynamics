@@ -512,9 +512,14 @@ residual and section bounds and integrability, its error is bounded by
 `V [DeltaF (L W + DeltaH) + (R + L) DeltaH]`, where `L` is the amplitude
 `ell^1` norm and `DeltaF = L epsilon`, `DeltaH = L W epsilon` use the
 compiled factorial Taylor error `epsilon`.  This is still deterministic and
-conditional.  In particular, the remaining bridge is to identify the normal
-part of that candidate score with this coefficient action uniformly over the
-point/chord charts, then establish its covariance minor and small-ball bound.
+conditional.  The scalar frozen candidate score's normal component is now
+identified exactly with that coefficient response/action after exchanging its
+finite row sum and the normalized-source integral.  Continuous targets and
+test sections discharge the needed row-integrability hypotheses (and make the
+frozen sine, cosine, residual, and coefficient integrands continuous).  This
+is a one-section scalar identity only: the remaining bridge is its uniform
+point/chord-chart version, followed by the covariance minor and small-ball
+bound.
 
 The finite-dimensional singular-value handoff is now also explicit.  A
 strictly positive zero-indexed fifth singular value of any finite real
