@@ -2013,6 +2013,14 @@ handoff, but it neither chooses a degree nor proves that the envelope is
 small; quantitative degree calibration, population/empirical ridge control,
 and all adaptive stopped-trajectory claims remain open.
 
+The radius-seven event's probability ledger is now partially calibrated at
+the same semantic boundary.  The existing node, hidden-row-energy, and
+hidden-bias thresholds are instantiated from one positive failure budget
+`delta`; the output-row `epsilon` and outer-entry `W` charges are retained as
+their literal finite union-bound terms.  Hence this is an honest initialized
+outer-feature event with a calibrated hidden core, not a selection of the
+remaining thresholds or a high-probability main-theorem estimate.
+
 Three independent finite closures now make the remaining large steps more
 specific.  The full-entry Gaussian budget is bounded by its exact charged
 coordinate count times a common tail cap; a nonzero positive target Fourier
