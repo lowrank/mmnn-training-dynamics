@@ -4363,6 +4363,19 @@ conditional residual theorem can now consume this fact directly for those
 tests.  Their orthonormality and a uniform fifth singular-value margin remain
 separate required analytic certificates.
 
+The fifth-margin premise for those concrete tests is now also expressed as a
+literal finite matrix condition.  The output block of the measurable
+shifted-Legendre source analysis matrix is proved equal, after the canonical
+Euclidean identifications and the exact `sqrt (1 / 3)` covariance scaling, to
+the finite-test source-output map used by the residual small-ball theorem.
+Consequently the lower-shell interface can take the fifth singular value of
+that finite coefficient matrix directly; it does not hide an ambient `L²`
+operator.  This is a reduction only: no measurable singular-value event, no
+positive fifth margin, and no test orthonormality have been proved.  In
+particular, the present unscaled shifted-Legendre functions still need an
+explicit normalization/orthogonality certificate before the Bessel transfer
+to the literal residual norm can be instantiated.
+
 The residual floor itself is now a named initialized shell event.  Its
 complement is formally contained in the closed small-residual event, so the
 finite-test conditional small-ball theorem supplies its exact failure charge
