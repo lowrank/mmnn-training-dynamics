@@ -1599,6 +1599,14 @@ interface, but remains one row and one real point; uniform source, complex
 circle, outer bias/sine, unconditional integration, and all-row steps are
 still open.
 
+The formal conditional-to-unconditional integration step is now generic as
+well: any uniform extended-nonnegative-real tail cap for a measurable
+parametric outer-row kernel transports to the literal initialized row
+functional.  Hence the remaining probability input for the fixed-source
+application is exactly a uniform variance/tail cap for its random hidden
+coefficient field, rather than a missing conditional-law or integration
+argument.
+
 The first missing hidden input has also been separated from the old full-entry
 bound.  At Taylor order zero, a hidden coordinate is exactly one Gaussian
 hidden bias plus a finite Gaussian hidden-weight row.  Lean now proves its
