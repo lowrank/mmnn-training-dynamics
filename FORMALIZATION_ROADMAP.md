@@ -3516,6 +3516,22 @@ coefficient is assumed or hidden: establishing a useful positive ridge still
 requires the missing population lower bound and a sufficiently small random
 feature error.
 
+The finite five-score initialization ledger now closes at the literal
+nonlinear score, under one explicitly named frozen-factor certificate.  The
+factorial full-entry event and its countable all-positive-order tail are
+measurable, so the existing calibrated real lower bound gives an ENNReal
+upper bound for its complement: the finite-coordinate Gaussian failure
+budget plus the summable factorial-Cauchy tail.  Combining that bound with
+the unconditional frozen five-score density estimate and the full-entry
+Taylor comparison yields a bound for the actual five-score box: this failure
+budget plus the Gaussian density factor at the Taylor-enlarged box radius.
+The theorem assumes a globally bounded target, bounded five test sections,
+and `HasFrozenCandidateFiveFactorCertificate`, which records the uniform
+off-diagonal covariance alternatives and positive diagonal margin.  It does
+not construct that certificate (in particular, no fifth-minor claim), choose
+thresholds with a useful asymptotic decay, establish an entry-shell event, or
+give an unconditional first-hitting conclusion.
+
 ## Verification policy
 
 - Each modified Lean module is checked directly with its own `lake build`
