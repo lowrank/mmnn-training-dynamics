@@ -516,8 +516,11 @@ two row-weight and test-vector pairs: it is `outerWeightVariance` times the
 row-weight inner product times the inner product of their normal projections.
 Thus orthogonal row weights or orthogonal projected test vectors genuinely
 give zero covariance, rather than an assumed decorrelation.  Transporting
-this formula to the random conditional fiber is the next probabilistic
-bookkeeping step; the uniform positive margin is still analytic.
+this formula through the actual phase-exposed conditional fiber is now also
+compiled, with no dependence on the exposed phase.  Hence the literal normal
+response kernel has zero off-diagonal covariance whenever either displayed
+deterministic orthogonality holds.  The uniform positive margin is still the
+source-specific analytic step.
 
 The economical small-ball continuation is now fixed: do not develop a
 multivariate Gaussian density.  It suffices for the covariance provider to
