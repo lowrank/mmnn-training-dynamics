@@ -4434,6 +4434,16 @@ as a hypothesis because Mathlib's current singular-value API does not furnish
 the needed perturbation/continuity theorem. Thus this isolates, rather than
 hides, the finite-dimensional analytic missing piece.
 
+The upper side of the same finite-matrix calculation is now discharged
+without a new analytic hypothesis: at nonzero width, orthogonal five-mode
+testing of the normalized source output is a contraction, and its
+variance-scaled version has pointwise norm at most
+`sqrt (1 / 3) * ||xi||`.  This is the exact uniform operator upper bound that
+a future determinant-to-minimal-singular-value inequality may use.  It does
+not itself compare the determinant with the fifth singular value: Mathlib
+currently provides neither the required adjoint singular-value identity nor
+the needed quantitative perturbation theorem.
+
 The full-entry lower-residual ledger is now instantiated with this determinant
 event rather than an abstract measurable set.  Its sole margin hypothesis is
 the pointwise implication from the displayed determinant threshold to the
