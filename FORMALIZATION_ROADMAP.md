@@ -488,6 +488,19 @@ first kick: the latter's cosine phase still depends on the full outer matrix.
 Formal frozen phases, frozen residual coefficients, and the deterministic
 surrogate-to-exact comparison are the next necessary bridge.
 
+The frozen phase itself is now formalized at the exact algebraic level.  The
+outer-free hidden-Taylor matrix evaluates to the source-rescaled Taylor
+polynomial, and at a raw sample this is the existing hidden Taylor candidate.
+Its vector lies in the selected hidden-Taylor subspace, so pairing it with an
+outer row is unchanged after tangential projection.  Thus the frozen phase
+formed with the exposed tangential matrix is exactly the phase formed with the
+unprojected outer matrix on the Taylor candidate.  Separately, every finite
+outer-matrix response now splits exactly into its tangential response and the
+normal response already represented by the Gaussian carrier.  These are
+deterministic identities only: sine/cosine frozen features, the
+amplitude-dependent frozen residual and coefficient field, and the comparison
+to the actual nonlinear score remain to be constructed.
+
 The finite-dimensional singular-value handoff is now also explicit.  A
 strictly positive zero-indexed fifth singular value of any finite real
 linear map gives a range of dimension at least five, and Mathlib supplies the
