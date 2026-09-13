@@ -1509,6 +1509,14 @@ times the output amplitude.  What remains is the one explicit polynomial
 residual envelope containing `sqrt(1 + r W^2)`, followed by a genuinely
 quantitative threshold/degree selection.
 
+That residual envelope is now proved: for `n != 0`, `M >= 10`, and
+nonnegative `W`, the full source-normalized residual is bounded by
+`sqrt(11) A_out (M+1)^11 sqrt(1+r W^2)`.  Hence the missing analytic tail is
+now an explicit scalar product of this polynomial term and the previously
+compiled `(1/2)^(M+1)` factor.  The only analytic task left on this branch is
+to choose thresholds and a degree making that scalar product sufficiently
+small for the source theorem.
+
 Three independent finite closures now make the remaining large steps more
 specific.  The full-entry Gaussian budget is bounded by its exact charged
 coordinate count times a common tail cap; a nonzero positive target Fourier
