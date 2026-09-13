@@ -652,6 +652,18 @@ finite-net ingredients only: providing the response envelope in the relevant
 conditional experiment and the nodewise five-minor certificates remains the
 probabilistic entry-shell gap.
 
+Those ingredients are now assembled at the literal finite-index type needed
+by the existing five-minor finite-net interface.  On full entry, every
+compactified endpoint is covered by a subtype of the endpoint grid, of exact
+cardinality `(N + 1)^2`, with source-amplitude response error at most
+`sqrt(r) * C * (B + T) * (4 / N)`, provided that every relevant hidden
+response coordinate obeys the displayed pathwise `L²` envelope `C`.  This is
+an exact `forall endpoint, forall amplitude environment, exists grid point`
+cover, not an assertion that the envelope is true for unconditioned Gaussian
+amplitudes.  Consequently the remaining first-kick obstruction is now
+localized to that conditional response envelope together with the uniform
+nodewise five-minor lower certificate and its probability accounting.
+
 The score-to-energy splice is also exact on this event.  The literal
 compactified score row is its source-linear Euclidean response plus the
 quadratic-remainder row.  Since the entry event supplies a coordinate bound
