@@ -373,6 +373,13 @@ exact, minimal target: control the distance from the actual residual to a
 target-space comparison vector.  No such closeness is claimed by this
 algebraic lemma.
 
+Composing this with the high-sector target Gram now yields the literal
+initialized-covariance lower form at any residual: use its orthogonal target
+projection, lose `2 (delta + tau) + (delta + tau)²` in the target coefficient,
+and lose the cross term `2 ||P f|| ||f-P f||`.  The formula makes the remaining
+low-spectral-residual goal quantitative and testable, while deliberately not
+asserting the unproved bound on `||f-P f||`.
+
 The output-feature covariance used by that comparison is now isolated from
 the full tangent operator: it is the width-normalized finite-rank covariance
 of the direct outer-feature `L²` vectors, with exact PSD, self-adjoint, and
