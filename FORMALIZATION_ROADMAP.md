@@ -2169,6 +2169,14 @@ has norm at most one.  It is a finite feature-family estimate only: no random
 approximation event, population lower ridge, or stopped-path comparison has
 yet been supplied.
 
+Conversely, a reference covariance lower quadratic form now transfers across
+an operator perturbation with exactly the expected additive loss.  In
+particular, coordinatewise outer-feature `L²` error `epsilon` changes a
+reference output-covariance ridge to a lower bound with ridge loss
+`2 epsilon`.  This is the conditional deterministic bridge a future
+population/empirical comparison will use; the reference ridge and the random
+feature approximation are still the central missing inputs.
+
 ## Verification policy
 
 - Each modified Lean module is checked directly with its own `lake build`
