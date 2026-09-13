@@ -4232,6 +4232,14 @@ Gaussian small-ball theorem supplies its explicit fifth-power bound.  The
 new module deliberately leaves the uniform test-family margin, the finite-net
 approximation, and the random-environment integration as analytic tasks.
 
+The same projected-source finite-test API now has finite-family union and
+finite-net transfer forms.  Once a deterministic chart supplies its covering
+error and the fifth singular-value lower bounds at its net points, its
+small-ball charge is an explicit finite sum with the expected enlarged
+radius.  This is only the frozen-environment probability component: it does
+not construct the chart, verify those hypotheses, or integrate over the
+random complementary environment.
+
 ## Verification policy
 
 - Each modified Lean module is checked directly with its own `lake build`
