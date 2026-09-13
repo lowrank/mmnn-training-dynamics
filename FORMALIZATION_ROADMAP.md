@@ -4426,6 +4426,14 @@ pointwise positive.  What remains is quantitative: convert the determinant
 threshold into one uniform positive singular-value lower bound and estimate
 the event probability.
 
+There is now also an exact compactness route for that uniformization. On a
+nonempty compact environment set carrying a strictly positive determinant
+threshold, any supplied continuity of the fifth singular-value scalar yields
+one uniform positive margin. The project deliberately leaves that continuity
+as a hypothesis because Mathlib's current singular-value API does not furnish
+the needed perturbation/continuity theorem. Thus this isolates, rather than
+hides, the finite-dimensional analytic missing piece.
+
 The full-entry lower-residual ledger is now instantiated with this determinant
 event rather than an abstract measurable set.  Its sole margin hypothesis is
 the pointwise implication from the displayed determinant threshold to the
