@@ -661,6 +661,10 @@ raw same-row outer-feature covariance: it is the fixed-block integral of that
 product, divided by two.  This closes the inexpensive initial population
 profile reduction, but neither a chord lower bound, a shell event, nor an
 empirical or adaptive estimate follows from the identity.
+For its local analytic side, the fixed-block sine-chord coefficient energy is
+now bounded deterministically by `n * (x-y)^2` under the unit-frequency
+support.  This is the reusable near-diagonal regularity input for that product;
+it does not supply the entry curve's lower chord geometry or a covariance ridge.
 The output-amplitude block is additionally packaged as its exact finite
 joint Gaussian vector, while the real Gaussian characteristic identities give
 the sine/cosine moments required after a valid split.  We will use Mathlib's
