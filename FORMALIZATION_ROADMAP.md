@@ -684,6 +684,13 @@ conditional-kernel tail, but it does not yet combine the support variance
 envelope with that kernel, integrate over the random block, or union over the
 selected orders and rows.
 
+The finite combinatorial endpoint is now also available for a deterministic
+block: all rows and any selected finite set of positive orders are unioned
+with their exact variance-proxy tails.  It deliberately retains those exact
+proxies rather than forcing a fragile simplified exponent.  The remaining
+probability work is to transport this finite event through the random block,
+then establish the needed complex-continuum and outer-column controls.
+
 At a complex point, the corresponding real and imaginary hidden-row variance
 proxies are now bounded by `exp (2 Ω R) / 3` on a radius-`R` disk with
 frequency scale `Ω`.  This is the exact deterministic variance input for the
