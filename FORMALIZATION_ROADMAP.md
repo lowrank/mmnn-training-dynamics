@@ -530,6 +530,13 @@ Joint Gaussianity was already proved for this same kernel, so the remaining
 small-ball provider is only the choice of five deterministic coefficient
 pairs whose displayed diagonal factors have a uniform positive lower bound.
 
+The literal `q = 5` conditional box bound now consumes exactly those finite
+factors: each off-diagonal covariance vanishes if either Gram factor is zero,
+and lower bounds for the five displayed diagonal products give the explicit
+fifth-power probability estimate.  No conditional covariance hypothesis is
+left unnamed.  Constructing coefficient pairs from the manuscript's
+point/chord charts with a uniform positive diagonal margin remains open.
+
 The economical small-ball continuation is now fixed: do not develop a
 multivariate Gaussian density.  It suffices for the covariance provider to
 produce five orthogonal response coordinates with independent Gaussian laws
