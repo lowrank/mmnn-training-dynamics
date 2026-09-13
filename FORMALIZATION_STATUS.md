@@ -111,6 +111,7 @@ The modules below compile with Lean `v4.34.0-rc2` and Mathlib
 | Unconditional uniform fixed-block finite hidden Taylor tail | `InitializationUniformFixedHiddenTaylorUnconditionalFiniteUnionTail.lean`, `initialization_uniformFixedBlockHiddenTaylorFiniteOrder_absTail_measure_le_four_pow_div_three` | proved: the randomized fixed-block row functional has the explicit finite initialization-law union bound over all hidden rows and selected positive orders; no actual-derivative transfer, circle, or outer claim |
 | Actual finite uniform fixed-block hidden derivative tail | `InitializationUniformFixedHiddenTaylorDerivativeFiniteUnionTail.lean`, `initialization_uniformFixedBlockHiddenTaylorDerivativeFiniteOrder_absTail_measure_le_four_pow_div_three` | proved: the actual decoded positive-order hidden-derivative event equals the row-functional event and has its explicit initialization-law finite union bound; no circle, all-order, or outer claim |
 | Order-dependent actual finite hidden derivative tail | `InitializationUniformFixedHiddenTaylorDerivativeThresholdFamilyTail.lean`, `initialization_uniformFixedBlockHiddenTaylorDerivativeThresholdFamily_absTail_measure_le_four_pow_div_three` | proved: each selected positive derivative order may use its own strictly positive threshold, with the exact row/order Gaussian union sum; no all-order choice, complex circle, or outer claim |
+| Finite actual hidden derivative good event | `InitializationUniformFixedHiddenTaylorDerivativeGoodEvent.lean`, `initialization_uniformFixedBlockHiddenTaylorDerivativeGoodEvent_measure_lower_bound` | proved: the complement of the actual selected-order derivative tail is measurable, means every chosen row/order derivative is strictly below the threshold, and has the explicit real probability lower bound; no infinite order family, circle, or outer claim |
 | Conditional-kernel event integration | `ConditionalKernelTailIntegration.lean`, `HasCondDistrib.measure_inter_preimage_le_mul` | proved: any measurable conditional-kernel bound on a conditioning set transports to its simultaneous event probability by an exact restricted-kernel integral; it asserts no MMNN-specific tail or concentration estimate |
 | Outer-weight row conditional Gaussian law | `InitializationOuterWeightRowConditionalLaw.lean`, `initialization_outerWeightRowVector_hasCondDistrib` | proved: every initialized outer-weight row is jointly Gaussian, independent of its complete complementary coordinate tuple, and has its unconditional law as a constant conditional distribution; no analytic outer-column linear functional, tail, or adaptive assertion |
 | Full-entry direct Taylor `H^10` column tails | `InitializationFullEntryH10TaylorTail.lean`, `fullEntryEvent_normalizedIntervalH10Norm_sub_outerFeature_sourceTaylorPolynomial_le` | proved: the full-entry coordinate thresholds replace all actual outer/response derivative envelopes by deterministic finite `H^10` direct-Taylor bounds, column by column; no field aggregation, Legendre projection, analytic rate, or `n^-20` assertion |
@@ -1072,8 +1073,14 @@ lines** total).  The finite actual-derivative tail can now expose its true
 order-dependent Gaussian scale; choosing and summing a useful infinite or
 circle-compatible threshold family remains open.
 
+After complementing the finite actual-derivative tail, it is **23,186** module
+lines, **186** facade-import lines, and **276** audit lines (**23,648 Lean
+lines** total).  This supplies the measurable simultaneous finite good event
+and its real lower bound, but it has no all-order, circle, or outer-field
+content.
+
 An axiom-free formalization of the entire source theorem is still estimated at
-**25,000--45,000 Lean lines**, so approximately **1,515--21,515 additional
+**25,000--45,000 Lean lines**, so approximately **1,352--21,352 additional
 lines** from the current milestone.  The range is intentionally wide: the
 unformalized conditional Gaussian split, finite target parametrix/empirical
 ridge, and uniform stopped-ball tangent/Hessian analysis dominate both proof
@@ -1084,7 +1091,7 @@ rather than a new abstract operator layer.
 ## Reproduce verification
 
 ```sh
-lake build MMNNTrain.InitializationUniformFixedHiddenTaylorDerivativeThresholdFamilyTail
+lake build MMNNTrain.InitializationUniformFixedHiddenTaylorDerivativeGoodEvent
 ```
 
 Subsequent verification is restricted to modified Lean files.  `AxiomAudit.lean`

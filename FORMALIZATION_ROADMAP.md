@@ -740,6 +740,14 @@ must choose a summable finite/order truncation or derive a circle argument;
 this result itself neither takes an infinite union nor controls the outer
 composition.
 
+For a common positive threshold the finite tail now also has its exact
+measurable complement: every selected actual derivative in every hidden row
+is strictly below that threshold, with probability at least one minus the
+compiled Gaussian sum.  This is useful as a finite good-event component, but
+it should not be conflated with a uniform analytic event: a circle bound,
+infinite-order summation, outer-column transfer, and field synthesis remain
+separate.
+
 The same scale now survives the finite combinatorial step: all hidden rows
 and any selected finite set of positive orders have the corresponding
 explicit deterministic-block union bound.  This is the maximal finite
