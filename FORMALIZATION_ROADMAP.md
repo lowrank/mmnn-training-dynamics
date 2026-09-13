@@ -1605,7 +1605,9 @@ parametric outer-row kernel transports to the literal initialized row
 functional.  Hence the remaining probability input for the fixed-source
 application is exactly a uniform variance/tail cap for its random hidden
 coefficient field, rather than a missing conditional-law or integration
-argument.
+argument.  The resulting fixed-source, one-row unconditional tail has now
+been stated with precisely that cap as its sole hypothesis, so this handoff
+does not need to be rebuilt when the analytic field estimate is available.
 
 The first missing hidden input has also been separated from the old full-entry
 bound.  At Taylor order zero, a hidden coordinate is exactly one Gaussian
