@@ -18,6 +18,7 @@ import MMNNTrain.InitializationAllGaussianTails
 import MMNNTrain.InitializationTrainableTails
 import MMNNTrain.InitializationAllTrainableTails
 import MMNNTrain.InitializationLossBounds
+import MMNNTrain.InitializationTangentBounds
 import MMNNTrain.InitializationIndependence
 import MMNNTrain.InitializationCrossMoments
 import MMNNTrain.InitializationLinearTails

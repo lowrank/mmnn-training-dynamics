@@ -125,6 +125,11 @@ the concrete finite tangent kernel.  The bound is still pointwise and
 parameter-dependent, so it neither supplies a stopped-ball uniform bound nor
 the operator lower bound required by the PL certificate.
 
+At initialization, uniform coordinate envelopes for output amplitudes and
+outer weights now simplify that diagonal bound to an explicit finite scalar.
+This is an upper envelope only; the required tangent-operator spectral lower
+bound remains open.
+
 Finite positive semidefiniteness also gives an economical two-point control:
 the absolute cross kernel is at most the average of its two diagonal values.
 This avoids a separate coordinate expansion in later integrability and upper
