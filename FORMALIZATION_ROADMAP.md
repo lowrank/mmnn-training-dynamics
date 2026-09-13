@@ -375,8 +375,10 @@ For the all-row adaptive formulation, a measurable common pair of `r` by `r`
 matrices selected from the all-outer-free environment now has an explicit
 conditional kernel for its actions on every outer row simultaneously, with a
 proved conditional-distribution identity and fiber evaluation formula.  Its
-frozen all-matrix Gaussian and independence corollaries are intentionally not
-claimed yet; the immediate next reuse is to combine this kernel with the
+frozen all-matrix kernel is now jointly Gaussian by one finite linear image.
+All-matrix independence is intentionally not claimed yet: the available
+same-row and cross-row split facts still need a finite `PiLp` covariance
+aggregation.  The immediate next reuse is to combine this kernel with the
 cross-block split once the actual phase projector coordinates are constructed.
 
 The final deterministic shell handoff is now named at the exact score-energy
