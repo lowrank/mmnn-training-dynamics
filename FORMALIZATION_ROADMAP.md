@@ -1373,6 +1373,20 @@ actual post-entry run either already meets the loss target or satisfies
 the main certificate so far; it does not establish any of those analytic
 conditions probabilistically and gives no PL control for later times.
 
+The main reduction now separates that compiled time-zero alternative from the
+actual tail obligation.  A `ScheduledTrajectoryTailConditions` certificate
+contains all schedule, nonnegativity, stability, descent, and strictly-later
+PL fields; adding the entry PL branch recovers the original trajectory
+conditions, while the capture branch closes immediately.  This makes the
+remaining global gap exact: establish the tail certificate on a high-
+probability stopped event, rather than repeat the first-kick argument.
+
+That tail reduction is now specialized to each sample of the exact initialized
+MMNN run.  Given the compiled time-zero entry alternative and a later-time
+tail certificate, Lean derives the precise paper-horizon `HitsBy` statement
+for that sample.  Only the eventwise probability assembly remains around this
+deterministic endpoint; the tail certificate itself is still unconstructed.
+
 The output-feature covariance used by that comparison is now isolated from
 the full tangent operator: it is the width-normalized finite-rank covariance
 of the direct outer-feature `L²` vectors, with exact PSD, self-adjoint, and
