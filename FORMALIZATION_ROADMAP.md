@@ -2254,6 +2254,16 @@ normalized output covariance there.  This is the representation bridge by
 which a future source low-rank approximation can inform covariance work; it
 does not by itself approximate the Gram or prove a lower ridge.
 
+That covariance is also invariant under passing from an actual initialization
+sample to the canonical lift of its complementary non-amplitude environment:
+the output-feature columns agree pointwise, hence their normalized `L²`
+representatives and covariance agree exactly.  Combining this transport with
+the preceding source-Gram identity puts the source covariance at the raw
+initialization sample, without conditioning or probability claims.  A
+low-rank approximation of that source map still needs a contraction/rank
+transport and a covariance perturbation estimate before it can address a
+ridge.
+
 That comparison now has a deterministic operator-norm stability lemma.  Two
 bounded finite `L²` feature families with coordinatewise error at most
 `epsilon` have normalized covariance operators within `2 B epsilon`; for
