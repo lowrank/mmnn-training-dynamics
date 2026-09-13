@@ -521,6 +521,13 @@ error.  Consequently, a genuine source-specific degree-`M` analytic estimate
 will attach directly to the actual compression, without another projection
 argument.
 
+The scalar measure-theoretic handoff is now explicit as well: an everywhere
+or a.e. uniform bound between an `L²` source component and its affine
+polynomial candidate gives the same normalized-`L²` error.  It uses the unit
+mass of the source measure and Mathlib's standard `Lp` bound, so Taylor or
+ellipse work need only establish the genuine pointwise analytic estimate.
+This does not construct that estimate or replace the missing `H^10` tail.
+
 For every fixed non-amplitude environment, the Gaussian part of the displayed
 finite split is now a direct Mathlib consequence rather than a new
 probability development.  The standardized Euclidean vector has covariance

@@ -62,6 +62,7 @@ The modules below compile with Lean `v4.34.0-rc2` and Mathlib
 | Algebraic shifted-Legendre degree span | `InitializationShiftedLegendrePolynomialSpan.lean`, `mem_span_realShiftedLegendrePolynomial_of_mem_degreeLE` | proved: after mapping Mathlib's integral shifted-Legendre polynomials to `ℝ`, the first `M + 1` span every real polynomial of degree at most `M`; the evaluation-to-`L²` membership bridge remains separate |
 | Polynomial-to-`L²` Legendre membership | `InitializationShiftedLegendrePolynomialL2Span.lean`, `sourcePolynomialTestL2_mem_shiftedLegendreL2Subspace_of_mem_degreeLE` | proved: affine evaluation carries every degree-`≤ M` real polynomial into the exact scalar normalized-`L²` shifted-Legendre test subspace; no analytic error bound |
 | Polynomial candidate pointwise/`L²` API | `InitializationShiftedLegendrePolynomialL2Span.lean`, `sourcePolynomialTestL2_coeFn_ae` | proved: the affine polynomial representative agrees almost everywhere with its pointwise function and preserves zero, addition, and scalar multiplication; it exactly recovers each existing shifted-Legendre test |
+| Uniform polynomial error transfer | `InitializationShiftedLegendrePolynomialErrorTransfer.lean`, `norm_sub_sourcePolynomialTestL2_le_of_abs_sub_le` | proved: an everywhere (or a.e.) pointwise error bound from any scalar `L²` field to an affine polynomial candidate gives the same normalized-`L²` error, using only the source measure's unit mass; no analytic candidate is constructed |
 | Scalar polynomial best approximation | `InitializationShiftedLegendrePolynomialApproximation.lean`, `norm_sub_shiftedLegendreL2StarProjection_le_sourcePolynomialTestL2` | proved: for any installed orthogonal-projection instance, the scalar shifted-Legendre star projection is no farther than any degree-`≤ M` affine polynomial candidate; this does not construct a source-field candidate or bound an analytic tail |
 | Hilbert polynomial-candidate assembly | `InitializationShiftedLegendreHilbertCandidate.lean`, `sum_shiftedLegendreHilbertSingleLinearMap_sourcePolynomialTestL2_mem` | proved: the finite sum of canonical output/response injections of degree-`≤ M` scalar polynomial candidates belongs to the exact Hilbert compression subspace; no source-field approximation or analytic tail estimate |
 | Hilbert polynomial best approximation | `InitializationShiftedLegendreHilbertApproximation.lean`, `norm_sub_shiftedLegendreL2HilbertStarProjection_le_polynomialCandidate` | proved: for any installed orthogonal-projection instance, the finite Hilbert shifted-Legendre star projection is no farther than the assembled degree-`≤ M` polynomial candidate field; no source-specific candidate or error estimate |
@@ -313,6 +314,15 @@ degree-bounded componentwise analytic candidate controls the actual finite
 Legendre projection error immediately.  No such candidate or bound is yet
 constructed for the source field.
 
+The scalar handoff now also accepts a direct analytic estimate: an
+everywhere, or merely almost-everywhere, uniform error between any `L²`
+source component and an affine polynomial candidate gives the identical
+normalized-`L²` norm error.  The proof uses Mathlib's `Lp` uniform-bound
+lemma and the already-proved unit mass of the source measure.  It constructs
+neither a Taylor polynomial nor a source-field analytic estimate; it only
+removes the measure-theoretic conversion that those estimates would otherwise
+repeat.
+
 The subsequent finite projection is now placed in the correct Hilbert space.
 The repository's raw `L² × (Fin r → L²)` product has neither the required
 Hilbert nor Borel structure, so the field pair is instead realized as the
@@ -541,6 +551,10 @@ interface it is **15,852** module lines, **166** facade-import lines, and
 After exposing the pointwise/`L²` candidate compatibility API it is
 **15,865** module lines, **166** facade-import lines, and **232** audit lines
 (**16,263 Lean lines** total).
+
+After adding the a.e./uniform pointwise-to-`L²` polynomial error bridge it is
+**15,917** module lines, **167** facade-import lines, and **234** audit lines
+(**16,318 Lean lines** total).
 
 An axiom-free formalization of the entire source theorem is still estimated at
 **25,000--45,000 Lean lines**, so approximately **8,737--28,737 additional
