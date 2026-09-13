@@ -1875,6 +1875,28 @@ plus that explicit bias tail.  Thus the previous complex result is no longer
 merely centred, although allocating this additional bias term within a final
 all-order budget and controlling the outer rows/field remain open.
 
+The full hidden disk event itself is now calibrated at one total failure
+budget.  The centred disk thresholds are evaluated at `delta / 2`, while the
+all-hidden-bias threshold is
+`sqrt(2 trainableVariance(n) log(4 r / delta))`; the two finite tails are
+each at most `delta / 2`.  Under the explicit log side conditions, the actual
+full-hidden event therefore has real probability at least `1 - delta` and a
+uniform complex hidden-coordinate disk envelope.  This closes the hidden
+complex-disk event, not the outer analytic event.
+
+The deterministic and Gaussian outer interfaces now consume that event
+without reverting to a coordinate maximum.  Given external bounds for one
+outer bias and the corresponding outer-row `l¹` norm, the full hidden disk
+envelope propagates to the complex outer phase, outer sine, and one
+cosine--outer-weight response column on the same disk.  Separately, for a
+deterministic complex coefficient vector, Lean proves a one-row complex
+outer-weight Gaussian norm tail by splitting real and imaginary parts at
+half the threshold and retaining their two exact variance proxies.  What is
+still missing is the essential adaptation step: the complex hidden field
+must be made complement-measurable and assigned a useful simultaneous
+variance envelope before that row tail can be conditioned, unioned, and used
+for the outer analytic field.
+
 Three independent finite closures now make the remaining large steps more
 specific.  The full-entry Gaussian budget is bounded by its exact charged
 coordinate count times a common tail cap; a nonzero positive target Fourier
