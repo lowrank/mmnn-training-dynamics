@@ -63,6 +63,7 @@ The modules below compile with Lean `v4.34.0-rc2` and Mathlib
 | Polynomial-to-`L²` Legendre membership | `InitializationShiftedLegendrePolynomialL2Span.lean`, `sourcePolynomialTestL2_mem_shiftedLegendreL2Subspace_of_mem_degreeLE` | proved: affine evaluation carries every degree-`≤ M` real polynomial into the exact scalar normalized-`L²` shifted-Legendre test subspace; no analytic error bound |
 | Scalar polynomial best approximation | `InitializationShiftedLegendrePolynomialApproximation.lean`, `norm_sub_shiftedLegendreL2StarProjection_le_sourcePolynomialTestL2` | proved: for any installed orthogonal-projection instance, the scalar shifted-Legendre star projection is no farther than any degree-`≤ M` affine polynomial candidate; this does not construct a source-field candidate or bound an analytic tail |
 | Hilbert polynomial-candidate assembly | `InitializationShiftedLegendreHilbertCandidate.lean`, `sum_shiftedLegendreHilbertSingleLinearMap_sourcePolynomialTestL2_mem` | proved: the finite sum of canonical output/response injections of degree-`≤ M` scalar polynomial candidates belongs to the exact Hilbert compression subspace; no source-field approximation or analytic tail estimate |
+| Hilbert polynomial best approximation | `InitializationShiftedLegendreHilbertApproximation.lean`, `norm_sub_shiftedLegendreL2HilbertStarProjection_le_polynomialCandidate` | proved: for any installed orthogonal-projection instance, the finite Hilbert shifted-Legendre star projection is no farther than the assembled degree-`≤ M` polynomial candidate field; no source-specific candidate or error estimate |
 | Componentwise Hilbert shifted-Legendre compression | `InitializationAmplitudeL2HilbertFields.lean`, `InitializationShiftedLegendre{L2,Hilbert}Projection.lean`, `finrank_range_initialShiftedLegendreL2HilbertCompression` | proved: the output/response fields are a `PiLp 2` Hilbert direct sum, whose genuine finite componentwise Legendre projection has rank at most `(r + 1)(M + 1)` and a finite Borel Gaussian image; no `H^10` tail or singular-threshold assertion |
 | Standardized source-amplitude bridge | `InitializationAmplitudeStandardization.lean`, `initialization_standardizedOutputAmplitudeVector_hasLaw_pi` | proved: at positive width `xi = sqrt n A_0` has exact product law `N(0, I / 3)`, and the source `L_0` and `S_0` maps are its exact `n^(-1/2)` rescalings of the physical Hilbert maps; no `H^10` compression or SVD projector |
 | Euclidean source compression and singular-value ledger | `InitializationAmplitude{EuclideanDomain,SourceSingularValues}.lean`, `card_support_sourceShiftedLegendreL2HilbertEuclideanSingularValues_le` | proved: the source-normalized compression is transferred from raw coordinates to `EuclideanSpace R (Fin n)`, with Mathlib’s ordered nonnegative singular values and at most `(r + 1)(M + 1)` nonzero values; no singular vectors, threshold projectors, or conditional split |
@@ -305,6 +306,12 @@ candidates is a member of the exact compression subspace.  This removes only
 the algebraic assembly issue; constructing the source-specific polynomials
 and establishing their error remains open.
 
+Combining that membership with the generic projection-minimum theorem now
+gives the corresponding Hilbert-field error comparison.  Thus any future
+degree-bounded componentwise analytic candidate controls the actual finite
+Legendre projection error immediately.  No such candidate or bound is yet
+constructed for the source field.
+
 The subsequent finite projection is now placed in the correct Hilbert space.
 The repository's raw `L² × (Fin r → L²)` product has neither the required
 Hilbert nor Borel structure, so the field pair is instead realized as the
@@ -526,8 +533,12 @@ After adding the finite Hilbert assembly of component polynomial candidates
 it is **15,822** module lines, **165** facade-import lines, and **229** audit
 lines (**16,216 Lean lines** total).
 
+After carrying those candidates through the Hilbert projection-minimum
+interface it is **15,852** module lines, **166** facade-import lines, and
+**230** audit lines (**16,248 Lean lines** total).
+
 An axiom-free formalization of the entire source theorem is still estimated at
-**25,000--45,000 Lean lines**, so approximately **8,784--28,784 additional
+**25,000--45,000 Lean lines**, so approximately **8,752--28,752 additional
 lines** from this milestone.  The range is intentionally wide: the
 unformalized conditional Gaussian split, finite target parametrix/empirical
 ridge, and uniform stopped-ball tangent/Hessian analysis dominate both proof

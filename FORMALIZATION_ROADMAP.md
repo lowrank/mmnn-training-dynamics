@@ -515,6 +515,12 @@ finite sum of degree-bounded polynomial components is therefore in the exact
 compression subspace.  The remaining analytic task is to construct those
 polynomials from the actual source field and prove their norm error.
 
+The final algebraic handoff is now explicit: the Hilbert shifted-Legendre
+star projection has error at most that assembled polynomial candidate's
+error.  Consequently, a genuine source-specific degree-`M` analytic estimate
+will attach directly to the actual compression, without another projection
+argument.
+
 For every fixed non-amplitude environment, the Gaussian part of the displayed
 finite split is now a direct Mathlib consequence rather than a new
 probability development.  The standardized Euclidean vector has covariance
