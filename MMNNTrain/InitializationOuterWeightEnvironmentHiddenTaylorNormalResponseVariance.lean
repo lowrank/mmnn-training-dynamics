@@ -38,7 +38,7 @@ theorem outerWeightMatrixEnvironmentHiddenTaylorScalarNormalResponse_eq_surrogat
   intro k _
   rw [inner_smul_right, PiLp.inner_apply]
   simp only [Real.inner_apply]
-  change (∑ i, d k * u i *
+  show (∑ i, d k * u i *
     (outerWeightMatrixEnvironmentHiddenTaylorNormalProjectionMatrix n r M e).mulVec
       (initializationOuterWeightMatrix n r z k) i) = _
   rw [outerWeightMatrixEnvironmentHiddenTaylorNormalProjectionMatrix_eq_normalProjectionMatrix,
@@ -59,6 +59,71 @@ theorem outerWeightMatrixEnvironmentHiddenTaylorScalarNormalResponse_eq_surrogat
   rw [hu, hrow]
   rw [hcoord]
   ring
+
+/-- The phase-exposed normal conditional fiber has the exact fixed-subspace scalar variance.
+The formula depends only on the frozen environment, and makes no lower-bound assertion. -/
+theorem normalConditionalKernel_scalarResponse_variance
+    (n r M : ℕ) (ep : OuterWeightMatrixEnvironment n r × (Fin n → Fin r → ℝ))
+    (d : Fin n → ℝ) (u : Fin r → ℝ) :
+    Var[outerWeightMatrixScalarResponse n r d u;
+      initializationOuterWeightMatrixEnvironmentHiddenTaylorNormalConditionalKernel n r M ep] =
+      (outerWeightVariance r : ℝ) * (∑ k, d k ^ 2) *
+        ‖outerWeightNormalProjection r
+          (outerWeightMatrixEnvironmentHiddenTaylorSubspace n r M ep.1)
+          ((EuclideanSpace.equiv (Fin r) ℝ).symm u)‖ ^ 2 := by
+  let μ : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
+  let G : (InitializationCoordinate n r → ℝ) →
+      ((Fin n → Fin r → ℝ) × (Fin n → Fin r → ℝ)) := fun z =>
+    outerWeightMatrixParametricMatrixPairFunctional n r
+      (outerWeightMatrixEnvironmentHiddenTaylorProjectionMatrix n r M)
+      (outerWeightMatrixEnvironmentHiddenTaylorNormalProjectionMatrix n r M)
+      (ep.1, initializationOuterWeightMatrix n r z)
+  let F : (InitializationCoordinate n r → ℝ) → Fin n → Fin r → ℝ := fun z => (G z).snd
+  let κ := initializationOuterWeightMatrixEnvironmentHiddenTaylorNormalConditionalKernel n r M
+  have hG : Measurable G := by
+    exact (measurable_outerWeightMatrixParametricMatrixPairFunctional n r
+      (outerWeightMatrixEnvironmentHiddenTaylorProjectionMatrix n r M)
+      (outerWeightMatrixEnvironmentHiddenTaylorNormalProjectionMatrix n r M)
+      (measurable_outerWeightMatrixEnvironmentHiddenTaylorProjectionMatrix n r M)
+      (measurable_outerWeightMatrixEnvironmentHiddenTaylorNormalProjectionMatrix n r M)).comp
+        (measurable_const.prodMk (measurable_initializationOuterWeightMatrix n r))
+  have hF : Measurable F := by
+    change Measurable (Prod.snd ∘ G)
+    exact measurable_snd.comp hG
+  have hResponse : Measurable (outerWeightMatrixScalarResponse n r d u) := by
+    unfold outerWeightMatrixScalarResponse
+    apply Finset.measurable_sum
+    intro k _
+    apply Finset.measurable_sum
+    intro i _
+    exact (measurable_const.mul measurable_const).mul
+      ((measurable_pi_apply i).comp (measurable_pi_apply k))
+  have hKernel : κ ep = μ.map F := by
+    unfold κ initializationOuterWeightMatrixEnvironmentHiddenTaylorNormalConditionalKernel
+      initializationOuterWeightMatrixEnvironmentHiddenTaylorProjectionConditionalKernel
+    rw [Kernel.prodMkRight_apply, Kernel.snd_apply,
+      initializationOuterWeightMatrixParametricMatrixPairConditionalKernel_apply n r
+        (outerWeightMatrixEnvironmentHiddenTaylorProjectionMatrix n r M)
+        (outerWeightMatrixEnvironmentHiddenTaylorNormalProjectionMatrix n r M)
+        (measurable_outerWeightMatrixEnvironmentHiddenTaylorProjectionMatrix n r M)
+        (measurable_outerWeightMatrixEnvironmentHiddenTaylorNormalProjectionMatrix n r M)]
+    change (μ.map G).map Prod.snd = μ.map F
+    rw [Measure.map_map measurable_snd hG]
+    rfl
+  change Var[outerWeightMatrixScalarResponse n r d u; κ ep] = _
+  rw [hKernel, variance_map hResponse.aemeasurable hF.aemeasurable]
+  change Var[(fun z => outerWeightMatrixScalarResponse n r d u (F z)); μ] = _
+  rw [show (fun z => outerWeightMatrixScalarResponse n r d u (F z)) =
+      initializationOuterWeightNormalScalarSurrogate
+        (outerWeightMatrixEnvironmentHiddenTaylorSubspace n r M ep.1) d
+        ((EuclideanSpace.equiv (Fin r) ℝ).symm u) by
+        funext z
+        simpa only [F, G] using
+          outerWeightMatrixEnvironmentHiddenTaylorScalarNormalResponse_eq_surrogate
+            n r M ep.1 d u z]
+  exact initializationOuterWeightNormalScalarSurrogate_variance
+    (outerWeightMatrixEnvironmentHiddenTaylorSubspace n r M ep.1) d
+    ((EuclideanSpace.equiv (Fin r) ℝ).symm u)
 
 end
 
