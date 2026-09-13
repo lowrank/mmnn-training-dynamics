@@ -30,6 +30,8 @@ contains no user axioms for the three exported theorems below. -/
 #print axioms MMNNTrain.trainableNormSq_populationGradient_eq_product_tangentKernel_energy
 #print axioms MMNNTrain.residualTangentKernel_product_integral_nonneg
 #print axioms MMNNTrain.populationGradient_pl_of_product_tangentKernel_energy_lower
+#print axioms MMNNTrain.trainableNormSq_populationGradient_eq_width_mul_normalizedTangentKernelEnergy
+#print axioms MMNNTrain.residualL2_inner_self_eq_two_populationLoss
 #print axioms MMNNTrain.ScheduledMMNNRun.postEntryPathLength_sq_le_manuscript_budget
 #print axioms MMNNTrain.ScheduledMMNNRun.trainableEuclideanDistance_postEntry_le_pathLength
 #print axioms MMNNTrain.ScheduledMMNNRun.trainableEuclideanDistance_postEntry_le_of_manuscript_budget
@@ -85,6 +87,7 @@ contains no user axioms for the three exported theorems below. -/
 #print axioms MMNNTrain.fullEntryEvent_abs_populationGradientStep_network_le
 #print axioms MMNNTrain.fullEntryEvent_abs_populationGradientStep_residual_le
 #print axioms MMNNTrain.fullEntryEvent_tangentKernel_populationGradientStep_diagonal_le
+#print axioms MMNNTrain.residual_populationGradientStep_outputBlock_split_expanded
 #print axioms MMNNTrain.initialization_outerWeight_row_weighted_variance
 #print axioms MMNNTrain.initialization_outerWeight_cross_moment_zero
 #print axioms MMNNTrain.initialization_outerWeight_second_moment

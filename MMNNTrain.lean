@@ -40,6 +40,7 @@ import MMNNTrain.InitializationFirstKickTrainableDistance
 import MMNNTrain.InitializationFirstKickTrainableBounds
 import MMNNTrain.InitializationFirstKickResidualBounds
 import MMNNTrain.InitializationFirstKickTangentBounds
+import MMNNTrain.InitializationFirstKickResidualSplit
 import MMNNTrain.InitializationIndependence
 import MMNNTrain.InitializationCrossMoments
 import MMNNTrain.InitializationLinearTails
@@ -69,6 +70,8 @@ import MMNNTrain.PopulationLossDifferentiability
 import MMNNTrain.PopulationLossBounds
 import MMNNTrain.PopulationTangentEnergy
 import MMNNTrain.PopulationGradientPL
+import MMNNTrain.NormalizedTangentEnergy
+import MMNNTrain.L2TangentSpace
 import MMNNTrain.PostEntryPath
 import MMNNTrain.PhaseAveraging
 import MMNNTrain.PhaseLaw

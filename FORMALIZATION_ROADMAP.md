@@ -264,6 +264,19 @@ are stopped-ball regularity inputs only.  They do not imply a lower spectrum:
 the next theorem-facing bridge must use the normalized population tangent
 operator and a low-spectral-residual estimate at the learned entry iterate.
 
+The exact entry algebra and normalization required by that bridge are now
+isolated without adding any analytic assumption.  The residual after the
+simultaneous kick has the source's four-term output-block split: the old
+output field evaluated on the new features, followed by the bias and
+amplitude corrections.  Separately, the residual is represented in the
+actual Mathlib normalized `L²` space and its inner square is exactly twice
+the population loss.  The finite tangent energy is now normalized as
+`n⁻¹ J J*`, with its exact factor of `n` relative to the concrete gradient
+norm.  The remaining missing conclusion is therefore sharply mathematical,
+not notational: build the actual finite-rank normalized tangent operator and
+prove the manuscript's shell/parametrix/conditional-Gaussian low-spectral
+residual estimate.  No current coordinate event supplies that coercivity.
+
 All four trainable blocks are now packaged at time one: the output block uses
 its entry threshold plus `|eta| S`, while the hidden block uses `H + |eta| T
 S`.  This is the completed deterministic upper-envelope interface for the
