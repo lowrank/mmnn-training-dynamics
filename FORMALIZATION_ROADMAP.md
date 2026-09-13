@@ -627,6 +627,9 @@ For any prescribed finite source set, the ordered site-pair version is also
 checked, with the explicit `2*r*sites.card^2` prefactor.  This is a literal
 grid union only; passing from those sites to an interval needs a deterministic
 interpolation event and remains open.
+The same certificate is specialized to the existing `N + 1` unit-interval
+mesh with its exact squared cardinality cost.  It is still only a nodewise
+upper-tail statement, not a mesh-to-continuum result.
 
 The relevant joint conditioning interface is now compiled as well: given the
 uniform fixed block, the entire hidden-weight matrix retains its exact
