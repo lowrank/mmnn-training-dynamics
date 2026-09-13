@@ -3747,6 +3747,14 @@ unit vector in the subspace with loss `2 * L * delta`.  The remaining work is
 to instantiate this restricted statement with the actual finite net and to
 control the complementary projection tail.
 
+The frozen-covariance bad-event transfer is now also restricted to a subtype
+net: its finite bad event tests the coerced net directions in ambient `L²`,
+and its conclusion gives the lower form on every unit vector of the supplied
+subspace under an ambient norm cap `L`.  This connects the correct geometric
+domain of the finite shifted-Legendre net to the literal covariance event;
+the cap event, Chernoff budget, net lower-energy certificate, and projection
+tail still need to be assembled on this restricted statement.
+
 The finite five-score initialization ledger now closes at the literal
 nonlinear score, under one explicitly named frozen-factor certificate.  The
 factorial full-entry event and its countable all-positive-order tail are
