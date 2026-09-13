@@ -414,6 +414,14 @@ coefficient `sqrt r * Lambda`, under the necessary `n != 0` hypothesis.  It
 is rewritten through the two amplitude fields, matching the source's
 conditional entry-map normalization.  This is algebra only: the integral is
 still quadratic in the amplitudes and has no claimed `H^10` or shell bound.
+
+The probability-compatible finite stage is now available abstractly: against
+any deterministic finite normalized-`L²` output and response test families,
+the paired initial field has a finite Euclidean linear coefficient map, hence
+a jointly Gaussian image by Mathlib.  This is exactly the interface that
+analytic Legendre compression will instantiate.  It intentionally supplies
+no projection/reconstruction error, rank improvement, or claim for a family
+selected by the same amplitudes.
 To use it at entry we must first prove the relevant reference curve/operator
 factors through the complementary tuple.  The manuscript instead needs a
 larger but source-faithful amplitude split: expose the non-amplitude

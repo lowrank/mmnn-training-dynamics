@@ -56,6 +56,7 @@ The modules below compile with Lean `v4.34.0-rc2` and Mathlib
 | Paired initial normalized `L²` field | `InitializationAmplitudeL2Pair.lean`, `initialAmplitudeL2PairLinearMap_apply_nonAmplitudeEnvironmentTuple` | proved: the exact output/response pair is a finite continuous-linear map and recovers the decoded synthesis/tangent family; the `Lp` product has no installed Borel interface for a Gaussian-law claim |
 | Initial affine residual in normalized `L²` | `InitializationResidualL2Field.lean`, `initialResidualL2Field_eq_residualL2_decodeInitialization` | proved: for each implemented trigonometric target, the environment offset plus initial output field is exactly the actual initialized residual; no entry-energy or conditional bound |
 | Initial kick at the manuscript rate | `InitializationAmplitudeKickRate.lean`, `initialHiddenCoordinate_populationGradientStep_etaKick_eq_amplitudeFields` | proved: the nonzero-width normalized kernel identity has exact coefficient `sqrt r * Lambda` and the two initialized amplitude fields; no shell estimate |
+| Finite Euclidean analysis of the initial field pair | `InitializationAmplitudeFiniteAnalysis.lean`, `initialization_outputAmplitudeVector_hasGaussianLaw_finiteAnalysis` | proved: every deterministic environment and finite `L²` test family gives a jointly Gaussian coefficient vector; no projection, approximation, or adaptive-family assertion |
 | Initialization Gaussian first and second moments | `InitializationMoments.lean`, `initialization_outerWeight_variance` | proved from Mathlib's exact Gaussian laws |
 | Initialization one-coordinate Gaussian tails | `InitializationTails.lean`, `initialization_outerWeight_measure_ge_le` | proved from Mathlib's sub-Gaussian MGF theorem; high-dimensional concentration remains open |
 | Initialization finite Gaussian row tails | `InitializationLinearTails.lean`, `initialization_outerWeight_row_weighted_measure_ge_le` | proved with its exact deterministic variance proxy |
@@ -307,8 +308,12 @@ After the normalized first-kick rate identity it is **13,734** module lines,
 **146** facade-import lines, and **185** audit lines (**14,065 Lean lines**
 total).
 
+After finite Euclidean analysis of the paired initial field it is **13,818**
+module lines, **147** facade-import lines, and **186** audit lines (**14,151
+Lean lines** total).
+
 An axiom-free formalization of the entire source theorem is still estimated at
-**25,000--45,000 Lean lines**, so approximately **10,935--30,935 additional
+**25,000--45,000 Lean lines**, so approximately **10,849--30,849 additional
 lines** from this milestone.  The range is intentionally wide: the
 unformalized conditional Gaussian split, finite target parametrix/empirical
 ridge, and uniform stopped-ball tangent/Hessian analysis dominate both proof
