@@ -1203,6 +1203,14 @@ covariance formula.  The remaining source statement is conditional on a
 random exposed environment, so this fixed-parameter result must not be
 presented as its regular-conditional upgrade.
 
+The fixed-environment split now also has the exact form used by a reference
+construction: every measurable selection of the high projected amplitude is
+independent of the paired small/null projected Gaussian remainder.  This
+uses Mathlib's finite independent-family composition rather than an informal
+conditioning argument.  It still cannot be applied to a random
+environment-dependent spectral projector until joint measurability of that
+projector field and the corresponding conditional transport are established.
+
 The standardized Euclidean amplitude vector is now also proved independent
 of the entire complementary tuple, by composing the existing raw-block
 independence with the deterministic standardization and Euclidean equivalence.
