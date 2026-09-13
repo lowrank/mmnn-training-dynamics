@@ -40,6 +40,13 @@ def sourceAmplitudeHiddenResponseSectionPostcompose {r : ℕ} (i : Fin r)
   (innerSL ℝ v).comp
     (PiLp.proj 2 (fun _ : Option (Fin r) ↦ Lp ℝ 2 normalizedIntervalMeasure) (some i))
 
+/-- Assemble all scalar hidden-response pairings into their Euclidean Hilbert target. -/
+noncomputable def sourceAmplitudeHiddenResponseSectionEuclideanPostcompose {r : ℕ}
+    (v : Lp ℝ 2 normalizedIntervalMeasure) :
+    InitialAmplitudeL2HilbertField r →L[ℝ] EuclideanSpace ℝ (Fin r) :=
+  (EuclideanSpace.equiv (Fin r) ℝ).symm.toContinuousLinearMap.comp
+    (ContinuousLinearMap.pi fun i ↦ sourceAmplitudeHiddenResponseSectionPostcompose i v)
+
 /-- The point-section postcomposition of the hidden-response source field. -/
 def initialHiddenKickPointSourcePostcompose {n r : ℕ} (fixed : FixedParameters n r)
     (x : ℝ) (i : Fin r) : InitialAmplitudeL2HilbertField r →L[ℝ] ℝ :=
@@ -50,10 +57,29 @@ def initialHiddenKickChordSourcePostcompose {n r : ℕ} (fixed : FixedParameters
     (x y : ℝ) (i : Fin r) : InitialAmplitudeL2HilbertField r →L[ℝ] ℝ :=
   sourceAmplitudeHiddenResponseSectionPostcompose i (initialHiddenKickChordSectionL2 fixed x y)
 
+/-- The Euclidean point-section postcomposition of the hidden-response source field. -/
+noncomputable def initialHiddenKickPointSourceEuclideanPostcompose {n r : ℕ}
+    (fixed : FixedParameters n r) (x : ℝ) :
+    InitialAmplitudeL2HilbertField r →L[ℝ] EuclideanSpace ℝ (Fin r) :=
+  sourceAmplitudeHiddenResponseSectionEuclideanPostcompose (initialHiddenKickPointSectionL2 fixed x)
+
+/-- The Euclidean chord-section postcomposition of the hidden-response source field. -/
+noncomputable def initialHiddenKickChordSourceEuclideanPostcompose {n r : ℕ}
+    (fixed : FixedParameters n r) (x y : ℝ) :
+    InitialAmplitudeL2HilbertField r →L[ℝ] EuclideanSpace ℝ (Fin r) :=
+  sourceAmplitudeHiddenResponseSectionEuclideanPostcompose
+    (initialHiddenKickChordSectionL2 fixed x y)
+
 /-- A source-section postcomposition applied to a component is precisely its `L²` pairing. -/
 theorem sourceAmplitudeHiddenResponseSectionPostcompose_apply {r : ℕ}
     (i : Fin r) (v : Lp ℝ 2 normalizedIntervalMeasure) (f : InitialAmplitudeL2HilbertField r) :
     sourceAmplitudeHiddenResponseSectionPostcompose i v f = inner ℝ v (f (some i)) := by
+  rfl
+
+/-- The Euclidean source-section postcomposition has the same coordinate pairings. -/
+theorem sourceAmplitudeHiddenResponseSectionEuclideanPostcompose_apply {r : ℕ}
+    (v : Lp ℝ 2 normalizedIntervalMeasure) (f : InitialAmplitudeL2HilbertField r) (i : Fin r) :
+    sourceAmplitudeHiddenResponseSectionEuclideanPostcompose v f i = inner ℝ v (f (some i)) := by
   rfl
 
 /-- The phase-conditioned source Gaussian remains jointly Gaussian after a
@@ -68,6 +94,61 @@ theorem hasGaussianLaw_sourceAmplitudeHiddenResponseSectionPostcompose
       (initializationProbabilitySpace n r) := by
   exact hasGaussianLaw_postcompose_sourceInitialAmplitudeL2HilbertEuclidean e
     (sourceAmplitudeHiddenResponseSectionPostcompose i v)
+
+/-- The Euclidean vector of all hidden-response pairings is Gaussian. -/
+theorem hasGaussianLaw_sourceAmplitudeHiddenResponseSectionEuclideanPostcompose
+    {n r : ℕ} (e : NonAmplitudeEnvironment n r) (v : Lp ℝ 2 normalizedIntervalMeasure) :
+    HasGaussianLaw
+      (fun z ↦ sourceAmplitudeHiddenResponseSectionEuclideanPostcompose v
+        (sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap e
+          (initializationStandardizedOutputAmplitudeEuclideanVector n r z)))
+      (initializationProbabilitySpace n r) := by
+  exact hasGaussianLaw_postcompose_sourceInitialAmplitudeL2HilbertEuclidean e
+    (sourceAmplitudeHiddenResponseSectionEuclideanPostcompose v)
+
+/-- The Euclidean hidden-response section has the exact one-third source Gram covariance. -/
+theorem covariance_sourceAmplitudeHiddenResponseSectionEuclideanPostcompose_inner
+    {n r : ℕ} (hn : n ≠ 0) (e : NonAmplitudeEnvironment n r)
+    (v : Lp ℝ 2 normalizedIntervalMeasure) (a b : EuclideanSpace ℝ (Fin r)) :
+    cov[fun z ↦ inner ℝ a
+          (sourceAmplitudeHiddenResponseSectionEuclideanPostcompose v
+            (sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap e
+              (initializationStandardizedOutputAmplitudeEuclideanVector n r z))),
+      fun z ↦ inner ℝ b
+          (sourceAmplitudeHiddenResponseSectionEuclideanPostcompose v
+            (sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap e
+              (initializationStandardizedOutputAmplitudeEuclideanVector n r z)));
+      initializationProbabilitySpace n r] =
+      (1 / 3 : ℝ) * inner ℝ a
+        ((sourceAmplitudeHiddenResponseSectionEuclideanPostcompose v).comp
+          (sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap e)
+          (ContinuousLinearMap.adjoint
+            ((sourceAmplitudeHiddenResponseSectionEuclideanPostcompose v).comp
+              (sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap e)) b)) := by
+  exact covariance_postcompose_sourceInitialAmplitudeL2HilbertEuclidean hn e
+    (sourceAmplitudeHiddenResponseSectionEuclideanPostcompose v) a b
+
+/-- A fifth singular-value margin for one Euclidean hidden-response section
+gives the finite five-direction Gaussian small-ball estimate. -/
+theorem exists_orthonormal_finFive_projection_smallBall_of_sourceAmplitudeHiddenResponseSection
+    {n r : ℕ} (hn : n ≠ 0) (e : NonAmplitudeEnvironment n r)
+    (v : Lp ℝ 2 normalizedIntervalMeasure)
+    {σ u : ℝ} (hσ : 0 < σ)
+    (hsingular : σ ≤ LinearMap.singularValues
+      ((Real.sqrt (1 / 3 : ℝ) •
+        (sourceAmplitudeHiddenResponseSectionEuclideanPostcompose v).comp
+          (sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap e)).toLinearMap)
+      4) :
+    ∃ a : Fin 5 → EuclideanSpace ℝ (Fin r), Orthonormal ℝ a ∧
+      (initializationProbabilitySpace n r)
+        {z | ∀ i, |inner ℝ (a i)
+          (sourceAmplitudeHiddenResponseSectionEuclideanPostcompose v
+            (sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap e
+              (initializationStandardizedOutputAmplitudeEuclideanVector n r z)))| ≤ u} ≤
+        (ENNReal.ofReal ((√(2 * Real.pi) * σ)⁻¹) * ENNReal.ofReal (2 * u)) ^ 5 := by
+  simpa using
+    exists_orthonormal_finFive_projection_smallBall_of_postcompose_sourceAmplitude
+      hn e (sourceAmplitudeHiddenResponseSectionEuclideanPostcompose v) hσ hsingular
 
 /-- The point-indexed source response is a literal Gaussian postcomposition. -/
 theorem hasGaussianLaw_initialHiddenKickPointSourcePostcompose
@@ -92,6 +173,28 @@ theorem hasGaussianLaw_initialHiddenKickChordSourcePostcompose
       (initializationProbabilitySpace n r) :=
   hasGaussianLaw_sourceAmplitudeHiddenResponseSectionPostcompose e
     i (initialHiddenKickChordSectionL2 fixed x y)
+
+/-- The Euclidean point-indexed source response is a literal Gaussian postcomposition. -/
+theorem hasGaussianLaw_initialHiddenKickPointSourceEuclideanPostcompose
+    {n r : ℕ} (e : NonAmplitudeEnvironment n r) (fixed : FixedParameters n r) (x : ℝ) :
+    HasGaussianLaw
+      (fun z ↦ initialHiddenKickPointSourceEuclideanPostcompose fixed x
+        (sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap e
+          (initializationStandardizedOutputAmplitudeEuclideanVector n r z)))
+      (initializationProbabilitySpace n r) :=
+  hasGaussianLaw_sourceAmplitudeHiddenResponseSectionEuclideanPostcompose e
+    (initialHiddenKickPointSectionL2 fixed x)
+
+/-- The Euclidean chord-indexed source response is a literal Gaussian postcomposition. -/
+theorem hasGaussianLaw_initialHiddenKickChordSourceEuclideanPostcompose
+    {n r : ℕ} (e : NonAmplitudeEnvironment n r) (fixed : FixedParameters n r) (x y : ℝ) :
+    HasGaussianLaw
+      (fun z ↦ initialHiddenKickChordSourceEuclideanPostcompose fixed x y
+        (sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap e
+          (initializationStandardizedOutputAmplitudeEuclideanVector n r z)))
+      (initializationProbabilitySpace n r) :=
+  hasGaussianLaw_sourceAmplitudeHiddenResponseSectionEuclideanPostcompose e
+    (initialHiddenKickChordSectionL2 fixed x y)
 
 end
 

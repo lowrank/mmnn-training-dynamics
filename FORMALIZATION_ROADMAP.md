@@ -540,6 +540,12 @@ continuous finite-dimensional postcomposition of the existing source field.
 Those fields are explicitly Gaussian.  This is intentionally only a linear
 surrogate interface: it is not identified with the exact quadratic first-kick
 score, and it has no fifth-margin assertion.
+The rowwise pairings are additionally assembled in a Euclidean target, with
+their exact composed source-Gram covariance and a direct fifth-margin to
+five-direction small-ball handoff.  Thus a source proof for a concrete point
+or chord needs no new probability layer once it supplies the required
+deterministic margin; its remaining task is to relate this linear field to
+the manuscript's phase-conditioned surrogate and then to the exact score.
 
 Two deterministic pieces of the eventual finite-covariance comparison are
 also compiled.  A three-factor operator product has the explicit telescoping
