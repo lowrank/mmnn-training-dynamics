@@ -255,6 +255,15 @@ post-kick output-bias and amplitude envelopes.  This is the economical
 precondition for later time-one residual regularity: no network expansion or
 new integration theorem is needed to carry the output block across the kick.
 
+That observation has now been discharged directly: the post-kick network and
+residual have finite pointwise envelopes obtained by substituting the output
+coordinate bounds into the existing network and trigonometric-residual
+envelopes.  The diagonal tangent kernel has an equally direct post-kick upper
+bound from the amplitude envelope and the unchanged outer weights.  These
+are stopped-ball regularity inputs only.  They do not imply a lower spectrum:
+the next theorem-facing bridge must use the normalized population tangent
+operator and a low-spectral-residual estimate at the learned entry iterate.
+
 All four trainable blocks are now packaged at time one: the output block uses
 its entry threshold plus `|eta| S`, while the hidden block uses `H + |eta| T
 S`.  This is the completed deterministic upper-envelope interface for the

@@ -94,6 +94,8 @@ The modules below compile with Lean `v4.34.0-rc2` and Mathlib
 | Full entry post-kick output-block envelopes | `InitializationFirstKickOutputBounds.lean`, `fullEntryEvent_abs_populationGradientStep_outputAmplitude_le` | proved as entry bounds plus the exact movement scalar; no post-kick regularity or lower bound |
 | Full entry first-kick squared trainable distance | `InitializationFirstKickTrainableDistance.lean`, `fullEntryEvent_trainableDistanceSq_populationGradientStep_le` | proved from exact distance identity and four-block gradient-norm envelope; no stopped-ball claim |
 | Full entry packaged post-kick trainable envelopes | `InitializationFirstKickTrainableBounds.lean`, `fullEntryEvent_populationGradientStep_trainable_coordinate_bounds` | proved for all four coordinate blocks by entry plus exact movement bounds; no multi-step closure |
+| Full entry first-kick network/residual envelopes | `InitializationFirstKickResidualBounds.lean`, `fullEntryEvent_abs_populationGradientStep_residual_le` | proved by output-coordinate envelopes and the finite trigonometric target envelope; upper bound only |
+| Full entry first-kick tangent diagonal envelope | `InitializationFirstKickTangentBounds.lean`, `fullEntryEvent_tangentKernel_populationGradientStep_diagonal_le` | proved from post-kick amplitude and fixed outer-weight envelopes; no spectral lower bound |
 | Exact simultaneous four-block update | `Training.lean`, `IsExactSimultaneousGD` | defined and coordinate equations proved |
 | Concrete scheduled MMNN run and its loss trace | `Run.lean`, `ScheduledMMNNRun.lossTrace` | defined and nonnegativity proved |
 | Post-entry reindexing of the exact update | `ScheduledMMNNRun.postEntry_exact_update` | proved |
@@ -153,12 +155,14 @@ not a completed proof of the paper's finite-width theorem.
 At the first published 20-commit milestone the checked Lean implementation
 contained 8,750 lines under `MMNNTrain/`, plus 86 facade-import lines and 110
 audit lines (8,946 Lean lines in total).  At the current second 20-commit
-local milestone (40 commits overall), it contains **10,960** lines under
-`MMNNTrain/`, plus **106** facade-import lines and **144** audit lines
-(**11,210 Lean lines** in total).
+local milestone (40 commits overall), it contained 10,960 lines under
+`MMNNTrain/`, plus 106 facade-import lines and 144 audit lines.  After the
+two locally verified, unpushed first-kick envelope modules, it contains
+**11,116** lines under `MMNNTrain/`, plus **108** facade-import lines and
+**147** audit lines (**11,371 Lean lines** in total).
 
 An axiom-free formalization of the entire source theorem is still estimated at
-**25,000--45,000 Lean lines**, so approximately **13,790--33,790 additional
+**25,000--45,000 Lean lines**, so approximately **13,629--33,629 additional
 lines** from this milestone.  The range is intentionally wide: the
 unformalized conditional Gaussian split, finite target parametrix/empirical
 ridge, and uniform stopped-ball tangent/Hessian analysis dominate both proof
