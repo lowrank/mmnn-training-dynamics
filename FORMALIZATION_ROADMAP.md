@@ -329,6 +329,11 @@ no rank-five lower bound and, crucially, neither the random phase span nor the
 measurable conditional law after exposing its parallel components.  It
 therefore does not yet yield the adaptive surrogate or any score small-ball
 estimate.
+For one fixed initial row, the companion tangential and normal projections
+are now proved jointly Gaussian with zero cross-covariance against every pair
+of Euclidean probes, hence independent by Mathlib's Gaussian independence
+theorem.  This completes the deterministic orthogonal-split calculation, not
+its random or conditional counterpart.
 
 There is now also an economical kernel interface for the *whole* row.  If a
 matrix `P` is selected measurably by the complete environment outside that
@@ -338,7 +343,10 @@ projector should therefore be represented by measurable matrix coordinates,
 rather than by an unproved measurable map into `Submodule`s.  This does not
 condition on `P(e) W_k` while retaining `(I-P(e)) W_k`: proving that
 complementary projected images have the required conditional independence is
-still an indispensable separate disintegration lemma.
+still an indispensable separate disintegration lemma.  The same kernel
+construction now packages an arbitrary pair `(P(e) W_k, Q(e) W_k)` and its
+fixed-environment joint Gaussian law, so a future disintegration lemma can
+reuse a single pair interface instead of redoing measurability bookkeeping.
 
 The final deterministic shell handoff is now named at the exact score-energy
 level: either a point or a compactified-chord lower section `q` implies that
