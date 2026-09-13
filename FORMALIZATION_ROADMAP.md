@@ -596,10 +596,13 @@ That specialization is now exact as well.  The difference of two initial
 outer phases cancels its row bias and is the row-linear functional whose
 coefficients are the corresponding hidden-coordinate chord differences.
 Its conditional law and cosine moment therefore have the literal damping
-`exp(-(outerWeightVariance * sum_i (h_i(x)-h_i(y))²)/2)`.  This is the
-source's Gaussian kernel before averaging the complementary environment; it
-does not yet give an unconditional covariance-kernel equality, a shell chord
-bound, or any lower profile/parametrix estimate.
+`exp(-(outerWeightVariance * sum_i (h_i(x)-h_i(y))²)/2)`.  Composing this
+with Mathlib's standard conditional-law and composition-product integral
+identities now gives the exact raw same-row population covariance: it is one
+half the complementary-row-environment integral of that literal Gaussian
+hidden-chord damping factor.  This identifies the initialization population
+kernel, but gives neither a shell chord bound nor a lower profile, parametrix,
+or empirical-ridge estimate.
 The output-amplitude block is additionally packaged as its exact finite
 joint Gaussian vector, while the real Gaussian characteristic identities give
 the sine/cosine moments required after a valid split.  We will use Mathlib's
