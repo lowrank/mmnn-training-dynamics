@@ -608,6 +608,15 @@ algebraic handoff for an eventual synthesis/HS inequality.  It does not yet
 assert an `H^10` norm of the amplitude synthesis; that needs a separate
 finite-column argument rather than a coordinate rewrite.
 
+The same direct compression now has a finite Euclidean spectral package:
+after the canonical amplitude-coordinate equivalence, its `T†T` Gram is
+symmetric and positive, has exactly the same kernel as the compression, and
+has rank at most `(r + 1)(M + 1)`.  Mathlib then supplies ordered nonnegative
+singular values with that support bound.  This is sufficient finite algebra
+for a future direct-Taylor threshold split; it does not create threshold
+projectors, prove their environment measurability, or compare them with the
+existing shifted-Legendre spectral construction.
+
 For each scalar component, the degree-span bridge now also instantiates that
 minimum directly: the shifted-Legendre star-projection error is bounded by
 the error of any affine degree-`≤ M` polynomial candidate.  This avoids a
