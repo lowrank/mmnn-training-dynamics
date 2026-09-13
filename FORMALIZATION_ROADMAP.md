@@ -1654,8 +1654,29 @@ follows from this finite calibration alone.
 The numerical scale is now fixed explicitly as
 `sqrt((512/3) log(2 r s / delta))` for `r` rows and `s` selected positive
 orders, and Lean proves that the resulting factorial-Cauchy threshold has
-the required normalized exponent.  Only the finite union bookkeeping remains
-before this becomes a selected-order probability event.
+the required normalized exponent.  The corresponding selected-order finite
+union event and its failure bound are compiled; this remains distinct from an
+all-order or continuum event.
+
+The positive-order fixed-source statement now holds at every deterministic
+`t ∈ [0,1]`, not just at the Taylor origin.  The derivative is identified
+exactly as a hidden-weight-row Gaussian functional with its phase-shifted
+coefficient vector, and its variance is bounded by `4^m / 3` on the
+unit-frequency support.  Consequently its two-sided tail has exactly the
+same denominator as the origin tail.  This is pointwise only: it does not
+form a source net, a complex circle event, or an outer-layer estimate.
+
+Two small interfaces make the remaining continuum obligation explicit.  A
+finite source grid costs precisely the finite sum of its pointwise labelled
+failure probabilities.  Separately, a mesh whose nodes have an order-`m`
+bound controls every `x ∈ [0,1]` up to
+`delta * sum_j |hiddenWeight i j| * |2 innerFrequency j|^(m+1)`, by the
+existing adjacent-derivative envelope.  Thus a finite set of calibrated
+origin jets cannot by itself prove the uniform Taylor-remainder hypothesis:
+one must additionally construct a useful probabilistic row-modulus event
+and choose/count a concrete mesh.  The currently available row-max bound can
+supply that modulus deterministically, but is the known rate-uneconomical
+route; no logarithmic-degree conclusion is inferred from these interfaces.
 
 Three independent finite closures now make the remaining large steps more
 specific.  The full-entry Gaussian budget is bounded by its exact charged
