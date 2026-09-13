@@ -34,11 +34,13 @@ The modules below compile with Lean `v4.34.0-rc2` and Mathlib
 | Initialization Gaussian first and second moments | `InitializationMoments.lean`, `initialization_outerWeight_variance` | proved from Mathlib's exact Gaussian laws |
 | Initialization one-coordinate Gaussian tails | `InitializationTails.lean`, `initialization_outerWeight_measure_ge_le` | proved from Mathlib's sub-Gaussian MGF theorem; high-dimensional concentration remains open |
 | Initialization finite Gaussian row tails | `InitializationLinearTails.lean`, `initialization_outerWeight_row_weighted_measure_ge_le` | proved with its exact deterministic variance proxy |
+| Initialization outer-row covariance | `InitializationCrossMoments.lean`, `initialization_outerWeight_cross_moment_zero` | proved exactly from product independence and Gaussian moments |
 | Almost-sure compact initialization support | `InitializationUniformSupport.lean`, `ae_mem_fullPeriod_initialization_outerBias` | proved from the actual restricted continuous-uniform coordinate laws |
 | Sampled exact population-gradient experiment | `InitializedRun.lean`, `initializedPopulationGradientRun_hiddenCoordinate_one_eq_integral_innerKernel` | proved pointwise on the actual finite-product sample space; no concentration claim |
 | Full-period sine phase correlation | `InitializationPhaseCorrelation.lean`, `initialization_outerBias_sin_add_mul_sin_add_integral` | proved for every actual initialized outer-phase coordinate |
 | Normalized interval loss and fixed trigonometric targets | `PopulationLoss.lean`, `populationLossTrace_nonneg` | defined and nonnegativity proved |
 | Target continuity and normalized-measure integrability | `TargetRegularity.lean` | proved |
+| Positive trigonometric target-mode energies | `TrigonometricOrthogonality.lean`, `normalized_integral_cos_pi_nat_sq` | proved exactly as `1/2` under the normalized source measure |
 | MMNN residual continuity and square-integrability | `ResidualRegularity.lean`, `integrable_residual_sq_trig_normalizedIntervalMeasure` | proved |
 | Deterministic trigonometric residual envelope | `ResidualBounds.lean`, `abs_residual_trig_le_outputBias_add_amplitudeSum_add_coefficientSum` | proved from the network and target coefficient envelopes |
 | Exact simultaneous four-block update | `Training.lean`, `IsExactSimultaneousGD` | defined and coordinate equations proved |

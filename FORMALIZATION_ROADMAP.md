@@ -117,6 +117,12 @@ input for the outer-row part of the entry event; it does not control the
 adaptive fields.  The stopped-path energy calculation now also yields the
 actual Euclidean ball-radius conclusion after its displayed scalar budget.
 
+The initialized outer-row covariance has also been checked entrywise: distinct
+entries have zero cross moment and the diagonal moment is the stated
+variance.  On the deterministic target side, every positive sine/cosine mode
+has its exact normalized energy `1/2`.  These are finite-dimensional inputs
+to the eventual target parametrix, not that parametrix itself.
+
 Finally, the generic certificate-to-hitting theorem is specialized to the
 actual finite-product initialization and recursively defined population-GD
 run.  Hence completing the source theorem can only mean constructing its

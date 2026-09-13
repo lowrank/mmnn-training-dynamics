@@ -11,6 +11,7 @@ import MMNNTrain.GradientInterface
 import MMNNTrain.HorizonComparison
 import MMNNTrain.Initialization
 import MMNNTrain.InitializationIndependence
+import MMNNTrain.InitializationCrossMoments
 import MMNNTrain.InitializationLinearTails
 import MMNNTrain.InitializationMarginals
 import MMNNTrain.InitializationMoments
@@ -39,6 +40,7 @@ import MMNNTrain.Schedule
 import MMNNTrain.ScheduleParameters
 import MMNNTrain.StoppedPath
 import MMNNTrain.TargetRegularity
+import MMNNTrain.TrigonometricOrthogonality
 import MMNNTrain.TangentIntegrability
 import MMNNTrain.TangentKernel
 import MMNNTrain.TangentEnergyFubini

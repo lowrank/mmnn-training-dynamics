@@ -42,6 +42,8 @@ contains no user axioms for the three exported theorems below. -/
 #print axioms MMNNTrain.initialization_outputAmplitude_variance
 #print axioms MMNNTrain.initialization_outerWeight_measure_ge_le
 #print axioms MMNNTrain.initialization_outerWeight_row_weighted_measure_ge_le
+#print axioms MMNNTrain.initialization_outerWeight_cross_moment_zero
+#print axioms MMNNTrain.initialization_outerWeight_second_moment
 #print axioms MMNNTrain.ae_mem_fullPeriod_initialization_outerBias
 #print axioms MMNNTrain.initialization_outerBias_sin_add_mul_sin_add_integral
 #print axioms MMNNTrain.initializedPopulationGradientRun_gradient_interface
@@ -58,6 +60,8 @@ contains no user axioms for the three exported theorems below. -/
 #print axioms MMNNTrain.learningRate_postEntry_bounds
 #print axioms MMNNTrain.learningRate_postEntry_bounds_parameters
 #print axioms MMNNTrain.RealTrigPolynomial.integrable_eval_normalizedIntervalMeasure
+#print axioms MMNNTrain.normalized_integral_cos_pi_nat_sq
+#print axioms MMNNTrain.normalized_integral_sin_pi_nat_sq
 #print axioms MMNNTrain.integrable_residual_sq_trig_normalizedIntervalMeasure
 #print axioms MMNNTrain.abs_residual_trig_le_outputBias_add_amplitudeSum_add_coefficientSum
 #print axioms MMNNTrain.TrajectoryConditions.toOneStepDescent
