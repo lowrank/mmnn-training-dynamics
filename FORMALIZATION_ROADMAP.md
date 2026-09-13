@@ -3809,6 +3809,14 @@ existing nearby-vector loss applied after unit normalization.  This is still
 a conditional transport theorem; the relevant residual estimate for the MMNN
 test class remains unproved.
 
+The literal frozen covariance now has the matching joint-event corollary.
+On the same finite-net/amplitude-cap complement, an ordinary subspace
+residual with `epsilon < 1` yields the margin
+`(kappa - 2 * B^2 * delta) - 4 * B^2 * epsilon`.  It reuses the already
+compiled event rather than adding a second probability argument.  The
+uniform overlap-energy lower bound, a usable net-cardinality estimate, and
+the actual analytic residual bound are all still open.
+
 The finite five-score initialization ledger now closes at the literal
 nonlinear score, under one explicitly named frozen-factor certificate.  The
 factorial full-entry event and its countable all-positive-order tail are

@@ -61,6 +61,35 @@ theorem frozenCosineCovariance_quadratic_lower_on_set_of_not_mem_netAmplitudeBad
     (fun f ↦ frozenStandardizedCosineCovariance_quadratic_nonneg n r M e A _ f)
     (B ^ 2) (kappa - 2 * B ^ 2 * delta) epsilon hnorm hsub happrox
 
+/-- The same joint-event lower form accepts an ordinary subspace residual,
+with the normalization loss made explicit. -/
+theorem frozenCosineCovariance_quadratic_lower_on_set_of_not_mem_netAmplitudeBadEvent_of_norm_sub_le
+    (U : Submodule ℝ (Lp ℝ 2 normalizedIntervalMeasure))
+    (S : Set (Lp ℝ 2 normalizedIntervalMeasure)) {ι : Type u} [Fintype ι]
+    (n r M : ℕ) (hn : n ≠ 0) (e : OuterWeightMatrixEnvironment n r)
+    (A : Fin n → Fin r → ℝ) (net : ι → U) (B kappa delta epsilon : ℝ) (hepsilon : epsilon < 1)
+    (hB : 0 ≤ B) (z : InitializationCoordinate n r → ℝ)
+    (hunit : ∀ i, ‖net i‖ = 1)
+    (hcover : ∀ g : U, ‖g‖ = 1 → ∃ i, ‖g - net i‖ ≤ delta)
+    (happrox : ∀ f : Lp ℝ 2 normalizedIntervalMeasure, f ∈ S → ‖f‖ = 1 →
+      ∃ g : U, ‖f - (g : Lp ℝ 2 normalizedIntervalMeasure)‖ ≤ epsilon)
+    (hz : z ∉ initializationFrozenHiddenTaylorStandardizedCosineCovarianceNetAmplitudeBadEvent
+      n r M e A (fun i ↦ (net i : Lp ℝ 2 normalizedIntervalMeasure)) ((n : ℝ) * kappa) B) :
+    ∀ f : Lp ℝ 2 normalizedIntervalMeasure, f ∈ S → ‖f‖ = 1 →
+      (kappa - 2 * B ^ 2 * delta) - 4 * B ^ 2 * epsilon ≤
+        inner ℝ
+          (outerWeightMatrixEnvironmentFrozenHiddenTaylorStandardizedCosineCovariance n r M e A
+            (fun k ↦ initializationStandardizedOutputAmplitudeVector n r z k) f) f := by
+  have hunitApprox : ∀ f : Lp ℝ 2 normalizedIntervalMeasure, f ∈ S → ‖f‖ = 1 →
+      ∃ g : U, ‖g‖ = 1 ∧ ‖f - (g : Lp ℝ 2 normalizedIntervalMeasure)‖ ≤ 2 * epsilon := by
+    intro f hfS hf
+    obtain ⟨g, hfg⟩ := happrox f hfS hf
+    exact exists_unit_subspace_approximation_of_norm_sub_le U f epsilon hepsilon hf g hfg
+  have hresult := frozenCosineCovariance_quadratic_lower_on_set_of_not_mem_netAmplitudeBadEvent
+    U S n r M hn e A net B kappa delta (2 * epsilon) hB z hunit hcover hunitApprox hz
+  convert hresult using 1
+  ring_nf
+
 end
 
 end MMNNTrain
