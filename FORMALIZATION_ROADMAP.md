@@ -597,6 +597,14 @@ sharp boundary: assemble these verified scalar tails into the project’s
 finite `L²` Hilbert field, then control the displayed envelope jointly on the
 initialization event.  No new scalar approximation theorem is needed.
 
+The required finite-field norm step is now available in a deliberately
+economical form.  Any `PiLp 2` field is the finite sum of its single-component
+injections, so the norm of its error from component candidates is bounded by
+the sum of scalar errors.  The next task is to identify the components of the
+actual initialized amplitude Hilbert field with the two newly bounded column
+families and instantiate this lemma; only then should probability bounds be
+applied to the resulting envelope.
+
 For every fixed non-amplitude environment, the Gaussian part of the displayed
 finite split is now a direct Mathlib consequence rather than a new
 probability development.  The standardized Euclidean vector has covariance
