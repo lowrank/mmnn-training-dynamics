@@ -22,6 +22,7 @@ The modules below compile with Lean `v4.34.0-rc2` and Mathlib
 | Concrete population-gradient interface | `PopulationGradientTheorem.lean`, `isPopulationGradientAt_populationGradient` | proved for every continuous target |
 | Concrete scheduled MMNN population-gradient run | `ConcreteRun.lean`, `concreteScheduledMMNNRun_gradient_interface` | proved at every iterate |
 | Exact first population-gradient update and induced hidden kick | `FirstStepAlgebra.lean`, `outerPhase_populationGradientStep` | proved algebraically; shell estimates remain open |
+| Source-faithful finite-product initialization law | `Initialization.lean`, `initializationProbabilitySpace` | defined from actual continuous uniforms and Mathlib Gaussians; concentration remains open |
 | Normalized interval loss and fixed trigonometric targets | `PopulationLoss.lean`, `populationLossTrace_nonneg` | defined and nonnegativity proved |
 | Target continuity and normalized-measure integrability | `TargetRegularity.lean` | proved |
 | MMNN residual continuity and square-integrability | `ResidualRegularity.lean`, `integrable_residual_sq_trig_normalizedIntervalMeasure` | proved |
@@ -69,9 +70,10 @@ The named certificate fields make the remaining work precise:
   and four-block tangent pairing are now proved.  The directional-gradient
   predicate is now realized by the concrete four-block `populationGradient`
   for every continuous target, and the matching update is exact simultaneous
-  GD.  The remaining work is the manuscript's quantitative random
-  initialization, shell/parametrix/operator, and stopped-trajectory analysis.
-  No claim about these analytic obligations has been encoded as an axiom.
+  GD.  The remaining work is the manuscript's quantitative shell,
+  parametrix/operator, and stopped-trajectory analysis.  Its exact
+  finite-product initialization law is now defined.  No claim about these
+  analytic obligations has been encoded as an axiom.
 
 Thus the project has a proved deterministic/probabilistic closure template,
 not a completed proof of the paper's finite-width theorem.

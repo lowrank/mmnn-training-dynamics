@@ -44,8 +44,10 @@ recording precisely what they must prove.
    integral-coordinate gradient pairing and `IsPopulationGradientAt` are now
    proved for every continuous target.  The exact-update specialization is
    also available for trajectories using that field.
-6. **Full probabilistic realization.** Connect this concrete GD
-   trajectory to the first-update shell, target parametrix, conditional
+6. **Full probabilistic realization.** The source-faithful finite-product
+   initialization law is defined from continuous uniforms and Mathlib
+   Gaussians.  Connect this concrete GD trajectory to the first-update shell,
+   target parametrix, conditional
    Gaussian split, and uniform tangent/Hessian events.  Only after all four
    analytic modules are proved can the source theorem be exported with no
    certificate hypotheses.
