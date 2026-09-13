@@ -1459,6 +1459,12 @@ projection arguments.  The missing work is exactly the residual estimate and
 the subsequent covariance/stopped-trajectory theorem, not an operator-model
 conversion.
 
+The direct null sector has the same factored operator bound.  On the target
+side, the centered Riesz coordinate of any `L²` field is bounded by its norm
+at the reciprocal centered-energy scale.  These exact inequalities are the
+right inputs to a covariance/ridge comparison, but they do not supply that
+comparison or the missing residual/degree estimate.
+
 Three independent finite closures now make the remaining large steps more
 specific.  The full-entry Gaussian budget is bounded by its exact charged
 coordinate count times a common tail cap; a nonzero positive target Fourier

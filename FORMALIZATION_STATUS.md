@@ -1368,11 +1368,18 @@ error is bounded by `(1/2)^(M+1)` times the explicit residual field.  This is
 the precise conditional degree-calibration interface; it does not bound the
 residual or choose `M`.
 
+After factoring the direct null tail and adding the centered Riesz bound, it
+is **27,130** module lines, **186** facade-import lines, and **276** audit
+lines (**27,592 Lean lines** total).  The source operator on the direct null
+sector has the same explicit residual factor, while every centered target
+coordinate is Cauchy--Schwarz controlled at the reciprocal-energy scale.
+Neither fact is a population covariance/ridge estimate or a degree choice.
+
 The earlier **25,000--45,000** line estimate was a pre-tail inventory and is
 now obsolete: the current line count is close to its lower endpoint while the
 target parametrix/empirical ridge and stopped-ball tangent/Hessian certificate
 remain largely open.  The revised axiom-free estimate is **32,000--55,000
-Lean lines**, so approximately **4,958--27,958 additional lines** from this
+Lean lines**, so approximately **4,870--27,870 additional lines** from this
 milestone.  Raw line count is not semantic completion; the economic path
 remains direct finite sums, shared interval-integral lemmas, and Mathlib
 probability/analysis theorems rather than a new abstract operator layer.
@@ -1396,6 +1403,8 @@ lake build MMNNTrain.InitializationFullEntryComplexTaylorH10EnvelopeHSFactor
 lake build MMNNTrain.TargetCenteredFiniteRank
 lake build MMNNTrain.InitializationFullEntryDirectTaylorNullCauchy
 lake build MMNNTrain.InitializationFullEntryDirectTaylorEuclideanErrorCauchyFactor
+lake build MMNNTrain.InitializationFullEntryDirectTaylorNullCauchyFactor
+lake build MMNNTrain.TargetCenteredRieszBound
 ```
 
 Subsequent verification is restricted to modified Lean files.  `AxiomAudit.lean`
