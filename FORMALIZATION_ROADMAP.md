@@ -4198,6 +4198,15 @@ factor.  This exposes, but does not solve, the remaining task: a probability
 and scale estimate for that source-output event conditional on the relevant
 non-amplitude environment.
 
+The event ledger now records this handoff in the useful direction: the
+relative standardized source-output event is a subset of the required
+target-projection residual event, hence target-projection failure has measure
+at most the source-output-event failure.  This is a literal set inclusion and
+uses no unproved measurability or conditional-probability assertion.  It lets
+any later valid conditional Gaussian estimate be charged directly in the
+initialized-entry good-event union bound, while leaving that analytic estimate
+as the next open obligation.
+
 ## Verification policy
 
 - Each modified Lean module is checked directly with its own `lake build`
