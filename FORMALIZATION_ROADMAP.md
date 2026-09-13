@@ -501,6 +501,21 @@ deterministic identities only: sine/cosine frozen features, the
 amplitude-dependent frozen residual and coefficient field, and the comparison
 to the actual nonlinear score remain to be constructed.
 
+The source-coordinate realization is now compiled.  It names the frozen sine
+and cosine features, transports the existing factorial-event Taylor bounds to
+them, and defines the frozen residual and the manuscript's coefficient
+`d_k = a_k integral(residual * section * cosine_k)`.  Its scalar normal
+response is exactly the existing singleton finite normal-response action.
+The finite Taylor-candidate output and response fields also now give an exact
+conditional comparison with the actual first-kick score: assuming explicit
+residual and section bounds and integrability, its error is bounded by
+`V [DeltaF (L W + DeltaH) + (R + L) DeltaH]`, where `L` is the amplitude
+`ell^1` norm and `DeltaF = L epsilon`, `DeltaH = L W epsilon` use the
+compiled factorial Taylor error `epsilon`.  This is still deterministic and
+conditional.  In particular, the remaining bridge is to identify the normal
+part of that candidate score with this coefficient action uniformly over the
+point/chord charts, then establish its covariance minor and small-ball bound.
+
 The finite-dimensional singular-value handoff is now also explicit.  A
 strictly positive zero-indexed fifth singular value of any finite real
 linear map gives a range of dimension at least five, and Mathlib supplies the
