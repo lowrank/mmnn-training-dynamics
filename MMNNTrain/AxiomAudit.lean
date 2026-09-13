@@ -207,6 +207,9 @@ contains no user axioms for the three exported theorems below. -/
 #print axioms MMNNTrain.integral_sin_add_mul_sin_add_fullPeriodUniformMeasure
 #print axioms MMNNTrain.integral_sin_add_mul_sin_add_prod_fullPeriodUniformMeasure
 #print axioms MMNNTrain.integral_sin_add_mul_sin_add_gaussianReal_zero
+#print axioms MMNNTrain.norm_iteratedDerivWithin_affineSineSum_le
+#print axioms MMNNTrain.norm_iteratedDerivWithin_sourceTaylorRescaled_affineSineSum_le
+#print axioms MMNNTrain.norm_sub_affineSineSum_sourceTaylorPolynomialTestL2_le
 #print axioms MMNNTrain.learningRate_postEntry_bounds
 #print axioms MMNNTrain.learningRate_postEntry_bounds_parameters
 #print axioms MMNNTrain.RealTrigPolynomial.integrable_eval_normalizedIntervalMeasure

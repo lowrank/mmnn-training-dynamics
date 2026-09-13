@@ -546,6 +546,16 @@ to bound derivatives of the outer sine after its finite, environment-dependent
 linear combination of these features; this milestone does not claim that
 composition envelope.
 
+The finite linear combination itself is now also formalized economically.
+For arbitrary coefficients and affine frequencies, Mathlib's iterated-
+derivative-of-a-finite-sum rule and the triangle inequality give the exact
+coarse envelope `sum_j |a_j| |2 omega_j|^m` after rescaling.  The generic
+Taylor bridge therefore gives its factorial normalized-`L²` error with the
+same weighted sum at order `M + 1`.  This is the deterministic varying part
+of a hidden coordinate.  The next real analytic step is a controlled Faà di
+Bruno bound for the outer sine; no outer composition, random environment
+event, conditional split, or `H^10` estimate is being inferred here.
+
 For every fixed non-amplitude environment, the Gaussian part of the displayed
 finite split is now a direct Mathlib consequence rather than a new
 probability development.  The standardized Euclidean vector has covariance
