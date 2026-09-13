@@ -299,6 +299,14 @@ economic next theorem must add a quantitative comparison for these exact
 finite data (from the target parametrix and dependent Gaussian split), rather
 than reproduce the already-proved positivity algebra.
 
+The target geometry is now fully finite at the deterministic level: the two
+generators are a concrete `Fin 2` family, their range is exactly `{1,g}`, and
+their span has `finrank ≤ 2` even when the target is constant.  Mathlib's
+orthogonal projection then gives the exact normalized-`L²` target projector,
+its range, and its fixed-point identities.  The next step remains genuinely
+quantitative: a population covariance/profile parametrix and then its uniform
+empirical ridge comparison; neither follows from this finite geometry.
+
 The output-feature covariance used by that comparison is now isolated from
 the full tangent operator: it is the width-normalized finite-rank covariance
 of the direct outer-feature `L²` vectors, with exact PSD, self-adjoint, and
