@@ -1300,11 +1300,20 @@ non-amplitude environment lift.  Transferring this lifted statement to a
 full initialization sample and then choosing a useful degree/rate remain
 separate obligations.
 
+After adding the centered target-coordinate functional and the conditional
+factorial-series calibration, it is **26,001** module lines, **186**
+facade-import lines, and **276** audit lines (**26,463 Lean lines** total).
+The target side now has a normalized functional that kills the constant and
+takes the nonzero centered target to one; the probability side converts any
+proved factorial-series tail comparison into an exponential-form event lower
+bound.  Neither module supplies the population/empirical ridge, a threshold
+choice, or an independence claim.
+
 The earlier **25,000--45,000** line estimate was a pre-tail inventory and is
 now obsolete: the current line count is close to its lower endpoint while the
 target parametrix/empirical ridge and stopped-ball tangent/Hessian certificate
 remain largely open.  The revised axiom-free estimate is **32,000--55,000
-Lean lines**, so approximately **6,116--29,116 additional lines** from this
+Lean lines**, so approximately **5,999--28,999 additional lines** from this
 milestone.  Raw line count is not semantic completion; the economic path
 remains direct finite sums, shared interval-integral lemmas, and Mathlib
 probability/analysis theorems rather than a new abstract operator layer.
@@ -1312,7 +1321,8 @@ probability/analysis theorems rather than a new abstract operator layer.
 ## Reproduce verification
 
 ```sh
-lake build MMNNTrain.InitializationSourceDirectTaylorH10HilbertSchmidtBound
+lake build MMNNTrain.TargetCenteredCoordinateFunctional
+lake build MMNNTrain.InitializationFullEntryFactorialSeriesCalibration
 ```
 
 Subsequent verification is restricted to modified Lean files.  `AxiomAudit.lean`

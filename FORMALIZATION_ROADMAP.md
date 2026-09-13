@@ -1394,6 +1394,15 @@ It does not assert that the lift satisfies full entry, nor identify its jets
 with those of an arbitrary initialized sample; that invariance transfer and
 the ensuing degree/rate calibration are the next distinct work.
 
+Two small independent interfaces further reduce bookkeeping without
+pretending to close analytic or dynamical gaps.  The centered target has an
+explicit normalized continuous coordinate functional (zero on constants and
+one on the centered target under nonzero energy), ready for a genuine
+covariance comparison.  Separately, a supplied factorial-series upper bound
+now gives the full-entry hidden-analytic event an exact exponential-form
+lower bound.  It remains conditional on the tail comparison and makes no
+independence or dimension-dependent threshold assertion.
+
 Three independent finite closures now make the remaining large steps more
 specific.  The full-entry Gaussian budget is bounded by its exact charged
 coordinate count times a common tail cap; a nonzero positive target Fourier
