@@ -59,6 +59,7 @@ The modules below compile with Lean `v4.34.0-rc2` and Mathlib
 | Finite Euclidean analysis of the initial field pair | `InitializationAmplitudeFiniteAnalysis.lean`, `initialization_outputAmplitudeVector_hasGaussianLaw_finiteAnalysis` | proved: every deterministic environment and finite `L²` test family gives a jointly Gaussian coefficient vector; no projection, approximation, or adaptive-family assertion |
 | Finite analysis rank bound | `InitializationAmplitudeFiniteRank.lean`, `finrank_range_initialAmplitudeCoefficientPairLinearMap` | proved: analysis against `m` output and `m` response tests per hidden coordinate has rank at most `m (r + 1)`; no singular subspace, threshold, or lower singular-value assertion |
 | Shifted-Legendre finite Gaussian analysis | `InitializationShiftedLegendreTests.lean`, `initialization_outputAmplitudeVector_hasGaussianLaw_shiftedLegendreAnalysis` | proved: Mathlib's shifted-Legendre polynomials provide fixed continuous normalized-`L²` test families and their joint finite coefficient law; no orthogonality, projection error, or Sobolev approximation assertion |
+| Algebraic shifted-Legendre degree span | `InitializationShiftedLegendrePolynomialSpan.lean`, `mem_span_realShiftedLegendrePolynomial_of_mem_degreeLE` | proved: after mapping Mathlib's integral shifted-Legendre polynomials to `ℝ`, the first `M + 1` span every real polynomial of degree at most `M`; the evaluation-to-`L²` membership bridge remains separate |
 | Componentwise Hilbert shifted-Legendre compression | `InitializationAmplitudeL2HilbertFields.lean`, `InitializationShiftedLegendre{L2,Hilbert}Projection.lean`, `finrank_range_initialShiftedLegendreL2HilbertCompression` | proved: the output/response fields are a `PiLp 2` Hilbert direct sum, whose genuine finite componentwise Legendre projection has rank at most `(r + 1)(M + 1)` and a finite Borel Gaussian image; no `H^10` tail or singular-threshold assertion |
 | Standardized source-amplitude bridge | `InitializationAmplitudeStandardization.lean`, `initialization_standardizedOutputAmplitudeVector_hasLaw_pi` | proved: at positive width `xi = sqrt n A_0` has exact product law `N(0, I / 3)`, and the source `L_0` and `S_0` maps are its exact `n^(-1/2)` rescalings of the physical Hilbert maps; no `H^10` compression or SVD projector |
 | Euclidean source compression and singular-value ledger | `InitializationAmplitude{EuclideanDomain,SourceSingularValues}.lean`, `card_support_sourceShiftedLegendreL2HilbertEuclideanSingularValues_le` | proved: the source-normalized compression is transferred from raw coordinates to `EuclideanSpace R (Fin n)`, with Mathlib’s ordered nonnegative singular values and at most `(r + 1)(M + 1)` nonzero values; no singular vectors, threshold projectors, or conditional split |
@@ -276,6 +277,14 @@ approximation error, or a lower singular-value estimate.
 
 The first source-facing test family is now concrete: Mathlib's `Polynomial.shiftedLegendre` is mapped to real coefficients and evaluated at `(x + 1) / 2` on the manuscript's `[-1,1]` interval. These continuous functions give deterministic normalized-`L²` output and response tests, so their complete finite coefficient vector is jointly Gaussian by the existing finite-analysis theorem. No use is made of unformalized Legendre orthogonality, a projection identity, a polynomial tail bound, or an `H^10` estimate; those remain the analytic compression work.
 
+At the polynomial level, the exact degree-span fact is now also available:
+the mapped real shifted-Legendre polynomials have degree `m` and unit leading
+coefficient, so Mathlib's `Polynomial.Sequence.span_degreeLE` shows that the
+first `M + 1` span every degree-`≤ M` real polynomial.  This does not yet say
+that the affine evaluation of such a polynomial lies in the normalized-`L²`
+test span; constructing that linear evaluation-to-`Lp` bridge is the next
+small algebraic prerequisite.
+
 The subsequent finite projection is now placed in the correct Hilbert space.
 The repository's raw `L² × (Fin r → L²)` product has neither the required
 Hilbert nor Borel structure, so the field pair is instead realized as the
@@ -369,8 +378,9 @@ exact Legendre projection: that route still needs a formal inverse inequality
 and best-approximation bridge to the required `H^10` tail.  It remains a
 roadmap option, not a replacement claim for the stated Legendre lemma.
 Mathlib does provide the economical ingredients `Submodule.starProjection_minimal`,
-degree-span algebra, Taylor remainders, and geometric-series identities, but
-not the interval Sobolev norm, shifted-Legendre approximation, or inverse
+the now-instantiated polynomial degree-span algebra, Taylor remainders, and
+geometric-series identities, but not the interval Sobolev norm,
+evaluation-to-`L²` Legendre membership, shifted-Legendre approximation, or inverse
 inequality.  The economical analytic route is therefore Taylor membership,
 `L²` best approximation, and one bespoke polynomial inverse inequality;
 the nested-sine analytic envelope event remains a separate dominant gap.
@@ -480,8 +490,12 @@ After adding the reusable ambient `L²` best-approximation bridge it is
 **15,547** module lines, **161** facade-import lines, and **224** audit lines
 (**15,932 Lean lines** total).
 
+After instantiating the polynomial shifted-Legendre degree-span theorem it is
+**15,612** module lines, **162** facade-import lines, and **226** audit lines
+(**16,000 Lean lines** total).
+
 An axiom-free formalization of the entire source theorem is still estimated at
-**25,000--45,000 Lean lines**, so approximately **9,068--29,068 additional
+**25,000--45,000 Lean lines**, so approximately **9,000--29,000 additional
 lines** from this milestone.  The range is intentionally wide: the
 unformalized conditional Gaussian split, finite target parametrix/empirical
 ridge, and uniform stopped-ball tangent/Hessian analysis dominate both proof

@@ -498,7 +498,7 @@ ambient finite compression is no farther from `L_0 xi` than any member of the
 finite componentwise shifted-Legendre subspace.  This uses Mathlib's
 orthogonal-projection minimum directly and gives the economic handoff for a
 future Taylor or ellipse candidate.  The unresolved work is deliberately
-kept separate: polynomial membership, an analytic norm estimate, the
+kept separate: evaluation-to-`L²` polynomial membership, an analytic norm estimate, the
 interval `H^10` realization, and the inverse inequality are not supplied by
 this `L²` lemma.
 
@@ -526,8 +526,9 @@ large development, Mathlib's complex Taylor-series geometric approximation
 and Cauchy derivative bounds could yield a finite degree-`M` compression with
 the same `(r + 1)(M + 1)` dimension.  It can enter the proof only after a
 formal bridge proves the exact approximation interface needed here.  In
-particular, Taylor degree membership is insufficient: the now-compiled `L²`
-best-approximation bridge still needs an inverse inequality to yield the
+particular, polynomial degree membership is now compiled, but its affine
+evaluation-to-`L²` bridge is still required; the `L²` best-approximation
+bridge then still needs an inverse inequality to yield the
 exact Legendre `H^10` tail.  It is a plan, not a replacement claim for the manuscript's
 Legendre projector.  Mathlib has the reusable `L²` best-approximation,
 degree-span, Taylor-remainder, and geometric-tail APIs, but no interval
