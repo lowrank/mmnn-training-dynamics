@@ -590,6 +590,13 @@ componentwise Taylor remainders.  The next analytic module must turn the
 random coefficient bounds into a joint finite-field/Hilbert--Schmidt tail;
 it should not redo the nested-sine derivative calculation.
 
+The componentwise Taylor remainders are now transferred directly to the
+actual scalar shifted-Legendre star projections using the existing Mathlib
+projection-minimum theorem.  Thus the remaining compression task has a
+sharp boundary: assemble these verified scalar tails into the project’s
+finite `L²` Hilbert field, then control the displayed envelope jointly on the
+initialization event.  No new scalar approximation theorem is needed.
+
 For every fixed non-amplitude environment, the Gaussian part of the displayed
 finite split is now a direct Mathlib consequence rather than a new
 probability development.  The standardized Euclidean vector has covariance

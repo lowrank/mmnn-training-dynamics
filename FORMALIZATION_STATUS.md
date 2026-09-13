@@ -70,6 +70,7 @@ The modules below compile with Lean `v4.34.0-rc2` and Mathlib
 | Actual outer-phase Taylor envelope | `InitializationOuterPhaseTaylor.lean`, `norm_sub_outerPhase_sourceTaylorPolynomialTestL2_le` | proved: the MMNN outer affine phase has degree-`≤ M` Taylor candidate controlled by its fixed outer row times the literal hidden-coordinate envelopes; this completes the linear layers but not `sin (outerPhase)` |
 | Actual outer-feature Taylor envelope | `InitializationOuterFeatureTaylor.lean`, `norm_sub_outerFeature_sourceTaylorPolynomialTestL2_le` | proved: Mathlib Faà di Bruno gives a direct degree-`≤ M` Taylor candidate for `sin (outerPhase)`, with an explicit finite ordered-partition derivative envelope; no probabilistic coefficient event or simultaneous field tail is yet supplied |
 | Actual cosine-response Taylor envelope | `InitializationOuterResponseTaylor.lean`, `norm_sub_outerWeightCosineFeature_sourceTaylorPolynomialTestL2_le` | proved: each `cos (outerPhase) * outerWeight` response column has the same ordered-partition envelope, scaled by its fixed outer weight, via an outer-bias `pi/2` shift; no simultaneous Hilbert-space tail is yet supplied |
+| Actual columnwise Legendre tails | `InitializationOuterColumnLegendreApproximation.lean`, `norm_sub_outerFeature_shiftedLegendreL2StarProjection_le` | proved: Mathlib projection optimality transfers both direct Taylor remainders to the actual scalar shifted-Legendre projections for every output and response column; simultaneous Hilbert-space assembly is still open |
 | Scalar polynomial best approximation | `InitializationShiftedLegendrePolynomialApproximation.lean`, `norm_sub_shiftedLegendreL2StarProjection_le_sourcePolynomialTestL2` | proved: for any installed orthogonal-projection instance, the scalar shifted-Legendre star projection is no farther than any degree-`≤ M` affine polynomial candidate; this does not construct a source-field candidate or bound an analytic tail |
 | Hilbert polynomial-candidate assembly | `InitializationShiftedLegendreHilbertCandidate.lean`, `sum_shiftedLegendreHilbertSingleLinearMap_sourcePolynomialTestL2_mem` | proved: the finite sum of canonical output/response injections of degree-`≤ M` scalar polynomial candidates belongs to the exact Hilbert compression subspace; no source-field approximation or analytic tail estimate |
 | Hilbert polynomial best approximation | `InitializationShiftedLegendreHilbertApproximation.lean`, `norm_sub_shiftedLegendreL2HilbertStarProjection_le_polynomialCandidate` | proved: for any installed orthogonal-projection instance, the finite Hilbert shifted-Legendre star projection is no farther than the assembled degree-`≤ M` polynomial candidate field; no source-specific candidate or error estimate |
@@ -392,6 +393,13 @@ Taylor `L²` bounds.  The missing analytic tail is their quantitative,
 simultaneous assembly on the initialization event, not another elementary
 nested-sine differentiation identity.
 
+Those two direct Taylor estimates now feed the actual scalar
+shifted-Legendre star projections by Mathlib's projection-minimum theorem.
+Each output or response column has a verified projection-tail bound with its
+explicit envelope.  What is still missing is a finite-field estimate that
+sums these componentwise errors in the project’s Hilbert realization and
+then bounds the resulting random envelope on the entry event.
+
 The subsequent finite projection is now placed in the correct Hilbert space.
 The repository's raw `L² × (Fin r → L²)` product has neither the required
 Hilbert nor Borel structure, so the field pair is instead realized as the
@@ -664,8 +672,12 @@ After transferring that bound to cosine-response columns it is **16,748**
 module lines, **175** facade-import lines, and **253** audit lines
 (**17,176 Lean lines** total).
 
+After transferring both column families to their actual shifted-Legendre
+projections it is **16,800** module lines, **176** facade-import lines, and
+**255** audit lines (**17,231 Lean lines** total).
+
 An axiom-free formalization of the entire source theorem is still estimated at
-**25,000--45,000 Lean lines**, so approximately **7,824--27,824 additional
+**25,000--45,000 Lean lines**, so approximately **7,769--27,769 additional
 lines** from this milestone.  The range is intentionally wide: the
 unformalized conditional Gaussian split, finite target parametrix/empirical
 ridge, and uniform stopped-ball tangent/Hessian analysis dominate both proof
