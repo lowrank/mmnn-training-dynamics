@@ -290,6 +290,15 @@ argument.  It intentionally states no eigenvalue lower bound and no target
 projection estimate; those are the analytic content still required from the
 source's parametrix and shell mechanisms.
 
+The coefficient-side form is now equally explicit: every tangent Gram
+quadratic form is the `L²` norm square of its synthesized coordinate vector,
+and every tangent-operator quadratic energy is `n⁻¹` times the sum of squares
+of its finite analysis coordinates.  The source target space has been
+realized literally as `span {1,g}` in that same Hilbert space.  Thus an
+economic next theorem must add a quantitative comparison for these exact
+finite data (from the target parametrix and dependent Gaussian split), rather
+than reproduce the already-proved positivity algebra.
+
 All four trainable blocks are now packaged at time one: the output block uses
 its entry threshold plus `|eta| S`, while the hidden block uses `H + |eta| T
 S`.  This is the completed deterministic upper-envelope interface for the

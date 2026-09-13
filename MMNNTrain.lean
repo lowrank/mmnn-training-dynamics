@@ -78,7 +78,9 @@ import MMNNTrain.L2TangentCoordinateEnergy
 import MMNNTrain.NormalizedL2TangentOperator
 import MMNNTrain.NormalizedL2TangentEnergyBridge
 import MMNNTrain.L2TangentGram
+import MMNNTrain.L2TangentGramQuadratic
 import MMNNTrain.L2TangentRange
+import MMNNTrain.L2TangentAnalysis
 import MMNNTrain.PostEntryPath
 import MMNNTrain.PhaseAveraging
 import MMNNTrain.PhaseLaw
@@ -95,6 +97,7 @@ import MMNNTrain.TargetMean
 import MMNNTrain.TargetCoefficientRecovery
 import MMNNTrain.TargetExactPopulationNorm
 import MMNNTrain.TargetL2Space
+import MMNNTrain.TargetL2Subspace
 import MMNNTrain.TargetPopulationBounds
 import MMNNTrain.TargetChordBounds
 import MMNNTrain.TrigonometricOrthogonality

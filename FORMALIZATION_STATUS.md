@@ -102,7 +102,7 @@ The modules below compile with Lean `v4.34.0-rc2` and Mathlib
 | Finite `L²` tangent-coordinate realization | `L2TangentFeatures.lean`, `sum_sq_inner_tangentCoordinateFeatureL2_residualL2_eq_trainableNormSq` | proved: all four finite feature blocks give the exact `‖J*e‖²` coordinate energy |
 | Normalized finite-rank `L²` tangent operator | `NormalizedL2TangentOperator.lean`, `normalizedL2TangentOperator_isSelfAdjoint` | proved as the positive self-adjoint rank-one sum `n⁻¹ J J*`; no spectral lower bound |
 | Operator energy to concrete PL bridge | `NormalizedL2TangentEnergyBridge.lean`, `populationGradient_pl_of_normalizedL2TangentOperator_energy_lower` | proved: a supplied operator-energy lower bound gives `n μ L ≤ ‖∇L‖²`; supplying that lower bound remains open |
-| Tangent Gram, range, and target `L²` reduction | `L2TangentGram.lean`, `L2TangentRange.lean`, `TargetL2Space.lean` | proved: Gram PSD, finite feature-span range, and exact target Parseval identity; no eigenvalue or target-alignment lower bound |
+| Tangent finite-dimensional reduction | `L2TangentGram*.lean`, `L2TangentRange.lean`, `L2TangentAnalysis.lean`, `TargetL2*.lean` | proved: Gram PSD and synthesis quadratic identity, finite feature-span range, exact analysis-coordinate energy, and concrete `span {1,g}` target space; no eigenvalue, target-alignment, or low-residual lower bound |
 | Exact simultaneous four-block update | `Training.lean`, `IsExactSimultaneousGD` | defined and coordinate equations proved |
 | Concrete scheduled MMNN run and its loss trace | `Run.lean`, `ScheduledMMNNRun.lossTrace` | defined and nonnegativity proved |
 | Post-entry reindexing of the exact update | `ScheduledMMNNRun.postEntry_exact_update` | proved |
@@ -166,6 +166,14 @@ facts give a finite matrix/range formulation for a later coercivity argument;
 they do **not** prove a positive eigenvalue, target alignment, or the
 manuscript's low-residual spectral estimate.
 
+More precisely, for any coefficient vector the tangent Gram quadratic form is
+the `L²` norm square of the synthesized feature combination, while the actual
+operator energy is `n⁻¹` times the sum of squares of the finite analysis
+coordinates.  The source's `V_tgt = span {1,g}` is now a literal `L²`
+submodule whose affine target/bias combinations are members.  This is the
+economical finite statement to which the target parametrix and conditional
+Gaussian work must eventually contribute a quantitative lower estimate.
+
 ## Scale estimate
 
 At the first published 20-commit milestone the checked Lean implementation
@@ -182,11 +190,14 @@ in total).  After the locally verified finite-rank `L²` tangent-operator
 bridge, it contains **11,743** lines under `MMNNTrain/`, plus **116**
 facade-import lines and **154** audit lines (**12,013 Lean lines** in total).
 After the locally verified Gram/range/target-`L²` reduction, it contains
-**11,892** lines under `MMNNTrain/`, plus **119** facade-import lines and
-**157** audit lines (**12,168 Lean lines** in total).
+**11,895** lines under `MMNNTrain/`, plus **119** facade-import lines and
+**157** audit lines (**12,171 Lean lines** in total).
+After the locally verified synthesis/analysis/target-subspace refinement, it
+contains **12,032** lines under `MMNNTrain/`, plus **122** facade-import
+lines and **160** audit lines (**12,314 Lean lines** in total).
 
 An axiom-free formalization of the entire source theorem is still estimated at
-**25,000--45,000 Lean lines**, so approximately **12,832--32,832 additional
+**25,000--45,000 Lean lines**, so approximately **12,686--32,686 additional
 lines** from this milestone.  The range is intentionally wide: the
 unformalized conditional Gaussian split, finite target parametrix/empirical
 ridge, and uniform stopped-ball tangent/Hessian analysis dominate both proof
