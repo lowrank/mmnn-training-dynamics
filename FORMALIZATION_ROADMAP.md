@@ -1190,6 +1190,17 @@ still assumes the resulting scalar coefficient is nonnegative and retains the
 explicit projection residual.  Thus it can consume a future independence
 proof, but does not replace the uniform quantitative determinant certificate.
 
+The target-projection route is now homogeneous, so it applies directly to a
+non-unit residual: a relative error
+`||f - P f|| <= epsilon ||f||`, with `0 <= epsilon < 1`, gives the covariance
+coefficient `alpha (1 - epsilon)^2 - 2 epsilon` times `||f||^2`.  The
+determinant/trace reduction consumes this form, and at the literal initialized
+residual it now feeds the existing output-covariance-to-PL bridge with
+coefficient `n * 2 * (alpha (1 - epsilon)^2 - 2 epsilon)`.  This is only
+algebraic composition: it does not prove a relative residual estimate, a
+quantitative determinant lower bound, or the manuscript's different
+covariance-resolvent/stopped-shell closure.
+
 The output-feature covariance used by that comparison is now isolated from
 the full tangent operator: it is the width-normalized finite-rank covariance
 of the direct outer-feature `L²` vectors, with exact PSD, self-adjoint, and
