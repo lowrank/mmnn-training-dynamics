@@ -664,6 +664,18 @@ amplitudes.  Consequently the remaining first-kick obstruction is now
 localized to that conditional response envelope together with the uniform
 nodewise five-minor lower certificate and its probability accounting.
 
+There is an essential limitation on that source-linear interface.  Its
+section is `(outputBias - target) * compactifiedChord`; full entry supplies no
+positive lower bound for it.  For example, if `target = 0` and the initialized
+output bias is zero, every such source section and every associated
+five-minor is zero.  Therefore no theorem of the form `fullEntryEvent ->
+source-linear five-minor floor` can close the manuscript's entry shell.  The
+amplitude-tail-restricted finite-net theorem is retained as a correct
+conditional reduction, but the actual next provider must instead use the
+manuscript's amplitude-dependent compressed surrogate and its independent
+Gaussian complement.  Its required uniform covariance approximation and
+fifth-margin transfer are separate, presently unformalized analytic work.
+
 The score-to-energy splice is also exact on this event.  The literal
 compactified score row is its source-linear Euclidean response plus the
 quadratic-remainder row.  Since the entry event supplies a coordinate bound
