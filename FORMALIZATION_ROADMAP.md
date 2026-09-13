@@ -1365,6 +1365,13 @@ hidden-disk proof.  The next analytic module should aggregate these finite
 columnwise bounds into the tangent field and expose exactly how the coarse
 amplitudes determine the required Taylor degree.
 
+That finite column aggregation is now complete: the standardized output and
+response direct-Taylor remainders form one explicit Hilbert--Schmidt `H^10`
+envelope with Cauchy ratio `1/2`.  This closes the analytic-tail assembly
+itself.  The economic unresolved question is now quantitative: make the
+degree dominate the displayed coarse amplitude and transport the resulting
+field tail through the target compression/ridge argument.
+
 Three independent finite closures now make the remaining large steps more
 specific.  The full-entry Gaussian budget is bounded by its exact charged
 coordinate count times a common tail cap; a nonzero positive target Fourier
