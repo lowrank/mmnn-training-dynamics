@@ -389,6 +389,17 @@ map.  On an initialized sample it is exactly the existing hidden-bias tangent
 feature.  Keeping the finite family as `Fin r -> Lp` avoids a premature
 Pi-L2/H10 equivalence; that conversion is needed only if the analytic
 compression reaches a norm estimate requiring it.
+
+The two maps are now paired as one environment-first continuous linear map
+from amplitudes into `L² × (Fin r -> L²)`, with exact decoded-sample
+specialization.  This is the appropriate algebraic `L²` precursor of the
+source pair `L_0`.  A deliberate library boundary remains: the `Lp` product
+does not carry the measurable/Borel instances required by Mathlib's
+`HasGaussianLaw` API.  It would be both incorrect and uneconomical to add
+ad-hoc instances merely to state Gaussianity here.  The faithful next use of
+the existing Gaussian-image theorem is after analytic Legendre compression,
+whose codomain is a finite Euclidean coefficient space with standard Borel
+structure.
 To use it at entry we must first prove the relevant reference curve/operator
 factors through the complementary tuple.  The manuscript instead needs a
 larger but source-faithful amplitude split: expose the non-amplitude

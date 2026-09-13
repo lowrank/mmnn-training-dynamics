@@ -52,6 +52,7 @@ import MMNNTrain.InitialFeatureEnvironmentMeasurability
 import MMNNTrain.InitializationAmplitudeLinearFields
 import MMNNTrain.InitializationAmplitudeL2Fields
 import MMNNTrain.InitializationHiddenResponseL2Fields
+import MMNNTrain.InitializationAmplitudeL2Pair
 import MMNNTrain.InitializationCrossMoments
 import MMNNTrain.InitializationLinearTails
 import MMNNTrain.InitializationMaxTails

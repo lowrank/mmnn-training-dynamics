@@ -53,6 +53,7 @@ The modules below compile with Lean `v4.34.0-rc2` and Mathlib
 | Initial amplitude-linear field split | `InitializationAmplitudeLinearFields.lean`, `initialHiddenCoordinate_populationGradientStep_eq_amplitudeFields` | proved: the raw initial residual and hidden response factor through two finite amplitude-linear maps and give the exact simultaneous first hidden kick; no compression, projector, or probability assertion |
 | Initial output field in normalized `L²` | `InitializationAmplitudeL2Fields.lean`, `initialOutputAmplitudeL2LinearMap_apply_nonAmplitudeEnvironmentTuple` | proved: the environment-first sine field is a finite linear map into the existing normalized `L²` space and matches decoded outer-feature synthesis; the vector-valued response field remains pointwise only |
 | Initial hidden response in coordinatewise normalized `L²` | `InitializationHiddenResponseL2Fields.lean`, `initialHiddenResponseL2VectorLinearMap` | proved: each cosine--outer-weight response coordinate and their finite vector are linear `L²` maps, recovering the hidden-bias tangent-coordinate representatives on samples; no Sobolev or singular-value structure |
+| Paired initial normalized `L²` field | `InitializationAmplitudeL2Pair.lean`, `initialAmplitudeL2PairLinearMap_apply_nonAmplitudeEnvironmentTuple` | proved: the exact output/response pair is a finite continuous-linear map and recovers the decoded synthesis/tangent family; the `Lp` product has no installed Borel interface for a Gaussian-law claim |
 | Initialization Gaussian first and second moments | `InitializationMoments.lean`, `initialization_outerWeight_variance` | proved from Mathlib's exact Gaussian laws |
 | Initialization one-coordinate Gaussian tails | `InitializationTails.lean`, `initialization_outerWeight_measure_ge_le` | proved from Mathlib's sub-Gaussian MGF theorem; high-dimensional concentration remains open |
 | Initialization finite Gaussian row tails | `InitializationLinearTails.lean`, `initialization_outerWeight_row_weighted_measure_ge_le` | proved with its exact deterministic variance proxy |
@@ -293,8 +294,11 @@ After the coordinatewise initial hidden-response `L²` realization it is
 **13,576** module lines, **143** facade-import lines, and **182** audit lines
 (**13,901 Lean lines** total).
 
+After pairing the initial `L²` fields it is **13,629** module lines, **144**
+facade-import lines, and **183** audit lines (**13,956 Lean lines** total).
+
 An axiom-free formalization of the entire source theorem is still estimated at
-**25,000--45,000 Lean lines**, so approximately **11,099--31,099 additional
+**25,000--45,000 Lean lines**, so approximately **11,044--31,044 additional
 lines** from this milestone.  The range is intentionally wide: the
 unformalized conditional Gaussian split, finite target parametrix/empirical
 ridge, and uniform stopped-ball tangent/Hessian analysis dominate both proof
