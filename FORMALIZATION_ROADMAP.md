@@ -3543,6 +3543,25 @@ calculation to its independent Gaussian complement without a new covariance
 assumption.  A uniform positive energy lower bound and covectors with a
 uniform nonzero normal component are still the missing entry-margin inputs.
 
+The same energy now has its complete finite Gram realization: the bilinear
+form on any two continuous frozen sections is the literal inner product of
+their coefficient rows.  Thus a finite point/chord mesh has exactly the
+positive coefficient Gram required by the surrogate argument, without a
+second expansion.  In the amplitude coordinates used by the manuscript, the
+normalized frozen covariance `R_xi = n^-1 sum_k xi_k^2 c_k tensor c_k` is
+also compiled, and at `xi = sqrt(n) A_0` its quadratic form is precisely this
+amplitude-weighted energy.  This is an identity, not a concentration bound.
+
+Finally, independent standardized output amplitudes now have the exact
+product Laplace transform for every nonnegative weighted sum of squares:
+each factor is `(1 + c * weight_k / 3)^(-1/2)`.  It is the reusable scalar
+input for the manuscript's truncation/Chernoff treatment of `R_xi`, but that
+operator concentration, its recentering error, and the required uniform
+fifth-singular/chart margin are not yet formalized.  Moreover the existing
+frozen outer environment already contains the amplitudes, so the missing
+small-ball provider must expose phases without exposing `xi`; this conditioning
+interface cannot be replaced by the present deterministic identities.
+
 The finite five-score initialization ledger now closes at the literal
 nonlinear score, under one explicitly named frozen-factor certificate.  The
 factorial full-entry event and its countable all-positive-order tail are
