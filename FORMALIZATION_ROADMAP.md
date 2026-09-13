@@ -2179,6 +2179,11 @@ nonnegative-threshold domain condition).  This is reusable probability
 ledger algebra, not an assertion that this threshold is compatible with the
 mesh, degree, covariance, or stopped-path selections.
 
+That calibrated scalar charge has been substituted into the feature-level
+row-energy disk ledger: only the row-energy term becomes `delta / 2`, while
+the hidden, lattice, bias, and output charges remain literal.  It is not a
+final `1 - delta` result or a mesh/degree compatibility selection.
+
 The row-energy event now reaches the actual outer features rather than
 stopping at the pairing.  After adjoining the probability-one compact fixed
 support, it gives the complex phase and sine envelope at that same
