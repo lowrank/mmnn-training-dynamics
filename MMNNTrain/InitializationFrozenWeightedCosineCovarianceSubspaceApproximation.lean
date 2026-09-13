@@ -90,6 +90,32 @@ theorem frozenCosineCovariance_quadratic_lower_on_set_of_not_mem_netAmplitudeBad
   convert hresult using 1
   ring_nf
 
+/-- The joint-event lower form consumes an actual orthogonal-projection
+residual without an existential approximation wrapper. -/
+theorem frozenCosineCovariance_quadratic_lower_of_starProjection_residual
+    (U : Submodule ℝ (Lp ℝ 2 normalizedIntervalMeasure)) [U.HasOrthogonalProjection]
+    (S : Set (Lp ℝ 2 normalizedIntervalMeasure)) {ι : Type u} [Fintype ι]
+    (n r M : ℕ) (hn : n ≠ 0) (e : OuterWeightMatrixEnvironment n r)
+    (A : Fin n → Fin r → ℝ) (net : ι → U) (B kappa delta epsilon : ℝ) (hepsilon : epsilon < 1)
+    (hB : 0 ≤ B) (z : InitializationCoordinate n r → ℝ)
+    (hunit : ∀ i, ‖net i‖ = 1)
+    (hcover : ∀ g : U, ‖g‖ = 1 → ∃ i, ‖g - net i‖ ≤ delta)
+    (hresidual : ∀ f : Lp ℝ 2 normalizedIntervalMeasure, f ∈ S → ‖f‖ = 1 →
+      ‖f - U.starProjection f‖ ≤ epsilon)
+    (hz : z ∉ initializationFrozenHiddenTaylorStandardizedCosineCovarianceNetAmplitudeBadEvent
+      n r M e A (fun i ↦ (net i : Lp ℝ 2 normalizedIntervalMeasure)) ((n : ℝ) * kappa) B) :
+    ∀ f : Lp ℝ 2 normalizedIntervalMeasure, f ∈ S → ‖f‖ = 1 →
+      (kappa - 2 * B ^ 2 * delta) - 4 * B ^ 2 * epsilon ≤
+        inner ℝ
+          (outerWeightMatrixEnvironmentFrozenHiddenTaylorStandardizedCosineCovariance n r M e A
+            (fun k ↦ initializationStandardizedOutputAmplitudeVector n r z k) f) f := by
+  refine
+    frozenCosineCovariance_quadratic_lower_on_set_of_not_mem_netAmplitudeBadEvent_of_norm_sub_le
+      U S n r M hn e A net B kappa delta epsilon hepsilon hB z hunit hcover ?_ hz
+  intro f hfS hf
+  refine ⟨U.orthogonalProjectionOnto f, ?_⟩
+  simpa using hresidual f hfS hf
+
 end
 
 end MMNNTrain

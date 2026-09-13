@@ -3831,6 +3831,14 @@ same `kappa - 4 * L * epsilon` lower margin through the already-audited
 normalization bridge.  It only removes an existential packaging step: no
 uniform residual bound for the relevant covariance test class is claimed.
 
+The literal frozen covariance event now has the same direct input.  Given an
+orthogonal-projection residual for the supplied ambient unit class, its joint
+net/amplitude complement yields
+`(kappa - 2 * B^2 * delta) - 4 * B^2 * epsilon`.  This aligns the covariance
+transport with the existing shifted-Legendre `starProjection` APIs.  It does
+not prove that residual, any net overlap-energy lower bound, or an entropy
+estimate.
+
 The finite five-score initialization ledger now closes at the literal
 nonlinear score, under one explicitly named frozen-factor certificate.  The
 factorial full-entry event and its countable all-positive-order tail are
