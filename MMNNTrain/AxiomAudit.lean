@@ -58,6 +58,7 @@ contains no user axioms for the three exported theorems below. -/
 #print axioms MMNNTrain.tangentKernel_diagonal_le
 #print axioms MMNNTrain.innerKernel_gram_nonneg
 #print axioms MMNNTrain.abs_innerKernel_le_two
+#print axioms MMNNTrain.abs_innerKernel_sub_left_le_of_abs_innerFrequency_le_one
 #print axioms MMNNTrain.abs_innerFeature_sub_le_of_abs_innerFrequency_le_one
 #print axioms MMNNTrain.abs_hiddenCoordinate_sub_le_weighted_sum_of_abs_innerFrequency_le_one
 #print axioms MMNNTrain.abs_outerFeature_sub_le_weighted_hidden_sum_of_abs_innerFrequency_le_one

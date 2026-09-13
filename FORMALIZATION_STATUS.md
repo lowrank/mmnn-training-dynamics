@@ -26,6 +26,7 @@ The modules below compile with Lean `v4.34.0-rc2` and Mathlib
 | Exact first population-gradient update and induced hidden kick | `FirstStepAlgebra.lean`, `outerPhase_populationGradientStep` | proved algebraically; shell estimates remain open |
 | Exact finite-feature hidden kick kernel identity | `FirstStepKernel.lean`, `hiddenCoordinate_populationGradientStep_eq_integral_innerKernel` | proved for nonzero width; shell estimates remain open |
 | Finite inner-feature kernel Gram structure and sine bounds | `InnerKernel.lean`, `innerKernel_gram_nonneg` | proved; includes `|innerKernel| ≤ 2` at positive width |
+| Inner-kernel source chord control | `InnerKernelCrossBounds.lean`, `abs_innerKernel_sub_left_le_of_abs_innerFrequency_le_one` | proved as a one-Lipschitz bound in either source variable under unit-bounded frequencies |
 | Inner-feature chord control | `InnerFeatureLipschitz.lean`, `abs_innerFeature_sub_le_of_abs_innerFrequency_le_one` | proved from Mathlib's sine Lipschitz bound |
 | Hidden-curve and outer-phase chord control | `HiddenCurveLipschitz.lean`, `abs_hiddenCoordinate_sub_le_weighted_sum_of_abs_innerFrequency_le_one` | proved as exact finite weighted-sum bounds |
 | Outer-feature chord control | `OuterFeatureLipschitz.lean`, `abs_outerFeature_sub_le_weighted_hidden_sum_of_abs_innerFrequency_le_one` | proved as an exact finite upper chord bound under unit-bounded inner frequencies |

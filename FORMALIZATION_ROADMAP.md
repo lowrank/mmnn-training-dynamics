@@ -83,6 +83,11 @@ The inner kernel itself now has its exact finite Gram identity and uniform
 sine bounds.  What remains is the random geometric lower bound and the
 conditional operator analysis, not elementary kernel positivity.
 
+Under the compact unit-frequency condition, its normalized finite kernel is
+now one-Lipschitz in either source coordinate.  This is a deterministic
+upper-regularity input for spatial discretization, not a replacement for the
+random kernel lower bound.
+
 Its joint continuity and normalized-source integrability are also proved, so
 the next shell/operator step is quantitative rather than a missing
 measurability or compactness prerequisite.

@@ -27,6 +27,7 @@ import MMNNTrain.InitializationPhaseCorrelation
 import MMNNTrain.InitializedRun
 import MMNNTrain.InitializedMainTheorem
 import MMNNTrain.InnerKernel
+import MMNNTrain.InnerKernelCrossBounds
 import MMNNTrain.InnerFeatureLipschitz
 import MMNNTrain.InnerKernelRegularity
 import MMNNTrain.LineNetworkRegularity
