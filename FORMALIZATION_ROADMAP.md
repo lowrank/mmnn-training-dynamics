@@ -3677,6 +3677,16 @@ The statement consumes the same explicit
 it does not construct a fifth covariance minor, establish an entry shell, or
 provide the missing population/trajectory certificates for the main theorem.
 
+The localized version now has the same calibrated rescaled transfer.  An
+eventwise frozen factor certificate, or equivalently an eventwise covariance
+certificate, gives a literal nonlinear five-score box bound with exactly
+three visible charges: the calibrated full-entry/all-order-tail failure, the
+probability of the exposed covariance event's complement, and the enlarged
+Gaussian fifth-power box.  This is the complete conditional handoff required
+by a random fifth-minor proof.  It does not construct the measurable good
+event, prove its covariance floor, or bound its complement, so it is not an
+entry-shell or main-theorem result.
+
 ## Verification policy
 
 - Each modified Lean module is checked directly with its own `lake build`
