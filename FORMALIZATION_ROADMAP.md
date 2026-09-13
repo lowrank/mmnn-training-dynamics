@@ -1472,6 +1472,12 @@ full direct-error and direct-null operator estimates on full entry.  Thus a
 future quantitative argument need only establish this scalar condition; it
 cannot be confused with an already-proved covariance or GD condition.
 
+The geometric part of that certificate is now monotone: increasing `M`
+decreases `(1/2)^(M+1)`, and any degree inequality continues to hold at a
+larger degree if an independently proved residual bound is uniform there.
+This does not turn the residual into a uniform quantity; proving precisely
+that analytic estimate is still the next missing tail step.
+
 Three independent finite closures now make the remaining large steps more
 specific.  The full-entry Gaussian budget is bounded by its exact charged
 coordinate count times a common tail cap; a nonzero positive target Fourier

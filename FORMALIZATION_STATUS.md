@@ -1383,11 +1383,19 @@ certifies the full Euclidean direct-error and direct-null source operator
 bounds on full entry.  Establishing that scalar condition for an economical
 degree and thresholds is still open.
 
+After adding Cauchy-factor degree monotonicity, it is **27,220** module
+lines, **186** facade-import lines, and **276** audit lines (**27,682 Lean
+lines** total).  The radius-two factor decreases with degree, and any scalar
+degree bound persists at larger degree under an explicitly uniform residual
+bound.  This is elementary degree algebra only: the required residual bound,
+threshold calibration, covariance/ridge, and stopped GD estimates remain
+unproved.
+
 The earlier **25,000--45,000** line estimate was a pre-tail inventory and is
 now obsolete: the current line count is close to its lower endpoint while the
 target parametrix/empirical ridge and stopped-ball tangent/Hessian certificate
 remain largely open.  The revised axiom-free estimate is **32,000--55,000
-Lean lines**, so approximately **4,817--27,817 additional lines** from this
+Lean lines**, so approximately **4,780--27,780 additional lines** from this
 milestone.  Raw line count is not semantic completion; the economic path
 remains direct finite sums, shared interval-integral lemmas, and Mathlib
 probability/analysis theorems rather than a new abstract operator layer.
@@ -1414,6 +1422,7 @@ lake build MMNNTrain.InitializationFullEntryDirectTaylorEuclideanErrorCauchyFact
 lake build MMNNTrain.InitializationFullEntryDirectTaylorNullCauchyFactor
 lake build MMNNTrain.TargetCenteredRieszBound
 lake build MMNNTrain.InitializationFullEntryDirectTaylorDegreeCertificate
+lake build MMNNTrain.InitializationDirectTaylorCauchyFactorMonotonicity
 ```
 
 Subsequent verification is restricted to modified Lean files.  `AxiomAudit.lean`
