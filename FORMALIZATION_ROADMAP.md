@@ -592,6 +592,14 @@ therefore the high-probability analytic-envelope event and its coefficient
 decay, not a Legendre inverse inequality; this plan makes no claim that event
 is currently formalized.
 
+The deterministic analytic handoff is now compiled: a rescaled Cauchy-style
+derivative envelope `A ell! q^ell` gives the smooth-core direct-Taylor tail
+with its exact `q^(M+1)` factor separated from the finite derivative loss.
+Consequently, the only source-specific analytic theorem needed by this route
+is to establish that envelope with `q < 1` on a high-probability initialization
+event and then sum its finite column prefactors. No new Legendre orthogonality
+or inverse estimate is required.
+
 The direct finite compression is also now tied exactly to the actual source
 operator: componentwise, `L₀ ξ - T_M ξ` is the finite sum of standardized
 amplitudes times the concrete direct-Taylor remainder columns, and those

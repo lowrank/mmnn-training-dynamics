@@ -67,6 +67,7 @@ The modules below compile with Lean `v4.34.0-rc2` and Mathlib
 | Taylor candidate and `L²` remainder interface | `InitializationSourceTaylorPolynomial.lean`, `norm_sub_sourceTaylorPolynomialTestL2_le` | proved: any explicit `(M+1)`-st derivative envelope `C` for a source component rescaled to `[0,1]` yields a degree-`≤ M` affine polynomial candidate and normalized-`L²` error at most `C / M!`; no nested-sine derivative envelope or `H^10` tail is asserted |
 | Direct Taylor remainder to smooth-core `H^10` | `InitializationSourceTaylorH10Jet.lean`, `normalizedIntervalH10Norm_sub_sourceTaylorPolynomial_le` | proved: eleven pointwise derivative envelopes for an actual Taylor remainder yield its normalized bounded-interval `H^10` jet bound by their Euclidean sum; deriving useful source envelopes, a Legendre-projection comparison, the analytic rate, and the HS column sum remains open |
 | Actual outer/response direct Taylor `H^10` tails | `InitializationOuterH10TaylorEnvelope.lean`, `normalizedIntervalH10Norm_sub_outerFeature_sourceTaylorPolynomial_le` | proved: for `10 ≤ M`, the explicit order-`M+1` Faà di Bruno envelope controls every differentiated Taylor remainder with its remaining factorial, and hence controls the smooth-core `H^10` norm of each actual output or cosine-response column; no Legendre projector comparison, simultaneous Hilbert--Schmidt sum, or `n^-20` rate is asserted |
+| Geometric Cauchy direct Taylor `H^10` interface | `InitializationGeometricTaylorH10Tail.lean`, `normalizedIntervalH10Norm_sub_sourceTaylorPolynomial_le_of_geometric_envelope` | proved: an explicit rescaled derivative envelope `A ell! q^ell` yields the direct-Taylor `H^10` tail with exact factor `q^(M+1)` and finite factorial loss; no analytic continuation or actual MMNN random envelope is asserted |
 | Affine-sine Taylor envelope | `InitializationAffineSineTaylor.lean`, `norm_sub_affineSine_sourceTaylorPolynomialTestL2_le` | proved: an affine sine has direct degree-`≤ M` Taylor candidate with normalized-`L²` error at most `|2 omega|^(M+1) / M!`; this treats the inner sine feature only, not the nonlinear outer composition |
 | Weighted affine-sine Taylor envelope | `InitializationAffineSineSumTaylor.lean`, `norm_sub_affineSineSum_sourceTaylorPolynomialTestL2_le` | proved: a finite weighted sum has degree-`≤ M` Taylor candidate with normalized-`L²` error at most `(sum_j |a_j| |2 omega_j|^(M+1)) / M!`; this is the varying part of a hidden coordinate, but not its outer-sine composition |
 | Actual hidden-coordinate Taylor envelope | `InitializationHiddenCoordinateTaylor.lean`, `norm_sub_hiddenCoordinate_sourceTaylorPolynomialTestL2_le` | proved: the MMNN hidden coordinate has the preceding weighted bound with its literal hidden weights and fixed inner frequencies; its bias cancels at every positive derivative order; this does not analyze the outer phase or sine |
@@ -842,8 +843,13 @@ lines, and **276** audit lines (**20,036 Lean lines** total).  This is a
 negative closure audit: it prevents an invalid logarithmic-degree tail claim
 from that certificate but does not bound the actual remainder below.
 
+After adding the geometric-Cauchy direct-Taylor `H^10` interface, it is
+**19,644** module lines, **186** facade-import lines, and **276** audit lines
+(**20,106 Lean lines** total).  The remaining source-specific analytic task
+is exactly to prove its high-probability envelope premise with `q < 1`.
+
 An axiom-free formalization of the entire source theorem is still estimated at
-**25,000--45,000 Lean lines**, so approximately **4,964--24,964 additional
+**25,000--45,000 Lean lines**, so approximately **4,894--24,894 additional
 lines** from this milestone.  The range is intentionally wide: the
 unformalized conditional Gaussian split, finite target parametrix/empirical
 ridge, and uniform stopped-ball tangent/Hessian analysis dominate both proof
@@ -854,7 +860,7 @@ rather than a new abstract operator layer.
 ## Reproduce verification
 
 ```sh
-lake env lean MMNNTrain/AtomicEnvelopeNoGo.lean
+lake build MMNNTrain.InitializationGeometricTaylorH10Tail
 ```
 
 Subsequent verification is restricted to modified Lean files.  `AxiomAudit.lean`
