@@ -1,5 +1,6 @@
 import MMNNTrain.InitializationAmplitudeEuclideanDomain
 import Mathlib.Analysis.InnerProductSpace.Adjoint
+import Mathlib.Analysis.InnerProductSpace.Positive
 
 /-!
 The positive self-adjoint Gram operator of the source-normalized finite
@@ -29,6 +30,17 @@ theorem sourceShiftedLegendreL2HilbertEuclideanGram_isSymmetric
   let _ : FiniteDimensional ℝ (shiftedLegendreL2HilbertSubspace r M) :=
     finiteDimensional_shiftedLegendreL2HilbertSubspace r M
   exact LinearMap.isSymmetric_adjoint_comp_self _
+
+/-- The source Gram operator is positive. -/
+theorem sourceShiftedLegendreL2HilbertEuclideanGram_isPositive
+    {n r : ℕ} (e : NonAmplitudeEnvironment n r) (M : ℕ) :
+    (sourceShiftedLegendreL2HilbertEuclideanGram e M).IsPositive := by
+  let _ : FiniteDimensional ℝ (shiftedLegendreL2HilbertSubspace r M) :=
+    finiteDimensional_shiftedLegendreL2HilbertSubspace r M
+  change (LinearMap.adjoint
+    (sourceShiftedLegendreL2HilbertEuclideanCompression e M).toLinearMap ∘ₗ
+      (sourceShiftedLegendreL2HilbertEuclideanCompression e M).toLinearMap).IsPositive
+  exact LinearMap.isPositive_adjoint_comp_self _
 
 /-- The Gram quadratic form is the squared Hilbert norm of the compressed
 source field and is therefore nonnegative. -/

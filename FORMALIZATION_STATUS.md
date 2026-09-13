@@ -62,7 +62,8 @@ The modules below compile with Lean `v4.34.0-rc2` and Mathlib
 | Componentwise Hilbert shifted-Legendre compression | `InitializationAmplitudeL2HilbertFields.lean`, `InitializationShiftedLegendre{L2,Hilbert}Projection.lean`, `finrank_range_initialShiftedLegendreL2HilbertCompression` | proved: the output/response fields are a `PiLp 2` Hilbert direct sum, whose genuine finite componentwise Legendre projection has rank at most `(r + 1)(M + 1)` and a finite Borel Gaussian image; no `H^10` tail or singular-threshold assertion |
 | Standardized source-amplitude bridge | `InitializationAmplitudeStandardization.lean`, `initialization_standardizedOutputAmplitudeVector_hasLaw_pi` | proved: at positive width `xi = sqrt n A_0` has exact product law `N(0, I / 3)`, and the source `L_0` and `S_0` maps are its exact `n^(-1/2)` rescalings of the physical Hilbert maps; no `H^10` compression or SVD projector |
 | Euclidean source compression and singular-value ledger | `InitializationAmplitude{EuclideanDomain,SourceSingularValues}.lean`, `card_support_sourceShiftedLegendreL2HilbertEuclideanSingularValues_le` | proved: the source-normalized compression is transferred from raw coordinates to `EuclideanSpace R (Fin n)`, with Mathlib’s ordered nonnegative singular values and at most `(r + 1)(M + 1)` nonzero values; no singular vectors, threshold projectors, or conditional split |
-| Source Gram operator | `InitializationAmplitudeSourceGram.lean`, `ker_sourceShiftedLegendreL2HilbertEuclideanGram` | proved: `S_0^* S_0` is symmetric positive, has exactly `ker S_0`, and its range has rank at most `(r + 1)(M + 1)`; threshold eigenspaces/projectors remain open |
+| Source Gram operator | `InitializationAmplitudeSourceGram.lean`, `sourceShiftedLegendreL2HilbertEuclideanGram_isPositive` | proved: `S_0^* S_0` is symmetric positive, has exactly `ker S_0`, and its range has rank at most `(r + 1)(M + 1)` |
+| Source threshold subspaces and projectors | `InitializationAmplitudeThresholdSubspaces.lean`, `sourceThresholdSubspaces_sup_eq_top` | proved: actual high/small/null Gram-eigenspace subspaces, their orthogonal projectors and ranges, their spanning decomposition, active rank bound, and `S_0 P_0 = 0`; the projector-sum identity and small-piece norm estimate remain open |
 | Initialization Gaussian first and second moments | `InitializationMoments.lean`, `initialization_outerWeight_variance` | proved from Mathlib's exact Gaussian laws |
 | Initialization one-coordinate Gaussian tails | `InitializationTails.lean`, `initialization_outerWeight_measure_ge_le` | proved from Mathlib's sub-Gaussian MGF theorem; high-dimensional concentration remains open |
 | Initialization finite Gaussian row tails | `InitializationLinearTails.lean`, `initialization_outerWeight_row_weighted_measure_ge_le` | proved with its exact deterministic variance proxy |
@@ -310,8 +311,30 @@ Euclidean linear map.  Mathlib proves its symmetry and identifies its
 quadratic form with the squared compression norm; its kernel is exactly the
 kernel of `S_0`, while its range retains the same finite-rank bound.  These
 are the exact reusable facts needed to separate zero, small, and large
-spectral directions.  They do not by themselves select a threshold or prove
-the projector identities in the manuscript.
+spectral directions.
+
+The finite threshold split is now instantiated directly from that one Gram
+operator.  High and small spaces are the suprema of the eigenspaces with
+eigenvalues respectively at least `tau^2` and strictly between `0` and
+`tau^2`; the null space is the zero eigenspace.  Mathlib's finite-dimensional
+self-adjoint spectral theorem, plus Gram positivity, proves that these three
+spaces span the entire Euclidean amplitude space.  Their standard orthogonal
+projections have the declared ranges, and the high-plus-small rank is at most
+`(r + 1)(M + 1)`.  The compression also annihilates the null projector
+exactly, giving the source equation `S_0 P_0 = 0`.  This is not yet the displayed operator identity
+`P_h + P_s + P_0 = I`: that requires the corresponding mutual-orthogonality
+and projection-sum calculation.  Nor is it the required
+`||S_0 P_s||_op <= tau` estimate.
+
+The analytic compression remains the dominant source-facing gap.  An audit
+found no installed bounded-interval `H^10`/Legendre-tail or Bernstein-ellipse
+theorem in Mathlib.  The direct source-faithful Legendre route therefore
+requires a bespoke analytic development.  A shorter candidate is to derive a
+finite Taylor compression from Mathlib's complex power-series and Cauchy
+derivative APIs, then prove a faithful bridge to the manuscript's compression
+interface.  That candidate is only a roadmap option until its approximation
+and rank bridge are formally proved; it is not being substituted for the
+stated Legendre lemma.
 
 ## Scale estimate
 
@@ -391,8 +414,12 @@ After the source Gram-operator interface it is **14,665** module lines,
 **156** facade-import lines, and **206** audit lines (**15,027 Lean lines**
 total).
 
+After the positive-Gram and threshold-subspace milestone it is **14,903**
+module lines, **157** facade-import lines, and **213** audit lines
+(**15,273 Lean lines** total).
+
 An axiom-free formalization of the entire source theorem is still estimated at
-**25,000--45,000 Lean lines**, so approximately **9,973--29,973 additional
+**25,000--45,000 Lean lines**, so approximately **9,727--29,727 additional
 lines** from this milestone.  The range is intentionally wide: the
 unformalized conditional Gaussian split, finite target parametrix/empirical
 ridge, and uniform stopped-ball tangent/Hessian analysis dominate both proof
@@ -403,7 +430,8 @@ rather than a new abstract operator layer.
 ## Reproduce verification
 
 ```sh
-lake build
+lake build MMNNTrain.InitializationAmplitudeSourceGram \
+  MMNNTrain.InitializationAmplitudeThresholdSubspaces MMNNTrain
 lake env lean MMNNTrain/AxiomAudit.lean
 ```
 
