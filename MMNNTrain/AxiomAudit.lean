@@ -1,4 +1,6 @@
 import MMNNTrain
+import MMNNTrain.FiniteDimensionalUnitNet
+import MMNNTrain.InitializationFrozenWeightedCosineCovarianceSubspaceApproximation
 
 /-! This file is deliberately run after each milestone.  The expected output
 contains no user axioms for the three exported theorems below. -/
@@ -274,3 +276,8 @@ contains no user axioms for the three exported theorems below. -/
 #print axioms MMNNTrain.explicit_ledger_example
 #print axioms MMNNTrain.selectedRankExponent_strict_margin
 #print axioms MMNNTrain.paperHorizon_succ_le_selectedLogarithmicHorizon
+#print axioms MMNNTrain.exists_finite_unit_net_shiftedLegendreL2Subspace
+#print axioms MMNNTrain.exists_unit_subspace_approximation_of_norm_sub_le
+#print axioms MMNNTrain.quadratic_lower_on_set_of_subspace_approximation_of_norm_le
+#print axioms MMNNTrain.frozenCosineCovariance_quadratic_lower_on_set_of_not_mem_netAmplitudeBadEvent
+#print axioms MMNNTrain.frozenCosineCovariance_quadratic_lower_on_set_of_not_mem_netAmplitudeBadEvent_of_norm_sub_le

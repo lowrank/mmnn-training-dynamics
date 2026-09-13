@@ -3817,6 +3817,13 @@ compiled event rather than adding a second probability argument.  The
 uniform overlap-energy lower bound, a usable net-cardinality estimate, and
 the actual analytic residual bound are all still open.
 
+The axiom audit now imports and checks the entire finite-dimensional
+projection-tail chain: shifted-Legendre finite nets, normalization of ordinary
+subspace residuals, the generic quadratic transport, and both covariance
+event transports.  These declarations use only Lean's standard trusted
+axioms.  This is an audit of the conditional bridge, not evidence that any of
+its still-explicit analytic or probabilistic hypotheses has been discharged.
+
 The finite five-score initialization ledger now closes at the literal
 nonlinear score, under one explicitly named frozen-factor certificate.  The
 factorial full-entry event and its countable all-positive-order tail are
