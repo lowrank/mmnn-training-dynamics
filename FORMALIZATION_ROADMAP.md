@@ -535,6 +535,15 @@ envelopes and compare the direct polynomial candidate with the required
 Legendre compression; no `H^10` conclusion is being inferred from the earlier
 scalar `L²` tail alone.
 
+The candidate itself is now an explicit environment-first continuous linear
+map of the amplitude vector: it assembles the output and response Taylor
+polynomials directly into the existing finite degree-`≤ M` Hilbert subspace.
+Its source-normalized form has rank at most `(r + 1)(M + 1)`.  This is the
+economical substitute for the internal compression construction once the
+direct `H^10` error is assembled; it is not identified with the orthogonal
+Legendre projector, so no projector-tail or spectral-measurability conclusion
+is being imported by notation.
+
 For each scalar component, the degree-span bridge now also instantiates that
 minimum directly: the shifted-Legendre star-projection error is bounded by
 the error of any affine degree-`≤ M` polynomial candidate.  This avoids a
