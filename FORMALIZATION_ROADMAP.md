@@ -544,6 +544,17 @@ direct `H^10` error is assembled; it is not identified with the orthogonal
 Legendre projector, so no projector-tail or spectral-measurability conclusion
 is being imported by notation.
 
+The missing derivative calculation for this alternative has now been closed
+at the scalar-column level.  Differentiating an order-`M` Taylor polynomial
+lowers its degree and shifts the source derivative; Taylor's standard
+remainder theorem then gives the `m`th rescaled error a factor
+`1 / (M - m)!`.  The affine change back to `[-1,1]` contributes `2^-m`.
+Applied to the existing Faà di Bruno envelopes, this proves a concrete
+smooth-core `H^10` bound for every initialized output and cosine-response
+column when `10 ≤ M`.  What remains is to assemble these random column bounds
+into a high-probability Hilbert--Schmidt/operator estimate and choose `M` for
+the required rate; no Legendre-tail conclusion is being substituted.
+
 For each scalar component, the degree-span bridge now also instantiates that
 minimum directly: the shifted-Legendre star-projection error is bounded by
 the error of any affine degree-`≤ M` polynomial candidate.  This avoids a

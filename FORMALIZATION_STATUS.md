@@ -66,6 +66,7 @@ The modules below compile with Lean `v4.34.0-rc2` and Mathlib
 | Uniform polynomial error transfer | `InitializationShiftedLegendrePolynomialErrorTransfer.lean`, `norm_sub_sourcePolynomialTestL2_le_of_abs_sub_le` | proved: an everywhere (or a.e.) pointwise error bound from any scalar `L²` field to an affine polynomial candidate gives the same normalized-`L²` error, using only the source measure's unit mass; no analytic candidate is constructed |
 | Taylor candidate and `L²` remainder interface | `InitializationSourceTaylorPolynomial.lean`, `norm_sub_sourceTaylorPolynomialTestL2_le` | proved: any explicit `(M+1)`-st derivative envelope `C` for a source component rescaled to `[0,1]` yields a degree-`≤ M` affine polynomial candidate and normalized-`L²` error at most `C / M!`; no nested-sine derivative envelope or `H^10` tail is asserted |
 | Direct Taylor remainder to smooth-core `H^10` | `InitializationSourceTaylorH10Jet.lean`, `normalizedIntervalH10Norm_sub_sourceTaylorPolynomial_le` | proved: eleven pointwise derivative envelopes for an actual Taylor remainder yield its normalized bounded-interval `H^10` jet bound by their Euclidean sum; deriving useful source envelopes, a Legendre-projection comparison, the analytic rate, and the HS column sum remains open |
+| Actual outer/response direct Taylor `H^10` tails | `InitializationOuterH10TaylorEnvelope.lean`, `normalizedIntervalH10Norm_sub_outerFeature_sourceTaylorPolynomial_le` | proved: for `10 ≤ M`, the explicit order-`M+1` Faà di Bruno envelope controls every differentiated Taylor remainder with its remaining factorial, and hence controls the smooth-core `H^10` norm of each actual output or cosine-response column; no Legendre projector comparison, simultaneous Hilbert--Schmidt sum, or `n^-20` rate is asserted |
 | Affine-sine Taylor envelope | `InitializationAffineSineTaylor.lean`, `norm_sub_affineSine_sourceTaylorPolynomialTestL2_le` | proved: an affine sine has direct degree-`≤ M` Taylor candidate with normalized-`L²` error at most `|2 omega|^(M+1) / M!`; this treats the inner sine feature only, not the nonlinear outer composition |
 | Weighted affine-sine Taylor envelope | `InitializationAffineSineSumTaylor.lean`, `norm_sub_affineSineSum_sourceTaylorPolynomialTestL2_le` | proved: a finite weighted sum has degree-`≤ M` Taylor candidate with normalized-`L²` error at most `(sum_j |a_j| |2 omega_j|^(M+1)) / M!`; this is the varying part of a hidden coordinate, but not its outer-sine composition |
 | Actual hidden-coordinate Taylor envelope | `InitializationHiddenCoordinateTaylor.lean`, `norm_sub_hiddenCoordinate_sourceTaylorPolynomialTestL2_le` | proved: the MMNN hidden coordinate has the preceding weighted bound with its literal hidden weights and fixed inner frequencies; its bias cancels at every positive derivative order; this does not analyze the outer phase or sine |
@@ -802,8 +803,14 @@ After adding the amplitude-linear direct Taylor finite compression, it is
 budget as the existing compression but has not yet received an `H^10` error
 or a comparison with the orthogonal projection.
 
+After lifting actual outer and response Taylor candidates to derivative-level
+smooth-core `H^10` bounds, it is **18,696** module lines, **186** facade-import
+lines, and **276** audit lines (**19,158 Lean lines** total).  This provides
+the columnwise direct-Taylor error needed by the new finite compression, but
+not a simultaneous Hilbert--Schmidt bound or an analytic rate.
+
 An axiom-free formalization of the entire source theorem is still estimated at
-**25,000--45,000 Lean lines**, so approximately **6,111--26,111 additional
+**25,000--45,000 Lean lines**, so approximately **5,842--25,842 additional
 lines** from this milestone.  The range is intentionally wide: the
 unformalized conditional Gaussian split, finite target parametrix/empirical
 ridge, and uniform stopped-ball tangent/Hessian analysis dominate both proof
@@ -814,7 +821,7 @@ rather than a new abstract operator layer.
 ## Reproduce verification
 
 ```sh
-lake build MMNNTrain.InitializationDirectTaylorCompression
+lake build MMNNTrain.InitializationOuterH10TaylorEnvelope
 ```
 
 Subsequent verification is restricted to modified Lean files.  `AxiomAudit.lean`
