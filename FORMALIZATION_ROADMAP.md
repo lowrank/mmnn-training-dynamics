@@ -563,6 +563,15 @@ randomness from the scalar estimate.  The next distinct step is a finite
 component/column Hilbert--Schmidt assembly, followed by an asymptotic choice
 of thresholds and Taylor degree; neither is hidden in this event transfer.
 
+The finite Hilbert--Schmidt geometry is now compiled independently of that
+event transfer.  The output and response direct-Taylor remainders form actual
+smooth-core `H^10` jets, and the exact source scaling by `n⁻¹ᐟ²` is carried
+through the jet norm before summing all component/column squares.  The result
+is an explicit deterministic source-column HS-envelope inequality.  The
+remaining join is precise: substitute the full-entry envelopes into this
+finite HS sum, then prove the threshold/degree asymptotics; it does not
+require a new infinite-dimensional operator theory.
+
 For each scalar component, the degree-span bridge now also instantiates that
 minimum directly: the shifted-Legendre star-projection error is bounded by
 the error of any affine degree-`≤ M` polynomial candidate.  This avoids a
