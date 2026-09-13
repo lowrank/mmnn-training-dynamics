@@ -2174,6 +2174,16 @@ rank at most `(r + 1) (M + 1)`.  This is an explicit polynomial-probability
 compactness statement, not yet a covariance approximation or a training
 certificate.
 
+The current quantified interfaces do not imply an `O(log n)` upper bound for
+that named degree.  The scalar slack `D` and tolerance are only constrained
+to be positive, while the canonical mesh has no formal upper bound in the
+width parameters and its cardinality enters the output threshold.  A genuine
+logarithmic-width theorem will need explicit hypotheses controlling `q` and
+`r`, a tolerance floor, two-sided slack bounds (in particular an upper bound
+on `D` and a lower bound sufficient for polynomial mesh size), and a mesh-
+cardinality upper estimate.  Until then, the explicit degree formula is the
+correct fixed-parameter conclusion.
+
 At that same general-`delta` degree, the event also carries the high-sector
 source approximation: for any positive spectral threshold `tau`, its residual
 is at most `tolerance + tau` and its range rank is at most
