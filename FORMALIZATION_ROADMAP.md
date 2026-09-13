@@ -600,6 +600,16 @@ is to establish that envelope with `q < 1` on a high-probability initialization
 event and then sum its finite column prefactors. No new Legendre orthogonality
 or inverse estimate is required.
 
+The first genuine probabilistic component of that event is now explicit.  At
+every positive Taylor order, a rescaled hidden-coordinate derivative is a
+finite linear functional of exactly one hidden-weight row.  That row is
+independent of its complementary finite environment, jointly Gaussian, and
+has its unconditional law as a constant conditional distribution.  Thus a
+later coefficientwise tail may condition before applying a standard Gaussian
+linear-image estimate.  What is still missing is the simultaneous all-order
+summation, its radius-uniform complex version, and the propagation through
+the nonlinear outer weights and sine.
+
 The direct finite compression is also now tied exactly to the actual source
 operator: componentwise, `L₀ ξ - T_M ξ` is the finite sum of standardized
 amplitudes times the concrete direct-Taylor remainder columns, and those
