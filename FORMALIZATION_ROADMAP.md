@@ -666,7 +666,10 @@ now bounded deterministically by `n * (x-y)^2` under the unit-frequency
 support.  This is the reusable near-diagonal regularity input for that product;
 the corresponding conditional finite-row product is therefore bounded below
 by the same constant-energy product.  It does not supply the entry curve's
-lower chord geometry or a covariance ridge.
+lower chord geometry or a covariance ridge.  Averaging this a.e. comparison
+now yields the corresponding same-row *initial* population covariance lower
+bound.  It is deliberately too coarse to serve as the manuscript's
+localized entry-shell kernel or target-space ridge.
 The output-amplitude block is additionally packaged as its exact finite
 joint Gaussian vector, while the real Gaussian characteristic identities give
 the sine/cosine moments required after a valid split.  We will use Mathlib's
