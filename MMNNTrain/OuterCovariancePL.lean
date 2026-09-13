@@ -43,6 +43,28 @@ theorem normalizedOutputFeatureCovariance_quadratic_le_normalizedL2TangentOperat
     Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => sq_nonneg _
   linarith
 
+/-- The output-block covariance energy at the actual residual is bounded by
+the full population-gradient squared norm after multiplying by width.  This
+is the local energy form of the output-block PL bridge and requires no scalar
+lower form on all of ambient `L²`. -/
+theorem width_mul_normalizedOutputFeatureCovariance_quadratic_le_trainableNormSq
+    {n r : ℕ} (fixed : FixedParameters n r)
+    (parameters : TrainableParameters n r) {target : ℝ → ℝ}
+    (htarget : Continuous target) (hn : n ≠ 0) :
+    (n : ℝ) * inner ℝ
+        (normalizedOutputFeatureCovariance fixed parameters
+          (residualL2 fixed parameters htarget))
+        (residualL2 fixed parameters htarget) ≤
+      trainableNormSq (populationGradient fixed parameters target) := by
+  have henergy := normalizedOutputFeatureCovariance_quadratic_le_normalizedL2TangentOperator
+    fixed parameters (residualL2 fixed parameters htarget)
+  have hscaled := mul_le_mul_of_nonneg_left henergy (Nat.cast_nonneg n)
+  rw [inner_normalizedL2TangentOperator_residualL2_eq_normalizedTangentKernelEnergy
+    fixed parameters htarget,
+    ← trainableNormSq_populationGradient_eq_width_mul_normalizedTangentKernelEnergy
+      fixed parameters htarget hn] at hscaled
+  exact hscaled
+
 /-- An output-feature covariance lower bound for the actual residual gives
 the concrete population-gradient PL inequality needed by the trajectory
 certificate.  The analytic shell/parametrix argument remains responsible

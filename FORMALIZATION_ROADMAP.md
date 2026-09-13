@@ -1294,6 +1294,15 @@ to prove, a positive lower form on all of ambient `L²`; the next task is to
 supply a raw-residual lower certificate and convert this local energy to the
 full gradient norm.
 
+The final deterministic conversion is now also explicit: width times any
+output-covariance energy at the actual residual is bounded by the full
+population-gradient squared norm.  Combining it with the local first-kick
+transport gives a direct lower bound for the gradient at the literal post-kick
+iterate from a raw-residual covariance certificate, with no all-`L²`
+coercivity premise.  What remains is to provide that raw-residual certificate
+from the high-Gram/target-projection analysis on an event of controlled
+probability, and then to extend control beyond the first update.
+
 The output-feature covariance used by that comparison is now isolated from
 the full tangent operator: it is the width-normalized finite-rank covariance
 of the direct outer-feature `L²` vectors, with exact PSD, self-adjoint, and

@@ -1,5 +1,6 @@
 import MMNNTrain.InitializationFirstKickResidualL2Movement
 import MMNNTrain.OuterCovarianceLowerPerturbation
+import MMNNTrain.OuterCovariancePL
 import MMNNTrain.OperatorQuadraticNearbyVector
 
 /-!
@@ -144,6 +145,54 @@ theorem fullEntryEvent_normalizedOutputFeatureCovariance_quadratic_lower_at_popu
           (residualL2 (decodeInitialization z).1 updated target.continuous_eval))
         (residualL2 (decodeInitialization z).1 updated target.continuous_eval)
   exact (sub_le_sub_left hcross _).trans hnear
+
+/-- The transported local covariance energy gives the corresponding lower
+bound for the literal post-kick population-gradient squared norm.  The only
+analytic premise is still the displayed lower bound at the raw residual. -/
+theorem fullEntryEvent_trainableNormSq_populationGradientStep_lower_of_rawResidualCovariance
+    {n r : ℕ} (B A W H : ℝ) (hB : 0 ≤ B) (hA : 0 ≤ A) (hW : 0 ≤ W)
+    (z : InitializationCoordinate n r → ℝ)
+    (hz : z ∈ fullEntryEvent n r B A W H)
+    (target : RealTrigPolynomial) (eta : ℝ) (hn : n ≠ 0) (κ : ℝ)
+    (hraw : κ * ‖residualL2 (decodeInitialization z).1 (decodeInitialization z).2
+      target.continuous_eval‖ ^ 2 ≤
+      inner ℝ
+        (normalizedOutputFeatureCovariance (decodeInitialization z).1
+          (decodeInitialization z).2
+          (residualL2 (decodeInitialization z).1 (decodeInitialization z).2
+            target.continuous_eval))
+        (residualL2 (decodeInitialization z).1 (decodeInitialization z).2
+          target.continuous_eval)) :
+    (n : ℝ) *
+      ((κ - 2 * ((r : ℝ) * W *
+          (2 * (n : ℝ) * |eta| * ((n : ℝ) * A * W) *
+            (B + (n : ℝ) * A + target.coefficientSum)))) *
+          ‖residualL2 (decodeInitialization z).1 (decodeInitialization z).2
+            target.continuous_eval‖ ^ 2 -
+        2 * ‖residualL2 (decodeInitialization z).1 (decodeInitialization z).2
+          target.continuous_eval‖ *
+          ((n : ℝ) * A * ((r : ℝ) * W *
+            (2 * (n : ℝ) * |eta| * ((n : ℝ) * A * W) *
+              (B + (n : ℝ) * A + target.coefficientSum))) +
+            ((n : ℝ) + 1) * |eta| *
+              (B + (n : ℝ) * A + target.coefficientSum))) ≤
+      trainableNormSq
+        (populationGradient (decodeInitialization z).1
+          (simultaneousStep (decodeInitialization z).2
+            (populationGradient (decodeInitialization z).1 (decodeInitialization z).2 target.eval)
+            eta)
+          target.eval) := by
+  have hlocal :=
+    fullEntryEvent_normalizedOutputFeatureCovariance_quadratic_lower_at_populationGradientStep
+      B A W H hB hA hW z hz target eta hn κ hraw
+  have hscaled := mul_le_mul_of_nonneg_left hlocal (Nat.cast_nonneg n)
+  exact hscaled.trans
+    (width_mul_normalizedOutputFeatureCovariance_quadratic_le_trainableNormSq
+      (decodeInitialization z).1
+      (simultaneousStep (decodeInitialization z).2
+        (populationGradient (decodeInitialization z).1 (decodeInitialization z).2 target.eval)
+        eta)
+      target.continuous_eval hn)
 
 end
 
