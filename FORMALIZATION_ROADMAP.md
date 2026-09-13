@@ -3562,12 +3562,29 @@ frozen outer environment already contains the amplitudes, so the missing
 small-ball provider must expose phases without exposing `xi`; this conditioning
 interface cannot be replaced by the present deterministic identities.
 
+The exact non-adaptive amplitude factorization is now compiled at the raw
+sample level.  A measurable lift reconstructs every initialization sample
+from its complete non-amplitude environment and its physical amplitude vector,
+and both physical and standardized amplitude vectors have their unchanged
+constant conditional kernels given that environment.  This is the correct
+base exposure for amplitude randomness, but it still retains the complete
+outer-weight matrix; it does not construct the measurable random
+`G_parallel/G_perp` projector split required by the compressed surrogate.
+
 Choosing any nonnegative Laplace parameter now turns that exact product into a
 compiled measure-real lower-tail Chernoff bound for one fixed nonnegative
 weighted amplitude quadratic form.  This is the correct scalar small-ball
 primitive for a future truncation argument, but it is neither an operator
 concentration result nor a truncation/recentering estimate or a union over a
 chart.
+
+The product bound also now has a quantitative support-floor specialization.
+If a specified finite set of amplitude coordinates has weights at least
+`lower`, its contribution alone bounds the product by the corresponding
+constant factor to the support cardinality, and hence gives the same explicit
+scalar Chernoff tail.  A cardinality or upper cap alone is insufficient (all
+weights could vanish), and no present theorem supplies this support-floor
+certificate uniformly over a covariance chart.
 
 The same bound is now specialized to one fixed `L²` direction of the frozen
 standardized cosine covariance: the event for
