@@ -24,6 +24,7 @@ import MMNNTrain.InitializationBasicEntryEvent
 import MMNNTrain.InitializationBasicEntryCrossBounds
 import MMNNTrain.InitializationBasicEntryUniformSupport
 import MMNNTrain.InitializationBasicEntryUniformChord
+import MMNNTrain.InitializationFullEntryEvent
 import MMNNTrain.InitializationIndependence
 import MMNNTrain.InitializationCrossMoments
 import MMNNTrain.InitializationLinearTails

@@ -57,6 +57,8 @@ contains no user axioms for the three exported theorems below. -/
 #print axioms MMNNTrain.basicEntryUniformSupportEvent_decoded_fixed_mem_compactUniformFixedBlock
 #print axioms MMNNTrain.initialization_basicEntryUniformSupport_measure_eq_basicEntryEvent
 #print axioms MMNNTrain.basicEntryUniformSupportEvent_abs_decodedInitialization_residual_sub_le
+#print axioms MMNNTrain.initialization_fullEntry_measure_lower_bound
+#print axioms MMNNTrain.fullEntryEvent_decoded_remainingTrainable_bounds
 #print axioms MMNNTrain.initialization_outerWeight_row_weighted_variance
 #print axioms MMNNTrain.initialization_outerWeight_cross_moment_zero
 #print axioms MMNNTrain.initialization_outerWeight_second_moment

@@ -78,6 +78,7 @@ The modules below compile with Lean `v4.34.0-rc2` and Mathlib
 | Basic entry tangent-kernel cross envelope | `InitializationBasicEntryCrossBounds.lean`, `basicEntryEvent_abs_decoded_tangentKernel_le` | proved for all decoded source pairs on the basic entry event |
 | Basic entry event with fixed compact support | `InitializationBasicEntryUniformSupport.lean`, `initialization_basicEntryUniformSupport_measure_eq_basicEntryEvent` | proved a.e. equal to the basic event, so it retains its exact probability and adds decoded fixed-block support |
 | Basic entry network and residual source chords | `InitializationBasicEntryUniformChord.lean`, `basicEntryUniformSupportEvent_abs_decodedInitialization_residual_sub_le` | proved on the compact-support entry event by reusing the finite decoded chord identities |
+| Full finite-coordinate entry event | `InitializationFullEntryEvent.lean`, `initialization_fullEntry_measure_lower_bound` | proved with compact fixed support, all trainable-coordinate bounds, and a charged-only finite union probability bound |
 | Exact simultaneous four-block update | `Training.lean`, `IsExactSimultaneousGD` | defined and coordinate equations proved |
 | Concrete scheduled MMNN run and its loss trace | `Run.lean`, `ScheduledMMNNRun.lossTrace` | defined and nonnegativity proved |
 | Post-entry reindexing of the exact update | `ScheduledMMNNRun.postEntry_exact_update` | proved |

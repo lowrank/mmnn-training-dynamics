@@ -179,6 +179,14 @@ chord bounds now hold pointwise.  This reuses the existing finite chord
 calculation instead of reproving it under a new event; it still leaves the
 quantitative chord lower bound and conditional Gaussian field estimate open.
 
+The full finite-coordinate entry event now adds a separate uniform bound for
+the output bias, hidden biases, and hidden weights to the basic output/outer
+weight bounds.  Its explicit failure probability is exactly the union of the
+already-proved basic and remaining-coordinate tails; the compact fixed block
+is charged no additional failure probability.  This is complete elementary
+coordinate bookkeeping, not the source's conditional Gaussian split or shell
+event.
+
 Integrating the same pointwise envelope gives a deterministic population-loss
 upper bound.  It is an exact entry-energy bookkeeping tool, not a proof that
 the randomly initialized loss has the manuscript's desired small constant.
