@@ -872,6 +872,21 @@ by the raw-sample conditional kernel.  Thus the only unproved hypotheses in
 this probabilistic step are exactly the five response covariance identities
 and their uniform positive lower bound.
 
+The remaining conditional-law identification for the **frozen hidden-Taylor
+candidate** is now also exact.  A generic deterministic-extension fiber lemma
+reduces `((kappa ⊗ deterministic F).snd) ep` to the pushforward of `kappa ep`
+by `y ↦ F (ep, y)`.  For continuous target and test sections, the scalar
+phase-dependent frozen normal action is therefore exactly the singleton
+normal-response fiber followed by its sole-coordinate evaluation.  Its
+fiber is Gaussian and has the displayed projected-row variance.  More
+generally, a finite family of test sections has a measurable conditional law;
+at every exposed fiber it is exactly the existing `q`-coordinate
+normal-response kernel, hence jointly Gaussian with the compiled coordinate
+covariance formula.  In particular this activates the existing `q = 5`
+small-ball interface for a dynamic frozen coefficient array.  It does **not**
+prove any covariance floor, fifth minor, chart uniformity, or comparison with
+the exact nonlinear score.
+
 The final deterministic shell handoff is now named at the exact score-energy
 level: either a point or a compactified-chord lower section `q` implies that
 the corresponding squared simultaneous hidden displacement is at least
