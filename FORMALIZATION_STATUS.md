@@ -49,6 +49,7 @@ The modules below compile with Lean `v4.34.0-rc2` and Mathlib
 | Initialization outer-row covariance | `InitializationCrossMoments.lean`, `initialization_outerWeight_cross_moment_zero` | proved exactly from product independence and Gaussian moments |
 | Initialization weighted outer-row variance | `InitializationRowVariance.lean`, `initialization_outerWeight_row_weighted_variance` | proved exactly with the common Gaussian variance |
 | Almost-sure compact initialization support | `InitializationUniformSupport.lean`, `ae_mem_fullPeriod_initialization_outerBias` | proved from the actual restricted continuous-uniform coordinate laws |
+| Almost-sure simultaneous inner-frequency support | `InitializationAllFrequencySupport.lean`, `ae_mem_allInnerFrequencyUnitEvent` | proved for all finitely many coordinates and transferred through initialization decoding |
 | Sampled exact population-gradient experiment | `InitializedRun.lean`, `initializedPopulationGradientRun_hiddenCoordinate_one_eq_integral_innerKernel` | proved pointwise on the actual finite-product sample space; no concentration claim |
 | Full-period sine phase correlation | `InitializationPhaseCorrelation.lean`, `initialization_outerBias_sin_add_mul_sin_add_integral` | proved for every actual initialized outer-phase coordinate |
 | Normalized interval loss and fixed trigonometric targets | `PopulationLoss.lean`, `populationLossTrace_nonneg` | defined and nonnegativity proved |

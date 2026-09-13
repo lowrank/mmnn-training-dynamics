@@ -153,6 +153,11 @@ multivariate and adaptive: it needs finite-dimensional concentration, the
 shell event, and the conditional Gaussian split, not another scalar-tail or
 one-coordinate phase wrapper.
 
+The unit-frequency support is now also a simultaneous almost-sure event for
+the whole finite inner-frequency block and transfers directly through the
+decoder.  It supplies the hypotheses of the deterministic chord estimates on
+actual samples, without contributing a failure-probability term.
+
 A deterministic weighted row sum now has the exact summed Gaussian variance
 proxy and its Chernoff tail bound.  This is the reusable finite-dimensional
 input for the outer-row part of the entry event; it does not control the
