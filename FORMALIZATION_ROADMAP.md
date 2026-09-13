@@ -228,6 +228,11 @@ separate output-amplitude block this completes elementary finite-coordinate
 tail bookkeeping; it still does not prove the manuscript's adaptive field
 concentration.
 
+The separate output-amplitude and remaining-trainable events are now joined
+with independent thresholds into one finite complete-trainable-block event.
+This is an economical bookkeeping interface for entry bounds, not a claim of
+joint concentration beyond the union bound.
+
 Finally, the generic certificate-to-hitting theorem is specialized to the
 actual finite-product initialization and recursively defined population-GD
 run.  Hence completing the source theorem can only mean constructing its

@@ -47,6 +47,7 @@ contains no user axioms for the three exported theorems below. -/
 #print axioms MMNNTrain.initialization_allOutputAmplitude_absTail_measure_le
 #print axioms MMNNTrain.initialization_allGaussian_absTail_measure_le
 #print axioms MMNNTrain.initialization_remainingTrainable_absTail_measure_le
+#print axioms MMNNTrain.initialization_allTrainable_absTail_measure_le
 #print axioms MMNNTrain.populationLoss_trig_le_entry_envelope_sq
 #print axioms MMNNTrain.initialization_outerWeight_row_weighted_variance
 #print axioms MMNNTrain.initialization_outerWeight_cross_moment_zero
