@@ -65,6 +65,62 @@ theorem normalizedOutputFeatureCovariance_quadratic_lower_of_targetProjection_an
   rw [← target.range_targetL2StarProjection]
   exact ⟨f, rfl⟩
 
+/-- A uniform target-projection residual bound gives a uniform covariance lower
+form on the supplied unit class, conditional on a nonnegative target coefficient. -/
+theorem normalizedOutputFeatureCovariance_quadratic_lower_on_set_of_targetProjection_residual
+    (target : RealTrigPolynomial) {n r : ℕ} (hn : n ≠ 0)
+    (z : InitializationCoordinate n r → ℝ) (M : ℕ) {δ τ κ : ℝ}
+    (hδ : ‖sourceInitialAmplitudeDirectTaylorEuclideanError
+      (nonAmplitudeEnvironmentTuple n r z) M‖ ≤ δ) (hτ : 0 < τ)
+    (hmatrix : ∀ a : Fin 2 → ℝ,
+      κ * (a 0 ^ 2 + a 1 ^ 2 * target.centeredTargetL2Energy) ≤
+        dotProduct a (Matrix.mulVec
+          (target.directTaylorHighTargetGram (nonAmplitudeEnvironmentTuple n r z) M τ) a))
+    (S : Set (Lp ℝ 2 normalizedIntervalMeasure)) (epsilon : ℝ) (hepsilon : epsilon < 1)
+    (hcoefficient : 0 ≤ κ - (2 * (δ + τ) + (δ + τ) ^ 2))
+    (hresidual : ∀ f : Lp ℝ 2 normalizedIntervalMeasure, f ∈ S → ‖f‖ = 1 →
+      ‖f - target.targetL2StarProjection f‖ ≤ epsilon) :
+    ∀ f : Lp ℝ 2 normalizedIntervalMeasure, f ∈ S → ‖f‖ = 1 →
+      (κ - (2 * (δ + τ) + (δ + τ) ^ 2)) * (1 - epsilon) ^ 2 - 2 * epsilon ≤
+        inner ℝ (normalizedOutputFeatureCovariance (decodeInitialization z).1
+          (decodeInitialization z).2 f) f := by
+  intro f hfS hf
+  have hbase :=
+    normalizedOutputFeatureCovariance_quadratic_lower_of_targetProjection_and_directTaylorHighTargetGram
+      target hn z M hδ hτ hmatrix f
+  have hres := hresidual f hfS hf
+  have hepsilon_nonneg : 0 ≤ epsilon := (norm_nonneg _).trans hres
+  have hprojection_lower : 1 - epsilon ≤ ‖target.targetL2StarProjection f‖ := by
+    have htriangle : ‖f‖ ≤ ‖f - target.targetL2StarProjection f‖ +
+        ‖target.targetL2StarProjection f‖ := by
+      calc
+        ‖f‖ = ‖(f - target.targetL2StarProjection f) + target.targetL2StarProjection f‖ := by
+          rw [sub_add_cancel]
+        _ ≤ ‖f - target.targetL2StarProjection f‖ + ‖target.targetL2StarProjection f‖ :=
+          norm_add_le _ _
+    rw [hf] at htriangle
+    linarith
+  have hprojection_upper : ‖target.targetL2StarProjection f‖ ≤ 1 := by
+    rw [← hf]
+    exact target.norm_targetL2StarProjection_apply_le f
+  have hprojection_sq : (1 - epsilon) ^ 2 ≤ ‖target.targetL2StarProjection f‖ ^ 2 :=
+    (sq_le_sq₀ (by linarith) (norm_nonneg _)).mpr hprojection_lower
+  have hcoefficient_sq :
+      (κ - (2 * (δ + τ) + (δ + τ) ^ 2)) * (1 - epsilon) ^ 2 ≤
+        (κ - (2 * (δ + τ) + (δ + τ) ^ 2)) * ‖target.targetL2StarProjection f‖ ^ 2 :=
+    mul_le_mul_of_nonneg_left hprojection_sq hcoefficient
+  have hcross : 2 * ‖target.targetL2StarProjection f‖ *
+      ‖f - target.targetL2StarProjection f‖ ≤ 2 * epsilon := by
+    calc
+      2 * ‖target.targetL2StarProjection f‖ * ‖f - target.targetL2StarProjection f‖ ≤
+          2 * ‖target.targetL2StarProjection f‖ * epsilon :=
+        mul_le_mul_of_nonneg_left hres (mul_nonneg (by norm_num) (norm_nonneg _))
+      _ ≤ 2 * 1 * epsilon :=
+        mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hprojection_upper (by norm_num))
+          hepsilon_nonneg
+      _ = 2 * epsilon := by ring
+  linarith
+
 end RealTrigPolynomial
 
 end

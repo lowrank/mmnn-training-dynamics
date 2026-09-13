@@ -1160,6 +1160,14 @@ entry residual, so this auxiliary route cannot replace the missing resolvent
 domination, target parametrix, empirical ridge, and conditional Gaussian
 split.
 
+For any explicitly supplied unit residual class, the target-projection formula
+now has a scalar lower-form corollary: if its high-Gram coefficient `alpha` is
+nonnegative and `||f - P f|| <= epsilon < 1`, then the initialized output
+covariance is at least `alpha * (1 - epsilon)^2 - 2 * epsilon`.  The proof uses
+only target-projector contraction and the triangle inequality.  It does not
+produce the residual class, positivity of `alpha`, a target parametrix, or the
+source's distinct covariance-resolvent estimate.
+
 The output-feature covariance used by that comparison is now isolated from
 the full tangent operator: it is the width-normalized finite-rank covariance
 of the direct outer-feature `L²` vectors, with exact PSD, self-adjoint, and
