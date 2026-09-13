@@ -4302,6 +4302,15 @@ union-bound ledger.  Thus the remaining work is genuinely probabilistic and
 analytic: estimate the three shell failures jointly (with the conditional
 high-sector bound above) and choose radii satisfying the displayed budget.
 
+One of those shell charges is now explicit.  The complement of the existing
+coordinatewise standardized-amplitude tail lies in the Euclidean energy shell
+`||xi|| <= sqrt n * B`; Lean proves this directly by summing the coordinate
+squares.  Hence failure of that energy shell has the pre-existing finite
+Gaussian union bound with variance `1 / 3`.  This supplies the amplitude
+radius and its cost in the projected-high shell bridge without adding a new
+concentration theorem.  The high-sector and residual-lower-shell charges are
+still open.
+
 ## Verification policy
 
 - Each modified Lean module is checked directly with its own `lake build`
