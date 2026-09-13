@@ -1452,6 +1452,13 @@ space is literally represented by two centered coordinates and has rank at
 most two.  The proof still needs a quantitative residual/degree estimate and
 the genuinely new covariance and stopped-dynamics arguments.
 
+The same factor is now attached directly to the Euclidean source-error
+operator.  Hence any later residual estimate and numerical degree schedule
+can plug into one exact operator inequality, without repeating coordinate or
+projection arguments.  The missing work is exactly the residual estimate and
+the subsequent covariance/stopped-trajectory theorem, not an operator-model
+conversion.
+
 Three independent finite closures now make the remaining large steps more
 specific.  The full-entry Gaussian budget is bounded by its exact charged
 coordinate count times a common tail cap; a nonzero positive target Fourier
