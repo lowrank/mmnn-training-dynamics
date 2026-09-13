@@ -12,6 +12,7 @@ import MMNNTrain.HorizonComparison
 import MMNNTrain.Initialization
 import MMNNTrain.InitializationIndependence
 import MMNNTrain.InitializationMarginals
+import MMNNTrain.InitializationMoments
 import MMNNTrain.InitializedRun
 import MMNNTrain.InnerKernel
 import MMNNTrain.LineNetworkRegularity
@@ -32,6 +33,7 @@ import MMNNTrain.TangentIntegrability
 import MMNNTrain.TangentKernel
 import MMNNTrain.Training
 import MMNNTrain.TrainableSpace
+import MMNNTrain.TrainableMetric
 import MMNNTrain.TangentAlgebra
 import MMNNTrain.Trajectory
 import MMNNTrain.VariationRegularity

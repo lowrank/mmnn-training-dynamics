@@ -61,10 +61,11 @@ The exact population-gradient norm is now its iterated finite tangent-kernel
 energy.  This makes the later PL step a quantitative lower bound for this
 concrete energy, rather than a separate gradient identity.
 
-The deterministic post-entry bookkeeping also now converts the manuscript's
-weighted energy budget into its accumulated path-length bound.  The later
-stopped-ball proof still needs an endpoint geometric bridge and the actual
-regularity/PL estimates that supply that budget.
+The deterministic post-entry bookkeeping now converts the manuscript's
+weighted energy budget into an accumulated path-length bound and, through a
+finite Euclidean flattening plus Mathlib's triangle inequality, into the true
+endpoint displacement bound.  The later stopped-ball proof still needs the
+actual regularity/PL estimates that supply that budget.
 
 The first population-gradient kick is also reduced exactly to the normalized
 finite inner-feature kernel.  The remaining entry work is therefore a
@@ -80,6 +81,11 @@ separate quantitative obligations.
 The inner kernel itself now has its exact finite Gram identity and uniform
 sine bounds.  What remains is the random geometric lower bound and the
 conditional operator analysis, not elementary kernel positivity.
+
+The Gaussian coordinates also have exact zero means and the stated variances
+under the finite-product initialization law.  This removes basic moment
+bookkeeping from the remaining probability work, but does not supply the
+tail/concentration bounds or the conditional Gaussian split.
 
 ## Current verified boundary
 

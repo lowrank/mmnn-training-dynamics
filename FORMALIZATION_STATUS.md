@@ -8,7 +8,7 @@ The modules below compile with Lean `v4.34.0-rc2` and Mathlib
 | Manuscript component | Lean artifact | Status |
 | --- | --- | --- |
 | Fixed/trainable MMNN architecture and rank factorization | `Architecture.lean`, `outerPhase_expanded` | proved |
-| Four-block Euclidean/Frobenius geometry | `TrainableSpace.lean`, `trainableDistanceSq_simultaneousStep` | proved |
+| Four-block Euclidean/Frobenius geometry | `TrainableSpace.lean`, `TrainableMetric.lean` | proved, including the true Euclidean endpoint-to-path-length bridge |
 | Directional population-gradient contract | `GradientInterface.lean`, `IsPopulationGradientAt` | defined; population integral/coordinate calculation remains open |
 | Pointwise MMNN first variation on every affine parameter line | `FirstVariation.lean`, `hasDerivAt_network_parameterPerturb_along` | proved |
 | Pointwise residual-square derivative | `ResidualFirstVariation.lean`, `hasDerivAt_residual_sq_parameterPerturb_along` | proved |
@@ -29,6 +29,7 @@ The modules below compile with Lean `v4.34.0-rc2` and Mathlib
 | Source-faithful finite-product initialization law | `Initialization.lean`, `initializationProbabilitySpace` | defined from actual continuous uniforms and Mathlib Gaussians |
 | Verified decoded initialization marginals | `InitializationMarginals.lean`, `initialization_outerWeight_hasLaw` | proved for representative uniform and Gaussian coordinates; concentration remains open |
 | Initialization coordinate independence and pair laws | `InitializationIndependence.lean`, `initialization_pair_hasLaw` | proved from Mathlib's finite product measure |
+| Initialization Gaussian first and second moments | `InitializationMoments.lean`, `initialization_outerWeight_variance` | proved from Mathlib's exact Gaussian laws |
 | Sampled exact population-gradient experiment | `InitializedRun.lean`, `initializedPopulationGradientRun_hiddenCoordinate_one_eq_integral_innerKernel` | proved pointwise on the actual finite-product sample space; no concentration claim |
 | Normalized interval loss and fixed trigonometric targets | `PopulationLoss.lean`, `populationLossTrace_nonneg` | defined and nonnegativity proved |
 | Target continuity and normalized-measure integrability | `TargetRegularity.lean` | proved |
@@ -37,7 +38,7 @@ The modules below compile with Lean `v4.34.0-rc2` and Mathlib
 | Concrete scheduled MMNN run and its loss trace | `Run.lean`, `ScheduledMMNNRun.lossTrace` | defined and nonnegativity proved |
 | Post-entry reindexing of the exact update | `ScheduledMMNNRun.postEntry_exact_update` | proved |
 | Exact one-step post-entry parameter movement | `EntryMovement.lean`, `postEntry_distanceSq_step_le` | proved; only a gradient-norm estimate remains model-specific |
-| Post-entry weighted-energy path budget | `PostEntryPath.lean`, `postEntryPathLength_sq_le_manuscript_budget` | proved for accumulated segment length; endpoint geometry remains separate |
+| Post-entry weighted-energy path budget | `PostEntryPath.lean`, `trainableEuclideanDistance_postEntry_le_pathLength` | proved through the true Euclidean endpoint bridge |
 | Repeated post-entry contraction | `OneStepDescent.power_bound` | proved |
 | Two-stage learning-rate schedule | `learningRate_zero`, `learningRate_postEntry_bounds` | proved |
 | Concrete kick/limit/rate interpolation formulas | `ScheduleParameters.lean` | proved, conditional only on the large-width kick comparison |
