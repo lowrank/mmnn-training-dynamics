@@ -633,6 +633,14 @@ linear-image estimate.  What is still missing is the simultaneous all-order
 summation, its radius-uniform complex version, and the propagation through
 the nonlinear outer weights and sine.
 
+For a deterministic fixed inner block, this has now become a concrete tail:
+each positive derivative order has the exact proxy
+`trainableVariance n * sum_j coefficient_j^2` and a two-sided sub-Gaussian
+bound.  This is sufficient raw material for a finite union over selected
+orders and hidden rows once the fixed-block conditioning is transported.
+It does not itself condition on the randomized uniform fixed block, take that
+union, or reach the nonlinear outer feature.
+
 The corresponding outer-weight row now has the same exact conditional
 Gaussian package against its full complement.  This supplies the second
 independence layer needed to expose a single outer column after the hidden
