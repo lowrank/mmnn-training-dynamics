@@ -213,6 +213,12 @@ Those two concrete Gaussian block events are now combined with their exact
 finite union bound.  The resulting event is useful entry bookkeeping, but it
 does not yet include hidden trainable blocks, spatial nets, or adaptivity.
 
+The output bias, hidden biases, and hidden weights now also have exact
+two-sided coordinate tails and a finite aggregate event.  Together with the
+separate output-amplitude block this completes elementary finite-coordinate
+tail bookkeeping; it still does not prove the manuscript's adaptive field
+concentration.
+
 Finally, the generic certificate-to-hitting theorem is specialized to the
 actual finite-product initialization and recursively defined population-GD
 run.  Hence completing the source theorem can only mean constructing its

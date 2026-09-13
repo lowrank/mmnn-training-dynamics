@@ -46,6 +46,7 @@ The modules below compile with Lean `v4.34.0-rc2` and Mathlib
 | Initialization outer-weight matrix maximum tail | `InitializationAllOuterWeightTails.lean`, `initialization_outerWeight_matrix_absTail_measure_le` | proved by a finite double-union bound for the actual `n × r` outer-weight block |
 | Initialization output-amplitude maximum tail | `InitializationAllOutputAmplitudeTails.lean`, `initialization_allOutputAmplitude_absTail_measure_le` | proved by a finite union bound for the actual trainable output-amplitude block |
 | Initialization two-Gaussian-block maximum event | `InitializationAllGaussianTails.lean`, `initialization_allGaussian_absTail_measure_le` | proved by a finite union of the output-amplitude and outer-weight block bounds |
+| Initialization remaining-trainable-block tails | `InitializationTrainableTails.lean`, `initialization_remainingTrainable_absTail_measure_le` | proved for output bias, hidden biases, and hidden weights by a finite union bound |
 | Initialization outer-row covariance | `InitializationCrossMoments.lean`, `initialization_outerWeight_cross_moment_zero` | proved exactly from product independence and Gaussian moments |
 | Initialization weighted outer-row variance | `InitializationRowVariance.lean`, `initialization_outerWeight_row_weighted_variance` | proved exactly with the common Gaussian variance |
 | Almost-sure compact initialization support | `InitializationUniformSupport.lean`, `ae_mem_fullPeriod_initialization_outerBias` | proved from the actual restricted continuous-uniform coordinate laws |
