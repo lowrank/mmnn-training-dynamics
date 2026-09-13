@@ -281,6 +281,15 @@ notational: prove the manuscript's shell/parametrix/conditional-Gaussian
 low-spectral-residual estimate that supplies this operator-energy lower
 bound.  No current coordinate event supplies that coercivity.
 
+The finite reduction immediately before that estimate is now compiler-checked:
+the tangent-coordinate Gram matrix is PSD, the normalized operator has range
+inside the span of its finite coordinate features, and the trigonometric
+target has an exact Parseval identity in the same normalized `L²` Hilbert
+space.  This is the economical handoff to a finite covariance/spectral
+argument.  It intentionally states no eigenvalue lower bound and no target
+projection estimate; those are the analytic content still required from the
+source's parametrix and shell mechanisms.
+
 All four trainable blocks are now packaged at time one: the output block uses
 its entry threshold plus `|eta| S`, while the hidden block uses `H + |eta| T
 S`.  This is the completed deterministic upper-envelope interface for the

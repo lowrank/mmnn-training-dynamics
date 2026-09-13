@@ -36,6 +36,9 @@ contains no user axioms for the three exported theorems below. -/
 #print axioms MMNNTrain.normalizedL2TangentOperator_isSelfAdjoint
 #print axioms MMNNTrain.inner_normalizedL2TangentOperator_residualL2_eq_normalizedTangentKernelEnergy
 #print axioms MMNNTrain.populationGradient_pl_of_normalizedL2TangentOperator_energy_lower
+#print axioms MMNNTrain.l2TangentGram_posSemidef
+#print axioms MMNNTrain.normalizedL2TangentOperator_mem_l2TangentCoordinateSpan
+#print axioms MMNNTrain.RealTrigPolynomial.evalL2_inner_self_eq_coefficient_sq
 #print axioms MMNNTrain.ScheduledMMNNRun.postEntryPathLength_sq_le_manuscript_budget
 #print axioms MMNNTrain.ScheduledMMNNRun.trainableEuclideanDistance_postEntry_le_pathLength
 #print axioms MMNNTrain.ScheduledMMNNRun.trainableEuclideanDistance_postEntry_le_of_manuscript_budget
