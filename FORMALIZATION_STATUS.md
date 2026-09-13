@@ -34,6 +34,7 @@ The modules below compile with Lean `v4.34.0-rc2` and Mathlib
 | Inner-kernel continuity and compact-source integrability | `InnerKernelRegularity.lean`, `continuous_innerKernel_joint` | proved; shell bounds remain open |
 | Finite tangent Gram kernel and positive semidefiniteness | `TangentKernel.lean`, `tangentKernel_quadraticForm_eq_trainableNormSq` | proved |
 | Tangent-kernel diagonal envelope | `TangentKernelBounds.lean`, `tangentKernel_diagonal_le` | proved from finite tangent-feature envelopes; uniform stopped-ball control remains open |
+| Tangent-kernel cross envelope | `TangentKernelCrossBounds.lean`, `abs_tangentKernel_le_average_diagonal` | proved from the finite PSD Gram identity |
 | Population-gradient tangent energy identity | `TangentEnergyFubini.lean`, `residualTangentKernel_product_integral_nonneg` | proved as a nonnegative exact product-measure kernel energy |
 | Source-faithful finite-product initialization law | `Initialization.lean`, `initializationProbabilitySpace` | defined from actual continuous uniforms and Mathlib Gaussians |
 | Verified decoded initialization marginals | `InitializationMarginals.lean`, `initialization_outerWeight_hasLaw` | proved for representative uniform and Gaussian coordinates; concentration remains open |

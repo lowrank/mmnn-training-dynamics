@@ -125,6 +125,11 @@ the concrete finite tangent kernel.  The bound is still pointwise and
 parameter-dependent, so it neither supplies a stopped-ball uniform bound nor
 the operator lower bound required by the PL certificate.
 
+Finite positive semidefiniteness also gives an economical two-point control:
+the absolute cross kernel is at most the average of its two diagonal values.
+This avoids a separate coordinate expansion in later integrability and upper
+operator estimates, but cannot provide their required positive lower bound.
+
 Combining that synthesis bound with the target coefficient norm gives a
 pointwise residual envelope for the actual trigonometric target.  This
 removes a routine boundedness step from the initialized-residual and spatial

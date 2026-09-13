@@ -56,6 +56,7 @@ contains no user axioms for the three exported theorems below. -/
 #print axioms MMNNTrain.highProbability_initializedMMNN_boundedFirstHitting
 #print axioms MMNNTrain.tangentKernel_quadraticForm_eq_trainableNormSq
 #print axioms MMNNTrain.tangentKernel_diagonal_le
+#print axioms MMNNTrain.abs_tangentKernel_le_average_diagonal
 #print axioms MMNNTrain.innerKernel_gram_nonneg
 #print axioms MMNNTrain.abs_innerKernel_le_two
 #print axioms MMNNTrain.abs_innerKernel_sub_left_le_of_abs_innerFrequency_le_one
