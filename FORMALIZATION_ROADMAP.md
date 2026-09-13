@@ -301,6 +301,11 @@ coefficients and its explicit ordered-pair quadratic coefficients, provided
 exactly those coefficient integrands are integrable.  There is no constant
 term.  This identifies the necessary degree-two surrogate interface, but
 neither makes the score Gaussian nor proves its conditional small-ball bound.
+For continuous targets and continuous test sections, compact-source
+integrability now discharges those coefficient hypotheses automatically; in
+particular every point score uses the public continuity of its fixed
+inner-kernel section.  The remaining obstruction is therefore the quadratic
+anti-concentration analysis itself, not a missing integral interchange.
 
 The final deterministic shell handoff is now named at the exact score-energy
 level: either a point or a compactified-chord lower section `q` implies that
