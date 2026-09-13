@@ -625,6 +625,15 @@ the hard source-specific certificate: construct the chart-selected covectors,
 prove the displayed Gram equality and diagonal floor uniformly, and relate
 them to the actual residual-weighted compactified source map.
 
+The finite-minor route is now also connected to the actual source-amplitude
+hidden-response field: for any normalized `L²` section `v`, the rescaled map
+`sqrt(1/3) * sectionPostcompose(v) * sourceMap` has exactly the covariance
+Gram required by the minor theorem.  Thus a diagonal finite-minor certificate
+for the residual-weighted compactified section feeds a norm small-ball bound
+for the literal Euclidean source response with no singular-value premise.
+The still-open part is only the construction and uniform verification of that
+certificate over the chart.
+
 At the scalar level, the literal normal matrix response in every frozen
 environment is now identified pointwise with the already formalized
 fixed-subspace normal surrogate.  Pushing the actual phase-exposed conditional
