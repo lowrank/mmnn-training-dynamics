@@ -1183,6 +1183,13 @@ with the displayed scalar positivity and target-projection residual hypotheses.
 This is a reduction of the certificate, not a determinant proof or a closure
 of the manuscript's resolvent route.
 
+There is now also a qualitative specialization with no separately chosen
+determinant constant: a nonzero high-Gram determinant supplies the exact
+strictly positive determinant through the PSD fact.  Its covariance lower form
+still assumes the resulting scalar coefficient is nonnegative and retains the
+explicit projection residual.  Thus it can consume a future independence
+proof, but does not replace the uniform quantitative determinant certificate.
+
 The output-feature covariance used by that comparison is now isolated from
 the full tangent operator: it is the width-normalized finite-rank covariance
 of the direct outer-feature `L²` vectors, with exact PSD, self-adjoint, and

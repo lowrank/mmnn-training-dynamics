@@ -148,6 +148,34 @@ theorem normalizedOutputCovariance_lower_of_targetProjectionResidual_det
       hn (nonAmplitudeEnvironmentTuple n r z) M hδ hτ hd hdet a)
     S epsilon hepsilon hcoefficient hresidual
 
+/-- The determinant-reduced target residual lower form specialized to a
+nonzero high target Gram determinant. -/
+theorem normalizedOutputCovariance_lower_of_targetProjectionResidual_nonzeroDet
+    (target : RealTrigPolynomial) {n r : ℕ} (hn : n ≠ 0)
+    (z : InitializationCoordinate n r → ℝ) (M : ℕ) {δ τ : ℝ}
+    (hδ : ‖sourceInitialAmplitudeDirectTaylorEuclideanError
+      (nonAmplitudeEnvironmentTuple n r z) M‖ ≤ δ) (hτ : 0 < τ)
+    (hdet : (target.directTaylorHighTargetGram (nonAmplitudeEnvironmentTuple n r z) M τ).det ≠ 0)
+    (S : Set (Lp ℝ 2 normalizedIntervalMeasure)) (epsilon : ℝ) (hepsilon : epsilon < 1)
+    (hcoefficient : 0 ≤
+      (target.directTaylorHighTargetGram (nonAmplitudeEnvironmentTuple n r z) M τ).det /
+          ((1 + (δ + τ)) ^ 2 * (1 + target.centeredTargetL2Energy) *
+            max 1 target.centeredTargetL2Energy) - (2 * (δ + τ) + (δ + τ) ^ 2))
+    (hresidual : ∀ f : Lp ℝ 2 normalizedIntervalMeasure, f ∈ S → ‖f‖ = 1 →
+      ‖f - target.targetL2StarProjection f‖ ≤ epsilon) :
+    ∀ f : Lp ℝ 2 normalizedIntervalMeasure, f ∈ S → ‖f‖ = 1 →
+      ((target.directTaylorHighTargetGram (nonAmplitudeEnvironmentTuple n r z) M τ).det /
+          ((1 + (δ + τ)) ^ 2 * (1 + target.centeredTargetL2Energy) *
+            max 1 target.centeredTargetL2Energy) - (2 * (δ + τ) + (δ + τ) ^ 2)) *
+          (1 - epsilon) ^ 2 - 2 * epsilon ≤
+        inner ℝ (normalizedOutputFeatureCovariance (decodeInitialization z).1
+          (decodeInitialization z).2 f) f := by
+  exact normalizedOutputCovariance_lower_of_targetProjectionResidual_det
+    target hn z M hδ hτ
+    (target.directTaylorHighTargetGram_det_pos_of_ne_zero
+      (nonAmplitudeEnvironmentTuple n r z) M τ hdet).le le_rfl
+    S epsilon hepsilon hcoefficient hresidual
+
 end RealTrigPolynomial
 
 end
