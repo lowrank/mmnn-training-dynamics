@@ -4393,6 +4393,18 @@ test orthonormality, a measurable environment event, and a positive fifth
 margin for this explicit matrix will feed the literal residual-floor ledger
 without any further conversion.  This does not construct that certificate.
 
+There is now a second, deliberately separate five-dimensional route for the
+residual shell.  The fixed family consisting of `1` and the first two real
+Fourier sine/cosine modes, each with its exact normalized `L²` scaling, is
+formally orthonormal by the project's existing finite-frequency integral
+identities.  Its initialized coefficient pair also has the already-available
+finite Gaussian law.  Hence it discharges the Bessel/orthonormality premise of
+the generic residual small-ball theorem without waiting for the
+shifted-Legendre calculation.  It does **not** replace the shifted-Legendre
+polynomial-compression route: a jointly measurable residual-test norm and a
+positive measurable fifth-margin event for this distinct trigonometric
+analysis matrix remain to be supplied.
+
 The residual floor itself is now a named initialized shell event.  Its
 complement is formally contained in the closed small-residual event, so the
 finite-test conditional small-ball theorem supplies its exact failure charge
