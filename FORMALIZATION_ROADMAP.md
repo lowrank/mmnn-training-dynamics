@@ -601,6 +601,18 @@ needed infinite-dimensional `L²` statement.  A sound source closure must
 therefore establish a fixed finite `5 x 5` coercivity/minor certificate (or
 develop the missing approximation-number theory); this gap is now explicit.
 
+There is now an economical finite alternative to that unavailable
+singular-value API.  For a finite-dimensional source map `H` and five bounded
+test covectors, the formalization identifies the `5 x 5` Gram matrix of their
+adjoint images exactly with the corresponding entries of `H H^*`.  A checked
+diagonalized (or whitened) equality for this finite matrix, together with a
+positive diagonal floor, feeds the existing five-coordinate Gaussian
+small-ball estimate directly.  It avoids all singular-value continuity and
+does not add a probabilistic union over coordinate choices.  What remains is
+the hard source-specific certificate: construct the chart-selected covectors,
+prove the displayed Gram equality and diagonal floor uniformly, and relate
+them to the actual residual-weighted compactified source map.
+
 At the scalar level, the literal normal matrix response in every frozen
 environment is now identified pointwise with the already formalized
 fixed-subspace normal surrogate.  Pushing the actual phase-exposed conditional
