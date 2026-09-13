@@ -319,6 +319,14 @@ section and kick-dominance margin are provided.  These are deterministic
 shell interfaces only; the adaptive uniform score lower bound and its
 quantitative margin remain the open entry provider.
 
+The old--new point separation used for renewal is now the same explicit
+interface: a point kick at `x`, against the old hidden vector at an arbitrary
+`y`, has squared energy at least the square of
+`sqrt(r * expansion^2 * q) - 2 * sqrt(r * ((n + 1) * H)^2)` whenever that
+margin is nonnegative.  The two old-vector penalties are not hidden in a
+notation change.  Establishing its uniform positive margin still requires
+the unproved adaptive point-score anti-concentration estimate.
+
 The exact score sections now have the compact regularity needed before a
 finite-net argument: at every fixed environment and output-amplitude block,
 continuous targets give continuous point-score energy in the section and
