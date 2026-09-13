@@ -3739,6 +3739,14 @@ has no cardinality/entropy estimate and is not yet transferred through the
 subspace inclusion or an analytic projection-tail bound, so it does not yet
 feed the covariance probability ledger.
 
+The deterministic quadratic-form extension now accepts precisely such a
+subspace net while retaining the frozen covariance as an ambient operator.
+No false invariance of the shifted-Legendre subspace is required: positivity,
+self-adjointness, and the ambient norm cap transfer the lower form to every
+unit vector in the subspace with loss `2 * L * delta`.  The remaining work is
+to instantiate this restricted statement with the actual finite net and to
+control the complementary projection tail.
+
 The finite five-score initialization ledger now closes at the literal
 nonlinear score, under one explicitly named frozen-factor certificate.  The
 factorial full-entry event and its countable all-positive-order tail are
