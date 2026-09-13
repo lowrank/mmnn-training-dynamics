@@ -56,6 +56,7 @@ contains no user axioms for the three exported theorems below. -/
 #print axioms MMNNTrain.innerKernel_gram_nonneg
 #print axioms MMNNTrain.abs_innerKernel_le_two
 #print axioms MMNNTrain.abs_innerFeature_sub_le_of_abs_innerFrequency_le_one
+#print axioms MMNNTrain.abs_hiddenCoordinate_sub_le_weighted_sum_of_abs_innerFrequency_le_one
 #print axioms MMNNTrain.continuous_innerKernel_joint
 #print axioms MMNNTrain.abs_network_le_outputBias_add_amplitudeSum
 #print axioms MMNNTrain.abs_hiddenTangentCoefficient_le
@@ -68,6 +69,7 @@ contains no user axioms for the three exported theorems below. -/
 #print axioms MMNNTrain.normalized_integral_sin_pi_nat_sq
 #print axioms MMNNTrain.integrable_residual_sq_trig_normalizedIntervalMeasure
 #print axioms MMNNTrain.abs_residual_trig_le_outputBias_add_amplitudeSum_add_coefficientSum
+#print axioms MMNNTrain.populationLoss_trig_le_outputBias_amplitude_coefficient_envelope_sq
 #print axioms MMNNTrain.TrajectoryConditions.toOneStepDescent
 #print axioms MMNNTrain.TrajectoryConditions.captureBy_paperHorizon
 #print axioms MMNNTrain.ScheduledTrajectoryConditions.captureBy_paperHorizon

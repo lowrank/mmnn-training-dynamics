@@ -9,6 +9,7 @@ import MMNNTrain.FirstStepKernel
 import MMNNTrain.FirstVariation
 import MMNNTrain.GradientInterface
 import MMNNTrain.HorizonComparison
+import MMNNTrain.HiddenCurveLipschitz
 import MMNNTrain.Initialization
 import MMNNTrain.InitializationIndependence
 import MMNNTrain.InitializationCrossMoments
@@ -31,6 +32,7 @@ import MMNNTrain.PopulationDerivativePlan
 import MMNNTrain.PopulationGradient
 import MMNNTrain.PopulationGradientTheorem
 import MMNNTrain.PopulationLossDifferentiability
+import MMNNTrain.PopulationLossBounds
 import MMNNTrain.PopulationTangentEnergy
 import MMNNTrain.PostEntryPath
 import MMNNTrain.PhaseAveraging

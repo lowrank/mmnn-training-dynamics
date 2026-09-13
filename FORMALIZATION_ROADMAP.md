@@ -92,6 +92,11 @@ available, with its unit-frequency corollary.  On the already-formalized
 uniform-frequency support event this is the deterministic chord input for
 the entry-shell geometry; its quantitative lower bounds are still open.
 
+The finite chord calculation now propagates through the learned hidden curve
+and fixed outer phase.  Together with the actual compact-frequency support,
+this removes the elementary upper-chord component of the entry-shell proof;
+the nondegeneracy/lower-chord event is still the difficult missing part.
+
 Elementary deterministic synthesis bounds are also now available for the
 hidden coordinates and network output directly from the sine envelope.  They
 are the reusable boundedness input for later spatial and residual estimates,
@@ -106,6 +111,10 @@ Combining that synthesis bound with the target coefficient norm gives a
 pointwise residual envelope for the actual trigonometric target.  This
 removes a routine boundedness step from the initialized-residual and spatial
 event work, while leaving their probability estimates open.
+
+Integrating the same pointwise envelope gives a deterministic population-loss
+upper bound.  It is an exact entry-energy bookkeeping tool, not a proof that
+the randomly initialized loss has the manuscript's desired small constant.
 
 The Gaussian coordinates also have exact zero means and the stated variances
 under the finite-product initialization law.  This removes basic moment
