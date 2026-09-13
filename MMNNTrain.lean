@@ -32,6 +32,7 @@ import MMNNTrain.PostEntryPath
 import MMNNTrain.PhaseAveraging
 import MMNNTrain.PhaseLaw
 import MMNNTrain.ResidualRegularity
+import MMNNTrain.ResidualBounds
 import MMNNTrain.ResidualFirstVariation
 import MMNNTrain.Run
 import MMNNTrain.Schedule

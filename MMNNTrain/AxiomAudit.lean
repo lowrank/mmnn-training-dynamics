@@ -59,6 +59,7 @@ contains no user axioms for the three exported theorems below. -/
 #print axioms MMNNTrain.learningRate_postEntry_bounds_parameters
 #print axioms MMNNTrain.RealTrigPolynomial.integrable_eval_normalizedIntervalMeasure
 #print axioms MMNNTrain.integrable_residual_sq_trig_normalizedIntervalMeasure
+#print axioms MMNNTrain.abs_residual_trig_le_outputBias_add_amplitudeSum_add_coefficientSum
 #print axioms MMNNTrain.TrajectoryConditions.toOneStepDescent
 #print axioms MMNNTrain.TrajectoryConditions.captureBy_paperHorizon
 #print axioms MMNNTrain.ScheduledTrajectoryConditions.captureBy_paperHorizon

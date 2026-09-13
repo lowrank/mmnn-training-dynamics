@@ -92,6 +92,11 @@ hidden coordinates and network output directly from the sine envelope.  They
 are the reusable boundedness input for later spatial and residual estimates,
 not a substitute for the needed random shell control.
 
+Combining that synthesis bound with the target coefficient norm gives a
+pointwise residual envelope for the actual trigonometric target.  This
+removes a routine boundedness step from the initialized-residual and spatial
+event work, while leaving their probability estimates open.
+
 The Gaussian coordinates also have exact zero means and the stated variances
 under the finite-product initialization law.  This removes basic moment
 bookkeeping from the remaining probability work, but does not supply the
