@@ -107,6 +107,7 @@ The modules below compile with Lean `v4.34.0-rc2` and Mathlib
 | Uniform fixed-block conditional hidden Taylor tail | `InitializationUniformFixedHiddenTaylorKernelUniformTail.lean`, `uniformFixedBlockHiddenTaylorConditionalKernel_absTail_measure_le_four_pow_div_three` | proved: on the measurable unit-frequency fixed-block support, the named conditional kernel has the explicit one-row, one-positive-order `4^m / 3` tail; no integration, union, circle, or outer claim |
 | Integrated uniform fixed-block hidden Taylor tail | `InitializationUniformFixedHiddenTaylorIntegratedTail.lean`, `initialization_uniformFixedBlockHiddenTaylorLinearFunctional_absTail_inter_unitEvent_le` | proved: the support-intersected one-row, one-positive-order event has its explicit initialization-law ENNReal bound by conditional-kernel integration; it does not yet remove the a.s. support intersection, union, or control a circle/outer layer |
 | Unconditional uniform fixed-block hidden Taylor tail | `InitializationUniformFixedHiddenTaylorUnconditionalTail.lean`, `initialization_uniformFixedBlockHiddenTaylorLinearFunctional_absTail_measure_le_four_pow_div_three` | proved: the unit-frequency fixed-block support holds a.e., so one row and one positive order have the unconditional explicit initialization-law `4^m / 3` tail; no finite union, circle, or outer claim |
+| Uniform fixed-block hidden derivative bridge | `InitializationUniformFixedHiddenTaylorDerivativeBridge.lean`, `uniformFixedBlockHiddenTaylorLinearFunctional_eq_iteratedDerivWithin` | proved: for every positive order, the random uniform-fixed-block row functional is exactly the actual decoded initialized hidden-coordinate derivative; it has no probability, union, circle, or outer claim |
 | Conditional-kernel event integration | `ConditionalKernelTailIntegration.lean`, `HasCondDistrib.measure_inter_preimage_le_mul` | proved: any measurable conditional-kernel bound on a conditioning set transports to its simultaneous event probability by an exact restricted-kernel integral; it asserts no MMNN-specific tail or concentration estimate |
 | Outer-weight row conditional Gaussian law | `InitializationOuterWeightRowConditionalLaw.lean`, `initialization_outerWeightRowVector_hasCondDistrib` | proved: every initialized outer-weight row is jointly Gaussian, independent of its complete complementary coordinate tuple, and has its unconditional law as a constant conditional distribution; no analytic outer-column linear functional, tail, or adaptive assertion |
 | Full-entry direct Taylor `H^10` column tails | `InitializationFullEntryH10TaylorTail.lean`, `fullEntryEvent_normalizedIntervalH10Norm_sub_outerFeature_sourceTaylorPolynomial_le` | proved: the full-entry coordinate thresholds replace all actual outer/response derivative envelopes by deterministic finite `H^10` direct-Taylor bounds, column by column; no field aggregation, Legendre projection, analytic rate, or `n^-20` assertion |
@@ -1044,8 +1045,14 @@ total).  One randomized fixed block, row, and positive order now have the
 unconditional explicit tail; only the finite union and the complex/outer
 closures remain on this analytic branch.
 
+After adding the uniform fixed-block derivative bridge, it is **22,757**
+module lines, **186** facade-import lines, and **276** audit lines (**23,219
+Lean lines** total).  The unconditional tail is now for the actual decoded
+hidden-coordinate derivative at every positive order, not merely a surrogate
+row functional; its finite union is the next discrete closure.
+
 An axiom-free formalization of the entire source theorem is still estimated at
-**25,000--45,000 Lean lines**, so approximately **1,819--21,819 additional
+**25,000--45,000 Lean lines**, so approximately **1,781--21,781 additional
 lines** from the current milestone.  The range is intentionally wide: the
 unformalized conditional Gaussian split, finite target parametrix/empirical
 ridge, and uniform stopped-ball tangent/Hessian analysis dominate both proof
@@ -1056,7 +1063,7 @@ rather than a new abstract operator layer.
 ## Reproduce verification
 
 ```sh
-lake build MMNNTrain.InitializationUniformFixedHiddenTaylorUnconditionalTail
+lake build MMNNTrain.InitializationUniformFixedHiddenTaylorDerivativeBridge
 ```
 
 Subsequent verification is restricted to modified Lean files.  `AxiomAudit.lean`
