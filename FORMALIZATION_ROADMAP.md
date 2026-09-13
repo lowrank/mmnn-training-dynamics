@@ -1947,12 +1947,14 @@ real lower bound for `FullGood ∩ Tail^c`, subtracting exactly that cap from
 the centred disk ledger and the all-hidden-bias tail.  The same closure now
 extends over the actual finite complex disk lattice for that row: both the
 raw node sum and its mesh-cardinality compression are compiled, followed by
-the corresponding real full-hidden ledger.  Crucially, no unconditional
-outer-row tail is asserted: every charged event remains inside `FullGood`.
-What remains is the finite union over output rows, a deterministic modulus
-that extends lattice data to the disk, outer sine/response assembly, and every
-adaptive or stopped-trajectory estimate; no disk-uniform outer-field theorem
-has been inferred.
+the corresponding real full-hidden ledger.  It has also been unioned over all
+output rows, with the exact finite charge
+`n * |mesh| * 4 exp(-(epsilon / 2)^2 / (2 (H^2 / 3)))` and its real
+full-hidden ledger.  Crucially, no unconditional outer-row tail is asserted:
+every charged event remains inside `FullGood`.  What remains is a deterministic
+modulus that extends lattice data to the disk, outer sine/response assembly,
+and every adaptive or stopped-trajectory estimate; no disk-uniform outer-field
+theorem has been inferred.
 
 Three independent finite closures now make the remaining large steps more
 specific.  The full-entry Gaussian budget is bounded by its exact charged
