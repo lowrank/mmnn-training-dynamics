@@ -52,6 +52,7 @@ contains no user axioms for the three exported theorems below. -/
 #print axioms MMNNTrain.initialization_outerWeight_second_moment
 #print axioms MMNNTrain.ae_mem_fullPeriod_initialization_outerBias
 #print axioms MMNNTrain.ae_mem_allInnerFrequencyUnitEvent
+#print axioms MMNNTrain.ae_mem_allUniformFixedBlockEvent
 #print axioms MMNNTrain.initialization_outerBias_sin_add_mul_sin_add_integral
 #print axioms MMNNTrain.initializedPopulationGradientRun_gradient_interface
 #print axioms MMNNTrain.initializedPopulationGradientRun_hiddenCoordinate_one_eq_integral_innerKernel

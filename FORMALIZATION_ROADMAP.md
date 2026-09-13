@@ -158,6 +158,10 @@ the whole finite inner-frequency block and transfers directly through the
 decoder.  It supplies the hypotheses of the deterministic chord estimates on
 actual samples, without contributing a failure-probability term.
 
+The full compact fixed initialization block (frequencies, phases, and outer
+biases) is now likewise a single almost-sure decoded event.  This records the
+precise compact domain for the later uniform spatial estimates.
+
 Consequently, the complete initialized network has its finite output-chord
 bound almost surely, with the exact decoded parameter envelope retained.  A
 quantitative bound on that random envelope remains part of the entry event.

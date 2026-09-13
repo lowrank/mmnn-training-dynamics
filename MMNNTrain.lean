@@ -25,6 +25,7 @@ import MMNNTrain.InitializationMoments
 import MMNNTrain.InitializationTails
 import MMNNTrain.InitializationUniformSupport
 import MMNNTrain.InitializationAllFrequencySupport
+import MMNNTrain.InitializationAllUniformSupport
 import MMNNTrain.InitializationRowVariance
 import MMNNTrain.InitializationPhaseCorrelation
 import MMNNTrain.InitializedRun
