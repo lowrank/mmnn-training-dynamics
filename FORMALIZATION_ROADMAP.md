@@ -1342,6 +1342,13 @@ union/intersection calculation and assumes no independence.  The genuine
 remaining probability work is to choose dimension-dependent thresholds that
 make that bound adequate and then establish a stopped-path analogue.
 
+On the target side, centering a target against the constant direction now
+gives an exact diagonal two-coordinate normalized-`L²` Gram matrix and an
+explicit inverse action when the centered energy is nonzero.  It is an
+economical finite-dimensional coordinate interface for a later parametrix;
+it does not identify that Gram matrix with the MMNN population covariance,
+prove an energy lower bound, or establish an empirical ridge.
+
 ## Verification policy
 
 - Each modified Lean module is checked directly with its own `lake build`
