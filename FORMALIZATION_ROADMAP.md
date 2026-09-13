@@ -306,6 +306,15 @@ integrability now discharges those coefficient hypotheses automatically; in
 particular every point score uses the public continuity of its fixed
 inner-kernel section.  The remaining obstruction is therefore the quadratic
 anti-concentration analysis itself, not a missing integral interchange.
+The existing high/small/null amplitude split cannot be substituted for that
+analysis: it is independent only after fixing the complementary environment,
+and, more importantly, conditioning on its high component leaves genuine
+quadratic terms in the small/null complement of the exact score.  Thus it
+does not produce a conditionally Gaussian score or a valid small-ball bound.
+The next sound route is the manuscript's separate compressed hidden-phase
+construction: establish a measurable linear Gaussian surrogate from unused
+outer-row directions, prove its uniform rank-five covariance margin over the
+point/chord chart, and only then compare that surrogate to the exact score.
 
 The final deterministic shell handoff is now named at the exact score-energy
 level: either a point or a compactified-chord lower section `q` implies that
