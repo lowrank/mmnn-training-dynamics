@@ -1391,11 +1391,19 @@ bound.  This is elementary degree algebra only: the required residual bound,
 threshold calibration, covariance/ridge, and stopped GD estimates remain
 unproved.
 
+After reducing the residual field to component bounds, it is **27,367**
+module lines, **186** facade-import lines, and **276** audit lines (**27,829
+Lean lines** total).  Every order through `H^10` has a polynomial factorial
+ratio bound, the response amplitude is exactly `W` times the output
+amplitude, and output/response residual bounds aggregate monotonically into
+the Hilbert--Schmidt residual.  An explicit component-residual bound and an
+economical degree/threshold calibration remain the active analytic gap.
+
 The earlier **25,000--45,000** line estimate was a pre-tail inventory and is
 now obsolete: the current line count is close to its lower endpoint while the
 target parametrix/empirical ridge and stopped-ball tangent/Hessian certificate
 remain largely open.  The revised axiom-free estimate is **32,000--55,000
-Lean lines**, so approximately **4,780--27,780 additional lines** from this
+Lean lines**, so approximately **4,633--27,633 additional lines** from this
 milestone.  Raw line count is not semantic completion; the economic path
 remains direct finite sums, shared interval-integral lemmas, and Mathlib
 probability/analysis theorems rather than a new abstract operator layer.
@@ -1423,6 +1431,9 @@ lake build MMNNTrain.InitializationFullEntryDirectTaylorNullCauchyFactor
 lake build MMNNTrain.TargetCenteredRieszBound
 lake build MMNNTrain.InitializationFullEntryDirectTaylorDegreeCertificate
 lake build MMNNTrain.InitializationDirectTaylorCauchyFactorMonotonicity
+lake build MMNNTrain.InitializationFullEntryComplexTaylorH10FactorialRatio
+lake build MMNNTrain.InitializationFullEntryComplexEnvelopeAmplitudeRelation
+lake build MMNNTrain.InitializationFullEntryComplexTaylorH10ResidualAggregation
 ```
 
 Subsequent verification is restricted to modified Lean files.  `AxiomAudit.lean`

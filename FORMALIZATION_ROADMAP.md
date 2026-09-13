@@ -1478,6 +1478,15 @@ larger degree if an independently proved residual bound is uniform there.
 This does not turn the residual into a uniform quantity; proving precisely
 that analytic estimate is still the next missing tail step.
 
+The residual itself is now reduced to elementary component data.  For each
+of the eleven derivative orders, the displayed factorial ratio is a
+descending factorial bounded by the corresponding power of `M + 1`; the
+response amplitude is exactly the outer-weight scale times the output
+amplitude; and component residual bounds lift monotonically to the complete
+Hilbert--Schmidt residual.  The remaining analytic task is now a concrete
+polynomial envelope for those two components and a threshold/degree choice,
+not a hidden finite-sum or factorial identity.
+
 Three independent finite closures now make the remaining large steps more
 specific.  The full-entry Gaussian budget is bounded by its exact charged
 coordinate count times a common tail cap; a nonzero positive target Fourier
