@@ -65,7 +65,7 @@ The modules below compile with Lean `v4.34.0-rc2` and Mathlib
 | Source Gram operator | `InitializationAmplitudeSourceGram.lean`, `sourceShiftedLegendreL2HilbertEuclideanGram_isPositive` | proved: `S_0^* S_0` is symmetric positive, has exactly `ker S_0`, and its range has rank at most `(r + 1)(M + 1)` |
 | Source threshold subspaces and contraction | `InitializationAmplitude{ThresholdSubspaces,ThresholdContraction}.lean`, `opNorm_sourceShiftedLegendreL2HilbertEuclideanCompression_comp_sourceSmallSingularProjection_le` | proved: actual high/small/null Gram-eigenspace subspaces, orthogonal projectors and ranges, active rank bound, `P_h + P_s + P_0 = I`, `S_0 P_0 = 0`, and `||S_0 P_s||_op <= tau`; no analytic `H^10` transfer or conditional Gaussian split |
 | Compression-error transfer to the null sector | `InitializationAmplitudeCompressionTailTransfer.lean`, `opNorm_sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap_comp_sourceNullSingularProjection_le_of_compressionError` | proved in the current ambient `L²` realization: `L_0 P_0 = (L_0-S_0)P_0`, so any supplied ambient operator-norm compression bound controls the null sector; this does not supply the required `H^10` Hilbert--Schmidt tail |
-| Fixed-projector Gaussian split | `InitializationAmplitudeProjectedGaussian.lean`, `initialization_sourceThresholdProjectedAmplitude_iIndepFun` | proved: for every fixed environment, positive threshold, and nonzero width, `P_h xi`, `P_s xi`, and `P_0 xi` are jointly Gaussian, mutually independent, and have the exact projected covariance bilinear form; this is not yet a conditional-law statement for the random environment |
+| Fixed-projector Gaussian split | `InitializationAmplitudeProjectedGaussian.lean`, `initialization_sourceThresholdProjectedAmplitude_iIndepFun` | proved: the standardized Euclidean amplitude vector is independent of the complete complementary initialization tuple; for every fixed environment, positive threshold, and nonzero width, `P_h xi`, `P_s xi`, and `P_0 xi` are jointly Gaussian, mutually independent, and have the exact projected covariance bilinear form; this is not yet a conditional-law statement for the random environment |
 | Initialization Gaussian first and second moments | `InitializationMoments.lean`, `initialization_outerWeight_variance` | proved from Mathlib's exact Gaussian laws |
 | Initialization one-coordinate Gaussian tails | `InitializationTails.lean`, `initialization_outerWeight_measure_ge_le` | proved from Mathlib's sub-Gaussian MGF theorem; high-dimensional concentration remains open |
 | Initialization finite Gaussian row tails | `InitializationLinearTails.lean`, `initialization_outerWeight_row_weighted_measure_ge_le` | proved with its exact deterministic variance proxy |
@@ -463,8 +463,12 @@ After the fixed-projector Gaussian split it is **15,484** module lines,
 **160** facade-import lines, and **221** audit lines (**15,865 Lean lines**
 total).
 
+After carrying amplitude/environment independence through standardization and
+the Euclidean equivalence it is **15,501** module lines, **160** facade-import
+lines, and **222** audit lines (**15,883 Lean lines** total).
+
 An axiom-free formalization of the entire source theorem is still estimated at
-**25,000--45,000 Lean lines**, so approximately **9,135--29,135 additional
+**25,000--45,000 Lean lines**, so approximately **9,117--29,117 additional
 lines** from this milestone.  The range is intentionally wide: the
 unformalized conditional Gaussian split, finite target parametrix/empirical
 ridge, and uniform stopped-ball tangent/Hessian analysis dominate both proof

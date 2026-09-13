@@ -87,6 +87,23 @@ noncomputable def sourceThresholdSingularProjection {n r : ℕ}
   ![sourceHighSingularProjection e M τ, sourceSmallSingularProjection e M τ,
     sourceNullSingularProjection e M]
 
+/-- The standardized Euclidean amplitude vector remains independent of the
+complete complementary initialization tuple. -/
+theorem initialization_standardizedOutputAmplitudeEuclideanVector_indepFun_nonAmplitudeEnvironmentTuple
+    (n r : ℕ) :
+    IndepFun (initializationStandardizedOutputAmplitudeEuclideanVector n r)
+      (nonAmplitudeEnvironmentTuple n r)
+      (initializationProbabilitySpace n r :
+        Measure (InitializationCoordinate n r → ℝ)) := by
+  let L : (Fin n → ℝ) →L[ℝ] InitialAmplitudeEuclideanSpace n :=
+    (EuclideanSpace.equiv (Fin n) ℝ).symm.toContinuousLinearMap.comp
+      (initialAmplitudeStandardizationContinuousLinearMap n)
+  have h := (initialization_outputAmplitudeVector_indepFun_nonAmplitudeEnvironmentTuple n r).comp
+    L.continuous.measurable measurable_id
+  refine h.congr (Filter.Eventually.of_forall ?_) (Filter.Eventually.of_forall fun _ => rfl)
+  intro z
+  rfl
+
 private noncomputable def sourceThresholdSingularSubspace {n r : ℕ}
     (e : NonAmplitudeEnvironment n r) (M : ℕ) (τ : ℝ) :
     Fin 3 → Submodule ℝ (InitialAmplitudeEuclideanSpace n) :=

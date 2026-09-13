@@ -502,6 +502,13 @@ covariance formula.  The remaining source statement is conditional on a
 random exposed environment, so this fixed-parameter result must not be
 presented as its regular-conditional upgrade.
 
+The standardized Euclidean amplitude vector is now also proved independent
+of the entire complementary tuple, by composing the existing raw-block
+independence with the deterministic standardization and Euclidean equivalence.
+This establishes the required conditioning order at the unconditional
+finite-product level, but it does not by itself construct the conditional law
+of projectors whose coefficients are random functions of that tuple.
+
 The direct analytic prerequisite is more costly: Mathlib has the
 shifted-Legendre definitions but no bounded-interval `H^10` projection-tail
 or Bernstein-ellipse theorem.  The source-faithful Legendre proof must thus
