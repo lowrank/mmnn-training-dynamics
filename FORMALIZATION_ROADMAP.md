@@ -1215,13 +1215,14 @@ constructs the population operator nor proves the empirical ridge estimate.
 
 The preceding empirical-order step is now also explicit: an operator-norm
 error `||C_emp - C_pop|| ≤ epsilon ≤ mu/2` yields the exact shifted quadratic
-order `C_pop + (mu/2) I ≤ C_emp + mu I`.  A separate assumption-explicit
-composition then turns the required empirical-resolvent-versus-population-
-resolvent quadratic order into the displayed parametrix ridge bound.  The
-last inversion-order implication is intentionally not hidden: the available
-Mathlib C-star inverse-order API is complex-Hilbert, whereas these operators
-act on real `L²`; a valid real proof or a checked complexification remains
-open, as do concentration and the population parametrix.
+order `C_pop + (mu/2) I ≤ C_emp + mu I`.  The remaining inversion-order step
+is now proved directly over a real Hilbert space: positivity and
+self-adjointness of the smaller shift, its quadratic-form order, and the two
+right-inverse identities imply the reverse quadratic order of their
+resolvents.  Thus the empirical parametrix estimate now consumes these
+concrete shifted-order/inverse inputs rather than a separate
+empirical-resolvent-order hypothesis.  The population parametrix and uniform
+covariance concentration are still distinct, unproved analytic providers.
 
 The exact output field is now also `bias • 1 + outerFeatureSynthesis amplitude`
 in normalized `L²`, and the output covariance maps into the span of those
