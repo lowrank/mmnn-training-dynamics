@@ -11,4 +11,5 @@ contains no user axioms for the three exported theorems below. -/
 #print axioms MMNNTrain.hitsBy_paperHorizon
 #print axioms MMNNTrain.highProbability_paperFirstHitting
 #print axioms MMNNTrain.highProbability_boundedFirstHitting
+#print axioms MMNNTrain.explicit_ledger_example
 #print axioms MMNNTrain.selectedRankExponent_strict_margin

@@ -16,7 +16,7 @@ The modules below compile with Lean `v4.34.0-rc2` and Mathlib
 | First hit by that horizon | `hitsBy_paperHorizon`, `exists_firstHitBy` | proved |
 | High-probability event transfer | `highProbability_paperFirstHitting` | proved |
 | Fixed iteration horizon conclusion | `highProbability_boundedFirstHitting` | proved from an explicit uniform-horizon certificate |
-| Strict `R`, `M_eta`, `M_T` formula margins | `ExponentLedger.lean` | partial scalar ledger proved |
+| Entry, rank, step, and time exponent formulas | `ExponentLedger.lean` | selection margins and the worked ledger example proved |
 
 `paperHorizon` is exactly the manuscript's
 `ceil(4 / (eta_infty n mu) * log(2 E / epsilon))` after setting
