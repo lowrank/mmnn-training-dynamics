@@ -239,6 +239,12 @@ coefficientSum)`.  The factor two is the existing elementary kernel bound;
 this is a deterministic movement ceiling, not the positive lower displacement
 or random shell separation used in the manuscript.
 
+At the parameter-coordinate level, the hidden bias and hidden weights have
+the sharper exact-step movement ceiling `|eta| (n A W) (B + n A +
+coefficientSum)`.  This is separate from the hidden-curve bound and is the
+right interface for keeping a full trainable block inside a later stopped
+ball.
+
 Combining the output-coordinate movements with their entry bounds now gives
 post-kick output-bias and amplitude envelopes.  This is the economical
 precondition for later time-one residual regularity: no network expansion or
