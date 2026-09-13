@@ -847,6 +847,14 @@ its finite Gaussian `tsum` upper-bounds the actual derivative event under the
 initialization law.  The existing full-entry lower bound is the only remaining
 input to the compiled intersection lemma.
 
+That assembly is now complete at the hidden-coordinate level.  Full entry
+intersected with the factorial all-positive derivative complement is a named
+good event with its exact lower-bound interface, and every one of its hidden
+coordinates has the compiled geometric Taylor remainder.  This is not the
+manuscript's full analytic tail: the randomized outer-row coefficient step,
+finite field synthesis, useful failure-rate calibration, and all target and
+stopped-trajectory certificates remain distinct work.
+
 The same scale now survives the finite combinatorial step: all hidden rows
 and any selected finite set of positive orders have the corresponding
 explicit deterministic-block union bound.  This is the maximal finite
