@@ -2162,6 +2162,17 @@ threshold/degree calibration and every adaptive or stopped-trajectory
 estimate remain open; no disk-uniform outer-field or main-theorem assertion
 has been inferred.
 
+The outer-coordinate maximum can now be avoided in the deterministic disk
+modulus.  A finite coordinate union proves the simultaneous outer-row-energy
+tail `2 n r exp(-3 sigma / 2)`, and two Cauchy--Schwarz steps combine it with
+the existing hidden-row energy cap.  On the resulting event the two-layer
+modulus is
+`sqrt(sigma) sqrt(r) sqrt(energyBound) sqrt(n) exp(R)`, replacing the
+previous `r W` factor; the exact real ledger appends only that row-energy
+charge.  This is a valid finite-union refinement, not a chi-square theorem,
+sharp simultaneous outer-row concentration, conditional row-field control,
+or a calibrated analytic tail.
+
 The Cauchy handoff from this event is now compiled as well.  A radius-two
 source circle over `[0,1]` maps under `z |-> 2 z - 1` into the (deliberately
 loose) radius-seven disk.  Consequently the preceding event gives every
