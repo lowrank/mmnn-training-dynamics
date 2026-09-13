@@ -1,6 +1,7 @@
 import MMNNTrain.InitializationAmplitudeProjectedGaussian
 import MMNNTrain.InitializationSourceOutputCovariance
 import MMNNTrain.GaussianHilbertCovarianceFiveSmallBall
+import MMNNTrain.GaussianFiniteFamilyHilbertSmallBall
 
 /-!
 Exact Gaussian covariance for continuous postcompositions of the source
@@ -121,6 +122,37 @@ theorem exists_orthonormal_finFive_projection_smallBall_of_postcompose_sourceAmp
     ((Real.sqrt (1 / 3 : ℝ) •
       (A.comp (sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap e))).toLinearMap)
     (fun a b => covariance_postcompose_sourceInitialAmplitudeL2HilbertEuclidean_eq_gram hn e A a b)
+    hσ hsingular
+
+/-- A finite family of finite-dimensional source-amplitude postcompositions
+has the literal finite-net small-ball bound once every rescaled source map
+has the same fifth singular-value margin.  A future compact chart needs only
+provide this finite family and margin before applying the result. -/
+theorem measure_exists_norm_le_of_finite_postcompose_sourceAmplitude_fifthMargin
+    {ι : Type*} {n r : ℕ} [Fintype ι]
+    {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F]
+    [FiniteDimensional ℝ F] [MeasurableSpace F] [BorelSpace F]
+    (hn : n ≠ 0) (e : NonAmplitudeEnvironment n r)
+    (A : ι → InitialAmplitudeL2HilbertField r →L[ℝ] F)
+    {σ u : ℝ} (hσ : 0 < σ)
+    (hsingular : ∀ p, σ ≤ LinearMap.singularValues
+      ((Real.sqrt (1 / 3 : ℝ) •
+        (A p).comp (sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap e)).toLinearMap)
+      4) :
+    (initializationProbabilitySpace n r)
+      {z | ∃ p, ‖A p (sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap e
+        (initializationStandardizedOutputAmplitudeEuclideanVector n r z))‖ ≤ u} ≤
+      ∑ _ : ι,
+        (ENNReal.ofReal ((√(2 * Real.pi) * σ)⁻¹) * ENNReal.ofReal (2 * u)) ^ 5 := by
+  simpa using measure_exists_norm_le_of_finite_hilbertGaussian_fifthMargin
+    (fun p z => A p (sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap e
+      (initializationStandardizedOutputAmplitudeEuclideanVector n r z)))
+    (fun p => (Real.sqrt (1 / 3 : ℝ) •
+      (A p).comp (sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap e)).toLinearMap)
+    (fun p => hasGaussianLaw_postcompose_sourceInitialAmplitudeL2HilbertEuclidean e (A p))
+    (fun p a b =>
+      covariance_postcompose_sourceInitialAmplitudeL2HilbertEuclidean_eq_gram
+        hn e (A p) a b)
     hσ hsingular
 
 end

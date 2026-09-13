@@ -521,6 +521,10 @@ the individual fifth-power bounds.  Thus the remaining analytic tail is the
 construction of the compact point/chord chart, its finite approximation and
 stability transfer, and the uniform margin for its source-specific operators;
 there is no remaining finite-dimensional Gaussian or union-bound gap.
+Its source-amplitude specialization now takes a literal finite family of
+postcompositions of the existing `T_e` and invokes that wrapper directly.
+Consequently a future net needs no additional probabilistic bookkeeping at
+all: only its finite family of `A_alpha` maps and their common margin.
 
 At the scalar level, the literal normal matrix response in every frozen
 environment is now identified pointwise with the already formalized
