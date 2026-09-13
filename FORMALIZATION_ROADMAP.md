@@ -3651,6 +3651,13 @@ form can be used without reproving its quadratic algebra once a finite cover,
 net lower margin, and an operator-norm cap are supplied.  Those three inputs
 are not produced by positivity and self-adjointness alone.
 
+The standard nearby-vector theorem is now lifted to a finite unit net: a
+positive self-adjoint contraction with quadratic form at least `kappa` on the
+net has lower form at least `kappa - 2 * delta` on its covered unit sphere.
+This exact deterministic cover-to-operator step is compiled, while the
+particular net, its covariance margin, and the contraction estimate remain
+separate obligations.
+
 The finite five-score initialization ledger now closes at the literal
 nonlinear score, under one explicitly named frozen-factor certificate.  The
 factorial full-entry event and its countable all-positive-order tail are
