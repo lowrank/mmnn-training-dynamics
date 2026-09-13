@@ -4325,6 +4325,17 @@ provided.  This does not establish either certificate, their uniformity on a
 good environment event, the test-field measurability needed by conditional
 integration, or an unconditional lower-residual probability.
 
+The final conditional-law transport for that residual interface is now
+compiled.  Given a measurable scalar residual-norm field, a measurable good
+environment event, a contractive finite-test family, and its fifth
+singular-value margin on that event, Lean bounds the literal initialized
+small-residual event by the environment-complement charge plus the explicit
+fifth-power Gaussian factor.  The equality to the actual population residual
+norm is proved before this transfer.  This completes the probability ledger
+for the residual-floor shell, but not its analytic certification: measurable
+dependence of the frozen residual, a useful good event, test contraction, and
+the uniform fifth margin are still hypotheses that must be constructed.
+
 ## Verification policy
 
 - Each modified Lean module is checked directly with its own `lake build`
