@@ -709,6 +709,12 @@ kernel has precisely the same one-row/order `4^m / 3` tail.  The next
 probability step is purely measure-theoretic integration of this kernel bound;
 only then does the selected finite order/row union need a conditional version.
 
+That integration is now completed for one row and one positive order: the
+simultaneous initialization event consisting of the unit-frequency block
+support and the tail exceedance has the explicit ENNReal probability bound.
+The support intersection is retained deliberately; the next exact step is to
+remove it with the established almost-sure support before taking finite unions.
+
 The same scale now survives the finite combinatorial step: all hidden rows
 and any selected finite set of positive orders have the corresponding
 explicit deterministic-block union bound.  This is the maximal finite
