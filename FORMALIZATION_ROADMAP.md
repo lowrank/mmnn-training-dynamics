@@ -3658,6 +3658,14 @@ This exact deterministic cover-to-operator step is compiled, while the
 particular net, its covariance margin, and the contraction estimate remain
 separate obligations.
 
+The probability and deterministic net ledgers are now connected at the
+literal frozen covariance.  Outside the finite bad event at threshold
+`n * kappa`, a supplied unit-net cover and contraction bound give
+`<R_xi g, g> >= kappa - 2 * delta` for every unit direction.  The finite
+tail controls that bad event; constructing the cover, proving the contraction,
+and establishing the uniform energy margin needed for a useful tail remain
+the unresolved covariance closure.
+
 The finite five-score initialization ledger now closes at the literal
 nonlinear score, under one explicitly named frozen-factor certificate.  The
 factorial full-entry event and its countable all-positive-order tail are
