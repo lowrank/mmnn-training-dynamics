@@ -84,6 +84,7 @@ The modules below compile with Lean `v4.34.0-rc2` and Mathlib
 | Full finite-coordinate entry event | `InitializationFullEntryEvent.lean`, `initialization_fullEntry_measure_lower_bound` | proved with compact fixed support, all trainable-coordinate bounds, and a charged-only finite union probability bound |
 | Full entry pointwise output and residual envelopes | `InitializationFullEntryBounds.lean`, `fullEntryEvent_abs_decodedInitialization_residual_le` | proved as `B + n A +` the target coefficient envelope |
 | Full entry scalar chord and kernel envelopes | `InitializationFullEntryChord.lean`, `fullEntryEvent_abs_decodedInitialization_residual_sub_le_scalar` | proved as the finite `n² r A W H` network chord scalar plus the target envelope; tangent cross bound transfers exactly |
+| Full entry output-coordinate gradient envelopes | `InitializationFullEntryOutputGradientBounds.lean`, `fullEntryEvent_abs_decodedPopulationGradient_outputAmplitude_le` | proved from the residual envelope and unit outer-feature bound; no gradient lower bound |
 | Exact simultaneous four-block update | `Training.lean`, `IsExactSimultaneousGD` | defined and coordinate equations proved |
 | Concrete scheduled MMNN run and its loss trace | `Run.lean`, `ScheduledMMNNRun.lossTrace` | defined and nonnegativity proved |
 | Post-entry reindexing of the exact update | `ScheduledMMNNRun.postEntry_exact_update` | proved |

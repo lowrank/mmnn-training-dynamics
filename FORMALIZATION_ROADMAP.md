@@ -203,6 +203,13 @@ Its tangent-kernel cross envelope is also inherited verbatim.  These are
 upper regularity estimates only: they deliberately do not assert the lower
 chord geometry or positive spectral lower bound needed by the first update.
 
+The output-bias and every output-amplitude coordinate of the concrete
+population gradient now inherit the residual scalar `B + n A +
+target.coefficientSum` on full entry.  The proof reuses the unit-mass
+normalized-integral envelope and `|outerFeature| <= 1`, leaving no duplicated
+integrability work.  These are coordinatewise upper estimates, not a
+gradient-norm bound or a first-kick shell estimate.
+
 Integrating the same pointwise envelope gives a deterministic population-loss
 upper bound.  It is an exact entry-energy bookkeeping tool, not a proof that
 the randomly initialized loss has the manuscript's desired small constant.
