@@ -272,6 +272,14 @@ coefficientSum)`.  The factor two is the existing elementary kernel bound;
 this is a deterministic movement ceiling, not the positive lower displacement
 or random shell separation used in the manuscript.
 
+Inserting the parameter-level hidden-weight update envelope into the existing
+unit-frequency hidden-curve estimate now gives the corresponding post-kick
+source-chord bound for every hidden coordinate.  This completes the
+deterministic upper-chord half of the first-kick geometry using no new
+integral or probabilistic argument.  The essential missing half remains a
+uniform lower anti-concentration estimate for the adaptive kick-score field
+over points and compactified chord sections.
+
 At the parameter-coordinate level, the hidden bias and hidden weights have
 the sharper exact-step movement ceiling `|eta| (n A W) (B + n A +
 coefficientSum)`.  This is separate from the hidden-curve bound and is the
