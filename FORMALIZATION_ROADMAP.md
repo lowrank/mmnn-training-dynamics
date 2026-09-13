@@ -2079,6 +2079,14 @@ the already controlled null-sector tail and active-rank bookkeeping, this is
 only finite-dimensional spectral algebra: it supplies neither a high-sector
 population covariance estimate nor a shell or dynamics conclusion.
 
+That finite spectral algebra is now available as one exact three-sector
+interface: the high, small, and null direct-Taylor projections sum to the
+identity; the combined high/small sector has the established polynomial rank
+budget; the small sector contracts at its threshold; and the finite
+compression annihilates the null sector.  The separate random Cauchy null
+tail still needs its initialization event, while lower covariance and all
+trajectory estimates remain outside this decomposition.
+
 The calibrated event can now use the canonical ceiling-plus-one mesh directly:
 for positive interpolation slack `D`, its chosen mesh supplies the
 mesh-resolution premise internally, while preserving the literal `1 - 2
