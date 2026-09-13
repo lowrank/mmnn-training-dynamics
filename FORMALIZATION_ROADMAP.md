@@ -1387,6 +1387,14 @@ tail certificate, Lean derives the precise paper-horizon `HitsBy` statement
 for that sample.  Only the eventwise probability assembly remains around this
 deterministic endpoint; the tail certificate itself is still unconstructed.
 
+The final initialized probability bridge now accepts exactly those separated
+inputs.  `InitializedMMNNEntryTailCertificate` records one good event, its
+failure budget, the compiled time-zero capture-or-PL alternative, and the
+strictly-later tail certificate; its theorem gives the literal paper-horizon
+hitting event for the actual initialization law.  This is an end-to-end
+conditional reduction, not the main theorem: construction and probability
+control of that good event are still the outstanding analytic work.
+
 The output-feature covariance used by that comparison is now isolated from
 the full tangent operator: it is the width-normalized finite-rank covariance
 of the direct outer-feature `L²` vectors, with exact PSD, self-adjoint, and
