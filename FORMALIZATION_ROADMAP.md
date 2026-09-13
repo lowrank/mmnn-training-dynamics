@@ -1403,6 +1403,15 @@ now gives the full-entry hidden-analytic event an exact exponential-form
 lower bound.  It remains conditional on the tail comparison and makes no
 independence or dimension-dependent threshold assertion.
 
+The target coordinate layer now also reconstructs the actual target exactly:
+its `L²` space is the span of the constant and centered target, and the
+centered Riesz functional reads off the second coordinate.  In parallel, the
+actual factorial Cauchy summand has an honest exponential comparison whenever
+its exact normalized exponent has a stated lower bound.  This exposes the
+real remaining probability work: a uniform finite-prefix/factorial-growth
+estimate or a different summable schedule, rather than an invalid inference
+from eventual geometric decay.
+
 Three independent finite closures now make the remaining large steps more
 specific.  The full-entry Gaussian budget is bounded by its exact charged
 coordinate count times a common tail cap; a nonzero positive target Fourier
