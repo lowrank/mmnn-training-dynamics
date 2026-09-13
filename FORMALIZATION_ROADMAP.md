@@ -537,6 +537,15 @@ analytic module need only prove an explicit derivative envelope.  This is an
 economical `L²` compression route, not a claim that the stronger source
 `H^10` tail or its downstream shell consequences have been proved.
 
+The inner affine-sine case is now discharged exactly: after source rescaling,
+Mathlib's iterated-derivative calculation gives the envelope
+`|2 omega|^m`, hence the direct degree-`M` candidate error
+`|2 omega|^(M+1) / M!` in normalized `L²`.  This confirms the Taylor route
+on the source's elementary inner features.  The remaining analytic task is
+to bound derivatives of the outer sine after its finite, environment-dependent
+linear combination of these features; this milestone does not claim that
+composition envelope.
+
 For every fixed non-amplitude environment, the Gaussian part of the displayed
 finite split is now a direct Mathlib consequence rather than a new
 probability development.  The standardized Euclidean vector has covariance

@@ -139,6 +139,8 @@ contains no user axioms for the three exported theorems below. -/
 #print axioms MMNNTrain.sourceTaylorPolynomial_mem_degreeLE
 #print axioms MMNNTrain.abs_sub_sourcePolynomialTest_sourceTaylorPolynomial_le
 #print axioms MMNNTrain.norm_sub_sourceTaylorPolynomialTestL2_le
+#print axioms MMNNTrain.norm_iteratedDerivWithin_sourceTaylorRescaled_affineSine_le
+#print axioms MMNNTrain.norm_sub_affineSine_sourceTaylorPolynomialTestL2_le
 #print axioms MMNNTrain.norm_sub_shiftedLegendreL2StarProjection_le_sourcePolynomialTestL2
 #print axioms MMNNTrain.sum_shiftedLegendreHilbertSingleLinearMap_sourcePolynomialTestL2_mem
 #print axioms MMNNTrain.norm_sub_shiftedLegendreL2HilbertStarProjection_le_polynomialCandidate

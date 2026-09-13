@@ -64,6 +64,7 @@ The modules below compile with Lean `v4.34.0-rc2` and Mathlib
 | Polynomial candidate pointwise/`L²` API | `InitializationShiftedLegendrePolynomialL2Span.lean`, `sourcePolynomialTestL2_coeFn_ae` | proved: the affine polynomial representative agrees almost everywhere with its pointwise function and preserves zero, addition, and scalar multiplication; it exactly recovers each existing shifted-Legendre test |
 | Uniform polynomial error transfer | `InitializationShiftedLegendrePolynomialErrorTransfer.lean`, `norm_sub_sourcePolynomialTestL2_le_of_abs_sub_le` | proved: an everywhere (or a.e.) pointwise error bound from any scalar `L²` field to an affine polynomial candidate gives the same normalized-`L²` error, using only the source measure's unit mass; no analytic candidate is constructed |
 | Taylor candidate and `L²` remainder interface | `InitializationSourceTaylorPolynomial.lean`, `norm_sub_sourceTaylorPolynomialTestL2_le` | proved: any explicit `(M+1)`-st derivative envelope `C` for a source component rescaled to `[0,1]` yields a degree-`≤ M` affine polynomial candidate and normalized-`L²` error at most `C / M!`; no nested-sine derivative envelope or `H^10` tail is asserted |
+| Affine-sine Taylor envelope | `InitializationAffineSineTaylor.lean`, `norm_sub_affineSine_sourceTaylorPolynomialTestL2_le` | proved: an affine sine has direct degree-`≤ M` Taylor candidate with normalized-`L²` error at most `|2 omega|^(M+1) / M!`; this treats the inner sine feature only, not the nonlinear outer composition |
 | Scalar polynomial best approximation | `InitializationShiftedLegendrePolynomialApproximation.lean`, `norm_sub_shiftedLegendreL2StarProjection_le_sourcePolynomialTestL2` | proved: for any installed orthogonal-projection instance, the scalar shifted-Legendre star projection is no farther than any degree-`≤ M` affine polynomial candidate; this does not construct a source-field candidate or bound an analytic tail |
 | Hilbert polynomial-candidate assembly | `InitializationShiftedLegendreHilbertCandidate.lean`, `sum_shiftedLegendreHilbertSingleLinearMap_sourcePolynomialTestL2_mem` | proved: the finite sum of canonical output/response injections of degree-`≤ M` scalar polynomial candidates belongs to the exact Hilbert compression subspace; no source-field approximation or analytic tail estimate |
 | Hilbert polynomial best approximation | `InitializationShiftedLegendreHilbertApproximation.lean`, `norm_sub_shiftedLegendreL2HilbertStarProjection_le_polynomialCandidate` | proved: for any installed orthogonal-projection instance, the finite Hilbert shifted-Legendre star projection is no farther than the assembled degree-`≤ M` polynomial candidate field; no source-specific candidate or error estimate |
@@ -335,6 +336,14 @@ subspace.  It does not establish the required polynomial-size derivative
 envelope for the actual nested-sine source columns, nor does it substitute for
 the manuscript's `H^10` tail where that stronger norm is genuinely used.
 
+The first source-specific Taylor envelope is also compiled for the affine
+inner sine feature.  Rescaling doubles its frequency, and Mathlib's
+iterated-derivative formula plus `|sin|, |cos| <= 1` gives the exact bound
+`|2 omega|^m`; the resulting degree-`M` candidate has `L²` error at most
+`|2 omega|^(M+1) / M!`.  This does not yet control the outer sine of a finite
+sum of such features, which is the actual remaining composition step in the
+source column envelope.
+
 The subsequent finite projection is now placed in the correct Hilbert space.
 The repository's raw `L² × (Fin r → L²)` product has neither the required
 Hilbert nor Borel structure, so the field pair is instead realized as the
@@ -582,6 +591,10 @@ After adding the raw amplitude regular conditional-law interface it is
 After adding the direct Taylor candidate and normalized-`L²` remainder
 interface it is **16,076** module lines, **169** facade-import lines, and
 **238** audit lines (**16,483 Lean lines** total).
+
+After proving the affine-sine Taylor envelope it is **16,157** module lines,
+**170** facade-import lines, and **240** audit lines (**16,567 Lean lines**
+total).
 
 An axiom-free formalization of the entire source theorem is still estimated at
 **25,000--45,000 Lean lines**, so approximately **8,737--28,737 additional
