@@ -2063,6 +2063,14 @@ positive tolerance at fixed scalar parameters.  This is deliberately only an
 existence interface: it does not select `N`, relate `D` to the probability
 thresholds, or prove the manuscript's logarithmic degree scale.
 
+The probability and deterministic sides are now joined on one literal event.
+At the calibrated node, energy, bias, output, and outer-weight thresholds it
+has probability at least `1 - 2 delta`; under the separately displayed mesh
+and degree certificates, every sample in that event satisfies both source
+direct-Taylor operator bounds at the stated tolerance.  This is an exact
+high-probability conditional approximation interface, not yet the scalar
+selection that would make its conditions rate-compatible.
+
 The deterministic stopped-path reduction is now uniform in time: a single
 post-entry weighted-gradient-energy budget through horizon `N`, together with
 the manuscript radius inequality, puts every iterate through `N` in the same
