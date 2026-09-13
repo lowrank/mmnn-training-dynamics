@@ -1944,11 +1944,15 @@ zero-safe cap
 `4 exp(-(epsilon / 2)^2 / (2 (H^2 / 3)))`, with
 `H` the full-hidden envelope.  Lean also converts this ENNReal estimate to a
 real lower bound for `FullGood ∩ Tail^c`, subtracting exactly that cap from
-the centred disk ledger and the all-hidden-bias tail.  Crucially, it does not
-assert an unconditional outer-row tail: only the tail inside `FullGood` is
-charged.  What remains is a simultaneous complex-disk mesh/row/output union,
-outer sine/response assembly, and every adaptive or stopped-trajectory
-estimate; no disk-uniform outer-field theorem has been inferred.
+the centred disk ledger and the all-hidden-bias tail.  The same closure now
+extends over the actual finite complex disk lattice for that row: both the
+raw node sum and its mesh-cardinality compression are compiled, followed by
+the corresponding real full-hidden ledger.  Crucially, no unconditional
+outer-row tail is asserted: every charged event remains inside `FullGood`.
+What remains is the finite union over output rows, a deterministic modulus
+that extends lattice data to the disk, outer sine/response assembly, and every
+adaptive or stopped-trajectory estimate; no disk-uniform outer-field theorem
+has been inferred.
 
 Three independent finite closures now make the remaining large steps more
 specific.  The full-entry Gaussian budget is bounded by its exact charged
