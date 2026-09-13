@@ -410,6 +410,20 @@ a finite-rank high map cannot have the overstrong global `L²` lower bound.
 The explicit weighted matrix lower bound remains the unresolved analytic
 parametrix/provider.
 
+That finite reduction is now sharpened without adding a spectral claim.  The
+high target matrix is positive semidefinite, and Mathlib identifies both its
+positive-definiteness and its nonzero determinant with linear independence of
+the two adjoint high-feature target vectors.  More quantitatively, a supplied
+certificate `0 ≤ d ≤ det G`, `tr G ≤ T`, and `0 < T` gives the checked lower
+form
+`d / (T * max 1 E) * (a0² + E*a1²) ≤ aᵀ G a`, where `E` is the centered
+target energy.  The proof is the exact two-by-two determinant/trace identity,
+not a new analytic estimate.  Hence the prospective provider has been
+economically reduced to determinant and trace bounds for this literal Gram.
+No positive determinant is asserted: in particular, a constant target has
+zero centered coordinate and needs a rank-one treatment rather than an
+invented two-coordinate gap.
+
 At a raw initialization, that target-only matrix lower form now transfers
 through the high-source covariance approximation to the actual output
 covariance, with loss `2 (delta + tau) + (delta + tau)²` on every vector in
@@ -495,6 +509,16 @@ both provider hypotheses visible.  It can consume a future population
 parametrix only after that construction supplies the dual-energy comparison;
 it is not the manuscript's output-covariance resolvent estimate and does not
 close the low-filter, empirical-ridge, or conditional-Gaussian steps.
+
+The manuscript's different resolvent calculation is now separately compiled.
+Given only an explicit reconstruction `v = C h + r`, a positive self-adjoint
+resolvent, and the two stated functional-calculus inequalities
+`C R C ≤ C` and `(mu/2) R ≤ I` in quadratic form, it yields
+`mu <R v,v> ≤ 2 mu ||h|| (||v|| + ||r||) + 4 ||r||²`.
+This is precisely the algebra following the empirical-to-population order
+comparison, with the population parametrix, uniform covariance concentration,
+and Loewner comparison deliberately retained as hypotheses.  It neither
+constructs the population operator nor proves the empirical ridge estimate.
 
 The exact output field is now also `bias • 1 + outerFeatureSynthesis amplitude`
 in normalized `L²`, and the output covariance maps into the span of those
