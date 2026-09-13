@@ -2005,6 +2005,14 @@ operator handoff, not a degree choice or a small-error claim; the remaining
 analytic step is to simplify and calibrate that scalar envelope before the
 separate covariance and trajectory work.
 
+The same event now transfers that estimate to the actual Euclidean error
+operator and to the source operator restricted to its direct-Taylor null
+sector.  Both operator norms are bounded by the identical full-hidden Cauchy
+Hilbert--Schmidt envelope.  This closes the initialization Cauchy-to-operator
+handoff, but it neither chooses a degree nor proves that the envelope is
+small; quantitative degree calibration, population/empirical ridge control,
+and all adaptive stopped-trajectory claims remain open.
+
 Three independent finite closures now make the remaining large steps more
 specific.  The full-entry Gaussian budget is bounded by its exact charged
 coordinate count times a common tail cap; a nonzero positive target Fourier
