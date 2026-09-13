@@ -116,7 +116,9 @@ samplewise scheduled-trajectory conditions now build the exact
 initialized-run first-hitting certificate directly.  The resulting theorem
 gives the paper-horizon hitting probability for the actual initialized loss
 trace with no hidden analytic field; establishing that event and its
-trajectory closure remains the final substantive obligation.
+trajectory closure remains the final substantive obligation.  Adding the
+displayed per-sample paper-horizon comparison now similarly constructs the
+fixed-horizon certificate and its initialized bounded-hitting conclusion.
 
 The inner kernel itself now has its exact finite Gram identity and uniform
 sine bounds.  What remains is the random geometric lower bound and the
