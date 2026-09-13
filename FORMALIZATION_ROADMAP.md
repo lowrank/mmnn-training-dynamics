@@ -517,9 +517,18 @@ identified exactly with that coefficient response/action after exchanging its
 finite row sum and the normalized-source integral.  Continuous targets and
 test sections discharge the needed row-integrability hypotheses (and make the
 frozen sine, cosine, residual, and coefficient integrands continuous).  This
-is a one-section scalar identity only: the remaining bridge is its uniform
-point/chord-chart version, followed by the covariance minor and small-ball
-bound.
+is now connected to the existing raw Taylor-candidate score: against a
+coordinate covector, the latter is exactly the full frozen scalar score.  The
+full score splits exactly under the hidden-Taylor projection into a tangential
+term and a normal term.  Crucially, phase invariance rewrites the normal
+coefficient field at the tangential matrix before the normal matrix appears,
+so the latter is literally the existing singleton normal-response action with
+phase-exposed coefficients.  This is the manuscript's algebraic
+`tilde Z_v = tilde Z_v^parallel + tilde Z_v^perp` bridge for one scalar
+section, not yet a conditional probability statement: a parameter-dependent
+conditional-map lemma and measurability of those coefficient integrals remain
+before the frozen normal fiber law can be applied.  Uniform point/chord charts,
+the covariance minor, and the small-ball bound remain after that.
 
 The finite-dimensional singular-value handoff is now also explicit.  A
 strictly positive zero-indexed fifth singular value of any finite real
