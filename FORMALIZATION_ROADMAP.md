@@ -142,6 +142,11 @@ variance.  On the deterministic target side, every positive sine/cosine mode
 has its exact normalized energy `1/2`.  These are finite-dimensional inputs
 to the eventual target parametrix, not that parametrix itself.
 
+The target population norm is now also bounded directly by its finite
+coefficient `ℓ¹` envelope.  This is useful deterministic input for entry-loss
+bookkeeping but does not impose the source theorem's separate normalization
+assumption on the target structure.
+
 The outer-row Gaussian bookkeeping now includes an exact variance equality
 for every deterministic linear functional and a finite maximum-tail event
 for one row.  These are source-faithful finite-dimensional estimates.  A

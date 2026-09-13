@@ -67,6 +67,7 @@ contains no user axioms for the three exported theorems below. -/
 #print axioms MMNNTrain.RealTrigPolynomial.integrable_eval_normalizedIntervalMeasure
 #print axioms MMNNTrain.normalized_integral_cos_pi_nat_sq
 #print axioms MMNNTrain.normalized_integral_sin_pi_nat_sq
+#print axioms MMNNTrain.RealTrigPolynomial.populationNormSq_eval_le_coefficient_sum_sq
 #print axioms MMNNTrain.integrable_residual_sq_trig_normalizedIntervalMeasure
 #print axioms MMNNTrain.abs_residual_trig_le_outputBias_add_amplitudeSum_add_coefficientSum
 #print axioms MMNNTrain.populationLoss_trig_le_outputBias_amplitude_coefficient_envelope_sq
