@@ -380,6 +380,15 @@ outer-feature synthesis.  This reuses the already established `Lp` layer
 instead of introducing a duplicate function-space quotient.  The response
 field is still only coordinatewise pointwise, so this is not yet the source
 map `L_0 : R^n -> H^10 ⊕ (H^10)^r` and gives no spectral statement.
+
+The response half is now represented in the same way, coordinate by
+coordinate: each feature `W_ki cos(Omega_k)` is continuous and has a
+normalized `L²` representative, its amplitude synthesis is linear, and the
+finite family over hidden coordinates is an explicit vector-valued linear
+map.  On an initialized sample it is exactly the existing hidden-bias tangent
+feature.  Keeping the finite family as `Fin r -> Lp` avoids a premature
+Pi-L2/H10 equivalence; that conversion is needed only if the analytic
+compression reaches a norm estimate requiring it.
 To use it at entry we must first prove the relevant reference curve/operator
 factors through the complementary tuple.  The manuscript instead needs a
 larger but source-faithful amplitude split: expose the non-amplitude
