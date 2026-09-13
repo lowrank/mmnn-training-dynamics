@@ -222,6 +222,12 @@ This is deliberately kept coordinatewise: a later finite norm calculation
 can count blocks once, while the missing lower shell remains a separate
 probabilistic question.
 
+That finite count is now explicit: the squared trainable gradient norm is
+bounded by the four block cardinalities times the two coordinate-envelope
+squares.  This gives the exact deterministic upper input for a time-one
+movement budget, while remaining logically disjoint from the required PL
+lower bound.
+
 For the output block, exact simultaneous-step identities already turn those
 gradient coordinates into first-kick displacements of at most `|eta|` times
 the residual scalar.  This settles the routine finite update algebra without
