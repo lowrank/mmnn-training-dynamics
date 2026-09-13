@@ -294,6 +294,13 @@ conditional orthogonal Gaussian split, uniform fifth-singular-value margin,
 two-dimensional net/small-ball estimate, and surrogate-to-exact comparison
 are still all required for the lower shell.
 
+The final deterministic shell handoff is now named at the exact score-energy
+level: either a point or a compactified-chord lower section `q` implies that
+the corresponding squared simultaneous hidden displacement is at least
+`r * expansion^2 * q`.  These predicates make the later uniform
+anti-concentration target explicit, but neither supplies it nor asserts a
+probability law for the quadratic score.
+
 The generic conditional-probability transport is now available at the right
 boundary: an almost-everywhere fiber small-ball bound for a Markov kernel, or
 for a `HasCondDistrib` pair, integrates to the joint bad-event bound.  It
@@ -2253,6 +2260,14 @@ handoff, but it neither chooses a degree nor proves that the envelope is
 small; quantitative degree calibration, population/empirical ridge control,
 and all adaptive stopped-trajectory claims remain open.
 
+For the sharper outer-row-energy branch, the same factored residual has now
+been carried one step further: on its literal good event, a displayed
+residual inequality controls the Euclidean direct-Taylor error and hence both
+the full source map and its output coordinate by their high-sector
+approximations within `delta + tau`.  It is a deterministic conditional
+bridge, not a degree selection, event probability, or covariance lower-ridge
+result.
+
 The radius-seven event's probability ledger is now partially calibrated at
 the same semantic boundary.  The existing node, hidden-row-energy, and
 hidden-bias thresholds are instantiated from one positive failure budget
@@ -2512,6 +2527,12 @@ the transported resolvent is its selected positive-ridge inverse, before
 identifying it with the same finite-source Woodbury formula.  This makes the
 raw covariance available to subsequent conditional arguments without a
 definitional detour.
+Its elementary quadratic form is also now recorded explicitly: the ridged
+raw covariance dominates `mu * ||f||^2`; when `mu > 0` this is precisely the
+regularization coercivity used by the inverse interface.  Separately, the
+raw high-sector covariance now has a named conditional approximation and
+range-rank package, avoiding repeated source-environment substitutions in a
+future ridge proof.
 This is algebraic, not the missing identification with the direct-Taylor
 analysis Gram, a post-kick covariance comparison, a target lower ridge, or
 the manuscript's `P_low` conclusion.
