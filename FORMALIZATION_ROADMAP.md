@@ -1109,6 +1109,16 @@ No positive determinant is asserted: in particular, a constant target has
 zero centered coordinate and needs a rank-one treatment rather than an
 invented two-coordinate gap.
 
+The trace premise is now discharged economically for the direct-Taylor high
+Gram.  The initialized output covariance has norm at most one, and its existing
+direct-Taylor approximation transfers this to
+`||C_high|| <= (1 + (delta + tau))^2`; testing the two target coordinates gives
+`tr G <= (1 + (delta + tau))^2 * (1 + E)`.  The determinant-to-coercivity and
+high-covariance wrappers now consume this explicit bound directly, rather than
+a separate trace certificate.  This does not provide `d <= det G`, a positive
+determinant, or a lower spectrum: the fifth-minor/parametrix provider remains
+the actual covariance gap.
+
 At a raw initialization, that target-only matrix lower form now transfers
 through the high-source covariance approximation to the actual output
 covariance, with loss `2 (delta + tau) + (delta + tau)²` on every vector in
@@ -3516,6 +3526,14 @@ coefficient `n * 2 * (kappa - 2 epsilon)`.  No positivity of the degraded
 coefficient is assumed or hidden: establishing a useful positive ridge still
 requires the missing population lower bound and a sufficiently small random
 feature error.
+
+On the frozen hidden-Taylor side, the amplitude-weighted cosine rows now have
+literal normalized-source `L²` representatives.  Their finite-rank energy at
+the residual-times-section test is exactly the sum of squared frozen
+coefficients, with no extra amplitude square because that convention is already
+inside each coefficient.  This supplies the quadratic identity needed before a
+compressed-surrogate entry margin can be formulated; it does not prove a
+positive energy, a shell event, or a five-score covariance minor.
 
 The finite five-score initialization ledger now closes at the literal
 nonlinear score, under one explicitly named frozen-factor certificate.  The
