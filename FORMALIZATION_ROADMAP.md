@@ -294,6 +294,15 @@ conditional orthogonal Gaussian split, uniform fifth-singular-value margin,
 two-dimensional net/small-ball estimate, and surrogate-to-exact comparison
 are still all required for the lower shell.
 
+The generic conditional-probability transport is now available at the right
+boundary: an almost-everywhere fiber small-ball bound for a Markov kernel, or
+for a `HasCondDistrib` pair, integrates to the joint bad-event bound.  It
+cannot be applied directly to `initialHiddenKickScore`, whose residual and
+response factors make it quadratic in the output amplitudes rather than
+conditionally Gaussian.  The future fiber theorem must instead concern the
+manuscript's compressed Gaussian surrogate, followed by weighted covariance,
+independent complement-norm, uniform-net, and surrogate-to-exact arguments.
+
 At the parameter-coordinate level, the hidden bias and hidden weights have
 the sharper exact-step movement ceiling `|eta| (n A W) (B + n A +
 coefficientSum)`.  This is separate from the hidden-curve bound and is the
