@@ -1,4 +1,5 @@
 import MMNNTrain.InitializationRawOutputCovarianceRidgeResolvent
+import MMNNTrain.InitializationRawOutputCovarianceRidgeStability
 import MMNNTrain.OuterCovariancePL
 import MMNNTrain.RealHilbertRidgeOrder
 
@@ -125,6 +126,31 @@ theorem rawInitializationNormalizedL2TangentRidgeResolvent_quadratic_le_of_recon
     _ ≤ 2 * mu * ‖h‖ * (‖v‖ + ‖remainder‖) + 4 * ‖remainder‖ ^ 2 :=
       rawInitializationOutputFeatureCovarianceRidgeResolvent_quadratic_le_of_reconstruction
         hn z hmu v h remainder hreconstruct
+
+/-- Under the existing direct-Taylor covariance approximation at half-ridge
+accuracy, the full tangent resolvent is bounded by the high-sector covariance
+resolvent.  This combines the literal output block with the noncommutative
+ridge-order comparison; it still does not define the manuscript's cutoff or
+prove a target reconstruction for the high-sector covariance. -/
+theorem rawInitializationNormalizedL2TangentRidgeResolvent_quadratic_le_high_of_error
+    {n r : ℕ} (hn : n ≠ 0) (z : InitializationCoordinate n r → ℝ) (M : ℕ)
+    {δ τ mu : ℝ} (hδ : ‖sourceInitialAmplitudeDirectTaylorEuclideanError
+      (nonAmplitudeEnvironmentTuple n r z) M‖ ≤ δ) (hτ : 0 < τ) (hmu : 0 < mu)
+    (hsmall : 2 * (δ + τ) + (δ + τ) ^ 2 ≤ mu / 2)
+    (f : Lp ℝ 2 normalizedIntervalMeasure) :
+    inner ℝ (rawInitializationNormalizedL2TangentRidgeResolvent z mu hmu f) f ≤
+      inner ℝ
+        (rawInitializationOutputFeatureDirectTaylorHighCovarianceRidgeResolvent
+          z M τ (mu / 2) (by linarith) f) f := by
+  calc
+    inner ℝ (rawInitializationNormalizedL2TangentRidgeResolvent z mu hmu f) f ≤
+        inner ℝ (rawInitializationOutputFeatureCovarianceRidgeResolvent hn z mu hmu f) f :=
+      rawInitializationNormalizedL2TangentRidgeResolvent_quadratic_le_output hn z hmu f
+    _ ≤ inner ℝ
+        (rawInitializationOutputFeatureDirectTaylorHighCovarianceRidgeResolvent
+          z M τ (mu / 2) (by linarith) f) f :=
+      rawInitializationOutputFeatureCovarianceRidgeResolvent_quadratic_le_high_of_error
+        hn z M hδ hτ hmu hsmall f
 
 end
 

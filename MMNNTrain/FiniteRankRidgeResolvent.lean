@@ -74,6 +74,33 @@ def finiteRankCovarianceShift
     (T : E →L[ℝ] H) (mu : ℝ) : H →L[ℝ] H :=
   T.comp (ContinuousLinearMap.adjoint T) + mu • ContinuousLinearMap.id ℝ H
 
+/-- A finite-rank covariance ridge shift is self-adjoint. -/
+theorem finiteRankCovarianceShift_isSelfAdjoint
+    {E H : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
+    [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
+    (T : E →L[ℝ] H) (mu : ℝ) :
+    IsSelfAdjoint (finiteRankCovarianceShift T mu) := by
+  have hcovariance : IsSelfAdjoint (T.comp (ContinuousLinearMap.adjoint T)) :=
+    (ContinuousLinearMap.isPositive_self_comp_adjoint T).isSelfAdjoint
+  rw [finiteRankCovarianceShift, ContinuousLinearMap.isSelfAdjoint_iff']
+  simp only [map_add, map_smul, hcovariance.adjoint_eq, ContinuousLinearMap.adjoint_id]
+
+/-- The positive ridge gives the elementary lower quadratic form of a
+finite-rank covariance shift. -/
+theorem finiteRankCovarianceShift_quadratic_lower
+    {E H : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
+    [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
+    (T : E →L[ℝ] H) (mu : ℝ) (f : H) :
+    mu * ‖f‖ ^ 2 ≤ inner ℝ (finiteRankCovarianceShift T mu f) f := by
+  rw [finiteRankCovarianceShift, add_apply, smul_apply, ContinuousLinearMap.id_apply,
+    ContinuousLinearMap.comp_apply, inner_add_left, real_inner_smul_left,
+    real_inner_self_eq_norm_sq]
+  have hnonneg : 0 ≤ inner ℝ (T (ContinuousLinearMap.adjoint T f)) f := by
+    rw [← ContinuousLinearMap.adjoint_inner_right T (ContinuousLinearMap.adjoint T f) f,
+      real_inner_self_eq_norm_sq]
+    exact sq_nonneg _
+  linarith
+
 /-- The finite-rank target covariance ridge is invertible at every positive
 ridge, including when the covariance itself has a large kernel. -/
 theorem finiteRankCovarianceShift_isUnit
@@ -94,6 +121,17 @@ noncomputable def finiteRankCovarianceResolvent
     [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
     (T : E →L[ℝ] H) (mu : ℝ) (hmu : 0 < mu) : H →L[ℝ] H :=
   (finiteRankCovarianceShift_isUnit T hmu).unit.inv
+
+/-- The finite-rank covariance resolvent solves its positive shifted equation. -/
+theorem finiteRankCovarianceShift_mul_resolvent
+    {E H : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
+    [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
+    (T : E →L[ℝ] H) {mu : ℝ} (hmu : 0 < mu) :
+    finiteRankCovarianceShift T mu * finiteRankCovarianceResolvent T mu hmu = 1 := by
+  change finiteRankCovarianceShift T mu *
+    (finiteRankCovarianceShift_isUnit T hmu).unit.inv = 1
+  simpa only [← Units.inv_eq_val_inv] using
+    (finiteRankCovarianceShift_isUnit T hmu).mul_val_inv
 
 /-- The Woodbury candidate formed from the finite source Gram. -/
 noncomputable def finiteRankCovarianceResolventWoodbury

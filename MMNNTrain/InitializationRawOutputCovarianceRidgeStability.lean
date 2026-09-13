@@ -1,5 +1,6 @@
 import MMNNTrain.InitializationRawOutputCovarianceApproximation
 import MMNNTrain.InitializationRawOutputCovarianceRidgeCoercivity
+import MMNNTrain.EmpiricalPopulationRidgeOrder
 
 /-!
 Regularized resolvent stability for the raw output covariance and its
@@ -64,27 +65,9 @@ private theorem rawInitializationOutputFeatureDirectTaylorHighCovarianceRidgeShi
     mu * ‖f‖ ^ 2 ≤
       inner ℝ (rawInitializationOutputFeatureDirectTaylorHighCovarianceRidgeShift
         z M τ mu f) f := by
-  rw [rawInitializationOutputFeatureDirectTaylorHighCovarianceRidgeShift, add_apply,
-    smul_apply, ContinuousLinearMap.id_apply, inner_add_left,
-    real_inner_smul_left, real_inner_self_eq_norm_sq]
-  have hnonneg : 0 ≤ inner ℝ
-      (sourceInitialAmplitudeOutputL2HilbertEuclideanDirectTaylorHighApproximation
-        (nonAmplitudeEnvironmentTuple n r z) M τ
-        (ContinuousLinearMap.adjoint
-          (sourceInitialAmplitudeOutputL2HilbertEuclideanDirectTaylorHighApproximation
-            (nonAmplitudeEnvironmentTuple n r z) M τ) f)) f := by
-    rw [← ContinuousLinearMap.adjoint_inner_right
-      (sourceInitialAmplitudeOutputL2HilbertEuclideanDirectTaylorHighApproximation
-        (nonAmplitudeEnvironmentTuple n r z) M τ)
-      (ContinuousLinearMap.adjoint
-        (sourceInitialAmplitudeOutputL2HilbertEuclideanDirectTaylorHighApproximation
-          (nonAmplitudeEnvironmentTuple n r z) M τ) f) f,
-      real_inner_self_eq_norm_sq]
-    exact sq_nonneg _
-  simpa only [rawInitializationOutputFeatureDirectTaylorHighCovariance,
-    sourceInitialAmplitudeOutputL2HilbertEuclideanDirectTaylorHighCovariance,
-    ContinuousLinearMap.comp_apply, add_comm] using
-    le_add_of_nonneg_left hnonneg
+  exact finiteRankCovarianceShift_quadratic_lower
+    (sourceInitialAmplitudeOutputL2HilbertEuclideanDirectTaylorHighApproximation
+      (nonAmplitudeEnvironmentTuple n r z) M τ) mu f
 
 /-- The raw high-sector ridge resolvent solves its exact shifted equation. -/
 private theorem rawInitializationOutputFeatureDirectTaylorHighCovarianceRidgeShift_mul_resolvent
@@ -93,16 +76,9 @@ private theorem rawInitializationOutputFeatureDirectTaylorHighCovarianceRidgeShi
     rawInitializationOutputFeatureDirectTaylorHighCovarianceRidgeShift z M τ mu *
       rawInitializationOutputFeatureDirectTaylorHighCovarianceRidgeResolvent
         z M τ mu hmu = 1 := by
-  change (finiteRankCovarianceShift
+  exact finiteRankCovarianceShift_mul_resolvent
     (sourceInitialAmplitudeOutputL2HilbertEuclideanDirectTaylorHighApproximation
-      (nonAmplitudeEnvironmentTuple n r z) M τ) mu) *
-    (finiteRankCovarianceShift_isUnit
-      (sourceInitialAmplitudeOutputL2HilbertEuclideanDirectTaylorHighApproximation
-        (nonAmplitudeEnvironmentTuple n r z) M τ) hmu).unit.inv = 1
-  simpa only [← Units.inv_eq_val_inv] using
-    (finiteRankCovarianceShift_isUnit
-      (sourceInitialAmplitudeOutputL2HilbertEuclideanDirectTaylorHighApproximation
-        (nonAmplitudeEnvironmentTuple n r z) M τ) hmu).mul_val_inv
+      (nonAmplitudeEnvironmentTuple n r z) M τ) hmu
 
 /-- Each raw covariance ridge resolvent has reciprocal-ridge operator norm. -/
 theorem opNorm_rawInitializationOutputFeatureCovarianceRidgeResolvent_le_inv
@@ -211,6 +187,50 @@ theorem opNorm_rawInitializationOutputFeatureCovarianceRidgeResolvent_sub_high_l
     _ ≤ (mu⁻¹ * (2 * (δ + τ) + (δ + τ) ^ 2)) * mu⁻¹ := by
       exact mul_le_mul hmiddle hRB (norm_nonneg _)
         (mul_nonneg (inv_nonneg.mpr hmu.le) hεnonneg)
+
+/-- If the direct-Taylor covariance error is at most half the ridge, the raw
+output resolvent is quadratically bounded by the high-sector resolvent at
+half the ridge.  This is the exact real-Hilbert inverse-order step; the
+direct-Taylor error estimate remains an explicit premise. -/
+theorem rawInitializationOutputFeatureCovarianceRidgeResolvent_quadratic_le_high_of_error
+    {n r : ℕ} (hn : n ≠ 0) (z : InitializationCoordinate n r → ℝ) (M : ℕ)
+    {δ τ mu : ℝ} (hδ : ‖sourceInitialAmplitudeDirectTaylorEuclideanError
+      (nonAmplitudeEnvironmentTuple n r z) M‖ ≤ δ) (hτ : 0 < τ) (hmu : 0 < mu)
+    (hsmall : 2 * (δ + τ) + (δ + τ) ^ 2 ≤ mu / 2)
+    (f : Lp ℝ 2 normalizedIntervalMeasure) :
+    inner ℝ (rawInitializationOutputFeatureCovarianceRidgeResolvent hn z mu hmu f) f ≤
+      inner ℝ
+        (rawInitializationOutputFeatureDirectTaylorHighCovarianceRidgeResolvent
+          z M τ (mu / 2) (by linarith) f) f := by
+  let T := sourceInitialAmplitudeOutputL2HilbertEuclideanDirectTaylorHighApproximation
+    (nonAmplitudeEnvironmentTuple n r z) M τ
+  have hhalf : 0 < mu / 2 := by linarith
+  apply inner_rightInverse_le_of_quadratic_order
+    (rawInitializationOutputFeatureDirectTaylorHighCovarianceRidgeShift z M τ (mu / 2))
+    (rawInitializationOutputFeatureCovarianceRidgeShift z mu)
+    (rawInitializationOutputFeatureDirectTaylorHighCovarianceRidgeResolvent
+      z M τ (mu / 2) hhalf)
+    (rawInitializationOutputFeatureCovarianceRidgeResolvent hn z mu hmu)
+  · change IsSelfAdjoint (finiteRankCovarianceShift T (mu / 2))
+    exact finiteRankCovarianceShift_isSelfAdjoint T (mu / 2)
+  · intro u
+    change 0 ≤ inner ℝ (finiteRankCovarianceShift T (mu / 2) u) u
+    exact (mul_nonneg (by linarith) (sq_nonneg _)).trans
+      (finiteRankCovarianceShift_quadratic_lower T (mu / 2) u)
+  · intro u
+    simpa only [rawInitializationOutputFeatureDirectTaylorHighCovarianceRidgeShift,
+      rawInitializationOutputFeatureCovarianceRidgeShift, add_apply, smul_apply,
+      ContinuousLinearMap.id_apply, inner_add_left, real_inner_smul_left,
+      real_inner_self_eq_norm_sq] using
+      (quadratic_ridge_shift_order_of_opNorm_sub_le
+        (normalizedOutputFeatureCovariance (decodeInitialization z).1 (decodeInitialization z).2)
+        (rawInitializationOutputFeatureDirectTaylorHighCovariance z M τ)
+        (opNorm_normalizedOutputFeatureCovariance_sub_rawInitializationOutputFeatureDirectTaylorHighCovariance_le_of_error
+          hn z M hδ hτ) hsmall u)
+  · change finiteRankCovarianceShift T (mu / 2) *
+      finiteRankCovarianceResolvent T (mu / 2) hhalf = 1
+    exact finiteRankCovarianceShift_mul_resolvent T hhalf
+  · exact rawInitializationOutputFeatureCovarianceRidgeShift_mul_resolvent hn z hmu
 
 end
 

@@ -1235,6 +1235,16 @@ the noncommutative deterministic half of the manuscript's displayed
 resolvent domination; it does not define the spectral cutoff, compare the
 post-kick/reference covariances, or prove the adaptive Gaussian field bound.
 
+The direct-Taylor bridge now reaches that same full tangent resolvent.  The
+reusable finite-rank covariance ridge API supplies self-adjointness, scalar
+ridge coercivity, and the exact resolvent identity.  With the already proved
+raw-to-high covariance error at most `mu / 2`, real-Hilbert inverse order gives
+`<R_output(mu) f,f> <= <R_high(mu/2) f,f>` and hence
+`<R_tangent(mu) f,f> <= <R_high(mu/2) f,f>`.  This is conditional only on the
+displayed, existing direct-Taylor error bound; it neither establishes the
+high-sector target parametrix/remainder nor identifies this raw covariance
+comparison with the post-kick reference-field comparison from the paper.
+
 The output-feature covariance used by that comparison is now isolated from
 the full tangent operator: it is the width-normalized finite-rank covariance
 of the direct outer-feature `L²` vectors, with exact PSD, self-adjoint, and
