@@ -649,6 +649,15 @@ for the literal Euclidean source response with no singular-value premise.
 The still-open part is only the construction and uniform verification of that
 certificate over the chart.
 
+The probabilistic finite-mesh step no longer needs a singular-value theorem
+either.  A finite family of source sections with nodewise diagonal-minor
+certificates has the literal sum of its fifth-power bounds, and an arbitrary
+section family inherits that estimate from a deterministic pointwise
+`delta`-cover at radius `u + delta`.  Certificates are required only at mesh
+nodes.  The remaining analytic obligation is now fully localized: exhibit a
+finite compactified-chart cover with its deterministic source-response error
+and certify the five minors at those finitely many nodes.
+
 At the scalar level, the literal normal matrix response in every frozen
 environment is now identified pointwise with the already formalized
 fixed-subspace normal surrogate.  Pushing the actual phase-exposed conditional
