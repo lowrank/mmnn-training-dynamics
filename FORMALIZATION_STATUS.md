@@ -86,6 +86,7 @@ The modules below compile with Lean `v4.34.0-rc2` and Mathlib
 | Direct-Taylor Euclidean Gram and singular values | `InitializationDirectTaylorEuclideanGram.lean`, `card_support_sourceInitialAmplitudeDirectTaylorL2HilbertEuclideanSingularValues_le` | proved: the Euclidean direct-Taylor compression has its exact `T†T` Gram, positivity/symmetry/kernel identities, rank budget, and Mathlib ordered singular values supported in at most `(r+1)(M+1)` positions; it is not a threshold-projector, measurability, tail, or comparison result |
 | Direct-Taylor threshold subspaces | `InitializationDirectTaylorThresholdSubspaces.lean`, `sourceDirectTaylorThresholdSubspaces_sup_eq_top` | proved: the positive symmetric direct Gram yields high/small/null eigenspace submodules, their orthogonal projectors, top coverage, null-compression annihilation, and active rank at most `(r+1)(M+1)`; no environment measurability, spectral tail, contraction, or Legendre equivalence |
 | Hidden Taylor-coefficient row law | `InitializationHiddenTaylorCoefficientLaw.lean`, `initialization_hiddenWeightRowVector_hasCondDistrib` | proved: every positive source-rescaled hidden Taylor derivative is a finite linear functional of one hidden-weight row, whose exact Gaussian law is independent of its complementary coordinate tuple and retained as a constant conditional distribution; no all-orders tail, complex envelope, outer-column law, or `H^10` bound |
+| Outer-weight row conditional Gaussian law | `InitializationOuterWeightRowConditionalLaw.lean`, `initialization_outerWeightRowVector_hasCondDistrib` | proved: every initialized outer-weight row is jointly Gaussian, independent of its complete complementary coordinate tuple, and has its unconditional law as a constant conditional distribution; no analytic outer-column linear functional, tail, or adaptive assertion |
 | Full-entry direct Taylor `H^10` column tails | `InitializationFullEntryH10TaylorTail.lean`, `fullEntryEvent_normalizedIntervalH10Norm_sub_outerFeature_sourceTaylorPolynomial_le` | proved: the full-entry coordinate thresholds replace all actual outer/response derivative envelopes by deterministic finite `H^10` direct-Taylor bounds, column by column; no field aggregation, Legendre projection, analytic rate, or `n^-20` assertion |
 | Direct-Taylor source-column `H^10` Hilbert--Schmidt assembly | `InitializationDirectTaylorH10Field.lean`, `sourceInitialAmplitudeDirectTaylorRemainderH10JetHSNorm_le` | proved: all actual output/response direct-Taylor remainder jets, including their exact `n^(-1/2)` source normalization, have a finite deterministic `H^10` Hilbert--Schmidt bound by the sum of their explicit envelopes; no amplitude synthesis/operator action, probability, rate, or projection identity |
 | Full-entry direct-Taylor source `H^10` Hilbert--Schmidt tail | `InitializationFullEntryDirectTaylorH10Field.lean`, `fullEntryEvent_sourceInitialAmplitudeDirectTaylorRemainderH10JetHSNorm_le` | proved: the finite source-normalized direct-Taylor remainder HS sum is bounded on the full-entry event by an explicit threshold-only envelope; no analytic degree rate, probability statement, or Legendre assertion |
@@ -883,8 +884,14 @@ lines (**20,883 Lean lines** total).  This removes an unnecessary all-orders
 analytic premise: the remaining random event need only control the selected
 order `M+1` for each Taylor degree used in the proof.
 
+After adding the outer-weight-row conditional Gaussian law, it is **20,551**
+module lines, **186** facade-import lines, and **276** audit lines
+(**21,013 Lean lines** total).  Both Gaussian rows occurring in the nested
+analytic column calculation can now be exposed against their full finite
+complements, while the required nonlinear coefficient/tail argument is open.
+
 An axiom-free formalization of the entire source theorem is still estimated at
-**25,000--45,000 Lean lines**, so approximately **4,117--24,117 additional
+**25,000--45,000 Lean lines**, so approximately **3,987--23,987 additional
 lines** from the current milestone.  The range is intentionally wide: the
 unformalized conditional Gaussian split, finite target parametrix/empirical
 ridge, and uniform stopped-ball tangent/Hessian analysis dominate both proof
@@ -895,7 +902,7 @@ rather than a new abstract operator layer.
 ## Reproduce verification
 
 ```sh
-lake build MMNNTrain.InitializationFiniteOrderGeometricTaylorH10Tail
+lake build MMNNTrain.InitializationOuterWeightRowConditionalLaw
 ```
 
 Subsequent verification is restricted to modified Lean files.  `AxiomAudit.lean`

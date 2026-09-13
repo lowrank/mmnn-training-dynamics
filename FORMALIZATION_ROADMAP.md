@@ -626,6 +626,13 @@ linear-image estimate.  What is still missing is the simultaneous all-order
 summation, its radius-uniform complex version, and the propagation through
 the nonlinear outer weights and sine.
 
+The corresponding outer-weight row now has the same exact conditional
+Gaussian package against its full complement.  This supplies the second
+independence layer needed to expose a single outer column after the hidden
+row has been handled.  It is deliberately only a row law: the coefficient
+map through the nonlinear hidden/outer composition and its tail bound still
+must be constructed.
+
 The direct finite compression is also now tied exactly to the actual source
 operator: componentwise, `L₀ ξ - T_M ξ` is the finite sum of standardized
 amplitudes times the concrete direct-Taylor remainder columns, and those
