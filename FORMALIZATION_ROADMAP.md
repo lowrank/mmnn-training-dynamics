@@ -365,6 +365,14 @@ argument.  Extending it to the actual residual still requires the manuscript's
 low-spectral-residual/shell mechanism; the residual is not automatically a
 target-space vector.
 
+The required deterministic extension is now isolated generically: for a
+positive self-adjoint operator of norm at most one, a lower form at a vector
+`g` implies a lower form at any `f` after the explicit loss
+`2 ||g|| ||f-g||`.  Thus the remaining low-spectral-residual provider has an
+exact, minimal target: control the distance from the actual residual to a
+target-space comparison vector.  No such closeness is claimed by this
+algebraic lemma.
+
 The output-feature covariance used by that comparison is now isolated from
 the full tangent operator: it is the width-normalized finite-rank covariance
 of the direct outer-feature `L²` vectors, with exact PSD, self-adjoint, and
