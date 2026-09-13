@@ -721,6 +721,11 @@ fixed-block linear functional is exactly the positive-order source-rescaled
 derivative of the decoded initialized hidden coordinate.  This removes the
 last semantic surrogate on the hidden Taylor branch before its finite union.
 
+The functional-level finite union is now also unconditional: all rows and a
+selected finite family of positive orders have the stated initialization-law
+tail sum.  The already-proved derivative bridge is sufficient to transfer it
+to the actual hidden Taylor event without further probability work.
+
 The same scale now survives the finite combinatorial step: all hidden rows
 and any selected finite set of positive orders have the corresponding
 explicit deterministic-block union bound.  This is the maximal finite
