@@ -386,6 +386,24 @@ immediate substantive next step remains construction of the actual measurable
 phase-projector coordinates, after which the existing all-row kernel can use
 this componentwise split.
 
+The first substantive part of that selector is now compiled. The complete
+environment outside the outer-weight matrix has a measurable canonical lift
+which sets precisely those outer coordinates to zero and preserves every other
+coordinate. On that environment,
+`outerWeightMatrixEnvironmentHiddenTaylorMatrix n r M` is a measurable
+`r` by `(M + 1)` matrix, and each entry at a raw sample is proved equal to the
+corresponding `m`th source-rescaled hidden-coordinate derivative at zero. This
+is the literal finite phase/Taylor column field from the manuscript, including
+the hidden-bias contribution at order zero, rather than a surrogate Gram
+matrix. For every fixed subspace, the coordinate matrices of its tangential
+and normal star projections are also defined explicitly, act by `mulVec`
+exactly as the corresponding Euclidean projections, and satisfy `Q = I - P`.
+Thus the remaining selector work is finite and explicit: stratify the phase
+matrix by a deterministic nonzero minor, prove the resulting projector matrix
+measurable, and identify its range with the phase-column span. These results
+do not choose that minor, establish a rank-five margin, or prove a small-ball
+estimate.
+
 The final deterministic shell handoff is now named at the exact score-energy
 level: either a point or a compactified-chord lower section `q` implies that
 the corresponding squared simultaneous hidden displacement is at least
