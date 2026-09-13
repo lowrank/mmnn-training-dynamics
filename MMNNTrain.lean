@@ -72,6 +72,11 @@ import MMNNTrain.PopulationTangentEnergy
 import MMNNTrain.PopulationGradientPL
 import MMNNTrain.NormalizedTangentEnergy
 import MMNNTrain.L2TangentSpace
+import MMNNTrain.L2TangentFeatures
+import MMNNTrain.FiniteRankL2Energy
+import MMNNTrain.L2TangentCoordinateEnergy
+import MMNNTrain.NormalizedL2TangentOperator
+import MMNNTrain.NormalizedL2TangentEnergyBridge
 import MMNNTrain.PostEntryPath
 import MMNNTrain.PhaseAveraging
 import MMNNTrain.PhaseLaw

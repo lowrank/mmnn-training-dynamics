@@ -272,10 +272,14 @@ amplitude corrections.  Separately, the residual is represented in the
 actual Mathlib normalized `L²` space and its inner square is exactly twice
 the population loss.  The finite tangent energy is now normalized as
 `n⁻¹ J J*`, with its exact factor of `n` relative to the concrete gradient
-norm.  The remaining missing conclusion is therefore sharply mathematical,
-not notational: build the actual finite-rank normalized tangent operator and
-prove the manuscript's shell/parametrix/conditional-Gaussian low-spectral
-residual estimate.  No current coordinate event supplies that coercivity.
+norm.  The actual finite-rank normalized `L²` operator is now the positive,
+self-adjoint sum of the four tangent-coordinate rank-one operators; its
+quadratic form at the actual residual is exactly the normalized tangent
+energy, and its lower energy bound implies the concrete PL inequality.
+The remaining missing conclusion is therefore sharply mathematical, not
+notational: prove the manuscript's shell/parametrix/conditional-Gaussian
+low-spectral-residual estimate that supplies this operator-energy lower
+bound.  No current coordinate event supplies that coercivity.
 
 All four trainable blocks are now packaged at time one: the output block uses
 its entry threshold plus `|eta| S`, while the hidden block uses `H + |eta| T

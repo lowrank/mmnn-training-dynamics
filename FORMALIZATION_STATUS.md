@@ -99,6 +99,9 @@ The modules below compile with Lean `v4.34.0-rc2` and Mathlib
 | Exact first-kick four-term residual split | `InitializationFirstKickResidualSplit.lean`, `residual_populationGradientStep_outputBlock_split_expanded` | proved pointwise with old output amplitudes on new features and both exact output corrections |
 | Actual source `L²` residual and loss identity | `L2TangentSpace.lean`, `residualL2_inner_self_eq_two_populationLoss` | proved using Mathlib `Lp`; this is representation only, without a tangent spectral filter |
 | Width-normalized tangent energy | `NormalizedTangentEnergy.lean`, `trainableNormSq_populationGradient_eq_width_mul_normalizedTangentKernelEnergy` | proved for nonzero width; matches the manuscript's `n⁻¹ J J*` normalization, without coercivity |
+| Finite `L²` tangent-coordinate realization | `L2TangentFeatures.lean`, `sum_sq_inner_tangentCoordinateFeatureL2_residualL2_eq_trainableNormSq` | proved: all four finite feature blocks give the exact `‖J*e‖²` coordinate energy |
+| Normalized finite-rank `L²` tangent operator | `NormalizedL2TangentOperator.lean`, `normalizedL2TangentOperator_isSelfAdjoint` | proved as the positive self-adjoint rank-one sum `n⁻¹ J J*`; no spectral lower bound |
+| Operator energy to concrete PL bridge | `NormalizedL2TangentEnergyBridge.lean`, `populationGradient_pl_of_normalizedL2TangentOperator_energy_lower` | proved: a supplied operator-energy lower bound gives `n μ L ≤ ‖∇L‖²`; supplying that lower bound remains open |
 | Exact simultaneous four-block update | `Training.lean`, `IsExactSimultaneousGD` | defined and coordinate equations proved |
 | Concrete scheduled MMNN run and its loss trace | `Run.lean`, `ScheduledMMNNRun.lossTrace` | defined and nonnegativity proved |
 | Post-entry reindexing of the exact update | `ScheduledMMNNRun.postEntry_exact_update` | proved |
@@ -165,10 +168,12 @@ two locally verified, unpushed first-kick envelope modules, it contained
 lines.  After the locally verified residual-split, normalized-energy, and
 actual-`L²` modules, it contains **11,380** lines under `MMNNTrain/`, plus
 **111** facade-import lines and **150** audit lines (**11,641 Lean lines**
-in total).
+in total).  After the locally verified finite-rank `L²` tangent-operator
+bridge, it contains **11,740** lines under `MMNNTrain/`, plus **116**
+facade-import lines and **154** audit lines (**12,010 Lean lines** in total).
 
 An axiom-free formalization of the entire source theorem is still estimated at
-**25,000--45,000 Lean lines**, so approximately **13,359--33,359 additional
+**25,000--45,000 Lean lines**, so approximately **12,990--32,990 additional
 lines** from this milestone.  The range is intentionally wide: the
 unformalized conditional Gaussian split, finite target parametrix/empirical
 ridge, and uniform stopped-ball tangent/Hessian analysis dominate both proof
