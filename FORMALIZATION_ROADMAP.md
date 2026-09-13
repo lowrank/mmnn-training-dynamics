@@ -1326,6 +1326,14 @@ particular, the determinant/target-projection certificate can be fed into this
 theorem without redoing covariance algebra.  Positivity of the resulting
 margin and proof of the relative comparison remain open analytic inputs.
 
+The determinant/target-projection route has now been composed all the way to
+that literal post-kick PL statement.  Its named margin `q` is definitionally
+the exact high-Gram margin minus the output-feature perturbation loss, and the
+only additional conditions are `q - 2 * rho >= 0` and the visible relative
+residual-movement comparison.  Thus no global finite-rank coercivity or
+unproved trajectory assertion is hidden in the handoff; obtaining those two
+conditions with a useful probability bound is still the active analytic gap.
+
 The output-feature covariance used by that comparison is now isolated from
 the full tangent operator: it is the width-normalized finite-rank covariance
 of the direct outer-feature `L²` vectors, with exact PSD, self-adjoint, and
