@@ -619,6 +619,10 @@ variance proxy `4/3` (for positive input width).  It comes from the exact
 conditional row law and `|sin u - sin v| ≤ 2`.  This is useful for coarse
 initial-curve envelopes, but it is neither a finite-union shell event nor the
 lower chord/small-ball estimate that drives the first kick.
+The same fixed-pair upper tail has now been unioned across the `r` hidden
+rows, with literal prefactor `2*r`.  No source mesh or interpolation is
+present yet, so this still does not control all source pairs or establish any
+shell geometry.
 
 The scalar Gaussian-square average needed for a later row-by-row collapse is
 also proved exactly: for a centered `gaussianReal` of variance `v` and
