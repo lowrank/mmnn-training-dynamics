@@ -473,6 +473,14 @@ corresponding positive squared eigenvalue of its domain Gram operator
 margin: it neither constructs the five response coordinates nor transfers
 the conclusion to the manuscript's codomain covariance `H H^*`.
 
+The first codomain-Gram bridge is now compiled without building a duplicate
+SVD theory.  An `H^* H` eigenvector maps under `H` to an `H H^*` eigenvector
+with the same eigenvalue; a positive eigenvalue keeps that image nonzero; and
+the inner products of images are exactly the eigenvalue times the original
+inner products.  These are the three algebraic facts needed to map an
+orthogonal domain eigenfamily to codomain directions.  Selecting the first
+five eigenvectors and proving their common margin is still separate.
+
 At the scalar level, the literal normal matrix response in every frozen
 environment is now identified pointwise with the already formalized
 fixed-subspace normal surrogate.  Pushing the actual phase-exposed conditional
