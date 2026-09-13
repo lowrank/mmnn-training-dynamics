@@ -1615,6 +1615,12 @@ tail with denominator `2v`.  The zero-proxy case is intentionally not folded
 into the reciprocal-denominator argument.  Thus a future field bound must
 either retain positivity or dispatch the degenerate rows separately.
 
+The deterministic outer-row input for that comparison is also compiled: an
+`l-infinity` coefficient bound `|a_i| ≤ H` yields the exact coarse proxy cap
+`H^2 / 3` when the hidden width is nonzero.  This is directly composable with
+the fixed-source hidden-coordinate kernel, but it is not yet a simultaneous
+bound on those random coefficients.
+
 The first missing hidden input has also been separated from the old full-entry
 bound.  At Taylor order zero, a hidden coordinate is exactly one Gaussian
 hidden bias plus a finite Gaussian hidden-weight row.  Lean now proves its
