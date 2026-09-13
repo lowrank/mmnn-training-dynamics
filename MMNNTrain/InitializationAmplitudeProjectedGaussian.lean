@@ -79,6 +79,40 @@ private theorem covariance_initializationStandardizedOutputAmplitudeEuclidean_in
           intro i hi
           ring
 
+/-- A continuous linear image of the standardized amplitude vector has
+covariance one third of its deterministic Gram operator.  This is the exact
+Gaussian covariance bridge used by the source point/chord construction; it
+does not assert a lower spectral bound for that operator. -/
+theorem covariance_initializationStandardizedOutputAmplitudeEuclidean_inner_comp
+    {n r : ℕ} {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F]
+    [CompleteSpace F] (hn : n ≠ 0)
+    (L : InitialAmplitudeEuclideanSpace n →L[ℝ] F) (a b : F) :
+    cov[fun z => inner ℝ a
+          (L (initializationStandardizedOutputAmplitudeEuclideanVector n r z)),
+      fun z => inner ℝ b
+          (L (initializationStandardizedOutputAmplitudeEuclideanVector n r z));
+      initializationProbabilitySpace n r] =
+      (1 / 3 : ℝ) * inner ℝ a
+        (L (ContinuousLinearMap.adjoint L b)) := by
+  calc
+    cov[fun z => inner ℝ a
+          (L (initializationStandardizedOutputAmplitudeEuclideanVector n r z)),
+        fun z => inner ℝ b
+          (L (initializationStandardizedOutputAmplitudeEuclideanVector n r z));
+        initializationProbabilitySpace n r] =
+        cov[fun z => inner ℝ (ContinuousLinearMap.adjoint L a)
+              (initializationStandardizedOutputAmplitudeEuclideanVector n r z),
+          fun z => inner ℝ (ContinuousLinearMap.adjoint L b)
+              (initializationStandardizedOutputAmplitudeEuclideanVector n r z);
+          initializationProbabilitySpace n r] := by
+          congr 1 <;> funext z <;>
+            rw [ContinuousLinearMap.adjoint_inner_left]
+    _ = (1 / 3 : ℝ) * inner ℝ (ContinuousLinearMap.adjoint L a)
+          (ContinuousLinearMap.adjoint L b) := by
+      exact covariance_initializationStandardizedOutputAmplitudeEuclidean_inner hn _ _
+    _ = (1 / 3 : ℝ) * inner ℝ a (L (ContinuousLinearMap.adjoint L b)) := by
+      rw [ContinuousLinearMap.adjoint_inner_left]
+
 /-- The three deterministic source spectral projectors, indexed in the order
 high, small, and null. -/
 noncomputable def sourceThresholdSingularProjection {n r : ℕ}

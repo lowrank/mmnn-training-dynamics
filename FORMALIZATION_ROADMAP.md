@@ -503,6 +503,25 @@ bound.  Thus the only missing premise for this route is now the
 source-specific covariance identity together with its uniform singular
 margin; no finite eigenvector or multivariate Gaussian argument remains.
 
+The source-amplitude covariance premise is now discharged at its proper
+generality.  Every continuous linear postcomposition `A` of
+`sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap e`, evaluated on
+the standardized amplitude vector, is Gaussian and has covariance exactly
+`(1 / 3) * A*T_e*(A*T_e)^*`.  In a finite-dimensional target, rescaling this
+map by `sqrt (1 / 3)` gives the literal `H H^*` identity consumed by the
+five-direction theorem, and a supplied fifth singular-value margin therefore
+immediately gives its explicit small-ball estimate.  This uses the existing
+source operator rather than introducing a duplicate `K_s` object.  It still
+does **not** define the phase-conditioned postcomposition `A_alpha`, make its
+target finite-dimensional, or prove a uniform fifth singular-value margin.
+
+The separate finite-net wrapper is also compiled: a finite family with a
+common Hilbert-Gaussian fifth-margin is charged precisely the finite sum of
+the individual fifth-power bounds.  Thus the remaining analytic tail is the
+construction of the compact point/chord chart, its finite approximation and
+stability transfer, and the uniform margin for its source-specific operators;
+there is no remaining finite-dimensional Gaussian or union-bound gap.
+
 At the scalar level, the literal normal matrix response in every frozen
 environment is now identified pointwise with the already formalized
 fixed-subspace normal surrogate.  Pushing the actual phase-exposed conditional
