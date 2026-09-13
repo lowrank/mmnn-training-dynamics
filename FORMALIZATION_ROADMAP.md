@@ -1365,6 +1365,14 @@ post-entry loss is already below the target, or it has the standard trajectory
 PL form.  It adds no tail estimate; uniform PL, Taylor descent, and stopping
 control for later post-entry times remain the decisive unresolved inputs.
 
+The determinant/high-Gram target-projection route now reaches that exact
+initialized post-entry interface.  Under its explicit raw-residual,
+determinant, scalar-margin, and target-scale conditions, time zero of the
+actual post-entry run either already meets the loss target or satisfies
+`nmu * loss <= gradientSq`.  This is the strongest compiled entry input to
+the main certificate so far; it does not establish any of those analytic
+conditions probabilistically and gives no PL control for later times.
+
 The output-feature covariance used by that comparison is now isolated from
 the full tangent operator: it is the width-normalized finite-rank covariance
 of the direct outer-feature `L²` vectors, with exact PSD, self-adjoint, and
