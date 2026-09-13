@@ -830,6 +830,13 @@ hidden majorant can be instantiated on the intersection of full entry and the
 factorial positive-order event; proving a useful probability lower bound for
 that intersection is the remaining probability bookkeeping.
 
+That deterministic intersection has now been compiled.  Provided
+`1 ≤ ((n : ℝ) + 1) H`, full entry and avoidance of the factorial derivative
+tail give the exact geometric `taylorWithinEval` remainder for every actual
+hidden coordinate.  This is the completed hidden analytic-tail *implication*;
+what remains is its small-failure probability and propagation through the
+random outer rows and finite field assembly.
+
 The same scale now survives the finite combinatorial step: all hidden rows
 and any selected finite set of positive orders have the corresponding
 explicit deterministic-block union bound.  This is the maximal finite
