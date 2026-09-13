@@ -488,9 +488,10 @@ and variances at least `s^2`; the scalar Gaussian interval-density bound and
 finite product independence then give the required five-coordinate box bound
 of order `(u / s)^5`.  The scalar closed-ball bound is now compiled with the
 explicit constant `(sqrt(2*pi) * s)^(-1) * (2*u)`, both for `gaussianReal`
-and for a scalar `HasGaussianLaw`.  Mathlib has the needed independence APIs,
-but no ready theorem converting the manuscript's `H^* H` singular-value
-margin into those five codomain covariance coordinates.
+and for a scalar `HasGaussianLaw`; the `Fin 5` product theorem is also
+compiled from `iIndepFun`.  Mathlib has the needed independence APIs, but no
+ready theorem converting the manuscript's `H^* H` singular-value margin into
+those five codomain covariance coordinates.
 
 The final deterministic shell handoff is now named at the exact score-energy
 level: either a point or a compactified-chord lower section `q` implies that
