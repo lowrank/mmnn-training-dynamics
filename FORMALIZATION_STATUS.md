@@ -36,7 +36,9 @@ The modules below compile with Lean `v4.34.0-rc2` and Mathlib
 | Initialization Gaussian first and second moments | `InitializationMoments.lean`, `initialization_outerWeight_variance` | proved from Mathlib's exact Gaussian laws |
 | Initialization one-coordinate Gaussian tails | `InitializationTails.lean`, `initialization_outerWeight_measure_ge_le` | proved from Mathlib's sub-Gaussian MGF theorem; high-dimensional concentration remains open |
 | Initialization finite Gaussian row tails | `InitializationLinearTails.lean`, `initialization_outerWeight_row_weighted_measure_ge_le` | proved with its exact deterministic variance proxy |
+| Initialization finite row maximum tail | `InitializationMaxTails.lean`, `initialization_outerWeight_row_absTail_measure_le` | proved by a finite union bound for one actual outer-weight row |
 | Initialization outer-row covariance | `InitializationCrossMoments.lean`, `initialization_outerWeight_cross_moment_zero` | proved exactly from product independence and Gaussian moments |
+| Initialization weighted outer-row variance | `InitializationRowVariance.lean`, `initialization_outerWeight_row_weighted_variance` | proved exactly with the common Gaussian variance |
 | Almost-sure compact initialization support | `InitializationUniformSupport.lean`, `ae_mem_fullPeriod_initialization_outerBias` | proved from the actual restricted continuous-uniform coordinate laws |
 | Sampled exact population-gradient experiment | `InitializedRun.lean`, `initializedPopulationGradientRun_hiddenCoordinate_one_eq_integral_innerKernel` | proved pointwise on the actual finite-product sample space; no concentration claim |
 | Full-period sine phase correlation | `InitializationPhaseCorrelation.lean`, `initialization_outerBias_sin_add_mul_sin_add_integral` | proved for every actual initialized outer-phase coordinate |

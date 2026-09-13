@@ -13,10 +13,12 @@ import MMNNTrain.Initialization
 import MMNNTrain.InitializationIndependence
 import MMNNTrain.InitializationCrossMoments
 import MMNNTrain.InitializationLinearTails
+import MMNNTrain.InitializationMaxTails
 import MMNNTrain.InitializationMarginals
 import MMNNTrain.InitializationMoments
 import MMNNTrain.InitializationTails
 import MMNNTrain.InitializationUniformSupport
+import MMNNTrain.InitializationRowVariance
 import MMNNTrain.InitializationPhaseCorrelation
 import MMNNTrain.InitializedRun
 import MMNNTrain.InitializedMainTheorem

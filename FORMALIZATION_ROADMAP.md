@@ -133,6 +133,12 @@ variance.  On the deterministic target side, every positive sine/cosine mode
 has its exact normalized energy `1/2`.  These are finite-dimensional inputs
 to the eventual target parametrix, not that parametrix itself.
 
+The outer-row Gaussian bookkeeping now includes an exact variance equality
+for every deterministic linear functional and a finite maximum-tail event
+for one row.  These are source-faithful finite-dimensional estimates.  A
+simultaneous all-row/all-block event and the adaptive Gaussian split still
+need their own careful probability accounting.
+
 Finally, the generic certificate-to-hitting theorem is specialized to the
 actual finite-product initialization and recursively defined population-GD
 run.  Hence completing the source theorem can only mean constructing its
