@@ -51,6 +51,7 @@ The modules below compile with Lean `v4.34.0-rc2` and Mathlib
 | Canonical non-amplitude lift | `InitializationNonAmplitudeLift.lean`, `decodeInitialization_fixed_eq_nonAmplitudeEnvironmentLift` | proved: setting all amplitudes to zero and restoring the complementary tuple preserves the decoded fixed and non-amplitude trainable data |
 | Initial features as environment-measurable scalars | `InitialFeatureEnvironmentMeasurability.lean`, `measurable_initialOuterFeatureFromEnvironment` | proved: initial hidden coordinates and outer features have direct measurable finite-tuple formulas and exactly recover the decoded initial features |
 | Initial amplitude-linear field split | `InitializationAmplitudeLinearFields.lean`, `initialHiddenCoordinate_populationGradientStep_eq_amplitudeFields` | proved: the raw initial residual and hidden response factor through two finite amplitude-linear maps and give the exact simultaneous first hidden kick; no compression, projector, or probability assertion |
+| Initial output field in normalized `L²` | `InitializationAmplitudeL2Fields.lean`, `initialOutputAmplitudeL2LinearMap_apply_nonAmplitudeEnvironmentTuple` | proved: the environment-first sine field is a finite linear map into the existing normalized `L²` space and matches decoded outer-feature synthesis; the vector-valued response field remains pointwise only |
 | Initialization Gaussian first and second moments | `InitializationMoments.lean`, `initialization_outerWeight_variance` | proved from Mathlib's exact Gaussian laws |
 | Initialization one-coordinate Gaussian tails | `InitializationTails.lean`, `initialization_outerWeight_measure_ge_le` | proved from Mathlib's sub-Gaussian MGF theorem; high-dimensional concentration remains open |
 | Initialization finite Gaussian row tails | `InitializationLinearTails.lean`, `initialization_outerWeight_row_weighted_measure_ge_le` | proved with its exact deterministic variance proxy |
@@ -283,8 +284,12 @@ After the exact raw-amplitude field split it is **13,329** module lines,
 **141** facade-import lines, and **180** audit lines (**13,650 Lean lines**
 total).
 
+After the initial output-field `L²` realization it is **13,429** module
+lines, **142** facade-import lines, and **181** audit lines (**13,752 Lean
+lines** total).
+
 An axiom-free formalization of the entire source theorem is still estimated at
-**25,000--45,000 Lean lines**, so approximately **11,350--31,350 additional
+**25,000--45,000 Lean lines**, so approximately **11,248--31,248 additional
 lines** from this milestone.  The range is intentionally wide: the
 unformalized conditional Gaussian split, finite target parametrix/empirical
 ridge, and uniform stopped-ball tangent/Hessian analysis dominate both proof

@@ -20,6 +20,17 @@ def nonAmplitudeEnvironmentLift (n r : ℕ)
   fun c => if hc : c ∈ initializationOutputAmplitudeCoordinates n r then 0 else
     e ⟨c, Finset.mem_sdiff.mpr ⟨Finset.mem_univ _, hc⟩⟩
 
+/-- Taking the complementary tuple after the canonical lift recovers the
+environment exactly. -/
+theorem nonAmplitudeEnvironmentTuple_nonAmplitudeEnvironmentLift
+    {n r : ℕ} (e : (Finset.univ \ initializationOutputAmplitudeCoordinates n r :
+      Finset (InitializationCoordinate n r)) → ℝ) :
+    nonAmplitudeEnvironmentTuple n r (nonAmplitudeEnvironmentLift n r e) = e := by
+  funext c
+  have hc : (c : InitializationCoordinate n r) ∉ initializationOutputAmplitudeCoordinates n r :=
+    (Finset.mem_sdiff.mp c.2).2
+  simp [nonAmplitudeEnvironmentTuple, nonAmplitudeEnvironmentLift, hc]
+
 /-- The canonical lift agrees with a raw sample on every non-amplitude
 coordinate whenever it was built from that sample's environment tuple. -/
 theorem nonAmplitudeEnvironmentLift_agreesOnNonAmplitudeCoordinates

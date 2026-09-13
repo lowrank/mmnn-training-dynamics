@@ -371,6 +371,15 @@ conditional-Gaussian conclusion may be inferred yet.  The manuscript's
 standardized variable `xi` is deliberately deferred; Lean's initialized
 vector is the physical `A_0`, avoiding unnecessary square-root and
 nonzero-width bookkeeping before compression is available.
+
+The output half of this pair now also has an environment-first normalized
+`L²` realization, built by reusing `outerFeatureSynthesis` at the canonical
+zero-amplitude lift.  Its a.e. pointwise representative is exactly the direct
+initial sine field, and on a raw sample it is the existing decoded finite
+outer-feature synthesis.  This reuses the already established `Lp` layer
+instead of introducing a duplicate function-space quotient.  The response
+field is still only coordinatewise pointwise, so this is not yet the source
+map `L_0 : R^n -> H^10 ⊕ (H^10)^r` and gives no spectral statement.
 To use it at entry we must first prove the relevant reference curve/operator
 factors through the complementary tuple.  The manuscript instead needs a
 larger but source-faithful amplitude split: expose the non-amplitude
