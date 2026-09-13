@@ -20,8 +20,9 @@ recording precisely what they must prove.
    The first deliverable proves positivity and the strict rank/step-size
    margins from the displayed formulas.
 2. **Deterministic descent kernel.** Formalize the discrete part of
-   `lem: decay`: a nonnegative one-step contraction gives a power bound,
-   a certified terminal power bound gives a hit, and the least hit is a
+   `lem: decay`: Taylor descent plus the Hessian/step-size/PL conditions
+   gives a nonnegative one-step contraction; that gives a power bound, the
+   exact displayed logarithmic horizon gives a hit, and the least hit is a
    genuine first-hitting index.  This is independent of neural-network
    representation details and can be reused by every later certificate.
 3. **Certificate-to-main-theorem bridge.** Package the concrete entry and

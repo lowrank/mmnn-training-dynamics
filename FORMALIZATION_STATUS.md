@@ -8,6 +8,7 @@ The modules below compile with Lean `v4.34.0-rc2` and Mathlib
 | Manuscript component | Lean artifact | Status |
 | --- | --- | --- |
 | Repeated post-entry contraction | `OneStepDescent.power_bound` | proved |
+| Taylor, stability, step-size, and PL reduction (`lem: decay`) | `TrajectoryConditions.toOneStepDescent` | proved |
 | Exponential loss decay | `OneStepDescent.exponential_bound` | proved |
 | Equation `main explicit horizon` | `paperHorizon`, `paperHorizon_terminal_bound` | proved |
 | First hit by that horizon | `hitsBy_paperHorizon`, `exists_firstHitBy` | proved |
@@ -25,9 +26,10 @@ The source theorem is **not yet fully realized for the concrete MMNN**.
 The named certificate fields make the remaining work precise:
 
 - `ExactFirstHittingCertificate.on_good` must be constructed from the actual
-  MMNN population loss and exact simultaneous GD.  It is the formal landing
-  point for the PL, Hessian, stability, and stopped-trajectory closure in
-  `lem: decay` through `thm: post entry closure`.
+  MMNN population loss and exact simultaneous GD.  Its fields are now the
+  precise Taylor descent, PL, step-size sandwich, and stability hypotheses
+  consumed by `TrajectoryConditions.toOneStepDescent`; this is the landing
+  point for `lem: decay` through `thm: post entry closure`.
 - `good_probability` must be obtained from the exact first-update/shell
   event, target parametrix and empirical ridge, conditional Gaussian split,
   and uniform spatial events.  It is not an assumed Gaussian theorem.

@@ -1,4 +1,4 @@
-import MMNNTrain.Descent
+import MMNNTrain.Trajectory
 import Mathlib.MeasureTheory.Measure.Basic
 
 /-!
@@ -74,31 +74,38 @@ quantity in `eq: main explicit horizon`.  Unlike
 derives that estimate from `paperHorizon_terminal_bound`. -/
 structure ExactFirstHittingCertificate
     {Ω : Type*} [MeasurableSpace Ω]
-    (probability : Measure Ω) (loss : Ω → ℕ → ℝ) (ε : ℝ) where
+    (probability : Measure Ω) (loss gradientSq step : Ω → ℕ → ℝ) (ε : ℝ)
+    (etaInfinity hessianBound nmu : ℝ) where
   good : Set Ω
   failure : ENNReal
   good_probability : 1 - failure ≤ probability good
-  rate : ℝ
   epsilon_pos : 0 < ε
-  rate_pos : 0 < rate
-  on_good : ∀ ω ∈ good, OneStepDescent (loss ω) rate
+  etaInfinity_pos : 0 < etaInfinity
+  nmu_pos : 0 < nmu
+  on_good : ∀ ω ∈ good,
+    TrajectoryConditions (loss ω) (gradientSq ω) (step ω)
+      etaInfinity hessianBound nmu
 
 /-- The event with the outcome-dependent explicit horizon from the source
 theorem.  The time here is post-entry, so source iterate `m` is `t + 1`. -/
 def paperFirstHittingEvent
     {Ω : Type*} [MeasurableSpace Ω]
-    {probability : Measure Ω} {loss : Ω → ℕ → ℝ} {ε : ℝ}
-    (certificate : ExactFirstHittingCertificate probability loss ε) : Set Ω :=
+    {probability : Measure Ω} {loss gradientSq step : Ω → ℕ → ℝ} {ε : ℝ}
+    {etaInfinity hessianBound nmu : ℝ}
+    (_certificate : ExactFirstHittingCertificate probability loss gradientSq step ε
+      etaInfinity hessianBound nmu) : Set Ω :=
   {ω | HitsBy (loss ω) ε
-    (paperHorizon (loss ω 0) ε certificate.rate)}
+    (paperHorizon (loss ω 0) ε (etaInfinity * nmu / 2))}
 
 /-- The exact `eq: main explicit horizon` conclusion, derived from a good
 event containing the trajectory PL/smoothness closure.  If the entry loss
 already meets the target, the time-zero post-entry iterate is selected. -/
 theorem highProbability_paperFirstHitting
     {Ω : Type*} [MeasurableSpace Ω]
-    {probability : Measure Ω} {loss : Ω → ℕ → ℝ} {ε : ℝ}
-    (certificate : ExactFirstHittingCertificate probability loss ε) :
+    {probability : Measure Ω} {loss gradientSq step : Ω → ℕ → ℝ} {ε : ℝ}
+    {etaInfinity hessianBound nmu : ℝ}
+    (certificate : ExactFirstHittingCertificate probability loss gradientSq step ε
+      etaInfinity hessianBound nmu) :
     1 - certificate.failure ≤ probability (paperFirstHittingEvent certificate) := by
   calc
     1 - certificate.failure ≤ probability certificate.good :=
@@ -108,33 +115,40 @@ theorem highProbability_paperFirstHitting
       intro ω hω
       by_cases hentry : loss ω 0 ≤ ε
       · exact ⟨0, Nat.zero_le _, hentry⟩
-      · exact hitsBy_paperHorizon (certificate.on_good ω hω)
-          certificate.epsilon_pos (lt_of_not_ge hentry) certificate.rate_pos
+      · exact (certificate.on_good ω hω).captureBy_paperHorizon
+          certificate.epsilon_pos (lt_of_not_ge hentry)
+          certificate.etaInfinity_pos certificate.nmu_pos
 
 /-- Add the deterministic power-of-log horizon from the final scalar ledger
 to obtain the headline bounded-iteration conclusion. -/
 structure UniformHorizonCertificate
     {Ω : Type*} [MeasurableSpace Ω]
-    (probability : Measure Ω) (loss : Ω → ℕ → ℝ) (ε : ℝ) where
-  exact : ExactFirstHittingCertificate probability loss ε
+    (probability : Measure Ω) (loss gradientSq step : Ω → ℕ → ℝ) (ε : ℝ)
+    (etaInfinity hessianBound nmu : ℝ) where
+  exact : ExactFirstHittingCertificate probability loss gradientSq step ε
+    etaInfinity hessianBound nmu
   horizon : ℕ
   horizon_bound : ∀ ω ∈ exact.good,
-    paperHorizon (loss ω 0) ε exact.rate ≤ horizon
+    paperHorizon (loss ω 0) ε (etaInfinity * nmu / 2) ≤ horizon
 
 /-- The fixed-horizon event corresponding to
 `eq: main hitting conclusion`. -/
 def boundedFirstHittingEvent
     {Ω : Type*} [MeasurableSpace Ω]
-    {probability : Measure Ω} {loss : Ω → ℕ → ℝ} {ε : ℝ}
-    (certificate : UniformHorizonCertificate probability loss ε) : Set Ω :=
+    {probability : Measure Ω} {loss gradientSq step : Ω → ℕ → ℝ} {ε : ℝ}
+    {etaInfinity hessianBound nmu : ℝ}
+    (certificate : UniformHorizonCertificate probability loss gradientSq step ε
+      etaInfinity hessianBound nmu) : Set Ω :=
   {ω | HitsBy (loss ω) ε certificate.horizon}
 
 /-- The manuscript's bounded-iteration conclusion follows once the final
 scalar ledger supplies a uniform upper bound on the explicit horizon. -/
 theorem highProbability_boundedFirstHitting
     {Ω : Type*} [MeasurableSpace Ω]
-    {probability : Measure Ω} {loss : Ω → ℕ → ℝ} {ε : ℝ}
-    (certificate : UniformHorizonCertificate probability loss ε) :
+    {probability : Measure Ω} {loss gradientSq step : Ω → ℕ → ℝ} {ε : ℝ}
+    {etaInfinity hessianBound nmu : ℝ}
+    (certificate : UniformHorizonCertificate probability loss gradientSq step ε
+      etaInfinity hessianBound nmu) :
     1 - certificate.exact.failure ≤
       probability (boundedFirstHittingEvent certificate) := by
   calc
@@ -146,9 +160,9 @@ theorem highProbability_boundedFirstHitting
       by_cases hentry : loss ω 0 ≤ ε
       · exact ⟨0, Nat.zero_le _, hentry⟩
       · obtain ⟨t, ht, hloss⟩ :=
-          hitsBy_paperHorizon (certificate.exact.on_good ω hω)
+          (certificate.exact.on_good ω hω).captureBy_paperHorizon
             certificate.exact.epsilon_pos (lt_of_not_ge hentry)
-            certificate.exact.rate_pos
+            certificate.exact.etaInfinity_pos certificate.exact.nmu_pos
         exact ⟨t, ht.trans (certificate.horizon_bound ω hω), hloss⟩
 
 end MMNNTrain
