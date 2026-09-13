@@ -1351,6 +1351,13 @@ high-Gram determinant/margin, and the scalar small-step condition remain
 explicit hypotheses; no probability claim or stopped-trajectory extension has
 been inferred from this deterministic composition.
 
+The scaled first-kick PL inequality can now be normalized into the exact
+`nmu * loss <= gradientSq` trajectory format whenever the explicit scalar
+identity `nmu * (1 + rho)^2 = 2 * n * (q - 2 * rho)` is supplied.  The same
+conversion preserves the capture-or-PL disjunction.  This is pure scalar
+bookkeeping, not a choice of `nmu`; proving that identity with a positive
+usable `nmu` is part of the remaining exponent and high-Gram ledger.
+
 The output-feature covariance used by that comparison is now isolated from
 the full tangent operator: it is the width-normalized finite-rank covariance
 of the direct outer-feature `L²` vectors, with exact PSD, self-adjoint, and

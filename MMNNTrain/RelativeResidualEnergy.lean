@@ -94,4 +94,31 @@ theorem relative_residual_energy_or_norm_sq_le
   exact relative_residual_energy_lower old new m q rho D G hm hrho.le hmargin
     henergy hmovement hrelative
 
+/-- Normalize a denominator-free scaled PL inequality into the standard form
+used by the trajectory theorem, provided the displayed scalar identity fixes
+the intended PL coefficient. -/
+theorem pl_of_scaled_energy_lower
+    (loss gradientSq m q rho nmu : ℝ) (hrho : 0 < rho)
+    (hscale : nmu * (1 + rho) ^ 2 = 2 * m * (q - 2 * rho))
+    (hpl : m * (q - 2 * rho) * (2 * loss) ≤ (1 + rho) ^ 2 * gradientSq) :
+    nmu * loss ≤ gradientSq := by
+  have hden : 0 < (1 + rho) ^ 2 := sq_pos_of_pos (by linarith)
+  apply le_of_mul_le_mul_left ?_ hden
+  calc
+    (1 + rho) ^ 2 * (nmu * loss) = (nmu * (1 + rho) ^ 2) * loss := by ring
+    _ = (2 * m * (q - 2 * rho)) * loss := by rw [hscale]
+    _ = m * (q - 2 * rho) * (2 * loss) := by ring
+    _ ≤ (1 + rho) ^ 2 * gradientSq := hpl
+
+/-- The standard PL normalization preserves a capture-or-PL alternative. -/
+theorem capture_or_pl_of_scaled_energy_lower
+    (loss gradientSq m q rho nmu epsilon : ℝ) (hrho : 0 < rho)
+    (hscale : nmu * (1 + rho) ^ 2 = 2 * m * (q - 2 * rho))
+    (hentry : loss ≤ epsilon ∨
+      m * (q - 2 * rho) * (2 * loss) ≤ (1 + rho) ^ 2 * gradientSq) :
+    loss ≤ epsilon ∨ nmu * loss ≤ gradientSq := by
+  rcases hentry with hcaptured | hpl
+  · exact Or.inl hcaptured
+  · exact Or.inr (pl_of_scaled_energy_lower loss gradientSq m q rho nmu hrho hscale hpl)
+
 end MMNNTrain
