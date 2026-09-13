@@ -61,6 +61,7 @@ The modules below compile with Lean `v4.34.0-rc2` and Mathlib
 | Shifted-Legendre finite Gaussian analysis | `InitializationShiftedLegendreTests.lean`, `initialization_outputAmplitudeVector_hasGaussianLaw_shiftedLegendreAnalysis` | proved: Mathlib's shifted-Legendre polynomials provide fixed continuous normalized-`L²` test families and their joint finite coefficient law; no orthogonality, projection error, or Sobolev approximation assertion |
 | Algebraic shifted-Legendre degree span | `InitializationShiftedLegendrePolynomialSpan.lean`, `mem_span_realShiftedLegendrePolynomial_of_mem_degreeLE` | proved: after mapping Mathlib's integral shifted-Legendre polynomials to `ℝ`, the first `M + 1` span every real polynomial of degree at most `M`; the evaluation-to-`L²` membership bridge remains separate |
 | Polynomial-to-`L²` Legendre membership | `InitializationShiftedLegendrePolynomialL2Span.lean`, `sourcePolynomialTestL2_mem_shiftedLegendreL2Subspace_of_mem_degreeLE` | proved: affine evaluation carries every degree-`≤ M` real polynomial into the exact scalar normalized-`L²` shifted-Legendre test subspace; no analytic error bound |
+| Polynomial candidate pointwise/`L²` API | `InitializationShiftedLegendrePolynomialL2Span.lean`, `sourcePolynomialTestL2_coeFn_ae` | proved: the affine polynomial representative agrees almost everywhere with its pointwise function and preserves zero, addition, and scalar multiplication; it exactly recovers each existing shifted-Legendre test |
 | Scalar polynomial best approximation | `InitializationShiftedLegendrePolynomialApproximation.lean`, `norm_sub_shiftedLegendreL2StarProjection_le_sourcePolynomialTestL2` | proved: for any installed orthogonal-projection instance, the scalar shifted-Legendre star projection is no farther than any degree-`≤ M` affine polynomial candidate; this does not construct a source-field candidate or bound an analytic tail |
 | Hilbert polynomial-candidate assembly | `InitializationShiftedLegendreHilbertCandidate.lean`, `sum_shiftedLegendreHilbertSingleLinearMap_sourcePolynomialTestL2_mem` | proved: the finite sum of canonical output/response injections of degree-`≤ M` scalar polynomial candidates belongs to the exact Hilbert compression subspace; no source-field approximation or analytic tail estimate |
 | Hilbert polynomial best approximation | `InitializationShiftedLegendreHilbertApproximation.lean`, `norm_sub_shiftedLegendreL2HilbertStarProjection_le_polynomialCandidate` | proved: for any installed orthogonal-projection instance, the finite Hilbert shifted-Legendre star projection is no farther than the assembled degree-`≤ M` polynomial candidate field; no source-specific candidate or error estimate |
@@ -537,8 +538,12 @@ After carrying those candidates through the Hilbert projection-minimum
 interface it is **15,852** module lines, **166** facade-import lines, and
 **230** audit lines (**16,248 Lean lines** total).
 
+After exposing the pointwise/`L²` candidate compatibility API it is
+**15,865** module lines, **166** facade-import lines, and **232** audit lines
+(**16,263 Lean lines** total).
+
 An axiom-free formalization of the entire source theorem is still estimated at
-**25,000--45,000 Lean lines**, so approximately **8,752--28,752 additional
+**25,000--45,000 Lean lines**, so approximately **8,737--28,737 additional
 lines** from this milestone.  The range is intentionally wide: the
 unformalized conditional Gaussian split, finite target parametrix/empirical
 ridge, and uniform stopped-ball tangent/Hessian analysis dominate both proof

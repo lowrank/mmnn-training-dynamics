@@ -39,17 +39,26 @@ def sourcePolynomialTestL2 (p : Polynomial ℝ) :
     Lp ℝ 2 normalizedIntervalMeasure :=
   (sourcePolynomialTest_memLpTwo p).toLp (sourcePolynomialTest p)
 
-private theorem sourcePolynomialTest_add (p q : Polynomial ℝ) :
+/-- The `L²` polynomial representative agrees almost everywhere with its
+pointwise affine evaluation. -/
+theorem sourcePolynomialTestL2_coeFn_ae (p : Polynomial ℝ) :
+    sourcePolynomialTestL2 p =ᵐ[normalizedIntervalMeasure] sourcePolynomialTest p :=
+  (sourcePolynomialTest_memLpTwo p).coeFn_toLp
+
+/-- Affine polynomial evaluation preserves addition. -/
+theorem sourcePolynomialTest_add (p q : Polynomial ℝ) :
     sourcePolynomialTest (p + q) = sourcePolynomialTest p + sourcePolynomialTest q := by
   ext x
   simp [sourcePolynomialTest]
 
-private theorem sourcePolynomialTest_smul (a : ℝ) (p : Polynomial ℝ) :
+/-- Affine polynomial evaluation preserves scalar multiplication. -/
+theorem sourcePolynomialTest_smul (a : ℝ) (p : Polynomial ℝ) :
     sourcePolynomialTest (a • p) = a • sourcePolynomialTest p := by
   ext x
   simp [sourcePolynomialTest]
 
-private theorem sourcePolynomialTestL2_zero :
+/-- The polynomial-to-`L²` map sends zero to zero. -/
+theorem sourcePolynomialTestL2_zero :
     sourcePolynomialTestL2 0 = 0 := by
   calc
     sourcePolynomialTestL2 0 = (MemLp.zero :
@@ -59,7 +68,8 @@ private theorem sourcePolynomialTestL2_zero :
       simp [sourcePolynomialTest]
     _ = 0 := MemLp.toLp_zero _
 
-private theorem sourcePolynomialTestL2_add (p q : Polynomial ℝ) :
+/-- The polynomial-to-`L²` map preserves addition. -/
+theorem sourcePolynomialTestL2_add (p q : Polynomial ℝ) :
     sourcePolynomialTestL2 (p + q) =
       sourcePolynomialTestL2 p + sourcePolynomialTestL2 q := by
   calc
@@ -73,7 +83,8 @@ private theorem sourcePolynomialTestL2_add (p q : Polynomial ℝ) :
       MemLp.toLp_add (sourcePolynomialTest_memLpTwo p)
         (sourcePolynomialTest_memLpTwo q)
 
-private theorem sourcePolynomialTestL2_smul (a : ℝ) (p : Polynomial ℝ) :
+/-- The polynomial-to-`L²` map preserves scalar multiplication. -/
+theorem sourcePolynomialTestL2_smul (a : ℝ) (p : Polynomial ℝ) :
     sourcePolynomialTestL2 (a • p) = a • sourcePolynomialTestL2 p := by
   calc
     sourcePolynomialTestL2 (a • p) =
@@ -85,7 +96,9 @@ private theorem sourcePolynomialTestL2_smul (a : ℝ) (p : Polynomial ℝ) :
     _ = a • sourcePolynomialTestL2 p :=
       MemLp.toLp_const_smul a (sourcePolynomialTest_memLpTwo p)
 
-private theorem sourcePolynomialTestL2_realShiftedLegendrePolynomial (j : ℕ) :
+/-- The polynomial representation of the `j`-th shifted-Legendre test is
+definitionally the existing `L²` test representative. -/
+theorem sourcePolynomialTestL2_realShiftedLegendrePolynomial (j : ℕ) :
     sourcePolynomialTestL2 (realShiftedLegendrePolynomial j) =
       shiftedLegendreTestL2 j := by
   rfl
