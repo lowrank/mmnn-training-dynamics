@@ -66,6 +66,7 @@ The modules below compile with Lean `v4.34.0-rc2` and Mathlib
 | Positive trigonometric target-mode means | `TrigonometricMeanZero.lean`, `normalized_integral_cos_pi_nat_eq_zero` | proved exactly as zero, with `normalized_integral_one = 1` |
 | Trigonometric target-mode cross orthogonality | `TrigonometricCrossOrthogonality.lean`, `normalized_integral_cos_pi_nat_mul_cos_pi_nat_eq_zero` | proved for distinct positive like modes and all sine-cosine mode pairs |
 | Finite target normalized mean | `TargetMean.lean`, `RealTrigPolynomial.normalized_integral_eval_eq_cosine_zero` | proved exactly as the zero-frequency cosine coefficient |
+| Positive target coefficient recovery | `TargetCoefficientRecovery.lean`, `RealTrigPolynomial.normalized_integral_eval_mul_cos_pi_succ_eq_half_cosine` | proved by exact normalized pairing with each positive sine/cosine mode |
 | Trigonometric target population-norm envelope | `TargetPopulationBounds.lean`, `populationNormSq_eval_le_coefficient_sum_sq` | proved from coefficient `ℓ¹` control |
 | Trigonometric target source-chord envelope | `TargetChordBounds.lean`, `abs_eval_sub_le_lipschitzEnvelope` | proved from finite Fourier coefficient and frequency weights |
 | MMNN residual continuity and square-integrability | `ResidualRegularity.lean`, `integrable_residual_sq_trig_normalizedIntervalMeasure` | proved |

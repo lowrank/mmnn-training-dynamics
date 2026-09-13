@@ -249,6 +249,12 @@ coefficient.  In particular, targets with vanishing constant coefficient
 have zero normalized mean.  This is a direct finite-sum consequence of the
 mode identities, not a normalization or parametrix hypothesis.
 
+Likewise, exact pairing with each positive target sine or cosine mode now
+recovers one half of the corresponding coefficient.  This uses a single
+finite expansion and the existing mode identities, avoiding an expensive
+double-sum Parseval detour.  It provides target-space coordinates for later
+parametrix work but does not establish the required covariance inversion.
+
 The target population norm is now also bounded directly by its finite
 coefficient `ℓ¹` envelope.  This is useful deterministic input for entry-loss
 bookkeeping but does not impose the source theorem's separate normalization
