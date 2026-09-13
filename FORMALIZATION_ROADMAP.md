@@ -171,6 +171,11 @@ initialized outer-weight matrix.  It deliberately covers only that `n × r`
 block; combining parameter families and proving the adaptive good event are
 still separate tasks.
 
+The initialized output-amplitude block now has the matching finite
+two-sided maximum tail.  It is a direct finite-product consequence of the
+implemented Gaussian law, not a substitute for the conditional Gaussian
+split in the entry argument.
+
 Finally, the generic certificate-to-hitting theorem is specialized to the
 actual finite-product initialization and recursively defined population-GD
 run.  Hence completing the source theorem can only mean constructing its
