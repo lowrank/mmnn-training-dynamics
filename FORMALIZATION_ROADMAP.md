@@ -634,6 +634,12 @@ probability event does not need another custom differentiation proof or a
 Legendre comparison; it must only provide the stated circle bounds with a
 radius that yields the required degree rate.
 
+The finite-order conclusion is now itself specialized: for `R > 1`, the
+circle bound for either actual outer column directly yields the compiled
+degree-`M` `H^10` tail.  The proof derives the harmless nonnegative envelope
+constant from a nonempty circle, avoiding an additional analytic hypothesis.
+Thus the only missing tail work is genuinely quantitative and simultaneous.
+
 The hidden circle bound is now explicit and deterministic: it costs the
 hidden bias plus a finite hidden-row `ℓ¹` sum weighted by
 `exp(|frequency · Im z|)`, with exactly the factor-two imaginary stretch
