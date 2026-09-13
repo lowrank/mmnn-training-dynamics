@@ -222,6 +222,11 @@ This is deliberately kept coordinatewise: a later finite norm calculation
 can count blocks once, while the missing lower shell remains a separate
 probabilistic question.
 
+For the output block, exact simultaneous-step identities already turn those
+gradient coordinates into first-kick displacements of at most `|eta|` times
+the residual scalar.  This settles the routine finite update algebra without
+assuming any sign or contraction property.
+
 Integrating the same pointwise envelope gives a deterministic population-loss
 upper bound.  It is an exact entry-energy bookkeeping tool, not a proof that
 the randomly initialized loss has the manuscript's desired small constant.
