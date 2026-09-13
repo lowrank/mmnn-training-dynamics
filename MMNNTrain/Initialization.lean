@@ -104,6 +104,24 @@ def initializationProbabilitySpace (n r : ℕ) :
     ProbabilityMeasure (InitializationCoordinate n r → ℝ) :=
   ProbabilityMeasure.pi (initializationMarginal n r)
 
+/-- Under the finite product law, projecting any coordinate has exactly its
+selected manuscript marginal. -/
+theorem initializationCoordinate_measurePreserving (n r : ℕ)
+    (i : InitializationCoordinate n r) :
+    MeasurePreserving (Function.eval i)
+      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+      (initializationMarginal n r i : Measure ℝ) := by
+  simpa only [initializationProbabilitySpace, ProbabilityMeasure.toMeasure_pi] using
+    (measurePreserving_eval (fun i => (initializationMarginal n r i : Measure ℝ)) i)
+
+/-- Equivalently, every coordinate evaluation has the prescribed standard
+Mathlib distribution. -/
+theorem initializationCoordinate_hasLaw (n r : ℕ)
+    (i : InitializationCoordinate n r) :
+    HasLaw (Function.eval i) (initializationMarginal n r i : Measure ℝ)
+      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)) :=
+  (initializationCoordinate_measurePreserving n r i).hasLaw
+
 /-- Decode a coordinate sample into the model's fixed and trainable blocks. -/
 def decodeInitialization {n r : ℕ} (z : InitializationCoordinate n r → ℝ) :
     FixedParameters n r × TrainableParameters n r :=
@@ -123,6 +141,46 @@ those named record types. -/
 def initializationRandomMap {n r : ℕ} :
     (InitializationCoordinate n r → ℝ) → FixedParameters n r × TrainableParameters n r :=
   decodeInitialization
+
+/-- Decoding returns the sampled inner frequency coordinate. -/
+theorem decodeInitialization_innerFrequency {n r : ℕ}
+    (z : InitializationCoordinate n r → ℝ) (j : Fin n) :
+    (decodeInitialization z).1.innerFrequency j = z (.innerFrequency j) := rfl
+
+/-- Decoding returns the sampled inner phase coordinate. -/
+theorem decodeInitialization_innerPhase {n r : ℕ}
+    (z : InitializationCoordinate n r → ℝ) (j : Fin n) :
+    (decodeInitialization z).1.innerPhase j = z (.innerPhase j) := rfl
+
+/-- Decoding returns the sampled outer matrix coordinate. -/
+theorem decodeInitialization_outerWeight {n r : ℕ}
+    (z : InitializationCoordinate n r → ℝ) (k : Fin n) (i : Fin r) :
+    (decodeInitialization z).1.outerWeight k i = z (.outerWeight k i) := rfl
+
+/-- Decoding returns the sampled full-period outer phase. -/
+theorem decodeInitialization_outerBias {n r : ℕ}
+    (z : InitializationCoordinate n r → ℝ) (k : Fin n) :
+    (decodeInitialization z).1.outerBias k = z (.outerBias k) := rfl
+
+/-- Decoding returns the sampled output bias. -/
+theorem decodeInitialization_outputBias {n r : ℕ}
+    (z : InitializationCoordinate n r → ℝ) :
+    (decodeInitialization z).2.outputBias = z .outputBias := rfl
+
+/-- Decoding returns the sampled output amplitude. -/
+theorem decodeInitialization_outputAmplitude {n r : ℕ}
+    (z : InitializationCoordinate n r → ℝ) (k : Fin n) :
+    (decodeInitialization z).2.outputAmplitude k = z (.outputAmplitude k) := rfl
+
+/-- Decoding returns the sampled hidden bias. -/
+theorem decodeInitialization_hiddenBias {n r : ℕ}
+    (z : InitializationCoordinate n r → ℝ) (i : Fin r) :
+    (decodeInitialization z).2.hiddenBias i = z (.hiddenBias i) := rfl
+
+/-- Decoding returns the sampled hidden weight. -/
+theorem decodeInitialization_hiddenWeight {n r : ℕ}
+    (z : InitializationCoordinate n r → ℝ) (i : Fin r) (j : Fin n) :
+    (decodeInitialization z).2.hiddenWeight i j = z (.hiddenWeight i j) := rfl
 
 end
 

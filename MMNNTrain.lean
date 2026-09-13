@@ -9,6 +9,7 @@ import MMNNTrain.FirstVariation
 import MMNNTrain.GradientInterface
 import MMNNTrain.HorizonComparison
 import MMNNTrain.Initialization
+import MMNNTrain.InitializationMarginals
 import MMNNTrain.LineNetworkRegularity
 import MMNNTrain.PopulationLoss
 import MMNNTrain.PopulationDerivativePlan
