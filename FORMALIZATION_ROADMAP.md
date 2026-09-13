@@ -432,6 +432,15 @@ action from positivity rather than silently assuming commutation.  It still
 does not construct the MMNN cutoff/resolvent, prove `K ≥ B`, provide the
 operator-order comparison, or address any empirical/random input.
 
+That aggregate lemma is now attached to one concrete source-side object: the
+direct-Taylor Euclidean Gram plus `mu I` is invertible for `mu > 0`, its unit
+inverse satisfies the exact shifted-resolvent identity, and Mathlib's
+eigenvector basis gives the cutoff estimate with the literal direct-Taylor
+eigenvalues.  The remaining scalar multiplier premise is visible.  The
+existing named high/small threshold projectors are iSup-eigenspace projections;
+the project has no equality yet between them and this eigenbasis selector, so
+this does not identify an existing projector or prove a covariance statement.
+
 There is now also a separate target-parametrix-to-covariance-ridge transfer.
 On a subspace, a defect `||f - C(Q f)|| ≤ epsilon ||f||` and the explicit
 dual-energy bound `<C(Q f),f> ≤ A <C f,f>` imply
@@ -1277,7 +1286,18 @@ shifted-Legendre library exposes the polynomials and their algebraic
 properties but not this interval integral theorem.  The next economic bridge
 is therefore a bespoke finite orthogonality/norm proof, followed by its
 componentwise lift to `S₀†S₀`; claiming the existing analysis Gram is the
-Hilbert Gram would be false.
+Hilbert Gram would be false.  The requisite new Rodrigues/change-of-variables,
+repeated-integration-by-parts, endpoint-vanishing, and factorial-normalization
+library is estimated at 2.5--5k Lean lines, followed by roughly 0.6--1.2k
+lines for the weighted `Cᵀ D C` transport and true-Gram measurability.  It is
+a genuine analytic/combinatorial block, not a short Mathlib reuse.
+
+The finite-dimensional algebra after that analytic input is already available
+generically.  Given an orthonormal basis of a projected subspace and identities
+expressing its coordinates as weighted raw coefficients, Lean reconstructs the
+orthogonal projection and proves its column Gram is exactly `Cᵀ D C`.  Thus the
+eventual Legendre proof need only provide the concrete basis and coordinate
+formula; it will not need a second projection/Gram calculation.
 
 The conditional-law transport for the regularized *analysis* action is now
 also packaged.  Given the complete non-amplitude environment, its law is the
