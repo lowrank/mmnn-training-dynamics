@@ -104,6 +104,7 @@ The modules below compile with Lean `v4.34.0-rc2` and Mathlib
 | Operator energy to concrete PL bridge | `NormalizedL2TangentEnergyBridge.lean`, `populationGradient_pl_of_normalizedL2TangentOperator_energy_lower` | proved: a supplied operator-energy lower bound gives `n μ L ≤ ‖∇L‖²`; supplying that lower bound remains open |
 | Tangent finite-dimensional reduction | `L2TangentGram*.lean`, `L2TangentRange.lean`, `L2TangentAnalysis.lean`, `TargetL2*.lean` | proved: Gram PSD and synthesis quadratic identity, finite feature-span range, exact analysis-coordinate energy, and concrete `span {1,g}` target space; no eigenvalue, target-alignment, or low-residual lower bound |
 | Output-feature covariance and residual split | `OuterFeatureL2.lean`, `OuterEmpiricalCovariance.lean`, `NetworkTargetL2Split.lean` | proved: direct outer-feature `L²` representatives, their finite normalized covariance's PSD/self-adjoint energy identity, and `residualL2 = networkL2 - targetL2`; no empirical concentration or ridge estimate |
+| Output synthesis, field decomposition, and covariance range | `OuterFeatureSynthesis.lean`, `NetworkL2OutputDecomposition.lean`, `OuterCovarianceRange.lean` | proved: exact finite outer synthesis and network expansion, and covariance range in the finite output-feature span; no spectral lower bound |
 | Exact simultaneous four-block update | `Training.lean`, `IsExactSimultaneousGD` | defined and coordinate equations proved |
 | Concrete scheduled MMNN run and its loss trace | `Run.lean`, `ScheduledMMNNRun.lossTrace` | defined and nonnegativity proved |
 | Post-entry reindexing of the exact update | `ScheduledMMNNRun.postEntry_exact_update` | proved |
@@ -183,6 +184,12 @@ Hilbert-space split `networkL2 - targetL2`.  The missing work is therefore
 not the definition of the covariance but the uniform shell-dependent
 concentration and target-ridge bound for it.
 
+The same `L²` algebra now gives the exact finite output field
+`outputBias • 1 + outerFeatureSynthesis outputAmplitude`, and the output
+covariance maps into the span of precisely those outer features.  This makes
+the finite-rank obstruction explicit: a ridge proof must control the special
+target/residual component rather than seek coercivity on all of `L²`.
+
 ## Scale estimate
 
 The line ledger counts module sources under `MMNNTrain/` **excluding** the
@@ -194,10 +201,12 @@ reduction it was 11,735 module lines, 119 facade lines, and 157 audit lines
 was 11,872 module lines, 122 facade lines, and 160 audit lines (12,154
 total).  At the current output-covariance/residual-split milestone it is
 **12,051** module lines, **125** facade-import lines, and **164** audit lines
-(**12,340 Lean lines** total).
+(**12,340 Lean lines** total).  After the synthesis/range refinement it is
+**12,194** module lines, **128** facade-import lines, and **167** audit lines
+(**12,489 Lean lines** total).
 
 An axiom-free formalization of the entire source theorem is still estimated at
-**25,000--45,000 Lean lines**, so approximately **12,660--32,660 additional
+**25,000--45,000 Lean lines**, so approximately **12,511--32,511 additional
 lines** from this milestone.  The range is intentionally wide: the
 unformalized conditional Gaussian split, finite target parametrix/empirical
 ridge, and uniform stopped-ball tangent/Hessian analysis dominate both proof

@@ -308,6 +308,14 @@ derive the shell-uniform empirical covariance comparison and target-ridge
 estimate for this operator; neither statement follows from finite-rank
 positivity alone.
 
+The exact output field is now also `bias • 1 + outerFeatureSynthesis amplitude`
+in normalized `L²`, and the output covariance maps into the span of those
+features.  Consequently the source's low-residual mechanism cannot be
+replaced by a global covariance lower bound: finite rank leaves an ambient
+orthogonal complement.  The economic next formal step is a certificate for
+the target-space component of this concrete covariance, not further generic
+range algebra.
+
 All four trainable blocks are now packaged at time one: the output block uses
 its entry threshold plus `|eta| S`, while the hidden block uses `H + |eta| T
 S`.  This is the completed deterministic upper-envelope interface for the
