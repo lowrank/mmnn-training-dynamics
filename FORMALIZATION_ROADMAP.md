@@ -485,6 +485,14 @@ Gram quadratic-form identity.  The finite deterministic spectral split is
 therefore complete; it does not by itself transfer the split to the source's
 `H^10` fields or establish conditional Gaussian independence.
 
+The null-sector transfer is now isolated without adding an analytic
+assumption.  In the current ambient `L²` realization, after coercing the
+finite compression into the ambient field, the exact identity
+`L_0 P_0 = (L_0-S_0)P_0` gives an operator-norm null bound from any supplied
+ambient compression-error bound.  This is the economic interface at which a
+future `H^10` Hilbert--Schmidt tail will enter; it is not a claim that the
+source tail has been proved in `L²` or `H^10`.
+
 The direct analytic prerequisite is more costly: Mathlib has the
 shifted-Legendre definitions but no bounded-interval `H^10` projection-tail
 or Bernstein-ellipse theorem.  The source-faithful Legendre proof must thus
@@ -496,7 +504,12 @@ formal bridge proves the exact approximation interface needed here.  In
 particular, Taylor degree membership is insufficient: the route still needs
 an inverse inequality and a best-approximation bridge to the exact Legendre
 `H^10` tail.  It is a plan, not a replacement claim for the manuscript's
-Legendre projector.
+Legendre projector.  Mathlib has the reusable `L²` best-approximation,
+degree-span, Taylor-remainder, and geometric-tail APIs, but no interval
+Sobolev norm, Legendre approximation theorem, or inverse inequality.  The
+economic analytic route is therefore to combine those existing pieces with
+one bespoke inverse inequality, keeping the nested-sine envelope event as its
+own probabilistic module.
 To use it at entry we must first prove the relevant reference curve/operator
 factors through the complementary tuple.  The manuscript instead needs a
 larger but source-faithful amplitude split: expose the non-amplitude
