@@ -1,5 +1,6 @@
 import MMNNTrain.Architecture
 import MMNNTrain.CompactDomination
+import MMNNTrain.NormalizedIntegralBounds
 import MMNNTrain.ConcreteRun
 import MMNNTrain.Descent
 import MMNNTrain.EntryMovement

@@ -20,6 +20,7 @@ contains no user axioms for the three exported theorems below. -/
 #print axioms MMNNTrain.continuous_networkFirstVariationAlong_joint
 #print axioms MMNNTrain.integrable_residual_mul_networkTangentFeature_hiddenWeight
 #print axioms MMNNTrain.exists_integrable_const_norm_bound_on_unitSquare
+#print axioms MMNNTrain.abs_integral_normalizedIntervalMeasure_le_of_abs_le
 #print axioms MMNNTrain.hasDerivAt_populationLoss_parameterPerturb
 #print axioms MMNNTrain.trainableInner_populationGradient
 #print axioms MMNNTrain.isPopulationGradientAt_populationGradient

@@ -57,6 +57,11 @@ forms are now available without an operator-theory wrapper.  The next
 operator step is to control this concrete kernel along the entry shell, not
 to introduce a second abstract kernel model.
 
+A reusable unit-mass normalized-integral envelope now turns a pointwise
+absolute bound into the same integral bound.  It is a direct invocation of
+Mathlib's norm-integral estimate and avoids repeating source-measure algebra
+in the first-kick and entry calculations.
+
 The exact population-gradient norm is now its finite product-measure
 tangent-kernel energy, after a compact-square integrability and Fubini
 argument.  This makes the later PL step a quantitative lower bound for this

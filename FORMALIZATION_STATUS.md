@@ -18,6 +18,7 @@ The modules below compile with Lean `v4.34.0-rc2` and Mathlib
 | Joint first-variation regularity and base pairing integrability | `VariationRegularity.lean` | proved |
 | Tangent-coordinate regularity and pairing integrability | `TangentIntegrability.lean` | proved |
 | Compact-source uniform domination | `CompactDomination.lean`, `exists_integrable_const_norm_bound_on_unitSquare` | proved for every jointly continuous integrand |
+| Normalized source integral scalar envelope | `NormalizedIntegralBounds.lean`, `abs_integral_normalizedIntervalMeasure_le_of_abs_le` | proved once from Mathlib's norm-integral inequality and unit source mass |
 | Differentiation-under-integral route | `PopulationDerivativePlan.lean`, `hasDerivAt_normalizedIntegral_of_dominated_loc_of_deriv_le` | Mathlib theorem specialized and instantiated for the concrete line residual |
 | Concrete population-loss directional derivative | `PopulationLossDifferentiability.lean`, `hasDerivAt_populationLoss_parameterPerturb` | proved for every continuous target |
 | Coordinatewise population gradient and tangent pairing | `PopulationGradient.lean`, `trainableInner_populationGradient` | proved for every continuous target |
