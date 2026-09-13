@@ -2249,6 +2249,12 @@ existential certificate for each fixed positive tolerance.  This is still a
 fixed-parameter existence result—not a logarithmic-width, mesh-compatible,
 or probability-rate selection.
 
+The existential witness has now been replaced by its literal scalar schedule:
+`10 + ceil(4 log((4^11 11! C_row)/tolerance))`, with
+`C_row = sqrt(11) A_row sqrt(1 + r sigma)`.  Under `sigma >= 0` it proves the
+same certificate directly.  The word “logarithmic” here is only in that
+fixed scalar amplitude; no width-uniform growth bound is claimed.
+
 The Cauchy handoff from this event is now compiled as well.  A radius-two
 source circle over `[0,1]` maps under `z |-> 2 z - 1` into the (deliberately
 loose) radius-seven disk.  Consequently the preceding event gives every
