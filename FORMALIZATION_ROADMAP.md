@@ -184,6 +184,11 @@ envelope, obtained directly from Mathlib's sine and cosine Lipschitz bounds.
 It will combine with the MMNN chord estimates in spatial regularity work; it
 does not address target-space parametrix invertibility.
 
+The residual now inherits this explicit source-chord envelope under the
+unit-frequency condition.  It is the deterministic spatial regularity input
+for later discretization and field estimates, not an empirical ridge or
+conditional Gaussian result.
+
 The outer-row Gaussian bookkeeping now includes an exact variance equality
 for every deterministic linear functional and a finite maximum-tail event
 for one row.  These are source-faithful finite-dimensional estimates.  A

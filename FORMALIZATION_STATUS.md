@@ -60,6 +60,7 @@ The modules below compile with Lean `v4.34.0-rc2` and Mathlib
 | Trigonometric target source-chord envelope | `TargetChordBounds.lean`, `abs_eval_sub_le_lipschitzEnvelope` | proved from finite Fourier coefficient and frequency weights |
 | MMNN residual continuity and square-integrability | `ResidualRegularity.lean`, `integrable_residual_sq_trig_normalizedIntervalMeasure` | proved |
 | Deterministic trigonometric residual envelope | `ResidualBounds.lean`, `abs_residual_trig_le_outputBias_add_amplitudeSum_add_coefficientSum` | proved from the network and target coefficient envelopes |
+| Deterministic trigonometric residual chord envelope | `ResidualChordBounds.lean`, `abs_residual_sub_le_network_add_target_lipschitzEnvelope` | proved from the finite network and target source-chord envelopes |
 | Deterministic trigonometric population-loss envelope | `PopulationLossBounds.lean`, `populationLoss_trig_le_outputBias_amplitude_coefficient_envelope_sq` | proved from the residual envelope and normalized source measure |
 | Exact simultaneous four-block update | `Training.lean`, `IsExactSimultaneousGD` | defined and coordinate equations proved |
 | Concrete scheduled MMNN run and its loss trace | `Run.lean`, `ScheduledMMNNRun.lossTrace` | defined and nonnegativity proved |

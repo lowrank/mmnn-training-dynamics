@@ -81,6 +81,7 @@ contains no user axioms for the three exported theorems below. -/
 #print axioms MMNNTrain.RealTrigPolynomial.abs_eval_sub_le_lipschitzEnvelope
 #print axioms MMNNTrain.integrable_residual_sq_trig_normalizedIntervalMeasure
 #print axioms MMNNTrain.abs_residual_trig_le_outputBias_add_amplitudeSum_add_coefficientSum
+#print axioms MMNNTrain.abs_residual_sub_le_network_add_target_lipschitzEnvelope
 #print axioms MMNNTrain.populationLoss_trig_le_outputBias_amplitude_coefficient_envelope_sq
 #print axioms MMNNTrain.TrajectoryConditions.toOneStepDescent
 #print axioms MMNNTrain.TrajectoryConditions.captureBy_paperHorizon
