@@ -57,44 +57,6 @@ def initializationComplexDiskLatticeFullHiddenOuterFeatureCauchySourceInitialAmp
           n r N energyBound ε W *
         (M + 1).factorial / (M - m.1).factorial) ^ 2)
 
-private theorem scaled_geometricTaylorH10Envelope_factor
-    (n M : ℕ) (A : ℝ) :
-    |(Real.sqrt (n : ℝ))⁻¹| *
-      √(∑ m : Fin 11, geometricTaylorH10DerivativeEnvelope M A (2 : ℝ)⁻¹ m ^ 2) =
-      ((2 : ℝ)⁻¹) ^ (M + 1) *
-        (|(Real.sqrt (n : ℝ))⁻¹| *
-          √(∑ m : Fin 11,
-            (((2 : ℝ)⁻¹) ^ m.1 * A * (M + 1).factorial /
-              (M - m.1).factorial) ^ 2)) := by
-  have hq : 0 ≤ ((2 : ℝ)⁻¹) ^ (M + 1) := by positivity
-  have hsum :
-      (∑ m : Fin 11, geometricTaylorH10DerivativeEnvelope M A (2 : ℝ)⁻¹ m ^ 2) =
-        (((2 : ℝ)⁻¹) ^ (M + 1)) ^ 2 *
-          ∑ m : Fin 11,
-            (((2 : ℝ)⁻¹) ^ m.1 * A * (M + 1).factorial /
-              (M - m.1).factorial) ^ 2 := by
-    calc
-      (∑ m : Fin 11, geometricTaylorH10DerivativeEnvelope M A (2 : ℝ)⁻¹ m ^ 2) =
-          ∑ m : Fin 11,
-            (((2 : ℝ)⁻¹) ^ (M + 1) *
-              (((1 / 2 : ℝ)) ^ m.1 * A * (M + 1).factorial /
-                (M - m.1).factorial)) ^ 2 := by
-          simp_rw [geometricTaylorH10DerivativeEnvelope_factor]
-      _ = ∑ m : Fin 11, (((2 : ℝ)⁻¹) ^ (M + 1)) ^ 2 *
-          (((2 : ℝ)⁻¹) ^ m.1 * A * (M + 1).factorial /
-            (M - m.1).factorial) ^ 2 := by
-          apply Finset.sum_congr rfl
-          intro m _
-          ring
-      _ = (((2 : ℝ)⁻¹) ^ (M + 1)) ^ 2 *
-          ∑ m : Fin 11,
-            (((2 : ℝ)⁻¹) ^ m.1 * A * (M + 1).factorial /
-              (M - m.1).factorial) ^ 2 := by
-          rw [Finset.mul_sum]
-  rw [hsum, Real.sqrt_mul (sq_nonneg (((2 : ℝ)⁻¹) ^ (M + 1))),
-    Real.sqrt_sq_eq_abs, abs_of_nonneg hq]
-  ring_nf
-
 /-- Each full-hidden outer-feature Cauchy column envelope has the exact
 common radius-two factor `(1 / 2)^(M + 1)`. -/
 theorem initializationComplexDiskLatticeFullHiddenOuterFeatureCauchySourceInitialAmplitudeDirectTaylorRemainderH10Envelope_factor
@@ -107,17 +69,7 @@ theorem initializationComplexDiskLatticeFullHiddenOuterFeatureCauchySourceInitia
   cases q <;>
     unfold initializationComplexDiskLatticeFullHiddenOuterFeatureCauchySourceInitialAmplitudeDirectTaylorRemainderH10Envelope
       initializationComplexDiskLatticeFullHiddenOuterFeatureCauchySourceInitialAmplitudeDirectTaylorRemainderH10ResidualEnvelope <;>
-    exact scaled_geometricTaylorH10Envelope_factor n M _
-
-private theorem sqrt_sum_sq_factor
-    {ι : Type*} [Fintype ι] (q : ℝ) (hq : 0 ≤ q) (f : ι → ℝ) :
-    √(∑ i, (q * f i) ^ 2) = q * √(∑ i, (f i) ^ 2) := by
-  have hsum : (∑ i, (q * f i) ^ 2) = q ^ 2 * ∑ i, (f i) ^ 2 := by
-    rw [Finset.mul_sum]
-    apply Finset.sum_congr rfl
-    intro i _
-    ring
-  rw [hsum, Real.sqrt_mul (sq_nonneg q), Real.sqrt_sq_eq_abs, abs_of_nonneg hq]
+    exact scaled_geometricTaylorH10Envelope_radiusTwo_factor n M _
 
 /-- The full-hidden outer-feature Cauchy `H^10` Hilbert--Schmidt envelope has
 the exact common factor `(1 / 2)^(M + 1)`. -/
@@ -131,7 +83,7 @@ theorem initializationComplexDiskLatticeFullHiddenOuterFeatureCauchySourceInitia
   unfold initializationComplexDiskLatticeFullHiddenOuterFeatureCauchySourceInitialAmplitudeDirectTaylorRemainderH10EnvelopeHSNorm
     initializationComplexDiskLatticeFullHiddenOuterFeatureCauchySourceInitialAmplitudeDirectTaylorRemainderH10ResidualEnvelopeHSNorm
   simp_rw [initializationComplexDiskLatticeFullHiddenOuterFeatureCauchySourceInitialAmplitudeDirectTaylorRemainderH10Envelope_factor]
-  apply sqrt_sum_sq_factor
+  apply sqrt_sum_sq_mul_factor
   positivity
 
 private theorem initializationComplexDiskLatticeFullHiddenOuterFeatureCauchySourceInitialAmplitudeDirectTaylorRemainderH10ResidualEnvelopeHSNorm_eq

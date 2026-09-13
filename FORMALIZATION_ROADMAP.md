@@ -2212,8 +2212,11 @@ Their standardized finite Hilbert--Schmidt aggregation is now compiled as
 well, and it has been substituted into the actual source direct-Taylor
 compression inequality with the exact input-energy factor.  Consequently the
 direct error and direct-Taylor null sector have matching row-energy operator
-bounds.  Quantitative degree calibration, covariance/ridge comparison, and
-stopped-path use for this sharper branch remain unproved.
+bounds.  The common radius-two geometric factor is now extracted from this
+envelope exactly, through reusable finite-sum lemmas shared with the earlier
+Cauchy branches; its residual remains explicit.  Quantitative degree
+calibration, covariance/ridge comparison, and stopped-path use for this
+sharper branch remain unproved.
 
 The Cauchy handoff from this event is now compiled as well.  A radius-two
 source circle over `[0,1]` maps under `z |-> 2 z - 1` into the (deliberately
