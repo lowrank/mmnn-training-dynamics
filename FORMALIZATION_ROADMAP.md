@@ -417,6 +417,15 @@ the source cutoff factor three.  It does not construct the resolvent or sum
 over the low spectral projector, and it does not establish the required
 comparison from the full tangent operator to output covariance.
 
+There is now also a separate target-parametrix-to-covariance-ridge transfer.
+On a subspace, a defect `||f - C(Q f)|| ≤ epsilon ||f||` and the explicit
+dual-energy bound `<C(Q f),f> ≤ A <C f,f>` imply
+`((1-epsilon)/A) ||f||² ≤ <C f,f>`.  The target-space specialization keeps
+both provider hypotheses visible.  It can consume a future population
+parametrix only after that construction supplies the dual-energy comparison;
+it is not the manuscript's output-covariance resolvent estimate and does not
+close the low-filter, empirical-ridge, or conditional-Gaussian steps.
+
 The exact output field is now also `bias • 1 + outerFeatureSynthesis amplitude`
 in normalized `L²`, and the output covariance maps into the span of those
 features.  Consequently the source's low-residual mechanism cannot be
