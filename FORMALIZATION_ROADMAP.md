@@ -2287,6 +2287,14 @@ finite-rank covariance approximation, but it remains one-sided information:
 without a lower spectral estimate for that high-sector Gram on the relevant
 target/residual space, it cannot supply the needed PL ridge.
 
+The same conclusion is now carried by the literal canonical initialization
+event at every `0 < delta <= 1`: with probability at least `1 - 2 delta`, the
+raw initialized output covariance has that high-sector Gram approximation at
+the selected mesh-resolved degree and the stated rank bound.  Thus the tail
+ledger and covariance approximation are synchronized on one event.  This
+still gives no lower spectrum for the random finite-rank Gram, no
+width-uniform degree calibration, and no stopped-path comparison.
+
 That comparison now has a deterministic operator-norm stability lemma.  Two
 bounded finite `L²` feature families with coordinatewise error at most
 `epsilon` have normalized covariance operators within `2 B epsilon`; for
