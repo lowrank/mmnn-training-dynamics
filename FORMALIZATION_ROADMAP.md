@@ -209,8 +209,9 @@ actual Euclidean ball-radius conclusion after its displayed scalar budget.
 The initialized outer-row covariance has also been checked entrywise: distinct
 entries have zero cross moment and the diagonal moment is the stated
 variance.  On the deterministic target side, every positive sine/cosine mode
-has its exact normalized energy `1/2`.  These are finite-dimensional inputs
-to the eventual target parametrix, not that parametrix itself.
+has its exact normalized energy `1/2` and mean zero, while the constant has
+normalized integral one.  These are finite-dimensional inputs to the eventual
+target parametrix, not that parametrix itself.
 
 The target population norm is now also bounded directly by its finite
 coefficient `ℓ¹` envelope.  This is useful deterministic input for entry-loss

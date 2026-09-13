@@ -65,6 +65,7 @@ import MMNNTrain.TargetRegularity
 import MMNNTrain.TargetPopulationBounds
 import MMNNTrain.TargetChordBounds
 import MMNNTrain.TrigonometricOrthogonality
+import MMNNTrain.TrigonometricMeanZero
 import MMNNTrain.TangentIntegrability
 import MMNNTrain.TangentBounds
 import MMNNTrain.TangentKernel
