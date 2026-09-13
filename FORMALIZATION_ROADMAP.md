@@ -860,6 +860,12 @@ implemented `sourceTaylorPolynomial`.  This removes the last affine-coordinate
 translation before outer affine-map propagation, but it makes no uniform
 supremum, outer sine, response-column, or Hilbert-field assertion.
 
+The source tail is now uniformized economically: the rescaled radius `1/2`
+and denominator lower bound yield the explicit factor
+`2 ((n : ℝ) + 1) H 2^(-(M+1))` throughout `[-1,1]`.  The next analytic layer
+is therefore a finite outer-affine summation, followed by the nonlinear outer
+sine rather than another hidden-coordinate estimate.
+
 The same scale now survives the finite combinatorial step: all hidden rows
 and any selected finite set of positive orders have the corresponding
 explicit deterministic-block union bound.  This is the maximal finite

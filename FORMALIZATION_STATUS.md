@@ -127,6 +127,7 @@ The modules below compile with Lean `v4.34.0-rc2` and Mathlib
 | Factorial all-order real tail | `InitializationFactorialCauchyAllOrderRealTail.lean`, `initialization_uniformFixedBlockHiddenTaylorDerivativeAllPositiveOrder_factorialCauchyThreshold_real_measure_le` | proved: the actual factorial all-positive hidden derivative event has its finite Gaussian `tsum` as a real-measure upper bound; combining it with an entry-event lower bound is separate |
 | Full-entry factorial hidden analytic good event | `InitializationFullEntryFactorialCauchyHiddenGoodEvent.lean`, `initializationFullEntryFactorialCauchyHiddenGoodEvent_abs_sub_taylorWithinEval_le` | proved: full entry and the factorial all-positive tail complement form a real-probability good event whose members give every actual hidden coordinate the geometric Taylor remainder; outer rows, field synthesis, rate calibration, and trajectory work remain separate |
 | Source-interval hidden Taylor tail | `InitializationFullEntryFactorialHiddenSourceTail.lean`, `initializationFullEntryFactorialCauchyHiddenGoodEvent_hiddenCoordinate_abs_sub_sourceTaylorPolynomial_le` | proved: on the full-entry factorial good event, every actual hidden coordinate has its source-interval Taylor-polynomial error at each point of `[-1,1]`; no uniform scalar simplification, outer, or field claim |
+| Uniform source hidden Taylor tail | `InitializationFullEntryFactorialHiddenUniformTail.lean`, `initializationFullEntryFactorialCauchyHiddenGoodEvent_hiddenCoordinate_abs_sub_sourceTaylorPolynomial_le_uniform` | proved: the same hidden source tail has uniform geometric envelope `2 ((n : ℝ) + 1) H 2^(-(M+1))` on `[-1,1]`; no outer affine/sine or field aggregation claim |
 | Taylor-series majorant interface | `InitializationTaylorSeriesMajorant.lean`, `abs_sub_taylorWithinEval_le_of_taylor_expansion` | proved: a central Cauchy-scale derivative envelope bounds Taylor coefficients and, with an explicit exact Taylor-series recovery premise, gives the finite geometric remainder; derivative bounds alone are not promoted to analyticity |
 | Conditional-kernel event integration | `ConditionalKernelTailIntegration.lean`, `HasCondDistrib.measure_inter_preimage_le_mul` | proved: any measurable conditional-kernel bound on a conditioning set transports to its simultaneous event probability by an exact restricted-kernel integral; it asserts no MMNN-specific tail or concentration estimate |
 | Outer-weight row conditional Gaussian law | `InitializationOuterWeightRowConditionalLaw.lean`, `initialization_outerWeightRowVector_hasCondDistrib` | proved: every initialized outer-weight row is jointly Gaussian, independent of its complete complementary coordinate tuple, and has its unconditional law as a constant conditional distribution; no analytic outer-column linear functional, tail, or adaptive assertion |
@@ -1195,11 +1196,16 @@ lines** total).  The actual hidden source polynomial now has the compiled
 pointwise remainder on the hidden analytic good event; converting it into
 uniform/outer/field estimates remains open.
 
+After uniformizing the hidden source tail, it is **24,568** module lines,
+**186** facade-import lines, and **276** audit lines (**25,030 Lean lines**
+total).  Its explicit `2^(-(M+1))` envelope is ready for finite outer-row
+summation; outer affine/sine and field closures remain open.
+
 The earlier **25,000--45,000** line estimate was a pre-tail inventory and is
 now obsolete: the current line count is close to its lower endpoint while the
 target parametrix/empirical ridge and stopped-ball tangent/Hessian certificate
 remain largely open.  The revised axiom-free estimate is **32,000--55,000
-Lean lines**, so approximately **7,022--30,022 additional lines** from this
+Lean lines**, so approximately **6,970--29,970 additional lines** from this
 milestone.  Raw line count is not semantic completion; the economic path
 remains direct finite sums, shared interval-integral lemmas, and Mathlib
 probability/analysis theorems rather than a new abstract operator layer.
@@ -1207,7 +1213,7 @@ probability/analysis theorems rather than a new abstract operator layer.
 ## Reproduce verification
 
 ```sh
-lake build MMNNTrain.InitializationFullEntryFactorialHiddenSourceTail
+lake build MMNNTrain.InitializationFullEntryFactorialHiddenUniformTail
 ```
 
 Subsequent verification is restricted to modified Lean files.  `AxiomAudit.lean`
