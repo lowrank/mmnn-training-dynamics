@@ -1730,6 +1730,14 @@ with interpolation term `sqrt(tau) * sqrt(n * 4^(m+1)) / N`.  This seals mesh
 existence and cardinality, but not a rate-compatible choice of `N`, node
 threshold, energy threshold, or orders.
 
+This real closure is now packaged as a named initialization good event: the
+almost-sure unit-frequency support intersected with the complement of the
+concrete mesh/energy bad event.  Its real probability is at least one minus
+the exact finite ledger, and membership supplies the displayed derivative
+bound uniformly over the entire source interval.  Thus the remaining issue is
+calibration of that explicit ledger and envelope, rather than an omitted
+finite-event or support-to-probability step.
+
 The random-fixed-block finite grid is now packaged as well.  Its literal
 ENNReal failure sum runs over deterministic sites, hidden rows, and selected
 positive orders, and each summand is the unconditional fixed-point Gaussian
