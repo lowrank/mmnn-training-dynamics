@@ -124,6 +124,7 @@ The modules below compile with Lean `v4.34.0-rc2` and Mathlib
 | Full-entry hidden zeroth Taylor bound | `InitializationFullEntryHiddenZeroTaylorBound.lean`, `fullEntryEvent_hidden_zeroTaylorDerivative_norm_le` | proved: the existing full-entry coordinate event bounds every actual source-rescaled hidden value at the Taylor center by `((n : ℝ) + 1) * H`; no new probability, positive-order, circle, or outer claim |
 | Full-entry factorial hidden geometric tail | `InitializationFullEntryHiddenGeometricTail.lean`, `fullEntryEvent_factorialCauchyHidden_abs_sub_taylorWithinEval_le` | proved: full entry plus avoidance of the all-positive factorial Cauchy event yields the actual hidden-coordinate geometric Taylor remainder; the intersection probability and all outer/field propagation remain separate |
 | Good-event/tail intersection lower bound | `MeasureRealIntersectionTailLowerBound.lean`, `measureReal_inter_compl_lower_of_measure_le` | proved: in a finite measure space, any good-event lower bound and tail-event upper bound give the standard lower bound for their intersection with the tail complement; no independence or MMNN-specific probability claim |
+| Factorial all-order real tail | `InitializationFactorialCauchyAllOrderRealTail.lean`, `initialization_uniformFixedBlockHiddenTaylorDerivativeAllPositiveOrder_factorialCauchyThreshold_real_measure_le` | proved: the actual factorial all-positive hidden derivative event has its finite Gaussian `tsum` as a real-measure upper bound; combining it with an entry-event lower bound is separate |
 | Taylor-series majorant interface | `InitializationTaylorSeriesMajorant.lean`, `abs_sub_taylorWithinEval_le_of_taylor_expansion` | proved: a central Cauchy-scale derivative envelope bounds Taylor coefficients and, with an explicit exact Taylor-series recovery premise, gives the finite geometric remainder; derivative bounds alone are not promoted to analyticity |
 | Conditional-kernel event integration | `ConditionalKernelTailIntegration.lean`, `HasCondDistrib.measure_inter_preimage_le_mul` | proved: any measurable conditional-kernel bound on a conditioning set transports to its simultaneous event probability by an exact restricted-kernel integral; it asserts no MMNN-specific tail or concentration estimate |
 | Outer-weight row conditional Gaussian law | `InitializationOuterWeightRowConditionalLaw.lean`, `initialization_outerWeightRowVector_hasCondDistrib` | proved: every initialized outer-weight row is jointly Gaussian, independent of its complete complementary coordinate tuple, and has its unconditional law as a constant conditional distribution; no analytic outer-column linear functional, tail, or adaptive assertion |
@@ -1173,8 +1174,14 @@ lines** total).  The standard final probability composition is reusable; it
 still needs the factorial-tail real upper bound and the existing full-entry
 lower bound as inputs.
 
+After converting the factorial all-order tail to real measure, it is
+**24,390** module lines, **186** facade-import lines, and **276** audit lines
+(**24,852 Lean lines** total).  Both sides of the hidden-event probability
+composition are now available as interfaces; their MMNN intersection is the
+next direct assembly.
+
 An axiom-free formalization of the entire source theorem is still estimated at
-**25,000--45,000 Lean lines**, so approximately **189--20,189 additional
+**25,000--45,000 Lean lines**, so approximately **148--20,148 additional
 lines** from the current milestone.  The range is intentionally wide: the
 unformalized conditional Gaussian split, finite target parametrix/empirical
 ridge, and uniform stopped-ball tangent/Hessian analysis dominate both proof
@@ -1185,7 +1192,7 @@ rather than a new abstract operator layer.
 ## Reproduce verification
 
 ```sh
-lake build MMNNTrain.MeasureRealIntersectionTailLowerBound
+lake build MMNNTrain.InitializationFactorialCauchyAllOrderRealTail
 ```
 
 Subsequent verification is restricted to modified Lean files.  `AxiomAudit.lean`

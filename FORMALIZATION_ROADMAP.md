@@ -842,6 +842,11 @@ an entry-event lower bound minus a tail-event upper bound controls the
 intersection with the tail complement, with no fictitious independence
 assumption.  Supplying its two MMNN inputs is the next narrow task.
 
+The all-order factorial tail is now supplied in real-measure form as well:
+its finite Gaussian `tsum` upper-bounds the actual derivative event under the
+initialization law.  The existing full-entry lower bound is the only remaining
+input to the compiled intersection lemma.
+
 The same scale now survives the finite combinatorial step: all hidden rows
 and any selected finite set of positive orders have the corresponding
 explicit deterministic-block union bound.  This is the maximal finite
