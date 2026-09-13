@@ -89,6 +89,7 @@ The modules below compile with Lean `v4.34.0-rc2` and Mathlib
 | Full entry hidden-coordinate gradient envelopes | `InitializationFullEntryHiddenGradientBounds.lean`, `fullEntryEvent_abs_decodedPopulationGradient_hiddenWeight_le` | proved as `(n A W) (B + n A + coefficientSum)` by the shared integral envelope; no gradient-norm conclusion |
 | Full entry first-kick output-coordinate movement | `InitializationFirstKickOutputMovement.lean`, `fullEntryEvent_abs_populationGradientStep_outputAmplitude_displacement_le` | proved as `|η| (B + n A + coefficientSum)` from exact update algebra; no shell claim |
 | Full entry first-kick hidden-coordinate movement | `InitializationFirstKickHiddenMovement.lean`, `fullEntryEvent_abs_hiddenCoordinate_populationGradientStep_sub_le` | proved as `2 n |η| (n A W) (B + n A + coefficientSum)` from the exact inner-kernel identity; upper bound only |
+| Full entry post-kick output-block envelopes | `InitializationFirstKickOutputBounds.lean`, `fullEntryEvent_abs_populationGradientStep_outputAmplitude_le` | proved as entry bounds plus the exact movement scalar; no post-kick regularity or lower bound |
 | Exact simultaneous four-block update | `Training.lean`, `IsExactSimultaneousGD` | defined and coordinate equations proved |
 | Concrete scheduled MMNN run and its loss trace | `Run.lean`, `ScheduledMMNNRun.lossTrace` | defined and nonnegativity proved |
 | Post-entry reindexing of the exact update | `ScheduledMMNNRun.postEntry_exact_update` | proved |

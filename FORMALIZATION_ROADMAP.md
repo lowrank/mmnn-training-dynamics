@@ -233,6 +233,11 @@ coefficientSum)`.  The factor two is the existing elementary kernel bound;
 this is a deterministic movement ceiling, not the positive lower displacement
 or random shell separation used in the manuscript.
 
+Combining the output-coordinate movements with their entry bounds now gives
+post-kick output-bias and amplitude envelopes.  This is the economical
+precondition for later time-one residual regularity: no network expansion or
+new integration theorem is needed to carry the output block across the kick.
+
 Integrating the same pointwise envelope gives a deterministic population-loss
 upper bound.  It is an exact entry-energy bookkeeping tool, not a proof that
 the randomly initialized loss has the manuscript's desired small constant.
