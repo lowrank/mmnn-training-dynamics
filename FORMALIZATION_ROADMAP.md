@@ -700,9 +700,14 @@ proxy without losing the zero case to a vacuous sub-Gaussian denominator.
 That split now gives the exact useful deterministic conclusion: on
 unit-frequency support, every fixed-block positive-order hidden derivative
 has the one-row tail with variance scale `4^m / 3`.  This is the first tail
-whose right-hand side is uniform in the fixed block; the conditional kernel
-and integration interfaces can now transport it once this specialization is
-stated at the kernel level.
+whose right-hand side is uniform in the fixed block; the conditional-kernel
+and integration interfaces isolate the remaining probability transport.
+
+That conditional specialization is now compiled: on the measurable
+unit-frequency subset of the uniform fixed block, the named conditional
+kernel has precisely the same one-row/order `4^m / 3` tail.  The next
+probability step is purely measure-theoretic integration of this kernel bound;
+only then does the selected finite order/row union need a conditional version.
 
 The same scale now survives the finite combinatorial step: all hidden rows
 and any selected finite set of positive orders have the corresponding
