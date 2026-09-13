@@ -4447,6 +4447,17 @@ It does not itself compare the determinant with the fifth singular value:
 Mathlib currently provides neither the required adjoint singular-value
 identity nor the needed quantitative perturbation theorem.
 
+The determinant part now has an explicit spectral consequence independent of
+that missing singular-value API.  The reusable finite `5 × 5` PSD lemma proves
+that `d <= det G` and `tr G <= T` force every row-Gram eigenvalue to be at
+least `d / T^4`.  Applied to the literal trigonometric Gram and its proved
+trace bound gives the concrete margin `delta / 625` for all five row-Gram
+eigenvalues.  This is a quantitative covariance certificate, not yet a
+replacement for the existing small-ball theorem's singular-value premise:
+one still needs either the finite Euclidean identification with `H H†` and a
+direct codomain-eigenvalue small-ball interface, or a proved comparison with
+the current `H.singularValues` API.
+
 The full-entry lower-residual ledger is now instantiated with this determinant
 event rather than an abstract measurable set.  Its sole margin hypothesis is
 the pointwise implication from the displayed determinant threshold to the
