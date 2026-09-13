@@ -4376,6 +4376,15 @@ particular, the present unscaled shifted-Legendre functions still need an
 explicit normalization/orthogonality certificate before the Bessel transfer
 to the literal residual norm can be instantiated.
 
+The normalization mismatch is now removed at the interface level.  The
+canonical tests `sqrt (2m + 1) • shiftedLegendreTestL2 m`, their fixed finite
+Gaussian analysis, and the joint measurability of their residual-test norm
+are compiled.  The normalized residual vector is exactly the coordinatewise
+scalar rescaling of the prior finite test vector.  What remains is the exact
+orthonormality proof for this intended family and the corresponding rescaled
+finite-matrix fifth-margin certificate; neither is inferred merely from the
+classical name “shifted Legendre.”
+
 The residual floor itself is now a named initialized shell event.  Its
 complement is formally contained in the closed small-residual event, so the
 finite-test conditional small-ball theorem supplies its exact failure charge
