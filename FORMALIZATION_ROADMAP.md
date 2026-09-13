@@ -1444,6 +1444,14 @@ finite derivative/factorial expression.  This is the right economical
 input for a degree calibration; no logarithmic choice is asserted until the
 remaining expression and threshold dependence are controlled.
 
+The factorization and spectral handoff are now complete at finite level.  The
+whole Hilbert--Schmidt envelope factors as `(1/2)^(M+1)` times one explicit
+residual, and the source operator on the direct-Taylor null projection is
+bounded by that envelope on full entry.  On the target side the relevant
+space is literally represented by two centered coordinates and has rank at
+most two.  The proof still needs a quantitative residual/degree estimate and
+the genuinely new covariance and stopped-dynamics arguments.
+
 Three independent finite closures now make the remaining large steps more
 specific.  The full-entry Gaussian budget is bounded by its exact charged
 coordinate count times a common tail cap; a nonzero positive target Fourier

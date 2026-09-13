@@ -1352,11 +1352,20 @@ and operator norm by the assembled envelope.  The residual finite
 factorial/threshold expression still requires a justified degree schedule;
 this does not establish covariance, ridge, or GD descent.
 
+After factoring the full field and transferring its error to the direct
+null sector, it is **27,009** module lines, **186** facade-import lines, and
+**276** audit lines (**27,471 Lean lines** total).  The entire Cauchy
+Hilbert--Schmidt envelope is exactly `(1/2)^(M+1)` times a finite residual,
+and it bounds the actual source operator on the direct Taylor null
+projection.  The target subspace is also formally rank at most two in the
+centered basis.  Quantitative control of the residual, covariance/ridge, and
+the stopped GD theorem remain open.
+
 The earlier **25,000--45,000** line estimate was a pre-tail inventory and is
 now obsolete: the current line count is close to its lower endpoint while the
 target parametrix/empirical ridge and stopped-ball tangent/Hessian certificate
 remain largely open.  The revised axiom-free estimate is **32,000--55,000
-Lean lines**, so approximately **5,189--28,189 additional lines** from this
+Lean lines**, so approximately **4,991--27,991 additional lines** from this
 milestone.  Raw line count is not semantic completion; the economic path
 remains direct finite sums, shared interval-integral lemmas, and Mathlib
 probability/analysis theorems rather than a new abstract operator layer.
@@ -1376,6 +1385,9 @@ lake build MMNNTrain.InitializationFullEntryFactorialExponentProbability
 lake build MMNNTrain.InitializationFullEntryComplexTaylorH10EnvelopeFactor
 lake build MMNNTrain.TargetCenteredCoordinateCoercivity
 lake build MMNNTrain.InitializationFullEntryDirectTaylorEuclideanErrorCauchy
+lake build MMNNTrain.InitializationFullEntryComplexTaylorH10EnvelopeHSFactor
+lake build MMNNTrain.TargetCenteredFiniteRank
+lake build MMNNTrain.InitializationFullEntryDirectTaylorNullCauchy
 ```
 
 Subsequent verification is restricted to modified Lean files.  `AxiomAudit.lean`
