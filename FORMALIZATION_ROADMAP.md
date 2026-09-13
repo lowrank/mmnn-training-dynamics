@@ -2195,8 +2195,10 @@ premise used by the existing complex Cauchy theorem.  Thus every output and
 response column has a geometric `H^10` direct-Taylor tail at amplitudes
 `exp(phaseEnvelope)` and `sqrt(sigma) exp(phaseEnvelope)`, respectively.
 Their standardized finite Hilbert--Schmidt aggregation is now compiled as
-well.  The direct-compression transfer and quantitative degree calibration
-for this sharper branch remain unproved.
+well, and it has been substituted into the actual source direct-Taylor
+compression inequality with the exact input-energy factor.  Quantitative
+degree calibration, covariance/ridge comparison, and stopped-path use for
+this sharper branch remain unproved.
 
 The Cauchy handoff from this event is now compiled as well.  A radius-two
 source circle over `[0,1]` maps under `z |-> 2 z - 1` into the (deliberately
