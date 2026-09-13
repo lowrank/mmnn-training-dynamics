@@ -3638,6 +3638,13 @@ This is the economical route from uniform deterministic overlap estimates to
 a net failure budget; no such net or uniform overlap estimates have been
 proved.
 
+For an external finite family in the `L²` unit ball, the finite-union theorem
+now removes that cap as well.  The common separation simplifies to
+`m + n * lower < mass`, and a uniform total overlap-energy lower bound yields
+the literal sum of `m`-power tails.  This is the form a normalized finite net
+would consume, but the net and the required uniform energy lower bound are
+still absent.
+
 The finite five-score initialization ledger now closes at the literal
 nonlinear score, under one explicitly named frozen-factor certificate.  The
 factorial full-entry event and its countable all-positive-order tail are
