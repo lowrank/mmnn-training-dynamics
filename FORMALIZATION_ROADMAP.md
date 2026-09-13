@@ -1329,6 +1329,12 @@ probability loss.  This is a useful nonlinear propagation step but not a
 polynomial approximation: the remaining outer analytic Taylor/field route
 cannot be omitted.
 
+The matching outer-weight cosine response is now also transferred directly:
+the entry outer-weight cap multiplies Mathlib's cosine-Lipschitz phase error.
+This supplies a concrete pointwise response-column comparison for the
+tangent field, while carefully retaining the separate missing step from the
+cosine of a hidden-polynomial phase to a finite outer approximation.
+
 ## Verification policy
 
 - Each modified Lean module is checked directly with its own `lake build`
