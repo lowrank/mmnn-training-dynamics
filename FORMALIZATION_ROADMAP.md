@@ -174,6 +174,11 @@ probability.  This is an economical interface for later uniform spatial
 estimates: it carries the already-proved entry upper bounds and compact fixed
 parameters, but not the missing shell lower bound.
 
+On that same packaged event the exact decoded network and residual source
+chord bounds now hold pointwise.  This reuses the existing finite chord
+calculation instead of reproving it under a new event; it still leaves the
+quantitative chord lower bound and conditional Gaussian field estimate open.
+
 Integrating the same pointwise envelope gives a deterministic population-loss
 upper bound.  It is an exact entry-energy bookkeeping tool, not a proof that
 the randomly initialized loss has the manuscript's desired small constant.

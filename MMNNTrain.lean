@@ -23,6 +23,7 @@ import MMNNTrain.InitializationOutputBlockGoodEvent
 import MMNNTrain.InitializationBasicEntryEvent
 import MMNNTrain.InitializationBasicEntryCrossBounds
 import MMNNTrain.InitializationBasicEntryUniformSupport
+import MMNNTrain.InitializationBasicEntryUniformChord
 import MMNNTrain.InitializationIndependence
 import MMNNTrain.InitializationCrossMoments
 import MMNNTrain.InitializationLinearTails
