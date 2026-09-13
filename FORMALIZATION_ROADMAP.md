@@ -580,6 +580,14 @@ that this displayed expression is at most `n^-20` for admissible thresholds
 and a concrete degree `M`; its proof must audit the ordered-partition growth
 instead of borrowing the unformalized Bernstein-ellipse argument.
 
+The direct finite compression is also now tied exactly to the actual source
+operator: componentwise, `L₀ ξ - T_M ξ` is the finite sum of standardized
+amplitudes times the concrete direct-Taylor remainder columns, and those
+coordinate identities assemble in the source `L²` field.  This is the correct
+algebraic handoff for an eventual synthesis/HS inequality.  It does not yet
+assert an `H^10` norm of the amplitude synthesis; that needs a separate
+finite-column argument rather than a coordinate rewrite.
+
 For each scalar component, the degree-span bridge now also instantiates that
 minimum directly: the shifted-Legendre star-projection error is bounded by
 the error of any affine degree-`≤ M` polynomial candidate.  This avoids a

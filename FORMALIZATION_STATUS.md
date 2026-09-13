@@ -79,6 +79,7 @@ The modules below compile with Lean `v4.34.0-rc2` and Mathlib
 | Actual initialized amplitude field-coordinate tails | `InitializationAmplitudeTaylorField.lean`, `norm_sub_outerFeatureSynthesis_sourceTaylorPolynomialTestL2_le` | proved: the output synthesis and every genuine hidden-bias tangent-coordinate `L²` response synthesis inherit the explicit amplitude-weighted Taylor envelopes; finite-Hilbert candidate assembly and the random coefficient-event bound remain separate |
 | Complete initialized Hilbert Taylor tail | `InitializationAmplitudeHilbertTaylorTail.lean`, `norm_sub_initialAmplitudeL2HilbertLinearMap_initializedAmplitudeTaylorHilbertCandidate_le` | proved: one explicit degree-`≤ M` candidate belongs to the exact `PiLp` shifted-Legendre subspace and bounds the genuine initialized amplitude Hilbert field by the output-plus-all-response Taylor envelope; entry-event coefficient control is supplied separately |
 | Direct finite Taylor source compression | `InitializationDirectTaylorCompression.lean`, `finrank_range_sourceInitialAmplitudeDirectTaylorL2HilbertCompression` | proved: an environment-first map linear in standardized amplitudes assembles the actual output/response Taylor polynomials into the finite degree-`≤ M` Hilbert subspace, with rank at most `(r+1)(M+1)`; it is not the orthogonal Legendre projector and has no error, `H^10`, rate, or spectral-measurability claim |
+| Source/direct-Taylor error identity | `InitializationSourceDirectTaylorBridge.lean`, `sourceInitialAmplitudeL2Hilbert_sub_directTaylorCompression_eq_sum` | proved: the actual source `L²` map minus the direct finite Taylor compression is exactly the standardized finite amplitude synthesis of the concrete output/response Taylor-remainder columns, with the pointwise remainder identified almost everywhere; no `H^10` synthesis, probability, rate, or projection identity |
 | Full-entry direct Taylor `H^10` column tails | `InitializationFullEntryH10TaylorTail.lean`, `fullEntryEvent_normalizedIntervalH10Norm_sub_outerFeature_sourceTaylorPolynomial_le` | proved: the full-entry coordinate thresholds replace all actual outer/response derivative envelopes by deterministic finite `H^10` direct-Taylor bounds, column by column; no field aggregation, Legendre projection, analytic rate, or `n^-20` assertion |
 | Direct-Taylor source-column `H^10` Hilbert--Schmidt assembly | `InitializationDirectTaylorH10Field.lean`, `sourceInitialAmplitudeDirectTaylorRemainderH10JetHSNorm_le` | proved: all actual output/response direct-Taylor remainder jets, including their exact `n^(-1/2)` source normalization, have a finite deterministic `H^10` Hilbert--Schmidt bound by the sum of their explicit envelopes; no amplitude synthesis/operator action, probability, rate, or projection identity |
 | Full-entry direct-Taylor source `H^10` Hilbert--Schmidt tail | `InitializationFullEntryDirectTaylorH10Field.lean`, `fullEntryEvent_sourceInitialAmplitudeDirectTaylorRemainderH10JetHSNorm_le` | proved: the finite source-normalized direct-Taylor remainder HS sum is bounded on the full-entry event by an explicit threshold-only envelope; no analytic degree rate, probability statement, or Legendre assertion |
@@ -828,8 +829,14 @@ Hilbert--Schmidt sum, it is **19,275** module lines, **186** facade-import
 lines, and **276** audit lines (**19,737 Lean lines** total).  The remaining
 tail issue is now the explicit threshold/degree asymptotic, not field assembly.
 
+After identifying the actual source-map/direct-Taylor difference with its
+finite standardized remainder-column synthesis, it is **19,501** module
+lines, **186** facade-import lines, and **276** audit lines (**19,963 Lean
+lines** total).  This joins the finite compression to the real source map in
+`L²`; an `H^10` synthesis/operator realization remains separate.
+
 An axiom-free formalization of the entire source theorem is still estimated at
-**25,000--45,000 Lean lines**, so approximately **5,263--25,263 additional
+**25,000--45,000 Lean lines**, so approximately **5,037--25,037 additional
 lines** from this milestone.  The range is intentionally wide: the
 unformalized conditional Gaussian split, finite target parametrix/empirical
 ridge, and uniform stopped-ball tangent/Hessian analysis dominate both proof
@@ -840,7 +847,7 @@ rather than a new abstract operator layer.
 ## Reproduce verification
 
 ```sh
-lake build MMNNTrain.InitializationFullEntryDirectTaylorH10Field
+lake build MMNNTrain.InitializationSourceDirectTaylorBridge
 ```
 
 Subsequent verification is restricted to modified Lean files.  `AxiomAudit.lean`
