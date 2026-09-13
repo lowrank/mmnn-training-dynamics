@@ -57,6 +57,15 @@ theorem sourceShiftedLegendreAnalysisGramRidge_posDef {n r M : ℕ}
     (sourceShiftedLegendreAnalysisGram_posSemidef (M := M) e)
     (Matrix.PosDef.one.smul hmu)
 
+/-- A positive ridge has nonzero determinant, hence its total matrix inverse
+is a genuine two-sided inverse. -/
+theorem isUnit_det_sourceShiftedLegendreAnalysisGramRidge {n r M : ℕ}
+    (e : NonAmplitudeEnvironment n r) {mu : ℝ} (hmu : 0 < mu) :
+    IsUnit (sourceShiftedLegendreAnalysisGramRidge (M := M) e mu).det :=
+  (isUnit_iff_ne_zero).mpr <|
+    ne_of_gt (Matrix.PosDef.det_pos
+      (sourceShiftedLegendreAnalysisGramRidge_posDef (M := M) e hmu))
+
 private theorem measurable_matrix_inv {m : Type*} [Fintype m] [DecidableEq m] :
     Measurable (Inv.inv : Matrix m m ℝ → Matrix m m ℝ) := by
   rw [show (Inv.inv : Matrix m m ℝ → Matrix m m ℝ) =
@@ -82,6 +91,20 @@ def sourceShiftedLegendreAnalysisGramRidgeApply {n r M : ℕ}
     (e : NonAmplitudeEnvironment n r) (mu : ℝ) (xi : Fin n → ℝ) : Fin n → ℝ :=
   fun k => ∑ l,
     (sourceShiftedLegendreAnalysisGramRidge (M := M) e mu)⁻¹ k l * xi l
+
+/-- The positive-ridge action solves the corresponding finite linear system
+exactly. -/
+theorem sourceShiftedLegendreAnalysisGramRidge_mulVec_apply {n r M : ℕ}
+    (e : NonAmplitudeEnvironment n r) {mu : ℝ} (hmu : 0 < mu)
+    (xi : Fin n → ℝ) :
+    (sourceShiftedLegendreAnalysisGramRidge (M := M) e mu).mulVec
+      (sourceShiftedLegendreAnalysisGramRidgeApply (M := M) e mu xi) = xi := by
+  change (sourceShiftedLegendreAnalysisGramRidge (M := M) e mu).mulVec
+    (((sourceShiftedLegendreAnalysisGramRidge (M := M) e mu)⁻¹).mulVec xi) = xi
+  rw [Matrix.mulVec_mulVec,
+    Matrix.mul_nonsing_inv _
+      (isUnit_det_sourceShiftedLegendreAnalysisGramRidge (M := M) e hmu),
+    Matrix.one_mulVec]
 
 theorem measurable_uncurry_sourceShiftedLegendreAnalysisGramRidgeApply
     {n r M : ℕ} (mu : ℝ) :
