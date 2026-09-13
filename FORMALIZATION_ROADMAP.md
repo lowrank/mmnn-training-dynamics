@@ -1997,6 +1997,14 @@ or probabilistic estimate is used.  This is still only the field envelope:
 substitution into the source compression inequality, quantitative degree
 calibration, covariance, and stopped-path conclusions remain separate.
 
+That field envelope is now substituted into the actual source direct-Taylor
+compression inequality.  On the radius-seven event, the squared compression
+error is at most the Euclidean input energy times the squared explicit
+full-hidden Cauchy Hilbert--Schmidt envelope.  This is a deterministic
+operator handoff, not a degree choice or a small-error claim; the remaining
+analytic step is to simplify and calibrate that scalar envelope before the
+separate covariance and trajectory work.
+
 Three independent finite closures now make the remaining large steps more
 specific.  The full-entry Gaussian budget is bounded by its exact charged
 coordinate count times a common tail cap; a nonzero positive target Fourier
