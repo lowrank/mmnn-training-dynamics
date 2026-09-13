@@ -671,6 +671,12 @@ sum estimate, rather than a new concentration layer.  It identifies the
 uniform conditional tail scale but does not itself apply the conditional
 kernel, union over orders or a circle net, or propagate through outer columns.
 
+The same scale has now been transferred to the decoded initialization law:
+the unit-frequency support event makes it hold almost everywhere for every
+fixed Taylor order.  This removes a support bookkeeping step from the future
+transport, but an almost-everywhere variance bound is not a conditional tail
+inequality and supplies none of the required simultaneous control.
+
 The deterministic growth input for such a bound is now also explicit:
 `‖sin z‖ ≤ exp |Im z|`, with a finite weighted-sum corollary.  This is the
 economical replacement for a new complex-analysis library layer.  It leaves
