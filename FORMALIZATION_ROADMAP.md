@@ -502,6 +502,13 @@ kept separate: componentwise field membership, an analytic norm estimate, the
 interval `H^10` realization, and the inverse inequality are not supplied by
 this `L²` lemma.
 
+For each scalar component, the degree-span bridge now also instantiates that
+minimum directly: the shifted-Legendre star-projection error is bounded by
+the error of any affine degree-`≤ M` polynomial candidate.  This avoids a
+second projection proof when the analytic candidate is eventually available;
+it does not turn scalar candidates into the simultaneous output/response
+Hilbert-field candidate required by the source.
+
 For every fixed non-amplitude environment, the Gaussian part of the displayed
 finite split is now a direct Mathlib consequence rather than a new
 probability development.  The standardized Euclidean vector has covariance
