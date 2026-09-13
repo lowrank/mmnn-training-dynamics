@@ -2148,6 +2148,13 @@ mesh's named degree.  This keeps the general probability/degree interface
 reusable; turning it into a width-dependent failure rate remains a separate
 scalar calibration.
 
+Those five premises are now discharged in that logarithmic-degree theorem
+whenever `0 < delta <= 1`: nonzero widths, positive interpolation slack, and
+positive tolerance directly yield the canonical event with probability
+`1 - 2 delta` and both source tail bounds.  The remaining issue is not finite
+union algebra, but selecting `delta`, `D`, and the resulting mesh-dependent
+degree within the manuscript's simultaneous width-rate ledger.
+
 At that same general-`delta` degree, the event also carries the high-sector
 source approximation: for any positive spectral threshold `tau`, its residual
 is at most `tolerance + tau` and its range rank is at most
