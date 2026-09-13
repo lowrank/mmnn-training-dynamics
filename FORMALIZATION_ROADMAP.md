@@ -617,6 +617,15 @@ for a future direct-Taylor threshold split; it does not create threshold
 projectors, prove their environment measurability, or compare them with the
 existing shifted-Legendre spectral construction.
 
+That threshold split is now constructed deterministically from the symmetric
+Gram eigenspaces.  The high (`τ² ≤ s`), small (`0 < s < τ²`), and null (`s=0`)
+subspaces cover the amplitude space; the active high-plus-small space lies in
+the Gram range and has rank at most `(r + 1)(M + 1)`.  Their orthogonal
+projectors are available, and the null projector is annihilated by the direct
+compression.  The next spectral obligation is specifically environment
+measurability of these projectors (then a Gaussian split); no tail rate or
+Legendre comparison was introduced to obtain this algebraic closure.
+
 For each scalar component, the degree-span bridge now also instantiates that
 minimum directly: the shifted-Legendre star-projection error is bounded by
 the error of any affine degree-`≤ M` polynomial candidate.  This avoids a
