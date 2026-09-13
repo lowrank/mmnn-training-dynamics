@@ -124,6 +124,31 @@ theorem frozenCosineCovariance_quadratic_lower_on_subtype_of_not_mem_netAmplitud
     apply hz
     exact Set.mem_union_left _ hcov
 
+/-- A unit net in a subspace has the joint covariance-and-amplitude Chernoff
+budget whenever its coerced directions have the required overlap energy. -/
+theorem initialization_frozenCosineCovariance_subtypeNetAmplitudeBadEvent_chernoff_of_sum_lower
+    (U : Submodule ℝ (Lp ℝ 2 normalizedIntervalMeasure)) {ι : Type u} [Fintype ι]
+    (n r M m : ℕ) (hn : n ≠ 0) (e : OuterWeightMatrixEnvironment n r)
+    (A : Fin n → Fin r → ℝ) (net : ι → U)
+    (threshold B c lower mass : ℝ) (hB : 0 ≤ B) (hc : 0 ≤ c) (hlower : 0 ≤ lower)
+    (hunit : ∀ i, ‖net i‖ = 1)
+    (hmass : ∀ i, mass ≤ ∑ k,
+      (inner ℝ
+        (outerWeightMatrixEnvironmentFrozenHiddenTaylorCosineFeatureL2 n r M e A k)
+        (net i : Lp ℝ 2 normalizedIntervalMeasure)) ^ 2)
+    (hseparation : (m : ℝ) + (n : ℝ) * lower < mass) :
+    (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).real
+      (initializationFrozenHiddenTaylorStandardizedCosineCovarianceNetAmplitudeBadEvent
+        n r M e A (fun i ↦ (net i : Lp ℝ 2 normalizedIntervalMeasure)) threshold B) ≤
+      (∑ _i : ι, Real.exp (c * threshold / 2) *
+        (Real.sqrt (1 + c * lower * (1 / 3 : ℝ)))⁻¹ ^ m) +
+      ∑ _k : Fin n, 2 * Real.exp (-B ^ 2 / (2 * (1 / 3 : ℝ))) := by
+  apply initialization_frozenCosineCovariance_netAmplitudeBadEvent_chernoff_of_sum_lower
+    n r M m hn e A (fun i ↦ (net i : Lp ℝ 2 normalizedIntervalMeasure))
+    threshold B c lower mass hB hc hlower ?_ hmass hseparation
+  intro i
+  simpa using (le_of_eq (hunit i))
+
 end
 
 end MMNNTrain

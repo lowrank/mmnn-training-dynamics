@@ -3771,6 +3771,14 @@ The failure budget still needs to be specialized to the subtype net's overlap
 energy, and a projection-tail argument is still needed before any ambient
 unit-sphere conclusion can follow.
 
+The joint Chernoff ledger is now specialized to subtype-valued unit nets.  The
+coerced net directions satisfy the existing unit-ball input automatically, so
+the exact covariance Chernoff sum plus amplitude-tail sum bounds the very
+event used by the restricted lower-form theorem.  The only covariance-specific
+probabilistic hypothesis left in this ledger is the uniform overlap-energy
+lower bound on those finite net directions; no such lower bound has yet been
+derived for the shifted-Legendre net.
+
 The finite five-score initialization ledger now closes at the literal
 nonlinear score, under one explicitly named frozen-factor certificate.  The
 factorial full-entry event and its countable all-positive-order tail are
