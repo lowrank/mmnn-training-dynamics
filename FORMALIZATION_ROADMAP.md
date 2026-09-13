@@ -2247,6 +2247,13 @@ upper bound `⟪C f,f⟫ <= ||f||²`: every outer sine feature has normalized
 This supplies a reusable perturbation scale for a future covariance
 comparison, but cannot furnish the missing lower ridge estimate.
 
+The output coordinate of the source-normalized Euclidean initial-amplitude
+map is now identified exactly with normalized outer-feature synthesis at the
+canonical non-amplitude lift.  Its map-adjoint Gram is therefore the actual
+normalized output covariance there.  This is the representation bridge by
+which a future source low-rank approximation can inform covariance work; it
+does not by itself approximate the Gram or prove a lower ridge.
+
 That comparison now has a deterministic operator-norm stability lemma.  Two
 bounded finite `L²` feature families with coordinatewise error at most
 `epsilon` have normalized covariance operators within `2 B epsilon`; for
