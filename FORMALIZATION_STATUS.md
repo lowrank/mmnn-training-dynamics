@@ -57,6 +57,7 @@ The modules below compile with Lean `v4.34.0-rc2` and Mathlib
 | Initial affine residual in normalized `L²` | `InitializationResidualL2Field.lean`, `initialResidualL2Field_eq_residualL2_decodeInitialization` | proved: for each implemented trigonometric target, the environment offset plus initial output field is exactly the actual initialized residual; no entry-energy or conditional bound |
 | Initial kick at the manuscript rate | `InitializationAmplitudeKickRate.lean`, `initialHiddenCoordinate_populationGradientStep_etaKick_eq_amplitudeFields` | proved: the nonzero-width normalized kernel identity has exact coefficient `sqrt r * Lambda` and the two initialized amplitude fields; no shell estimate |
 | Finite Euclidean analysis of the initial field pair | `InitializationAmplitudeFiniteAnalysis.lean`, `initialization_outputAmplitudeVector_hasGaussianLaw_finiteAnalysis` | proved: every deterministic environment and finite `L²` test family gives a jointly Gaussian coefficient vector; no projection, approximation, or adaptive-family assertion |
+| Finite analysis rank bound | `InitializationAmplitudeFiniteRank.lean`, `finrank_range_initialAmplitudeCoefficientPairLinearMap` | proved: analysis against `m` output and `m` response tests per hidden coordinate has rank at most `m (r + 1)`; no singular subspace, threshold, or lower singular-value assertion |
 | Initialization Gaussian first and second moments | `InitializationMoments.lean`, `initialization_outerWeight_variance` | proved from Mathlib's exact Gaussian laws |
 | Initialization one-coordinate Gaussian tails | `InitializationTails.lean`, `initialization_outerWeight_measure_ge_le` | proved from Mathlib's sub-Gaussian MGF theorem; high-dimensional concentration remains open |
 | Initialization finite Gaussian row tails | `InitializationLinearTails.lean`, `initialization_outerWeight_row_weighted_measure_ge_le` | proved with its exact deterministic variance proxy |
@@ -256,6 +257,14 @@ those two maps.  This is the coordinatewise form of the source conditional
 entry map.  It deliberately does not call the kicked curve amplitude-linear:
 the integrand contains the product of the two fields.
 
+The finite Euclidean coefficient map now also carries its exact elementary
+dimension ledger: `m` output tests and `m` tests for each of `r` response
+coordinates yield an ambient dimension, and hence a range-rank bound, of
+`m (r + 1)`.  This uses Mathlib's standard finite-dimensional submodule bound
+instead of prematurely implementing singular-value theory.  It does not
+identify the source's compressed rank, a threshold projector, an
+approximation error, or a lower singular-value estimate.
+
 ## Scale estimate
 
 The line ledger counts module sources under `MMNNTrain/` **excluding** the
@@ -312,8 +321,12 @@ After finite Euclidean analysis of the paired initial field it is **13,818**
 module lines, **147** facade-import lines, and **186** audit lines (**14,151
 Lean lines** total).
 
+After finite-analysis rank bookkeeping it is **13,867** module lines,
+**148** facade-import lines, and **188** audit lines (**14,203 Lean lines**
+total).
+
 An axiom-free formalization of the entire source theorem is still estimated at
-**25,000--45,000 Lean lines**, so approximately **10,849--30,849 additional
+**25,000--45,000 Lean lines**, so approximately **10,797--30,797 additional
 lines** from this milestone.  The range is intentionally wide: the
 unformalized conditional Gaussian split, finite target parametrix/empirical
 ridge, and uniform stopped-ball tangent/Hessian analysis dominate both proof

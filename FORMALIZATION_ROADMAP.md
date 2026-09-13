@@ -422,6 +422,12 @@ a jointly Gaussian image by Mathlib.  This is exactly the interface that
 analytic Legendre compression will instantiate.  It intentionally supplies
 no projection/reconstruction error, rank improvement, or claim for a family
 selected by the same amplitudes.
+Its ambient rank bookkeeping is now exact as well: with `m` tests for the
+output field and `m` tests for each of the `r` response fields, Mathlib's
+finite-dimensional submodule theorem gives rank at most `m (r + 1)`.  This is
+the right cheap finite-rank interface for a later compressed operator.  It is
+not a claim that the source's analytic map has this rank, nor a substitute for
+the required compression error or positive singular-value estimate.
 To use it at entry we must first prove the relevant reference curve/operator
 factors through the complementary tuple.  The manuscript instead needs a
 larger but source-faithful amplitude split: expose the non-amplitude
