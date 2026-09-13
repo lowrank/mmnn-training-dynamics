@@ -81,6 +81,9 @@ import MMNNTrain.L2TangentGram
 import MMNNTrain.L2TangentGramQuadratic
 import MMNNTrain.L2TangentRange
 import MMNNTrain.L2TangentAnalysis
+import MMNNTrain.OuterFeatureL2
+import MMNNTrain.OuterEmpiricalCovariance
+import MMNNTrain.NetworkTargetL2Split
 import MMNNTrain.PostEntryPath
 import MMNNTrain.PhaseAveraging
 import MMNNTrain.PhaseLaw

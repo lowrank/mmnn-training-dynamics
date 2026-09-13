@@ -103,6 +103,7 @@ The modules below compile with Lean `v4.34.0-rc2` and Mathlib
 | Normalized finite-rank `L²` tangent operator | `NormalizedL2TangentOperator.lean`, `normalizedL2TangentOperator_isSelfAdjoint` | proved as the positive self-adjoint rank-one sum `n⁻¹ J J*`; no spectral lower bound |
 | Operator energy to concrete PL bridge | `NormalizedL2TangentEnergyBridge.lean`, `populationGradient_pl_of_normalizedL2TangentOperator_energy_lower` | proved: a supplied operator-energy lower bound gives `n μ L ≤ ‖∇L‖²`; supplying that lower bound remains open |
 | Tangent finite-dimensional reduction | `L2TangentGram*.lean`, `L2TangentRange.lean`, `L2TangentAnalysis.lean`, `TargetL2*.lean` | proved: Gram PSD and synthesis quadratic identity, finite feature-span range, exact analysis-coordinate energy, and concrete `span {1,g}` target space; no eigenvalue, target-alignment, or low-residual lower bound |
+| Output-feature covariance and residual split | `OuterFeatureL2.lean`, `OuterEmpiricalCovariance.lean`, `NetworkTargetL2Split.lean` | proved: direct outer-feature `L²` representatives, their finite normalized covariance's PSD/self-adjoint energy identity, and `residualL2 = networkL2 - targetL2`; no empirical concentration or ridge estimate |
 | Exact simultaneous four-block update | `Training.lean`, `IsExactSimultaneousGD` | defined and coordinate equations proved |
 | Concrete scheduled MMNN run and its loss trace | `Run.lean`, `ScheduledMMNNRun.lossTrace` | defined and nonnegativity proved |
 | Post-entry reindexing of the exact update | `ScheduledMMNNRun.postEntry_exact_update` | proved |
@@ -174,30 +175,29 @@ submodule whose affine target/bias combinations are members.  This is the
 economical finite statement to which the target parametrix and conditional
 Gaussian work must eventually contribute a quantitative lower estimate.
 
+The source's empirical output covariance is now a separate finite-rank
+operator, built from the output-amplitude tangent coordinates and identified
+with the direct outer-feature `L²` representatives.  Its positive,
+self-adjoint quadratic form is proved exactly, and the residual has the exact
+Hilbert-space split `networkL2 - targetL2`.  The missing work is therefore
+not the definition of the covariance but the uniform shell-dependent
+concentration and target-ridge bound for it.
+
 ## Scale estimate
 
-At the first published 20-commit milestone the checked Lean implementation
-contained 8,750 lines under `MMNNTrain/`, plus 86 facade-import lines and 110
-audit lines (8,946 Lean lines in total).  At the current second 20-commit
-local milestone (40 commits overall), it contained 10,960 lines under
-`MMNNTrain/`, plus 106 facade-import lines and 144 audit lines.  After the
-two locally verified, unpushed first-kick envelope modules, it contained
-11,116 lines under `MMNNTrain/`, plus 108 facade-import lines and 147 audit
-lines.  After the locally verified residual-split, normalized-energy, and
-actual-`L²` modules, it contains **11,380** lines under `MMNNTrain/`, plus
-**111** facade-import lines and **150** audit lines (**11,641 Lean lines**
-in total).  After the locally verified finite-rank `L²` tangent-operator
-bridge, it contains **11,743** lines under `MMNNTrain/`, plus **116**
-facade-import lines and **154** audit lines (**12,013 Lean lines** in total).
-After the locally verified Gram/range/target-`L²` reduction, it contains
-**11,895** lines under `MMNNTrain/`, plus **119** facade-import lines and
-**157** audit lines (**12,171 Lean lines** in total).
-After the locally verified synthesis/analysis/target-subspace refinement, it
-contains **12,032** lines under `MMNNTrain/`, plus **122** facade-import
-lines and **160** audit lines (**12,314 Lean lines** in total).
+The line ledger counts module sources under `MMNNTrain/` **excluding** the
+separately reported `AxiomAudit.lean`, so the total has no double count.  At
+the finite-rank operator bridge it was 11,586 module lines, 116 facade lines,
+and 154 audit lines (11,856 total).  After the Gram/range/target-`L²`
+reduction it was 11,735 module lines, 119 facade lines, and 157 audit lines
+(12,011 total).  After the synthesis/analysis/target-subspace refinement it
+was 11,872 module lines, 122 facade lines, and 160 audit lines (12,154
+total).  At the current output-covariance/residual-split milestone it is
+**12,051** module lines, **125** facade-import lines, and **164** audit lines
+(**12,340 Lean lines** total).
 
 An axiom-free formalization of the entire source theorem is still estimated at
-**25,000--45,000 Lean lines**, so approximately **12,686--32,686 additional
+**25,000--45,000 Lean lines**, so approximately **12,660--32,660 additional
 lines** from this milestone.  The range is intentionally wide: the
 unformalized conditional Gaussian split, finite target parametrix/empirical
 ridge, and uniform stopped-ball tangent/Hessian analysis dominate both proof

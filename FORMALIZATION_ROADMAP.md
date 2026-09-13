@@ -299,6 +299,15 @@ economic next theorem must add a quantitative comparison for these exact
 finite data (from the target parametrix and dependent Gaussian split), rather
 than reproduce the already-proved positivity algebra.
 
+The output-feature covariance used by that comparison is now isolated from
+the full tangent operator: it is the width-normalized finite-rank covariance
+of the direct outer-feature `L²` vectors, with exact PSD, self-adjoint, and
+correlation-square identities.  The residual itself is exactly
+`networkL2 - targetL2`.  Thus the next source-facing obligation is specific:
+derive the shell-uniform empirical covariance comparison and target-ridge
+estimate for this operator; neither statement follows from finite-rank
+positivity alone.
+
 All four trainable blocks are now packaged at time one: the output block uses
 its entry threshold plus `|eta| S`, while the hidden block uses `H + |eta| T
 S`.  This is the completed deterministic upper-envelope interface for the
