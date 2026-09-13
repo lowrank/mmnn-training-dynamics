@@ -162,6 +162,10 @@ Consequently, the complete initialized network has its finite output-chord
 bound almost surely, with the exact decoded parameter envelope retained.  A
 quantitative bound on that random envelope remains part of the entry event.
 
+Adding the fixed target envelope yields the corresponding almost-sure
+initialized-residual chord bound.  It supplies regularity, but not the
+conditional Gaussian smallness that the entry package needs.
+
 A deterministic weighted row sum now has the exact summed Gaussian variance
 proxy and its Chernoff tail bound.  This is the reusable finite-dimensional
 input for the outer-row part of the entry event; it does not control the

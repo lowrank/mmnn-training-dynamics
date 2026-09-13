@@ -28,6 +28,7 @@ import MMNNTrain.InitializationRowVariance
 import MMNNTrain.InitializationPhaseCorrelation
 import MMNNTrain.InitializedRun
 import MMNNTrain.InitializedNetworkChord
+import MMNNTrain.InitializedResidualChord
 import MMNNTrain.InitializedMainTheorem
 import MMNNTrain.InnerKernel
 import MMNNTrain.InnerKernelCrossBounds
