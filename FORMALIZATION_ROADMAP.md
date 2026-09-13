@@ -3568,6 +3568,26 @@ gap between the calibrated probability event and the hidden-coordinate
 remainder, but deliberately does not yet claim an outer phase, nonlinear
 response, score, or anti-concentration transfer.
 
+That deterministic path is now complete through the literal frozen hidden-kick
+score.  A reusable event-free outer-row lemma carries a uniform hidden error
+to the affine phase; sine-Lipschitz and cosine-response wrappers then preserve
+the same calibrated `L` factor.  The normalized integral product comparison
+is factored once as `initializationScoreComparisonErrorOfTail`, rather than
+duplicating the old factorial proof.  Consequently the rescaled event yields
+an exact finite-family comparison with the full-entry envelope obtained by
+replacing the realized output-amplitude `l1` norm by `n * A`.
+
+The resulting calibrated five-score transfer is compiled in
+`InitializationActualHiddenKickScoreFamilyScaledFactorialAntiConcentration`.
+For `L = sqrt(1 + (512 / 3) log (20 r / delta))`, it proves that the literal
+nonlinear five-score box is bounded by
+`ofReal (fullEntryGaussianFailureBudget + delta)` plus the frozen candidate
+Gaussian fifth-power box at the explicitly enlarged scaled Taylor radius.
+The statement consumes the same explicit
+`HasFrozenCandidateFiveFactorCertificate` as the earlier unscaled transfer;
+it does not construct a fifth covariance minor, establish an entry shell, or
+provide the missing population/trajectory certificates for the main theorem.
+
 ## Verification policy
 
 - Each modified Lean module is checked directly with its own `lake build`
