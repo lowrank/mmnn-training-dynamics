@@ -615,6 +615,12 @@ Consequently, the remaining Cauchy premise for a hidden coordinate is only a
 uniform circle bound.  The outer affine/sine continuation and its bound still
 need to be propagated separately.
 
+The outer affine phase and outer sine feature now have the analogous entire
+continuations and exact source-rescaled real restrictions.  Thus the Cauchy
+route reaches the actual initialized output columns without any continuation
+assumption.  The response-column continuation and, decisively, a useful
+uniform complex-circle bound for these nested functions remain open.
+
 More economically, the eventual direct `H^10` remainder proof consumes that
 estimate only at derivative order `M + 1`.  A separate compiled interface now
 accepts precisely this finite-order envelope.  Thus the random analytic event
