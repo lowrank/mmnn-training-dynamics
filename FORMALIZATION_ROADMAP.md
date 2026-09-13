@@ -582,6 +582,15 @@ one half the cosine of the two offset difference.  This removes the last
 scalar phase-average shortcut from the population-kernel route.  Averaging
 the remaining weights and proving the shell-localized Gaussian profile are
 still separate analytic work.
+
+For that next average, the initialized outer-weight row now has an exact
+conditional Gaussian cosine formula.  With any measurable complementary-row
+coefficient vector `a`, its conditional row-linear phase contributes
+`exp(-(outerWeightVariance * sum_i a_i²)/2) * cos(b)` pointwise in the
+environment.  This is the exact Gaussian characteristic calculation, not a
+population lower bound.  It remains to specialize `a` to hidden-curve chord
+differences, integrate the complementary environment, and obtain the
+shell-uniform localized profile required by the manuscript.
 The output-amplitude block is additionally packaged as its exact finite
 joint Gaussian vector, while the real Gaussian characteristic identities give
 the sine/cosine moments required after a valid split.  We will use Mathlib's
