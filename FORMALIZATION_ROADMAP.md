@@ -4248,6 +4248,15 @@ theorem.  Thus the missing analytic tail has a precise form: control the
 finite compression probabilistically and prove a suitable ambient
 compression-error estimate.  Neither term is claimed to be bounded here.
 
+There is now also a sharper direct-Taylor version using the existing high
+sector.  The target-complement projection preserves the high approximation's
+finite-rank budget, and the already formalized direct-Taylor error gives an
+explicit `(delta + tau) * ||xi||` discrepancy from the full off-target source
+field.  A relative high-sector estimate plus this term therefore discharges
+the target-projection premise directly.  The outstanding work is to establish
+that relative high-sector estimate with useful probability, not to re-prove
+the deterministic direct-Taylor tail.
+
 ## Verification policy
 
 - Each modified Lean module is checked directly with its own `lake build`
