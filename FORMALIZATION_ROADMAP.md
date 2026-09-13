@@ -400,6 +400,13 @@ ad-hoc instances merely to state Gaussianity here.  The faithful next use of
 the existing Gaussian-image theorem is after analytic Legendre compression,
 whose codomain is a finite Euclidean coefficient space with standard Borel
 structure.
+
+For the implemented trigonometric targets, the initial residual is now also
+an exact affine normalized-`L²` field: the environment-only bias/target
+offset plus the initial output synthesis equals `residualL2` at every raw
+initialization sample.  This is the literal `d + X_0 A_0` part of the source
+entry formula.  It contributes no smallness estimate and does not turn the
+quadratic hidden-kick integrand `(d + X_0 A_0) Y_0 A_0` into a linear field.
 To use it at entry we must first prove the relevant reference curve/operator
 factors through the complementary tuple.  The manuscript instead needs a
 larger but source-faithful amplitude split: expose the non-amplitude

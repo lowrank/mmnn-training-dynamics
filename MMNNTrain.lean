@@ -53,6 +53,7 @@ import MMNNTrain.InitializationAmplitudeLinearFields
 import MMNNTrain.InitializationAmplitudeL2Fields
 import MMNNTrain.InitializationHiddenResponseL2Fields
 import MMNNTrain.InitializationAmplitudeL2Pair
+import MMNNTrain.InitializationResidualL2Field
 import MMNNTrain.InitializationCrossMoments
 import MMNNTrain.InitializationLinearTails
 import MMNNTrain.InitializationMaxTails

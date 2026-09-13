@@ -123,6 +123,7 @@ contains no user axioms for the three exported theorems below. -/
 #print axioms MMNNTrain.initialOutputAmplitudeL2LinearMap_apply_nonAmplitudeEnvironmentTuple
 #print axioms MMNNTrain.initialHiddenResponseL2LinearMap_apply_nonAmplitudeEnvironmentTuple
 #print axioms MMNNTrain.initialAmplitudeL2PairLinearMap_apply_nonAmplitudeEnvironmentTuple
+#print axioms MMNNTrain.initialResidualL2Field_eq_residualL2_decodeInitialization
 #print axioms MMNNTrain.ae_mem_allInnerFrequencyUnitEvent
 #print axioms MMNNTrain.ae_mem_allUniformFixedBlockEvent
 #print axioms MMNNTrain.initialization_outerBias_sin_add_mul_sin_add_integral
