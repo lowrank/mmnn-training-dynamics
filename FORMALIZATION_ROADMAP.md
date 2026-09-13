@@ -676,6 +676,14 @@ does not cover the threshold-projected vector: proving its kernel requires
 joint measurability of the environment-indexed spectral projectors, which is
 not supplied by the current finite-eigenspace construction.
 
+The generic conditional-transport step is now compiled: an arbitrary jointly
+measurable map of an exposed environment and an independent input has the
+explicit conditional kernel obtained by mapping the constant input law.  Thus
+the remaining gap is no longer conditional-probability algebra.  It is the
+concrete measurability of the environment-to-Gram field and of the threshold
+spectral map `(e, xi) ↦ P_i(e) xi`; threshold projectors can jump at eigenvalue
+crossings, so ordinary continuity cannot replace that proof.
+
 The direct analytic prerequisite is more costly: Mathlib has the
 shifted-Legendre definitions but no bounded-interval `H^10` projection-tail
 or Bernstein-ellipse theorem.  The source-faithful Legendre proof must thus
