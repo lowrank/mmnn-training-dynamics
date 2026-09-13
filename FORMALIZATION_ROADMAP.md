@@ -255,6 +255,12 @@ post-kick output-bias and amplitude envelopes.  This is the economical
 precondition for later time-one residual regularity: no network expansion or
 new integration theorem is needed to carry the output block across the kick.
 
+All four trainable blocks are now packaged at time one: the output block uses
+its entry threshold plus `|eta| S`, while the hidden block uses `H + |eta| T
+S`.  This is the completed deterministic upper-envelope interface for the
+first exact kick.  It still does not supply the source theorem's lower shell,
+multi-step stability, or conditional Gaussian estimates.
+
 Integrating the same pointwise envelope gives a deterministic population-loss
 upper bound.  It is an exact entry-energy bookkeeping tool, not a proof that
 the randomly initialized loss has the manuscript's desired small constant.
