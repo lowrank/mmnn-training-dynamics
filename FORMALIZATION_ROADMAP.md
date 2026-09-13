@@ -65,3 +65,11 @@ the final theorem can only be obtained by constructing those exact fields.
   report is inspected for unintended axioms in the exported theorem chain.
 - Only the Lean files and roadmap introduced for a verified milestone are
   staged.  The source manuscript remains unmodified.
+
+## Publication policy
+
+`origin` is the private GitHub repository `lowrank/MMNN_TRAIN`.  Do not push
+incremental work.  The tracked `scripts/push_gate.sh` reports the number of
+local commits ahead of `origin/main` and exits successfully only at the
+20-commit milestone.  A successful gate permits, but does not replace,
+the required verification checks before a push.
