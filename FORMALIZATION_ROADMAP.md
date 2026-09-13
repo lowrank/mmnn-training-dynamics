@@ -704,6 +704,12 @@ whose right-hand side is uniform in the fixed block; the conditional kernel
 and integration interfaces can now transport it once this specialization is
 stated at the kernel level.
 
+The same scale now survives the finite combinatorial step: all hidden rows
+and any selected finite set of positive orders have the corresponding
+explicit deterministic-block union bound.  This is the maximal finite
+closure before conditioning; only the random-block transport and then the
+complex-continuum and outer-column steps are still missing on this branch.
+
 The finite combinatorial endpoint is now also available for a deterministic
 block: all rows and any selected finite set of positive orders are unioned
 with their exact variance-proxy tails.  It deliberately retains those exact
