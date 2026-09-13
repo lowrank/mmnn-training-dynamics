@@ -155,6 +155,12 @@ initialization good event, with its exact finite failure bound and decoded
 entry-loss conclusion.  It realizes the elementary `E` upper-bound portion of
 the entry package, while leaving its required feature-kernel lower bound open.
 
+Adding the outer-weight matrix tail complement produces a basic entry event
+with simultaneous decoded loss and tangent-diagonal upper bounds and an
+explicit finite failure probability.  This is the completed elementary upper
+half of entry bookkeeping; its missing lower-kernel event remains the central
+analytic task.
+
 Integrating the same pointwise envelope gives a deterministic population-loss
 upper bound.  It is an exact entry-energy bookkeeping tool, not a proof that
 the randomly initialized loss has the manuscript's desired small constant.

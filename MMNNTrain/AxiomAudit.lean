@@ -51,6 +51,7 @@ contains no user axioms for the three exported theorems below. -/
 #print axioms MMNNTrain.populationLoss_trig_le_entry_envelope_sq
 #print axioms MMNNTrain.tangentKernel_diagonal_le_uniform_outputAmplitude_outerWeight
 #print axioms MMNNTrain.initialization_outputBlock_good_measure_lower_bound
+#print axioms MMNNTrain.initialization_basicEntry_measure_lower_bound
 #print axioms MMNNTrain.initialization_outerWeight_row_weighted_variance
 #print axioms MMNNTrain.initialization_outerWeight_cross_moment_zero
 #print axioms MMNNTrain.initialization_outerWeight_second_moment
