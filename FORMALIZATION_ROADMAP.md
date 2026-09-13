@@ -2071,6 +2071,14 @@ direct-Taylor operator bounds at the stated tolerance.  This is an exact
 high-probability conditional approximation interface, not yet the scalar
 selection that would make its conditions rate-compatible.
 
+The direct-Taylor small-singular sector is now controlled by its own named
+spectral threshold.  The actual finite source compression contracts the
+small-sector orthogonal projection in norm, and hence has operator norm at
+most that threshold after composition with that projection.  Together with
+the already controlled null-sector tail and active-rank bookkeeping, this is
+only finite-dimensional spectral algebra: it supplies neither a high-sector
+population covariance estimate nor a shell or dynamics conclusion.
+
 The deterministic stopped-path reduction is now uniform in time: a single
 post-entry weighted-gradient-energy budget through horizon `N`, together with
 the manuscript radius inequality, puts every iterate through `N` in the same
