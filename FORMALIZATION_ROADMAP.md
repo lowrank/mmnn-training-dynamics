@@ -4344,6 +4344,16 @@ specialized interface.  The remaining residual-side certificates are therefore
 only joint scalar-norm measurability and a useful fifth singular-value margin
 on a measurable environment event.
 
+The conditional residual route has also been tightened to avoid the ambient
+`L²` measurability issue entirely.  It conditions the scalar norm of the
+finite Euclidean residual-test vector, proves its exact initialized identity,
+and then uses the orthonormal Bessel contraction only to transfer the result
+back to the literal residual norm.  Thus the remaining measurability input is
+the joint finite-dimensional test field, rather than the norm of a
+non-measurably-registered `Lp` field.  This is the appropriate analytic
+certificate to construct from continuous deterministic test functions and the
+already available environment/source-coordinate measurability lemmas.
+
 The projected-high fifth-margin module should not be used as a probability
 bound for the relative-residual shell: it upper-bounds the event that the
 projected high output is *small*, while that shell requires this same event to
