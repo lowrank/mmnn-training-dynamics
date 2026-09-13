@@ -2501,6 +2501,16 @@ its rank bound `(r + 1) (M + 1)` to the output map.  A covariance perturbation
 estimate and, crucially, a population or empirical lower ridge are still
 required before this can address the theorem's covariance provider.
 
+The positive-ridge inverse now has its exact finite-source form.  For every
+finite Hilbert-space map `T`, Lean proves
+`(T T† + mu I)⁻¹ = mu⁻¹ (I - T (T† T + mu I)⁻¹ T†)` when `mu > 0`; the
+initialized normalized output covariance is instantiated as `T T†` for its
+actual source-amplitude map.  Thus its ridge resolvent is exactly a finite
+source-Gram Woodbury resolvent, including at a raw initialization sample.
+This is algebraic, not the missing identification with the direct-Taylor
+analysis Gram, a post-kick covariance comparison, a target lower ridge, or
+the manuscript's `P_low` conclusion.
+
 The same source factorization now gives the stronger operator statement that
 the raw initialized normalized output covariance has norm at most one at
 nonzero width.  It is just the product of the contractive output map and its
