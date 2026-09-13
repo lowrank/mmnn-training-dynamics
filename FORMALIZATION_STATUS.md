@@ -114,6 +114,7 @@ The modules below compile with Lean `v4.34.0-rc2` and Mathlib
 | Finite actual hidden derivative good event | `InitializationUniformFixedHiddenTaylorDerivativeGoodEvent.lean`, `initialization_uniformFixedBlockHiddenTaylorDerivativeGoodEvent_measure_lower_bound` | proved: the complement of the actual selected-order derivative tail is measurable, means every chosen row/order derivative is strictly below the threshold, and has the explicit real probability lower bound; no infinite order family, circle, or outer claim |
 | All-positive-order actual hidden derivative tail | `InitializationUniformFixedHiddenTaylorDerivativeAllOrderTail.lean`, `initialization_uniformFixedBlockHiddenTaylorDerivativeAllPositiveOrderThresholdFamily_absTail_measure_le_four_pow_div_three` | proved: the countable union over all hidden rows and positive derivative orders has the explicit product-indexed Gaussian `tsum` bound for any positive threshold family; summability of a chosen schedule, a circle bound, and outer propagation remain separate |
 | Complex outer deterministic envelope | `InitializationComplexOuterEnvelope.lean`, `norm_complexOuterFeature_le_exp_of_norm_le` | proved: a uniform complex hidden-coordinate disk bound and explicit outer bias/row-`ℓ¹` bounds propagate pointwise through the outer phase, sine, and cosine-response columns; no probability or disk-supremum event is asserted |
+| Taylor-series majorant interface | `InitializationTaylorSeriesMajorant.lean`, `abs_sub_taylorWithinEval_le_of_taylor_expansion` | proved: a central Cauchy-scale derivative envelope bounds Taylor coefficients and, with an explicit exact Taylor-series recovery premise, gives the finite geometric remainder; derivative bounds alone are not promoted to analyticity |
 | Conditional-kernel event integration | `ConditionalKernelTailIntegration.lean`, `HasCondDistrib.measure_inter_preimage_le_mul` | proved: any measurable conditional-kernel bound on a conditioning set transports to its simultaneous event probability by an exact restricted-kernel integral; it asserts no MMNN-specific tail or concentration estimate |
 | Outer-weight row conditional Gaussian law | `InitializationOuterWeightRowConditionalLaw.lean`, `initialization_outerWeightRowVector_hasCondDistrib` | proved: every initialized outer-weight row is jointly Gaussian, independent of its complete complementary coordinate tuple, and has its unconditional law as a constant conditional distribution; no analytic outer-column linear functional, tail, or adaptive assertion |
 | Full-entry direct Taylor `H^10` column tails | `InitializationFullEntryH10TaylorTail.lean`, `fullEntryEvent_normalizedIntervalH10Norm_sub_outerFeature_sourceTaylorPolynomial_le` | proved: the full-entry coordinate thresholds replace all actual outer/response derivative envelopes by deterministic finite `H^10` direct-Taylor bounds, column by column; no field aggregation, Legendre projection, analytic rate, or `n^-20` assertion |
@@ -1093,8 +1094,15 @@ Lean lines** total).  Any uniform hidden disk estimate now has a direct
 pointwise outer sine/response propagation interface, while the probability
 event needed to make those bounds rate-useful remains open.
 
+After adding the Taylor-series majorant interface, it is **23,543** module
+lines, **186** facade-import lines, and **276** audit lines (**24,005 Lean
+lines** total).  The generic geometric remainder now states its exact
+analyticity premise rather than inferring it from central derivatives; proving
+that premise for the initialized entire continuations remains source-specific
+work.
+
 An axiom-free formalization of the entire source theorem is still estimated at
-**25,000--45,000 Lean lines**, so approximately **1,145--21,145 additional
+**25,000--45,000 Lean lines**, so approximately **995--20,995 additional
 lines** from the current milestone.  The range is intentionally wide: the
 unformalized conditional Gaussian split, finite target parametrix/empirical
 ridge, and uniform stopped-ball tangent/Hessian analysis dominate both proof
@@ -1105,7 +1113,7 @@ rather than a new abstract operator layer.
 ## Reproduce verification
 
 ```sh
-lake build MMNNTrain.InitializationComplexOuterEnvelope
+lake build MMNNTrain.InitializationTaylorSeriesMajorant
 ```
 
 Subsequent verification is restricted to modified Lean files.  `AxiomAudit.lean`

@@ -763,6 +763,14 @@ outer sine and cosine-response columns inherit exponential pointwise bounds.
 This closes no probability step: deriving a rate-useful hidden disk event and
 handling the randomized outer rows are still the decisive missing estimates.
 
+The Taylor-series step is now isolated with its correct hypothesis boundary.
+A central Cauchy-scale derivative envelope gives coefficient bounds, and an
+explicit exact Taylor-series recovery premise then gives the finite geometric
+remainder.  The initialized sine continuations are mathematically entire, but
+the formal bridge from those particular continuations to that recovery premise
+is still required; central derivative tails alone are not silently treated as
+a complex-disk bound.
+
 The same scale now survives the finite combinatorial step: all hidden rows
 and any selected finite set of positive orders have the corresponding
 explicit deterministic-block union bound.  This is the maximal finite
