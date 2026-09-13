@@ -45,6 +45,9 @@ The modules below compile with Lean `v4.34.0-rc2` and Mathlib
 | Initialization coordinate independence and pair laws | `InitializationIndependence.lean`, `initialization_pair_hasLaw` | proved from Mathlib's finite product measure |
 | Coordinate exclusion interface | `InitializationCoordinateExclusion.lean`, `initialization_coordinate_indepFun_measurable_otherStatistic` | proved: one coordinate is independent of every measurable statistic of the complete complementary coordinate tuple; it applies only after proving that the statistic excludes that coordinate |
 | Initialized amplitude-vector Gaussian law | `InitializationAmplitudeGaussianVector.lean`, `initialization_outputAmplitudeVector_hasGaussianLaw` | proved: the complete output-amplitude block has its exact finite product Gaussian law and is jointly Gaussian; no random-projector or conditional assertion |
+| Amplitude/environment product split | `InitializationAmplitudeEnvironment.lean`, `initialization_outputAmplitudeVector_indepFun_nonAmplitudeEnvironmentTuple` | proved: the full output-amplitude vector is independent of the tuple of every non-amplitude coordinate; no trained-curve measurability claim |
+| Deterministic Gaussian amplitude images | `InitializationAmplitudeGaussianImages.lean`, `initialization_outputAmplitudeVector_hasGaussianLaw_prod` | proved: any deterministic continuous-linear image, and any fixed pair of such images, is jointly Gaussian; covariance-zero independence remains deferred to actual source projectors |
+| Decoder invariance off the amplitude block | `InitializationNonAmplitudeInvariance.lean`, `decodeInitialization_fixed_eq_of_agreeOnNonAmplitudeCoordinates` | proved: the decoded fixed parameters, output bias, hidden biases, and hidden weights factor through the non-amplitude coordinates; the output-amplitude block is intentionally unconstrained |
 | Initialization Gaussian first and second moments | `InitializationMoments.lean`, `initialization_outerWeight_variance` | proved from Mathlib's exact Gaussian laws |
 | Initialization one-coordinate Gaussian tails | `InitializationTails.lean`, `initialization_outerWeight_measure_ge_le` | proved from Mathlib's sub-Gaussian MGF theorem; high-dimensional concentration remains open |
 | Initialization finite Gaussian row tails | `InitializationLinearTails.lean`, `initialization_outerWeight_row_weighted_measure_ge_le` | proved with its exact deterministic variance proxy |
@@ -217,6 +220,15 @@ environment-measurable compression has been formalized.  It does not make
 projectors chosen from the amplitudes independent, nor does it condition on
 the adaptive shell event.
 
+The complete amplitude block is now independent of the full complementary
+initialization tuple, not merely coordinatewise independent.  The initial
+fixed parameters and the three non-amplitude trainable blocks are also
+invariant under arbitrary simultaneous changes of that block.  Hence the
+non-amplitude environment and the initial Gaussian vector have the exact
+source conditioning order.  The entry curve after the kick remains amplitude
+dependent, so the still-missing finite-rank compression and fixed-projector
+split—not another independence lemma—is the next indispensable step.
+
 ## Scale estimate
 
 The line ledger counts module sources under `MMNNTrain/` **excluding** the
@@ -238,8 +250,12 @@ After the product-conditioning, joint-amplitude-Gaussian, and Gaussian-phase
 interfaces it is **12,638** module lines, **135** facade-import lines, and
 **174** audit lines (**12,947 Lean lines** total).
 
+After the full amplitude/environment split and decoder-invariance interfaces
+it is **12,887** module lines, **138** facade-import lines, and **177** audit
+lines (**13,202 Lean lines** total).
+
 An axiom-free formalization of the entire source theorem is still estimated at
-**25,000--45,000 Lean lines**, so approximately **12,053--32,053 additional
+**25,000--45,000 Lean lines**, so approximately **11,798--31,798 additional
 lines** from this milestone.  The range is intentionally wide: the
 unformalized conditional Gaussian split, finite target parametrix/empirical
 ridge, and uniform stopped-ball tangent/Hessian analysis dominate both proof

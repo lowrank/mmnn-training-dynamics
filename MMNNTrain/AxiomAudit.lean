@@ -114,6 +114,9 @@ contains no user axioms for the three exported theorems below. -/
 #print axioms MMNNTrain.ae_mem_fullPeriod_initialization_outerBias
 #print axioms MMNNTrain.initialization_coordinate_indepFun_measurable_otherStatistic
 #print axioms MMNNTrain.initialization_outputAmplitudeVector_hasGaussianLaw
+#print axioms MMNNTrain.initialization_outputAmplitudeVector_indepFun_nonAmplitudeEnvironmentTuple
+#print axioms MMNNTrain.initialization_outputAmplitudeVector_hasGaussianLaw_prod
+#print axioms MMNNTrain.decodeInitialization_fixed_eq_of_agreeOnNonAmplitudeCoordinates
 #print axioms MMNNTrain.ae_mem_allInnerFrequencyUnitEvent
 #print axioms MMNNTrain.ae_mem_allUniformFixedBlockEvent
 #print axioms MMNNTrain.initialization_outerBias_sin_add_mul_sin_add_integral

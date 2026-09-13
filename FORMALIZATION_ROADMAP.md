@@ -337,6 +337,13 @@ Gaussian image/zero-covariance independence results only for deterministic
 or already-exposed orthogonal projectors; formalizing a generic projector
 theorem before the source compression exists would cost roughly 150--250
 lines without yet advancing the adaptive theorem.
+The entire amplitude vector is now independent of the full non-amplitude
+tuple, and the decoder proves that the fixed parameters and the other three
+trainable blocks factor through that tuple.  This completes the inexpensive
+conditioning infrastructure.  The next economical source module must define
+and compress the two initial amplitude fields; only then can its singular
+projectors be treated as fixed while the residual Gaussian component is
+integrated.
 To use it at entry we must first prove the relevant reference curve/operator
 factors through the complementary tuple.  The manuscript instead needs a
 larger but source-faithful amplitude split: expose the non-amplitude
