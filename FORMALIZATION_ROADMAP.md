@@ -1646,9 +1646,10 @@ rules out an exponential-in-degree `16^M` calibration loss and leaves a
 finite row/order union with only a logarithmic amplitude scale.  That actual
 finite failure-budget theorem is now compiled for every nonempty finite set
 of positive orders, including the large-`delta` probability-one branch.  Its
-combination with the zeroth-order event, all-order extension, and complex
-circle control remain separate; no such conclusion follows from this finite
-calibration alone.
+combination with the separately calibrated zeroth-order event is now compiled
+as a literal two-event union with the two budgets added.  The all-order
+extension and complex-circle control remain separate; no such conclusion
+follows from this finite calibration alone.
 
 The numerical scale is now fixed explicitly as
 `sqrt((512/3) log(2 r s / delta))` for `r` rows and `s` selected positive
