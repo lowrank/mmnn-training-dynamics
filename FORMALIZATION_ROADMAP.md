@@ -2123,6 +2123,13 @@ tangent-kernel values by the same envelope at every iterate.  This is just
 the finite positive-semidefinite cross-kernel inequality applied after the
 diagonal bound, so it adds no analytic Hessian or adaptive estimate.
 
+The stopped-path kernel envelope now also gives a normalized finite empirical
+Gram upper bound: at every certified post-entry iterate, any nonempty finite
+sample and coefficient vector has normalized tangent Gram quadratic form at
+most the stopped-ball diagonal envelope times its coefficient energy.  This
+is an upper finite-matrix consequence of the uniform cross bound, not an
+empirical lower spectrum, Hessian bound, or descent estimate.
+
 Three independent finite closures now make the remaining large steps more
 specific.  The full-entry Gaussian budget is bounded by its exact charged
 coordinate count times a common tail cap; a nonzero positive target Fourier
