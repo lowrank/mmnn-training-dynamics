@@ -4354,6 +4354,15 @@ non-measurably-registered `Lp` field.  This is the appropriate analytic
 certificate to construct from continuous deterministic test functions and the
 already available environment/source-coordinate measurability lemmas.
 
+That joint-measurability input is now proved for the concrete finite
+shifted-Legendre family.  Each residual-test coordinate is rewritten as its
+output-bias/target offset plus a finite synthesis of the existing measurable
+source-column analysis coefficients; the Euclidean norm is therefore jointly
+measurable in the non-amplitude environment and standardized amplitudes.  The
+conditional residual theorem can now consume this fact directly for those
+tests.  Their orthonormality and a uniform fifth singular-value margin remain
+separate required analytic certificates.
+
 The residual floor itself is now a named initialized shell event.  Its
 complement is formally contained in the closed small-residual event, so the
 finite-test conditional small-ball theorem supplies its exact failure charge
