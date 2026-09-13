@@ -117,6 +117,7 @@ The modules below compile with Lean `v4.34.0-rc2` and Mathlib
 | Outer-row linear conditional tail | `InitializationOuterWeightRowLinearTail.lean`, `initialization_outerWeight_row_weighted_absTail_measure_le` | proved: every deterministic linear functional of one initialized outer-weight row has its explicit Gaussian conditional kernel and two-sided tail with the exact row-linear variance proxy; random hidden coefficients and nonlinear outer propagation remain separate |
 | Complex hidden Taylor recovery | `InitializationComplexHiddenTaylorExpansion.lean`, `hasRescaledTaylorExpansionOn_hiddenCoordinate` | proved: the entire complex hidden continuation identifies the actual source-rescaled hidden coordinate with its central `iteratedDerivWithin` Taylor series on `[0,1]`; no random all-order coefficient event or outer consequence is asserted |
 | Summable hidden derivative threshold schedule | `InitializationUniformFixedHiddenTaylorDerivativeThresholdSchedule.lean`, `initialization_uniformFixedBlockHiddenTaylorDerivativeAllPositiveOrder_summableThreshold_absTail_measure_le` | proved: the variance-matched positive-order schedule makes the per-order Gaussian exponent exactly `-m` and its numerical ENNReal tail series finite; no factorial Cauchy-scale majorant, finite failure budget, circle, or outer claim |
+| Hidden derivative good-event geometric majorant | `InitializationUniformFixedHiddenTaylorDerivativeGeometricMajorant.lean`, `initialization_uniformFixedBlockHiddenTaylorDerivative_abs_sub_taylorWithinEval_le_of_mem_compl` | proved: avoiding the all-positive factorial Cauchy tail and separately bounding the zeroth derivative gives the actual hidden-coordinate geometric Taylor remainder on `[0,1]`; no probability or outer conclusion is asserted |
 | Taylor-series majorant interface | `InitializationTaylorSeriesMajorant.lean`, `abs_sub_taylorWithinEval_le_of_taylor_expansion` | proved: a central Cauchy-scale derivative envelope bounds Taylor coefficients and, with an explicit exact Taylor-series recovery premise, gives the finite geometric remainder; derivative bounds alone are not promoted to analyticity |
 | Conditional-kernel event integration | `ConditionalKernelTailIntegration.lean`, `HasCondDistrib.measure_inter_preimage_le_mul` | proved: any measurable conditional-kernel bound on a conditioning set transports to its simultaneous event probability by an exact restricted-kernel integral; it asserts no MMNN-specific tail or concentration estimate |
 | Outer-weight row conditional Gaussian law | `InitializationOuterWeightRowConditionalLaw.lean`, `initialization_outerWeightRowVector_hasCondDistrib` | proved: every initialized outer-weight row is jointly Gaussian, independent of its complete complementary coordinate tuple, and has its unconditional law as a constant conditional distribution; no analytic outer-column linear functional, tail, or adaptive assertion |
@@ -1122,8 +1123,15 @@ total).  The variance-matched all-order tail has a finite numerical series,
 but this schedule is not yet the factorial Cauchy-scale envelope required for
 a geometric Taylor remainder.
 
+After adding the hidden good-event geometric majorant, it is **23,966**
+module lines, **186** facade-import lines, and **276** audit lines (**24,428
+Lean lines** total).  The all-positive factorial Cauchy event now directly
+controls the genuine hidden Taylor remainder once its zeroth derivative is
+bounded; the schedule's probability estimate and every outer closure remain
+open.
+
 An axiom-free formalization of the entire source theorem is still estimated at
-**25,000--45,000 Lean lines**, so approximately **667--20,667 additional
+**25,000--45,000 Lean lines**, so approximately **572--20,572 additional
 lines** from the current milestone.  The range is intentionally wide: the
 unformalized conditional Gaussian split, finite target parametrix/empirical
 ridge, and uniform stopped-ball tangent/Hessian analysis dominate both proof
@@ -1134,7 +1142,7 @@ rather than a new abstract operator layer.
 ## Reproduce verification
 
 ```sh
-lake build MMNNTrain.InitializationUniformFixedHiddenTaylorDerivativeThresholdSchedule
+lake build MMNNTrain.InitializationUniformFixedHiddenTaylorDerivativeGeometricMajorant
 ```
 
 Subsequent verification is restricted to modified Lean files.  `AxiomAudit.lean`

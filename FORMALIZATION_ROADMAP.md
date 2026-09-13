@@ -794,6 +794,14 @@ probability summability economically, but it deliberately does not solve the
 analytic tradeoff: the Cauchy majorant needs a factorial times subunit
 geometric envelope, together with a quantitatively small failure budget.
 
+The deterministic hidden remainder step is now compiled with no implicit
+analytic assumption.  On the complement of the all-positive factorial Cauchy
+tail, an explicit zeroth-derivative bound completes the all-order envelope;
+the recovered complex Taylor series then gives the actual hidden-coordinate
+geometric `taylorWithinEval` remainder.  Thus the remaining hidden analytic
+tail work is exactly the probability of this factorial schedule and the
+zeroth-order event, before any outer-row or field aggregation.
+
 The same scale now survives the finite combinatorial step: all hidden rows
 and any selected finite set of positive orders have the corresponding
 explicit deterministic-block union bound.  This is the maximal finite
