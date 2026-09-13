@@ -40,10 +40,11 @@ recording precisely what they must prove.
    loss, exact simultaneous GD, pointwise first variation, and tangent
    pairing are now present.  The source regularity, tangent-coordinate
    integrability, compact-rectangle domination lemmas, and concrete
-   parameter-line population-loss derivative are also proved.  Next finish
-   the integral-coordinate gradient pairing formula.  This is the shortest
-   route from the concrete model to `IsPopulationGradientAt`.
-6. **Full probabilistic realization.** Connect the resulting concrete GD
+   parameter-line population-loss derivative are also proved.  The
+   integral-coordinate gradient pairing and `IsPopulationGradientAt` are now
+   proved for every continuous target.  The exact-update specialization is
+   also available for trajectories using that field.
+6. **Full probabilistic realization.** Connect this concrete GD
    trajectory to the first-update shell, target parametrix, conditional
    Gaussian split, and uniform tangent/Hessian events.  Only after all four
    analytic modules are proved can the source theorem be exported with no

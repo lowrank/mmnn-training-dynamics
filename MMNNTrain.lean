@@ -9,6 +9,8 @@ import MMNNTrain.HorizonComparison
 import MMNNTrain.LineNetworkRegularity
 import MMNNTrain.PopulationLoss
 import MMNNTrain.PopulationDerivativePlan
+import MMNNTrain.PopulationGradient
+import MMNNTrain.PopulationGradientTheorem
 import MMNNTrain.PopulationLossDifferentiability
 import MMNNTrain.ResidualRegularity
 import MMNNTrain.ResidualFirstVariation
