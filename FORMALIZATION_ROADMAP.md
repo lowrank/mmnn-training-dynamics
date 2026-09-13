@@ -1225,6 +1225,16 @@ bound with no further operator assumptions.  This packages the exact point at
 which a future target parametrix enters the low-spectral argument; it does not
 construct that reconstruction or bound its remainder.
 
+The corresponding full normalized tangent ridge is now concrete as well.
+At every decoded initialization coordinate its positive shift has an exact
+inverse, and the already proved output-block quadratic domination feeds the
+real-Hilbert inverse-order lemma to give
+`<R_tangent f, f> <= <R_output f, f>`.  Hence the same supplied output
+reconstruction bounds the full-tangent resolvent energy directly.  This is
+the noncommutative deterministic half of the manuscript's displayed
+resolvent domination; it does not define the spectral cutoff, compare the
+post-kick/reference covariances, or prove the adaptive Gaussian field bound.
+
 The output-feature covariance used by that comparison is now isolated from
 the full tangent operator: it is the width-normalized finite-rank covariance
 of the direct outer-feature `L²` vectors, with exact PSD, self-adjoint, and
