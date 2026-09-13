@@ -2079,6 +2079,14 @@ the already controlled null-sector tail and active-rank bookkeeping, this is
 only finite-dimensional spectral algebra: it supplies neither a high-sector
 population covariance estimate nor a shell or dynamics conclusion.
 
+The calibrated event can now use the canonical ceiling-plus-one mesh directly:
+for positive interpolation slack `D`, its chosen mesh supplies the
+mesh-resolution premise internally, while preserving the literal `1 - 2
+delta` event probability and the two direct-Taylor operator conclusions.
+The node-cardinality and other finite union-bound budget hypotheses remain
+explicit, so this is not yet a compatible selection of `delta`, mesh
+cardinality, width, and degree.
+
 The deterministic stopped-path reduction is now uniform in time: a single
 post-entry weighted-gradient-energy budget through horizon `N`, together with
 the manuscript radius inequality, puts every iterate through `N` in the same
