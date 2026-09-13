@@ -614,9 +614,22 @@ equality proof, to every actual hidden-bias tangent coordinate.  The finite
 belong to the exact shifted-Legendre Hilbert subspace; the component injection
 inequality yields its full initialized-field tail.  The next analytic task is
 therefore quantitative: bound the one displayed random envelope on the
-initialization event.  This remains an `L²` compression route and does not
-substitute for the manuscript's stronger `H^10`/Hilbert--Schmidt tail wherever
-that is required downstream.
+initialization event.  That task is discharged immediately below.  This
+remains an `L²` compression route and does not substitute for the manuscript's
+stronger `H^10`/Hilbert--Schmidt tail wherever that is required downstream.
+
+That coefficient-event bound is now discharged for the existing full-entry
+event.  Its compact frequency support, outer-weight threshold, hidden-weight
+threshold, and amplitude threshold yield the deterministic phase envelope
+`r W (n H 2^m)`.  Feeding it termwise through the already formalized finite
+ordered-partition expression gives a deterministic outer-feature envelope;
+we retain that finite expression instead of spending lines on a loose closed
+form for its cardinality.  The actual Hilbert star projection is then no
+farther than the assembled polynomial candidate, so its normalized-`L²` tail
+is bounded on full entry by one threshold-only scalar.  The full-entry event
+already has its explicit finite Gaussian-union lower probability bound.
+The remaining analytic question is not this direct `L²` tail, but any
+stronger `H^10`/Hilbert--Schmidt transfer demanded by later manuscript steps.
 
 For every fixed non-amplitude environment, the Gaussian part of the displayed
 finite split is now a direct Mathlib consequence rather than a new
