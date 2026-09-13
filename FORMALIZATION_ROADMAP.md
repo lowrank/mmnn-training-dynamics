@@ -1210,6 +1210,15 @@ global high-sector lower form as an explicit analytic premise; it does not
 establish a target parametrix, empirical lower ridge, or a post-entry/stopped
 trajectory estimate.
 
+The exact raw output-covariance ridge resolvent now has the complete elementary
+real-Hilbert energy interface: its shift and inverse are self-adjoint, its
+quadratic form is nonnegative, `mu <R f,f> <= ||f||^2`, and it contracts the
+covariance-range energy.  In particular the half-ridge and range-energy
+premises of the existing parametrix-resolvent lemma are no longer analytic
+assumptions for this concrete raw covariance.  What remains is the genuinely
+analytic target reconstruction, the empirical/population ridge comparison,
+and the low-spectral residual/trajectory argument.
+
 The output-feature covariance used by that comparison is now isolated from
 the full tangent operator: it is the width-normalized finite-rank covariance
 of the direct outer-feature `L²` vectors, with exact PSD, self-adjoint, and
