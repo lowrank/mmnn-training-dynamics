@@ -1,4 +1,5 @@
 import MMNNTrain.InitializationHiddenTaylorFixedOrderTail
+import MMNNTrain.InitializationTrainableTails
 
 /-!
 The exact first-moment bound for the squared Euclidean energy of one
@@ -114,6 +115,120 @@ theorem initialization_hiddenWeight_row_energy_tail_measureReal_le_one_div_three
       rw [trainableVariance_coe]
       have hnReal : (n : ℝ) ≠ 0 := by exact_mod_cast hn
       field_simp
+
+/-- A deterministic row-energy exceedance forces at least one coordinate to
+exceed the square-root average threshold.  This elementary reduction is the
+economic route to an exponential (with a finite-width prefactor) tail without
+building a chi-square MGF library. -/
+theorem hiddenWeightRowEnergyTailEvent_subset_iUnion_hiddenWeightAbsTailEvent
+    (n r : ℕ) (hn : n ≠ 0) (i : Fin r) {τ : ℝ} (hτ : 0 ≤ τ) :
+    hiddenWeightRowEnergyTailEvent n r i τ ⊆
+      ⋃ j : Fin n, hiddenWeightAbsTailEvent n r i j
+        (Real.sqrt (τ / (n : ℝ))) := by
+  intro z hz
+  change τ ≤ ∑ j, z (.hiddenWeight i j : InitializationCoordinate n r) ^ 2 at hz
+  by_contra hcover
+  simp only [Set.mem_iUnion, hiddenWeightAbsTailEvent, Set.mem_ofPred_eq] at hcover
+  push Not at hcover
+  have hnPos : 0 < n := Nat.pos_of_ne_zero hn
+  let j0 : Fin n := ⟨0, hnPos⟩
+  have huniv : (Finset.univ : Finset (Fin n)).Nonempty :=
+    ⟨j0, Finset.mem_univ _⟩
+  have hdiv_nonneg : 0 ≤ τ / (n : ℝ) :=
+    div_nonneg hτ (Nat.cast_nonneg n)
+  have hcoordinate_lt : ∀ j : Fin n,
+      |z (.hiddenWeight i j : InitializationCoordinate n r)| <
+        Real.sqrt (τ / (n : ℝ)) := by
+    intro j
+    exact hcover j
+  have hsquare_lt : ∀ j : Fin n,
+      z (.hiddenWeight i j : InitializationCoordinate n r) ^ 2 < τ / (n : ℝ) := by
+    intro j
+    calc
+      z (.hiddenWeight i j : InitializationCoordinate n r) ^ 2 =
+          |z (.hiddenWeight i j : InitializationCoordinate n r)| ^ 2 := by
+            symm
+            exact sq_abs _
+      _ < Real.sqrt (τ / (n : ℝ)) ^ 2 :=
+        (sq_lt_sq₀ (abs_nonneg _) (Real.sqrt_nonneg _)).mpr (hcoordinate_lt j)
+      _ = τ / (n : ℝ) := Real.sq_sqrt hdiv_nonneg
+  have hsum_lt :
+      (∑ j, z (.hiddenWeight i j : InitializationCoordinate n r) ^ 2) <
+        ∑ _j : Fin n, τ / (n : ℝ) :=
+    Finset.sum_lt_sum_of_nonempty huniv fun j _ => hsquare_lt j
+  have hsum_const : (∑ _j : Fin n, τ / (n : ℝ)) = τ := by
+    have hnReal : (n : ℝ) ≠ 0 := by exact_mod_cast hn
+    rw [Finset.sum_const, Finset.card_fin, nsmul_eq_mul]
+    field_simp
+  exact (not_lt_of_ge hz) (by simpa only [hsum_const] using hsum_lt)
+
+/-- An exponential finite-union tail for the squared Euclidean energy of one
+initialized hidden-weight row.  The exponent is the standard coordinate
+Gaussian exponent at the square-root average threshold; the only price is the
+literal finite sum over the `n` coordinates. -/
+theorem initialization_hiddenWeight_row_energy_tail_measureReal_le_coordinate_union
+    (n r : ℕ) (hn : n ≠ 0) (i : Fin r) {τ : ℝ} (hτ : 0 ≤ τ) :
+    (initializationProbabilitySpace n r :
+      Measure (InitializationCoordinate n r → ℝ)).real
+      (hiddenWeightRowEnergyTailEvent n r i τ) ≤
+      ∑ _j : Fin n, 2 * Real.exp
+        (-Real.sqrt (τ / (n : ℝ)) ^ 2 /
+          (2 * (trainableVariance n : ℝ))) := by
+  calc
+    (initializationProbabilitySpace n r :
+      Measure (InitializationCoordinate n r → ℝ)).real
+        (hiddenWeightRowEnergyTailEvent n r i τ) ≤
+        (initializationProbabilitySpace n r :
+          Measure (InitializationCoordinate n r → ℝ)).real
+          (⋃ j : Fin n, hiddenWeightAbsTailEvent n r i j
+            (Real.sqrt (τ / (n : ℝ)))) :=
+      measureReal_mono
+        (hiddenWeightRowEnergyTailEvent_subset_iUnion_hiddenWeightAbsTailEvent
+          n r hn i hτ)
+    _ ≤ ∑ j : Fin n, (initializationProbabilitySpace n r :
+          Measure (InitializationCoordinate n r → ℝ)).real
+          (hiddenWeightAbsTailEvent n r i j (Real.sqrt (τ / (n : ℝ)))) :=
+      measureReal_iUnion_fintype_le (fun j : Fin n =>
+        hiddenWeightAbsTailEvent n r i j (Real.sqrt (τ / (n : ℝ))) )
+    _ ≤ ∑ _j : Fin n, 2 * Real.exp
+        (-Real.sqrt (τ / (n : ℝ)) ^ 2 /
+          (2 * (trainableVariance n : ℝ))) := by
+      apply Finset.sum_le_sum
+      intro j _
+      exact initialization_hiddenWeight_absTail_measure_le n r i j (Real.sqrt_nonneg _)
+
+/-- With the manuscript's variance normalization, the finite-union row-energy
+tail has the explicit exponential form `2 n exp (-3 τ / 2)`.  This avoids a
+separate chi-square calculation while retaining the useful exponential
+dependence on the row-energy threshold. -/
+theorem initialization_hiddenWeight_row_energy_tail_measureReal_le_two_mul_n_mul_exp
+    (n r : ℕ) (hn : n ≠ 0) (i : Fin r) {τ : ℝ} (hτ : 0 ≤ τ) :
+    (initializationProbabilitySpace n r :
+      Measure (InitializationCoordinate n r → ℝ)).real
+      (hiddenWeightRowEnergyTailEvent n r i τ) ≤
+      2 * (n : ℝ) * Real.exp (-(3 * τ / 2)) := by
+  have hnReal : (n : ℝ) ≠ 0 := by exact_mod_cast hn
+  have hdiv_nonneg : 0 ≤ τ / (n : ℝ) :=
+    div_nonneg hτ (Nat.cast_nonneg n)
+  have hexponent :
+      -Real.sqrt (τ / (n : ℝ)) ^ 2 /
+          (2 * (trainableVariance n : ℝ)) = -(3 * τ / 2) := by
+    rw [Real.sq_sqrt hdiv_nonneg, trainableVariance_coe]
+    field_simp
+  calc
+    (initializationProbabilitySpace n r :
+      Measure (InitializationCoordinate n r → ℝ)).real
+        (hiddenWeightRowEnergyTailEvent n r i τ) ≤
+        ∑ _j : Fin n, 2 * Real.exp
+          (-Real.sqrt (τ / (n : ℝ)) ^ 2 /
+            (2 * (trainableVariance n : ℝ))) :=
+      initialization_hiddenWeight_row_energy_tail_measureReal_le_coordinate_union
+        n r hn i hτ
+    _ = ∑ _j : Fin n, 2 * Real.exp (-(3 * τ / 2)) := by
+      simp only [hexponent]
+    _ = 2 * (n : ℝ) * Real.exp (-(3 * τ / 2)) := by
+      rw [Finset.sum_const, Finset.card_fin, nsmul_eq_mul]
+      ring
 
 end
 

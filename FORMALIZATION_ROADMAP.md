@@ -1691,19 +1691,23 @@ intervening source points.
 
 For the mesh modulus itself, Cauchy--Schwarz now replaces the forced hidden
 row `l¹` expression by the product of hidden-row and frequency `l²` energies.
-This is the economical deterministic interface for a Gaussian row-norm
-event.  The required exponential concentration of the initialized row
-`sum_j hiddenWeight(i,j)^2` is not available in the current Mathlib/project
-library; the existing coordinatewise tail route would recover only the known
-rate-uneconomical bound.  No row-norm probability estimate is claimed here.
+The missing row-energy tail has an economical finite-dimensional resolution:
+if `sum_j hiddenWeight(i,j)^2 ≥ tau`, some coordinate has magnitude at least
+`sqrt(tau / n)`.  Reusing the existing one-coordinate Gaussian tail therefore
+gives, for positive width and `tau ≥ 0`, the compiled bound
+`P(tau ≤ sum_j hiddenWeight(i,j)^2) ≤ 2 n exp(-3 tau / 2)`.  No chi-square MGF
+library is needed, and the exponent has the natural linear dependence on
+`tau` (the only loss is the literal finite prefactor `n`).
 
-For completeness, the exact row-energy expectation and its Markov fallback
-are now compiled: for positive width,
-`P(tau ≤ sum_j hiddenWeight(i,j)^2) ≤ 1/(3 tau)`.  This uses the actual
-Gaussian second moment and Mathlib's Markov inequality rather than a
-coordinate union, but is only polynomial in `tau`.  It is useful for coarse
-integrability bookkeeping and is explicitly **not** an exponential
-concentration replacement or a path to the claimed failure rate.
+On the unit-frequency event the same `l²` interface now gives the deterministic
+mesh modulus
+`sqrt(tau) * sqrt(n * 4^(m + 1))` from that row-energy cap.  Thus the row
+energy tail connects directly to the existing source-grid interpolation
+theorem without a coordinate maximum.  What remains on this real branch is
+the finite all-row event, a concrete source mesh and cardinality calibration,
+and their combination with the selected-order/node budgets; this does not yet
+give a complex disk or outer-layer event.  The exact Markov fallback
+`1 / (3 tau)` is retained only for coarse integrability bookkeeping.
 
 The random-fixed-block finite grid is now packaged as well.  Its literal
 ENNReal failure sum runs over deterministic sites, hidden rows, and selected
@@ -1725,6 +1729,14 @@ exact per-site real/imaginary proxies when desired.  These are fixed-block
 statements only and do not include the hidden bias; they are not a complex
 circle or disk supremum.
 
+The centered one-point complex tail is now transported through the randomized
+uniform fixed block as well.  Its measurable conditional kernel freezes the
+uniform frequencies, applies the preceding disk-proxy bound on the
+almost-sure unit-frequency event, and integrates that event out.  Hence the
+actual initialized centered coordinate has the same unconditional one-site
+tail.  This still omits the hidden bias, a finite complex net, a disk
+supremum, and every outer-layer estimate.
+
 A deterministic complex mesh bridge now states the missing analytic step
 exactly: a genuine disk-covering hypothesis, per-inner-feature complex
 moduli `L_j`, and the weighted row modulus `sum_j |w_ij| L_j` transfer node
@@ -1741,6 +1753,15 @@ genuine Euclidean/Frobenius stopped ball supplies a uniform tangent-kernel
 diagonal envelope.  None substitutes for threshold calibration, the
 population/empirical ridge, or the uniform Hessian and descent estimates that
 must complete the dynamical certificate.
+
+There is also now a direct deterministic PL handoff: the normalized covariance
+quadratic form of the output-amplitude feature block is bounded by the full
+normalized tangent quadratic form.  Consequently any population lower bound
+for that output covariance at the residual yields the exact
+population-gradient PL inequality used by the trajectory certificate.  The
+missing population shell/parametrix lower bound and its empirical/stopped-path
+comparison are unchanged; this bridge only removes duplicate tangent-energy
+algebra from that future proof.
 
 ## Verification policy
 
