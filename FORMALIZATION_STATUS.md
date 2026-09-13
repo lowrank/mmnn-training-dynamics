@@ -69,6 +69,7 @@ The modules below compile with Lean `v4.34.0-rc2` and Mathlib
 | Actual outer/response direct Taylor `H^10` tails | `InitializationOuterH10TaylorEnvelope.lean`, `normalizedIntervalH10Norm_sub_outerFeature_sourceTaylorPolynomial_le` | proved: for `10 ≤ M`, the explicit order-`M+1` Faà di Bruno envelope controls every differentiated Taylor remainder with its remaining factorial, and hence controls the smooth-core `H^10` norm of each actual output or cosine-response column; no Legendre projector comparison, simultaneous Hilbert--Schmidt sum, or `n^-20` rate is asserted |
 | Geometric Cauchy direct Taylor `H^10` interface | `InitializationGeometricTaylorH10Tail.lean`, `normalizedIntervalH10Norm_sub_sourceTaylorPolynomial_le_of_geometric_envelope` | proved: an explicit rescaled derivative envelope `A ell! q^ell` yields the direct-Taylor `H^10` tail with exact factor `q^(M+1)` and finite factorial loss; no analytic continuation or actual MMNN random envelope is asserted |
 | Complex Cauchy-to-geometric envelope bridge | `InitializationComplexCauchyEnvelope.lean`, `hasRescaledCauchyTaylorCoefficientEnvelope_of_complex` | proved: Mathlib's higher-order Cauchy estimate transports an entire complex extension and uniform circle bound into the exact real rescaled derivative envelope used by the direct Taylor tail; no MMNN extension, random disk event, or outer-column estimate is asserted |
+| Finite-order geometric direct Taylor tail | `InitializationFiniteOrderGeometricTaylorH10Tail.lean`, `normalizedIntervalH10Norm_sub_sourceTaylorPolynomial_le_of_finite_geometric_envelope` | proved: the same direct `H^10` tail uses only the order-`M+1` derivative envelope it actually consumes, avoiding an unnecessary all-orders premise; no actual MMNN coefficient bound or probability assertion |
 | Affine-sine Taylor envelope | `InitializationAffineSineTaylor.lean`, `norm_sub_affineSine_sourceTaylorPolynomialTestL2_le` | proved: an affine sine has direct degree-`≤ M` Taylor candidate with normalized-`L²` error at most `|2 omega|^(M+1) / M!`; this treats the inner sine feature only, not the nonlinear outer composition |
 | Weighted affine-sine Taylor envelope | `InitializationAffineSineSumTaylor.lean`, `norm_sub_affineSineSum_sourceTaylorPolynomialTestL2_le` | proved: a finite weighted sum has degree-`≤ M` Taylor candidate with normalized-`L²` error at most `(sum_j |a_j| |2 omega_j|^(M+1)) / M!`; this is the varying part of a hidden coordinate, but not its outer-sine composition |
 | Actual hidden-coordinate Taylor envelope | `InitializationHiddenCoordinateTaylor.lean`, `norm_sub_hiddenCoordinate_sourceTaylorPolynomialTestL2_le` | proved: the MMNN hidden coordinate has the preceding weighted bound with its literal hidden weights and fixed inner frequencies; its bias cancels at every positive derivative order; this does not analyze the outer phase or sine |
@@ -876,8 +877,14 @@ After adding the complex Cauchy-to-geometric-envelope bridge, it is
 Mathlib's Cauchy estimate exactly; proving the MMNN entire extension and its
 high-probability uniform circle bound remains the source-specific gap.
 
+After restricting the geometric tail interface to its used derivative order,
+it is **20,421** module lines, **186** facade-import lines, and **276** audit
+lines (**20,883 Lean lines** total).  This removes an unnecessary all-orders
+analytic premise: the remaining random event need only control the selected
+order `M+1` for each Taylor degree used in the proof.
+
 An axiom-free formalization of the entire source theorem is still estimated at
-**25,000--45,000 Lean lines**, so approximately **4,158--24,158 additional
+**25,000--45,000 Lean lines**, so approximately **4,117--24,117 additional
 lines** from the current milestone.  The range is intentionally wide: the
 unformalized conditional Gaussian split, finite target parametrix/empirical
 ridge, and uniform stopped-ball tangent/Hessian analysis dominate both proof
@@ -888,7 +895,7 @@ rather than a new abstract operator layer.
 ## Reproduce verification
 
 ```sh
-lake env lean MMNNTrain/InitializationComplexCauchyEnvelope.lean
+lake build MMNNTrain.InitializationFiniteOrderGeometricTaylorH10Tail
 ```
 
 Subsequent verification is restricted to modified Lean files.  `AxiomAudit.lean`

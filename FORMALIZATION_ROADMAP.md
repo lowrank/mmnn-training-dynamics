@@ -608,6 +608,14 @@ makes the remaining analytic target fully concrete: construct the MMNN
 complex extension and prove its high-probability disk/circle bound with a
 fixed `R > 1`.  It does not yet provide either premise.
 
+More economically, the eventual direct `H^10` remainder proof consumes that
+estimate only at derivative order `M + 1`.  A separate compiled interface now
+accepts precisely this finite-order envelope.  Thus the random analytic event
+for a chosen `M = O(log n)` need not establish a single universal all-orders
+statement; it need only supply the selected finite coefficient order for
+each column.  The complex Cauchy bridge remains available when it is the
+shorter way to prove that bound.
+
 The first genuine probabilistic component of that event is now explicit.  At
 every positive Taylor order, a rescaled hidden-coordinate derivative is a
 finite linear functional of exactly one hidden-weight row.  That row is
