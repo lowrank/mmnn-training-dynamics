@@ -2187,8 +2187,15 @@ gives the exact response-column coefficient bound `|w_{k i}| <= sqrt(sigma)`,
 so the cosine-response disk envelope is `sqrt(sigma)` times the outer
 envelope.  The compact-support intersection is almost surely equal to its
 row-energy predecessor, so it retains that event's exact finite real
-probability ledger without an independence assertion.  No source-circle,
-Cauchy field, all-order tail, or training claim follows from this transfer.
+probability ledger without an independence assertion.  This support transfer
+alone makes no Cauchy-field, all-order-tail, or training claim.
+
+The row-energy disk envelope now also supplies the radius-two source-circle
+premise used by the existing complex Cauchy theorem.  Thus every output and
+response column has a geometric `H^10` direct-Taylor tail at amplitudes
+`exp(phaseEnvelope)` and `sqrt(sigma) exp(phaseEnvelope)`, respectively.
+The finite field aggregation, direct-compression transfer, and quantitative
+degree calibration for this sharper branch remain unproved.
 
 The Cauchy handoff from this event is now compiled as well.  A radius-two
 source circle over `[0,1]` maps under `z |-> 2 z - 1` into the (deliberately
