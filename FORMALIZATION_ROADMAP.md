@@ -3794,6 +3794,14 @@ approximable ambient unit class with lower margin
 tail slot left by the finite-dimensional route.  No regularity class, value of
 `epsilon`, or global `L²` approximation has been fabricated.
 
+The unit-subspace requirement now has a deterministic normalization bridge:
+if a unit ambient vector is within `epsilon < 1` of any vector in the subspace,
+normalizing that vector gives a unit subspace approximant within `2 * epsilon`.
+Thus a future projection-residual theorem need only supply an ordinary
+subspace approximant.  This proves neither a projection-residual estimate nor
+an approximation for the full `L²` sphere; it only identifies the exact
+normalization loss that such an analytic input will incur.
+
 The finite five-score initialization ledger now closes at the literal
 nonlinear score, under one explicitly named frozen-factor certificate.  The
 factorial full-entry event and its countable all-positive-order tail are
