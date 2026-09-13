@@ -2258,8 +2258,9 @@ That covariance is also invariant under passing from an actual initialization
 sample to the canonical lift of its complementary non-amplitude environment:
 the output-feature columns agree pointwise, hence their normalized `L²`
 representatives and covariance agree exactly.  Combining this transport with
-the preceding source-Gram identity puts the source covariance at the raw
-initialization sample, without conditioning or probability claims.  A
+the preceding source-Gram identity now formally identifies the source
+covariance exposed by any raw initialization sample with that sample's
+normalized output covariance, without conditioning or probability claims.  A
 low-rank approximation of that source map now has the first of those
 transports: the normalized output coordinate is contractive from the
 Euclidean source-amplitude space to `L²`, by finite Cauchy--Schwarz and the
