@@ -135,6 +135,11 @@ the absolute cross kernel is at most the average of its two diagonal values.
 This avoids a separate coordinate expansion in later integrability and upper
 operator estimates, but cannot provide their required positive lower bound.
 
+The explicit coordinate diagonal envelope therefore now controls every
+tangent-kernel cross value by the same scalar.  This completes elementary
+upper-kernel bookkeeping at initialization; no spectral lower bound follows
+from it.
+
 Combining that synthesis bound with the target coefficient norm gives a
 pointwise residual envelope for the actual trigonometric target.  This
 removes a routine boundedness step from the initialized-residual and spatial

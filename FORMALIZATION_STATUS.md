@@ -36,6 +36,7 @@ The modules below compile with Lean `v4.34.0-rc2` and Mathlib
 | Tangent-kernel diagonal envelope | `TangentKernelBounds.lean`, `tangentKernel_diagonal_le` | proved from finite tangent-feature envelopes; uniform stopped-ball control remains open |
 | Uniform-coordinate tangent diagonal envelope | `InitializationTangentBounds.lean`, `tangentKernel_diagonal_le_uniform_outputAmplitude_outerWeight` | proved from output-amplitude and outer-weight coordinate bounds |
 | Tangent-kernel cross envelope | `TangentKernelCrossBounds.lean`, `abs_tangentKernel_le_average_diagonal` | proved from the finite PSD Gram identity |
+| Uniform tangent-kernel cross envelope | `UniformTangentKernelBounds.lean`, `abs_tangentKernel_le_uniform_outputAmplitude_outerWeight` | proved from uniform coordinate bounds and the diagonal envelope |
 | Population-gradient tangent energy identity | `TangentEnergyFubini.lean`, `residualTangentKernel_product_integral_nonneg` | proved as a nonnegative exact product-measure kernel energy |
 | Source-faithful finite-product initialization law | `Initialization.lean`, `initializationProbabilitySpace` | defined from actual continuous uniforms and Mathlib Gaussians |
 | Verified decoded initialization marginals | `InitializationMarginals.lean`, `initialization_outerWeight_hasLaw` | proved for representative uniform and Gaussian coordinates; concentration remains open |

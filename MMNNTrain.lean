@@ -68,6 +68,7 @@ import MMNNTrain.TangentBounds
 import MMNNTrain.TangentKernel
 import MMNNTrain.TangentKernelBounds
 import MMNNTrain.TangentKernelCrossBounds
+import MMNNTrain.UniformTangentKernelBounds
 import MMNNTrain.TangentEnergyFubini
 import MMNNTrain.TangentEnergyPositivity
 import MMNNTrain.Training
