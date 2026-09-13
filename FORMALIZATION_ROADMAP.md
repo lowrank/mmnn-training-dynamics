@@ -495,6 +495,14 @@ matches the coordinate form consumed by the finite Gaussian small-ball
 reduction.  Connecting these abstract directions to the manuscript's
 conditional surrogate covariance remains the still-open analytic step.
 
+The complete finite Hilbert-Gaussian reduction is now compiled as well.  If
+a finite Hilbert-valued Gaussian variable has covariance bilinear form
+`H H^*`, then the fifth singular margin produces an orthonormal five-family
+whose simultaneous projection box has the explicit fifth-power small-ball
+bound.  Thus the only missing premise for this route is now the
+source-specific covariance identity together with its uniform singular
+margin; no finite eigenvector or multivariate Gaussian argument remains.
+
 At the scalar level, the literal normal matrix response in every frozen
 environment is now identified pointwise with the already formalized
 fixed-subspace normal surrogate.  Pushing the actual phase-exposed conditional
