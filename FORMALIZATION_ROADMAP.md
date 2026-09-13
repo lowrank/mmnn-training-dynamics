@@ -4292,6 +4292,16 @@ measurability of the environment-dependent direct-Taylor spectral selection,
 construction of the good environment event, its fifth margin, and the later
 relative-residual radius comparison remain explicit open obligations.
 
+That radius comparison is now a compiled deterministic shell bridge.  On the
+full-entry event, an absolute high-output radius, an upper bound for the
+standardized amplitude norm, and a lower residual-norm shell imply the raw
+relative target-projection event as soon as
+`highRadius + (delta + tau) * amplitudeRadius <= projectionError * residualFloor`.
+The complement inclusion is also recorded in the direction needed for a
+union-bound ledger.  Thus the remaining work is genuinely probabilistic and
+analytic: estimate the three shell failures jointly (with the conditional
+high-sector bound above) and choose radii satisfying the displayed budget.
+
 ## Verification policy
 
 - Each modified Lean module is checked directly with its own `lake build`
