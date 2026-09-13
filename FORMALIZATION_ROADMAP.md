@@ -415,10 +415,15 @@ compiled too: under nonvanishing Gram determinant, the formula is symmetric,
 idempotent, has precisely the Euclidean range of `B`, and equals the Mathlib
 star projection onto that range. This uses the standard finite-dimensional
 `IsSymmetricProjection` characterization instead of a new coordinate-inner-
-product proof. The next selector step is therefore only the finite measurable
-assembly: choose a deterministic full-rank column minor on each rank stratum,
-show its selected columns span the whole Taylor matrix, and paste these exact
-projectors across the finite partition.
+product proof. The fixed-tuple selector algebra is now compiled as well.  Its
+Gram determinant is equivalent to column independence, its maximality stratum
+is measurable, a valid tuple spans the complete source-column space, and its
+explicit Gram projector is exactly the original Euclidean star projection.
+Mathlib's finite spanning-basis theorem also gives at least one such tuple for
+every finite matrix, including rank zero.  The remaining selector step is the
+finite measurable assembly: bound and enumerate those tuples, choose one
+deterministically on the measurable strata, and paste the exact projectors
+across the resulting finite partition.
 
 The final deterministic shell handoff is now named at the exact score-energy
 level: either a point or a compactified-chord lower section `q` implies that
