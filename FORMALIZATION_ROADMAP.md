@@ -2274,6 +2274,12 @@ loss `2 (delta + tau) + (delta + tau)^2`, together with the familiar
 `(r + 1) (M + 1)` range-rank budget.  This is still conditional on the
 displayed row-energy residual inequality; no spectral lower form is inferred.
 
+The corresponding lower-form handoff is now compiled as well: an explicit
+lower quadratic form for that row-energy high covariance transfers to the raw
+initialized covariance with exactly the same perturbative loss.  The reference
+lower form remains a hypothesis, so this isolates rather than resolves the
+population/empirical ridge provider.
+
 The radius-seven event's probability ledger is now partially calibrated at
 the same semantic boundary.  The existing node, hidden-row-energy, and
 hidden-bias thresholds are instantiated from one positive failure budget
