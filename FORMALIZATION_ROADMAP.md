@@ -2268,6 +2268,12 @@ approximations within `delta + tau`.  It is a deterministic conditional
 bridge, not a degree selection, event probability, or covariance lower-ridge
 result.
 
+Applying the standard output-Gram perturbation on that same event now gives
+the raw initialized covariance a high-sector covariance approximation with
+loss `2 (delta + tau) + (delta + tau)^2`, together with the familiar
+`(r + 1) (M + 1)` range-rank budget.  This is still conditional on the
+displayed row-energy residual inequality; no spectral lower form is inferred.
+
 The radius-seven event's probability ledger is now partially calibrated at
 the same semantic boundary.  The existing node, hidden-row-energy, and
 hidden-bias thresholds are instantiated from one positive failure budget
