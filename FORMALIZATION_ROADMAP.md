@@ -424,6 +424,14 @@ the source cutoff factor three.  It does not construct the resolvent or sum
 over the low spectral projector, and it does not establish the required
 comparison from the full tangent operator to output covariance.
 
+The finite-basis summation is now compiled as well.  For a supplied
+orthonormal eigenbasis, positive `K`, shifted resolvent identity, and scalar
+multiplier bound `chi_i² ≤ C mu / (kappa_i + mu)`, the diagonal cutoff obeys
+`||chi(K) f||² ≤ C mu <R f,f>`.  The proof derives the diagonal resolvent
+action from positivity rather than silently assuming commutation.  It still
+does not construct the MMNN cutoff/resolvent, prove `K ≥ B`, provide the
+operator-order comparison, or address any empirical/random input.
+
 There is now also a separate target-parametrix-to-covariance-ridge transfer.
 On a subspace, a defect `||f - C(Q f)|| ≤ epsilon ||f||` and the explicit
 dual-energy bound `<C(Q f),f> ≤ A <C f,f>` imply
@@ -1259,6 +1267,24 @@ adjugate formula for the everywhere-defined matrix inverse.  It is only a
 regularized analysis-matrix candidate: no identification with `S₀†S₀`, covariance
 comparison, source parametrix, empirical ridge estimate, or actual `P_low`
 resolvent conclusion is asserted.
+
+An audit of the missing identification fixes its exact normalization.  The raw
+shifted-Legendre tests are orthogonal but not orthonormal for the normalized
+interval measure: their expected diagonal squared norm is `(2j + 1)⁻¹`.
+Thus the true projection-compression Gram should be the *weighted* matrix
+`Cᵀ D C` with `D[j,j] = 2j + 1`, not the unweighted `CᵀC` above.  Mathlib's
+shifted-Legendre library exposes the polynomials and their algebraic
+properties but not this interval integral theorem.  The next economic bridge
+is therefore a bespoke finite orthogonality/norm proof, followed by its
+componentwise lift to `S₀†S₀`; claiming the existing analysis Gram is the
+Hilbert Gram would be false.
+
+The conditional-law transport for the regularized *analysis* action is now
+also packaged.  Given the complete non-amplitude environment, its law is the
+pushforward of the unchanged standardized output-amplitude Gaussian through
+the jointly measurable ridge map.  This reuses the already proved product
+independence and does not furnish a high/small/null projected Gaussian split,
+the Hilbert-Gram identification, or a covariance/ridge bound.
 
 The direct analytic prerequisite is more costly: Mathlib has the
 shifted-Legendre definitions but no bounded-interval `H^10` projection-tail
