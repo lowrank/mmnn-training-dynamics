@@ -1326,11 +1326,19 @@ Hilbert--Schmidt norm.  This is an exact transfer identity, not a new tail or
 rate: it enables the already proved full-entry Cauchy field bound to enter
 the source-compression inequality.
 
+After composing that equality with the full-entry complex Cauchy field, it
+is **26,411** module lines, **186** facade-import lines, and **276** audit
+lines (**26,873 Lean lines** total).  On literal full entry, the actual
+source direct-Taylor compression error is bounded by input Euclidean energy
+times the squared explicit Cauchy Hilbert--Schmidt envelope.  This is the
+analytic-tail closure for the finite direct compression; degree selection,
+target covariance/ridge, and stopped GD certification remain open.
+
 The earlier **25,000--45,000** line estimate was a pre-tail inventory and is
 now obsolete: the current line count is close to its lower endpoint while the
 target parametrix/empirical ridge and stopped-ball tangent/Hessian certificate
 remain largely open.  The revised axiom-free estimate is **32,000--55,000
-Lean lines**, so approximately **5,658--28,658 additional lines** from this
+Lean lines**, so approximately **5,589--28,589 additional lines** from this
 milestone.  Raw line count is not semantic completion; the economic path
 remains direct finite sums, shared interval-integral lemmas, and Mathlib
 probability/analysis theorems rather than a new abstract operator layer.
@@ -1343,6 +1351,7 @@ lake build MMNNTrain.InitializationFullEntryFactorialSeriesCalibration
 lake build MMNNTrain.TargetCenteredSpanRiesz
 lake build MMNNTrain.InitializationFactorialCauchyTailExponentialComparison
 lake build MMNNTrain.InitializationDirectTaylorNonAmplitudeInvariance
+lake build MMNNTrain.InitializationFullEntryDirectTaylorCompressionCauchyBound
 ```
 
 Subsequent verification is restricted to modified Lean files.  `AxiomAudit.lean`

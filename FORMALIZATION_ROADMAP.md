@@ -1420,6 +1420,13 @@ finite Hilbert--Schmidt norm.  The next theorem can therefore substitute the
 raw full-entry Cauchy field envelope into the lifted compression inequality
 without assuming that the lift itself is a full-entry sample.
 
+That substitution is now compiled.  On literal full entry, the exact source
+direct-Taylor compression error is at most Euclidean amplitude energy times
+the squared finite complex-Cauchy H10 Hilbert--Schmidt envelope.  Thus the
+missing analytic tail is no longer a representation or field-assembly gap;
+the remaining analytic question is whether a concrete degree and threshold
+choice makes this displayed envelope small enough for the source theorem.
+
 Three independent finite closures now make the remaining large steps more
 specific.  The full-entry Gaussian budget is bounded by its exact charged
 coordinate count times a common tail cap; a nonzero positive target Fourier
