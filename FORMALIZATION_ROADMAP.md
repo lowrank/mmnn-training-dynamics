@@ -2173,6 +2173,12 @@ charge.  This is a valid finite-union refinement, not a chi-square theorem,
 sharp simultaneous outer-row concentration, conditional row-field control,
 or a calibrated analytic tail.
 
+Its scalar finite-union charge is now calibrated as well: at
+`(2/3) log(4 n r / delta)`, it is exactly `delta / 2` (with the explicit
+nonnegative-threshold domain condition).  This is reusable probability
+ledger algebra, not an assertion that this threshold is compatible with the
+mesh, degree, covariance, or stopped-path selections.
+
 The row-energy event now reaches the actual outer features rather than
 stopping at the pairing.  After adjoining the probability-one compact fixed
 support, it gives the complex phase and sine envelope at that same
