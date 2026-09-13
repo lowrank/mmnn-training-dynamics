@@ -94,6 +94,7 @@ The modules below compile with Lean `v4.34.0-rc2` and Mathlib
 | Direct-Taylor threshold subspaces | `InitializationDirectTaylorThresholdSubspaces.lean`, `sourceDirectTaylorThresholdSubspaces_sup_eq_top` | proved: the positive symmetric direct Gram yields high/small/null eigenspace submodules, their orthogonal projectors, top coverage, null-compression annihilation, and active rank at most `(r+1)(M+1)`; no environment measurability, spectral tail, contraction, or Legendre equivalence |
 | Hidden Taylor-coefficient row law | `InitializationHiddenTaylorCoefficientLaw.lean`, `initialization_hiddenWeightRowVector_hasCondDistrib` | proved: every positive source-rescaled hidden Taylor derivative is a finite linear functional of one hidden-weight row, whose exact Gaussian law is independent of its complementary coordinate tuple and retained as a constant conditional distribution; no all-orders tail, complex envelope, outer-column law, or `H^10` bound |
 | Fixed-order hidden Taylor derivative tail | `InitializationHiddenTaylorFixedOrderTail.lean`, `initialization_sourceRescaledHiddenTaylorDerivative_absTail_measure_le` | proved: with deterministic fixed inner block, each positive source-rescaled hidden Taylor derivative has an exact finite sub-Gaussian variance proxy and two-sided probability tail from its Gaussian hidden-weight row; no random-fixed-block conditioning, order union, complex envelope, or outer composition |
+| Hidden Taylor variance envelope | `InitializationHiddenTaylorVarianceEnvelope.lean`, `sourceRescaledHiddenTaylorVarianceProxy_le_four_pow_div_three` | proved: at nonzero width on unit-frequency support, each positive source-rescaled hidden Taylor derivative has variance proxy at most `4^m / 3`; this is only the deterministic scale input for a conditional tail, not conditional transport, an order/net union, a circle event, or an outer claim |
 | Fixed-complex-point hidden tail | `InitializationComplexHiddenFixedPointTail.lean`, `initialization_centeredComplexHiddenCoordinate_norm_tail_measure_le` | proved: with deterministic fixed inner block and bias removed, one complex hidden coordinate at one fixed complex point has exact real/imaginary row variance proxies and a finite complex-norm probability tail; no circle supremum, net, fixed-block conditioning, or outer claim |
 | Uniform fixed-block hidden-row conditional law | `InitializationUniformFixedHiddenTaylorConditionalTail.lean`, `initialization_uniformFixedBlockHiddenTaylorLinearFunctional_hasCondDistrib` | proved: the relevant uniform fixed block and its row-linear Taylor functional are measurable, and the functional has its explicit parameter-dependent conditional kernel induced by the unchanged hidden-row law; no transported tail inequality, order/net union, or outer claim |
 | Outer-weight row conditional Gaussian law | `InitializationOuterWeightRowConditionalLaw.lean`, `initialization_outerWeightRowVector_hasCondDistrib` | proved: every initialized outer-weight row is jointly Gaussian, independent of its complete complementary coordinate tuple, and has its unconditional law as a constant conditional distribution; no analytic outer-column linear functional, tail, or adaptive assertion |
@@ -959,8 +960,14 @@ lines (**22,219 Lean lines** total).  The deterministic-fixed-block tail now
 has the exact conditional-law setting required for transport, but the
 conditional inequality and simultaneous event are still open.
 
+After adding the hidden Taylor variance envelope, it is **21,821** module
+lines, **186** facade-import lines, and **276** audit lines (**22,283 Lean
+lines** total).  On the unit-frequency support its exact derivative variance
+scale is now uniformly at most `4^m / 3`; applying the conditional kernel to
+obtain a tail inequality and making it simultaneous are still open.
+
 An axiom-free formalization of the entire source theorem is still estimated at
-**25,000--45,000 Lean lines**, so approximately **2,781--22,781 additional
+**25,000--45,000 Lean lines**, so approximately **2,717--22,717 additional
 lines** from the current milestone.  The range is intentionally wide: the
 unformalized conditional Gaussian split, finite target parametrix/empirical
 ridge, and uniform stopped-ball tangent/Hessian analysis dominate both proof
@@ -971,7 +978,7 @@ rather than a new abstract operator layer.
 ## Reproduce verification
 
 ```sh
-lake env lean MMNNTrain/InitializationUniformFixedHiddenTaylorConditionalTail.lean
+lake build MMNNTrain.InitializationHiddenTaylorVarianceEnvelope
 ```
 
 Subsequent verification is restricted to modified Lean files.  `AxiomAudit.lean`

@@ -664,6 +664,13 @@ to express the fixed-block variance proxy measurably and transport the
 displayed tail; this module does not silently treat the conditional inequality
 as proved.
 
+The first numerical part of that transport is now exact: on unit-frequency
+support and at nonzero width, the source-rescaled order-`m` hidden Taylor
+functional has variance proxy at most `4^m / 3`.  This is an economical finite
+sum estimate, rather than a new concentration layer.  It identifies the
+uniform conditional tail scale but does not itself apply the conditional
+kernel, union over orders or a circle net, or propagate through outer columns.
+
 The deterministic growth input for such a bound is now also explicit:
 `‖sin z‖ ≤ exp |Im z|`, with a finite weighted-sum corollary.  This is the
 economical replacement for a new complex-analysis library layer.  It leaves
