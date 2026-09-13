@@ -697,6 +697,13 @@ Taylor coefficient and derivative to be zero, so every strictly positive tail
 event is null.  A quantitative uniform-tail proof may therefore split on the
 proxy without losing the zero case to a vacuous sub-Gaussian denominator.
 
+That split now gives the exact useful deterministic conclusion: on
+unit-frequency support, every fixed-block positive-order hidden derivative
+has the one-row tail with variance scale `4^m / 3`.  This is the first tail
+whose right-hand side is uniform in the fixed block; the conditional kernel
+and integration interfaces can now transport it once this specialization is
+stated at the kernel level.
+
 The finite combinatorial endpoint is now also available for a deterministic
 block: all rows and any selected finite set of positive orders are unioned
 with their exact variance-proxy tails.  It deliberately retains those exact
