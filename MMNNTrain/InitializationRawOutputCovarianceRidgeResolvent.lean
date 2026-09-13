@@ -1,4 +1,5 @@
 import MMNNTrain.InitializationOutputCovarianceRidgeResolvent
+import MMNNTrain.TargetParametrixResolventTransfer
 
 /-!
 The exact positive-ridge resolvent of the normalized output covariance at a
@@ -271,6 +272,26 @@ theorem rawInitializationOutputFeatureCovarianceRidgeResolvent_covariance_range_
       rw [inner_sub_left, real_inner_smul_left]
     _ ≤ inner ℝ h (C h) := sub_le_self _ (mul_nonneg hmu.le hcross)
     _ = inner ℝ (C h) h := real_inner_comm _ _
+
+/-- The abstract parametrix-resolvent bound specialized to the concrete raw
+output covariance.  All resolvent energy hypotheses are discharged by the
+positive-ridge algebra; only the target reconstruction remains analytic. -/
+theorem rawInitializationOutputFeatureCovarianceRidgeResolvent_quadratic_le_of_reconstruction
+    {n r : ℕ} (hn : n ≠ 0) (z : InitializationCoordinate n r → ℝ)
+    {mu : ℝ} (hmu : 0 < mu) (v h remainder : Lp ℝ 2 normalizedIntervalMeasure)
+    (hreconstruct : v =
+      normalizedOutputFeatureCovariance (decodeInitialization z).1 (decodeInitialization z).2 h +
+        remainder) :
+    mu * inner ℝ (rawInitializationOutputFeatureCovarianceRidgeResolvent hn z mu hmu v) v ≤
+      2 * mu * ‖h‖ * (‖v‖ + ‖remainder‖) + 4 * ‖remainder‖ ^ 2 := by
+  exact resolvent_quadratic_le_of_parametrix_norm
+    (normalizedOutputFeatureCovariance (decodeInitialization z).1 (decodeInitialization z).2)
+    (rawInitializationOutputFeatureCovarianceRidgeResolvent hn z mu hmu) hmu
+    (rawInitializationOutputFeatureCovarianceRidgeResolvent_isSelfAdjoint hn z hmu)
+    (rawInitializationOutputFeatureCovarianceRidgeResolvent_quadratic_nonneg hn z hmu)
+    (rawInitializationOutputFeatureCovarianceRidgeResolvent_covariance_range_le hn z hmu)
+    (rawInitializationOutputFeatureCovarianceRidgeResolvent_half_quadratic_le_norm_sq hn z hmu)
+    v h remainder hreconstruct
 
 /-- Exact Woodbury identity for the positive normalized-output covariance
 ridge at a raw initialization sample. -/

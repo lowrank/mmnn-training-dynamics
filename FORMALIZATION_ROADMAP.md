@@ -1219,6 +1219,12 @@ assumptions for this concrete raw covariance.  What remains is the genuinely
 analytic target reconstruction, the empirical/population ridge comparison,
 and the low-spectral residual/trajectory argument.
 
+Consequently, any explicit reconstruction
+`v = B_raw h + remainder` now immediately gives the raw resolvent quadratic
+bound with no further operator assumptions.  This packages the exact point at
+which a future target parametrix enters the low-spectral argument; it does not
+construct that reconstruction or bound its remainder.
+
 The output-feature covariance used by that comparison is now isolated from
 the full tangent operator: it is the width-normalized finite-rank covariance
 of the direct outer-feature `L²` vectors, with exact PSD, self-adjoint, and
