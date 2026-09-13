@@ -732,6 +732,14 @@ initialized network.  It is the completed discrete hidden-Taylor input for a
 later complex-circle or direct outer-composition argument, not either closure
 itself.
 
+The same finite event now permits a positive threshold depending on the
+selected derivative order.  Its compiled bound retains each individual
+Gaussian exponent `-τ_m^2 / (2 (4^m / 3))`, rather than discarding the growth
+of the variance proxy under a common threshold.  An economical continuation
+must choose a summable finite/order truncation or derive a circle argument;
+this result itself neither takes an infinite union nor controls the outer
+composition.
+
 The same scale now survives the finite combinatorial step: all hidden rows
 and any selected finite set of positive orders have the corresponding
 explicit deterministic-block union bound.  This is the maximal finite
