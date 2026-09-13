@@ -75,7 +75,8 @@ The modules below compile with Lean `v4.34.0-rc2` and Mathlib
 | Finite amplitude Taylor assembly | `InitializationFiniteTaylorAssembly.lean`, `norm_sub_sum_smul_sourcePolynomialTestL2_le` | proved: a finite scalar-amplitude combination of polynomial `L²` candidates has error at most the explicit amplitude-weighted sum of its column errors; it is a deterministic `ℓ¹` bridge with no Sobolev claim |
 | Actual initialized amplitude field-coordinate tails | `InitializationAmplitudeTaylorField.lean`, `norm_sub_outerFeatureSynthesis_sourceTaylorPolynomialTestL2_le` | proved: the output synthesis and every genuine hidden-bias tangent-coordinate `L²` response synthesis inherit the explicit amplitude-weighted Taylor envelopes; finite-Hilbert candidate assembly and the random coefficient-event bound remain separate |
 | Complete initialized Hilbert Taylor tail | `InitializationAmplitudeHilbertTaylorTail.lean`, `norm_sub_initialAmplitudeL2HilbertLinearMap_initializedAmplitudeTaylorHilbertCandidate_le` | proved: one explicit degree-`≤ M` candidate belongs to the exact `PiLp` shifted-Legendre subspace and bounds the genuine initialized amplitude Hilbert field by the output-plus-all-response Taylor envelope; entry-event coefficient control is supplied separately |
-| Full-entry projected Taylor tail | `InitializationEntryTaylorTail.lean`, `fullEntryEvent_norm_sub_initialAmplitudeL2HilbertStarProjection_le` | proved: the existing full-entry event replaces every random Taylor coefficient by a deterministic finite ordered-partition envelope, and Mathlib projection optimality gives the same bound for the actual finite Hilbert projection; its established finite Gaussian-union lower probability transfers directly, while any stronger `H^10`/Hilbert--Schmidt transfer remains open |
+| Full-entry projected Taylor tail | `InitializationEntryTaylorTail.lean`, `fullEntryEvent_norm_sub_initialAmplitudeL2HilbertStarProjection_le` | proved: the existing full-entry event replaces every random Taylor coefficient by a deterministic finite ordered-partition envelope, and Mathlib projection optimality gives the same bound for the actual finite Hilbert projection; any stronger `H^10`/Hilbert--Schmidt transfer remains open |
+| High-probability `L²` projected Taylor-tail event | `InitializationEntryTaylorTail.lean`, `initialization_initializedAmplitudeL2TaylorTailGoodEvent_measure_lower_bound` | proved: the full-entry inclusion and monotonicity of `measureReal` package the exact existing finite Gaussian-union lower bound for the actual projected-tail event; this is only the displayed deterministic `L²` envelope, not the manuscript's `n^-20` `H^10` Hilbert--Schmidt tail |
 | Scalar polynomial best approximation | `InitializationShiftedLegendrePolynomialApproximation.lean`, `norm_sub_shiftedLegendreL2StarProjection_le_sourcePolynomialTestL2` | proved: for any installed orthogonal-projection instance, the scalar shifted-Legendre star projection is no farther than any degree-`≤ M` affine polynomial candidate; this does not construct a source-field candidate or bound an analytic tail |
 | Hilbert polynomial-candidate assembly | `InitializationShiftedLegendreHilbertCandidate.lean`, `sum_shiftedLegendreHilbertSingleLinearMap_sourcePolynomialTestL2_mem` | proved: the finite sum of canonical output/response injections of degree-`≤ M` scalar polynomial candidates belongs to the exact Hilbert compression subspace; no source-field approximation or analytic tail estimate |
 | Hilbert polynomial best approximation | `InitializationShiftedLegendreHilbertApproximation.lean`, `norm_sub_shiftedLegendreL2HilbertStarProjection_le_polynomialCandidate` | proved: for any installed orthogonal-projection instance, the finite Hilbert shifted-Legendre star projection is no farther than the assembled degree-`≤ M` polynomial candidate field; no source-specific candidate or error estimate |
@@ -445,6 +446,14 @@ genuine high-probability normalized-`L²` tail, not merely a conditional
 interface.  It does not establish the manuscript's stronger `H^10` or
 Hilbert--Schmidt tail where those are independently necessary.
 
+The probability transfer is now an exported theorem rather than an implicit
+composition of the two preceding facts:
+`initialization_initializedAmplitudeL2TaylorTailGoodEvent_measure_lower_bound`
+uses full-entry containment and `measureReal_mono` to give the exact finite
+Gaussian-union lower bound for the actual projected-tail event.  It makes no
+claim that the direct envelope has the source's required `n^-20` scaling or
+that it controls an `H^10` Hilbert--Schmidt norm.
+
 The subsequent finite projection is now placed in the correct Hilbert space.
 The repository's raw `L² × (Fin r → L²)` product has neither the required
 Hilbert nor Borel structure, so the field pair is instead realized as the
@@ -737,8 +746,12 @@ After controlling the actual projected Taylor tail on the full-entry event
 it is **17,396** module lines, **181** facade-import lines, and **265** audit
 lines (**17,842 Lean lines** total).
 
+After packaging that actual `L²` projected-tail event with its explicit
+full-entry probability lower bound it is **17,439** module lines, **181**
+facade-import lines, and **266** audit lines (**17,886 Lean lines** total).
+
 An axiom-free formalization of the entire source theorem is still estimated at
-**25,000--45,000 Lean lines**, so approximately **7,200--27,200 additional
+**25,000--45,000 Lean lines**, so approximately **7,100--27,100 additional
 lines** from this milestone.  The range is intentionally wide: the
 unformalized conditional Gaussian split, finite target parametrix/empirical
 ridge, and uniform stopped-ball tangent/Hessian analysis dominate both proof

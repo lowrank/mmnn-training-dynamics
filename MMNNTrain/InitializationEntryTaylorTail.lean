@@ -209,6 +209,49 @@ theorem fullEntryEvent_norm_sub_initialAmplitudeL2HilbertStarProjection_le
       fullEntryEvent_norm_sub_initialAmplitudeL2HilbertLinearMap_initializedAmplitudeTaylorHilbertCandidate_le
         B A W H hA hW hH z hz M
 
+/-- The concrete sample event on which the actual finite Hilbert projection
+has the deterministic Taylor-tail envelope. -/
+def initializedAmplitudeL2TaylorTailGoodEvent (n r : ℕ)
+    (A W H : ℝ) (M : ℕ) : Set (InitializationCoordinate n r → ℝ) :=
+  {z | ‖initialAmplitudeL2HilbertLinearMap (nonAmplitudeEnvironmentTuple n r z)
+      (initializationOutputAmplitudeVector n r z) -
+      shiftedLegendreL2HilbertStarProjection r M
+        (initialAmplitudeL2HilbertLinearMap (nonAmplitudeEnvironmentTuple n r z)
+          (initializationOutputAmplitudeVector n r z))‖ ≤
+    entryInitializedAmplitudeTaylorTailEnvelope n r A W H M}
+
+/-- Full entry is contained in the concrete projected Taylor-tail event. -/
+theorem fullEntryEvent_subset_initializedAmplitudeL2TaylorTailGoodEvent
+    {n r : ℕ} (B A W H : ℝ) (hA : 0 ≤ A) (hW : 0 ≤ W) (hH : 0 ≤ H)
+    (M : ℕ) :
+    fullEntryEvent n r B A W H ⊆
+      initializedAmplitudeL2TaylorTailGoodEvent n r A W H M := by
+  intro z hz
+  exact fullEntryEvent_norm_sub_initialAmplitudeL2HilbertStarProjection_le
+    B A W H hA hW hH z hz M
+
+/-- The pre-existing finite Gaussian-union probability lower bound transfers
+to the concrete normalized-`L²` projected Taylor-tail event. -/
+theorem initialization_initializedAmplitudeL2TaylorTailGoodEvent_measure_lower_bound
+    (n r : ℕ) {B A W H : ℝ} (hB : 0 ≤ B) (hA : 0 ≤ A)
+    (hW : 0 ≤ W) (hH : 0 ≤ H) (M : ℕ) :
+    1 -
+      (((2 * Real.exp (-B ^ 2 / (2 * (trainableVariance n : ℝ)) ) +
+          ∑ _k : Fin n, 2 * Real.exp (-A ^ 2 / (2 * (trainableVariance n : ℝ)))) +
+        ∑ _k : Fin n, ∑ _i : Fin r,
+          2 * Real.exp (-W ^ 2 / (2 * (outerWeightVariance r : ℝ)))) +
+      (2 * Real.exp (-H ^ 2 / (2 * (trainableVariance n : ℝ))) +
+        (∑ _i : Fin r, 2 * Real.exp (-H ^ 2 / (2 * (trainableVariance n : ℝ)))) +
+        ∑ _i : Fin r, ∑ _j : Fin n,
+          2 * Real.exp (-H ^ 2 / (2 * (trainableVariance n : ℝ))))) ≤
+      (initializationProbabilitySpace n r :
+        Measure (InitializationCoordinate n r → ℝ)).real
+        (initializedAmplitudeL2TaylorTailGoodEvent n r A W H M) :=
+  (initialization_fullEntry_measure_lower_bound n r hB hA hW hH).trans
+    (measureReal_mono
+      (fullEntryEvent_subset_initializedAmplitudeL2TaylorTailGoodEvent
+        B A W H hA hW hH M))
+
 end
 
 end MMNNTrain

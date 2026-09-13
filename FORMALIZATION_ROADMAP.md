@@ -628,6 +628,11 @@ form for its cardinality.  The actual Hilbert star projection is then no
 farther than the assembled polynomial candidate, so its normalized-`L²` tail
 is bounded on full entry by one threshold-only scalar.  The full-entry event
 already has its explicit finite Gaussian-union lower probability bound.
+That transfer is now exported explicitly as
+`initialization_initializedAmplitudeL2TaylorTailGoodEvent_measure_lower_bound`,
+by full-entry containment and `measureReal_mono`; it is not merely an
+informal probabilistic corollary.  This still does not show that the direct
+envelope has the manuscript's `n^-20` scale.
 The remaining analytic question is not this direct `L²` tail, but any
 stronger `H^10`/Hilbert--Schmidt transfer demanded by later manuscript steps.
 
