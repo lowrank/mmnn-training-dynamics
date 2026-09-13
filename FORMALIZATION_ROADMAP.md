@@ -2173,6 +2173,16 @@ charge.  This is a valid finite-union refinement, not a chi-square theorem,
 sharp simultaneous outer-row concentration, conditional row-field control,
 or a calibrated analytic tail.
 
+The row-energy event now reaches the actual outer features rather than
+stopping at the pairing.  After adjoining the probability-one compact fixed
+support, it gives the complex phase and sine envelope at that same
+`sqrt(sigma) sqrt(r)` modulus.  A nonnegative summand of a capped row also
+gives the exact response-column coefficient bound `|w_{k i}| <= sqrt(sigma)`,
+so the cosine-response disk envelope is `sqrt(sigma)` times the outer
+envelope.  This is deterministic disk propagation only: the support-adjoined
+event has not yet been assigned a probability ledger, and no source-circle,
+Cauchy field, all-order tail, or training claim follows from it.
+
 The Cauchy handoff from this event is now compiled as well.  A radius-two
 source circle over `[0,1]` maps under `z |-> 2 z - 1` into the (deliberately
 loose) radius-seven disk.  Consequently the preceding event gives every
