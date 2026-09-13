@@ -659,10 +659,9 @@ frequencies, phases, and outer biases are a measurable fixed block, the
 relevant row-linear coefficient functional is jointly measurable with a
 hidden-weight row, and that row has its unconditional law as a constant
 conditional distribution given the block.  The functional consequently has
-its explicit parameter-dependent conditional kernel.  The remaining step is
-to express the fixed-block variance proxy measurably and transport the
-displayed tail; this module does not silently treat the conditional inequality
-as proved.
+its explicit parameter-dependent conditional kernel.  This conditional-law
+module alone did not express the fixed-block variance proxy or transport the
+displayed tail; those obligations are addressed separately below.
 
 The first numerical part of that transport is now exact: on unit-frequency
 support and at nonzero width, the source-rescaled order-`m` hidden Taylor
@@ -676,6 +675,14 @@ the unit-frequency support event makes it hold almost everywhere for every
 fixed Taylor order.  This removes a support bookkeeping step from the future
 transport, but an almost-everywhere variance bound is not a conditional tail
 inequality and supplies none of the required simultaneous control.
+
+The conditional-kernel transport is now itself compiled at one row and one
+positive order: evaluating the named kernel at a fixed uniform block is the
+pushforward of the original Gaussian row, so its exact two-sided tail follows
+without a new probability theorem.  This establishes a genuine regular
+conditional-kernel tail, but it does not yet combine the support variance
+envelope with that kernel, integrate over the random block, or union over the
+selected orders and rows.
 
 At a complex point, the corresponding real and imaginary hidden-row variance
 proxies are now bounded by `exp (2 Ω R) / 3` on a radius-`R` disk with
