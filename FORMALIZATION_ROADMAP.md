@@ -2155,6 +2155,13 @@ positive tolerance directly yield the canonical event with probability
 union algebra, but selecting `delta`, `D`, and the resulting mesh-dependent
 degree within the manuscript's simultaneous width-rate ledger.
 
+As a concrete width-indexed specialization, setting `delta = 1/n` now gives
+the canonical event probability `1 - 2/n` and both operator tail bounds at
+the resulting named degree, for every nonzero width.  This is only a
+first-order failure rate: it does not select the manuscript's sharper failure
+exponent, bound mesh-dependent degree growth, or provide covariance and
+trajectory estimates.
+
 At that same general-`delta` degree, the event also carries the high-sector
 source approximation: for any positive spectral threshold `tau`, its residual
 is at most `tolerance + tau` and its range rank is at most
