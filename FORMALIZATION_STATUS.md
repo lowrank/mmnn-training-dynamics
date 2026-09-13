@@ -140,6 +140,7 @@ The modules below compile with Lean `v4.34.0-rc2` and Mathlib
 | Full-entry complex outer-response Cauchy tail | `InitializationFullEntryComplexOuterResponseCauchyTail.lean`, `fullEntryEvent_normalizedIntervalH10Norm_sub_outerWeightCosineFeature_sourceTaylorPolynomial_le_of_complex` | proved: the shared full-entry complex outer-phase bound gives every actual cosine response column the same radius-two geometric `H^10` Taylor tail, with its entry outer-weight factor; field assembly and economical degree calibration remain open |
 | Full-entry complex Taylor field | `InitializationFullEntryComplexTaylorH10Field.lean`, `fullEntryEvent_sourceInitialAmplitudeDirectTaylorRemainderH10JetHSNorm_le_of_complex` | proved: the actual full-entry outer and response Cauchy tails assemble into the finite standardized Hilbert--Schmidt `H^10` field envelope with geometric factor `1/2`; selecting a degree against its coarse amplitude and connecting it to compression remain open |
 | Direct-Taylor `L²`--`H^10` bridge | `InitializationDirectTaylorRemainderL2Bridge.lean`, `norm_smul_initialAmplitudeDirectTaylorRemainderL2_le_sourceH10Jet` | proved: every concrete normalized `L²` direct-Taylor remainder is its zeroth smooth-core jet coordinate, and the exact source scaling is controlled by the standardized `H^10` jet; the finite operator/projection rate remains open |
+| Direct-Taylor Hilbert--Schmidt compression bound | `InitializationSourceDirectTaylorHilbertSchmidtBound.lean`, `norm_sq_sourceInitialAmplitudeL2Hilbert_sub_directTaylorCompression_le` | proved: finite Cauchy--Schwarz bounds the squared source direct-compression error by Euclidean input energy times the standardized concrete `L²` remainder-column sum; field-envelope substitution and projection-rate calibration remain open |
 | Taylor-series majorant interface | `InitializationTaylorSeriesMajorant.lean`, `abs_sub_taylorWithinEval_le_of_taylor_expansion` | proved: a central Cauchy-scale derivative envelope bounds Taylor coefficients and, with an explicit exact Taylor-series recovery premise, gives the finite geometric remainder; derivative bounds alone are not promoted to analyticity |
 | Conditional-kernel event integration | `ConditionalKernelTailIntegration.lean`, `HasCondDistrib.measure_inter_preimage_le_mul` | proved: any measurable conditional-kernel bound on a conditioning set transports to its simultaneous event probability by an exact restricted-kernel integral; it asserts no MMNN-specific tail or concentration estimate |
 | Outer-weight row conditional Gaussian law | `InitializationOuterWeightRowConditionalLaw.lean`, `initialization_outerWeightRowVector_hasCondDistrib` | proved: every initialized outer-weight row is jointly Gaussian, independent of its complete complementary coordinate tuple, and has its unconditional law as a constant conditional distribution; no analytic outer-column linear functional, tail, or adaptive assertion |
@@ -1283,11 +1284,18 @@ remainder columns through their zeroth jet coordinates.  The remaining
 compression task is a finite operator/projection rate, not a representative
 or source-normalization identification.
 
+After adding the direct-Taylor Hilbert--Schmidt bound, it is **25,801**
+module lines, **186** facade-import lines, and **276** audit lines (**26,263
+Lean lines** total).  The exact source-column identity now has a finite
+Cauchy--Schwarz compression-error estimate.  The remaining work is to insert
+the full-entry Cauchy field envelope and calibrate the resulting projection
+rate.
+
 The earlier **25,000--45,000** line estimate was a pre-tail inventory and is
 now obsolete: the current line count is close to its lower endpoint while the
 target parametrix/empirical ridge and stopped-ball tangent/Hessian certificate
 remain largely open.  The revised axiom-free estimate is **32,000--55,000
-Lean lines**, so approximately **5,828--28,828 additional lines** from this
+Lean lines**, so approximately **5,737--28,737 additional lines** from this
 milestone.  Raw line count is not semantic completion; the economic path
 remains direct finite sums, shared interval-integral lemmas, and Mathlib
 probability/analysis theorems rather than a new abstract operator layer.
@@ -1295,7 +1303,7 @@ probability/analysis theorems rather than a new abstract operator layer.
 ## Reproduce verification
 
 ```sh
-lake build MMNNTrain.InitializationDirectTaylorRemainderL2Bridge
+lake build MMNNTrain.InitializationSourceDirectTaylorHilbertSchmidtBound
 ```
 
 Subsequent verification is restricted to modified Lean files.  `AxiomAudit.lean`

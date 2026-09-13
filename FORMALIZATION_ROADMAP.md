@@ -1378,6 +1378,13 @@ smooth-core jet, including the source normalization.  Consequently the
 remaining analytic compression problem is a finite operator/projection rate,
 not an ambiguity between the pointwise, `H^10`, and Hilbert-field models.
 
+Finite Cauchy--Schwarz now converts the exact direct-compression column
+identity into a squared Hilbert--Schmidt error bound: Euclidean input energy
+times the sum of the standardized concrete `L²` column errors.  This is the
+right economical interface for the compiled Cauchy field.  The next step is
+substitution of that field envelope, followed by degree/projection-rate
+calibration; neither is being hidden in this finite inequality.
+
 Three independent finite closures now make the remaining large steps more
 specific.  The full-entry Gaussian budget is bounded by its exact charged
 coordinate count times a common tail cap; a nonzero positive target Fourier
