@@ -1701,11 +1701,14 @@ library is needed, and the exponent has the natural linear dependence on
 
 On the unit-frequency event the same `l²` interface now gives the deterministic
 mesh modulus
-`sqrt(tau) * sqrt(n * 4^(m + 1))` from that row-energy cap.  Thus the row
-energy tail connects directly to the existing source-grid interpolation
-theorem without a coordinate maximum.  What remains on this real branch is
-the finite all-row event, a concrete source mesh and cardinality calibration,
-and their combination with the selected-order/node budgets; this does not yet
+`sqrt(tau) * sqrt(n * 4^(m + 1))` from that row-energy cap.  The finite union
+over all hidden rows is now compiled with probability at most
+`2 * r * n * exp (-(3 * tau / 2))`.  Its union with the actual source-grid
+derivative event has the literal sum of the two ENNReal budgets, and their
+joint complement now yields the actual initialized uniform real-interval
+derivative envelope.  Thus no coordinate maximum is needed for this real
+finite-event closure.  What remains is a concrete source mesh and cardinality
+calibration together with the selected-order/node budgets; this does not yet
 give a complex disk or outer-layer event.  The exact Markov fallback
 `1 / (3 tau)` is retained only for coarse integrability bookkeeping.
 
@@ -1744,6 +1747,17 @@ bounds to all covered points.  The bridge intentionally leaves the choice of
 `L_j`, the row-modulus probability event, and mesh cardinality to the future
 complex-field proof.  It supplies no stochastic supremum, outer response,
 or Cauchy/Taylor degree conclusion by itself.
+
+The inner sine modulus is now specialized economically on a radius-`R` disk:
+for `|omega_j| <= Omega`,
+`|sin(omega_j zeta + beta_j) - sin(omega_j xi + beta_j)|` is at most
+`Omega * exp (Omega * R) * |zeta - xi|`.  Substitution into the preceding
+bridge yields the corresponding centered hidden-coordinate mesh envelope
+with weighted row constant
+`sum_j |hiddenWeight(i,j)| * (Omega * exp (Omega * R))`.  This is a purely
+deterministic disk-cover statement: the hidden bias, a finite disk cover and
+its cardinality, a useful row-modulus tail, and all outer propagation remain
+open.
 
 Three independent finite closures now make the remaining large steps more
 specific.  The full-entry Gaussian budget is bounded by its exact charged
