@@ -4224,6 +4224,14 @@ be ill-typed.  A finite-test or separately constructed measurable-kernel
 argument is therefore required for the remaining conditional probability
 bound; the source-field result does not claim to have supplied it.
 
+The finite-test route is now available as a concrete replacement: every
+finite family of deterministic off-target `L²` tests is jointly Gaussian at a
+frozen environment, with the literal scaled Gram covariance.  Given a fifth
+singular-value margin for that finite map, the standard five-direction
+Gaussian small-ball theorem supplies its explicit fifth-power bound.  The
+new module deliberately leaves the uniform test-family margin, the finite-net
+approximation, and the random-environment integration as analytic tasks.
+
 ## Verification policy
 
 - Each modified Lean module is checked directly with its own `lake build`
