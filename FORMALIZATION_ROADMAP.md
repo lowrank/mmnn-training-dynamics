@@ -1570,6 +1570,17 @@ response row sums.  Thus no additional representation or operator conversion
 is needed before a probabilistic row-amplitude theorem; only the quantitative
 row event and its degree calibration remain on this analytic branch.
 
+One conditional-law interface now isolates the outer-row probability step
+without assuming deterministic coefficients.  A coefficient vector may be a
+measurable function of the complete complementary outer-row environment; the
+formal kernel is the corresponding Gaussian row law pushed through that
+linear functional, and its pointwise two-sided tail uses the literal
+environment-evaluated variance proxy.  This is the economical interface for
+the prospective hidden analytic field.  It does **not** establish that the
+prospective coefficient field is measurable, complement-measurable, or
+adapted along gradient descent; those are separate obligations and no
+adaptive conclusion is drawn here.
+
 The first missing hidden input has also been separated from the old full-entry
 bound.  At Taylor order zero, a hidden coordinate is exactly one Gaussian
 hidden bias plus a finite Gaussian hidden-weight row.  Lean now proves its
