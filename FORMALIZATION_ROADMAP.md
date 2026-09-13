@@ -2112,9 +2112,10 @@ The calibrated event can now use the canonical ceiling-plus-one mesh directly:
 for positive interpolation slack `D`, its chosen mesh supplies the
 mesh-resolution premise internally, while preserving the literal `1 - 2
 delta` event probability and the two direct-Taylor operator conclusions.
-The node-cardinality and other finite union-bound budget hypotheses remain
-explicit, so this is not yet a compatible selection of `delta`, mesh
-cardinality, width, and degree.
+For every `0 < delta <= 1`, nonzero widths and nonemptiness of that canonical
+mesh now discharge all five node, energy, bias, output, and outer finite
+union-budget inequalities automatically.  This is still not a compatible
+width-rate selection of `delta`, mesh cardinality, and degree.
 
 For a deliberately constant-probability specialization, Lean now fixes
 `delta = 1/4`: nonzero widths and nonemptiness of the canonical radius-seven
