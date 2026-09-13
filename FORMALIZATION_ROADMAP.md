@@ -3603,6 +3603,14 @@ energy-and-cap estimates instead of a manually selected support.  It is still
 one fixed direction and does not prove these estimates, a covering argument,
 or any operator lower bound.
 
+For a frozen cosine row, its coordinate cap is no longer an input: its
+normalized `L²` norm is at most one by the pointwise cosine bound and the
+probability normalization, so Cauchy--Schwarz gives each squared overlap at
+most `||f||²`.  Consequently the fixed-direction tail now needs only a total
+overlap-energy lower bound and the resulting separation
+`m * ||f||² + n * lower < mass`.  The energy lower bound itself, its uniform
+version, and all net/operator steps remain open.
+
 That support-floor tail is now transported to a fixed quadratic direction of
 the frozen standardized cosine covariance.  Its hypothesis is exactly a
 lower floor for the squared cosine-feature overlaps on the named support, so
