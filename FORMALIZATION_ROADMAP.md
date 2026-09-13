@@ -52,6 +52,11 @@ recording precisely what they must prove.
    analytic modules are proved can the source theorem be exported with no
    certificate hypotheses.
 
+The finite tangent Gram kernel and its positive-semidefinite finite quadratic
+forms are now available without an operator-theory wrapper.  The next
+operator step is to control this concrete kernel along the entry shell, not
+to introduce a second abstract kernel model.
+
 ## Current verified boundary
 
 The first milestone establishes the scalar recurrence, the exact logarithmic

@@ -30,6 +30,7 @@ contains no user axioms for the three exported theorems below. -/
 #print axioms MMNNTrain.outerWeightVariance_coe
 #print axioms MMNNTrain.initializationCoordinate_measurePreserving
 #print axioms MMNNTrain.initialization_outerWeight_hasLaw
+#print axioms MMNNTrain.tangentKernel_quadraticForm_eq_trainableNormSq
 #print axioms MMNNTrain.learningRate_postEntry_bounds
 #print axioms MMNNTrain.learningRate_postEntry_bounds_parameters
 #print axioms MMNNTrain.RealTrigPolynomial.integrable_eval_normalizedIntervalMeasure

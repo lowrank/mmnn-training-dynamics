@@ -23,6 +23,7 @@ import MMNNTrain.Schedule
 import MMNNTrain.ScheduleParameters
 import MMNNTrain.TargetRegularity
 import MMNNTrain.TangentIntegrability
+import MMNNTrain.TangentKernel
 import MMNNTrain.Training
 import MMNNTrain.TrainableSpace
 import MMNNTrain.TangentAlgebra
