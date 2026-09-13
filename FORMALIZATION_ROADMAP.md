@@ -4400,10 +4400,12 @@ formally orthonormal by the project's existing finite-frequency integral
 identities.  Its initialized coefficient pair also has the already-available
 finite Gaussian law.  Hence it discharges the Bessel/orthonormality premise of
 the generic residual small-ball theorem without waiting for the
-shifted-Legendre calculation.  It does **not** replace the shifted-Legendre
-polynomial-compression route: a jointly measurable residual-test norm and a
-positive measurable fifth-margin event for this distinct trigonometric
-analysis matrix remain to be supplied.
+shifted-Legendre calculation.  Its five residual coordinates are now also
+expressed through integrals of the jointly measurable source columns, making
+their Euclidean norm jointly measurable in the exposed environment and
+standardized amplitudes.  It does **not** replace the shifted-Legendre
+polynomial-compression route: a positive measurable fifth-margin event for
+this distinct trigonometric analysis matrix remains to be supplied.
 
 The residual floor itself is now a named initialized shell event.  Its
 complement is formally contained in the closed small-residual event, so the
