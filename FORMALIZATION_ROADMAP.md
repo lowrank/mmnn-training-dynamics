@@ -817,6 +817,12 @@ the hidden event is covered; only its finite row product and the zeroth-order
 component still stand between this schedule and one complete hidden analytic
 good event.
 
+The finite-row package is now complete.  Reindexing the Gaussian `tsum` by
+`Fin r × {m : Nat | 0 < m}` and applying Mathlib's product/Fintype sum rules
+shows the exact actual hidden derivative event has a finite tail series across
+all rows and orders.  The sole hidden-event gap is now the zeroth coefficient
+(together with an explicit small, rather than merely finite, failure budget).
+
 The same scale now survives the finite combinatorial step: all hidden rows
 and any selected finite set of positive orders have the corresponding
 explicit deterministic-block union bound.  This is the maximal finite

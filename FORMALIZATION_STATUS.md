@@ -119,7 +119,8 @@ The modules below compile with Lean `v4.34.0-rc2` and Mathlib
 | Summable hidden derivative threshold schedule | `InitializationUniformFixedHiddenTaylorDerivativeThresholdSchedule.lean`, `initialization_uniformFixedBlockHiddenTaylorDerivativeAllPositiveOrder_summableThreshold_absTail_measure_le` | proved: the variance-matched positive-order schedule makes the per-order Gaussian exponent exactly `-m` and its numerical ENNReal tail series finite; no factorial Cauchy-scale majorant, finite failure budget, circle, or outer claim |
 | Hidden derivative good-event geometric majorant | `InitializationUniformFixedHiddenTaylorDerivativeGeometricMajorant.lean`, `initialization_uniformFixedBlockHiddenTaylorDerivative_abs_sub_taylorWithinEval_le_of_mem_compl` | proved: avoiding the all-positive factorial Cauchy tail and separately bounding the zeroth derivative gives the actual hidden-coordinate geometric Taylor remainder on `[0,1]`; no probability or outer conclusion is asserted |
 | Factorial Cauchy threshold summability | `InitializationFactorialCauchyThresholdTail.lean`, `summable_factorialCauchyThresholdTailNNReal` | proved: the fixed `m! 2^-m` Cauchy threshold has exact Gaussian exponent `(3/2)(m!)^2/16^m`, eventually dominates the `exp(-m)` tail, and has a summable full-order numerical tail; subtype/event packaging and zero-order control remain separate |
-| Positive-order factorial Cauchy tail | `InitializationFactorialCauchyPositiveTail.lean`, `summable_positiveOrder_factorialCauchyThresholdTailNNReal` | proved: the factorial Cauchy threshold is positive at every selected order and its full-order numerical series restricts to a summable positive-order series; event/finite-row packaging and zero-order control remain separate |
+| Positive-order factorial Cauchy tail | `InitializationFactorialCauchyPositiveTail.lean`, `tsum_positiveOrder_factorialCauchyThresholdTail_ne_top` | proved: the factorial Cauchy threshold is positive at every selected order and its full-order numerical series restricts to a summable positive-order ENNReal tail; finite-row event packaging and zero-order control remain separate |
+| All-order factorial Cauchy hidden event | `InitializationFactorialCauchyAllOrderEvent.lean`, `initialization_uniformFixedBlockHiddenTaylorDerivativeAllPositiveOrder_factorialCauchyThreshold_absTail_measure_le` | proved: the actual all-positive hidden derivative event has the factorial Cauchy Gaussian `tsum`, finite across all hidden rows and selected positive orders; the zeroth-order event and a quantitative small-failure bound remain separate |
 | Taylor-series majorant interface | `InitializationTaylorSeriesMajorant.lean`, `abs_sub_taylorWithinEval_le_of_taylor_expansion` | proved: a central Cauchy-scale derivative envelope bounds Taylor coefficients and, with an explicit exact Taylor-series recovery premise, gives the finite geometric remainder; derivative bounds alone are not promoted to analyticity |
 | Conditional-kernel event integration | `ConditionalKernelTailIntegration.lean`, `HasCondDistrib.measure_inter_preimage_le_mul` | proved: any measurable conditional-kernel bound on a conditioning set transports to its simultaneous event probability by an exact restricted-kernel integral; it asserts no MMNN-specific tail or concentration estimate |
 | Outer-weight row conditional Gaussian law | `InitializationOuterWeightRowConditionalLaw.lean`, `initialization_outerWeightRowVector_hasCondDistrib` | proved: every initialized outer-weight row is jointly Gaussian, independent of its complete complementary coordinate tuple, and has its unconditional law as a constant conditional distribution; no analytic outer-column linear functional, tail, or adaptive assertion |
@@ -1144,8 +1145,14 @@ lines** total).  The numerical summability now matches the derivative-event
 index type; joining its finite row multiplicity and the separate zeroth-order
 event remains open.
 
+After packaging the finite row index, it is **24,186** module lines, **186**
+facade-import lines, and **276** audit lines (**24,648 Lean lines** total).
+The actual all-positive hidden derivative factorial event now has a finite
+Gaussian tail series over both rows and orders; only the zeroth-order event
+and a useful quantitative failure budget remain on this hidden branch.
+
 An axiom-free formalization of the entire source theorem is still estimated at
-**25,000--45,000 Lean lines**, so approximately **421--20,421 additional
+**25,000--45,000 Lean lines**, so approximately **352--20,352 additional
 lines** from the current milestone.  The range is intentionally wide: the
 unformalized conditional Gaussian split, finite target parametrix/empirical
 ridge, and uniform stopped-ball tangent/Hessian analysis dominate both proof
@@ -1156,7 +1163,7 @@ rather than a new abstract operator layer.
 ## Reproduce verification
 
 ```sh
-lake build MMNNTrain.InitializationFactorialCauchyPositiveTail
+lake build MMNNTrain.InitializationFactorialCauchyAllOrderEvent
 ```
 
 Subsequent verification is restricted to modified Lean files.  `AxiomAudit.lean`
