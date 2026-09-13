@@ -7,6 +7,7 @@ The modules below compile with Lean `v4.34.0-rc2` and Mathlib
 
 | Manuscript component | Lean artifact | Status |
 | --- | --- | --- |
+| Fixed/trainable MMNN architecture and rank factorization | `Architecture.lean`, `outerPhase_expanded` | proved |
 | Repeated post-entry contraction | `OneStepDescent.power_bound` | proved |
 | Two-stage learning-rate schedule | `learningRate_zero`, `learningRate_postEntry_bounds` | proved |
 | Taylor, stability, step-size, and PL reduction (`lem: decay`) | `TrajectoryConditions.toOneStepDescent` | proved |

@@ -1,3 +1,4 @@
+import MMNNTrain.Architecture
 import MMNNTrain.Descent
 import MMNNTrain.ExponentLedger
 import MMNNTrain.Schedule
