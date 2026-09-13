@@ -2141,6 +2141,13 @@ operator bounds at that named degree.  This closes fixed-parameter degree
 selection, but neither the half-probability level nor the degree's dependence
 on mesh-dependent thresholds is the manuscript's final width-rate closure.
 
+The logarithmic-degree event has also been stated at an arbitrary positive
+failure budget: retaining its five displayed finite budget conditions yields
+probability at least `1 - 2 delta` and both operator bounds at the canonical
+mesh's named degree.  This keeps the general probability/degree interface
+reusable; turning it into a width-dependent failure rate remains a separate
+scalar calibration.
+
 Combining that event with the direct-Taylor three-sector calculation now gives
 a literal high-probability low-rank source approximation: on the same event,
 the actual source map is within `2 tolerance` in operator norm of its named
