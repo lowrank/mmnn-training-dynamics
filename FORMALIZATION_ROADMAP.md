@@ -2165,8 +2165,8 @@ trajectory estimates.
 At that same general-`delta` degree, the event also carries the high-sector
 source approximation: for any positive spectral threshold `tau`, its residual
 is at most `tolerance + tau` and its range rank is at most
-`(r + 1) (M + 1)`.  The finite union conditions are still explicit in this
-spectral interface, and no covariance lower bound or dynamics claim follows.
+`(r + 1) (M + 1)`.  This now uses the budget-free `0 < delta <= 1` ledger,
+and no covariance lower bound or dynamics claim follows.
 
 Combining that event with the direct-Taylor three-sector calculation now gives
 a literal high-probability low-rank source approximation: on the same event,
