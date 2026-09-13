@@ -213,6 +213,14 @@ has its exact normalized energy `1/2` and mean zero, while the constant has
 normalized integral one.  These are finite-dimensional inputs to the eventual
 target parametrix, not that parametrix itself.
 
+The remaining finite target-basis cross terms are now exact as well: distinct
+positive cosine modes and distinct positive sine modes have zero normalized
+inner product, and every sine--cosine pair does.  The implementation reuses
+product-to-sum identities and shared symmetric-interval integrals, avoiding a
+second finite-matrix orthogonality development.  This records target-space
+bookkeeping only; it is not the target parametrix or its empirical ridge
+bound.
+
 The target population norm is now also bounded directly by its finite
 coefficient `ℓ¹` envelope.  This is useful deterministic input for entry-loss
 bookkeeping but does not impose the source theorem's separate normalization

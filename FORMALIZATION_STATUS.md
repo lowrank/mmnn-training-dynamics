@@ -63,6 +63,7 @@ The modules below compile with Lean `v4.34.0-rc2` and Mathlib
 | Target continuity and normalized-measure integrability | `TargetRegularity.lean` | proved |
 | Positive trigonometric target-mode energies | `TrigonometricOrthogonality.lean`, `normalized_integral_cos_pi_nat_sq` | proved exactly as `1/2` under the normalized source measure |
 | Positive trigonometric target-mode means | `TrigonometricMeanZero.lean`, `normalized_integral_cos_pi_nat_eq_zero` | proved exactly as zero, with `normalized_integral_one = 1` |
+| Trigonometric target-mode cross orthogonality | `TrigonometricCrossOrthogonality.lean`, `normalized_integral_cos_pi_nat_mul_cos_pi_nat_eq_zero` | proved for distinct positive like modes and all sine-cosine mode pairs |
 | Trigonometric target population-norm envelope | `TargetPopulationBounds.lean`, `populationNormSq_eval_le_coefficient_sum_sq` | proved from coefficient `ℓ¹` control |
 | Trigonometric target source-chord envelope | `TargetChordBounds.lean`, `abs_eval_sub_le_lipschitzEnvelope` | proved from finite Fourier coefficient and frequency weights |
 | MMNN residual continuity and square-integrability | `ResidualRegularity.lean`, `integrable_residual_sq_trig_normalizedIntervalMeasure` | proved |
@@ -126,6 +127,19 @@ The named certificate fields make the remaining work precise:
 
 Thus the project has a proved deterministic/probabilistic closure template,
 not a completed proof of the paper's finite-width theorem.
+
+## Scale estimate
+
+At this milestone the checked Lean implementation contains 8,750 lines under
+`MMNNTrain/`, plus 86 facade-import lines and 110 audit lines (8,946 Lean
+lines in total).  An axiom-free formalization of the entire source theorem is
+estimated at **25,000--45,000 Lean lines**, so approximately **16,000--36,000
+additional lines**.  The range is intentionally wide: the unformalized
+conditional Gaussian split, finite target parametrix/empirical ridge, and
+uniform stopped-ball tangent/Hessian analysis dominate both proof length and
+mathematical risk.  The economic path remains direct finite sums, shared
+interval-integral lemmas, and Mathlib probability/analysis theorems rather
+than a new abstract operator layer.
 
 ## Reproduce verification
 
