@@ -25,6 +25,7 @@ The modules below compile with Lean `v4.34.0-rc2` and Mathlib
 | Exact first population-gradient update and induced hidden kick | `FirstStepAlgebra.lean`, `outerPhase_populationGradientStep` | proved algebraically; shell estimates remain open |
 | Exact finite-feature hidden kick kernel identity | `FirstStepKernel.lean`, `hiddenCoordinate_populationGradientStep_eq_integral_innerKernel` | proved for nonzero width; shell estimates remain open |
 | Finite inner-feature kernel Gram structure and sine bounds | `InnerKernel.lean`, `innerKernel_gram_nonneg` | proved; includes `|innerKernel| ≤ 2` at positive width |
+| Inner-feature chord control | `InnerFeatureLipschitz.lean`, `abs_innerFeature_sub_le_of_abs_innerFrequency_le_one` | proved from Mathlib's sine Lipschitz bound |
 | Inner-kernel continuity and compact-source integrability | `InnerKernelRegularity.lean`, `continuous_innerKernel_joint` | proved; shell bounds remain open |
 | Finite tangent Gram kernel and positive semidefiniteness | `TangentKernel.lean`, `tangentKernel_quadraticForm_eq_trainableNormSq` | proved |
 | Population-gradient tangent energy identity | `TangentEnergyFubini.lean`, `residualTangentKernel_product_integral_nonneg` | proved as a nonnegative exact product-measure kernel energy |

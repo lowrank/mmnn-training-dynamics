@@ -87,6 +87,11 @@ Its joint continuity and normalized-source integrability are also proved, so
 the next shell/operator step is quantitative rather than a missing
 measurability or compactness prerequisite.
 
+The exact frequency-scaled inner-feature chord inequality is now also
+available, with its unit-frequency corollary.  On the already-formalized
+uniform-frequency support event this is the deterministic chord input for
+the entry-shell geometry; its quantitative lower bounds are still open.
+
 Elementary deterministic synthesis bounds are also now available for the
 hidden coordinates and network output directly from the sine envelope.  They
 are the reusable boundedness input for later spatial and residual estimates,
