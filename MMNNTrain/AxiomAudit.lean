@@ -54,6 +54,7 @@ contains no user axioms for the three exported theorems below. -/
 #print axioms MMNNTrain.initialization_outerBias_sin_add_mul_sin_add_integral
 #print axioms MMNNTrain.initializedPopulationGradientRun_gradient_interface
 #print axioms MMNNTrain.initializedPopulationGradientRun_hiddenCoordinate_one_eq_integral_innerKernel
+#print axioms MMNNTrain.ae_abs_decodedInitialization_network_sub_le_weighted_outer_hidden_sum
 #print axioms MMNNTrain.highProbability_initializedMMNN_paperFirstHitting
 #print axioms MMNNTrain.highProbability_initializedMMNN_boundedFirstHitting
 #print axioms MMNNTrain.tangentKernel_quadraticForm_eq_trainableNormSq

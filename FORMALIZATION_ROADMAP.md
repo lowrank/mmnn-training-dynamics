@@ -158,6 +158,10 @@ the whole finite inner-frequency block and transfers directly through the
 decoder.  It supplies the hypotheses of the deterministic chord estimates on
 actual samples, without contributing a failure-probability term.
 
+Consequently, the complete initialized network has its finite output-chord
+bound almost surely, with the exact decoded parameter envelope retained.  A
+quantitative bound on that random envelope remains part of the entry event.
+
 A deterministic weighted row sum now has the exact summed Gaussian variance
 proxy and its Chernoff tail bound.  This is the reusable finite-dimensional
 input for the outer-row part of the entry event; it does not control the
