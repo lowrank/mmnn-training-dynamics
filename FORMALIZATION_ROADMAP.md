@@ -321,12 +321,24 @@ prescribed deterministic submodule `V` of one outer row's Euclidean space and
 prescribed row coefficients `d`, the sum of the actual outer rows after
 orthogonal projection to `Vᗮ` is defined explicitly.  Pairing it with a fixed
 test vector is proved equal to its literal finite weighted sum of independent
-outer-weight coordinates, and that scalar has `HasGaussianLaw`.  This is the
-right normality interface for a later projected-row calculation, but it has
-no covariance normalization or rank-five lower bound and, crucially, neither
-the random phase span nor the measurable conditional law after exposing its
-parallel components.  It therefore does not yet yield the adaptive surrogate
-or any score small-ball estimate.
+outer-weight coordinates, and that scalar has `HasGaussianLaw`.  Its variance
+is exactly `outerWeightVariance r * (sum_k d_k^2) * ||P_{Vᗮ} u||^2`; pairs of
+such scalar functionals are jointly Gaussian as well.  This is the finite
+normal/covariance interface for a later projected-row calculation, but it has
+no rank-five lower bound and, crucially, neither the random phase span nor the
+measurable conditional law after exposing its parallel components.  It
+therefore does not yet yield the adaptive surrogate or any score small-ball
+estimate.
+
+There is now also an economical kernel interface for the *whole* row.  If a
+matrix `P` is selected measurably by the complete environment outside that
+row, its action on the row has an explicit parametric conditional kernel, and
+at each fixed environment that kernel is jointly Gaussian.  A later random
+projector should therefore be represented by measurable matrix coordinates,
+rather than by an unproved measurable map into `Submodule`s.  This does not
+condition on `P(e) W_k` while retaining `(I-P(e)) W_k`: proving that
+complementary projected images have the required conditional independence is
+still an indispensable separate disintegration lemma.
 
 The final deterministic shell handoff is now named at the exact score-energy
 level: either a point or a compactified-chord lower section `q` implies that
