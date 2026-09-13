@@ -58,6 +58,7 @@ The modules below compile with Lean `v4.34.0-rc2` and Mathlib
 | Initial kick at the manuscript rate | `InitializationAmplitudeKickRate.lean`, `initialHiddenCoordinate_populationGradientStep_etaKick_eq_amplitudeFields` | proved: the nonzero-width normalized kernel identity has exact coefficient `sqrt r * Lambda` and the two initialized amplitude fields; no shell estimate |
 | Finite Euclidean analysis of the initial field pair | `InitializationAmplitudeFiniteAnalysis.lean`, `initialization_outputAmplitudeVector_hasGaussianLaw_finiteAnalysis` | proved: every deterministic environment and finite `L²` test family gives a jointly Gaussian coefficient vector; no projection, approximation, or adaptive-family assertion |
 | Finite analysis rank bound | `InitializationAmplitudeFiniteRank.lean`, `finrank_range_initialAmplitudeCoefficientPairLinearMap` | proved: analysis against `m` output and `m` response tests per hidden coordinate has rank at most `m (r + 1)`; no singular subspace, threshold, or lower singular-value assertion |
+| Shifted-Legendre finite Gaussian analysis | `InitializationShiftedLegendreTests.lean`, `initialization_outputAmplitudeVector_hasGaussianLaw_shiftedLegendreAnalysis` | proved: Mathlib's shifted-Legendre polynomials provide fixed continuous normalized-`L²` test families and their joint finite coefficient law; no orthogonality, projection error, or Sobolev approximation assertion |
 | Initialization Gaussian first and second moments | `InitializationMoments.lean`, `initialization_outerWeight_variance` | proved from Mathlib's exact Gaussian laws |
 | Initialization one-coordinate Gaussian tails | `InitializationTails.lean`, `initialization_outerWeight_measure_ge_le` | proved from Mathlib's sub-Gaussian MGF theorem; high-dimensional concentration remains open |
 | Initialization finite Gaussian row tails | `InitializationLinearTails.lean`, `initialization_outerWeight_row_weighted_measure_ge_le` | proved with its exact deterministic variance proxy |
@@ -265,6 +266,8 @@ instead of prematurely implementing singular-value theory.  It does not
 identify the source's compressed rank, a threshold projector, an
 approximation error, or a lower singular-value estimate.
 
+The first source-facing test family is now concrete: Mathlib's `Polynomial.shiftedLegendre` is mapped to real coefficients and evaluated at `(x + 1) / 2` on the manuscript's `[-1,1]` interval. These continuous functions give deterministic normalized-`L²` output and response tests, so their complete finite coefficient vector is jointly Gaussian by the existing finite-analysis theorem. No use is made of unformalized Legendre orthogonality, a projection identity, a polynomial tail bound, or an `H^10` estimate; those remain the analytic compression work.
+
 ## Scale estimate
 
 The line ledger counts module sources under `MMNNTrain/` **excluding** the
@@ -325,8 +328,10 @@ After finite-analysis rank bookkeeping it is **13,867** module lines,
 **148** facade-import lines, and **188** audit lines (**14,203 Lean lines**
 total).
 
+After concrete shifted-Legendre finite analysis it is **13,952** module lines, **149** facade-import lines, and **189** audit lines (**14,290 Lean lines** total).
+
 An axiom-free formalization of the entire source theorem is still estimated at
-**25,000--45,000 Lean lines**, so approximately **10,797--30,797 additional
+**25,000--45,000 Lean lines**, so approximately **10,710--30,710 additional
 lines** from this milestone.  The range is intentionally wide: the
 unformalized conditional Gaussian split, finite target parametrix/empirical
 ridge, and uniform stopped-ball tangent/Hessian analysis dominate both proof

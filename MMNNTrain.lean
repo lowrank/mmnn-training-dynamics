@@ -57,6 +57,7 @@ import MMNNTrain.InitializationResidualL2Field
 import MMNNTrain.InitializationAmplitudeKickRate
 import MMNNTrain.InitializationAmplitudeFiniteAnalysis
 import MMNNTrain.InitializationAmplitudeFiniteRank
+import MMNNTrain.InitializationShiftedLegendreTests
 import MMNNTrain.InitializationCrossMoments
 import MMNNTrain.InitializationLinearTails
 import MMNNTrain.InitializationMaxTails

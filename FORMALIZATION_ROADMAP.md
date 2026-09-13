@@ -428,6 +428,7 @@ finite-dimensional submodule theorem gives rank at most `m (r + 1)`.  This is
 the right cheap finite-rank interface for a later compressed operator.  It is
 not a claim that the source's analytic map has this rank, nor a substitute for
 the required compression error or positive singular-value estimate.
+The first such test family is now implemented from Mathlib's `Polynomial.shiftedLegendre`: after mapping its integer coefficients to `ℝ`, evaluation at `(x + 1) / 2` gives continuous tests on the manuscript's source interval `[-1,1]`. Their normalized-`L²` representatives instantiate the finite Gaussian-analysis interface componentwise. This is economical reuse of the available polynomial library, but Mathlib's basic shifted-Legendre API is not being misrepresented as an `L²` orthogonality, projection-tail, or Sobolev approximation theorem; each of those estimates is still an explicit later obligation.
 To use it at entry we must first prove the relevant reference curve/operator
 factors through the complementary tuple.  The manuscript instead needs a
 larger but source-faithful amplitude split: expose the non-amplitude

@@ -128,6 +128,7 @@ contains no user axioms for the three exported theorems below. -/
 #print axioms MMNNTrain.initialization_outputAmplitudeVector_hasGaussianLaw_finiteAnalysis
 #print axioms MMNNTrain.finrank_initialAmplitudeCoefficientPair
 #print axioms MMNNTrain.finrank_range_initialAmplitudeCoefficientPairLinearMap
+#print axioms MMNNTrain.initialization_outputAmplitudeVector_hasGaussianLaw_shiftedLegendreAnalysis
 #print axioms MMNNTrain.ae_mem_allInnerFrequencyUnitEvent
 #print axioms MMNNTrain.ae_mem_allUniformFixedBlockEvent
 #print axioms MMNNTrain.initialization_outerBias_sin_add_mul_sin_add_integral
