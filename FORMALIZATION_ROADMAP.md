@@ -3684,6 +3684,13 @@ This is the deterministic algebra needed for a `B^2`-aware net lift, but it
 does not construct the net, lower its bad-event probability, or produce the
 missing overlap-energy margin.
 
+That general nearby bound is now lifted to a finite unit net: an operator of
+norm at most `L` with net lower form `kappa` has sphere lower form
+`kappa - 2 * L * delta`.  The original contraction-net theorem remains the
+compiled `L = 1` specialization.  Thus the deterministic finite-net layer can
+now consume the exact `B^2` covariance cap, but no concrete net, cap event,
+or uniform lower margin has yet been supplied.
+
 The finite five-score initialization ledger now closes at the literal
 nonlinear score, under one explicitly named frozen-factor certificate.  The
 factorial full-entry event and its countable all-positive-order tail are
