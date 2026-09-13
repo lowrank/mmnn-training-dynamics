@@ -405,6 +405,15 @@ minor and prove the resulting coordinate projector measurable. These results
 do not choose that minor, establish a rank-five margin, or prove a small-ball
 estimate.
 
+The generic measurable part of the nonzero-minor construction is now also
+compiled. For any finite real column matrix `B`, the Gram formula
+`B * (B.transpose * B)^(-1) * B.transpose` is measurable in `B`, and the set
+where its Gram determinant is nonzero is measurable. The total inverse is
+intentionally used only as a measurable formula: at a singular Gram matrix it
+is zero and is not a pseudoinverse. The next finite-algebra step must prove
+that on a selected nonzero-Gram stratum this formula is the star projection
+onto `range B`, then assemble the finitely many selected-column strata.
+
 The final deterministic shell handoff is now named at the exact score-energy
 level: either a point or a compactified-chord lower section `q` implies that
 the corresponding squared simultaneous hidden displacement is at least
