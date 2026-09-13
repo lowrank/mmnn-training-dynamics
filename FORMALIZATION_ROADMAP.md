@@ -1274,6 +1274,16 @@ covariance lower form with the explicit loss `r W [2 n |etaKick| (n A W)
 movement obligation: establishing that raw covariance lower form, its
 probability, and every later stopped-path estimate remain open.
 
+The literal residual now also has an explicit first-kick normalized-`L²`
+movement bound.  The exact output-block split separates the old-amplitude
+moving-feature term from the bias and amplitude gradient corrections; their
+respective bounds are `n A E`, `|etaKick| R`, and `n |etaKick| R`, where
+`R = B + n A + coefficientSum` and
+`E = r W [2 n |etaKick| (n A W) R]`.  This is the valid local replacement for
+the impossible global covariance coercivity route: it can transport a lower
+form at the raw residual to the post-kick residual, but no such analytic
+lower form or high-probability guarantee is claimed here.
+
 The output-feature covariance used by that comparison is now isolated from
 the full tangent operator: it is the width-normalized finite-rank covariance
 of the direct outer-feature `L²` vectors, with exact PSD, self-adjoint, and

@@ -24,6 +24,32 @@ theorem one_memLpTwo : MemLp (fun _ : ℝ => (1 : ℝ)) 2 normalizedIntervalMeas
 def oneL2 : Lp ℝ 2 normalizedIntervalMeasure :=
   one_memLpTwo.toLp (fun _ : ℝ => (1 : ℝ))
 
+/-- The normalized source `L²` representative of the constant-one function
+has norm at most one.  Equality also holds, but this economical form is the
+one used by deterministic perturbation estimates. -/
+theorem norm_oneL2_le_one : ‖oneL2‖ ≤ 1 := by
+  rw [oneL2, Lp.norm_toLp]
+  have hbound :
+      eLpNorm (fun _ : ℝ => (1 : ℝ)) 2 normalizedIntervalMeasure ≤
+        normalizedIntervalMeasure Set.univ ^ (2 : ENNReal).toReal⁻¹ *
+          ENNReal.ofReal (1 : ℝ) :=
+    eLpNorm_le_of_ae_bound (p := (2 : ENNReal))
+      (μ := normalizedIntervalMeasure) (f := fun _ : ℝ => (1 : ℝ))
+      (Filter.Eventually.of_forall fun _ => by norm_num)
+  have hright :
+      (normalizedIntervalMeasure Set.univ ^ (2 : ENNReal).toReal⁻¹ *
+        ENNReal.ofReal (1 : ℝ)).toReal = 1 := by
+    rw [normalizedIntervalMeasure_univ]
+    norm_num
+  calc
+    (eLpNorm (fun _ : ℝ => (1 : ℝ)) 2 normalizedIntervalMeasure).toReal ≤
+        (normalizedIntervalMeasure Set.univ ^ (2 : ENNReal).toReal⁻¹ *
+          ENNReal.ofReal (1 : ℝ)).toReal :=
+      (ENNReal.toReal_le_toReal one_memLpTwo.eLpNorm_ne_top (by
+        rw [normalizedIntervalMeasure_univ]
+        simp)).mpr hbound
+    _ = 1 := hright
+
 /-- The manuscript's target space `span {1, g}` as a concrete subspace of
 the normalized source `L²` space. -/
 def targetL2Subspace (target : RealTrigPolynomial) :
