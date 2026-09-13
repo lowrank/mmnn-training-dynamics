@@ -2507,6 +2507,11 @@ finite Hilbert-space map `T`, Lean proves
 initialized normalized output covariance is instantiated as `T T†` for its
 actual source-amplitude map.  Thus its ridge resolvent is exactly a finite
 source-Gram Woodbury resolvent, including at a raw initialization sample.
+The raw-sample interface now also names that covariance shift and proves that
+the transported resolvent is its selected positive-ridge inverse, before
+identifying it with the same finite-source Woodbury formula.  This makes the
+raw covariance available to subsequent conditional arguments without a
+definitional detour.
 This is algebraic, not the missing identification with the direct-Taylor
 analysis Gram, a post-kick covariance comparison, a target lower ridge, or
 the manuscript's `P_low` conclusion.
