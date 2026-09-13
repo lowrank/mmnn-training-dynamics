@@ -330,6 +330,13 @@ notational: prove the manuscript's shell/parametrix/conditional-Gaussian
 low-spectral-residual estimate that supplies this operator-energy lower
 bound.  No current coordinate event supplies that coercivity.
 
+The four-term kick identity has now been lifted itself to that normalized
+`L²` space.  It retains the old amplitude vector on the updated features and
+expresses the last two terms as the exact bias and amplitude gradient
+corrections.  Consequently the low-filter input is an equality of actual
+Hilbert-space vectors, not merely a pointwise mnemonic; its required
+low-spectral bound remains wholly unproved.
+
 The finite reduction immediately before that estimate is now compiler-checked:
 the tangent-coordinate Gram matrix is PSD, the normalized operator has range
 inside the span of its finite coordinate features, and the trigonometric
