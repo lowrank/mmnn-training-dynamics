@@ -49,6 +49,9 @@ contains no user axioms for the three exported theorems below. -/
 #print axioms MMNNTrain.outerFeatureSynthesis_coeFn_ae
 #print axioms MMNNTrain.networkL2_eq_outputBias_smul_oneL2_add_sum
 #print axioms MMNNTrain.normalizedOutputFeatureCovariance_mem_l2OutputFeatureSpan
+#print axioms MMNNTrain.outerFeatureGram_posSemidef
+#print axioms MMNNTrain.normalizedOutputFeatureCovariance_apply_eq_outerFeatureL2
+#print axioms MMNNTrain.residualL2_eq_outputBias_smul_oneL2_add_synthesis_sub_evalL2
 #print axioms MMNNTrain.ScheduledMMNNRun.postEntryPathLength_sq_le_manuscript_budget
 #print axioms MMNNTrain.ScheduledMMNNRun.trainableEuclideanDistance_postEntry_le_pathLength
 #print axioms MMNNTrain.ScheduledMMNNRun.trainableEuclideanDistance_postEntry_le_of_manuscript_budget

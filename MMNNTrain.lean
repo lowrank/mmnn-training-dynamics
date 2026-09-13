@@ -82,11 +82,14 @@ import MMNNTrain.L2TangentGramQuadratic
 import MMNNTrain.L2TangentRange
 import MMNNTrain.L2TangentAnalysis
 import MMNNTrain.OuterFeatureL2
+import MMNNTrain.OuterFeatureGram
 import MMNNTrain.OuterFeatureSynthesis
 import MMNNTrain.OuterEmpiricalCovariance
+import MMNNTrain.OuterCovarianceApply
 import MMNNTrain.NetworkTargetL2Split
 import MMNNTrain.OuterCovarianceRange
 import MMNNTrain.NetworkL2OutputDecomposition
+import MMNNTrain.ResidualL2OutputDecomposition
 import MMNNTrain.PostEntryPath
 import MMNNTrain.PhaseAveraging
 import MMNNTrain.PhaseLaw

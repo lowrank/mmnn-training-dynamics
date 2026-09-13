@@ -316,6 +316,13 @@ orthogonal complement.  The economic next formal step is a certificate for
 the target-space component of this concrete covariance, not further generic
 range algebra.
 
+The deterministic identities are now in their source-ready form: outer Gram
+entries are normalized sine-feature integrals, the covariance action is the
+finite correlation-weighted outer synthesis, and the residual is
+`bias • 1 + synthesis - target`.  The next proof cannot avoid the
+conditional phase/Gaussian calculation, because the entry curve depends on
+the same initialization used by the output features.
+
 All four trainable blocks are now packaged at time one: the output block uses
 its entry threshold plus `|eta| S`, while the hidden block uses `H + |eta| T
 S`.  This is the completed deterministic upper-envelope interface for the
