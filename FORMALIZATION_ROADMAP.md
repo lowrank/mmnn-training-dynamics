@@ -3691,6 +3691,14 @@ compiled `L = 1` specialization.  Thus the deterministic finite-net layer can
 now consume the exact `B^2` covariance cap, but no concrete net, cap event,
 or uniform lower margin has yet been supplied.
 
+The literal complement-of-bad-event bridge is likewise now parameterized by
+an external covariance norm cap `L`: the finite-net event at threshold
+`n * kappa` yields the unit-sphere lower form `kappa - 2 * L * delta`.
+The earlier contraction interface is its `L = 1` wrapper, so no probability
+bookkeeping was duplicated.  This is ready to accept the deterministic
+`B^2` cap, but it still assumes an external amplitude cap and leaves the
+finite net and energy-lower certificate open.
+
 The finite five-score initialization ledger now closes at the literal
 nonlinear score, under one explicitly named frozen-factor certificate.  The
 factorial full-entry event and its countable all-positive-order tail are
