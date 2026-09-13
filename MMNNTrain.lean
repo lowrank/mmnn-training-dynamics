@@ -6,8 +6,10 @@ import MMNNTrain.ExponentLedger
 import MMNNTrain.FirstVariation
 import MMNNTrain.GradientInterface
 import MMNNTrain.HorizonComparison
+import MMNNTrain.LineNetworkRegularity
 import MMNNTrain.PopulationLoss
 import MMNNTrain.PopulationDerivativePlan
+import MMNNTrain.PopulationLossDifferentiability
 import MMNNTrain.ResidualRegularity
 import MMNNTrain.ResidualFirstVariation
 import MMNNTrain.Run
