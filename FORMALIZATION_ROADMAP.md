@@ -802,6 +802,14 @@ geometric `taylorWithinEval` remainder.  Thus the remaining hidden analytic
 tail work is exactly the probability of this factorial schedule and the
 zeroth-order event, before any outer-row or field aggregation.
 
+The factorial schedule's numerical core is now compiled as well.  For the
+fixed threshold `m! 2^-m`, its exact Gaussian exponent is
+`(3/2) (m!)^2 / 16^m`; Mathlib's factorial-versus-power theorem makes this
+eventually dominate `m`, so the full-order numerical tail is summable.  The
+remaining transfer through the positive-order subtype and the separate
+zeroth-order hidden-coordinate event are finite bookkeeping obligations, not
+a new analytic growth estimate.
+
 The same scale now survives the finite combinatorial step: all hidden rows
 and any selected finite set of positive orders have the corresponding
 explicit deterministic-block union bound.  This is the maximal finite
