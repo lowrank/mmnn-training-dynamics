@@ -212,6 +212,9 @@ contains no user axioms for the three exported theorems below. -/
 #print axioms MMNNTrain.norm_sub_affineSineSum_sourceTaylorPolynomialTestL2_le
 #print axioms MMNNTrain.norm_iteratedDerivWithin_sourceTaylorRescaled_hiddenCoordinate_le
 #print axioms MMNNTrain.norm_sub_hiddenCoordinate_sourceTaylorPolynomialTestL2_le
+#print axioms MMNNTrain.contDiff_sourceTaylorRescaled_hiddenCoordinate
+#print axioms MMNNTrain.norm_iteratedDerivWithin_sourceTaylorRescaled_outerPhase_le
+#print axioms MMNNTrain.norm_sub_outerPhase_sourceTaylorPolynomialTestL2_le
 #print axioms MMNNTrain.learningRate_postEntry_bounds
 #print axioms MMNNTrain.learningRate_postEntry_bounds_parameters
 #print axioms MMNNTrain.RealTrigPolynomial.integrable_eval_normalizedIntervalMeasure

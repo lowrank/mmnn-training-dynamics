@@ -564,6 +564,15 @@ factorial `L²` Taylor error for each actual hidden coordinate.  The next
 module should sum these bounds through the fixed outer map, before applying a
 coarse Faà di Bruno estimate to `sin (outerPhase)`.
 
+The outer affine-map summation is now proved as well.  For each positive
+order, the exact coarse bound is
+`sum_i |outerWeight k i| sum_j |hiddenWeight i j|
+|2 innerFrequency j|^m`, and the generic Taylor bridge turns it into a
+direct factorial normalized-`L²` approximation for the literal `outerPhase`.
+This completes the linear analytic layers.  The next, genuinely new task is
+to apply Mathlib's Faà di Bruno theorem to the final outer sine, and to bound
+the resulting finite partition sum economically.
+
 For every fixed non-amplitude environment, the Gaussian part of the displayed
 finite split is now a direct Mathlib consequence rather than a new
 probability development.  The standardized Euclidean vector has covariance

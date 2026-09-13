@@ -30,6 +30,19 @@ theorem sourceTaylorRescaled_hiddenCoordinate {n r : ℕ}
   congr 1
   ring_nf
 
+/-- The rescaled hidden coordinate is smooth at every finite order. -/
+theorem contDiff_sourceTaylorRescaled_hiddenCoordinate {n r : ℕ}
+    (m : ℕ) (fixed : FixedParameters n r) (trainable : TrainableParameters n r) (i : Fin r) :
+    ContDiff ℝ m (sourceTaylorRescaled (hiddenCoordinate fixed trainable i)) := by
+  rw [sourceTaylorRescaled_hiddenCoordinate]
+  apply contDiff_const.add
+  unfold affineSineSum
+  apply ContDiff.sum
+  intro j _
+  apply contDiff_const.mul
+  unfold affineSine
+  fun_prop
+
 /-- Every positive-order rescaled derivative of a hidden coordinate is
 controlled by the weighted inner-frequency envelope. -/
 theorem norm_iteratedDerivWithin_sourceTaylorRescaled_hiddenCoordinate_le {n r : ℕ}
