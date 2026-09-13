@@ -1358,6 +1358,15 @@ the missing *existence* of an outer analytic tail, but its amplitude is far
 too coarse to settle the manuscript's economical degree/rate or the field
 aggregation; those remain separate, quantified obligations.
 
+Three independent finite closures now make the remaining large steps more
+specific.  The full-entry Gaussian budget is bounded by its exact charged
+coordinate count times a common tail cap; a nonzero positive target Fourier
+coefficient supplies the centered Gram parametrix's energy hypothesis; and a
+genuine Euclidean/Frobenius stopped ball supplies a uniform tangent-kernel
+diagonal envelope.  None substitutes for threshold calibration, the
+population/empirical ridge, or the uniform Hessian and descent estimates that
+must complete the dynamical certificate.
+
 ## Verification policy
 
 - Each modified Lean module is checked directly with its own `lake build`
