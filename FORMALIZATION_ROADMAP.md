@@ -1335,6 +1335,13 @@ This supplies a concrete pointwise response-column comparison for the
 tangent field, while carefully retaining the separate missing step from the
 cosine of a hidden-polynomial phase to a finite outer approximation.
 
+The same full-entry factorial hidden-analytic event now has a single explicit
+initialization-time lower bound: the finite-coordinate Gaussian failure
+budget plus the summable factorial Cauchy derivative tail.  This is only a
+union/intersection calculation and assumes no independence.  The genuine
+remaining probability work is to choose dimension-dependent thresholds that
+make that bound adequate and then establish a stopped-path analogue.
+
 ## Verification policy
 
 - Each modified Lean module is checked directly with its own `lake build`

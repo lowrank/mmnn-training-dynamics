@@ -126,6 +126,7 @@ The modules below compile with Lean `v4.34.0-rc2` and Mathlib
 | Good-event/tail intersection lower bound | `MeasureRealIntersectionTailLowerBound.lean`, `measureReal_inter_compl_lower_of_measure_le` | proved: in a finite measure space, any good-event lower bound and tail-event upper bound give the standard lower bound for their intersection with the tail complement; no independence or MMNN-specific probability claim |
 | Factorial all-order real tail | `InitializationFactorialCauchyAllOrderRealTail.lean`, `initialization_uniformFixedBlockHiddenTaylorDerivativeAllPositiveOrder_factorialCauchyThreshold_real_measure_le` | proved: the actual factorial all-positive hidden derivative event has its finite Gaussian `tsum` as a real-measure upper bound; combining it with an entry-event lower bound is separate |
 | Full-entry factorial hidden analytic good event | `InitializationFullEntryFactorialCauchyHiddenGoodEvent.lean`, `initializationFullEntryFactorialCauchyHiddenGoodEvent_abs_sub_taylorWithinEval_le` | proved: full entry and the factorial all-positive tail complement form a real-probability good event whose members give every actual hidden coordinate the geometric Taylor remainder; outer rows, field synthesis, rate calibration, and trajectory work remain separate |
+| Calibrated full-entry factorial good-event probability | `InitializationFullEntryFactorialProbabilityCalibration.lean`, `initialization_fullEntryFactorialCauchyHiddenGoodEvent_measure_lower_calibrated` | proved: the finite full-entry Gaussian budget and summable factorial all-order hidden tail give one explicit initialization-time lower bound without any independence claim; choosing dimensions/thresholds to make it polynomially small and propagating it through GD remain open |
 | Source-interval hidden Taylor tail | `InitializationFullEntryFactorialHiddenSourceTail.lean`, `initializationFullEntryFactorialCauchyHiddenGoodEvent_hiddenCoordinate_abs_sub_sourceTaylorPolynomial_le` | proved: on the full-entry factorial good event, every actual hidden coordinate has its source-interval Taylor-polynomial error at each point of `[-1,1]`; no uniform scalar simplification, outer, or field claim |
 | Uniform source hidden Taylor tail | `InitializationFullEntryFactorialHiddenUniformTail.lean`, `initializationFullEntryFactorialCauchyHiddenGoodEvent_hiddenCoordinate_abs_sub_sourceTaylorPolynomial_le_uniform` | proved: the same hidden source tail has uniform geometric envelope `2 ((n : ℝ) + 1) H 2^(-(M+1))` on `[-1,1]`; no outer affine/sine or field aggregation claim |
 | Full-entry factorial outer-affine tail | `InitializationFullEntryFactorialOuterPhaseTail.lean`, `initializationFullEntryFactorialCauchyHiddenGoodEvent_outerPhase_abs_sub_hiddenTaylorCandidates_le` | proved: the literal finite outer affine phase differs from the weighted sum of the hidden source Taylor candidates by `r W` times the uniform hidden envelope; outer sine, field aggregation, and probability calibration remain separate |
@@ -1224,11 +1225,18 @@ hidden-Taylor phase candidate with the entry outer-weight factor retained.
 It is a pointwise nonlinear response estimate, not an outer Taylor or field
 approximation.
 
+After the calibrated initialization probability assembly, it is **24,860**
+module lines, **186** facade-import lines, and **276** audit lines (**25,322
+Lean lines** total).  The finite full-entry Gaussian budget and the summable
+factorial all-order tail are now displayed in one lower bound with no
+independence assertion.  Threshold/dimension calibration and any
+trajectory-time probability argument remain open.
+
 The earlier **25,000--45,000** line estimate was a pre-tail inventory and is
 now obsolete: the current line count is close to its lower endpoint while the
 target parametrix/empirical ridge and stopped-ball tangent/Hessian certificate
 remain largely open.  The revised axiom-free estimate is **32,000--55,000
-Lean lines**, so approximately **6,744--29,744 additional lines** from this
+Lean lines**, so approximately **6,678--29,678 additional lines** from this
 milestone.  Raw line count is not semantic completion; the economic path
 remains direct finite sums, shared interval-integral lemmas, and Mathlib
 probability/analysis theorems rather than a new abstract operator layer.
@@ -1236,7 +1244,7 @@ probability/analysis theorems rather than a new abstract operator layer.
 ## Reproduce verification
 
 ```sh
-lake build MMNNTrain.InitializationFullEntryFactorialOuterResponseTail
+lake build MMNNTrain.InitializationFullEntryFactorialProbabilityCalibration
 ```
 
 Subsequent verification is restricted to modified Lean files.  `AxiomAudit.lean`
