@@ -230,6 +230,12 @@ second finite-matrix orthogonality development.  This records target-space
 bookkeeping only; it is not the target parametrix or its empirical ridge
 bound.
 
+Finite target mean bookkeeping is also exact: the normalized mean of the
+implemented real trigonometric polynomial is its zero-frequency cosine
+coefficient.  In particular, targets with vanishing constant coefficient
+have zero normalized mean.  This is a direct finite-sum consequence of the
+mode identities, not a normalization or parametrix hypothesis.
+
 The target population norm is now also bounded directly by its finite
 coefficient `ℓ¹` envelope.  This is useful deterministic input for entry-loss
 bookkeeping but does not impose the source theorem's separate normalization
