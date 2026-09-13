@@ -2033,6 +2033,14 @@ the mesh and remaining thresholds so that this witness is compatible with
 the probability ledger, and then proving ridge and stopped-path estimates,
 remain open.
 
+The mesh dependency in this tail is now exposed rather than absorbed in an
+unnamed constant.  A certificate
+`r W sqrt(energyBound) sqrt(n) exp(7) (14/N) <= D` replaces the radius-seven
+amplitude by `exp(pi + epsilon + D)` in the field, direct error, and null
+operator bounds.  It is only a deterministic substitution; choosing an
+integer mesh size `N` compatible with the calibrated finite-node probability
+cost remains a separate scalar closure.
+
 The deterministic stopped-path reduction is now uniform in time: a single
 post-entry weighted-gradient-energy budget through horizon `N`, together with
 the manuscript radius inequality, puts every iterate through `N` in the same
