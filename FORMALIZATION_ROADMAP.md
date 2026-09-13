@@ -3586,6 +3586,15 @@ scalar Chernoff tail.  A cardinality or upper cap alone is insufficient (all
 weights could vanish), and no present theorem supplies this support-floor
 certificate uniformly over a covariance chart.
 
+An economical deterministic provider for that support floor is now compiled.
+If the total weight is at least `mass`, every coordinate is at most `upper`,
+and `m * upper + n * lower < mass`, then at least `m` coordinates have weight
+at least `lower`; composing this count with the existing product theorem gives
+the corresponding `m`-power Chernoff factor.  This is intentionally only an
+energy-and-cap reduction: it proves neither of those deterministic bounds for
+the cosine covariance, nor a net, operator concentration, or fifth-minor
+margin.
+
 That support-floor tail is now transported to a fixed quadratic direction of
 the frozen standardized cosine covariance.  Its hypothesis is exactly a
 lower floor for the squared cosine-feature overlaps on the named support, so
