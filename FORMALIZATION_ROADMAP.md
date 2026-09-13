@@ -2104,6 +2104,13 @@ direct-Taylor operators.  This removes finite ledger bookkeeping only; it
 does not prove an asymptotic failure rate or select a degree compatible with
 the manuscript exponents.
 
+The remaining degree premise in that constant-probability statement is now
+existentially discharged at every fixed positive tolerance.  Thus Lean has a
+literal canonical-mesh event of probability at least `1/2` and some degree
+with both direct-Taylor operator bounds, for each fixed nonzero width and
+positive slack.  The witness is deliberately nonquantitative, so this does
+not establish the required logarithmic degree or width-uniform tail rate.
+
 The deterministic stopped-path reduction is now uniform in time: a single
 post-entry weighted-gradient-energy budget through horizon `N`, together with
 the manuscript radius inequality, puts every iterate through `N` in the same
