@@ -14,6 +14,7 @@ The modules below compile with Lean `v4.34.0-rc2` and Mathlib
 | Pointwise MMNN first variation on every affine parameter line | `FirstVariation.lean`, `hasDerivAt_network_parameterPerturb_along` | proved |
 | Pointwise residual-square derivative | `ResidualFirstVariation.lean`, `hasDerivAt_residual_sq_parameterPerturb_along` | proved |
 | Tangent feature / Euclidean pairing identity | `TangentAlgebra.lean`, `networkFirstVariation_eq_trainableInner` | proved |
+| Deterministic tangent-feature envelopes | `TangentBounds.lean`, `abs_hiddenTangentCoefficient_le` | proved from finite sine/cosine bounds |
 | Joint first-variation regularity and base pairing integrability | `VariationRegularity.lean` | proved |
 | Tangent-coordinate regularity and pairing integrability | `TangentIntegrability.lean` | proved |
 | Compact-source uniform domination | `CompactDomination.lean`, `exists_integrable_const_norm_bound_on_unitSquare` | proved for every jointly continuous integrand |

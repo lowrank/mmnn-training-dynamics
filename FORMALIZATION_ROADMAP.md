@@ -97,6 +97,11 @@ hidden coordinates and network output directly from the sine envelope.  They
 are the reusable boundedness input for later spatial and residual estimates,
 not a substitute for the needed random shell control.
 
+The hidden tangent-feature blocks now have analogous finite envelopes in
+terms of the output amplitudes and outer weights.  These remove elementary
+pointwise bounds from the later tangent/Hessian regularity argument, whose
+uniform stopped-ball estimates remain open.
+
 Combining that synthesis bound with the target coefficient norm gives a
 pointwise residual envelope for the actual trigonometric target.  This
 removes a routine boundedness step from the initialized-residual and spatial

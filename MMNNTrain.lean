@@ -43,6 +43,7 @@ import MMNNTrain.StoppedPath
 import MMNNTrain.TargetRegularity
 import MMNNTrain.TrigonometricOrthogonality
 import MMNNTrain.TangentIntegrability
+import MMNNTrain.TangentBounds
 import MMNNTrain.TangentKernel
 import MMNNTrain.TangentEnergyFubini
 import MMNNTrain.TangentEnergyPositivity
