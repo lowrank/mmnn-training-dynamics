@@ -929,6 +929,22 @@ good event's probability, construct the five covariance factors, or give the
 uniform fifth-minor/chart certificate still required for an entry-shell
 probability estimate.
 
+That finite transfer now has its economical probability splice.  Continuous
+targets and continuous finite score sections automatically discharge the two
+compact-interval integrability premises.  Full entry replaces the realized
+output-amplitude `l1` norm in the Taylor budget by one explicit scalar
+envelope.  The five-box transfer and a good-event/complement split therefore
+give a literal initialized-score estimate: its radius-`t` box probability is
+at most the complement probability of the factorial good event plus any
+radius-`t + error` frozen-candidate box bound.  Separately, the existing
+fiberwise frozen-candidate Gaussian estimate is now integrated through its
+actual conditional distribution, so uniform frozen Gram-factor certificates
+provide exactly that candidate term.  This still has two genuine quantitative
+inputs: a useful probability bound for the factorial-good complement at the
+chosen thresholds and the uniform five covariance-factor/fifth-minor
+certificate.  The result does not assert either input, nor an unconditional
+entry-shell lower bound.
+
 The final deterministic shell handoff is now named at the exact score-energy
 level: either a point or a compactified-chord lower section `q` implies that
 the corresponding squared simultaneous hidden displacement is at least
