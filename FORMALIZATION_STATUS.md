@@ -66,6 +66,7 @@ The modules below compile with Lean `v4.34.0-rc2` and Mathlib
 | Taylor candidate and `L²` remainder interface | `InitializationSourceTaylorPolynomial.lean`, `norm_sub_sourceTaylorPolynomialTestL2_le` | proved: any explicit `(M+1)`-st derivative envelope `C` for a source component rescaled to `[0,1]` yields a degree-`≤ M` affine polynomial candidate and normalized-`L²` error at most `C / M!`; no nested-sine derivative envelope or `H^10` tail is asserted |
 | Affine-sine Taylor envelope | `InitializationAffineSineTaylor.lean`, `norm_sub_affineSine_sourceTaylorPolynomialTestL2_le` | proved: an affine sine has direct degree-`≤ M` Taylor candidate with normalized-`L²` error at most `|2 omega|^(M+1) / M!`; this treats the inner sine feature only, not the nonlinear outer composition |
 | Weighted affine-sine Taylor envelope | `InitializationAffineSineSumTaylor.lean`, `norm_sub_affineSineSum_sourceTaylorPolynomialTestL2_le` | proved: a finite weighted sum has degree-`≤ M` Taylor candidate with normalized-`L²` error at most `(sum_j |a_j| |2 omega_j|^(M+1)) / M!`; this is the varying part of a hidden coordinate, but not its outer-sine composition |
+| Actual hidden-coordinate Taylor envelope | `InitializationHiddenCoordinateTaylor.lean`, `norm_sub_hiddenCoordinate_sourceTaylorPolynomialTestL2_le` | proved: the MMNN hidden coordinate has the preceding weighted bound with its literal hidden weights and fixed inner frequencies; its bias cancels at every positive derivative order; this does not analyze the outer phase or sine |
 | Scalar polynomial best approximation | `InitializationShiftedLegendrePolynomialApproximation.lean`, `norm_sub_shiftedLegendreL2StarProjection_le_sourcePolynomialTestL2` | proved: for any installed orthogonal-projection instance, the scalar shifted-Legendre star projection is no farther than any degree-`≤ M` affine polynomial candidate; this does not construct a source-field candidate or bound an analytic tail |
 | Hilbert polynomial-candidate assembly | `InitializationShiftedLegendreHilbertCandidate.lean`, `sum_shiftedLegendreHilbertSingleLinearMap_sourcePolynomialTestL2_mem` | proved: the finite sum of canonical output/response injections of degree-`≤ M` scalar polynomial candidates belongs to the exact Hilbert compression subspace; no source-field approximation or analytic tail estimate |
 | Hilbert polynomial best approximation | `InitializationShiftedLegendreHilbertApproximation.lean`, `norm_sub_shiftedLegendreL2HilbertStarProjection_le_polynomialCandidate` | proved: for any installed orthogonal-projection instance, the finite Hilbert shifted-Legendre star projection is no farther than the assembled degree-`≤ M` polynomial candidate field; no source-specific candidate or error estimate |
@@ -354,6 +355,13 @@ precisely the nonconstant portion of one MMNN hidden coordinate.  It does not
 bound the outer sine of that hidden coordinate, build an environment event,
 or establish an `H^10` tail.
 
+That generic calculation is now instantiated for the literal MMNN
+`hiddenCoordinate`.  Its rescaling keeps the hidden bias constant, doubles
+each fixed inner frequency, and makes the positive-order derivative envelope
+`sum_j |hiddenWeight i j| |2 innerFrequency j|^m`.  The direct factorial
+`L²` Taylor remainder follows without new analytic infrastructure.  The
+outer phase and the outer sine composition remain unproved.
+
 The subsequent finite projection is now placed in the correct Hilbert space.
 The repository's raw `L² × (Fin r → L²)` product has neither the required
 Hilbert nor Borel structure, so the field pair is instead realized as the
@@ -610,8 +618,12 @@ After proving the weighted affine-sine Taylor envelope it is **16,268**
 module lines, **171** facade-import lines, and **243** audit lines
 (**16,682 Lean lines** total).
 
+After instantiating that envelope for actual hidden coordinates it is
+**16,350** module lines, **172** facade-import lines, and **245** audit lines
+(**16,767 Lean lines** total).
+
 An axiom-free formalization of the entire source theorem is still estimated at
-**25,000--45,000 Lean lines**, so approximately **8,318--28,318 additional
+**25,000--45,000 Lean lines**, so approximately **8,233--28,233 additional
 lines** from this milestone.  The range is intentionally wide: the
 unformalized conditional Gaussian split, finite target parametrix/empirical
 ridge, and uniform stopped-ball tangent/Hessian analysis dominate both proof

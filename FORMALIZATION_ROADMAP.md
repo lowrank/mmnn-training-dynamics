@@ -556,6 +556,14 @@ of a hidden coordinate.  The next real analytic step is a controlled Faà di
 Bruno bound for the outer sine; no outer composition, random environment
 event, conditional split, or `H^10` estimate is being inferred here.
 
+This generic calculation is now connected directly to the MMNN architecture:
+the hidden bias disappears from each positive-order derivative, while the
+remaining literal hidden-coordinate envelope is
+`sum_j |hiddenWeight i j| |2 innerFrequency j|^m`.  It gives the same direct
+factorial `L²` Taylor error for each actual hidden coordinate.  The next
+module should sum these bounds through the fixed outer map, before applying a
+coarse Faà di Bruno estimate to `sin (outerPhase)`.
+
 For every fixed non-amplitude environment, the Gaussian part of the displayed
 finite split is now a direct Mathlib consequence rather than a new
 probability development.  The standardized Euclidean vector has covariance
