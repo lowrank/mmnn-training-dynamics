@@ -2270,6 +2270,14 @@ its rank bound `(r + 1) (M + 1)` to the output map.  A covariance perturbation
 estimate and, crucially, a population or empirical lower ridge are still
 required before this can address the theorem's covariance provider.
 
+The needed operator comparison is now available in a reusable Hilbert-space
+form: if an operator of norm at most one is within `epsilon` of another, their
+output Grams differ in operator norm by at most `2 epsilon + epsilon²`.  The
+proof is the two-term adjoint expansion and Mathlib's norm-preserving adjoint,
+so it adds no MMNN-specific analytic assumption.  What remains is to apply it
+to the preceding source approximation and establish a lower bound for its
+finite-rank reference Gram; compactness alone cannot yield that ridge.
+
 That comparison now has a deterministic operator-norm stability lemma.  Two
 bounded finite `L²` feature families with coordinatewise error at most
 `epsilon` have normalized covariance operators within `2 B epsilon`; for
