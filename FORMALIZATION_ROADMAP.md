@@ -187,6 +187,11 @@ is charged no additional failure probability.  This is complete elementary
 coordinate bookkeeping, not the source's conditional Gaussian split or shell
 event.
 
+On full entry, the decoded network and residual also have the explicit
+pointwise envelopes `B + n A` and `B + n A + target.coefficientSum`.  These
+will be the deterministic boundedness input for any first-kick integral
+estimate, while the lower shell geometry remains entirely unproved.
+
 Integrating the same pointwise envelope gives a deterministic population-loss
 upper bound.  It is an exact entry-energy bookkeeping tool, not a proof that
 the randomly initialized loss has the manuscript's desired small constant.
