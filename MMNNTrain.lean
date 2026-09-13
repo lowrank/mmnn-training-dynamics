@@ -12,6 +12,7 @@ import MMNNTrain.HorizonComparison
 import MMNNTrain.Initialization
 import MMNNTrain.InitializationIndependence
 import MMNNTrain.InitializationMarginals
+import MMNNTrain.InnerKernel
 import MMNNTrain.LineNetworkRegularity
 import MMNNTrain.PopulationLoss
 import MMNNTrain.PopulationDerivativePlan

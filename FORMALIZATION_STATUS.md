@@ -23,6 +23,7 @@ The modules below compile with Lean `v4.34.0-rc2` and Mathlib
 | Concrete scheduled MMNN population-gradient run | `ConcreteRun.lean`, `concreteScheduledMMNNRun_gradient_interface` | proved at every iterate |
 | Exact first population-gradient update and induced hidden kick | `FirstStepAlgebra.lean`, `outerPhase_populationGradientStep` | proved algebraically; shell estimates remain open |
 | Exact finite-feature hidden kick kernel identity | `FirstStepKernel.lean`, `hiddenCoordinate_populationGradientStep_eq_integral_innerKernel` | proved for nonzero width; shell estimates remain open |
+| Finite inner-feature kernel Gram structure and sine bounds | `InnerKernel.lean`, `innerKernel_gram_nonneg` | proved; includes `|innerKernel| ≤ 2` at positive width |
 | Finite tangent Gram kernel and positive semidefiniteness | `TangentKernel.lean`, `tangentKernel_quadraticForm_eq_trainableNormSq` | proved |
 | Population-gradient tangent energy identity | `PopulationTangentEnergy.lean`, `trainableNormSq_populationGradient_eq_iterated_tangentKernel_energy` | proved as an exact iterated integral |
 | Source-faithful finite-product initialization law | `Initialization.lean`, `initializationProbabilitySpace` | defined from actual continuous uniforms and Mathlib Gaussians |

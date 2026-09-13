@@ -66,6 +66,10 @@ finite inner-feature kernel.  The remaining entry work is therefore a
 quantitative statement about this exact identity under the initialization
 law, rather than a surrogate or frozen-residual update.
 
+The inner kernel itself now has its exact finite Gram identity and uniform
+sine bounds.  What remains is the random geometric lower bound and the
+conditional operator analysis, not elementary kernel positivity.
+
 ## Current verified boundary
 
 The first milestone establishes the scalar recurrence, the exact logarithmic

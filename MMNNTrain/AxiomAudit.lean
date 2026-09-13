@@ -34,6 +34,8 @@ contains no user axioms for the three exported theorems below. -/
 #print axioms MMNNTrain.initialization_outerWeight_hasLaw
 #print axioms MMNNTrain.initialization_pair_hasLaw
 #print axioms MMNNTrain.tangentKernel_quadraticForm_eq_trainableNormSq
+#print axioms MMNNTrain.innerKernel_gram_nonneg
+#print axioms MMNNTrain.abs_innerKernel_le_two
 #print axioms MMNNTrain.learningRate_postEntry_bounds
 #print axioms MMNNTrain.learningRate_postEntry_bounds_parameters
 #print axioms MMNNTrain.RealTrigPolynomial.integrable_eval_normalizedIntervalMeasure
