@@ -1078,6 +1078,12 @@ its range, and its fixed-point identities.  The next step remains genuinely
 quantitative: a population covariance/profile parametrix and then its uniform
 empirical ridge comparison; neither follows from this finite geometry.
 
+The concrete target projector is now also recorded as contractive in
+normalized `L²`, directly reusing Mathlib's orthogonal-projection theorem.
+This supplies the upper factor needed when an explicit target-projection
+residual is converted into a covariance lower form; it is an upper bound only
+and does not supply the missing residual or target-space ridge.
+
 For the nonconstant branch, the centered-coordinate synthesis now has an
 explicit a.e. pointwise representative and a checked finite-dimensional
 `L²`-to-`C⁰` squared envelope.  With centered energy `E > 0` and coefficient

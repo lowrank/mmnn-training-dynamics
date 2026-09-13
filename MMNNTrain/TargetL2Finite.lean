@@ -93,6 +93,17 @@ theorem targetL2StarProjection_apply (target : RealTrigPolynomial)
       (target.targetL2Projection f : Lp ℝ 2 normalizedIntervalMeasure) := by
   rfl
 
+/-- The concrete target-space orthogonal projector is contractive in normalized `L²`. -/
+theorem norm_targetL2StarProjection_apply_le (target : RealTrigPolynomial)
+    (f : Lp ℝ 2 normalizedIntervalMeasure) :
+    ‖target.targetL2StarProjection f‖ ≤ ‖f‖ := by
+  let _ : FiniteDimensional ℝ target.targetL2Subspace :=
+    finiteDimensional_targetL2Subspace target
+  let _ : CompleteSpace target.targetL2Subspace :=
+    FiniteDimensional.complete ℝ target.targetL2Subspace
+  change ‖target.targetL2Subspace.starProjection f‖ ≤ ‖f‖
+  exact target.targetL2Subspace.norm_starProjection_apply_le f
+
 /-- The range of the concrete target projector is exactly the target space. -/
 theorem range_targetL2StarProjection (target : RealTrigPolynomial) :
     LinearMap.range target.targetL2StarProjection.toLinearMap =
