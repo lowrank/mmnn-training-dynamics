@@ -1935,17 +1935,20 @@ translate the high-probability full-hidden disk event into a
 complementary-environment uniform coefficient bound and make the bound
 simultaneous over a disk before using a row or output union.
 
-The first half of that realization is now explicit.  For a fixed complex
-point, there is a measurable finite-row environment event asserting the
-uniform coefficient bound; membership in the actual full-hidden disk event
-implies membership in it with the displayed hidden envelope.  Independently,
-the conditional kernel integration lemma now bounds the simultaneous event
-``environment lies in any measurable coefficient-bound set and the complex
-row tail occurs'' by the zero-safe Gaussian cap times the environment-set
-measure.  The remaining composition is to specialize that measurable set to
-the full-hidden-induced bound uniformly over a disk and to combine its tail
-with the full-hidden failure ledger.  No disk-uniform outer-field theorem has
-yet been inferred.
+The fixed-point realization is now closed for one outer row.  There is a
+measurable finite-row environment event asserting the uniform coefficient
+bound, and membership in the actual full-hidden disk event implies membership
+in it with the displayed hidden envelope.  Specializing the conditional kernel
+integration lemma to that event gives the literal `FullGood ∩ Tail` event the
+zero-safe cap
+`4 exp(-(epsilon / 2)^2 / (2 (H^2 / 3)))`, with
+`H` the full-hidden envelope.  Lean also converts this ENNReal estimate to a
+real lower bound for `FullGood ∩ Tail^c`, subtracting exactly that cap from
+the centred disk ledger and the all-hidden-bias tail.  Crucially, it does not
+assert an unconditional outer-row tail: only the tail inside `FullGood` is
+charged.  What remains is a simultaneous complex-disk mesh/row/output union,
+outer sine/response assembly, and every adaptive or stopped-trajectory
+estimate; no disk-uniform outer-field theorem has been inferred.
 
 Three independent finite closures now make the remaining large steps more
 specific.  The full-entry Gaussian budget is bounded by its exact charged
