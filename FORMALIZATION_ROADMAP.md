@@ -69,12 +69,12 @@ replaces one of those quantitative arguments; it must not be interpreted as
 progress toward the theorem.
 
 Measured by logical closure rather than lines, the project is presently about
-40--45% complete: the exact model, gradient/descent bridge, initialization
-law, many finite tail ledgers, and certificate-to-hitting implication are
-compiled, but none of the four quantitative certificate providers (entry
-shell, covariance/ridge, conditional analytic outer field, stopped-path
-regularity) is complete.  In particular it is not over 50% toward an
-unconditional statement of `thm: main`.
+47% complete: the exact model, gradient/descent bridge, initialization law,
+finite tail ledgers, and certificate-to-hitting implication are compiled, but
+none of the four quantitative certificate providers (entry shell,
+covariance/ridge, conditional analytic outer field, stopped-path regularity)
+is complete.  In particular it is still below 50% toward an unconditional
+statement of `thm: main`.
 
 The finite tangent Gram kernel and its positive-semidefinite finite quadratic
 forms are now available without an operator-theory wrapper.  The next
@@ -110,6 +110,13 @@ sample of that finite-product initialization space.  Thus the first-kick
 kernel identity is already a pointwise statement about the actual randomized
 experiment; measurability, shell geometry, and its probability bound remain
 separate quantitative obligations.
+
+An explicit initialization good event, its probability lower bound, and
+samplewise scheduled-trajectory conditions now build the exact
+initialized-run first-hitting certificate directly.  The resulting theorem
+gives the paper-horizon hitting probability for the actual initialized loss
+trace with no hidden analytic field; establishing that event and its
+trajectory closure remains the final substantive obligation.
 
 The inner kernel itself now has its exact finite Gram identity and uniform
 sine bounds.  What remains is the random geometric lower bound and the

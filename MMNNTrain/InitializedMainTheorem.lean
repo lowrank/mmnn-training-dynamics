@@ -39,6 +39,32 @@ abbrev InitializedMMNNFirstHittingCertificate {n r : ℕ}
     (initializedMMNNPostEntryGradientSq target etaKick etaInfinity)
     ε etaKick etaInfinity hessianBound nmu
 
+/-- Build the exact initialized-run certificate directly from the good event
+and the trajectory closure which the analytic part of the argument must
+establish.  This is only a wiring lemma: all probability and dynamical input
+remains displayed among its hypotheses. -/
+def initializedMMNNFirstHittingCertificate_of_good {n r : ℕ}
+    (target : RealTrigPolynomial) (etaKick etaInfinity hessianBound nmu ε : ℝ)
+    (good : Set (InitializationCoordinate n r → ℝ)) (failure : ENNReal)
+    (hgood : 1 - failure ≤
+      (initializationProbabilitySpace n r :
+        Measure (InitializationCoordinate n r → ℝ)) good)
+    (hε : 0 < ε) (hη : 0 < etaInfinity) (hnmu : 0 < nmu)
+    (htrajectory : ∀ z ∈ good,
+      ScheduledTrajectoryConditions
+        (initializedMMNNPostEntryLoss target etaKick etaInfinity z)
+        (initializedMMNNPostEntryGradientSq target etaKick etaInfinity z)
+        etaKick etaInfinity hessianBound nmu) :
+    InitializedMMNNFirstHittingCertificate (n := n) (r := r) target etaKick etaInfinity
+      hessianBound nmu ε :=
+  { good := good
+    failure := failure
+    good_probability := hgood
+    epsilon_pos := hε
+    etaInfinity_pos := hη
+    nmu_pos := hnmu
+    on_good := htrajectory }
+
 /-- Once the explicit on-good trajectory conditions and good-event
 probability are established for the initialized MMNN run, the source's
 explicit first-hitting conclusion follows for that exact experiment. -/
@@ -51,6 +77,35 @@ theorem highProbability_initializedMMNN_paperFirstHitting {n r : ℕ}
         Measure (InitializationCoordinate n r → ℝ))
         (paperFirstHittingEvent certificate) :=
   highProbability_paperFirstHitting certificate
+
+/-- The paper's explicit first-hitting probability conclusion for the actual
+initialized run, stated directly from a proposed initialization good event.
+No initialization, covariance, or stopped-trajectory estimate is supplied by
+this theorem; those are exactly `hgood` and `htrajectory`. -/
+theorem highProbability_initializedMMNN_paperFirstHitting_of_good {n r : ℕ}
+    (target : RealTrigPolynomial) (etaKick etaInfinity hessianBound nmu ε : ℝ)
+    (good : Set (InitializationCoordinate n r → ℝ)) (failure : ENNReal)
+    (hgood : 1 - failure ≤
+      (initializationProbabilitySpace n r :
+        Measure (InitializationCoordinate n r → ℝ)) good)
+    (hε : 0 < ε) (hη : 0 < etaInfinity) (hnmu : 0 < nmu)
+    (htrajectory : ∀ z ∈ good,
+      ScheduledTrajectoryConditions
+        (initializedMMNNPostEntryLoss target etaKick etaInfinity z)
+        (initializedMMNNPostEntryGradientSq target etaKick etaInfinity z)
+        etaKick etaInfinity hessianBound nmu) :
+    1 - failure ≤
+      (initializationProbabilitySpace n r :
+        Measure (InitializationCoordinate n r → ℝ))
+        {z | HitsBy (initializedMMNNPostEntryLoss target etaKick etaInfinity z) ε
+          (paperHorizon
+            (initializedMMNNPostEntryLoss target etaKick etaInfinity z 0) ε
+            (etaInfinity * nmu / 2))} := by
+  simpa only [initializedMMNNFirstHittingCertificate_of_good, paperFirstHittingEvent] using
+    highProbability_initializedMMNN_paperFirstHitting target etaKick etaInfinity
+      hessianBound nmu ε
+      (initializedMMNNFirstHittingCertificate_of_good target etaKick etaInfinity
+        hessianBound nmu ε good failure hgood hε hη hnmu htrajectory)
 
 /-- The same specialization gives the fixed logarithmic horizon conclusion
 once the scalar ledger constructs its explicit uniform-horizon certificate. -/
