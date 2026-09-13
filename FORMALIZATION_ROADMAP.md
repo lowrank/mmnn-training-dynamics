@@ -1284,6 +1284,16 @@ the impossible global covariance coercivity route: it can transport a lower
 form at the raw residual to the post-kick residual, but no such analytic
 lower form or high-probability guarantee is claimed here.
 
+That local transport is now compiled.  A lower output-covariance energy bound
+only at the raw residual first loses `2 E` under the outer-feature covariance
+perturbation, then loses `2 ||residual_0|| D` under the actual residual move.
+The post-kick covariance itself has an unconditional norm cap of one from its
+bounded finite feature expansion, so this use of the nearby-vector estimate is
+valid after the update.  The result deliberately does not assume, or pretend
+to prove, a positive lower form on all of ambient `L²`; the next task is to
+supply a raw-residual lower certificate and convert this local energy to the
+full gradient norm.
+
 The output-feature covariance used by that comparison is now isolated from
 the full tangent operator: it is the width-normalized finite-rank covariance
 of the direct outer-feature `L²` vectors, with exact PSD, self-adjoint, and
