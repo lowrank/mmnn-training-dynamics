@@ -1525,6 +1525,35 @@ analytic tail is fully formalized as
 threshold-aware scalar degree calibration, then the entirely separate
 covariance/ridge and stopped-trajectory arguments.
 
+### Analytic-tail rate audit
+
+The preceding statement closes the *deterministic full-entry implication*,
+not the rate required by the manuscript.  Here
+`A_out = exp (pi + r W (H + n H exp 7))` comes from taking absolute values in
+both finite sums before bounding the complex sine.  For the usual
+probability-useful coordinate scales (outer entries of order
+`sqrt(log n / r)` and hidden entries of order `sqrt(log n / n)`), this
+envelope already has an exponent growing like a positive power of `n`.
+Accordingly, the displayed scalar certificate can require a degree much
+larger than `O(log n)`.  This is a limitation of this certificate, not a
+lower bound on the actual Taylor error.
+
+The economical repair is therefore not to optimize the polynomial
+`(M + 1)^11`.  It is to prove a high-probability complex analytic event at
+row/field level *before* replacing Gaussian sums by coordinatewise absolute
+values: first a simultaneous hidden complex-disk bound, then the conditional
+outer-row Gaussian bound, and only then finite output/response assembly.
+The existing generic Cauchy and direct-Taylor modules can consume precisely
+such an event.  The first deterministic refinement is now compiled: the
+radius-seven hidden envelope retains each literal hidden-row `l¹` sum, and
+the outer phase retains its literal weighted outer-row sum.  This is the
+right interface for a probabilistic row/field event, but is not yet that
+event: it supplies neither a Gaussian probability bound for those sums nor a
+response/field aggregation.  The eventual probability theorem must exploit
+the Gaussian law rather than the full-entry coordinate maxima.  No
+`M = O(log n)` schedule is claimed until that new event and its failure budget
+are proved.
+
 Three independent finite closures now make the remaining large steps more
 specific.  The full-entry Gaussian budget is bounded by its exact charged
 coordinate count times a common tail cap; a nonzero positive target Fourier
