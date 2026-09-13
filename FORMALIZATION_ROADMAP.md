@@ -1465,6 +1465,13 @@ at the reciprocal centered-energy scale.  These exact inequalities are the
 right inputs to a covariance/ridge comparison, but they do not supply that
 comparison or the missing residual/degree estimate.
 
+The degree choice is now isolated as one transparent scalar certificate:
+`10 <= M` and the explicit product of `(1/2)^(M+1)` with the residual field
+is at most the desired tolerance.  This single certificate yields both the
+full direct-error and direct-null operator estimates on full entry.  Thus a
+future quantitative argument need only establish this scalar condition; it
+cannot be confused with an already-proved covariance or GD condition.
+
 Three independent finite closures now make the remaining large steps more
 specific.  The full-entry Gaussian budget is bounded by its exact charged
 coordinate count times a common tail cap; a nonzero positive target Fourier

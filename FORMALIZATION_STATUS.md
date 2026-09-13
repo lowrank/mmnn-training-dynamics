@@ -1375,11 +1375,19 @@ sector has the same explicit residual factor, while every centered target
 coordinate is Cauchy--Schwarz controlled at the reciprocal-energy scale.
 Neither fact is a population covariance/ridge estimate or a degree choice.
 
+After packaging the scalar degree certificate, it is **27,183** module
+lines, **186** facade-import lines, and **276** audit lines (**27,645 Lean
+lines** total).  The one explicit condition
+`(1/2)^(M+1) * residual <= ε`, together with `10 <= M`, now simultaneously
+certifies the full Euclidean direct-error and direct-null source operator
+bounds on full entry.  Establishing that scalar condition for an economical
+degree and thresholds is still open.
+
 The earlier **25,000--45,000** line estimate was a pre-tail inventory and is
 now obsolete: the current line count is close to its lower endpoint while the
 target parametrix/empirical ridge and stopped-ball tangent/Hessian certificate
 remain largely open.  The revised axiom-free estimate is **32,000--55,000
-Lean lines**, so approximately **4,870--27,870 additional lines** from this
+Lean lines**, so approximately **4,817--27,817 additional lines** from this
 milestone.  Raw line count is not semantic completion; the economic path
 remains direct finite sums, shared interval-integral lemmas, and Mathlib
 probability/analysis theorems rather than a new abstract operator layer.
@@ -1405,6 +1413,7 @@ lake build MMNNTrain.InitializationFullEntryDirectTaylorNullCauchy
 lake build MMNNTrain.InitializationFullEntryDirectTaylorEuclideanErrorCauchyFactor
 lake build MMNNTrain.InitializationFullEntryDirectTaylorNullCauchyFactor
 lake build MMNNTrain.TargetCenteredRieszBound
+lake build MMNNTrain.InitializationFullEntryDirectTaylorDegreeCertificate
 ```
 
 Subsequent verification is restricted to modified Lean files.  `AxiomAudit.lean`
