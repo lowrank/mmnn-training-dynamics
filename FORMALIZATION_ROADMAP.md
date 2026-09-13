@@ -748,6 +748,14 @@ it should not be conflated with a uniform analytic event: a circle bound,
 infinite-order summation, outer-column transfer, and field synthesis remain
 separate.
 
+The all-positive-order union is now formalized as well.  For every strictly
+positive threshold schedule it gives exactly the countable product-indexed
+Gaussian `tsum` bound, using the standard measure union theorem rather than a
+bespoke limiting argument.  The important unresolved quantitative step is now
+visible rather than implicit: choose a schedule whose `tsum` has the desired
+probability cost and whose derivative majorant yields a useful complex-disk
+bound, then transfer it through the outer Gaussian rows.
+
 The same scale now survives the finite combinatorial step: all hidden rows
 and any selected finite set of positive orders have the corresponding
 explicit deterministic-block union bound.  This is the maximal finite
