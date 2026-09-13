@@ -101,6 +101,10 @@ The same elementary chord calculation now reaches each outer sine feature.
 It is a finite upper bound only; the randomized lower-chord condition needed
 for shell geometry remains a separate analytic obligation.
 
+It also now reaches the complete MMNN output by a finite outer-amplitude
+sum.  This supplies deterministic source regularity for later spatial
+estimates, while making no lower-bound or random-shell claim.
+
 Elementary deterministic synthesis bounds are also now available for the
 hidden coordinates and network output directly from the sine envelope.  They
 are the reusable boundedness input for later spatial and residual estimates,

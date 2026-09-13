@@ -60,6 +60,7 @@ contains no user axioms for the three exported theorems below. -/
 #print axioms MMNNTrain.abs_innerFeature_sub_le_of_abs_innerFrequency_le_one
 #print axioms MMNNTrain.abs_hiddenCoordinate_sub_le_weighted_sum_of_abs_innerFrequency_le_one
 #print axioms MMNNTrain.abs_outerFeature_sub_le_weighted_hidden_sum_of_abs_innerFrequency_le_one
+#print axioms MMNNTrain.abs_network_sub_le_weighted_outer_hidden_sum_of_abs_innerFrequency_le_one
 #print axioms MMNNTrain.continuous_innerKernel_joint
 #print axioms MMNNTrain.abs_network_le_outputBias_add_amplitudeSum
 #print axioms MMNNTrain.abs_hiddenTangentCoefficient_le
