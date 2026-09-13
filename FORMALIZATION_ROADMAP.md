@@ -756,6 +756,13 @@ visible rather than implicit: choose a schedule whose `tsum` has the desired
 probability cost and whose derivative majorant yields a useful complex-disk
 bound, then transfer it through the outer Gaussian rows.
 
+The deterministic outer propagation is now an explicit compiled interface.
+If the initialized hidden coordinates obey a uniform complex-disk bound, then
+the outer affine phase has its exact outer-row `ℓ¹` envelope and the actual
+outer sine and cosine-response columns inherit exponential pointwise bounds.
+This closes no probability step: deriving a rate-useful hidden disk event and
+handling the randomized outer rows are still the decisive missing estimates.
+
 The same scale now survives the finite combinatorial step: all hidden rows
 and any selected finite set of positive orders have the corresponding
 explicit deterministic-block union bound.  This is the maximal finite
