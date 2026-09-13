@@ -2061,10 +2061,11 @@ has not been reconciled with the probability-budget logarithms.
 
 After that substitution, the direct error and null-sector operators share a
 single mesh-resolved degree certificate with amplitude
-`exp(pi + epsilon + D)`.  Lean also supplies a degree witness for every
-positive tolerance at fixed scalar parameters.  This is deliberately only an
-existence interface: it does not select `N`, relate `D` to the probability
-thresholds, or prove the manuscript's logarithmic degree scale.
+`exp(pi + epsilon + D)`.  That certificate now has an explicit logarithmic
+degree obtained by instantiating the scalar residual schedule, for every
+positive tolerance.  It remains a fixed-parameter deterministic selection:
+it does not select `N`, relate `D` to the probability thresholds, or prove
+the manuscript's width-uniform logarithmic scale.
 
 The probability and deterministic sides are now joined on one literal event.
 At the calibrated node, energy, bias, output, and outer-weight thresholds it
