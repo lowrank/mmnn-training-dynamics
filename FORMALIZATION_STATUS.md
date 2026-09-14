@@ -3141,3 +3141,30 @@ lake build MMNNTrain.InitializationOuterWeightRowsFiberIndependence
 After this milestone, the committed source inventory is **89,194** `MMNNTrain`
 lines, **186** facade lines, and **283** audit lines (**89,663 Lean lines**
 total).
+
+## Outer-bias fiber five-coefficient milestone
+
+`InitializationOuterBiasFiberFiveCoefficient.lean` connects the deterministic
+bias-fiber reassembly to the *actual* five-mode source coefficient.  It proves
+joint measurability, its literal phase-offset integral formula, and invariance
+of row `k` under all phase-vector changes away from coordinate `k`.  Thus the
+common bias product fiber now reaches the coefficient that appears in the
+five-by-five Gram, rather than only an abstract outer feature.
+
+The result is deterministic/measurable bookkeeping only.  It does not provide
+a conditional independent family of those nonlinear coefficients, an entry
+tail, a 25-entry union, a finite perturbation transfer, or a positive
+population margin.  The first-kick shell/chord, stopped-path, and
+constant-target branches remain open; the unconditional main theorem remains
+unproved.
+
+The changed Lean module passed its targeted Lean `4.34.0-rc2` build and an
+axiom audit with only standard axioms:
+
+```sh
+lake build MMNNTrain.InitializationOuterBiasFiberFiveCoefficient
+```
+
+After this milestone, the committed source inventory is **89,269** `MMNNTrain`
+lines, **186** facade lines, and **283** audit lines (**89,738 Lean lines**
+total).

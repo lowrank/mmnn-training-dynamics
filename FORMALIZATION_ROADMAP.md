@@ -5089,11 +5089,12 @@ random bias vector to row-local trigonometric coefficients.
 
 `InitializationOuterBiasFiberReassembly.lean` now supplies that exact
 reassembly and proves the fixed-fiber phase and feature formula, including
-invariance under changes to bias coordinates away from the chosen row.  The
-next step is to lift that row-local formula through the finite coefficient
-integrals and expose usable bounded row statistics on the common bias fiber.
-This deterministic result by itself is neither a concentration estimate nor a
-population margin.
+invariance under changes to bias coordinates away from the chosen row.
+`InitializationOuterBiasFiberFiveCoefficient.lean` lifts this formula to the
+actual five-mode coefficient and proves its joint measurability and row-local
+invariance.  The next step is usable bounded row statistics and a conditional
+concentration theorem on the common bias fiber.  These deterministic results
+are neither a concentration estimate nor a population margin.
 
 ### Two-sided scalar concentration
 
