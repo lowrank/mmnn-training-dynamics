@@ -2476,3 +2476,33 @@ lake build MMNNTrain.TargetDirectTaylorCompressionGram
 
 The current source inventory is **85,483** `MMNNTrain` lines, **186** facade
 lines, and **283** audit lines (**85,952 Lean lines** total).
+
+## Raw direct-Taylor residual-local dynamics milestone
+
+`TargetDirectTaylorCompressionResidual.lean` transports the uncut finite
+direct-Taylor target-Gram determinant/trace certificate from the target
+projection to an arbitrary relatively aligned residual.  It also gives the
+initial population-gradient PL inequality with the exact raw loss
+`2 * delta + delta^2`.
+
+`InitializationFirstKickRawTaylorTargetResidual.lean` and
+`InitializationStoppedRawTaylorResidualLocalPL.lean` then reuse the existing
+general covariance transports to supply, respectively, the literal first-kick
+gradient-energy lower form and stopped-ball residual-local PL.  Thus a raw
+finite-Gram certificate has a compiled dynamics route without any high-sector
+spectral selector.
+
+This does not establish that the raw Gram determinant event is measurable or
+likely, nor the relative-residual, scalar-budget, or joint stopped-path event
+closures.  The unconditional main theorem remains unproved.
+
+The changed modules passed their targeted Lean `4.34.0-rc2` builds:
+
+```sh
+lake build MMNNTrain.TargetDirectTaylorCompressionResidual
+lake build MMNNTrain.InitializationFirstKickRawTaylorTargetResidual
+lake build MMNNTrain.InitializationStoppedRawTaylorResidualLocalPL
+```
+
+The current source inventory is **85,603** `MMNNTrain` lines, **186** facade
+lines, and **283** audit lines (**86,072 Lean lines** total).

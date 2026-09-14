@@ -4828,3 +4828,17 @@ The existing `tau`-cutoff estimate remains available for comparisons where it
 is useful, but it is no longer needed in this covariance route. The next
 analytic task is measurability and a lower-tail estimate for the raw finite
 Gram, followed by its connection to the stopped-path certificate.
+
+That deterministic connection is now compiled.  A raw determinant/trace
+certificate passes first to a relative target-projection covariance lower form
+with loss `2 * delta + delta^2`, then through the pre-existing generic
+first-kick and stopped-ball covariance transports.  Consequently it supplies
+both the literal post-kick gradient-energy lower form and local PL along a
+trainable stopped ball, with no hard spectral selector in either result.
+
+The remaining raw-route closure is genuinely analytic and probabilistic:
+construct a measurable lower-tail event for the finite raw Gram determinant
+(and its trace bound), prove the relative residual condition on the required
+stopped path, calibrate the scalar margins, and charge their joint failure
+probability.  These conditions have not been inferred from the new
+deterministic interfaces.
