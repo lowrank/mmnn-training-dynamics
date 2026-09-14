@@ -4857,3 +4857,13 @@ remaining closure exactly: the raw determinant lower tail and its
 measurability, the transported relative-residual condition, all scalar
 calibrations (including time-zero capture-or-PL), and their joint failure
 charge.  None of those analytic or probabilistic inputs is claimed proved.
+
+The source-tail and time-zero parts of the raw route are now fully composed.
+At the existing explicit Cauchy logarithmic degree, the lower-residual shell,
+raw determinant, and transported relative-residual certificate imply the
+canonical-energy paper-horizon `HitsBy` conclusion.  The source approximation,
+post-entry energy cap, raw trace cap, and time-zero capture-or-PL alternative
+are supplied by compiled deterministic lemmas.  This does not change the
+remaining genuine gap: establish a measurable and sufficiently likely raw
+determinant lower tail, the stopped-path relative-residual condition, the
+displayed scalar calibrations, and their single joint probability ledger.

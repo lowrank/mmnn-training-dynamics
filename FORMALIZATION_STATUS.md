@@ -2564,3 +2564,36 @@ lake build MMNNTrain.InitializationFullEntryRawTaylorResidualLocalHitting
 
 The current source inventory is **86,133** `MMNNTrain` lines, **186** facade
 lines, and **283** audit lines (**86,602 Lean lines** total).
+
+## Canonical raw log-degree hitting milestone
+
+`InitializationFirstKickRawTaylorTargetResidual.lean` now carries the raw
+first-kick energy lower form through the existing relative-residual transport.
+The deterministic raw trace cap is supplied internally.  On the full-entry
+lower-residual shell,
+`InitializationFullEntryRawTaylorEntryAlternative.lean` consequently derives
+the literal time-zero capture-or-PL alternative from the raw determinant.
+
+`InitializationFullEntryCanonicalRawTaylorResidualLocalHitting.lean` then
+uses the established canonical post-entry energy cap, and
+`InitializationFullEntryCanonicalRawTaylorLogDegreeHitting.lean` substitutes
+the explicit Cauchy logarithmic degree.  Its conditional `HitsBy` conclusion
+has no independent source-error, entry-energy, or time-zero alternative
+premise.
+
+The unconditional main theorem remains unproved.  The endpoint still assumes
+a raw determinant lower bound, transported relative-residual control, all
+scalar margins/budgets, and the lower shell.  Proving those conditions jointly
+measurable and likely is the remaining analytic-probabilistic closure.
+
+The changed modules passed their targeted Lean `4.34.0-rc2` builds:
+
+```sh
+lake build MMNNTrain.InitializationFirstKickRawTaylorTargetResidual
+lake build MMNNTrain.InitializationFullEntryRawTaylorEntryAlternative
+lake build MMNNTrain.InitializationFullEntryCanonicalRawTaylorResidualLocalHitting
+lake build MMNNTrain.InitializationFullEntryCanonicalRawTaylorLogDegreeHitting
+```
+
+The current source inventory is **86,571** `MMNNTrain` lines, **186** facade
+lines, and **283** audit lines (**87,040 Lean lines** total).
