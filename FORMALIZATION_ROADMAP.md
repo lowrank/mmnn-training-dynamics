@@ -4932,3 +4932,12 @@ The compiled scalar calculation supplies the literal `(rho / 10)^2` margin
 with no separate tangent-margin estimate.  This isolates, rather than proves,
 the required asymptotic comparison; the raw determinant lower tail, the other
 scalar calibrations, and the final joint ledger remain open.
+
+The high-sector comparison now has an exact lossless deterministic bridge to
+the raw direct-Taylor route.  The high compression is the raw compression after
+the orthogonal high-source projection, hence its output covariance quadratic
+form, and its two-coordinate target-Gram quadratic form, are bounded above by
+their raw counterparts.  A future high-sector coercivity theorem can therefore
+give raw quadratic coercivity without revisiting a cutoff approximation.  This
+does not yet compare the two Gram determinants, establish the missing
+high-sector lower form, or estimate either lower-tail probability.

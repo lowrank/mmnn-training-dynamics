@@ -2795,3 +2795,29 @@ lake build MMNNTrain.InitializationFullEntryManuscriptBudgetMargin
 
 The current source inventory is **87,503** `MMNNTrain` lines, **186** facade
 lines, and **283** audit lines (**87,972 Lean lines** total).
+
+## High-to-raw direct-Taylor quadratic transfer milestone
+
+`InitializationDirectTaylorHighRawQuadratic.lean` identifies the high spectral
+direct-Taylor compression as the uncut compression after its orthogonal source
+projection.  Consequently, for every output test function, the high covariance
+quadratic form is at most the raw direct-Taylor covariance quadratic form, with
+no cutoff or approximation loss.  The same fact is specialized to the two
+centered target coordinates: the high target-Gram quadratic form is at most the
+raw target-Gram quadratic form.
+
+This supplies the economical deterministic direction needed to reuse a future
+high-sector coercivity estimate as raw quadratic coercivity.  It does not
+prove a high-sector lower bound, a raw Gram determinant comparison or lower
+tail, or any probability conclusion.  The unconditional main theorem remains
+unproved.
+
+The changed Lean module passed its targeted Lean `4.34.0-rc2` build and an
+axiom audit with only standard axioms:
+
+```sh
+lake build MMNNTrain.InitializationDirectTaylorHighRawQuadratic
+```
+
+The current source inventory is **87,584** `MMNNTrain` lines, **186** facade
+lines, and **283** audit lines (**88,053 Lean lines** total).
