@@ -4647,3 +4647,29 @@ incremental work.  The tracked `scripts/push_gate.sh` reports the number of
 local commits ahead of `origin/main` and exits successfully only at the
 20-commit milestone.  A successful gate permits, but does not replace,
 the required verification checks before a push.
+
+## Current economic closure order
+
+The direct-Cauchy tail now has a named manuscript-threshold specialization,
+and the stopped-candidate shell has an actual kernel-to-gradient-to-segment
+chain.  The next work should therefore retain the following order instead of
+adding more certificate wrappers:
+
+1. Use `SecondVariation.lean` to differentiate the population-loss derivative
+   under the normalized integral, with a compact domination proof for the
+   literal second-variation integrand.
+2. Prove a quantitative stopped-ball Hessian bound from that identity and the
+   finite tangent/second-variation envelopes.  This is the missing premise
+   for the candidate Taylor descent inequality.
+3. Prove the uniform ballwise product-tangent-energy lower bound, beginning
+   with the initialization covariance/ridge and its finite-width probability
+   estimate.  A pointwise kernel upper bound is not a substitute for this
+   lower quadratic-form bound.
+4. Calibrate the full-entry tail degree at a useful width rate, then assemble
+   the event charges, scalar horizon, and initialized first-hitting event.
+
+The new upper envelope is deliberately only an upper bound on the gradient;
+it helps spatial containment but cannot supply PL.  Likewise, the new
+pointwise second variation is only a calculus identity; it cannot be used as
+a Hessian bound until the population interchange and an explicit uniform
+envelope are proved.

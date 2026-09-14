@@ -1501,3 +1501,50 @@ lake build MMNNTrain.InitializationFullEntryComplexTaylorH10ExplicitTail
 
 Subsequent verification is restricted to modified Lean files.  `AxiomAudit.lean`
 is checked only when that file itself is modified.
+
+## Candidate-envelope and second-variation milestone
+
+Five new targeted modules make the stopped-candidate part of the final proof
+more concrete without hiding an analytic provider behind a certificate.
+
+- `InitializationFullEntryTailRate.lean` specializes the existing full-entry
+  direct-Taylor certificate to
+  `logarithmicTailTolerance n zeta = (log n)^(-zeta)` for `1 < n`.  It proves
+  the two actual source-operator bounds at that tolerance.  It does **not**
+  prove that the resulting explicit degree is `O(log n)`.
+- `PopulationGradientEnvelope.lean` proves the exact estimate
+  `||populationGradient||^2 <= 2 * H * populationLoss` from a uniform
+  absolute tangent-kernel envelope.  Its proof uses the product-kernel energy,
+  Young's inequality, Fubini, and the unit mass of the normalized source
+  measure.
+- `InitializedStoppedRegionPL.lean` removes the abstract gradient-field
+  equality from the stopped-ball PL transfer for the recursively defined
+  exact population-gradient run.  The ballwise product-tangent-energy lower
+  bound itself remains an unproved analytic input.
+- `InitializedCandidateStepEnvelope.lean` applies the gradient envelope to
+  the literal exact run and composes it with the existing manuscript
+  weighted-energy/radius cross-kernel bound.  Under its displayed scalar
+  margin, this proves containment of every actual candidate fraction; it does
+  not establish that margin or a loss Taylor inequality.
+- `SecondVariation.lean` defines the literal pointwise second variation and
+  proves the corresponding derivatives of the network first variation and
+  squared-residual derivative.  No population-level second-derivative
+  interchange or quantitative Hessian estimate is claimed.
+
+The current source inventory is **79,259** `MMNNTrain` lines, **186** facade
+lines, and **283** audit lines (**79,728 Lean lines** total).  The revised
+planning estimate for an unconditional finite-width first-hitting theorem is
+**123,000--148,000** direct Lean lines, or about **43,741--68,741** more
+lines.  This is a budgeting estimate, not a semantic proof percentage: the
+remaining covariance/ridge and stopped-Hessian providers are the decisive
+mathematical work.
+
+Targeted verification for this milestone passed with Lean `4.34.0-rc2`:
+
+```sh
+lake build MMNNTrain.InitializationFullEntryTailRate
+lake build MMNNTrain.PopulationGradientEnvelope
+lake build MMNNTrain.InitializedStoppedRegionPL
+lake build MMNNTrain.InitializedCandidateStepEnvelope
+lake build MMNNTrain.SecondVariation
+```
