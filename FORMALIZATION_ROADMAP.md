@@ -4506,6 +4506,12 @@ route.  This is a conditional trajectory handoff: the direct-Taylor target
 Gram, relative target-projection residual, scalar coefficient calibration,
 and later stopped-path certificate remain required inputs.
 
+Its direct-Taylor source-error premise is now discharged at the explicit
+full-entry logarithmic degree already certified by the Cauchy tail route.
+Accordingly, the lower-shell entry alternative leaves only the high-target
+Gram, the relative projected-high residual condition, scalar calibration, and
+the later stopped-path certificate as hypotheses.
+
 The full-entry lower-residual ledger is now instantiated with this determinant
 event rather than an abstract measurable set.  Its sole margin hypothesis is
 the pointwise implication from the displayed determinant threshold to the
