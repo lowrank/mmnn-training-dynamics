@@ -4665,10 +4665,14 @@ adding more certificate wrappers:
    On the literal full-entry event this is now closed for the first step:
    `E = r*W^2`, the four-block gradient-norm cap gives a scalar first-variation
    cap, and `eta * H_entry <= 1` proves one-half descent with no
-   gradient-dependent premise.  What remains is to obtain the corresponding
-   caps, row energy, and schedule inequality uniformly on the complete
-   accepted stopped candidate segment; the new theorem does not assert that
-   the initialization bounds persist after the first update.
+   gradient-dependent premise.  More generally, a full-entry stopped ball now
+   gives the residual cap `B + rho + n*(A + rho) + coefficientSum`, amplitude
+   cap `A + rho`, fixed row energy `r*W^2`, and an exact half-descent theorem
+   whenever the entire negative candidate segment lies in that ball and its
+   displayed `eta * H_ball <= 1` schedule holds.  What remains is to prove
+   this segment containment and schedule uniformly over the accepted stopped
+   trajectory; no persistence claim is being inferred from the initialization
+   caps alone.
 2. Prove a residual-local covariance/PL certificate with a finite-width
    probability bound.  A finite output-feature covariance cannot be positive
    coercive on every ambient `Lp` vector, so an all-space center ridge is not

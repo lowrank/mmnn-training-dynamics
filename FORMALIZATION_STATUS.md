@@ -1851,3 +1851,41 @@ lake build MMNNTrain.PopulationLossUniformCurvatureQuadratic
 lake build MMNNTrain.InitializationFullEntryQuadraticCurvature
 lake build MMNNTrain.InitializationFullEntryStaticCurvatureSchedule
 ```
+
+## Full-entry stopped-ball quadratic descent milestone
+
+`InitializationFullEntryStoppedBallCaps.lean` proves that a genuine
+Euclidean/Frobenius ball of radius `rho` about decoded full entry has the
+pointwise caps
+
+```text
+|outputAmplitude k| <= A + rho
+|residual x| <= B + rho + n * (A + rho) + coefficientSum.
+```
+
+The proof uses the exact Euclidean coordinate distance, the finite output
+block, and `|sin| <= 1`; no hidden-coordinate or probabilistic assumption is
+inserted.  The fixed outer row energy remains `r * W^2` throughout the ball.
+
+`PopulationLossQuadraticCurvatureDescent.lean` composes literal
+candidate-segment residual/output caps, row energy, and `eta * H <= 1` into
+one-half descent.  `InitializationFullEntryStoppedBallQuadraticDescent.lean`
+then specializes it: if every parameter on the actual negative-time candidate
+segment lies in that full-entry ball, the fully explicit stopped-ball scalar
+schedule gives exact population-loss half descent.
+
+The segment-in-ball premise is intentionally retained.  Establishing it for
+the full stopped trajectory, proving its schedule inequality at every
+post-entry rate, and combining it with the residual-local covariance good
+event and probability ledger are still open.  The unconditional main theorem
+remains unproved.
+
+The current source inventory is **82,299** `MMNNTrain` lines, **186** facade
+lines, and **283** audit lines (**82,768 Lean lines** total).  Targeted builds
+passed with Lean `4.34.0-rc2`:
+
+```sh
+lake build MMNNTrain.PopulationLossQuadraticCurvatureDescent
+lake build MMNNTrain.InitializationFullEntryStoppedBallCaps
+lake build MMNNTrain.InitializationFullEntryStoppedBallQuadraticDescent
+```
