@@ -4851,11 +4851,15 @@ Before attempting that derivative-dependent determinant event, the two raw
 source column families now have joint environment/source continuity and Borel
 measurability.  The unprojected finite source Gram uses those public facts
 directly, replacing its private Caratheodory proof.  The next irreducible
-subproblem is narrower: establish joint Borel measurability of the finite
-family of boundary Taylor coefficients
-`iteratedDerivWithin k (sourceTaylorRescaled f_e) (Icc 0 1) 0` for the actual
-nested-sine source fields.  Do not treat base-column joint measurability as a
-proof of that derivative statement or of the raw determinant lower tail.
+subproblem was boundary-coefficient measurability.  It is now closed by a
+generic smooth-parameter lemma: induction through Mathlib's
+`ContDiff.fderiv_apply` makes every ordinary iterated derivative jointly
+smooth, and `UniqueDiffOn` of `[0,1]` identifies it with the boundary
+`iteratedDerivWithin`.  This applies to both literal canonical-lift nested
+sine source columns.  The next task is to assemble those coefficients into
+measurable finite direct-Taylor Gram entries; no derivative-measurability
+step, raw determinant lower tail, or probability conclusion is implicit in
+this closure.
 
 The raw route now also reaches the existing finite-horizon conclusion without
 duplicating the stopped-path dynamics proof.  A certificate-independent

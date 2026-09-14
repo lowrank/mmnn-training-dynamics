@@ -1,4 +1,6 @@
 import MMNNTrain.InitializationAmplitudeEnvironment
+import Mathlib.Analysis.Calculus.ContDiff.Operations
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.MeasureTheory.Function.SpecialFunctions.Basic
 
 /-!
@@ -232,6 +234,61 @@ theorem continuous_uncurry_initialOuterFeatureFromEnvironment {n r : ℕ}
   unfold initialOuterFeatureFromEnvironment
   exact Real.continuous_sin.comp
     (continuous_uncurry_initialOuterPhaseFromEnvironment k)
+
+/-- The initial inner feature is jointly smooth in the complementary
+environment and the source coordinate. -/
+theorem contDiff_uncurry_initialInnerFeatureFromEnvironment {n r : ℕ}
+    (j : Fin n) :
+    ContDiff ℝ ⊤ (fun ex : NonAmplitudeEnvironment n r × ℝ =>
+      initialInnerFeatureFromEnvironment ex.1 j ex.2) := by
+  unfold initialInnerFeatureFromEnvironment environmentInnerFrequency environmentInnerPhase
+  exact Real.contDiff_sin.comp
+    (((contDiff_apply ℝ ℝ _).comp contDiff_fst).mul contDiff_snd |>.add
+      ((contDiff_apply ℝ ℝ _).comp contDiff_fst))
+
+/-- The initial outer weight is jointly smooth in the complementary
+environment and the source coordinate. -/
+theorem contDiff_uncurry_initialOuterWeightFromEnvironment {n r : ℕ}
+    (k : Fin n) (i : Fin r) :
+    ContDiff ℝ ⊤ (fun ex : NonAmplitudeEnvironment n r × ℝ =>
+      initialOuterWeightFromEnvironment ex.1 k i) := by
+  unfold initialOuterWeightFromEnvironment environmentOuterWeight
+  exact (contDiff_apply ℝ ℝ _).comp contDiff_fst
+
+/-- The initial hidden coordinate is jointly smooth in the complementary
+environment and the source coordinate. -/
+theorem contDiff_uncurry_initialHiddenCoordinateFromEnvironment {n r : ℕ}
+    (i : Fin r) :
+    ContDiff ℝ ⊤ (fun ex : NonAmplitudeEnvironment n r × ℝ =>
+      initialHiddenCoordinateFromEnvironment ex.1 i ex.2) := by
+  unfold initialHiddenCoordinateFromEnvironment environmentHiddenBias environmentHiddenWeight
+  apply ((contDiff_apply ℝ ℝ _).comp contDiff_fst).add
+  apply ContDiff.sum
+  intro j _
+  exact ((contDiff_apply ℝ ℝ _).comp contDiff_fst).mul
+    (contDiff_uncurry_initialInnerFeatureFromEnvironment j)
+
+/-- The initial outer phase is jointly smooth in the complementary environment
+and the source coordinate. -/
+theorem contDiff_uncurry_initialOuterPhaseFromEnvironment {n r : ℕ}
+    (k : Fin n) :
+    ContDiff ℝ ⊤ (fun ex : NonAmplitudeEnvironment n r × ℝ =>
+      initialOuterPhaseFromEnvironment ex.1 k ex.2) := by
+  unfold initialOuterPhaseFromEnvironment environmentOuterBias
+  apply ((contDiff_apply ℝ ℝ _).comp contDiff_fst).add
+  apply ContDiff.sum
+  intro i _
+  exact (contDiff_uncurry_initialOuterWeightFromEnvironment k i).mul
+    (contDiff_uncurry_initialHiddenCoordinateFromEnvironment i)
+
+/-- The initial outer feature is jointly smooth in the complementary
+environment and the source coordinate. -/
+theorem contDiff_uncurry_initialOuterFeatureFromEnvironment {n r : ℕ}
+    (k : Fin n) :
+    ContDiff ℝ ⊤ (fun ex : NonAmplitudeEnvironment n r × ℝ =>
+      initialOuterFeatureFromEnvironment ex.1 k ex.2) := by
+  unfold initialOuterFeatureFromEnvironment
+  exact Real.contDiff_sin.comp (contDiff_uncurry_initialOuterPhaseFromEnvironment k)
 
 /-- The initial outer feature is jointly measurable in the complementary
 environment and the source coordinate. -/

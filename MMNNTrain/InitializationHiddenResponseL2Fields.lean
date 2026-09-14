@@ -53,6 +53,17 @@ theorem continuous_uncurry_initialHiddenResponseFeature {n r : ℕ}
     (continuous_uncurry_initialOuterPhaseFromEnvironment k)).mul
       (continuous_uncurry_initialOuterWeightFromEnvironment k i)
 
+/-- The initial cosine--outer-weight response feature is jointly smooth in the
+complementary environment and the source coordinate. -/
+theorem contDiff_uncurry_initialHiddenResponseFeature {n r : ℕ}
+    (k : Fin n) (i : Fin r) :
+    ContDiff ℝ ⊤ (fun ex : NonAmplitudeEnvironment n r × ℝ =>
+      initialHiddenResponseFeature ex.1 k i ex.2) := by
+  unfold initialHiddenResponseFeature
+  exact (Real.contDiff_cos.comp
+    (contDiff_uncurry_initialOuterPhaseFromEnvironment k)).mul
+      (contDiff_uncurry_initialOuterWeightFromEnvironment k i)
+
 /-- The initial hidden-response feature is jointly measurable in the
 complementary environment and the source coordinate. -/
 theorem measurable_uncurry_initialHiddenResponseFeature {n r : ℕ}

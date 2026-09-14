@@ -2622,3 +2622,35 @@ lake build MMNNTrain.InitialFeatureEnvironmentMeasurability
 lake build MMNNTrain.InitializationHiddenResponseL2Fields
 lake build MMNNTrain.InitializationSourceGramMeasurability
 ```
+
+## Parametric boundary Taylor-coefficient measurability milestone
+
+`InitializationParametricTaylorMeasurability.lean` proves the economical
+generic lemma needed at the boundary of `[0,1]`: if `F (e, x)` is jointly
+smooth, then every function
+`e ↦ iteratedDerivWithin m (F e) (Icc 0 1) 0` is Borel measurable.  Its proof
+uses `ContDiff.fderiv_apply` inductively and replaces the within-derivative by
+the ordinary derivative using the `UniqueDiffOn` property of the interval.
+
+The direct outer feature and cosine--outer-weight response are now jointly
+smooth in the finite non-amplitude environment and source variable.  After
+the affine source rescaling, the generic lemma therefore supplies every
+boundary Taylor coefficient for both literal canonical-lift source columns
+used by the raw direct-Taylor compression.
+
+This closes derivative-coefficient measurability, not raw determinant
+measurability or its lower tail.  Still required are a measurable finite
+polynomial/Gram-entry assembly, a quantitative lower-tail estimate, the
+stopped-path relative-residual condition, scalar calibration, and their joint
+probability ledger.
+
+The changed modules passed targeted Lean `4.34.0-rc2` builds:
+
+```sh
+lake build MMNNTrain.InitialFeatureEnvironmentMeasurability
+lake build MMNNTrain.InitializationHiddenResponseL2Fields
+lake build MMNNTrain.InitializationParametricTaylorMeasurability
+```
+
+The current source inventory is **86,865** `MMNNTrain` lines, **186** facade
+lines, and **283** audit lines (**87,334 Lean lines** total).
