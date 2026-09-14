@@ -4717,6 +4717,13 @@ adding more certificate wrappers:
 3. Calibrate the full-entry tail degree at a useful width rate, then assemble
    the event charges, scalar horizon, and initialized first-hitting event.
 
+The first-kick energy field no longer needs to be separately postulated for
+the canonical budget: full entry plus `etaKick * Ckick <= 1` now proves the
+post-entry cap `(B + n * A + coefficientSum)^2 / 2`.  This removes one
+conditional input from the deterministic composition, but does not calibrate
+that scalar curvature inequality or any of the remaining residual-local and
+probabilistic conditions.
+
 The new upper envelope is deliberately only an upper bound on the gradient;
 it helps spatial containment but cannot supply PL.  Likewise, the new
 pointwise second variation is only a calculus identity; it cannot be used as

@@ -2146,3 +2146,23 @@ passed with Lean `4.34.0-rc2`:
 ```sh
 lake build MMNNTrain.InitializationFullEntryResidualLocalEntryAlternative
 ```
+
+## Full-entry post-entry energy-cap milestone
+
+`InitializationFullEntryPostEntryEnergy.lean` makes the canonical entry
+budget `E0 = (B + n * A + coefficientSum)^2 / 2` available directly at the
+actual post-entry iterate.  It combines the existing full-entry loss bound
+with the existing one-step population-gradient descent theorem under the
+single scalar first-kick condition `etaKick * Ckick <= 1`.
+
+The scalar curvature calibration, the positive-time residual-local condition,
+and the probability event remain open.  This establishes only a deterministic
+initial-energy interface; the unconditional main theorem remains unproved.
+
+The current source inventory is **83,462** `MMNNTrain` lines, **186** facade
+lines, and **283** audit lines (**83,931 Lean lines** total).  The targeted
+build passed with Lean `4.34.0-rc2`:
+
+```sh
+lake build MMNNTrain.InitializationFullEntryPostEntryEnergy
+```
