@@ -4562,6 +4562,13 @@ literal `ENNReal` charge directly to the paper-horizon first-hitting event.
 No new union bound or dynamics argument is hidden in this step: it is the
 economical final interface for any future proof of the two remaining fields.
 
+The entry field itself now has a uniform lower-shell bridge.  Pointwise
+self-determinant target-projection data at the already certified logarithmic
+degree implies the initialized capture-or-PL alternative for every point of
+the named shell.  This removes only repeated quantifier bookkeeping; the
+coefficient, relative residual, scalar-calibration, and floor inequalities
+remain the exact analytic obligations.
+
 The residual floor itself is now a named initialized shell event.  Its
 complement is formally contained in the closed small-residual event, so the
 finite-test conditional small-ball theorem supplies its exact failure charge
