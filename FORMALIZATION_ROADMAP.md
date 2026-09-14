@@ -4820,10 +4820,11 @@ uniform-determinant wrapper is the probability-ready endpoint; the literal
 self-determinant version remains useful only samplewise.
 
 The immediate deterministic interface is now smaller. The uncut finite
-direct-Taylor compression differs from its literal hard high-sector cutoff by
-at most the threshold `tau` in operator norm, both before and after the output
-coordinate is taken. A future target-Gram comparison may therefore first
-analyze the finite uncut compression and transfer its certificate across this
-explicit threshold error. This does not itself compare the two Gram matrices,
-make hard selector entries measurable, or establish the needed determinant
-tail; those remain separate analytic steps.
+direct-Taylor compression has a literal output covariance and centered
+two-coordinate Gram. A determinant/trace lower certificate for this raw Gram
+transfers directly to the actual initialized output covariance with loss
+`2 * delta + delta^2`; it need not first cross the hard high-sector selector.
+The existing `tau`-cutoff estimate remains available for comparisons where it
+is useful, but it is no longer needed in this covariance route. The next
+analytic task is measurability and a lower-tail estimate for the raw finite
+Gram, followed by its connection to the stopped-path certificate.

@@ -2452,3 +2452,27 @@ lake build MMNNTrain.InitializationDirectTaylorHighCompressionError
 
 The current source inventory is **85,195** `MMNNTrain` lines, **186** facade
 lines, and **283** audit lines (**85,664 Lean lines** total).
+
+## Uncut direct-Taylor target-Gram milestone
+
+`TargetDirectTaylorCompressionGram.lean` defines the output covariance and
+literal `2 x 2` target Gram of the uncut finite direct-Taylor compression. It
+proves that source-map error `delta` gives covariance error
+`2 * delta + delta^2`, with no spectral-cutoff term. A raw determinant and
+trace certificate consequently yields the corresponding lower form for the
+actual initialized output covariance on the target space.
+
+This is a stronger deterministic route than transferring a raw certificate
+through the hard high-sector selector: the finite raw compression can be used
+directly. It does not prove measurability or a lower-tail estimate for that
+raw Gram determinant, nor does it yet connect the new certificate to the
+stopped-path hitting theorem. The unconditional main theorem remains unproved.
+
+The changed module passed its targeted Lean `4.34.0-rc2` build:
+
+```sh
+lake build MMNNTrain.TargetDirectTaylorCompressionGram
+```
+
+The current source inventory is **85,483** `MMNNTrain` lines, **186** facade
+lines, and **283** audit lines (**85,952 Lean lines** total).
