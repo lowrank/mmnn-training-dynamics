@@ -4458,6 +4458,16 @@ one still needs either the finite Euclidean identification with `H H†` and a
 direct codomain-eigenvalue small-ball interface, or a proved comparison with
 the current `H.singularValues` API.
 
+The finite Euclidean identification is now exact.  The literal source-analysis
+map is Mathlib's `C.toEuclideanLin`; after the variance normalization its
+composition with its adjoint is `(1 / 3) • (C * Cᵀ).toEuclideanLin`.  In
+particular, every pair of actual trigonometric residual-test coordinates has
+covariance `(1 / 3) * G i j` for the literal row Gram `G`.  This removes the
+coordinate and adjoint-convention ambiguity in the covariance certificate.  It
+does not diagonalize that covariance, prove a direct codomain-eigenvalue
+Gaussian small-ball theorem, establish a favorable determinant-event
+probability, or close the target/ridge/dynamics arguments.
+
 The full-entry lower-residual ledger is now instantiated with this determinant
 event rather than an abstract measurable set.  Its sole margin hypothesis is
 the pointwise implication from the displayed determinant threshold to the
