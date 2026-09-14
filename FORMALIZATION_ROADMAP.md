@@ -4569,6 +4569,14 @@ the named shell.  This removes only repeated quantifier bookkeeping; the
 coefficient, relative residual, scalar-calibration, and floor inequalities
 remain the exact analytic obligations.
 
+Finally, the covariance/full-entry shell, this uniform self-determinant entry
+bridge, and the scheduled tail are composed into the literal paper-horizon
+first-hitting probability inequality.  The conclusion has exactly the
+Gaussian, determinant-complement, and fifth-power small-ball charge.  It is
+still conditional: no favorable probability for the determinant event, no
+uniform proof of the bundled entry data, and no adaptive tail proof is
+asserted by this assembly.
+
 The residual floor itself is now a named initialized shell event.  Its
 complement is formally contained in the closed small-residual event, so the
 finite-test conditional small-ball theorem supplies its exact failure charge
