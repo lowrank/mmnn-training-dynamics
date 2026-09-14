@@ -4674,10 +4674,12 @@ pointwise second variation is only a calculus identity; it cannot be used as
 a Hessian bound until the population interchange and an explicit uniform
 envelope are proved.
 
-The first part of that interchange is now complete: the population-loss line
-derivative has the exact second-variation integral as its derivative at the
-base of every affine line, using compact domination on the unit
-time-by-source rectangle.  The remaining Hessian task is not another formal
-interchange wrapper.  It is an explicit bound, uniform after recentering over
-every accepted candidate fraction, for this concrete integral by the squared
-update norm.  Only that quantitative bound can feed the Taylor descent step.
+The all-time interchange is now complete: `PopulationLossLineCalculus.lean`
+re-centers the base-point dominated-differentiation theorem by exact affine
+composition, so the population-loss line derivative and its literal
+second-variation integral hold at every real line time.  This transport adds
+no new compact-domination or analytic premise.  The remaining Hessian task is
+therefore not another interchange wrapper: it is an explicit bound, uniform
+over every accepted candidate fraction, for this concrete integral by the
+squared update norm.  Only that quantitative bound can feed the Taylor
+descent step.

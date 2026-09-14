@@ -1577,3 +1577,29 @@ passed with Lean `4.34.0-rc2`:
 lake build MMNNTrain.SecondVariationRegularity
 lake build MMNNTrain.PopulationLossSecondVariation
 ```
+
+## Affine-line all-time calculus milestone
+
+`PopulationLossLineCalculus.lean` re-centers the already verified base-point
+population identities along an arbitrary affine parameter line.  It proves
+that population loss has its explicit line derivative at every real time and
+that this derivative has the literal integral
+
+```text
+integral (firstVariation^2 + residual * secondVariation)
+```
+
+as derivative at every real time.  This uses only affine composition of
+`parameterPerturb` and the compiled base-point interchange; it adds no second
+dominated-convergence argument and no analytic assumption.  In particular,
+the remaining Hessian obligation is now solely quantitative: bound this
+concrete integral uniformly on the accepted candidate segment by the squared
+update norm.  No such bound, Taylor descent, or PL inequality is claimed.
+
+The current source inventory is **79,576** `MMNNTrain` lines, **186** facade
+lines, and **283** audit lines (**80,045 Lean lines** total).  Targeted
+verification passed with Lean `4.34.0-rc2`:
+
+```sh
+lake build MMNNTrain.PopulationLossLineCalculus
+```
