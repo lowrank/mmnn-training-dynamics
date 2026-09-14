@@ -5001,3 +5001,31 @@ inequalities from displayed finite PL/spectral bounds.  Establishing those
 bounds in the manuscript regime, the determinant lower tail, the two
 distinct-error calibrations, and their joint event estimate remains the
 unconditional closure work.
+
+The stopped-path calibration now has a short sufficient form.  Set the
+initial relative error to half the moving error.  If `C` is the full-entry
+residual ceiling, `F` the lower-shell floor, and `M` the stopped-ball movement
+cap, the two inequalities
+
+```text
+C <= 3 F / 2,                 12 M <= relativeError * F
+```
+
+imply the required distinct-error transport.  This replaces the previous
+opaque scalar hypothesis by two named estimates that can be checked against
+the manuscript parameter choices.  It does not supply either estimate.
+
+For the nonconstant two-coordinate branch, a future reference-Gram proof now
+has its deterministic final step: an entrywise approximation to a reference
+real `2 x 2` Gram transfers its determinant lower bound with the exact
+linear and quadratic error loss.  The remaining work is to construct that
+reference and prove the approximation with sufficient probability; the
+formalization makes neither probabilistic assertion.
+
+The literal theorem additionally requires a constant-target branch.  The
+output-bias coordinate alone controls only the mean residual and cannot
+produce the width-scaled PL constant used in the stated polylogarithmic
+horizon.  The viable route is a one-coordinate lower tail for the normalized
+output-feature covariance on `oneL2`, followed by the existing covariance-to-
+gradient bridge and the same residual transport.  This lower tail is not yet
+available, so neither branch proves the unconditional main theorem.

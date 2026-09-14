@@ -2923,3 +2923,40 @@ lake build MMNNTrain.StoppedResidualCandidate
 
 The current source inventory is **88,429** `MMNNTrain` lines, **186** facade
 lines, and **283** audit lines (**88,898 Lean lines** total).
+
+## Calibrated distinct-error and determinant-stability milestone
+
+`DistinctInitialRelativeTransportCalibrationCandidate.lean` gives an
+economical sufficient condition for the nonvacuous stopped-ball transport.
+With moving error `e`, choose the initial error `e / 2`; it is enough that
+the entry ceiling is at most `3 * floor / 2` and that
+`12 * movementCap <= e * floor`.  The module proves the resulting transport
+inequality in both abstract scalars and the literal full-entry variables.
+Thus the distinct-error wrapper no longer needs an opaque transport premise;
+the two displayed ceiling and movement calibrations are the exact remaining
+requirements.
+
+`DirectTaylorGramDeterminantStabilityCandidate.lean` supplies the finite
+two-by-two perturbation step absent from Mathlib: four entrywise raw-Gram
+errors transfer a reference determinant lower bound with the exact
+first- and second-order error loss.  It is ready to consume a future
+reference-Gram concentration theorem.  It does not assert that such a
+reference, concentration estimate, or determinant-tail probability exists.
+
+The constant-target audit confirms a separate required branch.  The output
+bias provides only a width-independent mean-residual direction; it cannot
+give the manuscript's width-scaled PL rate.  A constant target therefore
+still needs a high-probability one-coordinate *output-feature covariance*
+lower tail, together with the same stopped-path residual transport.  No
+bias-only shortcut has been claimed.
+
+Both changed modules passed targeted Lean `4.34.0-rc2` builds and axiom
+audits using standard axioms only:
+
+```sh
+lake build MMNNTrain.DistinctInitialRelativeTransportCalibrationCandidate
+lake build MMNNTrain.DirectTaylorGramDeterminantStabilityCandidate
+```
+
+The current source inventory is **88,561** `MMNNTrain` lines, **186** facade
+lines, and **283** audit lines (**89,030 Lean lines** total).
