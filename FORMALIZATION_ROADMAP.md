@@ -4655,16 +4655,19 @@ and the stopped-candidate shell has an actual kernel-to-gradient-to-segment
 chain.  The next work should therefore retain the following order instead of
 adding more certificate wrappers:
 
-1. Prove a quantitative stopped-ball curvature bound from the explicit
-   first/second-variation envelopes.  The actual negative-time Taylor scaling
-   is now compiled, as is an arbitrary-time-set curvature envelope under
-   supplied residual and amplitude caps.  The missing statement must make
-   those caps quadratic in the actual update norm and uniform on the complete
-   candidate segment.
-2. Prove a center covariance ridge with a finite-width probability bound.
-   The deterministic row-bound and ball-feature-continuity transport already
-   convert that ridge to the exact product-tangent-energy lower bound; a
-   pointwise kernel upper bound remains no substitute for this lower form.
+1. Prove the scalar stopped-segment curvature margin from the explicit
+   first/second-variation envelopes.  The true negative-time Taylor step and
+   both moving caps are now compiled from base residual and coordinate caps.
+   What remains is the quantitative inequality that makes `eta` times the
+   displayed curvature envelope at most the squared actual update norm,
+   uniformly on the complete accepted candidate segment.
+2. Prove a residual-local covariance/PL certificate with a finite-width
+   probability bound.  A finite output-feature covariance cannot be positive
+   coercive on every ambient `Lp` vector, so an all-space center ridge is not
+   a valid target.  The compiled local transport instead needs a
+   target-projection bound for the actual residual and stopped-path
+   outer-feature stability; the determinant route already supplies the
+   corresponding initialized local covariance lower form.
 3. Calibrate the full-entry tail degree at a useful width rate, then assemble
    the event charges, scalar horizon, and initialized first-hitting event.
 
@@ -4681,15 +4684,17 @@ second-variation integral hold at every real line time.  This transport adds
 no new compact-domination or analytic premise.  `SecondVariationEnvelope.lean`
 and `PopulationLossLineTaylorDescent.lean` now supply the finite curvature
 expressions and the Mathlib Lagrange-remainder conversion, respectively.  The
-remaining Hessian task is therefore exactly to dominate that explicit
-curvature, uniformly over every accepted candidate fraction, by the squared
-actual update norm; then reparameterize the normalized line theorem to the
-negative-time simultaneous-GD update.  Only those quantitative/scaling steps
-can feed the candidate Taylor descent field.
+remaining Hessian task is therefore exactly to make the explicit curvature
+envelope satisfy its scalar margin against the squared actual update norm,
+uniformly over every accepted candidate fraction.  The reparameterization,
+amplitude cap, residual mean-value cap, and actual half-descent conversion
+are now compiled; only that quantitative/scaling provider can feed the
+candidate Taylor descent field.
 
-The covariance route is similarly sharpened.  A center covariance lower form
-and a row bound now imply the exact ballwise product-tangent-energy lower
-field through deterministic Frobenius-ball outer-feature continuity.  On the
-full-entry event, the outer coordinate cap supplies that row bound as `r * W`.
-The only unresolved covariance task is to prove the center ridge with its
-needed finite-width probability, rather than to add another transport layer.
+The covariance route is similarly sharpened, but its valid target is now
+residual-local.  Finite output-feature covariance has finite range and cannot
+have the previously sought positive all-ambient-`Lp` lower form.  The new
+local transport converts a lower bound at the current residual, plus feature
+stability, directly to PL.  The remaining covariance task is to preserve the
+target-projection residual condition and quantify its good event along the
+stopped path, rather than to add another impossible all-space ridge wrapper.

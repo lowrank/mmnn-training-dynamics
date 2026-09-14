@@ -1689,3 +1689,51 @@ lake build MMNNTrain.PopulationLossSimultaneousStepTaylor
 lake build MMNNTrain.SecondVariationUniformEnvelope
 lake build MMNNTrain.InitializationFullEntryOuterCovarianceStoppedBallPL
 ```
+
+## Candidate-segment caps and residual-local covariance milestone
+
+`NegativeTimeOutputAmplitudeCap.lean` proves the exact affine bound
+`|a_k(t)| <= |a_k(0)| + eta * |d_k|` on `[-eta, 0]`.
+`NegativeTimeResidualCap.lean` then uses Mathlib's convex mean-value
+inequality, rather than an assumed nonlinear Lipschitz property, to turn a
+uniform first-variation cap into a network-displacement and residual cap on
+that same interval.
+
+`PopulationLossUniformCurvatureDescent.lean` and
+`PopulationLossCandidateSegmentCurvature.lean` compose those facts with the
+uniform variation envelopes and the actual-step Taylor theorem.  Base
+residual and coordinate caps now discharge both moving candidate-segment
+caps, and the exact scalar condition
+
+```text
+eta * curvatureEnvelope <= ||populationGradient||^2
+```
+
+gives one-half descent.  This condition is deliberately still a hypothesis:
+the formalization has not claimed a false norm-quadratic curvature estimate.
+
+The covariance route is corrected to respect finite rank.
+`OuterCovarianceResidualLocalPerturbation.lean` transports a covariance lower
+bound only at the current residual through an operator-norm or outer-feature
+perturbation and converts it to PL.  A positive lower form on every ambient
+`Lp` vector cannot hold for a finite output-feature covariance.  The existing
+target-projection determinant theorem can supply the required local lower
+form when the current residual has the stated target-projection estimate.
+
+The remaining analytic work is therefore: establish the scalar curvature
+margin on the stopped path; prove and probabilistically charge the
+target-projection residual condition and feature stability along that path;
+and finish the tail/horizon ledger.  The unconditional main theorem remains
+unproved.
+
+The current source inventory is **81,095** `MMNNTrain` lines, **186** facade
+lines, and **283** audit lines (**81,564 Lean lines** total).  Targeted builds
+passed with Lean `4.34.0-rc2`:
+
+```sh
+lake build MMNNTrain.NegativeTimeOutputAmplitudeCap
+lake build MMNNTrain.NegativeTimeResidualCap
+lake build MMNNTrain.PopulationLossUniformCurvatureDescent
+lake build MMNNTrain.PopulationLossCandidateSegmentCurvature
+lake build MMNNTrain.OuterCovarianceResidualLocalPerturbation
+```
