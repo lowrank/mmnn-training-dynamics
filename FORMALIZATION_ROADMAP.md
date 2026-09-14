@@ -5062,3 +5062,17 @@ on the non-weight coordinates and use the all-row Gaussian outer-weight law
 to control the resulting center.  That avoids a new finite block-reindexing
 theorem for joint non-Gaussian rows, but its coefficient factorization,
 population margin, and finite perturbation/union closure still need proofs.
+
+### Outer-bias product fiber
+
+`InitializationOuterBiasVectorConditionalLaw.lean` provides the first stage
+of that two-stage route: after all non-bias coordinates are exposed, the full
+outer-bias vector has the literal product of full-period uniform marginals as
+a constant conditional kernel.  Thus phase-only row functionals can use one
+common fiber rather than the incompatible one-row complements.
+
+The remaining stage must expose only the non-weight coordinates for the
+Gaussian outer-weight matrix, identify the actual trigonometric coefficient
+as a measurable row-local functional in each fiber, and apply the generic
+Hoeffding/perturbation bridge.  No such coefficient factorization, covariance
+tail, or lower population margin follows from this product-law result.

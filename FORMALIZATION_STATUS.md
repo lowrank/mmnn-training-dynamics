@@ -3013,3 +3013,28 @@ lake build MMNNTrain.InitializationOuterFeatureRowConditionalLaw
 
 The current source inventory is **88,697** `MMNNTrain` lines, **186** facade
 lines, and **283** audit lines (**89,166 Lean lines** total).
+
+## Outer-bias product conditional-law milestone
+
+`InitializationOuterBiasVectorConditionalLaw.lean` isolates the full vector
+of initialized outer phases.  It proves coordinatewise independence, its
+literal `Fin n` product law with marginal `fullPeriodUniformMeasure`,
+independence from every non-bias initialization coordinate, and the resulting
+constant conditional kernel after that complement is exposed.
+
+This is the first stage of the economical two-stage covariance route: the
+outer phases can now be averaged or concentrated on one common conditional
+fiber before handling the Gaussian outer weights.  It does not give a joint
+phase/weight row product law, factor a trigonometric coefficient through that
+fiber, prove a covariance tail, or resolve the population margin and the
+later shell/chord, stopped-path, and constant-target obligations.
+
+The changed Lean module passed its targeted Lean `4.34.0-rc2` build and an
+axiom audit with only standard axioms:
+
+```sh
+lake build MMNNTrain.InitializationOuterBiasVectorConditionalLaw
+```
+
+The current source inventory is **88,822** `MMNNTrain` lines, **186** facade
+lines, and **283** audit lines (**89,291 Lean lines** total).
