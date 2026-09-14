@@ -5088,3 +5088,12 @@ random bias vector to row-local trigonometric coefficients.
 The next phase-fiber module must prove that reassembly, show dependence on
 only the matching bias coordinate, and then lift it to finite coefficient
 integrals.  Those dependencies are not implicit in this zero-phase lift.
+
+### Two-sided scalar concentration
+
+`FiniteEmpiricalMeanHoeffdingTwoSided.lean` now obtains the lower tail at the
+same proxy by the economical transformation `X ↦ -X`.  A future covariance
+entry proof can therefore combine two compiled one-sided estimates instead of
+duplicating the MGF calculation.  The remaining work is still genuinely MMNN
+specific: a shared conditional row family, coefficient bounds, a finite union
+and perturbation transfer, and a positive population margin.

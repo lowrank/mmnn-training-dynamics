@@ -3061,3 +3061,29 @@ lake build MMNNTrain.InitializationOuterBiasVectorEnvironmentLift
 
 The current source inventory is **88,876** `MMNNTrain` lines, **186** facade
 lines, and **283** audit lines (**89,345 Lean lines** total).
+
+## Lower finite empirical Hoeffding tail milestone
+
+`FiniteEmpiricalMeanHoeffdingTwoSided.lean` derives the lower-tail companion
+to the existing finite empirical Hoeffding lemma by applying that lemma to the
+negated family.  The interval proxy is proved invariant under
+`[a, b] ↦ [-b, -a]`, so the resulting exponent is exactly the existing
+Hoeffding proxy and not a second estimate with altered constants.
+
+Together, the two modules supply the two one-sided scalar bounds needed for a
+future entrywise covariance deviation.  They still do not supply the common
+row fiber, bounded MMNN coefficient family, 25-entry union, finite-five
+perturbation, population margin, first-kick shell/chord estimate, stopped-path
+transport, or constant-target branch.  The unconditional main theorem remains
+unproved.
+
+The changed Lean module passed its targeted Lean `4.34.0-rc2` build and an
+axiom audit with only standard axioms:
+
+```sh
+lake build MMNNTrain.FiniteEmpiricalMeanHoeffdingTwoSided
+```
+
+After this milestone, the committed source inventory is **88,940** `MMNNTrain`
+lines, **186** facade lines, and **283** audit lines (**89,409 Lean lines**
+total).
