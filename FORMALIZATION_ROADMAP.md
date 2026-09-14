@@ -5076,3 +5076,15 @@ Gaussian outer-weight matrix, identify the actual trigonometric coefficient
 as a measurable row-local functional in each fiber, and apply the generic
 Hoeffding/perturbation bridge.  No such coefficient factorization, covariance
 tail, or lower population margin follows from this product-law result.
+
+### Outer-bias canonical lift
+
+`InitializationOuterBiasVectorEnvironmentLift.lean` supplies the zero-phase
+raw representative of the non-bias environment, proves its tuple-recovery and
+off-bias agreement identities, and establishes measurability.  It is the
+deterministic reassembly base for a future map from a fixed environment and a
+random bias vector to row-local trigonometric coefficients.
+
+The next phase-fiber module must prove that reassembly, show dependence on
+only the matching bias coordinate, and then lift it to finite coefficient
+integrals.  Those dependencies are not implicit in this zero-phase lift.

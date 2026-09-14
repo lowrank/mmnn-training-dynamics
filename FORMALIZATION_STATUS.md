@@ -3038,3 +3038,26 @@ lake build MMNNTrain.InitializationOuterBiasVectorConditionalLaw
 
 The current source inventory is **88,822** `MMNNTrain` lines, **186** facade
 lines, and **283** audit lines (**89,291 Lean lines** total).
+
+## Outer-bias fiber-lift milestone
+
+`InitializationOuterBiasVectorEnvironmentLift.lean` gives the canonical raw
+representative of a non-bias environment by setting all outer phases to zero.
+It proves exact recovery of the environment tuple, agreement with a raw
+sample on every non-bias coordinate, and measurability of that finite lift.
+Together with the product conditional law, this is the deterministic base
+needed to write a phase-only row functional on one common conditional fiber.
+
+The lift alone neither reconstructs arbitrary phase vectors nor proves that
+an actual trigonometric coefficient is row-local.  Thus it adds no covariance
+tail, population margin, or first-kick shell/chord conclusion.
+
+The changed Lean module passed its targeted Lean `4.34.0-rc2` build and an
+axiom audit with only standard axioms:
+
+```sh
+lake build MMNNTrain.InitializationOuterBiasVectorEnvironmentLift
+```
+
+The current source inventory is **88,876** `MMNNTrain` lines, **186** facade
+lines, and **283** audit lines (**89,345 Lean lines** total).
