@@ -4485,8 +4485,15 @@ proof deliberately conditions the jointly measurable finite Euclidean test
 norm and only then transfers to the ambient residual by the proved
 orthonormal Bessel contraction, so it does not assume an unavailable Borel
 structure for the ambient `L²` field.  What remains here is a useful bound on
-the determinant event's complement, the composition with the full-entry
-ledger, and the target/ridge/dynamics closures.
+the determinant event's complement and the target/ridge/dynamics closures.
+
+The same direct covariance charge now composes with the calibrated full-entry
+event.  The resulting joint event has lower real probability given by one
+minus the existing full-entry Gaussian budget, the determinant-event
+complement charge, and the fifth-power covariance small-ball factor.  Thus
+the old entry-side fifth-singular-value premise is not needed by this route;
+the remaining obstacle is genuinely to make the determinant event likely
+enough and to supply the later target/ridge/stopped-path certificates.
 
 The full-entry lower-residual ledger is now instantiated with this determinant
 event rather than an abstract measurable set.  Its sole margin hypothesis is
