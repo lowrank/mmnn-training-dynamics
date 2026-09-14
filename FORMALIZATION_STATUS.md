@@ -3399,3 +3399,27 @@ lake build MMNNTrain.FiniteFiveGramEntrywiseUnion
 After this milestone, the committed source inventory is **90,127** `MMNNTrain`
 lines, **186** facade lines, and **283** audit lines (**90,596 Lean lines**
 total).
+
+## Centered literal five-mode Gram identity milestone
+
+`InitializationOuterBiasFiberFiveGramCenteredIdentity.lean` identifies the
+named centered fiber statistic exactly with width times the literal five-mode
+Gram entry minus the coordinatewise product-phase means.  This eliminates the
+last notational gap between the measurable centered statistic, the fixed-fiber
+Hoeffding tail, and the actual Gram entry.
+
+It is an equality only: the phase means remain unevaluated, so it supplies no
+uniform population margin, unconditional tail, or spectral conclusion.  The
+first-kick shell/chord, stopped transport, and constant-target branches remain
+open; the unconditional main theorem remains unproved.
+
+The changed Lean module passed its targeted Lean `4.34.0-rc2` build and an
+axiom audit with only standard axioms:
+
+```sh
+lake build MMNNTrain.InitializationOuterBiasFiberFiveGramCenteredIdentity
+```
+
+After this milestone, the committed source inventory is **90,163** `MMNNTrain`
+lines, **186** facade lines, and **283** audit lines (**90,632 Lean lines**
+total).

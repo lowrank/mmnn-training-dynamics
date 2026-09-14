@@ -5144,6 +5144,12 @@ integrated, the remaining finite-dimensional route is simply the already
 compiled union followed by the `5ε` perturbation margin; there is no need for
 determinant algebra or a separate simultaneous-event construction.
 
+`InitializationOuterBiasFiberFiveGramCenteredIdentity.lean` aligns the named
+centered variable with the literal Gram entry.  Accordingly the eventual
+kernel-integrated tail can be stated directly for the true width-normalized
+five-mode Gram, with its product-phase population center left explicit until
+the analytic margin is proved.
+
 ### Two-sided scalar concentration
 
 `FiniteEmpiricalMeanHoeffdingTwoSided.lean` now obtains the lower tail at the
