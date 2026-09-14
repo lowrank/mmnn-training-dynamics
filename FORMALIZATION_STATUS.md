@@ -3423,3 +3423,28 @@ lake build MMNNTrain.InitializationOuterBiasFiberFiveGramCenteredIdentity
 After this milestone, the committed source inventory is **90,163** `MMNNTrain`
 lines, **186** facade lines, and **283** audit lines (**90,632 Lean lines**
 total).
+
+## Centered five-mode conditional-law milestone
+
+`InitializationOuterBiasFiberFiveCenteredConditionalLaw.lean` specializes the
+parametric outer-bias kernel to one actual centered five-mode Gram entry.  It
+proves the initialized statistic's `HasCondDistrib` statement and identifies
+the frozen-environment kernel as the product-phase pushforward of the centered
+fiber statistic.
+
+This supplies the exact conditional-law object needed by kernel integration,
+but does not itself integrate a tail or establish a uniform population margin.
+There is therefore still no unconditional Gram/spectral event.  The first-kick
+shell/chord, stopped transport, and constant-target branches remain open; the
+unconditional main theorem remains unproved.
+
+The changed Lean module passed its targeted Lean `4.34.0-rc2` build and an
+axiom audit with only standard axioms:
+
+```sh
+lake build MMNNTrain.InitializationOuterBiasFiberFiveCenteredConditionalLaw
+```
+
+After this milestone, the committed source inventory is **90,223** `MMNNTrain`
+lines, **186** facade lines, and **283** audit lines (**90,692 Lean lines**
+total).

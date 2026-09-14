@@ -5150,6 +5150,12 @@ kernel-integrated tail can be stated directly for the true width-normalized
 five-mode Gram, with its product-phase population center left explicit until
 the analytic margin is proved.
 
+`InitializationOuterBiasFiberFiveCenteredConditionalLaw.lean` now supplies
+the exact regular conditional distribution for this statistic.  The next
+module can therefore apply the existing event-local kernel integration lemma
+to a measurable environment event carrying a uniform fiber tail, rather than
+rebuilding a conditional-law argument.
+
 ### Two-sided scalar concentration
 
 `FiniteEmpiricalMeanHoeffdingTwoSided.lean` now obtains the lower tail at the
