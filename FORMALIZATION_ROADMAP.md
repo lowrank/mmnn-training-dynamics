@@ -4923,3 +4923,12 @@ together with the displayed deterministic scalar calibrations, proves the
 literal paper-horizon hit.  What remains is no longer a trajectory transport:
 it is the quantitative raw determinant lower tail and a proof that the exact
 scalar calibrations hold in the manuscript regime.
+
+The candidate-step margin has an additional economical reduction.  From the
+already-used manuscript energy budget, it is enough to verify the one width
+calibration
+`225 * etaInfinity * fullEntryPostEntryTangentDiagonalCap <= 2 * paperHorizon`.
+The compiled scalar calculation supplies the literal `(rho / 10)^2` margin
+with no separate tangent-margin estimate.  This isolates, rather than proves,
+the required asymptotic comparison; the raw determinant lower tail, the other
+scalar calibrations, and the final joint ledger remain open.

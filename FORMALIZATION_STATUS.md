@@ -2768,3 +2768,30 @@ lake build MMNNTrain.InitializationDirectTaylorRawJointProbability
 
 The current source inventory is **87,451** `MMNNTrain` lines, **186** facade
 lines, and **283** audit lines (**87,920 Lean lines** total).
+
+## Manuscript-budget width-to-margin milestone
+
+`InitializationFullEntryManuscriptBudgetMargin.lean` proves the exact scalar
+conversion behind the candidate-step margin.  The existing manuscript energy
+budget, together with the single displayed width calibration
+`225 * etaInfinity * tangentCap <= 2 * paperHorizon`, implies
+`4 * etaInfinity^2 * (2 * tangentCap * E) <= (rho / 10)^2`.  Its full-entry
+specialization uses the literal post-entry tangent cap, so the scalar hitting
+bridge can now receive the candidate margin from this one calibration instead
+of assuming it separately.
+
+This is an algebraic reduction, not an asymptotic calibration proof.  The
+formalization does not establish the width inequality in the manuscript
+parameter regime, the raw determinant lower tail, the remaining stopped-path
+relative-residual/scalar conditions, or their joint probability ledger.  The
+unconditional main theorem remains unproved.
+
+The changed Lean module passed its targeted Lean `4.34.0-rc2` build and an
+axiom audit with only standard axioms:
+
+```sh
+lake build MMNNTrain.InitializationFullEntryManuscriptBudgetMargin
+```
+
+The current source inventory is **87,503** `MMNNTrain` lines, **186** facade
+lines, and **283** audit lines (**87,972 Lean lines** total).
