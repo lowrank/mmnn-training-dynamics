@@ -4784,6 +4784,7 @@ an initial off-target residual bound with the projector contraction and twice
 compiled, including the lower-shell specialization, and gives precisely the
 present ballwise relative-residual condition.  The canonical self-determinant
 hitting wrapper now consumes this transport directly, so it no longer exposes
-a universal moving-residual premise.  The remaining closure is now narrower:
-prove/calibrate the initial relative defect together with the scalar
-comparison, and give their joint probability estimate.
+a universal moving-residual premise.  Its initial relative defect is now
+supplied by the explicit direct-Taylor projected-high shell.  The remaining
+closure is to calibrate that shell and the scalar comparison, then prove their
+joint probability estimate.

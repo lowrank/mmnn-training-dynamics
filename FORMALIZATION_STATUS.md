@@ -2313,3 +2313,24 @@ build passed with Lean `4.34.0-rc2`:
 ```sh
 lake build MMNNTrain.InitializationFullEntryCanonicalResidualLocalSelfDetInitialRelativeHitting
 ```
+
+## Canonical self-determinant projected-high-shell hitting milestone
+
+`InitializationFullEntryCanonicalResidualLocalSelfDetHighShellHitting.lean`
+replaces the initial relative-defect field in the preceding theorem with the
+existing direct-Taylor projected-high shell.  Its explicit scalar shell budget
+converts the high approximation radius, source-amplitude radius, and existing
+lower residual floor into the required initialized relative residual bound.
+
+The remaining analytic/probabilistic obligation is now concrete: calibrate
+that shell, the stopped-ball transport scalar inequality, the high-Gram and
+dynamics scalars, and their joint good-event probability.  This does not
+prove the unconditional main theorem.
+
+The current source inventory is **84,558** `MMNNTrain` lines, **186** facade
+lines, and **283** audit lines (**85,027 Lean lines** total).  The targeted
+build passed with Lean `4.34.0-rc2`:
+
+```sh
+lake build MMNNTrain.InitializationFullEntryCanonicalResidualLocalSelfDetHighShellHitting
+```
