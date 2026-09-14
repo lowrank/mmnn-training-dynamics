@@ -5071,11 +5071,13 @@ outer-bias vector has the literal product of full-period uniform marginals as
 a constant conditional kernel.  Thus phase-only row functionals can use one
 common fiber rather than the incompatible one-row complements.
 
-The remaining stage must expose only the non-weight coordinates for the
-Gaussian outer-weight matrix, identify the actual trigonometric coefficient
-as a measurable row-local functional in each fiber, and apply the generic
-Hoeffding/perturbation bridge.  No such coefficient factorization, covariance
-tail, or lower population margin follows from this product-law result.
+`InitializationOuterWeightRowsFiberIndependence.lean` now gives the required
+all-row Gaussian product law, both unconditionally and as a rewrite of the
+existing non-weight conditional kernel.  The remaining analytical bridge is
+to identify the actual trigonometric coefficient as a measurable row-local
+functional in each fiber, then apply the generic Hoeffding/perturbation
+machinery.  No coefficient factorization, covariance tail, or lower
+population margin follows from these raw product laws alone.
 
 ### Outer-bias canonical lift
 

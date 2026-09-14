@@ -3115,3 +3115,29 @@ lake build MMNNTrain.InitializationOuterBiasFiberReassembly
 After this milestone, the committed source inventory is **89,076** `MMNNTrain`
 lines, **186** facade lines, and **283** audit lines (**89,545 Lean lines**
 total).
+
+## Outer-weight row product-fiber milestone
+
+`InitializationOuterWeightRowsFiberIndependence.lean` proves that all raw
+outer-weight row vectors are an `iIndepFun` family, identifies the matrix law
+as the finite product of their Gaussian row laws, and rewrites the existing
+non-weight conditional kernel in exactly that product form.  This is the
+second probability fiber required by the economical two-stage route.
+
+It deliberately concerns only raw outer weights.  It neither produces joint
+`(outerBias, outerWeight)` row independence nor factors a nonlinear
+trigonometric coefficient through either fiber.  Consequently no empirical
+five-mode tail, population margin, first-kick shell/chord event, transport
+closure, or constant-target result follows; the unconditional main theorem
+remains unproved.
+
+The changed Lean module passed its targeted Lean `4.34.0-rc2` build and an
+axiom audit with only standard axioms:
+
+```sh
+lake build MMNNTrain.InitializationOuterWeightRowsFiberIndependence
+```
+
+After this milestone, the committed source inventory is **89,194** `MMNNTrain`
+lines, **186** facade lines, and **283** audit lines (**89,663 Lean lines**
+total).
