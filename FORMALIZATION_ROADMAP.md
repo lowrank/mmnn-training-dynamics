@@ -55,8 +55,8 @@ recording precisely what they must prove.
 ## Line estimate and completion boundary
 
 This is a planning estimate, not evidence that the missing results hold.  The
-direct Lean sources currently total **77,444** lines, including the 392-line
-finite stopped-prefix closure added in this milestone.  Reusing the existing
+direct Lean sources currently total **77,718** lines, including the 666-line
+finite stopped-prefix and stopped-region closures.  Reusing the existing
 finite-dimensional, measure-theoretic, and calculus results in Mathlib, the
 remaining quantified work is still estimated at roughly 44,500--69,500
 additional Lean lines: about 10--15k for the first-update shell, 12--20k for
@@ -70,19 +70,24 @@ verified module replaces one of those quantitative arguments; it must not be
 interpreted as progress toward the theorem.
 
 Measured by logical closure rather than lines, the project is presently about
-53% complete: the exact model, gradient/descent bridge, initialization law,
+57% complete: the exact model, gradient/descent bridge, initialization law,
 finite tail ledgers, compactified first-kick score factorization and mesh
 regularity, certificate-to-hitting implication, and the full finite
-candidate-prefix stopping induction are compiled.  In particular,
+candidate-prefix stopped-region induction are compiled.  In particular,
 `StoppedTrajectoryPrefix.lean` proves that local half descent gives the
 energy/radius bootstrap, local PL gives contraction through the exact paper
 horizon, and `InitializedStoppedPrefixCertificate.lean` exports that result
-to the actual initialized probability event.  None of the four quantitative
+to the actual initialized probability event.  `StoppedTrajectoryRegion.lean`
+then proves, by the same finite energy induction, that local half descent on
+the actual radius-and-loss stopped region preserves both invariants through
+the horizon; `InitializedStoppedRegionCertificate.lean` exports precisely
+that stronger interface to the same event.  None of the four quantitative
 certificate providers (entry shell, covariance/ridge, conditional analytic
 outer field, stopped-path regularity) is complete: the new bridge makes the
-remaining stopped-path obligation finite and spatial, but does not prove its
-uniform half-descent or positive-time PL hypotheses.  This is not yet an
-unconditional statement of `thm: main`.
+remaining stopped-path obligation finite and spatial, but does not prove
+candidate-segment containment, its Hessian/Taylor half-descent consequence,
+or positive-time PL on that region.  This is not yet an unconditional
+statement of `thm: main`.
 
 The finite tangent Gram kernel and its positive-semidefinite finite quadratic
 forms are now available without an operator-theory wrapper.  The next
