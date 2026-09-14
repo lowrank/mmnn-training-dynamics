@@ -4650,6 +4650,14 @@ one must prove measurability and a useful lower-tail estimate for that
 determinant event, then close the independent scalar and stopped-path
 conditions.
 
+The set-level measurability part is now reduced to an economical finite task:
+the determinant is a `2 x 2` polynomial in four target-Gram entries, so
+measurability of those entries yields both the environment event and its
+complete-initialization pullback.  This leaves the genuinely difficult issue
+unchanged: the entries presently use a hard environment-dependent spectral
+cutoff, for which no measurable-selector construction or lower-tail estimate
+has yet been formalized.
+
 ## Verification policy
 
 - Each modified Lean module is checked directly with its own `lake build`

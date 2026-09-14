@@ -2408,3 +2408,23 @@ lake build MMNNTrain.InitializationTargetProjectionDirectTaylorHighJointProbabil
 
 The current source inventory is **85,000** `MMNNTrain` lines, **186** facade
 lines, and **283** audit lines (**85,469 Lean lines** total).
+
+## Target-Gram determinant measurability reduction
+
+`InitializationTargetProjectionDirectTaylorHighJointMeasurability.lean`
+reduces measurability of the target-Gram lower event to measurability of the
+four scalar entries of its literal `2 x 2` direct-Taylor high Gram.  It also
+proves measurability of the complete-initialization pullback of that event.
+
+This does not claim that the hard spectral-cutoff construction has measurable
+entries, and does not give any determinant lower tail.  Those are separate
+analytic obligations; the reduction only fixes their precise finite form.
+
+The changed module passed its targeted Lean `4.34.0-rc2` build:
+
+```sh
+lake build MMNNTrain.InitializationTargetProjectionDirectTaylorHighJointMeasurability
+```
+
+The current source inventory is **85,068** `MMNNTrain` lines, **186** facade
+lines, and **283** audit lines (**85,537 Lean lines** total).
