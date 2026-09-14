@@ -2705,3 +2705,26 @@ lake build MMNNTrain.InitializationFullEntryCanonicalRawTaylorInitialRelativeHit
 
 The current source inventory is **87,211** `MMNNTrain` lines, **186** facade
 lines, and **283** audit lines (**87,680 Lean lines** total).
+
+## Raw direct-Taylor shell/determinant probability milestone
+
+`InitializationDirectTaylorRawJointProbability.lean` gives the exact
+probability ledger for the existing projected-high residual shell intersected
+with the raw direct-Taylor determinant event.  The now-proved measurability of
+the raw event is used internally to pull its environment-tail charge through
+the non-amplitude projection.  Consequently a future raw lower-tail estimate
+is subtracted exactly once from the shell lower probability.
+
+This is a probability composition theorem, not a raw determinant lower-tail
+estimate.  It retains that tail as its analytic hypothesis and does not yet
+include the remaining scalar-calibration good events, so the unconditional
+main theorem remains unproved.
+
+The changed Lean module passed its targeted Lean `4.34.0-rc2` build:
+
+```sh
+lake build MMNNTrain.InitializationDirectTaylorRawJointProbability
+```
+
+The current source inventory is **87,277** `MMNNTrain` lines, **186** facade
+lines, and **283** audit lines (**87,746 Lean lines** total).

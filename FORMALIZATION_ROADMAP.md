@@ -4901,3 +4901,11 @@ cap.  The compiled two-Lipschitz transport then supplies the relative bound at
 every parameter in the needed ball.  Thus only an initial residual ratio event
 and a scalar calibration need enter the future probability ledger; this does
 not provide either one, and the raw determinant lower tail remains open.
+
+The probabilistic splice is now compiled as well.  The projected-high shell
+already has a concrete lower probability, while the raw determinant event is
+now measurably pulled back from the non-amplitude environment.  Their
+intersection loses exactly the supplied raw determinant failure charge.  This
+does not estimate that charge or absorb the remaining scalar good events; it
+only fixes the eventual union-bound bookkeeping at the raw route's natural
+event boundary.
