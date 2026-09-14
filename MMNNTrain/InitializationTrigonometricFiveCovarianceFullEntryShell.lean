@@ -68,6 +68,29 @@ theorem initialization_fullEntryResidualL2LowerShellEvent_measure_lower_of_trigo
     (1 - fullEntryGaussianFailureBudget n r B A W H) - charge.toReal by ring]
   simpa only [initializationFullEntryResidualL2LowerShellEvent, tail, compl_compl] using hinter
 
+/-- The preceding full-entry ledger instantiated at the literal measurable
+trigonometric row-Gram determinant event. -/
+theorem initialization_fullEntryResidualL2LowerShellEvent_measure_lower_of_trigonometricFiveRowGramDetEvent
+    (target : RealTrigPolynomial) {n r : ℕ} (B A W H delta : ℝ)
+    (hB : 0 ≤ B) (hA : 0 ≤ A) (hW : 0 ≤ W) (hH : 0 ≤ H)
+    {sigma residualFloor : ℝ} (hn : n ≠ 0) (hsigma : 0 < sigma)
+    (hsigma_lower : sigma ^ 2 ≤ delta / 1875) :
+    1 - (fullEntryGaussianFailureBudget n r B A W H +
+      ((initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).map
+        (nonAmplitudeEnvironmentTuple n r)
+          (sourceTrigonometricFiveOutputAnalysisRowGramDetEvent (n := n) (r := r) delta)ᶜ +
+        (ENNReal.ofReal ((√(2 * Real.pi) * sigma)⁻¹) *
+          ENNReal.ofReal (2 * residualFloor)) ^ 5).toReal) ≤
+      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).real
+        (initializationFullEntryResidualL2LowerShellEvent target B A W H residualFloor) := by
+  apply target.initialization_fullEntryResidualL2LowerShellEvent_measure_lower_of_trigonometricFiveRowGramDetLower
+    B A W H hB hA hW hH
+    (sourceTrigonometricFiveOutputAnalysisRowGramDetEvent (n := n) (r := r) delta)
+    (measurableSet_sourceTrigonometricFiveOutputAnalysisRowGramDetEvent delta)
+    hn hsigma hsigma_lower
+  intro e he
+  exact he
+
 end RealTrigPolynomial
 
 end

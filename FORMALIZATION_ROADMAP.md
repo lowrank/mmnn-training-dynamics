@@ -4494,6 +4494,9 @@ complement charge, and the fifth-power covariance small-ball factor.  Thus
 the old entry-side fifth-singular-value premise is not needed by this route;
 the remaining obstacle is genuinely to make the determinant event likely
 enough and to supply the later target/ridge/stopped-path certificates.
+The theorem is also instantiated at the literal measurable row-Gram
+determinant event, leaving no arbitrary-event parameter in the entry-side
+probability ledger.
 
 The full-entry lower-residual ledger is now instantiated with this determinant
 event rather than an abstract measurable set.  Its sole margin hypothesis is
