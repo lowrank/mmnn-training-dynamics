@@ -2079,3 +2079,25 @@ passed with Lean `4.34.0-rc2`:
 ```sh
 lake build MMNNTrain.InitializationFullEntryManuscriptBudgetScalarHittingPL
 ```
+
+## Full-entry covariance-to-hitting milestone
+
+`InitializationFullEntryManuscriptBudgetCovarianceHitting.lean` now composes
+the existing full-entry covariance-to-product-energy theorem with the scalar
+manuscript-budget hitting bridge.  Its named coefficient is exactly
+`n * (2 * (kappa - 2 * (r * W * (n + 1) * (3 * rho / 4))))`, so a uniform
+covariance lower inequality on the actual post-entry center and accepted ball
+gives the exact paper-horizon `HitsBy` conclusion without a separate PL proof.
+
+This is a conditional composition only: it does not establish the covariance
+lower inequality, its positive coefficient/rate calibration, residual-local
+persistence, or a probability charge.  The unconditional main theorem remains
+unproved.
+
+The current source inventory is **83,190** `MMNNTrain` lines, **186** facade
+lines, and **283** audit lines (**83,659 Lean lines** total).  Targeted build
+passed with Lean `4.34.0-rc2`:
+
+```sh
+lake build MMNNTrain.InitializationFullEntryManuscriptBudgetCovarianceHitting
+```
