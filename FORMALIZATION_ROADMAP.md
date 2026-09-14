@@ -4780,7 +4780,9 @@ D(R) = R + n * R + n * A * (r * W * (n + 1) * R).
 Consequently, the next economical deterministic bridge is clear: combine the
 initial lower residual floor with `D(R)` for a later lower floor, and combine
 an initial off-target residual bound with the projector contraction and twice
-`D(R)` for the later off-target numerator.  A scalar comparison between those
-two transported bounds would prove the present ballwise relative-residual
-condition.  This does not establish the initial event, the scalar comparison,
-or its probability; those are still the substantive moving-residual closure.
+`D(R)` for the later off-target numerator.  That scalar comparison is now
+compiled, including the lower-shell specialization, and gives precisely the
+present ballwise relative-residual condition.  The remaining moving-residual
+closure is now narrower: prove/calibrate the initial relative defect and
+residual ceiling together with the scalar comparison, and give their joint
+probability estimate.
