@@ -2185,3 +2185,31 @@ build passed with Lean `4.34.0-rc2`:
 ```sh
 lake build MMNNTrain.InitializationFullEntryCanonicalEnergyResidualLocalHitting
 ```
+
+## Canonical lower-shell residual-local hitting milestone
+
+`InitializationFullEntryCanonicalResidualLocalHitting.lean` combines the
+canonical energy cap with the lower-shell entry theorem.  On that shell, one
+transported target-projection condition now supplies both time-zero
+capture-or-PL and every later local PL use; callers no longer provide either
+as an opaque field.
+
+`InitializationFullEntryCanonicalResidualLocalLogDegreeHitting.lean` further
+sets the source Taylor degree to the existing full-entry Cauchy logarithmic
+degree and proves its `delta` error bound.  The remaining direct-Taylor input
+is the high-Gram determinant, rather than an arbitrary Taylor-error premise.
+
+The moving residual condition, determinant/margin, scalar budget, margin and
+schedule calibrations, and a joint probability estimate remain open.  In
+particular, this fixed-envelope logarithmic degree is not yet calibrated to
+the manuscript's width-rate ledger; the unconditional main theorem remains
+unproved.
+
+The current source inventory is **83,748** `MMNNTrain` lines, **186** facade
+lines, and **283** audit lines (**84,217 Lean lines** total).  Targeted builds
+passed with Lean `4.34.0-rc2`:
+
+```sh
+lake build MMNNTrain.InitializationFullEntryCanonicalResidualLocalHitting
+lake build MMNNTrain.InitializationFullEntryCanonicalResidualLocalLogDegreeHitting
+```

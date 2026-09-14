@@ -4729,6 +4729,13 @@ cap, so downstream users no longer carry a separate pointwise post-entry
 energy field.  Its scalar budget and candidate-margin conditions use the cap
 literally; the moving residual and probability closures are unchanged.
 
+On the lower-residual shell, the shared transported target-projection condition
+now also supplies time-zero capture-or-PL.  Its source Taylor error is fixed at
+the existing explicit Cauchy logarithmic degree, leaving a high-Gram
+determinant/margin, the moving residual condition, scalar calibration, and a
+joint event estimate.  The degree is logarithmic only for its fixed envelope;
+it is not yet tied to the manuscript's width-rate parameter choice.
+
 The new upper envelope is deliberately only an upper bound on the gradient;
 it helps spatial containment but cannot supply PL.  Likewise, the new
 pointwise second variation is only a calculus identity; it cannot be used as
