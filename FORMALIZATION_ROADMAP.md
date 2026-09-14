@@ -5046,3 +5046,19 @@ Only the generic concentration step is compiled here.  The conditional
 product law, the population five-mode margin, the perturbation/union proof,
 and the uniform stopped-path and constant-target closures remain explicit
 work; no empirical MMNN covariance tail is claimed at this stage.
+
+### Joint outer-feature-row local law
+
+`InitializationOuterFeatureRowConditionalLaw.lean` now supplies the shortest
+exact local law for `(outerBias k, outerWeightRow k)`: it is independent of
+the full complementary coordinate tuple and has its unconditional product law
+as a constant conditional kernel.  This removes one-row phase/weight
+bookkeeping from future covariance calculations.
+
+It is not a shared-fiber row-product theorem, since the complement depends on
+`k`.  The economic continuation is consequently two-stage: first condition on
+the non-bias coordinates and concentrate the bias randomness; then condition
+on the non-weight coordinates and use the all-row Gaussian outer-weight law
+to control the resulting center.  That avoids a new finite block-reindexing
+theorem for joint non-Gaussian rows, but its coefficient factorization,
+population margin, and finite perturbation/union closure still need proofs.

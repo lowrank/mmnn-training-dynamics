@@ -2987,3 +2987,29 @@ lake build MMNNTrain.FiniteEmpiricalMeanHoeffding
 
 The current source inventory is **88,602** `MMNNTrain` lines, **186** facade
 lines, and **283** audit lines (**89,071 Lean lines** total).
+
+## Joint outer-feature-row conditional-law milestone
+
+`InitializationOuterFeatureRowConditionalLaw.lean` packages one complete outer
+feature row as the pair `(outerBias k, outerWeightRow k)`.  It proves that the
+pair is independent of every complementary initialization coordinate and has
+its literal constant conditional distribution given that complement.  This is
+the exact local probability primitive needed to expose one trigonometric row
+without separately conditioning its phase and weights.
+
+The result is deliberately a one-row law: its conditioning tuple contains all
+other rows, so its fibers differ with `k` and it does not supply an
+`iIndepFun` family across rows.  It therefore proves neither an empirical
+Gram tail nor a population five-mode margin.  A shared-fiber product law, or
+the planned two-stage bias/weight concentration argument, is still required;
+the shell/chord, stopped-path, and constant-target closures remain open.
+
+The changed Lean module passed its targeted Lean `4.34.0-rc2` build and an
+axiom audit with only standard axioms:
+
+```sh
+lake build MMNNTrain.InitializationOuterFeatureRowConditionalLaw
+```
+
+The current source inventory is **88,697** `MMNNTrain` lines, **186** facade
+lines, and **283** audit lines (**89,166 Lean lines** total).
