@@ -5098,9 +5098,14 @@ are neither a concentration estimate nor a population margin.
 
 `InitializationOuterBiasFiberFiveRowStatistic.lean` now supplies the bounded
 statistic: after the exact width rescaling, every single five-mode Gram entry
-contribution is in `[-1, 1]`.  The remaining probability gap is exclusively
-the shared-fiber independence/conditioning argument and the nontrivial
-population-margin input, followed by the finite union and perturbation step.
+contribution is in `[-1, 1]`.
+`InitializationOuterBiasFiberCoefficientIndependence.lean` proves the
+remaining shared-fiber `iIndepFun` statement for the actual coefficient rows
+and their pairwise Gram summands.  The next probability step is therefore a
+direct application of the compiled finite Hoeffding inequality, followed by
+conditional-kernel integration.  The genuinely analytic missing input is the
+nontrivial quantitative population margin, then the finite union and
+perturbation step.
 
 `InitializationOuterBiasFiberFiveGramDecomposition.lean` also records the
 exact sum-to-Gram normalization.  Thus, once the common-fiber independent law

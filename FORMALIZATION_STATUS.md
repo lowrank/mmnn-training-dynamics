@@ -3217,3 +3217,31 @@ lake build MMNNTrain.InitializationOuterBiasFiberFiveGramDecomposition
 After this milestone, the committed source inventory is **89,378** `MMNNTrain`
 lines, **186** facade lines, and **283** audit lines (**89,847 Lean lines**
 total).
+
+## Bias-fiber five-coefficient independence milestone
+
+`InitializationOuterBiasFiberCoefficientIndependence.lean` proves that, after
+the complete non-bias environment is frozen, the actual five-mode row
+coefficients are jointly independent under the literal product phase law.  It
+also proves the same fact for every fixed pairwise Gram summand.  This closes
+the shared-fiber independence gap; together with the normalized interval bound
+and row-sum identity, the compiled Hoeffding theorem is now applicable on
+each fixed bias fiber.
+
+It still does not establish a numerical tail for the original initialization
+law: the rescaled-summand wrapper, conditional-kernel integration, and—most
+importantly—the quantitative population-margin estimate are still needed.
+The 25-entry union/perturbation, first-kick shell/chord, stopped-path, and
+constant-target branches also remain open.  The unconditional main theorem is
+unproved.
+
+The changed Lean module passed its targeted Lean `4.34.0-rc2` build and an
+axiom audit with only standard axioms:
+
+```sh
+lake build MMNNTrain.InitializationOuterBiasFiberCoefficientIndependence
+```
+
+After this milestone, the committed source inventory is **89,486** `MMNNTrain`
+lines, **186** facade lines, and **283** audit lines (**89,955 Lean lines**
+total).
