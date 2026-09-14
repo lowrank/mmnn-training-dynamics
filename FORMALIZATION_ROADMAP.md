@@ -4548,6 +4548,15 @@ probability bound using only its environment-complement charge and the
 fifth-power small-ball term.  This is still an initialization-shell ledger,
 not the target-projection, ridge, or stopped-GD closure.
 
+This literal shell now packages the probability field of an
+`InitializedMMNNEntryTailCertificate`.  Its good event is exactly the named
+full-entry/determinant lower-residual shell, and its failure is exactly the
+native `ENNReal` Gaussian, determinant-complement, and covariance-small-ball
+charge.  The pointwise initialized entry alternative and the subsequent
+scheduled-trajectory tail remain explicit inputs: this is an economical
+assembly boundary, not a claim that those two analytic closures have been
+proved.
+
 The residual floor itself is now a named initialized shell event.  Its
 complement is formally contained in the closed small-residual event, so the
 finite-test conditional small-ball theorem supplies its exact failure charge
