@@ -4577,6 +4577,13 @@ still conditional: no favorable probability for the determinant event, no
 uniform proof of the bundled entry data, and no adaptive tail proof is
 asserted by this assembly.
 
+The tail interface has now been reduced at the concrete-run level.  The
+initialized post-entry loss and squared gradient are nonnegative at every
+time by their definitions and existing finite-dimensional norm theorems; the
+tail constructor supplies those two fields automatically.  Consequently the
+remaining tail proof consists exactly of the scalar schedule inequalities,
+one-step Taylor descent, and the strictly positive-time PL inequality.
+
 The residual floor itself is now a named initialized shell event.  Its
 complement is formally contained in the closed small-residual event, so the
 finite-test conditional small-ball theorem supplies its exact failure charge
