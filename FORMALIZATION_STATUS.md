@@ -2807,10 +2807,14 @@ centered target coordinates: the high target-Gram quadratic form is at most the
 raw target-Gram quadratic form.
 
 This supplies the economical deterministic direction needed to reuse a future
-high-sector coercivity estimate as raw quadratic coercivity.  It does not
-prove a high-sector lower bound, a raw Gram determinant comparison or lower
-tail, or any probability conclusion.  The unconditional main theorem remains
-unproved.
+high-sector coercivity estimate as raw quadratic coercivity.  The module also
+packages the corresponding initialized-covariance transfer: a high-Gram lower
+form gives the raw covariance lower form with error loss `2 * delta + delta^2`,
+rather than the high-route loss involving `delta + tau`.  The cutoff may still
+occur in the assumed high-Gram form; it contributes no additional transfer
+loss.  The result does not prove that high-sector lower bound, a raw Gram
+determinant comparison or lower tail, or any probability conclusion.  The
+unconditional main theorem remains unproved.
 
 The changed Lean module passed its targeted Lean `4.34.0-rc2` build and an
 axiom audit with only standard axioms:
@@ -2819,5 +2823,5 @@ axiom audit with only standard axioms:
 lake build MMNNTrain.InitializationDirectTaylorHighRawQuadratic
 ```
 
-The current source inventory is **87,584** `MMNNTrain` lines, **186** facade
-lines, and **283** audit lines (**88,053 Lean lines** total).
+The current source inventory is **87,620** `MMNNTrain` lines, **186** facade
+lines, and **283** audit lines (**88,089 Lean lines** total).

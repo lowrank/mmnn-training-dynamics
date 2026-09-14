@@ -74,6 +74,42 @@ theorem directTaylorHighTargetGram_quadratic_le_directTaylorCompressionTargetGra
   exact sourceInitialAmplitudeOutputL2HilbertEuclideanDirectTaylorHighCovariance_quadratic_le
     e M tau (target.centeredTargetL2Synthesis (a 0) (a 1))
 
+/-- A high-sector target-Gram lower form is also a lower form for the uncut
+direct-Taylor target Gram. -/
+theorem directTaylorCompressionTargetGram_quadratic_lower_of_directTaylorHighTargetGram
+    (target : RealTrigPolynomial) {n r : ℕ} (e : NonAmplitudeEnvironment n r)
+    (M : ℕ) (tau kappa : ℝ)
+    (hlower : ∀ a : Fin 2 → ℝ,
+      kappa * (a 0 ^ 2 + a 1 ^ 2 * target.centeredTargetL2Energy) ≤
+        dotProduct a (Matrix.mulVec (target.directTaylorHighTargetGram e M tau) a))
+    (a : Fin 2 → ℝ) :
+    kappa * (a 0 ^ 2 + a 1 ^ 2 * target.centeredTargetL2Energy) ≤
+      dotProduct a (Matrix.mulVec (target.directTaylorCompressionTargetGram e M) a) :=
+  (hlower a).trans
+    (target.directTaylorHighTargetGram_quadratic_le_directTaylorCompressionTargetGram e M tau a)
+
+/-- A high-sector target-Gram lower form transfers to the initialized
+covariance through the raw direct-Taylor route, without a threshold loss. -/
+theorem normalizedOutputFeatureCovariance_lower_of_directTaylorHighTargetGram_via_raw
+    (target : RealTrigPolynomial) {n r : ℕ} (hn : n ≠ 0)
+    (z : InitializationCoordinate n r → ℝ) (M : ℕ) {delta tau kappa : ℝ}
+    (hdelta : ‖sourceInitialAmplitudeDirectTaylorEuclideanError
+      (nonAmplitudeEnvironmentTuple n r z) M‖ ≤ delta)
+    (hmatrix : ∀ a : Fin 2 → ℝ,
+      kappa * (a 0 ^ 2 + a 1 ^ 2 * target.centeredTargetL2Energy) ≤
+        dotProduct a (Matrix.mulVec
+          (target.directTaylorHighTargetGram (nonAmplitudeEnvironmentTuple n r z) M tau) a))
+    (f : Lp ℝ 2 normalizedIntervalMeasure) (hf : f ∈ target.targetL2Subspace) :
+    (kappa - (2 * delta + delta ^ 2)) * ‖f‖ ^ 2 ≤
+      inner ℝ (normalizedOutputFeatureCovariance (decodeInitialization z).1
+        (decodeInitialization z).2 f) f := by
+  apply target.normalizedOutputFeatureCovariance_lower_of_directTaylorCompressionTargetGram
+    hn z M hdelta
+  intro a
+  exact target.directTaylorCompressionTargetGram_quadratic_lower_of_directTaylorHighTargetGram
+    (nonAmplitudeEnvironmentTuple n r z) M tau kappa hmatrix a
+  exact hf
+
 end RealTrigPolynomial
 
 end

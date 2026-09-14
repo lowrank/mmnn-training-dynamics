@@ -4939,5 +4939,8 @@ the orthogonal high-source projection, hence its output covariance quadratic
 form, and its two-coordinate target-Gram quadratic form, are bounded above by
 their raw counterparts.  A future high-sector coercivity theorem can therefore
 give raw quadratic coercivity without revisiting a cutoff approximation.  This
-does not yet compare the two Gram determinants, establish the missing
-high-sector lower form, or estimate either lower-tail probability.
+also gives an initialized-covariance wrapper with direct-Taylor loss
+`2 * delta + delta^2`; the high-route `tau` is retained only in its lower-form
+hypothesis and no longer enters the transfer loss.  This does not yet compare
+the two Gram determinants, establish the missing high-sector lower form, or
+estimate either lower-tail probability.
