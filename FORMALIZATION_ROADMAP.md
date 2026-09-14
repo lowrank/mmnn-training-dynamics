@@ -4688,8 +4688,12 @@ adding more certificate wrappers:
    deterministic inputs.  The per-time scalar schedule has now been reduced
    to one twice-limit inequality `2 * etaInfinity * C <= 1` for the exact
    full-entry curvature coefficient `C`; the rate sandwich proves all its
-   post-entry instances.  This does not prove that scalar calibration, close
-   the residual-local PL, or establish any probability obligation.  The same compiled
+   post-entry instances.  It does not prove the scalar calibration, close the
+   residual-local PL, or establish any probability obligation.  The
+   actual post-entry stopped-ball tangent envelope is now bounded by the
+   named finite scalar `fullEntryPostEntryTangentDiagonalCap`; hence the
+   candidate margin also has one displayed scalar calibration rather than a
+   finite-sum hypothesis.  The same compiled
    prefix now feeds the initialized stopped-prefix capture theorem at radius
    `3 rho / 4`, so a positive-time residual-local PL condition gives the
    exact paper-horizon `HitsBy` conclusion without another dynamics proof.

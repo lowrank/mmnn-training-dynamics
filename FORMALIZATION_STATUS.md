@@ -2016,3 +2016,24 @@ passed with Lean `4.34.0-rc2`:
 lake build MMNNTrain.Schedule
 lake build MMNNTrain.InitializationFullEntryManuscriptBudgetSchedule
 ```
+
+## Full-entry post-entry tangent-envelope milestone
+
+`InitializationFullEntryPostEntryTangentEnvelope.lean` bounds the literal
+stopped-ball tangent diagonal envelope about the actual post-entry center by
+`fullEntryPostEntryTangentDiagonalCap`.  Its proof uses the exact first
+population-gradient update, the full-entry output-amplitude/outer-weight
+bounds, and finite summation only.  The candidate-step margin consequently
+follows from one explicit scalar inequality involving this cap and `E`.
+
+No tangent lower bound, residual-local PL inequality, or asymptotic scalar
+calibration follows from this upper envelope.  The unconditional main theorem
+remains unproved.
+
+The current source inventory is **82,993** `MMNNTrain` lines, **186** facade
+lines, and **283** audit lines (**83,462 Lean lines** total).  Targeted build
+passed with Lean `4.34.0-rc2`:
+
+```sh
+lake build MMNNTrain.InitializationFullEntryPostEntryTangentEnvelope
+```
