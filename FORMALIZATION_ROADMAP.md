@@ -4892,3 +4892,12 @@ expansion gives the environment event and its full-initialization pullback.
 This eliminates only the finite Borel gap: a quantitative determinant lower
 tail, the transported stopped-path relative residual, scalar calibrations, and
 their joint probability estimate remain the exact closure obligations.
+
+The stopped-path residual condition has now been reduced further in the raw
+route.  Its canonical logarithmic-degree hitting theorem consumes an initial
+target-projection relative defect together with one explicit comparison between
+the full-entry residual ceiling, lower-shell floor, and stopped-ball movement
+cap.  The compiled two-Lipschitz transport then supplies the relative bound at
+every parameter in the needed ball.  Thus only an initial residual ratio event
+and a scalar calibration need enter the future probability ledger; this does
+not provide either one, and the raw determinant lower tail remains open.

@@ -2681,3 +2681,27 @@ lake build MMNNTrain.InitializationDirectTaylorTargetGramMeasurability
 
 The current source inventory is **87,094** `MMNNTrain` lines, **186** facade
 lines, and **283** audit lines (**87,563 Lean lines** total).
+
+## Raw direct-Taylor initial-relative transport milestone
+
+`InitializationFullEntryCanonicalRawTaylorInitialRelativeHitting.lean` removes
+the raw route's universal stopped-ball relative-residual premise.  It composes
+the existing full-entry residual movement estimate with the canonical raw
+direct-Taylor hitting theorem: an initial target-projection ratio and the one
+explicit movement/floor scalar comparison imply the required relative ratio at
+every stopped-ball parameter.
+
+The raw determinant lower-tail problem is untouched.  The new theorem still
+assumes an initial relative defect, the displayed transport calibration, the
+raw determinant lower bound, and the remaining scalar data.  Establishing a
+jointly likely initialization event for those hypotheses remains necessary for
+the unconditional main theorem.
+
+The changed Lean module passed its targeted Lean `4.34.0-rc2` build:
+
+```sh
+lake build MMNNTrain.InitializationFullEntryCanonicalRawTaylorInitialRelativeHitting
+```
+
+The current source inventory is **87,211** `MMNNTrain` lines, **186** facade
+lines, and **283** audit lines (**87,680 Lean lines** total).
