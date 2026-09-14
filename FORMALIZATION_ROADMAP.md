@@ -4710,9 +4710,10 @@ adding more certificate wrappers:
    covariance-to-hitting wrapper fixes the exact coefficient and removes any
    duplicate PL proof.  The residual-local determinant wrapper instead uses
    the target-projection inequality only at each current residual and expands
-   the raw ball by the proved first-kick displacement.  The moving residual
-   condition, its positive scalar calibration, entry alignment, and its good
-   event are not yet supplied.
+   the raw ball by the proved first-kick displacement.  The same condition now
+   supplies the lower-shell entry alternative at the tail coefficient.  The
+   moving residual condition, positive scalar and entry-scale calibrations,
+   and its good event are not yet supplied.
 3. Calibrate the full-entry tail degree at a useful width rate, then assemble
    the event charges, scalar horizon, and initialized first-hitting event.
 

@@ -2125,3 +2125,24 @@ passed with Lean `4.34.0-rc2`:
 ```sh
 lake build MMNNTrain.InitializationFullEntryManuscriptBudgetResidualLocalHitting
 ```
+
+## Full-entry residual-local lower-shell entry milestone
+
+`InitializationFullEntryResidualLocalEntryAlternative.lean` now derives the
+time-zero capture-or-PL alternative from the same transported-ball
+relative target-projection condition used by the positive-time residual-local
+bridge.  On the existing full-entry/lower-residual shell, the entry theorem
+uses the tail PL coefficient directly, so no independent entry-PL hypothesis
+remains in this route.
+
+The entry scale and positivity conditions, uniform transported-ball residual
+condition, determinant/direct-Taylor data, and probability of their joint good
+event are still hypotheses.  The unconditional main theorem remains unproved.
+
+The current source inventory is **83,402** `MMNNTrain` lines, **186** facade
+lines, and **283** audit lines (**83,871 Lean lines** total).  Targeted build
+passed with Lean `4.34.0-rc2`:
+
+```sh
+lake build MMNNTrain.InitializationFullEntryResidualLocalEntryAlternative
+```
