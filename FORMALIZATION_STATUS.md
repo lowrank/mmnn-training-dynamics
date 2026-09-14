@@ -2428,3 +2428,27 @@ lake build MMNNTrain.InitializationTargetProjectionDirectTaylorHighJointMeasurab
 
 The current source inventory is **85,068** `MMNNTrain` lines, **186** facade
 lines, and **283** audit lines (**85,537 Lean lines** total).
+
+## Direct-Taylor high-cutoff error milestone
+
+`InitializationDirectTaylorHighCompressionError.lean` separates the hard
+spectral cutoff error from the pre-existing source-to-direct-Taylor error. It
+defines the uncut finite direct-Taylor compression as a continuous map and
+proves, for `0 < tau`, that its difference from the literal high-sector map
+has operator norm at most `tau`. The same bound is proved after taking the
+output coordinate.
+
+This is an economical deterministic bridge toward replacing hard spectral
+selectors in the remaining probability analysis with an uncut finite
+compression. It does **not** prove a transfer of a target-Gram determinant
+lower bound, measurability of the hard cutoff, or any determinant lower tail.
+Those remain the analytic closure obligations.
+
+The changed module passed its targeted Lean `4.34.0-rc2` build:
+
+```sh
+lake build MMNNTrain.InitializationDirectTaylorHighCompressionError
+```
+
+The current source inventory is **85,195** `MMNNTrain` lines, **186** facade
+lines, and **283** audit lines (**85,664 Lean lines** total).
