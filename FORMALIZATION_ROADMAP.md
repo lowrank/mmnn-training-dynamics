@@ -55,8 +55,8 @@ recording precisely what they must prove.
 ## Line estimate and completion boundary
 
 This is a planning estimate, not evidence that the missing results hold.  The
-direct Lean sources currently total **77,718** lines, including the 666-line
-finite stopped-prefix and stopped-region closures.  Reusing the existing
+direct Lean sources currently total **78,270** lines, including the 1,218-line
+finite stopped-prefix, stopped-region, and candidate-segment closures.  Reusing the existing
 finite-dimensional, measure-theoretic, and calculus results in Mathlib, the
 remaining quantified work is still estimated at roughly 44,500--69,500
 additional Lean lines: about 10--15k for the first-update shell, 12--20k for
@@ -70,24 +70,28 @@ verified module replaces one of those quantitative arguments; it must not be
 interpreted as progress toward the theorem.
 
 Measured by logical closure rather than lines, the project is presently about
-57% complete: the exact model, gradient/descent bridge, initialization law,
+65% complete: the exact model, gradient/descent bridge, initialization law,
 finite tail ledgers, compactified first-kick score factorization and mesh
-regularity, certificate-to-hitting implication, and the full finite
-candidate-prefix stopped-region induction are compiled.  In particular,
+regularity, certificate-to-hitting implication, and the finite candidate
+stopped-region architecture are compiled.  In particular,
 `StoppedTrajectoryPrefix.lean` proves that local half descent gives the
 energy/radius bootstrap, local PL gives contraction through the exact paper
 horizon, and `InitializedStoppedPrefixCertificate.lean` exports that result
 to the actual initialized probability event.  `StoppedTrajectoryRegion.lean`
 then proves, by the same finite energy induction, that local half descent on
 the actual radius-and-loss stopped region preserves both invariants through
-the horizon; `InitializedStoppedRegionCertificate.lean` exports precisely
-that stronger interface to the same event.  None of the four quantitative
-certificate providers (entry shell, covariance/ridge, conditional analytic
-outer field, stopped-path regularity) is complete: the new bridge makes the
-remaining stopped-path obligation finite and spatial, but does not prove
-candidate-segment containment, its Hessian/Taylor half-descent consequence,
-or positive-time PL on that region.  This is not yet an unconditional
-statement of `thm: main`.
+the horizon.  The new `CandidateSegment.lean` gives the literal simultaneous
+GD segment and its Euclidean/Frobenius geometry; `CandidateTaylorDescent.lean`
+converts a complete-segment Taylor bound plus stability into half descent;
+and `StoppedCandidateRegion.lean` formalizes the manuscript's
+`3 rho / 4 + rho / 10 < rho` order before invoking Taylor.  Its exact
+paper-horizon capture theorem is exported to the initialized probability
+event by `InitializedCandidateTaylorCertificate.lean`.  None of the four
+quantitative certificate providers (entry shell, covariance/ridge,
+conditional analytic outer field, stopped-path regularity) is complete: the
+new interface still requires an actual candidate-step margin, a uniform
+Hessian/Taylor inequality, and positive-time PL on the stated region.  This
+is not yet an unconditional statement of `thm: main`.
 
 The finite tangent Gram kernel and its positive-semidefinite finite quadratic
 forms are now available without an operator-theory wrapper.  The next
