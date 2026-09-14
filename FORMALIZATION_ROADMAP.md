@@ -4783,6 +4783,5 @@ an initial off-target residual bound with the projector contraction and twice
 `D(R)` for the later off-target numerator.  That scalar comparison is now
 compiled, including the lower-shell specialization, and gives precisely the
 present ballwise relative-residual condition.  The remaining moving-residual
-closure is now narrower: prove/calibrate the initial relative defect and
-residual ceiling together with the scalar comparison, and give their joint
-probability estimate.
+closure is now narrower: prove/calibrate the initial relative defect together
+with the scalar comparison, and give their joint probability estimate.

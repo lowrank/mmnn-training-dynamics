@@ -2274,18 +2274,18 @@ D(R) = R + n * R + n * A * (r * W * (n + 1) * R).
 
 It proves that the target-projection defect is two-Lipschitz in normalized
 `L²`, the residual norm loses at most `D(R)`, and an initialized lower-shell
-point satisfies the exact ballwise relative-residual condition when given an
-initial residual ceiling, initial relative defect, and the displayed scalar
-comparison.  Thus these three inputs now provide a compiled proof term for
-the universal stopped-ball premise consumed by the residual-local hitting
-route.
+point satisfies the exact ballwise relative-residual condition from an initial
+relative defect and the displayed scalar comparison.  Full entry itself now
+supplies the formerly separate ceiling `B + n * A + coefficientSum`.  Thus
+these inputs provide a compiled proof term for the universal stopped-ball
+premise consumed by the residual-local hitting route.
 
-The theorem does not establish the initial relative defect, the needed
-ceiling/scalar calibration, or their joint high-probability event.  It does
-not by itself prove the unconditional main theorem.
+The theorem does not establish the initial relative defect, the needed scalar
+calibration, or their joint high-probability event.  It does not by itself
+prove the unconditional main theorem.
 
-The current source inventory is **84,261** `MMNNTrain` lines, **186** facade
-lines, and **283** audit lines (**84,730 Lean lines** total).  The targeted
+The current source inventory is **84,331** `MMNNTrain` lines, **186** facade
+lines, and **283** audit lines (**84,800 Lean lines** total).  The targeted
 build passed with Lean `4.34.0-rc2`:
 
 ```sh
