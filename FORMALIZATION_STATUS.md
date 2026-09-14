@@ -3245,3 +3245,29 @@ lake build MMNNTrain.InitializationOuterBiasFiberCoefficientIndependence
 After this milestone, the committed source inventory is **89,486** `MMNNTrain`
 lines, **186** facade lines, and **283** audit lines (**89,955 Lean lines**
 total).
+
+## Fixed-bias-fiber five-mode Hoeffding milestone
+
+`InitializationOuterBiasFiberFiveHoeffding.lean` applies the compiled upper
+and lower finite Hoeffding bounds to the *actual* width-rescaled five-mode Gram
+row sums on every frozen non-bias fiber.  It proves the needed measurability,
+independence, and `[-1,1]` boundedness interface, retaining the exact
+centered product-fiber mean in both tails.
+
+This is still a conditional/fiberwise result.  It has no evaluated population
+mean, no uniform quantitative margin over the non-bias environment, and no
+conditional-kernel integration back to initialization.  It also does not yet
+make the 25-entry union or perturbation transfer, nor address first-kick
+shell/chord, stopped transport, or the constant-target branch.  The
+unconditional main theorem remains unproved.
+
+The changed Lean module passed its targeted Lean `4.34.0-rc2` build and an
+axiom audit with only standard axioms:
+
+```sh
+lake build MMNNTrain.InitializationOuterBiasFiberFiveHoeffding
+```
+
+After this milestone, the committed source inventory is **89,587** `MMNNTrain`
+lines, **186** facade lines, and **283** audit lines (**90,056 Lean lines**
+total).

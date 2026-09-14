@@ -5102,10 +5102,12 @@ contribution is in `[-1, 1]`.
 `InitializationOuterBiasFiberCoefficientIndependence.lean` proves the
 remaining shared-fiber `iIndepFun` statement for the actual coefficient rows
 and their pairwise Gram summands.  The next probability step is therefore a
-direct application of the compiled finite Hoeffding inequality, followed by
-conditional-kernel integration.  The genuinely analytic missing input is the
-nontrivial quantitative population margin, then the finite union and
-perturbation step.
+direct application of the compiled finite Hoeffding inequality.
+`InitializationOuterBiasFiberFiveHoeffding.lean` now gives both tails for the
+actual normalized row sum around its literal product-fiber mean.  What remains
+is conditional-kernel integration together with the genuinely analytic,
+uniform quantitative population-margin estimate; then the finite union and
+perturbation step can produce a five-mode Gram event.
 
 `InitializationOuterBiasFiberFiveGramDecomposition.lean` also records the
 exact sum-to-Gram normalization.  Thus, once the common-fiber independent law
