@@ -3349,3 +3349,28 @@ lake build MMNNTrain.InitializationOuterBiasFiberParametricConditionalLaw
 After this milestone, the committed source inventory is **89,862** `MMNNTrain`
 lines, **186** facade lines, and **283** audit lines (**90,331 Lean lines**
 total).
+
+## Centered bias-fiber five-mode measurability milestone
+
+`InitializationOuterBiasFiberFiveCenteredMeasurability.lean` names the
+product-phase row sum, its fiber mean, and its centered deviation.  It proves
+joint measurability in the environment and phase vector, measurability of the
+fiber mean, and restates both compiled fixed-fiber Hoeffding tails for this
+named statistic.  These are precisely the measurable inputs to the already
+compiled parametric conditional-law kernel.
+
+The mean remains unevaluated and no environment event with a uniform margin is
+proved.  Consequently there is still no unconditional Gram tail, 25-entry
+union, spectral margin, first-kick shell/chord conclusion, stopped transport,
+or constant-target result.  The unconditional main theorem remains unproved.
+
+The changed Lean module passed its targeted Lean `4.34.0-rc2` build and an
+axiom audit with only standard axioms:
+
+```sh
+lake build MMNNTrain.InitializationOuterBiasFiberFiveCenteredMeasurability
+```
+
+After this milestone, the committed source inventory is **90,029** `MMNNTrain`
+lines, **186** facade lines, and **283** audit lines (**90,498 Lean lines**
+total).

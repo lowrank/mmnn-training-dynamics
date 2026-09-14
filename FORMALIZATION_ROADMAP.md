@@ -5132,6 +5132,12 @@ measurability of the named centered Gram deviation and a fiberwise tail
 uniform on a stated environment event; no new disintegration construction is
 needed.
 
+`InitializationOuterBiasFiberFiveCenteredMeasurability.lean` now discharges
+that measurability interface and packages the two fiberwise tails for a named
+centered deviation.  The next unresolved premise is mathematical rather than
+structural: evaluate or uniformly lower-bound the corresponding population
+five-mode Gram on a sufficiently likely environment event.
+
 ### Two-sided scalar concentration
 
 `FiniteEmpiricalMeanHoeffdingTwoSided.lean` now obtains the lower tail at the
