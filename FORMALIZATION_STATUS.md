@@ -3271,3 +3271,29 @@ lake build MMNNTrain.InitializationOuterBiasFiberFiveHoeffding
 After this milestone, the committed source inventory is **89,587** `MMNNTrain`
 lines, **186** facade lines, and **283** audit lines (**90,056 Lean lines**
 total).
+
+## Finite-five entrywise perturbation milestone
+
+`FiniteFiveGramEntrywisePerturbation.lean` gives the economical deterministic
+closure from an entrywise error bound to a quadratic five-mode margin: an
+`ε` error costs at most `5ε`.  With positive semidefiniteness of the perturbed
+matrix, it also transfers that bound directly to every Hermitian eigenvalue.
+This uses the operator/quadratic route rather than an expanded determinant.
+
+The module requires a supplied population quadratic margin and supplied
+entrywise error bounds.  It proves neither of them, performs no 25-entry
+union, and does not yield an initialization event.  The population analysis,
+conditional integration, first-kick shell/chord, stopped transport, and
+constant-target branch remain open; the unconditional main theorem is
+unproved.
+
+The changed Lean module passed its targeted Lean `4.34.0-rc2` build and an
+axiom audit with only standard axioms:
+
+```sh
+lake build MMNNTrain.FiniteFiveGramEntrywisePerturbation
+```
+
+After this milestone, the committed source inventory is **89,714** `MMNNTrain`
+lines, **186** facade lines, and **283** audit lines (**90,183 Lean lines**
+total).

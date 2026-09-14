@@ -5106,8 +5106,11 @@ direct application of the compiled finite Hoeffding inequality.
 `InitializationOuterBiasFiberFiveHoeffding.lean` now gives both tails for the
 actual normalized row sum around its literal product-fiber mean.  What remains
 is conditional-kernel integration together with the genuinely analytic,
-uniform quantitative population-margin estimate; then the finite union and
-perturbation step can produce a five-mode Gram event.
+uniform quantitative population-margin estimate; then the finite union can
+produce entrywise control.
+`FiniteFiveGramEntrywisePerturbation.lean` now turns such a 25-entry bound and
+supplied population quadratic margin into a `γ - 5ε` quadratic/eigenvalue
+margin without a determinant expansion.  It remains purely deterministic.
 
 `InitializationOuterBiasFiberFiveGramDecomposition.lean` also records the
 exact sum-to-Gram normalization.  Thus, once the common-fiber independent law
