@@ -1,4 +1,5 @@
 import MMNNTrain.InitializationTargetProjectionSourceGaussian
+import MMNNTrain.InitializationSourceOutputContraction
 import MMNNTrain.InitializationSourceOutputCovarianceLowRank
 
 /-!
@@ -93,6 +94,45 @@ theorem norm_sourceInitialAmplitudeOffTargetOutput_sub_directTaylorHighApproxima
     norm_sourceInitialAmplitudeOutputL2HilbertEuclidean_sub_directTaylorHighApproximation_apply_le
       e M tau (delta + tau) hoperator xi
   exact (target.norm_targetL2OffProjection_apply_le _).trans houtput
+
+/-- The literal off-target source output is contractive at nonzero width. -/
+theorem norm_sourceInitialAmplitudeOffTargetOutputContinuousLinearMap_apply_le
+    (target : RealTrigPolynomial) {n r : ℕ} (hn : n ≠ 0) (e : NonAmplitudeEnvironment n r)
+    (xi : InitialAmplitudeEuclideanSpace n) :
+    ‖target.sourceInitialAmplitudeOffTargetOutputContinuousLinearMap e xi‖ ≤ ‖xi‖ := by
+  rw [target.sourceInitialAmplitudeOffTargetOutputContinuousLinearMap_apply]
+  change ‖target.targetL2OffProjection
+      (sourceInitialAmplitudeOutputL2HilbertEuclideanContinuousLinearMap e xi)‖ ≤ ‖xi‖
+  exact (target.norm_targetL2OffProjection_apply_le _).trans
+    (norm_sourceInitialAmplitudeOutputL2HilbertEuclideanContinuousLinearMap_apply_le hn e xi)
+
+/-- The direct-Taylor off-target approximation is bounded by the standardized
+amplitude norm and its certified operator error. -/
+theorem norm_sourceInitialAmplitudeOffTargetOutputDirectTaylorHighApproximation_apply_le_of_error
+    (target : RealTrigPolynomial) {n r : ℕ} (hn : n ≠ 0) (e : NonAmplitudeEnvironment n r)
+    (M : ℕ) {delta tau : ℝ}
+    (hdelta : ‖sourceInitialAmplitudeDirectTaylorEuclideanError e M‖ ≤ delta)
+    (htau : 0 < tau) (xi : InitialAmplitudeEuclideanSpace n) :
+    ‖target.sourceInitialAmplitudeOffTargetOutputDirectTaylorHighApproximation e M tau xi‖ ≤
+      (1 + delta + tau) * ‖xi‖ := by
+  let source := target.sourceInitialAmplitudeOffTargetOutputContinuousLinearMap e xi
+  let approximation :=
+    target.sourceInitialAmplitudeOffTargetOutputDirectTaylorHighApproximation e M tau xi
+  change ‖approximation‖ ≤ (1 + delta + tau) * ‖xi‖
+  have happrox : ‖source - approximation‖ ≤ (delta + tau) * ‖xi‖ := by
+    exact
+      norm_sourceInitialAmplitudeOffTargetOutput_sub_directTaylorHighApproximation_apply_le_of_error
+        target e M hdelta htau xi
+  have hsource : ‖source‖ ≤ ‖xi‖ := by
+    exact
+      target.norm_sourceInitialAmplitudeOffTargetOutputContinuousLinearMap_apply_le hn e xi
+  calc
+    ‖approximation‖ = ‖source - (source - approximation)‖ := by
+      congr 1
+      abel
+    _ ≤ ‖source‖ + ‖source - approximation‖ := norm_sub_le _ _
+    _ ≤ ‖xi‖ + (delta + tau) * ‖xi‖ := add_le_add hsource happrox
+    _ = (1 + delta + tau) * ‖xi‖ := by ring
 
 /-- A relative bound for the projected direct-Taylor high approximation plus
 its explicit source error gives the exact initialized target-projection

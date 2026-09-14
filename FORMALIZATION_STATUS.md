@@ -2355,3 +2355,33 @@ build passed with Lean `4.34.0-rc2`:
 ```sh
 lake build MMNNTrain.InitializationFullEntryCanonicalResidualLocalHighShellHitting
 ```
+
+## Amplitude-tail projected-high shell probability milestone
+
+The projected-high shell now has a genuine upper-tail construction.  On full
+entry, the off-target direct-Taylor high approximation is at most
+`(1 + delta + tau) * ||xi||`; the standardized amplitude-energy shell supplies
+`||xi|| <= sqrt(n) * amplitudeCap` with its existing finite Gaussian union
+tail.  Intersecting that event with any compiled lower-residual shell yields a
+real-measure lower bound for the projected-high shell.  The trigonometric
+five-row-Gram lower-residual ledger is instantiated as one such input.
+
+This is deliberately distinct from the fifth-singular-value small-ball bound:
+that bound remains anti-concentration information and is not used to claim a
+likely small high output.  The new bridge also does not relate the five-row
+residual Gram determinant to the required direct-Taylor 2-by-2 target Gram.
+The remaining unconditional obligations include that target-Gram lower tail,
+the scalar radius comparison, stopped-ball calibration, and their joint
+probability ledger.
+
+The following changed Lean modules passed targeted builds with Lean
+`4.34.0-rc2`:
+
+```sh
+lake build MMNNTrain.InitializationTargetProjectionDirectTaylorHigh
+lake build MMNNTrain.InitializationTargetProjectionDirectTaylorHighShellBridge
+lake build MMNNTrain.InitializationTargetProjectionDirectTaylorHighShellProbability
+```
+
+The current source inventory is **84,843** `MMNNTrain` lines, **186** facade
+lines, and **283** audit lines (**85,312 Lean lines** total).

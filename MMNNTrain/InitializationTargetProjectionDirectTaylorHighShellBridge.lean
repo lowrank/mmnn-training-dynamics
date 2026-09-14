@@ -35,6 +35,37 @@ def fullEntryDirectTaylorHighResidualShellEvent
     residualFloor ≤ ‖residualL2 (decodeInitialization z).1 (decodeInitialization z).2
       target.continuous_eval‖}
 
+/-- Full entry, an amplitude cap, and a residual floor produce the projected
+high shell at the deterministic direct-Taylor radius. -/
+theorem fullEntryDirectTaylorHighResidualShellEvent_of_amplitude_and_lowerResidual
+    (target : RealTrigPolynomial) {n r : ℕ}
+    (B A W H delta tau amplitudeRadius residualFloor : ℝ)
+    (hH : 0 ≤ H) (hW : 0 ≤ W) (hn : n ≠ 0) (hdelta : 0 < delta) (htau : 0 < tau)
+    (z : InitializationCoordinate n r → ℝ) (hz : z ∈ fullEntryEvent n r B A W H)
+    (hamplitude : ‖initializationStandardizedOutputAmplitudeEuclideanVector n r z‖ ≤
+      amplitudeRadius)
+    (hresidual : residualFloor ≤ ‖residualL2 (decodeInitialization z).1
+      (decodeInitialization z).2 target.continuous_eval‖) :
+    z ∈ fullEntryDirectTaylorHighResidualShellEvent target B A W H delta tau
+      ((1 + delta + tau) * amplitudeRadius) amplitudeRadius residualFloor := by
+  refine ⟨hz, ?_, hamplitude, hresidual⟩
+  rw [sourceInitialAmplitudeOffTargetOutputDirectTaylorHighNorm_eq]
+  calc
+    ‖target.sourceInitialAmplitudeOffTargetOutputDirectTaylorHighApproximation
+        (nonAmplitudeEnvironmentTuple n r z)
+        (fullEntryDirectTaylorExplicitTailLogDegree n r W H delta) tau
+        (initializationStandardizedOutputAmplitudeEuclideanVector n r z)‖ ≤
+        (1 + delta + tau) * ‖initializationStandardizedOutputAmplitudeEuclideanVector n r z‖ := by
+      apply
+        norm_sourceInitialAmplitudeOffTargetOutputDirectTaylorHighApproximation_apply_le_of_error
+          target hn
+      · exact fullEntryEvent_opNorm_sourceInitialAmplitudeDirectTaylorEuclideanError_le_of_logDegree
+          B A W H delta hn hH hW z hz hdelta
+      · exact htau
+    _ ≤ (1 + delta + tau) * amplitudeRadius := by
+      apply mul_le_mul_of_nonneg_left hamplitude
+      linarith
+
 /-- The three shell radii give the exact relative target-projection residual
 event whenever their displayed deterministic budget closes. -/
 theorem fullEntryDirectTaylorHighResidualShellEvent_subset_initialTargetProjectionRelativeResidualEvent

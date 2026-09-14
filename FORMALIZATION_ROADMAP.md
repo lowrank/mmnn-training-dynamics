@@ -4630,6 +4630,16 @@ close the initialized target-projection good event by a union bound.  A new
 upper-tail or first-kick alignment mechanism is required for that numerator;
 the residual-floor bound above addresses only the denominator.
 
+The missing likely-shell mechanism is now instead supplied by a deterministic
+upper bound: on full entry, the direct-Taylor high approximation has norm at
+most `(1 + delta + tau)` times the standardized amplitude norm.  The existing
+amplitude-energy Gaussian tail therefore supplies the high-output radius and
+its probability charge, and can be intersected with the compiled
+lower-residual shell ledger.  This closes neither the separate direct-Taylor
+target-Gram determinant lower tail nor the scalar radius comparison; it only
+removes the prior misuse of a small-ball upper bound as a likely high-shell
+event.
+
 ## Verification policy
 
 - Each modified Lean module is checked directly with its own `lake build`
