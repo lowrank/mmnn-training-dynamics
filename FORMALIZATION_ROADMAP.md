@@ -4498,6 +4498,12 @@ The theorem is also instantiated at the literal measurable row-Gram
 determinant event, leaving no arbitrary-event parameter in the entry-side
 probability ledger.
 
+The finite real-valued probability ledger now has a generic conversion to the
+native extended-nonnegative-real probability statement used by the main
+certificate.  It preserves a charge `c` as `ofReal c` and correctly treats
+the vacuous `c >= 1` case, so no hidden small-charge premise is introduced at
+the certificate boundary.
+
 The lower-residual route now also reaches time zero of the exact initialized
 post-entry run.  Its residual-floor movement budget yields the standard
 capture-or-PL alternative after the proved scalar normalization, without the
