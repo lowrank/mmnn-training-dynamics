@@ -4509,6 +4509,12 @@ nonnegative from its exponential definition.  Together with nonnegativity of
 the covariance charge, this discharges the sign condition for that conversion
 without adding another certificate hypothesis.
 
+The named row-Gram determinant/full-entry lower-residual shell is now exported
+with its native `ENNReal` lower probability.  Its failure field is exactly the
+full-entry Gaussian charge plus the determinant-event complement and the
+fifth-power covariance small-ball charge, ready for the initialized
+entry-tail certificate.
+
 The lower-residual route now also reaches time zero of the exact initialized
 post-entry run.  Its residual-floor movement budget yields the standard
 capture-or-PL alternative after the proved scalar normalization, without the
