@@ -3374,3 +3374,28 @@ lake build MMNNTrain.InitializationOuterBiasFiberFiveCenteredMeasurability
 After this milestone, the committed source inventory is **90,029** `MMNNTrain`
 lines, **186** facade lines, and **283** audit lines (**90,498 Lean lines**
 total).
+
+## Finite five-by-five entrywise-union milestone
+
+`FiniteFiveGramEntrywiseUnion.lean` gives the exact finite union ledger for
+all `25` entries of a real five-by-five Gram matrix.  It proves measurability
+of the union, bounds its real measure by the sum of entry measures and then by
+`25 * c` under a common entry bound, and packages the complementary event as
+the literal entrywise `|G-A| ≤ ε` condition.
+
+This is generic finite bookkeeping: it supplies no MMNN entry tail, no
+population margin, and no initialization event on its own.  Combining it with
+the fiber kernel still requires a quantitative uniform population-margin
+lemma.  The first-kick shell/chord, stopped transport, and constant-target
+branches remain open; the unconditional main theorem remains unproved.
+
+The changed Lean module passed its targeted Lean `4.34.0-rc2` build and an
+axiom audit with only standard axioms:
+
+```sh
+lake build MMNNTrain.FiniteFiveGramEntrywiseUnion
+```
+
+After this milestone, the committed source inventory is **90,127** `MMNNTrain`
+lines, **186** facade lines, and **283** audit lines (**90,596 Lean lines**
+total).

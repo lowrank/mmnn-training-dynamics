@@ -5138,6 +5138,12 @@ centered deviation.  The next unresolved premise is mathematical rather than
 structural: evaluate or uniformly lower-bound the corresponding population
 five-mode Gram on a sufficiently likely environment event.
 
+`FiniteFiveGramEntrywiseUnion.lean` also supplies the exact `25`-term
+bad-event union and its entrywise complement.  Once a uniform tail is
+integrated, the remaining finite-dimensional route is simply the already
+compiled union followed by the `5ε` perturbation margin; there is no need for
+determinant algebra or a separate simultaneous-event construction.
+
 ### Two-sided scalar concentration
 
 `FiniteEmpiricalMeanHoeffdingTwoSided.lean` now obtains the lower tail at the
