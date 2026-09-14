@@ -2853,3 +2853,28 @@ lake build MMNNTrain.InitializationDirectTaylorHighRawDeterminant
 
 The current source inventory is **88,024** `MMNNTrain` lines, **186** facade
 lines, and **283** audit lines (**88,493 Lean lines** total).
+
+## High-determinant tail reuse milestone
+
+`InitializationDirectTaylorHighRawDeterminantProbability.lean` turns the
+deterministic high-to-raw determinant comparison into the exact probability
+ledger needed by the raw route.  The high determinant event is contained in
+the raw event, so its complement controls the raw-event complement after the
+non-amplitude-environment pushforward.  The compiled raw shell intersection
+ledger can therefore consume a high determinant-tail charge directly.
+
+No lower-tail bound is supplied: the module transfers a proposed charge
+without measurability or independence assumptions beyond those already used
+by the raw ledger.  In particular, this does not establish that either
+determinant event has probability tending to one.  The unconditional main
+theorem remains unproved.
+
+The changed Lean module passed its targeted Lean `4.34.0-rc2` build and an
+axiom audit with only standard axioms:
+
+```sh
+lake build MMNNTrain.InitializationDirectTaylorHighRawDeterminantProbability
+```
+
+The current source inventory is **88,109** `MMNNTrain` lines, **186** facade
+lines, and **283** audit lines (**88,578 Lean lines** total).

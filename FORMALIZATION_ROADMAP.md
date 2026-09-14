@@ -4953,3 +4953,11 @@ lower-tail theorem can instantiate the raw determinant event without a
 separate transfer estimate.  This closes only that deterministic splice:
 neither high nor raw determinant lower tail, the stopped-path scalar closure,
 nor the final joint probability ledger has been proved.
+
+The raw route now accepts a high determinant-tail estimate without requiring
+a second raw-tail proof.  Event containment gives the raw complement charge
+from the high complement charge after pushforward by the non-amplitude
+environment, and the existing raw shell ledger consumes it unchanged.  This
+is only a probability-bookkeeping reuse: the quantitative high determinant
+lower tail itself, as well as all remaining scalar and stopped-path inputs,
+remains open.
