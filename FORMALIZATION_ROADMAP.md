@@ -55,8 +55,9 @@ recording precisely what they must prove.
 ## Line estimate and completion boundary
 
 This is a planning estimate, not evidence that the missing results hold.  The
-direct Lean sources currently total **78,677** lines, including the 1,218-line
-finite stopped-prefix, stopped-region, and candidate-segment closures.  Reusing the existing
+direct Lean sources currently total **82,682** lines, including the finite
+stopped-prefix, stopped-region, candidate-segment, and full-entry
+manuscript-budget closures.  Reusing the existing
 finite-dimensional, measure-theoretic, and calculus results in Mathlib, the
 remaining quantified work is still estimated at roughly 44,500--69,500
 additional Lean lines: about 10--15k for the first-update shell, 12--20k for
@@ -64,7 +65,7 @@ the population/empirical covariance and ridge comparison, 15--25k for the
 conditional all-order analytic field and outer response, 7.5--11.5k for the
 uniform stopped-ball half-descent/PL estimates, and 3--5k for scalar
 selections and final wiring.  Thus a realistic end-to-end development is
-approximately 123,000--148,000 lines before generated build artifacts.  This
+approximately 127,000--152,000 lines before generated build artifacts.  This
 estimate can fall only if a directly applicable Mathlib theorem or a prior
 verified module replaces one of those quantitative arguments; it must not be
 interpreted as progress toward the theorem.
@@ -4679,9 +4680,13 @@ adding more certificate wrappers:
    run's one-step half descent under that certificate and the displayed scalar
    schedule; it does not manufacture either hypothesis.  The existing
    manuscript weighted-energy/radius theorem now supplies that candidate
-   certificate directly, so its accepted-path, loss, tangent-margin, and
-   scalar schedule are the remaining deterministic inputs rather than an
-   unconnected candidate-line condition.
+   certificate directly.  The new finite strong-induction prefix theorem
+   reuses only earlier half-descent steps to obtain the time-`t` weighted
+   energy bound, then supplies that manuscript certificate at `N := t`.
+   Thus it removes the circular finite-horizon energy assumption.  Its
+   accepted-path, loss, tangent-margin, and scalar schedule remain the
+   deterministic inputs; the theorem does not prove them uniformly or close
+   the residual-local PL and probability obligations.
 2. Prove a residual-local covariance/PL certificate with a finite-width
    probability bound.  A finite output-feature covariance cannot be positive
    coercive on every ambient `Lp` vector, so an all-space center ridge is not

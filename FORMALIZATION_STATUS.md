@@ -1944,3 +1944,27 @@ passed with Lean `4.34.0-rc2`:
 ```sh
 lake build MMNNTrain.InitializationFullEntryManuscriptBudgetDescent
 ```
+
+## Full-entry manuscript-budget finite-prefix milestone
+
+`InitializationFullEntryManuscriptBudgetPrefix.lean` now closes the finite
+post-entry half-descent loop without assuming a full-horizon path certificate.
+For every `t < N`, strong induction supplies the earlier half-descent steps;
+their telescoped weighted energy provides the manuscript accepted-path bound
+at prefix length `t`.  The compiled manuscript-budget descent bridge then
+gives the actual step-`t` one-half decrease.  This is a genuine finite prefix
+closure, not an all-time tail theorem.
+
+The theorem still takes the full-entry event, entry-loss bound, scalar budget,
+candidate tangent margin, and explicit stopped-ball schedule as hypotheses.
+It does not establish the residual-local covariance/PL condition, the
+uniform Taylor/curvature inputs, or their probability charges.  The
+unconditional main theorem remains unproved.
+
+The current source inventory is **82,682** `MMNNTrain` lines, **186** facade
+lines, and **283** audit lines (**83,151 Lean lines** total).  Targeted build
+passed with Lean `4.34.0-rc2`:
+
+```sh
+lake build MMNNTrain.InitializationFullEntryManuscriptBudgetPrefix
+```
