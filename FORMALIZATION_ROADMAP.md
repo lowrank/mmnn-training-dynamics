@@ -4658,16 +4658,18 @@ adding more certificate wrappers:
 1. Prove the scalar stopped-segment curvature margin from the explicit
    first/second-variation envelopes.  The true negative-time Taylor step and
    both moving caps are now compiled from base residual and coordinate caps.
-   What remains is the quantitative inequality that makes `eta` times the
-   displayed curvature envelope at most the squared actual update norm,
-   uniformly on the complete accepted candidate segment.
+   The new scalar bridge reduces the task to a quadratic envelope domination
+   and `eta * H <= 1`.  What remains is the finite Cauchy--Schwarz/operator
+   calculation that makes this hold uniformly on the complete accepted
+   candidate segment.
 2. Prove a residual-local covariance/PL certificate with a finite-width
    probability bound.  A finite output-feature covariance cannot be positive
    coercive on every ambient `Lp` vector, so an all-space center ridge is not
    a valid target.  The compiled local transport instead needs a
    target-projection bound for the actual residual and stopped-path
-   outer-feature stability; the determinant route already supplies the
-   corresponding initialized local covariance lower form.
+   outer-feature stability.  The determinant route and exact ball transport
+   now compose into local PL; only the moving residual condition and its good
+   event are not yet supplied.
 3. Calibrate the full-entry tail degree at a useful width rate, then assemble
    the event charges, scalar horizon, and initialized first-hitting event.
 

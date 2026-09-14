@@ -1737,3 +1737,34 @@ lake build MMNNTrain.PopulationLossUniformCurvatureDescent
 lake build MMNNTrain.PopulationLossCandidateSegmentCurvature
 lake build MMNNTrain.OuterCovarianceResidualLocalPerturbation
 ```
+
+## Full-entry descent and stopped residual-local PL milestone
+
+`InitializationFullEntryCandidateCurvature.lean` specializes candidate-segment
+half descent to the literal full-entry initialization.  The event supplies
+the base residual envelope `B + n * A + coefficientSum`, the output-amplitude
+cap `A`, and the output-gradient cap by that same residual envelope.  The
+only remaining premise is the displayed scalar curvature margin.
+
+`PopulationLossCurvatureMargin.lean` isolates that margin economically:
+a quadratic envelope bound `curvatureEnvelope <= H * ||gradient||^2` and
+the scalar stability inequality `eta * H <= 1` imply the exact condition
+needed for one-half descent.  Present full-entry gradient estimates are
+upper bounds, so they cannot prove this required quadratic domination.
+
+`InitializationStoppedResidualLocalPL.lean` evaluates the determinant-based
+target-projection covariance form at an arbitrary current residual and
+transports it across the literal trainable ball.  With row bound `W`, the
+explicit PL loss is `2 * W * (n + 1) * radius`; it does not assume an
+impossible all-space covariance ridge.  The moving relative
+target-projection residual property and its probability remain open.
+
+The current source inventory is **81,282** `MMNNTrain` lines, **186** facade
+lines, and **283** audit lines (**81,751 Lean lines** total).  Targeted builds
+passed with Lean `4.34.0-rc2`:
+
+```sh
+lake build MMNNTrain.InitializationFullEntryCandidateCurvature
+lake build MMNNTrain.InitializationStoppedResidualLocalPL
+lake build MMNNTrain.PopulationLossCurvatureMargin
+```
