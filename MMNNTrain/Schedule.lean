@@ -75,4 +75,17 @@ theorem learningRate_postEntry_bounds
   ⟨etaInfinity_lt_learningRate hInfinity hKick,
     learningRate_lt_twiceInfinity hm hInfinity hKick⟩
 
+/-- One scalar twice-limit stability bound controls every post-entry rate. -/
+theorem learningRate_mul_le_one_of_twiceInfinity_mul_le_one
+    {etaKick etaInfinity curvature : ℝ} {m : ℕ}
+    (hm : 1 ≤ m) (hInfinity : 0 < etaInfinity) (hKick : etaInfinity < etaKick)
+    (hcurvature : 0 ≤ curvature) (hstable : 2 * etaInfinity * curvature ≤ 1) :
+    learningRate etaKick etaInfinity m * curvature ≤ 1 := by
+  calc
+    learningRate etaKick etaInfinity m * curvature ≤ (2 * etaInfinity) * curvature :=
+      mul_le_mul_of_nonneg_right
+        (learningRate_lt_twiceInfinity hm hInfinity hKick).le hcurvature
+    _ = 2 * etaInfinity * curvature := by ring
+    _ ≤ 1 := hstable
+
 end MMNNTrain

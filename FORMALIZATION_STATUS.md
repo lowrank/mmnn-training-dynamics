@@ -1992,3 +1992,27 @@ passed with Lean `4.34.0-rc2`:
 ```sh
 lake build MMNNTrain.InitializationFullEntryManuscriptBudgetHitting
 ```
+
+## Full-entry manuscript-budget scalar-schedule milestone
+
+`InitializationFullEntryManuscriptBudgetSchedule.lean` proves that the exact
+full-entry stopped-ball quadratic curvature coefficient is nonnegative.
+Together with `learningRate_lt_twiceInfinity`, a single scalar inequality
+`2 * etaInfinity * C <= 1` then supplies the needed schedule inequality for
+every post-entry time.  The finite-prefix and hitting bridges consequently no
+longer need an independently supplied rate condition at each time.
+
+The scalar calibration for this exact coefficient is still an analytic input:
+the manuscript's existing asymptotic curvature coefficient has not been
+identified with `C`.  The tangent candidate margin, residual-local PL, and
+their probability event remain open, so the unconditional main theorem is
+unproved.
+
+The current source inventory is **82,841** `MMNNTrain` lines, **186** facade
+lines, and **283** audit lines (**83,310 Lean lines** total).  Targeted builds
+passed with Lean `4.34.0-rc2`:
+
+```sh
+lake build MMNNTrain.Schedule
+lake build MMNNTrain.InitializationFullEntryManuscriptBudgetSchedule
+```

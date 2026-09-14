@@ -4685,8 +4685,11 @@ adding more certificate wrappers:
    energy bound, then supplies that manuscript certificate at `N := t`.
    Thus it removes the circular finite-horizon energy assumption.  Its
    accepted-path, loss, tangent-margin, and scalar schedule remain the
-   deterministic inputs; the theorem does not prove them uniformly or close
-   the residual-local PL and probability obligations.  The same compiled
+   deterministic inputs.  The per-time scalar schedule has now been reduced
+   to one twice-limit inequality `2 * etaInfinity * C <= 1` for the exact
+   full-entry curvature coefficient `C`; the rate sandwich proves all its
+   post-entry instances.  This does not prove that scalar calibration, close
+   the residual-local PL, or establish any probability obligation.  The same compiled
    prefix now feeds the initialized stopped-prefix capture theorem at radius
    `3 rho / 4`, so a positive-time residual-local PL condition gives the
    exact paper-horizon `HitsBy` conclusion without another dynamics proof.
