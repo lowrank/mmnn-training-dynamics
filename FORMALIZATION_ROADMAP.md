@@ -4910,6 +4910,12 @@ does not estimate that charge or absorb the remaining scalar good events; it
 only fixes the eventual union-bound bookkeeping at the raw route's natural
 event boundary.
 
+That ledger is now specialized to the existing trigonometric five-test shell:
+the entry, residual-small-ball, and amplitude-energy terms appear explicitly,
+with one additional raw determinant failure charge.  It remains a conditional
+probability conclusion until a quantitative raw determinant lower tail is
+proved.
+
 The corresponding samplewise route is now complete.  Membership in the
 projected-high shell supplies the lower residual floor and initial
 target-projection ratio; intersecting it with the raw determinant event,

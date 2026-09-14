@@ -2751,3 +2751,20 @@ lake build MMNNTrain.InitializationFullEntryCanonicalRawTaylorHighShellHitting
 
 The current source inventory is **87,388** `MMNNTrain` lines, **186** facade
 lines, and **283** audit lines (**87,857 Lean lines** total).
+
+## Raw direct-Taylor concrete shell-ledger milestone
+
+The raw shell/determinant ledger now has its concrete trigonometric five-test
+specialization.  It inserts the existing full-entry lower-residual and
+amplitude-energy charges, leaving one explicit additional `gramTail` for the
+raw determinant event.  No independence assertion is used, and no raw tail is
+silently claimed.
+
+The changed Lean module passed its targeted Lean `4.34.0-rc2` build:
+
+```sh
+lake build MMNNTrain.InitializationDirectTaylorRawJointProbability
+```
+
+The current source inventory is **87,451** `MMNNTrain` lines, **186** facade
+lines, and **283** audit lines (**87,920 Lean lines** total).
