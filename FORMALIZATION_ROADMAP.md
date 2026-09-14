@@ -4468,6 +4468,17 @@ does not diagonalize that covariance, prove a direct codomain-eigenvalue
 Gaussian small-ball theorem, establish a favorable determinant-event
 probability, or close the target/ridge/dynamics arguments.
 
+The direct small-ball alternative is now compiled at every frozen environment.
+Mathlib's Hermitian eigenbasis for the literal row Gram diagonalizes the
+Euclidean covariance operator; the determinant threshold gives each of its
+five eigenvalues the explicit floor `delta / 1875`.  Consequently, for every
+`sigma > 0` with `sigma^2 <= delta / 1875`, the affine full residual has the
+displayed fifth-power small-ball bound directly from those five covariance
+eigendirections.  This eliminates the pending comparison with
+`H.singularValues`.  Still open are conditional integration of this new
+fiberwise statement over the measurable determinant event, a useful bound on
+that event's complement, and the target/ridge/dynamics closures.
+
 The full-entry lower-residual ledger is now instantiated with this determinant
 event rather than an abstract measurable set.  Its sole margin hypothesis is
 the pointwise implication from the displayed determinant threshold to the
