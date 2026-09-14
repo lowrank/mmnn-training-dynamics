@@ -1921,3 +1921,26 @@ passed with Lean `4.34.0-rc2`:
 ```sh
 lake build MMNNTrain.InitializationFullEntryPostEntryBallBridge
 ```
+
+## Full-entry manuscript-budget descent milestone
+
+`InitializationFullEntryManuscriptBudgetDescent.lean` composes the prior
+manuscript weighted-energy/radius candidate-containment theorem with the new
+decoded-to-post-entry bridge.  Thus the existing accepted-path bound,
+weighted-energy budget, loss bound, tangent margin, and explicit stopped-ball
+schedule now give the literal one-half descent inequality for the actual
+initialized post-entry step.  No duplicate Taylor or kernel proof is used.
+
+The listed energy, accepted-path, loss, tangent-margin, and scalar-schedule
+conditions are still hypotheses.  Proving them uniformly on the required
+good event, then combining them with residual-local PL and the probability
+ledger, remains the analytic closure problem.  The unconditional main theorem
+remains unproved.
+
+The current source inventory is **82,563** `MMNNTrain` lines, **186** facade
+lines, and **283** audit lines (**83,032 Lean lines** total).  Targeted build
+passed with Lean `4.34.0-rc2`:
+
+```sh
+lake build MMNNTrain.InitializationFullEntryManuscriptBudgetDescent
+```

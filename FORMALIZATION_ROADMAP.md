@@ -4677,7 +4677,11 @@ adding more certificate wrappers:
    candidate certificate becomes a decoded-entry stopped-ball certificate of
    radius `etaKick * sqrt G + rho`.  This already yields the actual initialized
    run's one-step half descent under that certificate and the displayed scalar
-   schedule; it does not manufacture either hypothesis.
+   schedule; it does not manufacture either hypothesis.  The existing
+   manuscript weighted-energy/radius theorem now supplies that candidate
+   certificate directly, so its accepted-path, loss, tangent-margin, and
+   scalar schedule are the remaining deterministic inputs rather than an
+   unconnected candidate-line condition.
 2. Prove a residual-local covariance/PL certificate with a finite-width
    probability bound.  A finite output-feature covariance cannot be positive
    coercive on every ambient `Lp` vector, so an all-space center ridge is not
