@@ -2654,3 +2654,30 @@ lake build MMNNTrain.InitializationParametricTaylorMeasurability
 
 The current source inventory is **86,865** `MMNNTrain` lines, **186** facade
 lines, and **283** audit lines (**87,334 Lean lines** total).
+
+## Raw direct-Taylor determinant measurability milestone
+
+`InitializationDirectTaylorTargetGramMeasurability.lean` closes the finite
+measurability assembly for the literal uncut direct-Taylor target Gram.  It
+reuses the existing `sourceTaylorCoefficient` API and rewrites each direct
+Taylor adjoint coordinate as a finite real Taylor correlation.  Thus no
+measurable-space structure on `Lp` is assumed: the four raw Gram entries are
+finite sums of products of scalar measurable coefficients.  The existing
+two-by-two determinant reduction then proves both the environment determinant
+event and its complete-initialization pullback measurable.
+
+This closes only the Borel side of the raw determinant condition.  It gives no
+positive determinant lower bound, no lower-tail probability estimate, and no
+stopped-path or scalar-calibration conclusion.  The unconditional main theorem
+therefore remains unproved; its remaining dominant closures are the raw
+determinant lower tail, transported relative-residual control, scalar budgets,
+and one joint probability ledger.
+
+The changed Lean module passed its targeted Lean `4.34.0-rc2` build:
+
+```sh
+lake build MMNNTrain.InitializationDirectTaylorTargetGramMeasurability
+```
+
+The current source inventory is **87,094** `MMNNTrain` lines, **186** facade
+lines, and **283** audit lines (**87,563 Lean lines** total).

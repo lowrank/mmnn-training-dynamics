@@ -4881,3 +4881,14 @@ are supplied by compiled deterministic lemmas.  This does not change the
 remaining genuine gap: establish a measurable and sufficiently likely raw
 determinant lower tail, the stopped-path relative-residual condition, the
 displayed scalar calibrations, and their single joint probability ledger.
+
+The raw determinant event is now actually measurable.  Rather than introduce
+a nonexistent Borel structure on the ambient `Lp` source fields, each
+direct-Taylor adjoint coordinate is expanded into the finite sum of its
+boundary Taylor coefficients against a fixed target test function.  The
+already-proved canonical-lift coefficient measurability then gives each of the
+four literal raw Gram entries, and the existing two-by-two determinant
+expansion gives the environment event and its full-initialization pullback.
+This eliminates only the finite Borel gap: a quantitative determinant lower
+tail, the transported stopped-path relative residual, scalar calibrations, and
+their joint probability estimate remain the exact closure obligations.
