@@ -5096,6 +5096,12 @@ invariance.  The next step is usable bounded row statistics and a conditional
 concentration theorem on the common bias fiber.  These deterministic results
 are neither a concentration estimate nor a population margin.
 
+`InitializationOuterBiasFiberFiveRowStatistic.lean` now supplies the bounded
+statistic: after the exact width rescaling, every single five-mode Gram entry
+contribution is in `[-1, 1]`.  The remaining probability gap is exclusively
+the shared-fiber independence/conditioning argument and the nontrivial
+population-margin input, followed by the finite union and perturbation step.
+
 ### Two-sided scalar concentration
 
 `FiniteEmpiricalMeanHoeffdingTwoSided.lean` now obtains the lower tail at the

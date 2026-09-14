@@ -3168,3 +3168,28 @@ lake build MMNNTrain.InitializationOuterBiasFiberFiveCoefficient
 After this milestone, the committed source inventory is **89,269** `MMNNTrain`
 lines, **186** facade lines, and **283** audit lines (**89,738 Lean lines**
 total).
+
+## Normalized five-mode row-statistic milestone
+
+`InitializationOuterBiasFiberFiveRowStatistic.lean` defines the literal
+width-rescaled contribution of one row to a five-mode Gram entry and proves it
+lies in `[-1, 1]` whenever the width is nonzero.  The proof reuses the existing
+coefficient bound and exact source-normalization cancellation, so this is the
+short interval interface required by the finite Hoeffding bridge.
+
+The interval bound is pointwise only.  It does not establish that these row
+statistics form a conditionally independent family, nor an empirical tail,
+25-entry union, perturbation/margin transfer, first-kick shell/chord result,
+stopped-path transport, or the constant-target branch.  The unconditional main
+theorem remains unproved.
+
+The changed Lean module passed its targeted Lean `4.34.0-rc2` build and an
+axiom audit with only standard axioms:
+
+```sh
+lake build MMNNTrain.InitializationOuterBiasFiberFiveRowStatistic
+```
+
+After this milestone, the committed source inventory is **89,345** `MMNNTrain`
+lines, **186** facade lines, and **283** audit lines (**89,814 Lean lines**
+total).
