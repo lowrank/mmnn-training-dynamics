@@ -1648,3 +1648,44 @@ lake build MMNNTrain.SecondVariationEnvelope
 lake build MMNNTrain.PopulationLossLineTaylorDescent
 lake build MMNNTrain.OuterCovarianceExplicitStoppedBallPL
 ```
+
+## Actual-step Taylor and uniform-envelope milestone
+
+`PopulationLossSimultaneousStepTaylor.lean` reparameterizes the verified
+normalized Lagrange-remainder theorem to the true candidate interval
+`[-eta, 0]`.  Its population-gradient endpoint theorem has the exact scale
+
+```text
+Loss(theta - eta * grad) <= Loss(theta) - eta * ||grad||^2 + eta^2 * H / 2.
+```
+
+The curvature premise is explicitly required throughout that negative-time
+interval; it is not silently replaced by a bound on `[0, 1]`.
+
+`SecondVariationUniformEnvelope.lean` makes the existing finite first- and
+second-variation envelopes uniform over an arbitrary supplied time set from
+pointwise residual and output-amplitude caps.  It exposes the resulting
+time-independent curvature constant, but does not assert that those caps or
+that constant are quadratic in the update norm.
+
+`InitializationFullEntryOuterCovarianceStoppedBallPL.lean` specializes the
+deterministic stopped-ball covariance transport to `fullEntryEvent`: the
+event's coordinatewise outer-weight cap supplies the row-sum bound
+`r * W`.  A center covariance ridge is still an explicit hypothesis, and no
+new probability estimate is claimed.
+
+These modules close the actual-step scaling and two deterministic interface
+gaps.  The remaining decisive providers are a stopped-segment cap/curvature
+bound quadratic in the actual update norm, a finite-width center covariance
+ridge, and the joint tail/event/horizon ledger.  Thus the main theorem remains
+conditional.
+
+The current source inventory is **80,621** `MMNNTrain` lines, **186** facade
+lines, and **283** audit lines (**81,090 Lean lines** total).  Targeted builds
+passed with Lean `4.34.0-rc2`:
+
+```sh
+lake build MMNNTrain.PopulationLossSimultaneousStepTaylor
+lake build MMNNTrain.SecondVariationUniformEnvelope
+lake build MMNNTrain.InitializationFullEntryOuterCovarianceStoppedBallPL
+```

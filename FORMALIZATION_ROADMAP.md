@@ -4655,11 +4655,12 @@ and the stopped-candidate shell has an actual kernel-to-gradient-to-segment
 chain.  The next work should therefore retain the following order instead of
 adding more certificate wrappers:
 
-1. Reparameterize the proved affine-line Taylor theorem to the actual
-   negative-time candidate step, then prove a quantitative stopped-ball
-   curvature bound from the explicit first/second-variation envelopes.  The
-   missing statement must be quadratic in the actual update norm and uniform
-   on the complete candidate segment.
+1. Prove a quantitative stopped-ball curvature bound from the explicit
+   first/second-variation envelopes.  The actual negative-time Taylor scaling
+   is now compiled, as is an arbitrary-time-set curvature envelope under
+   supplied residual and amplitude caps.  The missing statement must make
+   those caps quadratic in the actual update norm and uniform on the complete
+   candidate segment.
 2. Prove a center covariance ridge with a finite-width probability bound.
    The deterministic row-bound and ball-feature-continuity transport already
    convert that ridge to the exact product-tangent-energy lower bound; a
@@ -4688,6 +4689,7 @@ can feed the candidate Taylor descent field.
 
 The covariance route is similarly sharpened.  A center covariance lower form
 and a row bound now imply the exact ballwise product-tangent-energy lower
-field through deterministic Frobenius-ball outer-feature continuity.  The
-only unresolved covariance task is to prove the center ridge with its needed
-finite-width probability, rather than to add another transport layer.
+field through deterministic Frobenius-ball outer-feature continuity.  On the
+full-entry event, the outer coordinate cap supplies that row bound as `r * W`.
+The only unresolved covariance task is to prove the center ridge with its
+needed finite-width probability, rather than to add another transport layer.
