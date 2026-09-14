@@ -4557,6 +4557,11 @@ scheduled-trajectory tail remain explicit inputs: this is an economical
 assembly boundary, not a claim that those two analytic closures have been
 proved.
 
+Applying the existing certificate-to-hitting theorem then exports the same
+literal `ENNReal` charge directly to the paper-horizon first-hitting event.
+No new union bound or dynamics argument is hidden in this step: it is the
+economical final interface for any future proof of the two remaining fields.
+
 The residual floor itself is now a named initialized shell event.  Its
 complement is formally contained in the closed small-residual event, so the
 finite-test conditional small-ball theorem supplies its exact failure charge
