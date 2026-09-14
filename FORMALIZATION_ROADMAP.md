@@ -4498,6 +4498,14 @@ The theorem is also instantiated at the literal measurable row-Gram
 determinant event, leaving no arbitrary-event parameter in the entry-side
 probability ledger.
 
+The lower-residual route now also reaches time zero of the exact initialized
+post-entry run.  Its residual-floor movement budget yields the standard
+capture-or-PL alternative after the proved scalar normalization, without the
+separate absolute movement-to-target-loss comparison used by the older entry
+route.  This is a conditional trajectory handoff: the direct-Taylor target
+Gram, relative target-projection residual, scalar coefficient calibration,
+and later stopped-path certificate remain required inputs.
+
 The full-entry lower-residual ledger is now instantiated with this determinant
 event rather than an abstract measurable set.  Its sole margin hypothesis is
 the pointwise implication from the displayed determinant threshold to the
