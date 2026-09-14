@@ -62,6 +62,9 @@ theorem
       hmargin hstable t ht
   · exact hplSucc
 
+alias fullEntryManuscriptBudgetHitting :=
+  fullEntryEvent_initializedPopulationGradientRun_captureBy_paperHorizon_of_manuscriptBudget
+
 end
 
 end MMNNTrain

@@ -4693,7 +4693,9 @@ adding more certificate wrappers:
    actual post-entry stopped-ball tangent envelope is now bounded by the
    named finite scalar `fullEntryPostEntryTangentDiagonalCap`; hence the
    candidate margin also has one displayed scalar calibration rather than a
-   finite-sum hypothesis.  The same compiled
+   finite-sum hypothesis.  The hitting bridge now consumes precisely these
+   two scalar calibrations, so it has no per-time schedule or opaque tangent
+   envelope field.  The same compiled
    prefix now feeds the initialized stopped-prefix capture theorem at radius
    `3 rho / 4`, so a positive-time residual-local PL condition gives the
    exact paper-horizon `HitsBy` conclusion without another dynamics proof.

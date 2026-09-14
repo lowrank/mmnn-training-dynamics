@@ -2037,3 +2037,25 @@ passed with Lean `4.34.0-rc2`:
 ```sh
 lake build MMNNTrain.InitializationFullEntryPostEntryTangentEnvelope
 ```
+
+## Full-entry manuscript-budget scalar-hitting milestone
+
+`InitializationFullEntryManuscriptBudgetScalarHitting.lean` composes the
+finite-prefix/hitting theorem with the scalar schedule and post-entry tangent
+cap reductions.  Its exact paper-horizon conclusion for an initialized sample
+now needs only the entry/budget and first-time capture-or-PL inputs, the two
+displayed scalar calibrations, and positive-time residual-local PL on the
+accepted subball.  It contains no per-time schedule family, candidate segment
+premise, or finite-sum tangent-envelope hypothesis.
+
+The two scalar calibrations and the residual-local PL/probability event are
+still genuine analytic obligations.  The unconditional main theorem remains
+unproved.
+
+The current source inventory is **83,060** `MMNNTrain` lines, **186** facade
+lines, and **283** audit lines (**83,529 Lean lines** total).  Targeted build
+passed with Lean `4.34.0-rc2`:
+
+```sh
+lake build MMNNTrain.InitializationFullEntryManuscriptBudgetScalarHitting
+```
