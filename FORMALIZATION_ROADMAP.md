@@ -5117,6 +5117,14 @@ exact sum-to-Gram normalization.  Thus, once the common-fiber independent law
 is applied, no additional scaling lemma is needed to state an entrywise tail
 for the actual five-mode Gram.
 
+`InitializationOuterBiasFiberFiveGramTail.lean` now makes that final
+algebraic transfer: both one-sided fixed-fiber Hoeffding bounds are stated for
+width times the literal Gram entry itself.  The economic next step is not more
+row algebra, but conditional-kernel integration coupled to one genuine
+uniform population-margin lemma.  Once those inputs exist, the already
+compiled finite `5 × 5` union and perturbation interfaces finish the
+finite-dimensional probability closure without determinant calculations.
+
 ### Two-sided scalar concentration
 
 `FiniteEmpiricalMeanHoeffdingTwoSided.lean` now obtains the lower tail at the

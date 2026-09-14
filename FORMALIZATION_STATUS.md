@@ -3297,3 +3297,29 @@ lake build MMNNTrain.FiniteFiveGramEntrywisePerturbation
 After this milestone, the committed source inventory is **89,714** `MMNNTrain`
 lines, **186** facade lines, and **283** audit lines (**90,183 Lean lines**
 total).
+
+## Fixed-bias-fiber literal Gram-tail milestone
+
+`InitializationOuterBiasFiberFiveGramTail.lean` rewrites both fixed-fiber
+Hoeffding inequalities directly for width times the literal five-mode Gram
+entry.  The conversion uses the compiled normalized row-sum identity and
+finite sum-subtraction distributivity; it introduces neither a determinant
+expansion nor an approximation loss.
+
+The center is still the unevaluated product-phase integral, so this is not an
+unconditional initialization tail or a uniform population margin.  Kernel
+integration, a quantitative uniform population margin, the 25-entry union,
+and the downstream first-kick shell/chord, stopped transport, and
+constant-target branches remain open.  The unconditional main theorem remains
+unproved.
+
+The changed Lean module passed its targeted Lean `4.34.0-rc2` build and an
+axiom audit with only standard axioms:
+
+```sh
+lake build MMNNTrain.InitializationOuterBiasFiberFiveGramTail
+```
+
+After this milestone, the committed source inventory is **89,780** `MMNNTrain`
+lines, **186** facade lines, and **283** audit lines (**90,249 Lean lines**
+total).
