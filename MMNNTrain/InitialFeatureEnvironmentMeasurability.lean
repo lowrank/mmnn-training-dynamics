@@ -177,6 +177,70 @@ theorem measurable_initialOuterFeatureFromEnvironment {n r : ℕ}
   unfold initialOuterFeatureFromEnvironment
   exact (measurable_initialOuterPhaseFromEnvironment k x).sin
 
+/-- The initial inner feature is jointly continuous in the complementary
+environment and the source coordinate. -/
+theorem continuous_uncurry_initialInnerFeatureFromEnvironment {n r : ℕ}
+    (j : Fin n) :
+    Continuous (fun ex : NonAmplitudeEnvironment n r × ℝ =>
+      initialInnerFeatureFromEnvironment ex.1 j ex.2) := by
+  unfold initialInnerFeatureFromEnvironment environmentInnerFrequency environmentInnerPhase
+  exact Real.continuous_sin.comp
+    (((continuous_apply _).comp continuous_fst).mul continuous_snd |>.add
+      ((continuous_apply _).comp continuous_fst))
+
+/-- The initial outer weight is jointly continuous in the complementary
+environment and the source coordinate. -/
+theorem continuous_uncurry_initialOuterWeightFromEnvironment {n r : ℕ}
+    (k : Fin n) (i : Fin r) :
+    Continuous (fun ex : NonAmplitudeEnvironment n r × ℝ =>
+      initialOuterWeightFromEnvironment ex.1 k i) := by
+  unfold initialOuterWeightFromEnvironment environmentOuterWeight
+  exact (continuous_apply _).comp continuous_fst
+
+/-- The initial hidden coordinate is jointly continuous in the complementary
+environment and the source coordinate. -/
+theorem continuous_uncurry_initialHiddenCoordinateFromEnvironment {n r : ℕ}
+    (i : Fin r) :
+    Continuous (fun ex : NonAmplitudeEnvironment n r × ℝ =>
+      initialHiddenCoordinateFromEnvironment ex.1 i ex.2) := by
+  unfold initialHiddenCoordinateFromEnvironment environmentHiddenBias environmentHiddenWeight
+  apply ((continuous_apply _).comp continuous_fst).add
+  apply continuous_finsetSum
+  intro j _
+  exact ((continuous_apply _).comp continuous_fst).mul
+    (continuous_uncurry_initialInnerFeatureFromEnvironment j)
+
+/-- The initial outer phase is jointly continuous in the complementary
+environment and the source coordinate. -/
+theorem continuous_uncurry_initialOuterPhaseFromEnvironment {n r : ℕ}
+    (k : Fin n) :
+    Continuous (fun ex : NonAmplitudeEnvironment n r × ℝ =>
+      initialOuterPhaseFromEnvironment ex.1 k ex.2) := by
+  unfold initialOuterPhaseFromEnvironment environmentOuterBias
+  apply ((continuous_apply _).comp continuous_fst).add
+  apply continuous_finsetSum
+  intro i _
+  exact (continuous_uncurry_initialOuterWeightFromEnvironment k i).mul
+    (continuous_uncurry_initialHiddenCoordinateFromEnvironment i)
+
+/-- The initial outer feature is jointly continuous in the complementary
+environment and the source coordinate. -/
+theorem continuous_uncurry_initialOuterFeatureFromEnvironment {n r : ℕ}
+    (k : Fin n) :
+    Continuous (fun ex : NonAmplitudeEnvironment n r × ℝ =>
+      initialOuterFeatureFromEnvironment ex.1 k ex.2) := by
+  unfold initialOuterFeatureFromEnvironment
+  exact Real.continuous_sin.comp
+    (continuous_uncurry_initialOuterPhaseFromEnvironment k)
+
+/-- The initial outer feature is jointly measurable in the complementary
+environment and the source coordinate. -/
+theorem measurable_uncurry_initialOuterFeatureFromEnvironment {n r : ℕ}
+    (k : Fin n) :
+    Measurable (fun ex : NonAmplitudeEnvironment n r × ℝ =>
+      initialOuterFeatureFromEnvironment ex.1 k ex.2) :=
+  (continuous_uncurry_initialOuterFeatureFromEnvironment k).measurable
+
 /-- The direct inner feature realizes the decoded initial fixed feature. -/
 theorem initialInnerFeatureFromEnvironment_nonAmplitudeEnvironmentTuple
     {n r : ℕ} (z : InitializationCoordinate n r → ℝ) (j : Fin n) (x : ℝ) :

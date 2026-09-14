@@ -42,6 +42,25 @@ theorem continuous_initialHiddenResponseFeature {n r : ℕ}
     (decodeInitialization (nonAmplitudeEnvironmentLift n r e)).1
     (decodeInitialization (nonAmplitudeEnvironmentLift n r e)).2 k)).mul continuous_const
 
+/-- The initial hidden-response feature is jointly continuous in the
+complementary environment and the source coordinate. -/
+theorem continuous_uncurry_initialHiddenResponseFeature {n r : ℕ}
+    (k : Fin n) (i : Fin r) :
+    Continuous (fun ex : NonAmplitudeEnvironment n r × ℝ =>
+      initialHiddenResponseFeature ex.1 k i ex.2) := by
+  unfold initialHiddenResponseFeature
+  exact (Real.continuous_cos.comp
+    (continuous_uncurry_initialOuterPhaseFromEnvironment k)).mul
+      (continuous_uncurry_initialOuterWeightFromEnvironment k i)
+
+/-- The initial hidden-response feature is jointly measurable in the
+complementary environment and the source coordinate. -/
+theorem measurable_uncurry_initialHiddenResponseFeature {n r : ℕ}
+    (k : Fin n) (i : Fin r) :
+    Measurable (fun ex : NonAmplitudeEnvironment n r × ℝ =>
+      initialHiddenResponseFeature ex.1 k i ex.2) :=
+  (continuous_uncurry_initialHiddenResponseFeature k i).measurable
+
 /-- One initial cosine--outer-weight response feature belongs to the
 normalized source `L²` space. -/
 theorem initialHiddenResponseFeature_memLpTwo {n r : ℕ}

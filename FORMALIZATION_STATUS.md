@@ -2597,3 +2597,28 @@ lake build MMNNTrain.InitializationFullEntryCanonicalRawTaylorLogDegreeHitting
 
 The current source inventory is **86,571** `MMNNTrain` lines, **186** facade
 lines, and **283** audit lines (**87,040 Lean lines** total).
+
+## Joint environment-source regularity milestone
+
+`InitialFeatureEnvironmentMeasurability.lean` now proves joint continuity and
+joint Borel measurability of the direct outer feature in the finite
+non-amplitude environment and source coordinate.  The companion
+`InitializationHiddenResponseL2Fields.lean` theorem does the same for the
+cosine--outer-weight response feature.  Consequently,
+`InitializationSourceGramMeasurability.lean` no longer needs its private
+Caratheodory argument: its finite source-column field is directly jointly
+measurable, which shortens the existing source-Gram proof.
+
+This is preparatory regularity for the raw direct-Taylor determinant event,
+not its claimed closure.  The raw Taylor polynomial still evaluates
+`iteratedDerivWithin` at a boundary point; joint measurability of those
+parameter-dependent derivatives, hence actual measurability and a lower-tail
+bound for the raw determinant, remain open.
+
+The changed modules passed targeted Lean `4.34.0-rc2` builds:
+
+```sh
+lake build MMNNTrain.InitialFeatureEnvironmentMeasurability
+lake build MMNNTrain.InitializationHiddenResponseL2Fields
+lake build MMNNTrain.InitializationSourceGramMeasurability
+```

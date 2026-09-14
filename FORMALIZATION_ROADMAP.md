@@ -4847,6 +4847,16 @@ prove the relative residual condition on the required stopped path, calibrate
 the scalar margins, and charge their joint failure probability.  These
 conditions have not been inferred from the new deterministic interfaces.
 
+Before attempting that derivative-dependent determinant event, the two raw
+source column families now have joint environment/source continuity and Borel
+measurability.  The unprojected finite source Gram uses those public facts
+directly, replacing its private Caratheodory proof.  The next irreducible
+subproblem is narrower: establish joint Borel measurability of the finite
+family of boundary Taylor coefficients
+`iteratedDerivWithin k (sourceTaylorRescaled f_e) (Icc 0 1) 0` for the actual
+nested-sine source fields.  Do not treat base-column joint measurability as a
+proof of that derivative statement or of the raw determinant lower tail.
+
 The raw route now also reaches the existing finite-horizon conclusion without
 duplicating the stopped-path dynamics proof.  A certificate-independent
 local-PL-to-hitting lemma handles the transported post-entry ball.  The uncut
