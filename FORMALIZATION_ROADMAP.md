@@ -4504,6 +4504,11 @@ certificate.  It preserves a charge `c` as `ofReal c` and correctly treats
 the vacuous `c >= 1` case, so no hidden small-charge premise is introduced at
 the certificate boundary.
 
+The finite-coordinate full-entry Gaussian budget is now explicitly proved
+nonnegative from its exponential definition.  Together with nonnegativity of
+the covariance charge, this discharges the sign condition for that conversion
+without adding another certificate hypothesis.
+
 The lower-residual route now also reaches time zero of the exact initialized
 post-entry run.  Its residual-floor movement budget yields the standard
 capture-or-PL alternative after the proved scalar normalization, without the
