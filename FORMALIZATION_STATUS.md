@@ -3193,3 +3193,27 @@ lake build MMNNTrain.InitializationOuterBiasFiberFiveRowStatistic
 After this milestone, the committed source inventory is **89,345** `MMNNTrain`
 lines, **186** facade lines, and **283** audit lines (**89,814 Lean lines**
 total).
+
+## Normalized row-sum to Gram-entry milestone
+
+`InitializationOuterBiasFiberFiveGramDecomposition.lean` proves the exact
+identity between the finite sum of normalized row products and width times the
+actual five-mode Gram entry on a reassembled bias fiber.  Any future tail for
+the row sum therefore transfers algebraically to the literal Gram entry, with
+no determinant expansion or approximation.
+
+This identity does not provide the required conditional row independence,
+tail estimate, finite union, perturbation/margin transfer, first-kick
+shell/chord event, stopped-path transport, or constant-target conclusion.  The
+unconditional main theorem remains unproved.
+
+The changed Lean module passed its targeted Lean `4.34.0-rc2` build and an
+axiom audit with only standard axioms:
+
+```sh
+lake build MMNNTrain.InitializationOuterBiasFiberFiveGramDecomposition
+```
+
+After this milestone, the committed source inventory is **89,378** `MMNNTrain`
+lines, **186** facade lines, and **283** audit lines (**89,847 Lean lines**
+total).

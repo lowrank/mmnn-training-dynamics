@@ -5102,6 +5102,11 @@ contribution is in `[-1, 1]`.  The remaining probability gap is exclusively
 the shared-fiber independence/conditioning argument and the nontrivial
 population-margin input, followed by the finite union and perturbation step.
 
+`InitializationOuterBiasFiberFiveGramDecomposition.lean` also records the
+exact sum-to-Gram normalization.  Thus, once the common-fiber independent law
+is applied, no additional scaling lemma is needed to state an entrywise tail
+for the actual five-mode Gram.
+
 ### Two-sided scalar concentration
 
 `FiniteEmpiricalMeanHoeffdingTwoSided.lean` now obtains the lower tail at the
