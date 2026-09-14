@@ -2334,3 +2334,24 @@ build passed with Lean `4.34.0-rc2`:
 ```sh
 lake build MMNNTrain.InitializationFullEntryCanonicalResidualLocalSelfDetHighShellHitting
 ```
+
+## Uniform-determinant projected-high-shell hitting milestone
+
+`InitializationFullEntryCanonicalResidualLocalHighShellHitting.lean` uses a
+fixed lower bound `d` for the direct-Taylor high-target Gram determinant,
+rather than defining the tail coefficient by the sample's literal determinant.
+Together with the projected-high shell and stopped-ball transport, this gives
+the same exact `HitsBy` conclusion with a coefficient that can be uniform over
+a good event.
+
+It leaves the uniform determinant lower-tail estimate, shell calibration,
+stopped-ball scalar comparison, and joint probability ledger open.  Thus the
+unconditional main theorem is still unproved.
+
+The current source inventory is **84,673** `MMNNTrain` lines, **186** facade
+lines, and **283** audit lines (**85,142 Lean lines** total).  The targeted
+build passed with Lean `4.34.0-rc2`:
+
+```sh
+lake build MMNNTrain.InitializationFullEntryCanonicalResidualLocalHighShellHitting
+```

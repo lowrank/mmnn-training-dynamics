@@ -4786,5 +4786,7 @@ present ballwise relative-residual condition.  The canonical self-determinant
 hitting wrapper now consumes this transport directly, so it no longer exposes
 a universal moving-residual premise.  Its initial relative defect is now
 supplied by the explicit direct-Taylor projected-high shell.  The remaining
-closure is to calibrate that shell and the scalar comparison, then prove their
-joint probability estimate.
+closure is to calibrate that shell, a uniform lower target-Gram determinant,
+and the scalar comparison, then prove their joint probability estimate.  The
+uniform-determinant wrapper is the probability-ready endpoint; the literal
+self-determinant version remains useful only samplewise.
