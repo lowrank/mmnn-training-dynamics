@@ -2825,3 +2825,31 @@ lake build MMNNTrain.InitializationDirectTaylorHighRawQuadratic
 
 The current source inventory is **87,620** `MMNNTrain` lines, **186** facade
 lines, and **283** audit lines (**88,089 Lean lines** total).
+
+## High-to-raw direct-Taylor determinant transfer milestone
+
+`TwoByTwoGramDeterminantMonotonicity.lean` proves the reusable finite fact
+that adding a positive-semidefinite real `2 x 2` matrix cannot decrease its
+determinant.  `InitializationDirectTaylorHighRawDeterminant.lean` applies it
+to the high and uncut direct-Taylor target Grams.  The already compiled
+quadratic comparison makes their difference positive semidefinite, hence
+the literal high determinant is at most the raw determinant.  Consequently,
+every lower threshold for the high target Gram is immediately a lower
+threshold for the raw target Gram.
+
+This is a deterministic interface only.  It does not supply a positive high
+or raw determinant threshold, prove either determinant lower tail, or turn a
+samplewise threshold into a probability statement.  It does make a future
+high-sector determinant analysis directly usable by the existing raw
+covariance and hitting route.  The unconditional main theorem remains
+unproved.
+
+The changed Lean modules passed their targeted Lean `4.34.0-rc2` build and
+axiom audits with only standard axioms:
+
+```sh
+lake build MMNNTrain.InitializationDirectTaylorHighRawDeterminant
+```
+
+The current source inventory is **88,024** `MMNNTrain` lines, **186** facade
+lines, and **283** audit lines (**88,493 Lean lines** total).

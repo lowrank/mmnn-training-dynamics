@@ -4944,3 +4944,12 @@ also gives an initialized-covariance wrapper with direct-Taylor loss
 hypothesis and no longer enters the transfer loss.  This does not yet compare
 the two Gram determinants, establish the missing high-sector lower form, or
 estimate either lower-tail probability.
+
+The determinant comparison is now compiled as well.  The difference between
+the raw and high two-coordinate Grams is positive semidefinite by the prior
+quadratic-form comparison.  The finite real `2 x 2` determinant monotonicity
+lemma then gives `det(high) <= det(raw)`, so a future high-sector determinant
+lower-tail theorem can instantiate the raw determinant event without a
+separate transfer estimate.  This closes only that deterministic splice:
+neither high nor raw determinant lower tail, the stopped-path scalar closure,
+nor the final joint probability ledger has been proved.
