@@ -1603,3 +1603,48 @@ verification passed with Lean `4.34.0-rc2`:
 ```sh
 lake build MMNNTrain.PopulationLossLineCalculus
 ```
+
+## Curvature, Taylor, and stopped-ball covariance milestone
+
+Five targeted modules remove three remaining formal interfaces while leaving
+their genuinely quantitative inputs visible.
+
+- `SecondVariationEnvelope.lean` gives literal finite `ℓ¹` envelopes for
+  the first and second network variations.  With a supplied pointwise residual
+  cap it bounds the exact population line curvature by
+  `firstEnvelope^2 + residualCap * secondEnvelope`.  It does not prove that
+  this quantity is uniformly small along a GD candidate segment or quadratic
+  in the update norm.
+- `PopulationLossLineTaylorDescent.lean` uses Mathlib's
+  `taylor_mean_remainder_lagrange` to turn an upper line-curvature bound on
+  `[0,1]` into the exact Taylor inequality, and combines it with a negative
+  initial slope for strict descent.  This is a normalized affine-line result;
+  the negative-time/step-size reparameterization and a useful bound for the
+  actual candidate direction remain to be supplied.
+- `OuterFeatureL2StoppedBall.lean` proves deterministic feature continuity on
+  the genuine Euclidean/Frobenius ball:
+  `||phi_k(center)-phi_k(theta)||_2` is at most
+  `(sum_i |W_ki|) * (n+1) * radius`.
+- `OuterCovarianceStoppedBallPL.lean` carries any center covariance ridge and
+  any such uniform feature bound to the exact product-tangent-energy lower
+  bound required by the stopped-ball PL interface.
+- `OuterCovarianceExplicitStoppedBallPL.lean` discharges that uniform feature
+  premise from an explicit row-sum envelope `sum_i |W_ki| <= W`, yielding the
+  ballwise PL constant `n * 2 * (kappa - 2 * W * (n+1) * radius)`.
+
+Thus the center covariance ridge, its finite-width probability estimate, the
+uniform directional/residual bounds needed to make curvature a Hessian
+constant, and the actual candidate-step scaling remain analytic providers;
+none has been replaced by an assumption-free theorem.
+
+The current source inventory is **80,337** `MMNNTrain` lines, **186** facade
+lines, and **283** audit lines (**80,806 Lean lines** total).  Targeted builds
+passed with Lean `4.34.0-rc2`:
+
+```sh
+lake build MMNNTrain.OuterCovarianceStoppedBallPL
+lake build MMNNTrain.OuterFeatureL2StoppedBall
+lake build MMNNTrain.SecondVariationEnvelope
+lake build MMNNTrain.PopulationLossLineTaylorDescent
+lake build MMNNTrain.OuterCovarianceExplicitStoppedBallPL
+```

@@ -4655,17 +4655,16 @@ and the stopped-candidate shell has an actual kernel-to-gradient-to-segment
 chain.  The next work should therefore retain the following order instead of
 adding more certificate wrappers:
 
-1. Use `SecondVariation.lean` to differentiate the population-loss derivative
-   under the normalized integral, with a compact domination proof for the
-   literal second-variation integrand.
-2. Prove a quantitative stopped-ball Hessian bound from that identity and the
-   finite tangent/second-variation envelopes.  This is the missing premise
-   for the candidate Taylor descent inequality.
-3. Prove the uniform ballwise product-tangent-energy lower bound, beginning
-   with the initialization covariance/ridge and its finite-width probability
-   estimate.  A pointwise kernel upper bound is not a substitute for this
-   lower quadratic-form bound.
-4. Calibrate the full-entry tail degree at a useful width rate, then assemble
+1. Reparameterize the proved affine-line Taylor theorem to the actual
+   negative-time candidate step, then prove a quantitative stopped-ball
+   curvature bound from the explicit first/second-variation envelopes.  The
+   missing statement must be quadratic in the actual update norm and uniform
+   on the complete candidate segment.
+2. Prove a center covariance ridge with a finite-width probability bound.
+   The deterministic row-bound and ball-feature-continuity transport already
+   convert that ridge to the exact product-tangent-energy lower bound; a
+   pointwise kernel upper bound remains no substitute for this lower form.
+3. Calibrate the full-entry tail degree at a useful width rate, then assemble
    the event charges, scalar horizon, and initialized first-hitting event.
 
 The new upper envelope is deliberately only an upper bound on the gradient;
@@ -4678,8 +4677,17 @@ The all-time interchange is now complete: `PopulationLossLineCalculus.lean`
 re-centers the base-point dominated-differentiation theorem by exact affine
 composition, so the population-loss line derivative and its literal
 second-variation integral hold at every real line time.  This transport adds
-no new compact-domination or analytic premise.  The remaining Hessian task is
-therefore not another interchange wrapper: it is an explicit bound, uniform
-over every accepted candidate fraction, for this concrete integral by the
-squared update norm.  Only that quantitative bound can feed the Taylor
-descent step.
+no new compact-domination or analytic premise.  `SecondVariationEnvelope.lean`
+and `PopulationLossLineTaylorDescent.lean` now supply the finite curvature
+expressions and the Mathlib Lagrange-remainder conversion, respectively.  The
+remaining Hessian task is therefore exactly to dominate that explicit
+curvature, uniformly over every accepted candidate fraction, by the squared
+actual update norm; then reparameterize the normalized line theorem to the
+negative-time simultaneous-GD update.  Only those quantitative/scaling steps
+can feed the candidate Taylor descent field.
+
+The covariance route is similarly sharpened.  A center covariance lower form
+and a row bound now imply the exact ballwise product-tangent-energy lower
+field through deterministic Frobenius-ball outer-feature continuity.  The
+only unresolved covariance task is to prove the center ridge with its needed
+finite-width probability, rather than to add another transport layer.
