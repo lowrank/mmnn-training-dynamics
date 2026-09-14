@@ -4475,9 +4475,18 @@ five eigenvalues the explicit floor `delta / 1875`.  Consequently, for every
 `sigma > 0` with `sigma^2 <= delta / 1875`, the affine full residual has the
 displayed fifth-power small-ball bound directly from those five covariance
 eigendirections.  This eliminates the pending comparison with
-`H.singularValues`.  Still open are conditional integration of this new
-fiberwise statement over the measurable determinant event, a useful bound on
-that event's complement, and the target/ridge/dynamics closures.
+`H.singularValues`.
+
+That fiberwise statement is now integrated through the existing measurable
+finite-test conditional kernel.  On any measurable environment event `E` on
+which `delta <= det G`, the literal initialized lower-residual-shell failure
+is bounded by `P_env(Eᶜ)` plus the same explicit fifth-power charge.  The
+proof deliberately conditions the jointly measurable finite Euclidean test
+norm and only then transfers to the ambient residual by the proved
+orthonormal Bessel contraction, so it does not assume an unavailable Borel
+structure for the ambient `L²` field.  What remains here is a useful bound on
+the determinant event's complement, the composition with the full-entry
+ledger, and the target/ridge/dynamics closures.
 
 The full-entry lower-residual ledger is now instantiated with this determinant
 event rather than an abstract measurable set.  Its sole margin hypothesis is

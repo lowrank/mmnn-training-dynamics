@@ -60,16 +60,16 @@ theorem scaledSourceTrigonometricFiveOutputAnalysisEuclideanLinearMap_covariance
   nlinarith
 
 /-- A literal row-Gram determinant threshold gives the fixed-environment
-five-direction Gaussian small-ball bound for the full initialized residual.
-This consumes the covariance eigenfamily directly, with no singular-value
-comparison premise. -/
-theorem measure_sourceInitialResidualL2Field_norm_le_of_trigonometricFiveRowGramDetLower
+five-direction Gaussian small-ball bound for the measurable trigonometric
+finite-test residual.  This consumes the covariance eigenfamily directly,
+with no singular-value comparison premise. -/
+theorem measure_sourceInitialResidualL2FiniteTestField_norm_le_of_trigonometricFiveRowGramDetLower
     (target : RealTrigPolynomial) {n r : ℕ} (hn : n ≠ 0)
     (e : NonAmplitudeEnvironment n r) {delta sigma u : ℝ}
     (hdet : delta ≤ (sourceTrigonometricFiveOutputAnalysisRowGram e).det)
     (hsigma : 0 < sigma) (hsigma_lower : sigma ^ 2 ≤ delta / 1875) :
     (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
-      {z | ‖target.sourceInitialResidualL2Field e
+      {z | ‖target.sourceInitialResidualL2FiniteTestField e trigonometricFiveTests
         (initializationStandardizedOutputAmplitudeEuclideanVector n r z)‖ ≤ u} ≤
       (ENNReal.ofReal ((√(2 * Real.pi) * sigma)⁻¹) * ENNReal.ofReal (2 * u)) ^ 5 := by
   let K : EuclideanSpace ℝ (Fin 5) →ₗ[ℝ] EuclideanSpace ℝ (Fin 5) :=
@@ -122,6 +122,19 @@ theorem measure_sourceInitialResidualL2Field_norm_le_of_trigonometricFiveRowGram
           exact hsigma_lower.trans
             (scaledSourceTrigonometricFiveOutputAnalysisEuclideanLinearMap_covarianceEigenvalue_lower_of_det_lower
               hn e hdet i))
+  exact hfinite
+
+/-- The preceding finite-test estimate controls the full frozen residual by
+the orthonormal-test contraction. -/
+theorem measure_sourceInitialResidualL2Field_norm_le_of_trigonometricFiveRowGramDetLower
+    (target : RealTrigPolynomial) {n r : ℕ} (hn : n ≠ 0)
+    (e : NonAmplitudeEnvironment n r) {delta sigma u : ℝ}
+    (hdet : delta ≤ (sourceTrigonometricFiveOutputAnalysisRowGram e).det)
+    (hsigma : 0 < sigma) (hsigma_lower : sigma ^ 2 ≤ delta / 1875) :
+    (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+      {z | ‖target.sourceInitialResidualL2Field e
+        (initializationStandardizedOutputAmplitudeEuclideanVector n r z)‖ ≤ u} ≤
+      (ENNReal.ofReal ((√(2 * Real.pi) * sigma)⁻¹) * ENNReal.ofReal (2 * u)) ^ 5 := by
   calc
     (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
         {z | ‖target.sourceInitialResidualL2Field e
@@ -134,7 +147,8 @@ theorem measure_sourceInitialResidualL2Field_norm_le_of_trigonometricFiveRowGram
         exact
           (norm_sourceInitialAmplitudeOutputFiniteTestPostcompose_le_of_orthonormal
             trigonometricFiveTests orthonormal_trigonometricFiveTests _).trans hz
-    _ ≤ _ := hfinite
+    _ ≤ _ := target.measure_sourceInitialResidualL2FiniteTestField_norm_le_of_trigonometricFiveRowGramDetLower
+      hn e hdet hsigma hsigma_lower
 
 end RealTrigPolynomial
 
