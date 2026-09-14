@@ -4961,3 +4961,43 @@ environment, and the existing raw shell ledger consumes it unchanged.  This
 is only a probability-bookkeeping reuse: the quantitative high determinant
 lower tail itself, as well as all remaining scalar and stopped-path inputs,
 remains open.
+
+The next route is now sharper.  The raw two-coordinate direct-Taylor Gram is
+positive definite precisely when the literal adjoint target vectors are
+linearly independent, and nonzero determinant is therefore enough for its
+pointwise strict positivity.  A quantitative proof still needs a reference
+Gram with a positive determinant and a four-entry (or operator-norm)
+concentration estimate.  Those are the only new analytic ingredients needed
+to turn the existing finite determinant expansion, measurability, and
+high-to-raw ledger into a lower-tail theorem.
+
+There is also a necessary case split before that argument can prove the
+literal LaTeX theorem.  Its centered two-coordinate Gram has a zero direction
+for constant targets, whereas the theorem admits constants of norm one.  The
+nonconstant branch may use the Gram route after a positive target-coordinate
+certificate; the constant branch needs a one-dimensional output or bias
+certificate.  It cannot be silently treated as a positive two-by-two
+determinant event.
+
+For the stopped path, the old high-shell wrappers used the same relative
+error at initialization and on the moving ball.  Their own scalar transport
+inequality forces a zero movement allowance at any positive radius, so that
+route is vacuous.  The compiled replacement keeps an
+`initialRelativeError` strictly separate from `relativeError`.  The remaining
+deterministic calibration is exactly
+
+```text
+initialRelativeError * ceiling + 2 * movementCap
+  <= relativeError * (floor - movementCap),
+```
+
+together with the corresponding stricter projected-high source-shell budget.
+This is the shortest nonvacuous stopped-residual interface and prevents the
+future probability ledger from being built around an impossible event.
+
+Finally, the post-entry rate algebra is no longer a gap: the formalization
+has exact width cancellation for `etaInfinity` and derives the standard rate
+inequalities from displayed finite PL/spectral bounds.  Establishing those
+bounds in the manuscript regime, the determinant lower tail, the two
+distinct-error calibrations, and their joint event estimate remains the
+unconditional closure work.

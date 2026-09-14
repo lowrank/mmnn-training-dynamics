@@ -2878,3 +2878,48 @@ lake build MMNNTrain.InitializationDirectTaylorHighRawDeterminantProbability
 
 The current source inventory is **88,109** `MMNNTrain` lines, **186** facade
 lines, and **283** audit lines (**88,578 Lean lines** total).
+
+## Raw-Gram, scalar, and nonvacuous stopped-transport milestone
+
+The next economical audit closes three finite interfaces and removes one
+vacuous composition.  `RawGramTailCandidate.lean` identifies positive
+definiteness and nonzero determinant of the raw two-coordinate target Gram
+with linear independence of its two literal adjoint target vectors.  It also
+proves pointwise determinant nonnegativity and strict positivity from a
+nonzero determinant.  This is qualitative only: it does not provide the
+uniform positive threshold or probability lower tail still needed by the
+main theorem.
+
+`ManuscriptScalarCandidate.lean` discharges the exact width cancellation
+`etaInfinity * n = (log n)^(-M)` and its two immediate rate consequences.
+The remaining inputs are explicitly finite bounds on the actual PL or
+spectral coefficient; no such analytic bound is inferred here.
+
+`StoppedResidualCandidate.lean` proves that the three former same-error
+high-shell wrappers are impossible at a positive stopped radius: their
+transport scalar inequality forces the movement allowance to vanish.  The
+new `InitializationFullEntryCanonicalDistinctInitialHighShellHitting.lean`
+uses the already compiled initial-relative hitting interface with separate
+`initialRelativeError` and moving `relativeError`.  It reduces the future
+analysis to two explicit calibrations: a stricter source-shell budget for the
+initial error, and the distinct-error stopped-ball transport inequality.  It
+does not assert either calibration.
+
+Finally, the raw two-coordinate Gram is structurally degenerate for a
+constant target because the centered target direction vanishes.  Since the
+LaTeX theorem allows constant norm-one targets, its eventual proof must split
+off a one-dimensional constant-target branch (or include an additional bias
+coordinate); the present two-by-two determinant path cannot cover that case.
+
+All four changed modules passed targeted Lean `4.34.0-rc2` builds and axiom
+audits using standard axioms only:
+
+```sh
+lake build MMNNTrain.InitializationFullEntryCanonicalDistinctInitialHighShellHitting
+lake build MMNNTrain.ManuscriptScalarCandidate
+lake build MMNNTrain.RawGramTailCandidate
+lake build MMNNTrain.StoppedResidualCandidate
+```
+
+The current source inventory is **88,429** `MMNNTrain` lines, **186** facade
+lines, and **283** audit lines (**88,898 Lean lines** total).
