@@ -5162,6 +5162,13 @@ five-by-five deviation event costs exactly `50` such charges.  This leaves
 only the analytic uniform population-margin event and its probability; the
 finite concentration bookkeeping no longer needs new ideas.
 
+`InitializationOuterBiasFiberFiveInitializedMeasurability.lean` supplies the
+remaining initialization-law measurability interface through the already
+proved conditional distribution.  The next economical theorem should consume
+a stated uniform fiber-tail hypothesis on a measurable environment event;
+attempting to prove that hypothesis by more measure-theoretic rewriting would
+not address the actual analytic population-margin gap.
+
 ### Two-sided scalar concentration
 
 `FiniteEmpiricalMeanHoeffdingTwoSided.lean` now obtains the lower tail at the

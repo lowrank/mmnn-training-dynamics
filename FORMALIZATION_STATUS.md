@@ -3471,3 +3471,28 @@ lake build MMNNTrain.FiniteFiveGramTwoSidedUnion
 After this milestone, the committed source inventory is **90,330** `MMNNTrain`
 lines, **186** facade lines, and **283** audit lines (**90,799 Lean lines**
 total).
+
+## Initialized centered five-mode measurability milestone
+
+`InitializationOuterBiasFiberFiveInitializedMeasurability.lean` records that
+the actual initialized centered five-mode statistic is almost-everywhere
+measurable under the initialization law.  The proof reuses the exact
+conditional distribution rather than re-elaborating the large raw coordinate
+map.
+
+This is an event-interface fact, not an integrated tail: a uniform fiber-tail
+bound on a measurable environment event and the quantitative population margin
+remain the next analytic work.  No unconditional Gram/spectral event,
+first-kick shell/chord conclusion, stopped transport, or constant-target
+result is claimed; the unconditional main theorem remains unproved.
+
+The changed Lean module passed its targeted Lean `4.34.0-rc2` build and an
+axiom audit with only standard axioms:
+
+```sh
+lake build MMNNTrain.InitializationOuterBiasFiberFiveInitializedMeasurability
+```
+
+After this milestone, the committed source inventory is **90,361** `MMNNTrain`
+lines, **186** facade lines, and **283** audit lines (**90,830 Lean lines**
+total).
