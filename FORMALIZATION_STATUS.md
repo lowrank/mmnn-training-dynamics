@@ -2728,3 +2728,26 @@ lake build MMNNTrain.InitializationDirectTaylorRawJointProbability
 
 The current source inventory is **87,277** `MMNNTrain` lines, **186** facade
 lines, and **283** audit lines (**87,746 Lean lines** total).
+
+## Raw direct-Taylor projected-high-shell hitting milestone
+
+`InitializationFullEntryCanonicalRawTaylorHighShellHitting.lean` feeds the
+existing projected-high source shell directly into the raw direct-Taylor
+determinant route.  The shell supplies full entry, the residual floor, and the
+initial target-projection ratio; the compiled stopped-ball transport supplies
+the later ratio.  Thus a raw determinant lower bound and the named scalar
+calibrations give the exact paper-horizon `HitsBy` conclusion.
+
+The theorem is intentionally conditional: it does not prove the raw
+determinant lower-tail or any displayed scalar calibration.  Those are now the
+remaining inputs to a high-probability endgame, alongside their final ledger.
+The unconditional main theorem remains unproved.
+
+The changed Lean module passed its targeted Lean `4.34.0-rc2` build:
+
+```sh
+lake build MMNNTrain.InitializationFullEntryCanonicalRawTaylorHighShellHitting
+```
+
+The current source inventory is **87,388** `MMNNTrain` lines, **186** facade
+lines, and **283** audit lines (**87,857 Lean lines** total).

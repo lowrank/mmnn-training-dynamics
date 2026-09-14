@@ -4909,3 +4909,11 @@ intersection loses exactly the supplied raw determinant failure charge.  This
 does not estimate that charge or absorb the remaining scalar good events; it
 only fixes the eventual union-bound bookkeeping at the raw route's natural
 event boundary.
+
+The corresponding samplewise route is now complete.  Membership in the
+projected-high shell supplies the lower residual floor and initial
+target-projection ratio; intersecting it with the raw determinant event,
+together with the displayed deterministic scalar calibrations, proves the
+literal paper-horizon hit.  What remains is no longer a trajectory transport:
+it is the quantitative raw determinant lower tail and a proof that the exact
+scalar calibrations hold in the manuscript regime.
