@@ -4672,7 +4672,12 @@ adding more certificate wrappers:
    displayed `eta * H_ball <= 1` schedule holds.  What remains is to prove
    this segment containment and schedule uniformly over the accepted stopped
    trajectory; no persistence claim is being inferred from the initialization
-   caps alone.
+   caps alone.  The decoded-to-post-entry bridge is now also compiled: the
+   first kick costs exactly `etaKick * sqrt G`, so any actual post-entry
+   candidate certificate becomes a decoded-entry stopped-ball certificate of
+   radius `etaKick * sqrt G + rho`.  This already yields the actual initialized
+   run's one-step half descent under that certificate and the displayed scalar
+   schedule; it does not manufacture either hypothesis.
 2. Prove a residual-local covariance/PL certificate with a finite-width
    probability bound.  A finite output-feature covariance cannot be positive
    coercive on every ambient `Lp` vector, so an all-space center ridge is not

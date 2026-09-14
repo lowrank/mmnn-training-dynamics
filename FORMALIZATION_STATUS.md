@@ -1889,3 +1889,35 @@ lake build MMNNTrain.PopulationLossQuadraticCurvatureDescent
 lake build MMNNTrain.InitializationFullEntryStoppedBallCaps
 lake build MMNNTrain.InitializationFullEntryStoppedBallQuadraticDescent
 ```
+
+## Full-entry post-entry stopped-ball bridge milestone
+
+`InitializationFullEntryPostEntryBallBridge.lean` now connects the decoded
+full-entry center to the *actual* initialized post-entry run.  The first kick
+has exact Euclidean/Frobenius displacement at most
+
+```text
+etaKick * sqrt (fullEntryGradientNormSqCap).
+```
+
+Triangle inequality transfers every post-entry candidate ball to the decoded
+entry ball after adding that one displayed kick radius.  The existing identity
+between a forward candidate segment and its negative-time affine perturbation
+then discharges the stopped-ball Taylor interval without redoing calculus.
+Consequently a post-entry-centered candidate certificate and the explicit
+stopped-ball scalar schedule yield one-half descent for the actual next
+post-entry iterate of `initializedPopulationGradientRun`.
+
+This remains conditional on the post-entry candidate containment and scalar
+schedule at the chosen time.  In particular, it does not establish uniform
+trajectory containment, persistent curvature, the residual-local covariance
+event, its probability charge, or the analytic tail.  The unconditional main
+theorem remains unproved.
+
+The current source inventory is **82,497** `MMNNTrain` lines, **186** facade
+lines, and **283** audit lines (**82,966 Lean lines** total).  Targeted build
+passed with Lean `4.34.0-rc2`:
+
+```sh
+lake build MMNNTrain.InitializationFullEntryPostEntryBallBridge
+```
