@@ -1768,3 +1768,48 @@ lake build MMNNTrain.InitializationFullEntryCandidateCurvature
 lake build MMNNTrain.InitializationStoppedResidualLocalPL
 lake build MMNNTrain.PopulationLossCurvatureMargin
 ```
+
+## Quadratic curvature-envelope milestone
+
+`OuterPhaseDirectionalEnvelopeQuadratic.lean` replaces the previous rowwise
+`l1` phase estimate by finite Cauchy--Schwarz.  From the static row-energy
+bound `sum_i outerWeight k i ^ 2 <= E`, it proves
+
+```text
+outerPhaseDirectionalEnvelope k ^ 2 <= (n + 1) * E * trainableNormSq.
+```
+
+`NetworkFirstVariationUniformEnvelopeQuadratic.lean` and
+`NetworkSecondVariationUniformEnvelopeQuadratic.lean` then make the two
+uniform variation envelopes quadratic in the trainable direction under only
+scalar output-amplitude and row-energy caps.  Finally,
+`PopulationLossUniformCurvatureQuadratic.lean` combines them with the exact
+population second-variation formula.  For scalar residual cap `R`, output cap
+`U`, and row energy `E`, it supplies the named coefficient
+
+```text
+H = 4 * (n + 1) + 2 * (n * U * sqrt ((n + 1) * E))^2
+    + R * n * (2 * sqrt ((n + 1) * E)
+        + U * (sqrt ((n + 1) * E))^2)
+```
+
+such that uniform curvature is at most `H * trainableNormSq`.  Together with
+the previously compiled scalar bridge, `eta * H <= 1` now gives the exact
+one-half descent margin without a new analytic axiom.
+
+This is a deterministic finite-sum closure, not a stopped-path theorem: the
+remaining work is to produce those scalar caps and row energy uniformly along
+the accepted candidate segment, establish the schedule inequality, and join
+that event to residual-local PL and the tail/horizon probability ledger.  The
+unconditional main theorem remains unproved.
+
+The current source inventory is **81,733** `MMNNTrain` lines, **186** facade
+lines, and **283** audit lines (**82,202 Lean lines** total).  Targeted builds
+passed with Lean `4.34.0-rc2`:
+
+```sh
+lake build MMNNTrain.OuterPhaseDirectionalEnvelopeQuadratic
+lake build MMNNTrain.NetworkFirstVariationUniformEnvelopeQuadratic
+lake build MMNNTrain.NetworkSecondVariationUniformEnvelopeQuadratic
+lake build MMNNTrain.PopulationLossUniformCurvatureQuadratic
+```

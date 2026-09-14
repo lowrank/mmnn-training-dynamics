@@ -4658,10 +4658,13 @@ adding more certificate wrappers:
 1. Prove the scalar stopped-segment curvature margin from the explicit
    first/second-variation envelopes.  The true negative-time Taylor step and
    both moving caps are now compiled from base residual and coordinate caps.
-   The new scalar bridge reduces the task to a quadratic envelope domination
-   and `eta * H <= 1`.  What remains is the finite Cauchy--Schwarz/operator
-   calculation that makes this hold uniformly on the complete accepted
-   candidate segment.
+   Finite Cauchy--Schwarz now proves the quadratic domination itself at any
+   fixed point with scalar residual/output caps and a row-energy bound: the
+   named coefficient is
+   `4*(n+1) + 2*(n*U*sqrt((n+1)*E))^2 + R*n*(2*sqrt((n+1)*E) + U*(sqrt((n+1)*E)^2)`.
+   The scalar bridge reduces descent to `eta * H <= 1`.  What remains is to
+   obtain these caps, row energy, and that schedule inequality uniformly on
+   the complete accepted candidate segment.
 2. Prove a residual-local covariance/PL certificate with a finite-width
    probability bound.  A finite output-feature covariance cannot be positive
    coercive on every ambient `Lp` vector, so an all-space center ridge is not
