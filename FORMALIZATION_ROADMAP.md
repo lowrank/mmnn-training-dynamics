@@ -4673,3 +4673,11 @@ it helps spatial containment but cannot supply PL.  Likewise, the new
 pointwise second variation is only a calculus identity; it cannot be used as
 a Hessian bound until the population interchange and an explicit uniform
 envelope are proved.
+
+The first part of that interchange is now complete: the population-loss line
+derivative has the exact second-variation integral as its derivative at the
+base of every affine line, using compact domination on the unit
+time-by-source rectangle.  The remaining Hessian task is not another formal
+interchange wrapper.  It is an explicit bound, uniform after recentering over
+every accepted candidate fraction, for this concrete integral by the squared
+update norm.  Only that quantitative bound can feed the Taylor descent step.

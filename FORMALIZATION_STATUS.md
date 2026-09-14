@@ -1548,3 +1548,32 @@ lake build MMNNTrain.InitializedStoppedRegionPL
 lake build MMNNTrain.InitializedCandidateStepEnvelope
 lake build MMNNTrain.SecondVariation
 ```
+
+## Population second-variation interchange milestone
+
+`SecondVariationRegularity.lean` proves joint continuity of the affine-line
+outer phase, the literal network second variation, and the derivative of the
+squared-residual derivative.  `PopulationLossSecondVariation.lean` then uses
+the existing compact-rectangle domination theorem and Mathlib's dominated
+parametric-integral differentiation theorem to prove, at the base of every
+affine parameter line, that the explicit population-loss line derivative has
+derivative
+
+```text
+integral (firstVariation^2 + residual * secondVariation).
+```
+
+This is a genuine population-level second-derivative identity, not merely a
+pointwise calculation.  It is intentionally local and quantitative-free: no
+uniform-in-segment version, no upper bound by a stopped-ball Hessian constant,
+and no discrete Taylor/descent inequality is asserted.  Those are the next
+analytic obligations.
+
+The current source inventory is **79,470** `MMNNTrain` lines, **186** facade
+lines, and **283** audit lines (**79,939 Lean lines** total).  Targeted builds
+passed with Lean `4.34.0-rc2`:
+
+```sh
+lake build MMNNTrain.SecondVariationRegularity
+lake build MMNNTrain.PopulationLossSecondVariation
+```
