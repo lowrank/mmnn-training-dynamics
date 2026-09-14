@@ -55,27 +55,34 @@ recording precisely what they must prove.
 ## Line estimate and completion boundary
 
 This is a planning estimate, not evidence that the missing results hold.  The
-direct Lean modules currently total about 34,000 lines.  Reusing the existing
+direct Lean sources currently total **77,444** lines, including the 392-line
+finite stopped-prefix closure added in this milestone.  Reusing the existing
 finite-dimensional, measure-theoretic, and calculus results in Mathlib, the
-remaining quantified work is estimated at roughly 45,000--70,000 additional
-Lean lines: about 10--15k for the first-update shell, 12--20k for the
-population/empirical covariance and ridge comparison, 15--25k for the
-conditional all-order analytic field and outer response, 8--12k for the
-stopped-path Hessian/descent closure, and 3--5k for scalar selections and
-final wiring.  Thus a realistic end-to-end development is approximately
-80,000--105,000 lines before generated build artifacts.  This estimate can
-fall only if a directly applicable Mathlib theorem or a prior verified module
-replaces one of those quantitative arguments; it must not be interpreted as
-progress toward the theorem.
+remaining quantified work is still estimated at roughly 44,500--69,500
+additional Lean lines: about 10--15k for the first-update shell, 12--20k for
+the population/empirical covariance and ridge comparison, 15--25k for the
+conditional all-order analytic field and outer response, 7.5--11.5k for the
+uniform stopped-ball half-descent/PL estimates, and 3--5k for scalar
+selections and final wiring.  Thus a realistic end-to-end development is
+approximately 122,000--147,000 lines before generated build artifacts.  This
+estimate can fall only if a directly applicable Mathlib theorem or a prior
+verified module replaces one of those quantitative arguments; it must not be
+interpreted as progress toward the theorem.
 
 Measured by logical closure rather than lines, the project is presently about
-49% complete: the exact model, gradient/descent bridge, initialization law,
+53% complete: the exact model, gradient/descent bridge, initialization law,
 finite tail ledgers, compactified first-kick score factorization and mesh
-regularity, and certificate-to-hitting implication are compiled, but none of
-the four quantitative certificate providers (entry shell, covariance/ridge,
-conditional analytic outer field, stopped-path regularity) is complete.  In
-particular it is still below 50% toward an unconditional statement of
-`thm: main`.
+regularity, certificate-to-hitting implication, and the full finite
+candidate-prefix stopping induction are compiled.  In particular,
+`StoppedTrajectoryPrefix.lean` proves that local half descent gives the
+energy/radius bootstrap, local PL gives contraction through the exact paper
+horizon, and `InitializedStoppedPrefixCertificate.lean` exports that result
+to the actual initialized probability event.  None of the four quantitative
+certificate providers (entry shell, covariance/ridge, conditional analytic
+outer field, stopped-path regularity) is complete: the new bridge makes the
+remaining stopped-path obligation finite and spatial, but does not prove its
+uniform half-descent or positive-time PL hypotheses.  This is not yet an
+unconditional statement of `thm: main`.
 
 The finite tangent Gram kernel and its positive-semidefinite finite quadratic
 forms are now available without an operator-theory wrapper.  The next
