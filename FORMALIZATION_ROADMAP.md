@@ -4640,6 +4640,16 @@ target-Gram determinant lower tail nor the scalar radius comparison; it only
 removes the prior misuse of a small-ball upper bound as a likely high-shell
 event.
 
+The probability ledger now has an explicit joint endpoint for the two missing
+initialization conditions.  The high shell is intersected with the
+environment-only event that the direct-Taylor two-by-two target-Gram
+determinant is at least `d`, and the determinant failure charge is subtracted
+exactly once.  The trigonometric lower-residual and amplitude-energy charges
+are already composed into this statement.  What remains is not set algebra:
+one must prove measurability and a useful lower-tail estimate for that
+determinant event, then close the independent scalar and stopped-path
+conditions.
+
 ## Verification policy
 
 - Each modified Lean module is checked directly with its own `lake build`

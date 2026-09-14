@@ -2385,3 +2385,26 @@ lake build MMNNTrain.InitializationTargetProjectionDirectTaylorHighShellProbabil
 
 The current source inventory is **84,843** `MMNNTrain` lines, **186** facade
 lines, and **283** audit lines (**85,312 Lean lines** total).
+
+## Joint projected-high shell and target-Gram ledger
+
+`InitializationTargetProjectionDirectTaylorHighJointProbability.lean` names
+the environment-only event on which the direct-Taylor 2-by-2 target Gram has
+determinant at least `d`.  A measurable determinant event and its environment
+tail can now be intersected with the projected-high shell while charging that
+tail exactly once.  The concrete trigonometric lower-residual and
+amplitude-energy ledger is also composed into this joint event.
+
+This is the correct probability endpoint for the remaining Gram analysis.  It
+does not prove that the determinant event is measurable or likely; those are
+still the missing analytic target-Gram lower-tail results.  It also does not
+discharge the independent scalar and stopped-path dynamics hypotheses.
+
+The changed module passed its targeted Lean `4.34.0-rc2` build:
+
+```sh
+lake build MMNNTrain.InitializationTargetProjectionDirectTaylorHighJointProbability
+```
+
+The current source inventory is **85,000** `MMNNTrain` lines, **186** facade
+lines, and **283** audit lines (**85,469 Lean lines** total).
