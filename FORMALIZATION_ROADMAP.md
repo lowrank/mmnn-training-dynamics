@@ -4836,9 +4836,13 @@ first-kick and stopped-ball covariance transports.  Consequently it supplies
 both the literal post-kick gradient-energy lower form and local PL along a
 trainable stopped ball, with no hard spectral selector in either result.
 
+The trace is now no longer part of that closure: the raw covariance norm cap
+is `(1 + delta)^2`, so the resulting trace upper bound is deterministic.  The
+raw determinant event has also been isolated and reduced to four finite entry
+measurability statements, without any spectral-selector field.
+
 The remaining raw-route closure is genuinely analytic and probabilistic:
-construct a measurable lower-tail event for the finite raw Gram determinant
-(and its trace bound), prove the relative residual condition on the required
-stopped path, calibrate the scalar margins, and charge their joint failure
-probability.  These conditions have not been inferred from the new
-deterministic interfaces.
+prove a measurable lower-tail estimate for that finite raw Gram determinant,
+prove the relative residual condition on the required stopped path, calibrate
+the scalar margins, and charge their joint failure probability.  These
+conditions have not been inferred from the new deterministic interfaces.

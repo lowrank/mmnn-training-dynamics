@@ -2506,3 +2506,33 @@ lake build MMNNTrain.InitializationStoppedRawTaylorResidualLocalPL
 
 The current source inventory is **85,603** `MMNNTrain` lines, **186** facade
 lines, and **283** audit lines (**86,072 Lean lines** total).
+
+## Raw determinant-only analytic interface
+
+`TargetDirectTaylorCompressionTraceUpper.lean` proves that the uncut
+direct-Taylor covariance has norm at most `(1 + delta)^2`.  Its literal
+two-coordinate Gram therefore has trace at most
+`(1 + delta)^2 * (1 + centeredTargetL2Energy)`.  The determinant alone now
+gives the raw target coercivity and relative-residual covariance forms; no
+separate trace tail is required.
+
+`InitializationTargetProjectionDirectTaylorCompressionMeasurability.lean`
+defines the raw determinant event and reduces its Borel measurability to the
+four finite scalar Gram entries.  Unlike the old high-sector event, this
+reduction contains no spectral-projector selection.
+
+The remaining analytic input is a measurable lower-tail bound for that raw
+determinant, followed by the already-explicit relative-residual, scalar, and
+joint stopped-path closures.  The unconditional main theorem remains
+unproved.
+
+The changed modules passed their targeted Lean `4.34.0-rc2` builds:
+
+```sh
+lake build MMNNTrain.TargetDirectTaylorCompressionTraceUpper
+lake build MMNNTrain.TargetDirectTaylorCompressionResidual
+lake build MMNNTrain.InitializationTargetProjectionDirectTaylorCompressionMeasurability
+```
+
+The current source inventory is **85,893** `MMNNTrain` lines, **186** facade
+lines, and **283** audit lines (**86,362 Lean lines** total).

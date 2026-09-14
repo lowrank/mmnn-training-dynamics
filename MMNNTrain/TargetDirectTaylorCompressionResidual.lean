@@ -2,6 +2,7 @@ import MMNNTrain.OperatorQuadraticNearbyVector
 import MMNNTrain.OuterCovariancePL
 import MMNNTrain.TargetDirectTaylorCompressionGram
 import MMNNTrain.InitializationOutputCovarianceNorm
+import MMNNTrain.TargetDirectTaylorCompressionTraceUpper
 
 /-!
 The residual-local covariance interface for the uncut finite direct-Taylor
@@ -141,6 +142,33 @@ theorem normalizedOutputCovariance_lower_of_targetProjection_relativeResidual_of
     hn z M hdelta
     (fun a => target.directTaylorCompressionTargetGram_quadratic_lower_of_det_lower_trace_upper
       (nonAmplitudeEnvironmentTuple n r z) M hd hdet htrace hT a)
+    f epsilon hepsilon_nonneg hepsilon hcoefficient hresidual
+
+/-- The raw determinant alone gives the relative target-projection covariance
+lower form: its trace upper bound is now entirely deterministic. -/
+theorem normalizedOutputCovariance_lower_relativeResidual_ofRawTaylorDet_error
+    (target : RealTrigPolynomial) {n r : ℕ} (hn : n ≠ 0)
+    (z : InitializationCoordinate n r → ℝ) (M : ℕ) {delta d : ℝ}
+    (hdelta : ‖sourceInitialAmplitudeDirectTaylorEuclideanError
+      (nonAmplitudeEnvironmentTuple n r z) M‖ ≤ delta)
+    (hd : 0 ≤ d)
+    (hdet : d ≤
+      (target.directTaylorCompressionTargetGram (nonAmplitudeEnvironmentTuple n r z) M).det)
+    (f : Lp ℝ 2 normalizedIntervalMeasure) (epsilon : ℝ)
+    (hepsilon_nonneg : 0 ≤ epsilon) (hepsilon : epsilon < 1)
+    (hcoefficient : 0 ≤
+      d / ((1 + delta) ^ 2 * (1 + target.centeredTargetL2Energy) *
+        max 1 target.centeredTargetL2Energy) - (2 * delta + delta ^ 2))
+    (hresidual : ‖f - target.targetL2StarProjection f‖ ≤ epsilon * ‖f‖) :
+    (d / ((1 + delta) ^ 2 * (1 + target.centeredTargetL2Energy) *
+      max 1 target.centeredTargetL2Energy) - (2 * delta + delta ^ 2)) *
+        (1 - epsilon) ^ 2 * ‖f‖ ^ 2 - 2 * epsilon * ‖f‖ ^ 2 ≤
+      inner ℝ (normalizedOutputFeatureCovariance (decodeInitialization z).1
+        (decodeInitialization z).2 f) f := by
+  exact target.normalizedOutputCovariance_lower_of_targetProjection_relativeResidual_viaRawTaylor
+    hn z M hdelta
+    (fun a => target.directTaylorCompressionTargetGram_quadratic_lower_of_det_lower_of_error
+      hn (nonAmplitudeEnvironmentTuple n r z) M hdelta hd hdet a)
     f epsilon hepsilon_nonneg hepsilon hcoefficient hresidual
 
 /-- The raw direct-Taylor determinant certificate supplies the initial
