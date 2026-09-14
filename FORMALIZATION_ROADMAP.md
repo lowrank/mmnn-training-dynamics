@@ -5125,6 +5125,13 @@ uniform population-margin lemma.  Once those inputs exist, the already
 compiled finite `5 × 5` union and perturbation interfaces finish the
 finite-dimensional probability closure without determinant calculations.
 
+`InitializationOuterBiasFiberParametricConditionalLaw.lean` supplies the
+kernel half of that next step for every jointly measurable fiber functional.
+Thus the remaining probability-side interface is sharply limited to
+measurability of the named centered Gram deviation and a fiberwise tail
+uniform on a stated environment event; no new disintegration construction is
+needed.
+
 ### Two-sided scalar concentration
 
 `FiniteEmpiricalMeanHoeffdingTwoSided.lean` now obtains the lower tail at the

@@ -3323,3 +3323,29 @@ lake build MMNNTrain.InitializationOuterBiasFiberFiveGramTail
 After this milestone, the committed source inventory is **89,780** `MMNNTrain`
 lines, **186** facade lines, and **283** audit lines (**90,249 Lean lines**
 total).
+
+## Parametric outer-bias-fiber conditional-law milestone
+
+`InitializationOuterBiasFiberParametricConditionalLaw.lean` turns the
+complete outer-bias product law into an explicit conditional kernel for any
+jointly measurable functional of a frozen non-bias environment and the full
+phase vector.  It also identifies each kernel evaluation as the pushforward of
+the literal product-phase measure.  This is the economical bridge needed to
+integrate a measurable fiberwise tail without reproving conditional
+probability theory for each statistic.
+
+It does not provide the required joint measurability of the centered five-mode
+deviation, an unconditional tail, a uniform population margin, or a 25-entry
+union.  The first-kick shell/chord, stopped transport, and constant-target
+branches remain open; the unconditional main theorem remains unproved.
+
+The changed Lean module passed its targeted Lean `4.34.0-rc2` build and an
+axiom audit with only standard axioms:
+
+```sh
+lake build MMNNTrain.InitializationOuterBiasFiberParametricConditionalLaw
+```
+
+After this milestone, the committed source inventory is **89,862** `MMNNTrain`
+lines, **186** facade lines, and **283** audit lines (**90,331 Lean lines**
+total).
