@@ -3448,3 +3448,26 @@ lake build MMNNTrain.InitializationOuterBiasFiberFiveCenteredConditionalLaw
 After this milestone, the committed source inventory is **90,223** `MMNNTrain`
 lines, **186** facade lines, and **283** audit lines (**90,692 Lean lines**
 total).
+
+## Finite five-by-five two-sided-union milestone
+
+`FiniteFiveGramTwoSidedUnion.lean` converts separate upper and lower entrywise
+tails into the literal absolute-deviation event, then applies the existing
+finite union ledger.  A common one-sided charge `c` gives the exact
+five-by-five charge `50 * c`; unequal charges give `25 * (cUpper + cLower)`.
+
+This is still generic finite-event arithmetic.  It does not establish either
+one-sided MMNN tail, integrate a conditional kernel, or prove a population
+margin.  The first-kick shell/chord, stopped transport, and constant-target
+branches remain open; the unconditional main theorem remains unproved.
+
+The changed Lean module passed its targeted Lean `4.34.0-rc2` build and an
+axiom audit with only standard axioms:
+
+```sh
+lake build MMNNTrain.FiniteFiveGramTwoSidedUnion
+```
+
+After this milestone, the committed source inventory is **90,330** `MMNNTrain`
+lines, **186** facade lines, and **283** audit lines (**90,799 Lean lines**
+total).

@@ -5156,6 +5156,12 @@ module can therefore apply the existing event-local kernel integration lemma
 to a measurable environment event carrying a uniform fiber tail, rather than
 rebuilding a conditional-law argument.
 
+`FiniteFiveGramTwoSidedUnion.lean` completes the finite two-sided ledger:
+once common one-sided entry tails are available, the literal absolute
+five-by-five deviation event costs exactly `50` such charges.  This leaves
+only the analytic uniform population-margin event and its probability; the
+finite concentration bookkeeping no longer needs new ideas.
+
 ### Two-sided scalar concentration
 
 `FiniteEmpiricalMeanHoeffdingTwoSided.lean` now obtains the lower tail at the
