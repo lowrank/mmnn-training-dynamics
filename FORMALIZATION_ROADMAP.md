@@ -5029,3 +5029,20 @@ horizon.  The viable route is a one-coordinate lower tail for the normalized
 output-feature covariance on `oneL2`, followed by the existing covariance-to-
 gradient bridge and the same residual transport.  This lower tail is not yet
 available, so neither branch proves the unconditional main theorem.
+
+### Finite empirical covariance-tail bridge
+
+The next narrow probability module is now economical: the compiled
+`FiniteEmpiricalMeanHoeffding.lean` turns any finite independent family in a
+fixed interval into the exact centered empirical-sum upper tail.  To use it
+for the trigonometric five-mode Gram, first formalize the conditional joint
+row-pair law for `(outerBias k, outerWeight k)`.  Conditional on the shared
+hidden curve, apply the lemma to each of the 25 bounded products
+`q_i(k) * q_j(k)`.  A separate finite `Fin 5` perturbation lemma can then
+turn entrywise concentration around a supplied population Gram margin into
+the determinant event already consumed by the initialized entry ledger.
+
+Only the generic concentration step is compiled here.  The conditional
+product law, the population five-mode margin, the perturbation/union proof,
+and the uniform stopped-path and constant-target closures remain explicit
+work; no empirical MMNN covariance tail is claimed at this stage.

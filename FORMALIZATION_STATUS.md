@@ -2960,3 +2960,30 @@ lake build MMNNTrain.DirectTaylorGramDeterminantStabilityCandidate
 
 The current source inventory is **88,561** `MMNNTrain` lines, **186** facade
 lines, and **283** audit lines (**89,030 Lean lines** total).
+
+## Finite empirical Hoeffding core milestone
+
+`FiniteEmpiricalMeanHoeffding.lean` packages the exact bounded independent
+empirical-sum step needed by the five-mode row-Gram route.  It proves that
+centering a finite `iIndepFun` family preserves independence and then applies
+Mathlib's `HasSubgaussianMGF.measure_sum_ge_le_of_iIndepFun` with the literal
+Hoeffding variance proxy `((||b - a||_+ / 2)^2)`.  Thus a future conditional
+row-pair law can use one compiled lemma for every empirical covariance entry,
+without reproving centering or the MGF argument.
+
+This does not assert an MMNN tail estimate.  The next specialization still
+needs the measurable conditionally independent joint `(outerBias k,
+outerWeight k)` family, the bounded entry functions, a conditional population
+five-mode margin, and a finite perturbation/union argument.  The uniform
+shell/chord estimate and the separate one-dimensional constant-target branch
+remain open.  The unconditional main theorem remains unproved.
+
+The changed Lean module passed its targeted Lean `4.34.0-rc2` build and an
+axiom audit with only standard axioms:
+
+```sh
+lake build MMNNTrain.FiniteEmpiricalMeanHoeffding
+```
+
+The current source inventory is **88,602** `MMNNTrain` lines, **186** facade
+lines, and **283** audit lines (**89,071 Lean lines** total).
