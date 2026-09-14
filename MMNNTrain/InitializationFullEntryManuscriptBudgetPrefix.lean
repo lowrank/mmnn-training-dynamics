@@ -114,6 +114,9 @@ theorem
           Nat.add_comm, Nat.add_left_comm] using hdescent
   exact (haux t ht).1
 
+alias fullEntryManuscriptBudgetPrefix :=
+  fullEntryEvent_initializedPopulationGradientRun_postEntry_halfDescent_prefix_of_manuscriptBudget
+
 end
 
 end MMNNTrain

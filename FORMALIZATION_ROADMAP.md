@@ -4686,7 +4686,10 @@ adding more certificate wrappers:
    Thus it removes the circular finite-horizon energy assumption.  Its
    accepted-path, loss, tangent-margin, and scalar schedule remain the
    deterministic inputs; the theorem does not prove them uniformly or close
-   the residual-local PL and probability obligations.
+   the residual-local PL and probability obligations.  The same compiled
+   prefix now feeds the initialized stopped-prefix capture theorem at radius
+   `3 rho / 4`, so a positive-time residual-local PL condition gives the
+   exact paper-horizon `HitsBy` conclusion without another dynamics proof.
 2. Prove a residual-local covariance/PL certificate with a finite-width
    probability bound.  A finite output-feature covariance cannot be positive
    coercive on every ambient `Lp` vector, so an all-space center ridge is not

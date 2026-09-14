@@ -1968,3 +1968,27 @@ passed with Lean `4.34.0-rc2`:
 ```sh
 lake build MMNNTrain.InitializationFullEntryManuscriptBudgetPrefix
 ```
+
+## Full-entry manuscript-budget finite-hitting milestone
+
+`InitializationFullEntryManuscriptBudgetHitting.lean` feeds the compiled
+full-entry finite-prefix descent theorem into the existing initialized
+stopped-prefix capture theorem, with its radius instantiated as `3 rho / 4`.
+Consequently the full-entry event, entry and scalar prefix budget, candidate
+margin, explicit stopped-ball schedule, first-time capture-or-PL alternative,
+and positive-time residual-local PL input imply `HitsBy` at the exact paper
+horizon for the actual initialized run.  No second trajectory induction or
+post-horizon tail condition is introduced.
+
+The residual-local PL field, its persistence under the stopped path, and the
+probability event supporting all scalar inputs remain hypotheses.  This is a
+conditional deterministic first-hitting bridge; the unconditional main
+theorem remains unproved.
+
+The current source inventory is **82,752** `MMNNTrain` lines, **186** facade
+lines, and **283** audit lines (**83,221 Lean lines** total).  Targeted build
+passed with Lean `4.34.0-rc2`:
+
+```sh
+lake build MMNNTrain.InitializationFullEntryManuscriptBudgetHitting
+```
