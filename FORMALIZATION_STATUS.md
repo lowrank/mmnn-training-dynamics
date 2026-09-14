@@ -2232,3 +2232,33 @@ build passed with Lean `4.34.0-rc2`:
 ```sh
 lake build MMNNTrain.InitializationFullEntryCanonicalResidualLocalSelfDetHitting
 ```
+
+## Full-entry stopped-ball residual motion milestone
+
+`InitializationFullEntryResidualL2StoppedBallMovement.lean` proves a direct
+deterministic transport bound from a decoded full-entry initialization.  At a
+trainable Euclidean/Frobenius distance at most `R`, the outer-feature synthesis
+changes by at most
+
+```text
+n * R + n * A * (r * W * (n + 1) * R),
+```
+
+and the normalized residual changes by at most that quantity plus `R` for the
+output-bias displacement.  The proof uses the existing rowwise feature-motion
+and output-decomposition theorems; it introduces no probability or dynamics
+hypothesis.
+
+This is only a numerator/denominator transport ingredient.  It does not prove
+the initial relative target-projection event, a residual floor on the full
+stopped ball, the scalar inequality needed to preserve a relative ratio, or
+their probability estimate.  Thus the moving-residual condition and the
+unconditional main theorem remain open.
+
+The current source inventory is **84,045** `MMNNTrain` lines, **186** facade
+lines, and **283** audit lines (**84,514 Lean lines** total).  The targeted
+build passed with Lean `4.34.0-rc2`:
+
+```sh
+lake build MMNNTrain.InitializationFullEntryResidualL2StoppedBallMovement
+```

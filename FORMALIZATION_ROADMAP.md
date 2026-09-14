@@ -4768,3 +4768,19 @@ local transport converts a lower bound at the current residual, plus feature
 stability, directly to PL.  The remaining covariance task is to preserve the
 target-projection residual condition and quantify its good event along the
 stopped path, rather than to add another impossible all-space ridge wrapper.
+
+The decoded full-entry center now also has a compiled full-residual movement
+bound on every trainable stopped ball.  At raw radius `R`, its displacement is
+at most
+
+```text
+D(R) = R + n * R + n * A * (r * W * (n + 1) * R).
+```
+
+Consequently, the next economical deterministic bridge is clear: combine the
+initial lower residual floor with `D(R)` for a later lower floor, and combine
+an initial off-target residual bound with the projector contraction and twice
+`D(R)` for the later off-target numerator.  A scalar comparison between those
+two transported bounds would prove the present ballwise relative-residual
+condition.  This does not establish the initial event, the scalar comparison,
+or its probability; those are still the substantive moving-residual closure.
