@@ -4662,9 +4662,13 @@ adding more certificate wrappers:
    fixed point with scalar residual/output caps and a row-energy bound: the
    named coefficient is
    `4*(n+1) + 2*(n*U*sqrt((n+1)*E))^2 + R*n*(2*sqrt((n+1)*E) + U*(sqrt((n+1)*E)^2)`.
-   The scalar bridge reduces descent to `eta * H <= 1`.  What remains is to
-   obtain these caps, row energy, and that schedule inequality uniformly on
-   the complete accepted candidate segment.
+   On the literal full-entry event this is now closed for the first step:
+   `E = r*W^2`, the four-block gradient-norm cap gives a scalar first-variation
+   cap, and `eta * H_entry <= 1` proves one-half descent with no
+   gradient-dependent premise.  What remains is to obtain the corresponding
+   caps, row energy, and schedule inequality uniformly on the complete
+   accepted stopped candidate segment; the new theorem does not assert that
+   the initialization bounds persist after the first update.
 2. Prove a residual-local covariance/PL certificate with a finite-width
    probability bound.  A finite output-feature covariance cannot be positive
    coercive on every ambient `Lp` vector, so an all-space center ridge is not

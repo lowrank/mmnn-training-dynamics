@@ -63,6 +63,27 @@ theorem populationLossLineUniformCurvatureEnvelope_le_quadratic_trainableNormSq
       dsimp only [populationLossLineUniformCurvatureQuadraticConstant, phaseCap]
       ring
 
+/-- The explicit quadratic curvature coefficient is monotone in a nonnegative residual cap. -/
+theorem populationLossLineUniformCurvatureQuadraticConstant_mono_residualCap
+    (n : ℕ) (residualCap₁ residualCap₂ outputAmplitudeCap rowEnergy : ℝ)
+    (houtputAmplitudeCap : 0 ≤ outputAmplitudeCap)
+    (hresidualCap : residualCap₁ ≤ residualCap₂) :
+    populationLossLineUniformCurvatureQuadraticConstant n residualCap₁ outputAmplitudeCap
+        rowEnergy ≤
+      populationLossLineUniformCurvatureQuadraticConstant n residualCap₂ outputAmplitudeCap
+        rowEnergy := by
+  unfold populationLossLineUniformCurvatureQuadraticConstant
+  let base := 4 * ((n : ℝ) + 1) +
+    2 * ((n : ℝ) * outputAmplitudeCap * Real.sqrt (((n : ℝ) + 1) * rowEnergy)) ^ 2
+  let factor := 2 * Real.sqrt (((n : ℝ) + 1) * rowEnergy) +
+    outputAmplitudeCap * (Real.sqrt (((n : ℝ) + 1) * rowEnergy) ^ 2)
+  change base + residualCap₁ * (n : ℝ) * factor ≤ base + residualCap₂ * (n : ℝ) * factor
+  apply add_le_add_right
+  apply mul_le_mul_of_nonneg_right
+  · exact mul_le_mul_of_nonneg_right hresidualCap (Nat.cast_nonneg _)
+  · exact add_nonneg (mul_nonneg (by norm_num) (Real.sqrt_nonneg _))
+      (mul_nonneg houtputAmplitudeCap (sq_nonneg _))
+
 end
 
 end MMNNTrain

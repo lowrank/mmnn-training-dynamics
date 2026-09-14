@@ -1813,3 +1813,41 @@ lake build MMNNTrain.NetworkFirstVariationUniformEnvelopeQuadratic
 lake build MMNNTrain.NetworkSecondVariationUniformEnvelopeQuadratic
 lake build MMNNTrain.PopulationLossUniformCurvatureQuadratic
 ```
+
+## Full-entry static curvature-schedule milestone
+
+`InitializationFullEntryQuadraticCurvature.lean` derives the literal row
+energy `E = r * W^2` from the coordinatewise full-entry outer-weight cap and
+specializes the quadratic curvature theorem.  The curvature coefficient is
+also proved monotone in its nonnegative residual cap.
+
+`InitializationFullEntryStaticCurvatureSchedule.lean` removes the remaining
+gradient-dependent quantity from the first candidate-step schedule.  It names
+the full-entry base residual cap `R0`, four-block gradient-norm cap `G`, and
+the candidate amplitude cap `U = A + eta * R0`.  Finite Cauchy--Schwarz and
+the existing gradient-norm estimate prove the uniform first-variation cap
+
+```text
+F <= sqrt ((4 * (n + 1) + 2 * (n * U * sqrt ((n + 1) * r * W^2))^2) * G).
+```
+
+Consequently the candidate residual cap is the scalar `R0 + eta * F`, and
+`eta * H_entry <= 1` gives the exact one-half population-loss decrease for
+the first full-entry gradient step.  This is no longer a curvature or
+gradient-dependent hypothesis; it is a completely displayed scalar schedule
+condition in the entry parameters, width, and target coefficients.
+
+It is deliberately only a first-step result.  It does not prove that outer
+row energy, gradient caps, the same schedule, residual-local PL, or their
+probability event persist along a stopped trajectory.  The unconditional main
+theorem remains unproved.
+
+The current source inventory is **82,033** `MMNNTrain` lines, **186** facade
+lines, and **283** audit lines (**82,502 Lean lines** total).  Targeted builds
+passed with Lean `4.34.0-rc2`:
+
+```sh
+lake build MMNNTrain.PopulationLossUniformCurvatureQuadratic
+lake build MMNNTrain.InitializationFullEntryQuadraticCurvature
+lake build MMNNTrain.InitializationFullEntryStaticCurvatureSchedule
+```
