@@ -2101,3 +2101,27 @@ passed with Lean `4.34.0-rc2`:
 ```sh
 lake build MMNNTrain.InitializationFullEntryManuscriptBudgetCovarianceHitting
 ```
+
+## Full-entry residual-local determinant hitting milestone
+
+`InitializationFullEntryManuscriptBudgetResidualLocalHitting.lean` supplies
+the scalar hitting bridge from the existing determinant-certified
+target-projection PL theorem at each current residual.  Its coefficient uses
+the transported radius `etaKick * sqrt(gradientCap) + 3 rho / 4`, explicitly
+adding the first-kick displacement before applying the decoded-entry ball
+theorem.  This removes the unrealizable all-ambient-`L2` covariance premise
+from the positive-time route.
+
+The theorem still assumes uniform relative target-projection residual control
+on that transported ball, the determinant/direct-Taylor data, the separate
+time-zero capture-or-PL alternative, and all scalar calibrations.  Constructing
+and charging that moving good event remains the central analytic task; the
+unconditional main theorem remains unproved.
+
+The current source inventory is **83,315** `MMNNTrain` lines, **186** facade
+lines, and **283** audit lines (**83,784 Lean lines** total).  Targeted build
+passed with Lean `4.34.0-rc2`:
+
+```sh
+lake build MMNNTrain.InitializationFullEntryManuscriptBudgetResidualLocalHitting
+```
