@@ -4846,3 +4846,14 @@ prove a measurable lower-tail estimate for that finite raw Gram determinant,
 prove the relative residual condition on the required stopped path, calibrate
 the scalar margins, and charge their joint failure probability.  These
 conditions have not been inferred from the new deterministic interfaces.
+
+The raw route now also reaches the existing finite-horizon conclusion without
+duplicating the stopped-path dynamics proof.  A certificate-independent
+local-PL-to-hitting lemma handles the transported post-entry ball.  The uncut
+direct-Taylor determinant route instantiates it with the deterministic trace
+cap `(1 + delta)^2 * (1 + centeredTargetL2Energy)`, so the final conditional
+`HitsBy` theorem needs no separate trace event.  This isolates the actual
+remaining closure exactly: the raw determinant lower tail and its
+measurability, the transported relative-residual condition, all scalar
+calibrations (including time-zero capture-or-PL), and their joint failure
+charge.  None of those analytic or probabilistic inputs is claimed proved.

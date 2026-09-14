@@ -2536,3 +2536,31 @@ lake build MMNNTrain.InitializationTargetProjectionDirectTaylorCompressionMeasur
 
 The current source inventory is **85,893** `MMNNTrain` lines, **186** facade
 lines, and **283** audit lines (**86,362 Lean lines** total).
+
+## Raw determinant-to-hitting milestone
+
+`InitializationFullEntryManuscriptBudgetResidualLocalHitting.lean` now exposes
+the certificate-independent stopped-ball local-PL-to-`HitsBy` bridge.
+`InitializationStoppedRawTaylorResidualLocalPL.lean` instantiates the raw
+direct-Taylor stopped-ball PL form using the deterministic trace cap, so it
+requires no trace-tail premise.  Finally,
+`InitializationFullEntryRawTaylorResidualLocalHitting.lean` composes these
+results: a full-entry raw determinant lower bound, direct-Taylor error,
+relative target-projection control on the stopped ball, and the displayed
+scalar/entry conditions imply capture by the literal paper horizon.
+
+This is an end-to-end deterministic conditional bridge, not the main theorem.
+It leaves four independent closures open: measurability and a lower-tail bound
+for the raw determinant, stopped-path relative-residual transport, scalar
+calibration (including the entry alternative), and a joint probability ledger.
+
+The changed modules passed their targeted Lean `4.34.0-rc2` builds:
+
+```sh
+lake build MMNNTrain.InitializationFullEntryManuscriptBudgetResidualLocalHitting
+lake build MMNNTrain.InitializationStoppedRawTaylorResidualLocalPL
+lake build MMNNTrain.InitializationFullEntryRawTaylorResidualLocalHitting
+```
+
+The current source inventory is **86,133** `MMNNTrain` lines, **186** facade
+lines, and **283** audit lines (**86,602 Lean lines** total).
