@@ -4736,6 +4736,11 @@ determinant/margin, the moving residual condition, scalar calibration, and a
 joint event estimate.  The degree is logarithmic only for its fixed envelope;
 it is not yet tied to the manuscript's width-rate parameter choice.
 
+The high-Gram lower parameter is now the literal determinant itself, with its
+PSD nonnegativity supplied automatically.  This removes only tautological
+bookkeeping: a positive determinant large enough for the displayed margin is
+still an analytic and probabilistic obligation.
+
 The new upper envelope is deliberately only an upper bound on the gradient;
 it helps spatial containment but cannot supply PL.  Likewise, the new
 pointwise second variation is only a calculus identity; it cannot be used as

@@ -2213,3 +2213,22 @@ passed with Lean `4.34.0-rc2`:
 lake build MMNNTrain.InitializationFullEntryCanonicalResidualLocalHitting
 lake build MMNNTrain.InitializationFullEntryCanonicalResidualLocalLogDegreeHitting
 ```
+
+## Literal high-Gram determinant milestone
+
+`InitializationFullEntryCanonicalResidualLocalSelfDetHitting.lean` sets the
+auxiliary determinant lower bound equal to the literal direct-Taylor high-target
+Gram determinant.  Positive semidefiniteness supplies its nonnegativity, so the
+canonical lower-shell hitting route has no arbitrary `d <= det` field.
+
+What remains is substantive: a useful positive determinant/margin, the moving
+relative-residual condition, the scalar calibrations, and their joint
+probability estimate.  The unconditional main theorem remains unproved.
+
+The current source inventory is **83,853** `MMNNTrain` lines, **186** facade
+lines, and **283** audit lines (**84,322 Lean lines** total).  The targeted
+build passed with Lean `4.34.0-rc2`:
+
+```sh
+lake build MMNNTrain.InitializationFullEntryCanonicalResidualLocalSelfDetHitting
+```
