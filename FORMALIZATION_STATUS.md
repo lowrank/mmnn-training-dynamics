@@ -2291,3 +2291,25 @@ build passed with Lean `4.34.0-rc2`:
 ```sh
 lake build MMNNTrain.InitializationFullEntryResidualL2StoppedBallRelativeTransport
 ```
+
+## Canonical self-determinant initial-relative hitting milestone
+
+`InitializationFullEntryCanonicalResidualLocalSelfDetInitialRelativeHitting.lean`
+feeds the full-entry stopped-ball transport theorem directly into the literal
+high-Gram-determinant hitting route.  It replaces the previous universal
+moving-residual field by precisely an initial relative target-projection
+defect and the displayed scalar transport inequality at radius
+`etaKick * sqrt(gradientCap) + 3 rho / 4`.
+
+This is an interface reduction, not a probability proof: the initial defect,
+its scalar calibration, high-Gram/margin data, remaining dynamics scalars,
+and their joint good event remain genuine hypotheses.  The unconditional main
+theorem remains unproved.
+
+The current source inventory is **84,447** `MMNNTrain` lines, **186** facade
+lines, and **283** audit lines (**84,916 Lean lines** total).  The targeted
+build passed with Lean `4.34.0-rc2`:
+
+```sh
+lake build MMNNTrain.InitializationFullEntryCanonicalResidualLocalSelfDetInitialRelativeHitting
+```
