@@ -59,6 +59,9 @@ theorem
       target B A W etaKick etaInfinity rho hB hA hInfinity hKick hrho hstable t
   · exact hplSucc
 
+alias fullEntryScalarManuscriptBudgetHitting :=
+  fullEntryEvent_initializedPopulationGradientRun_captureBy_paperHorizon_of_scalarManuscriptBudget
+
 end
 
 end MMNNTrain

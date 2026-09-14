@@ -2059,3 +2059,23 @@ passed with Lean `4.34.0-rc2`:
 ```sh
 lake build MMNNTrain.InitializationFullEntryManuscriptBudgetScalarHitting
 ```
+
+## Full-entry manuscript-budget product-energy hitting milestone
+
+`InitializationFullEntryManuscriptBudgetScalarHittingPL.lean` replaces the
+remaining positive-time PL family in the scalar hitting bridge by one
+`ProductTangentKernelEnergyLowerOnTrainableBall` condition on the accepted
+`3 rho / 4` ball.  This is the exact conclusion supplied by the existing
+full-entry covariance lower-bound route, so no pointwise PL reproof is needed.
+
+Establishing that ballwise product-energy lower bound with its residual-local
+covariance event and probability charge remains the central analytic gap.
+The unconditional main theorem remains unproved.
+
+The current source inventory is **83,117** `MMNNTrain` lines, **186** facade
+lines, and **283** audit lines (**83,586 Lean lines** total).  Targeted build
+passed with Lean `4.34.0-rc2`:
+
+```sh
+lake build MMNNTrain.InitializationFullEntryManuscriptBudgetScalarHittingPL
+```

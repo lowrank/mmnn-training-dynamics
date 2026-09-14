@@ -4705,8 +4705,9 @@ adding more certificate wrappers:
    a valid target.  The compiled local transport instead needs a
    target-projection bound for the actual residual and stopped-path
    outer-feature stability.  The determinant route and exact ball transport
-   now compose into local PL; only the moving residual condition and its good
-   event are not yet supplied.
+   now compose into local PL, and the scalar hitting theorem consumes the
+   resulting ballwise product-tangent-energy lower bound directly.  Only the
+   moving residual condition and its good event are not yet supplied.
 3. Calibrate the full-entry tail degree at a useful width rate, then assemble
    the event charges, scalar horizon, and initialized first-hitting event.
 
