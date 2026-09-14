@@ -172,6 +172,7 @@ The modules below compile with Lean `v4.34.0-rc2` and Mathlib
 | Finite stopped-prefix first-hitting bridge | `StoppedTrajectoryPrefix.lean`, `InitializedStoppedPrefixCertificate.lean` | proved: a half-descent inequality valid only while the actual iterate is inside a radius ball telescopes to the exact weighted-energy bound and, by strong induction, keeps every iterate through a declared finite horizon in that ball. Local PL then gives a `PrefixOneStepDescent`, its standard power/exponential estimate, and capture at the exact `paperHorizon`; the initialized certificate exports this to `initializedMMNNPaperFirstHittingEvent` while retaining the existing time-zero capture-or-PL alternative. No estimate after that horizon is assumed. The remaining analytic input is exactly a measurable good event supplying the entry energy/radius budget, local half descent, and positive-time PL uniformly on the stopped ball; this row proves none of those inequalities. |
 | Finite stopped-region first-hitting bridge | `StoppedTrajectoryRegion.lean`, `InitializedStoppedRegionCertificate.lean` | proved: if half descent holds only at states satisfying both the true Euclidean/Frobenius radius bound and the entry-loss bound, a strong finite induction gives both invariants simultaneously through the exact horizon. The loss component follows from the nonnegative scheduled energy decrement, while the radius component uses the already proved telescoping energy budget. The local PL premise may consequently be restricted to that same stopped region, and the initialized certificate exports the first-kick entry alternative and this loss-aware local tail to `initializedMMNNPaperFirstHittingEvent`. No candidate segment, Hessian/Taylor estimate, or region-uniform PL inequality is asserted. |
 | Candidate-segment Taylor first-hitting bridge | `CandidateSegment.lean`, `CandidateTaylorDescent.lean`, `StoppedCandidateRegion.lean`, `InitializedCandidateTaylorCertificate.lean` | proved: the literal fractional simultaneous-GD segment has squared displacement exactly `s²` times the full update; an accepted `3 rho / 4` path budget plus a `rho / 10` step margin places every candidate point in the radius-`rho` ball. A Taylor endpoint inequality which structurally consumes that complete-segment fact, together with `2 etaInfinity H <= 1`, yields half descent. The finite stopped-region induction consequently gives the exact paper-horizon hit, and the initialized certificate transports the same event and failure charge. The new fields do not prove the candidate-step margin, the Hessian/Taylor inequality, or stopped-region PL. |
+| Candidate analytic reductions | `CandidateRadiusBudget.lean`, `CandidateStepMargin.lean`, `PopulationLossCandidateTaylor.lean`, `StoppedRegionPL.lean` | proved: the exact paper-radius ceiling arithmetic yields the strict accepted-path budget at exact entry energy; a squared gradient envelope gives the actual endpoint and all-fraction candidate-step margin; the literal population loss has the expected directional derivative on that candidate segment; and a uniform exact product-tangent-energy lower bound on the declared trainable ball gives concrete scheduled-run population-gradient PL there. These are reductions only: the entry-energy event, uniform tangent envelope/lower bound, Hessian remainder, and their probability charges remain unproved. |
 | Initialization Gaussian first and second moments | `InitializationMoments.lean`, `initialization_outerWeight_variance` | proved from Mathlib's exact Gaussian laws |
 | Initialization one-coordinate Gaussian tails | `InitializationTails.lean`, `initialization_outerWeight_measure_ge_le` | proved from Mathlib's sub-Gaussian MGF theorem; high-dimensional concentration remains open |
 | Initialization finite Gaussian row tails | `InitializationLinearTails.lean`, `initialization_outerWeight_row_weighted_measure_ge_le` | proved with its exact deterministic variance proxy |
@@ -268,13 +269,14 @@ The named certificate fields make the remaining work precise:
 
 - `ExactFirstHittingCertificate.on_good` still gives the all-time formulation,
   while `InitializedMMNNCandidateTaylorCertificate` is now the economical
-  finite-horizon alternative.  Its remaining fields are an entry energy and
-  strict accepted-radius budget, the one-candidate-step margin, a complete
-  candidate-segment Taylor/Hessian inequality, and positive-time PL only
-  through the displayed paper horizon.  The rate sandwich and the conversion
-  from complete-segment Taylor control to half descent are proved once; the
-  missing work is to establish those quantitative fields for the actual MMNN,
-  not to assume a post-horizon tail.
+  finite-horizon alternative.  Its strict-radius ceiling algebra is now
+  proved when its energy is the exact entry loss; its remaining work is the
+  random entry-energy event (and any transport from an upper energy bound), a
+  uniform gradient/tangent envelope giving the candidate margin, a complete
+  candidate-segment Hessian/Taylor inequality, and a uniform product-tangent
+  energy lower bound giving positive-time PL through the displayed horizon.
+  The rate sandwich and the conversion from complete-segment Taylor control
+  to half descent are proved once; no post-horizon tail is assumed.
 - `good_probability` must be obtained from the exact first-update/shell
   event, target parametrix and empirical ridge, conditional Gaussian split,
   and uniform spatial events.  It is not an assumed Gaussian theorem.

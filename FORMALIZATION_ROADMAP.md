@@ -55,7 +55,7 @@ recording precisely what they must prove.
 ## Line estimate and completion boundary
 
 This is a planning estimate, not evidence that the missing results hold.  The
-direct Lean sources currently total **78,270** lines, including the 1,218-line
+direct Lean sources currently total **78,677** lines, including the 1,218-line
 finite stopped-prefix, stopped-region, and candidate-segment closures.  Reusing the existing
 finite-dimensional, measure-theoretic, and calculus results in Mathlib, the
 remaining quantified work is still estimated at roughly 44,500--69,500
@@ -64,13 +64,13 @@ the population/empirical covariance and ridge comparison, 15--25k for the
 conditional all-order analytic field and outer response, 7.5--11.5k for the
 uniform stopped-ball half-descent/PL estimates, and 3--5k for scalar
 selections and final wiring.  Thus a realistic end-to-end development is
-approximately 122,000--147,000 lines before generated build artifacts.  This
+approximately 123,000--148,000 lines before generated build artifacts.  This
 estimate can fall only if a directly applicable Mathlib theorem or a prior
 verified module replaces one of those quantitative arguments; it must not be
 interpreted as progress toward the theorem.
 
 Measured by logical closure rather than lines, the project is presently about
-65% complete: the exact model, gradient/descent bridge, initialization law,
+75% complete: the exact model, gradient/descent bridge, initialization law,
 finite tail ledgers, compactified first-kick score factorization and mesh
 regularity, certificate-to-hitting implication, and the finite candidate
 stopped-region architecture are compiled.  In particular,
@@ -86,12 +86,17 @@ converts a complete-segment Taylor bound plus stability into half descent;
 and `StoppedCandidateRegion.lean` formalizes the manuscript's
 `3 rho / 4 + rho / 10 < rho` order before invoking Taylor.  Its exact
 paper-horizon capture theorem is exported to the initialized probability
-event by `InitializedCandidateTaylorCertificate.lean`.  None of the four
-quantitative certificate providers (entry shell, covariance/ridge,
-conditional analytic outer field, stopped-path regularity) is complete: the
-new interface still requires an actual candidate-step margin, a uniform
-Hessian/Taylor inequality, and positive-time PL on the stated region.  This
-is not yet an unconditional statement of `thm: main`.
+event by `InitializedCandidateTaylorCertificate.lean`.  The new analytic
+reduction layer supplies four literal bridges: `CandidateRadiusBudget.lean`
+proves the manuscript's strict `3 rho / 4` radius budget from its displayed
+entry-energy, logarithmic, and step-size scalars; `CandidateStepMargin.lean`
+turns a squared population-gradient envelope into the all-fraction candidate
+margin; `PopulationLossCandidateTaylor.lean` proves the exact first derivative
+of the population loss on that actual segment; and `StoppedRegionPL.lean`
+turns a uniform product-measure tangent-energy lower bound on the true ball
+into concrete population-gradient PL for the scheduled run.  None supplies
+the random entry event, the uniform tangent lower bound, or the Hessian/Taylor
+remainder bound.  This is not yet an unconditional statement of `thm: main`.
 
 The finite tangent Gram kernel and its positive-semidefinite finite quadratic
 forms are now available without an operator-theory wrapper.  The next
