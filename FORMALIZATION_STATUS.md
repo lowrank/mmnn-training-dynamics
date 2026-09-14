@@ -2166,3 +2166,22 @@ build passed with Lean `4.34.0-rc2`:
 ```sh
 lake build MMNNTrain.InitializationFullEntryPostEntryEnergy
 ```
+
+## Canonical-energy residual-local hitting milestone
+
+`InitializationFullEntryCanonicalEnergyResidualLocalHitting.lean` specializes
+the determinant-certified residual-local hitting theorem to the canonical
+post-entry cap.  Thus full entry and the scalar first-kick curvature condition
+now discharge the separate entry-energy premise in that route.
+
+The transported residual condition, determinant/direct-Taylor data, scalar
+budget, margin, and schedule calibrations remain explicit hypotheses.  No
+probability claim or unconditional main theorem is obtained.
+
+The current source inventory is **83,542** `MMNNTrain` lines, **186** facade
+lines, and **283** audit lines (**84,011 Lean lines** total).  The targeted
+build passed with Lean `4.34.0-rc2`:
+
+```sh
+lake build MMNNTrain.InitializationFullEntryCanonicalEnergyResidualLocalHitting
+```

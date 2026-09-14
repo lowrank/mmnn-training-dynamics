@@ -4724,6 +4724,11 @@ conditional input from the deterministic composition, but does not calibrate
 that scalar curvature inequality or any of the remaining residual-local and
 probabilistic conditions.
 
+The residual-local hitting theorem is now specialized to that same canonical
+cap, so downstream users no longer carry a separate pointwise post-entry
+energy field.  Its scalar budget and candidate-margin conditions use the cap
+literally; the moving residual and probability closures are unchanged.
+
 The new upper envelope is deliberately only an upper bound on the gradient;
 it helps spatial containment but cannot supply PL.  Likewise, the new
 pointwise second variation is only a calculus identity; it cannot be used as
