@@ -3087,3 +3087,31 @@ lake build MMNNTrain.FiniteEmpiricalMeanHoeffdingTwoSided
 After this milestone, the committed source inventory is **88,940** `MMNNTrain`
 lines, **186** facade lines, and **283** audit lines (**89,409 Lean lines**
 total).
+
+## Outer-bias fiber reassembly milestone
+
+`InitializationOuterBiasFiberReassembly.lean` now reconstructs an exact raw
+initialization sample from a complete non-bias environment and a full
+outer-bias vector.  It proves both projections, exact split/reassembly,
+compatibility with the zero-bias canonical lift, and joint measurability.  On
+that fixed fiber it gives the literal formula
+`sin (b k + outerBiasFiberPhaseOffset e k x)` for row `k`, hence proves that
+changing all bias entries away from `k` leaves that initialized feature
+unchanged.
+
+This removes the deterministic phase-fiber ambiguity, but it is not a
+coefficient integral, conditional concentration theorem, covariance tail, or
+population margin.  The finite five-mode union/perturbation, the actual
+first-kick shell/chord estimate, stopped transport, and constant-target branch
+remain open; the unconditional main theorem remains unproved.
+
+The changed Lean module passed its targeted Lean `4.34.0-rc2` build and an
+axiom audit with only standard axioms:
+
+```sh
+lake build MMNNTrain.InitializationOuterBiasFiberReassembly
+```
+
+After this milestone, the committed source inventory is **89,076** `MMNNTrain`
+lines, **186** facade lines, and **283** audit lines (**89,545 Lean lines**
+total).

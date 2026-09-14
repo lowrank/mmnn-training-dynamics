@@ -5085,9 +5085,13 @@ off-bias agreement identities, and establishes measurability.  It is the
 deterministic reassembly base for a future map from a fixed environment and a
 random bias vector to row-local trigonometric coefficients.
 
-The next phase-fiber module must prove that reassembly, show dependence on
-only the matching bias coordinate, and then lift it to finite coefficient
-integrals.  Those dependencies are not implicit in this zero-phase lift.
+`InitializationOuterBiasFiberReassembly.lean` now supplies that exact
+reassembly and proves the fixed-fiber phase and feature formula, including
+invariance under changes to bias coordinates away from the chosen row.  The
+next step is to lift that row-local formula through the finite coefficient
+integrals and expose usable bounded row statistics on the common bias fiber.
+This deterministic result by itself is neither a concentration estimate nor a
+population margin.
 
 ### Two-sided scalar concentration
 
