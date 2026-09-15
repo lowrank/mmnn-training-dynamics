@@ -3533,3 +3533,38 @@ lake build MMNNTrain.FiniteFiveGramMarginEvent
 After this milestone, the committed source inventory is **90,495** `MMNNTrain`
 lines, **186** facade lines, and **283** audit lines (**90,964 Lean lines**
 total).
+
+## Literal fiber-Gram margin closure milestone
+
+`InitializationOuterBiasFiberFiveGramFiberMargin.lean` now defines the actual
+width-rescaled five-mode row-Gram matrix and its product-phase fiber-mean
+matrix.  It identifies their difference with the already concentrated centered
+matrix, so the existing `50`-fold fixed-fiber Hoeffding charge is stated for
+the literal Gram-minus-mean bad event.  Given a fiber-mean quadratic lower
+margin as a hypothesis, it proves the `gamma - 5 * epsilon` actual quadratic
+margin and gives the same `50`-fold charge for failure of that transferred
+margin.
+
+`InitializationOuterBiasFiberParametricKernelMarkov.lean` also exposes the
+Markov property of the explicit parametric outer-bias kernel.  This supplies
+the finite and s-finite kernel instances required by the general integration
+interface, rather than leaving that absence as a typeclass gap.
+
+The direct initialized centered-entry integration was tested but deliberately
+not retained: converting the concrete kernel event back to its fiber measure
+still reached Lean's 200,000-heartbeat `isDefEq`/`whnf` limit and exposed an
+eager measurable-space synthesis issue.  No heartbeat limit was increased.
+The global tail, a quantitative uniform fiber-mean population margin, and all
+first-kick/stopped-dynamics/main-theorem conclusions therefore remain unproved.
+
+The two changed Lean modules passed targeted Lean `4.34.0-rc2` builds and
+axiom audits with only standard axioms:
+
+```sh
+lake build MMNNTrain.InitializationOuterBiasFiberFiveGramFiberMargin
+lake build MMNNTrain.InitializationOuterBiasFiberParametricKernelMarkov
+```
+
+After this milestone, the committed source inventory is **90,684** `MMNNTrain`
+lines, **186** facade lines, and **283** audit lines (**91,153 Lean lines**
+total).

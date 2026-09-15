@@ -5196,6 +5196,27 @@ probability are the substantive analytic gap.  Only after both are present can
 the `50`-charge event feed the `5 * epsilon` spectral margin and then the
 first-kick shell/chord route.
 
+### Literal fiber-Gram margin closure
+
+`InitializationOuterBiasFiberFiveGramFiberMargin.lean` completes the finite
+fixed-fiber chain without any additional probability estimates.  The
+width-rescaled literal row Gram minus its matrix of product-phase means is
+proved exactly equal to the centered matrix already controlled by the
+`50`-charge tail.  Thus a supplied quadratic lower bound for that fiber-mean
+matrix gives the literal empirical `gamma - 5 * epsilon` lower margin, and
+failure has the same Hoeffding charge.
+
+`InitializationOuterBiasFiberParametricKernelMarkov.lean` now exposes the
+Markov, hence finite and s-finite, structure of the exact parametric kernel.
+This removes the missing-instance obstruction to using the standard
+conditional-tail integration theorem.  A direct concrete implementation was
+attempted and removed when map-event conversion reached the 200,000-heartbeat
+limit; the next implementation task is therefore a short, separately
+factored ENNReal kernel-event lemma that avoids those raw `Measure.real` and
+map-preimage reductions.  This remains implementation work, distinct from the
+genuine analytic task of constructing a sufficiently likely environment event
+with a useful uniform fiber-mean margin.
+
 ### Two-sided scalar concentration
 
 `FiniteEmpiricalMeanHoeffdingTwoSided.lean` now obtains the lower tail at the
