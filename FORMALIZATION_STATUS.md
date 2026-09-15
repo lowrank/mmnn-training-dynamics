@@ -3685,3 +3685,46 @@ lake build MMNNTrain.InitializationOuterBiasFiberFiveInitializedGramMargin
 After this milestone, the committed source inventory is **91,380** `MMNNTrain`
 lines, **186** facade lines, and **283** audit lines (**91,849 Lean lines**
 total).
+
+## Canonical fiber-margin and residual-local coefficient milestone
+
+`InitializationOuterBiasFiberFiveInitializedFiberMeanMarginEvent.lean` turns
+the formerly arbitrary environment event in the initialized dynamic-center
+ledger into the literal event that the exact random fiber-mean matrix has
+quadratic lower margin `gamma`.  The matrix-valued center and this event are
+measurable: the lower-form condition is closed in the finite `5 × 5` matrix
+entries.  The ledger is consequently stated with exactly the canonical
+complement charge, not an opaque event parameter.
+
+`InitializationOuterBiasFiberFiveFiberMeanPSD.lean` also proves that the
+fiber-mean matrix is positive semidefinite.  It is an integral of the
+width-rescaled positive-semidefinite row Grams; this supplies no strictly
+positive margin, but records the precise deterministic baseline.
+
+On the separate direct-Taylor route,
+`InitializationFullEntryResidualLocalCoefficient.lean` proves that positivity
+of the already-required residual-local PL constant forces the determinant
+coefficient defining `qTail` to be nonnegative.
+`InitializationFullEntryCanonicalResidualLocalLogDegreeCoefficient.lean`
+therefore exports the canonical log-degree hitting theorem without its former
+redundant `hcoefficient` premise; every other hypothesis is unchanged.
+
+The remaining analytic gaps are still substantive: bound the complement of
+the canonical positive fiber-margin event, establish a fixed lower tail for
+the high target-Gram determinant, and prove the later stopped-trajectory
+Taylor/PL conditions.  This milestone does not assert any of these estimates
+or the unconditional main theorem.
+
+The four changed Lean modules passed targeted Lean `4.34.0-rc2` builds and
+axiom audits with only standard axioms:
+
+```sh
+lake build MMNNTrain.InitializationOuterBiasFiberFiveInitializedFiberMeanMarginEvent
+lake build MMNNTrain.InitializationOuterBiasFiberFiveFiberMeanPSD
+lake build MMNNTrain.InitializationFullEntryResidualLocalCoefficient
+lake build MMNNTrain.InitializationFullEntryCanonicalResidualLocalLogDegreeCoefficient
+```
+
+After this milestone, the committed source inventory is **91,806** `MMNNTrain`
+lines, **186** facade lines, and **283** audit lines (**92,275 Lean lines**
+total).

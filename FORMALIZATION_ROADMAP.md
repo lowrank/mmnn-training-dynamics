@@ -5278,6 +5278,26 @@ event `E`, prove the fiber-mean lower margin on `E`, and bound its complement.
 Nothing in this ledger supplies those three inputs, a deterministic population
 center, or any downstream first-kick or main-theorem conclusion.
 
+### Canonical fiber-margin event and coefficient cleanup
+
+The random fiber-mean lower-margin input now has one canonical, measurable
+form.  `InitializationOuterBiasFiberFiveInitializedFiberMeanMarginEvent.lean`
+defines the literal event on which every quadratic form of the exact
+initialized fiber-mean matrix is at least `gamma` times the Euclidean square.
+Its measurability follows from closedness in finite matrix space, and the
+dynamic Gram ledger is specialized to the complement of exactly this event.
+`InitializationOuterBiasFiberFiveFiberMeanPSD.lean` further shows that the
+fiber mean is positive semidefinite as an integral of positive-semidefinite
+row Grams.  A quantitative positive lower margin and a probability bound for
+the event's complement remain the genuine analytic task.
+
+There is also a small independent simplification on the direct-Taylor
+determinant route.  The positive residual-local PL constant already forces
+the determinant coefficient in `qTail` to be nonnegative.  The canonical
+log-degree hitting wrapper now derives that sign rather than assuming it.
+This saves one scalar premise but does not address the fixed high target-Gram
+lower tail or the uniform positive-time Taylor/PL tail.
+
 ### Two-sided scalar concentration
 
 `FiniteEmpiricalMeanHoeffdingTwoSided.lean` now obtains the lower tail at the
