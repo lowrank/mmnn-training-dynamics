@@ -142,6 +142,46 @@ theorem posSemidef_sourceTrigonometricFiveNormalizedRowFiberMeanMatrix
     exact integral_nonneg fun b ↦
       (posSemidef_sourceTrigonometricFiveWidthRescaledRowGramMatrix e b).dotProduct_mulVec_nonneg x
 
+/-- The trace of the exact product-phase fiber mean is at most `5n`. -/
+theorem trace_sourceTrigonometricFiveNormalizedRowFiberMeanMatrix_le_five_mul_width
+    {n r : ℕ} (hn : n ≠ 0)
+    (e : (Finset.univ \ initializationOuterBiasCoordinates n r :
+      Finset (InitializationCoordinate n r)) → ℝ) :
+    Matrix.trace (sourceTrigonometricFiveNormalizedRowFiberMeanMatrix e) ≤ 5 * (n : ℝ) := by
+  let _ : IsProbabilityMeasure fullPeriodUniformMeasure :=
+    IsProbabilityMeasure.mk fullPeriodUniformMeasure_univ
+  let _ : IsFiniteMeasure (outerBiasFiberPhaseMeasure n) := by
+    unfold outerBiasFiberPhaseMeasure
+    infer_instance
+  have hdiagonal (i : Fin 5) :
+      (∫ b, sourceTrigonometricFiveNormalizedRowSum e b i i
+        ∂outerBiasFiberPhaseMeasure n) ≤ (n : ℝ) := by
+    calc
+      (∫ b, sourceTrigonometricFiveNormalizedRowSum e b i i
+          ∂outerBiasFiberPhaseMeasure n) ≤ ∫ _b, (n : ℝ) ∂outerBiasFiberPhaseMeasure n := by
+        apply integral_mono_ae
+        · exact integrable_sourceTrigonometricFiveNormalizedRowSum hn e i i
+        · exact integrable_const _
+        · filter_upwards with b
+          unfold sourceTrigonometricFiveNormalizedRowSum
+          calc
+            ∑ k, sourceTrigonometricFiveNormalizedRowProduct e b i i k ≤
+                ∑ _k : Fin n, (1 : ℝ) :=
+              Finset.sum_le_sum fun k _ ↦
+                (le_abs_self _).trans (abs_sourceTrigonometricFiveNormalizedRowProduct_le_one
+                  hn e b i i k)
+            _ = (n : ℝ) := by simp
+      _ = (n : ℝ) := by
+        rw [integral_const]
+        simp [outerBiasFiberPhaseMeasure]
+  change (∑ i : Fin 5, ∫ b, sourceTrigonometricFiveNormalizedRowSum e b i i
+    ∂outerBiasFiberPhaseMeasure n) ≤ 5 * (n : ℝ)
+  calc
+    ∑ i : Fin 5, ∫ b, sourceTrigonometricFiveNormalizedRowSum e b i i
+        ∂outerBiasFiberPhaseMeasure n ≤ ∑ _i : Fin 5, (n : ℝ) :=
+      Finset.sum_le_sum fun i _ ↦ hdiagonal i
+    _ = 5 * (n : ℝ) := by norm_num
+
 end
 
 end MMNNTrain

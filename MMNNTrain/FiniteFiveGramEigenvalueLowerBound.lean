@@ -52,6 +52,52 @@ theorem eigenvalue_lower_fin_five_of_posSemidef_det_lower_trace_upper
     (div_le_iff₀ (pow_pos hT 4)).mpr (by simpa [mul_comm] using hprod)
   simpa only [eig, RCLike.ofReal_real_eq_id, id_eq] using heig_lower
 
+/-- A positive semidefinite real `5 × 5` matrix with determinant at least
+`d` and trace at most `T` has the corresponding quadratic-form margin. -/
+theorem quadratic_lower_fin_five_of_posSemidef_det_lower_trace_upper
+    (G : Matrix (Fin 5) (Fin 5) ℝ) (hG : G.PosSemidef) {d T : ℝ}
+    (hdet : d ≤ G.det) (htrace : G.trace ≤ T) (hT : 0 < T)
+    (x : Fin 5 → ℝ) :
+    (d / T ^ 4) * dotProduct x x ≤ dotProduct x (G.mulVec x) := by
+  let gamma : ℝ := d / T ^ 4
+  have heig (i : Fin 5) : gamma ≤ hG.isHermitian.eigenvalues i :=
+    eigenvalue_lower_fin_five_of_posSemidef_det_lower_trace_upper G hG hdet htrace hT i
+  let U := hG.isHermitian.eigenvectorUnitary
+  let D : Matrix (Fin 5) (Fin 5) ℝ :=
+    Matrix.diagonal (RCLike.ofReal (K := ℝ) ∘ hG.isHermitian.eigenvalues)
+  have hdiag_eq : D - gamma • 1 =
+      Matrix.diagonal (fun i => hG.isHermitian.eigenvalues i - gamma) := by
+    ext i j
+    by_cases hij : i = j <;> simp [D, hij]
+  have hdiag : (D - gamma • 1).PosSemidef := by
+    rw [hdiag_eq]
+    refine Matrix.PosSemidef.of_dotProduct_mulVec_nonneg
+      (Matrix.isHermitian_diagonal _) ?_
+    intro y
+    calc
+      0 ≤ ∑ i, (hG.isHermitian.eigenvalues i - gamma) * y i ^ 2 :=
+        Finset.sum_nonneg fun i _ => mul_nonneg (sub_nonneg.mpr (heig i)) (sq_nonneg _)
+      _ = star y ⬝ᵥ (Matrix.diagonal (fun i =>
+          hG.isHermitian.eigenvalues i - gamma)).mulVec y := by
+        simp [dotProduct, Matrix.mulVec, Matrix.diagonal]
+        apply Finset.sum_congr rfl
+        intro i _
+        ring
+  have hfactor : G - gamma • 1 = (U : Matrix (Fin 5) (Fin 5) ℝ) *
+      (D - gamma • 1) * star U := by
+    rw [hG.isHermitian.spectral_theorem]
+    simp only [U, D, Unitary.conjStarAlgAut_apply]
+    rw [mul_sub, mul_smul_comm, sub_mul, smul_mul_assoc]
+    simp [mul_assoc]
+  have hshift : (G - gamma • 1).PosSemidef := by
+    rw [hfactor]
+    exact (_root_.Matrix.IsUnit.posSemidef_star_right_conjugate_iff
+      (Unitary.isUnit_coe (U := U))).mpr hdiag
+  have hnonneg := hshift.dotProduct_mulVec_nonneg x
+  rw [Matrix.sub_mulVec, Matrix.smul_mulVec, Matrix.one_mulVec,
+    dotProduct_sub, dotProduct_smul] at hnonneg
+  simpa [gamma] using sub_nonneg.mp hnonneg
+
 end Matrix
 
 end

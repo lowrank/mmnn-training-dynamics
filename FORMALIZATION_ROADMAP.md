@@ -5328,3 +5328,39 @@ entry proof can therefore combine two compiled one-sided estimates instead of
 duplicating the MGF calculation.  The remaining work is still genuinely MMNN
 specific: a shared conditional row family, coefficient bounds, a finite union
 and perturbation transfer, and a positive population margin.
+
+### Fiber-mean determinant reduction and analytic pivot
+
+The existing exact outer-bias fiber route now has a fully explicit finite
+reduction.  The fiber mean is positive semidefinite, its trace is at most
+`5 * n`, and the reusable five-dimensional spectral theorem turns
+
+```text
+delta <= det(M_e)
+```
+
+into the lower quadratic margin `delta / (5 * n)^4`.  The initialized ledger
+therefore has the literal form
+
+```text
+P(actual Gram misses the transferred margin)
+  <= 50 * exp(-epsilon^2 / (2 * sum_k variance_k))
+     + P(det(M_e) < delta).
+```
+
+The determinant event is measurable.  No lower-tail estimate for it is
+claimed.  In fact, a fiber frozen at an arbitrary outer-weight environment can
+be rank-deficient, so a uniform positive determinant is structurally false.
+This reduction records exactly why extending the outer-bias-only fiber route
+is not the economical globalization path.
+
+The next analytic mainline should instead freeze only the common hidden/non-
+outer-row environment and retain each complete outer row `(W_k, B_k)` as an
+i.i.d. variable.  The empirical five-mode Gram can then be centered at its
+deterministic-given-environment population matrix, so 25 bounded scalar
+Hoeffding estimates control the actual matrix directly.  The remaining
+substantive theorem is a high-probability strictly positive `Fin 5` margin for
+that population matrix (the TeX `K_*`/finite-convergence argument), not a
+fiber-mean complement tail.  The existing row-law and Gaussian phase modules
+provide ingredients but not this combined-row concentration or population
+strictness theorem.

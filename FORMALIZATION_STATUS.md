@@ -3767,3 +3767,48 @@ lake build MMNNTrain.InitializationFullEntryCanonicalSelfDetDistinctInitialHighS
 After this milestone, the committed source inventory is **91,927** `MMNNTrain`
 lines, **186** facade lines, and **283** audit lines (**92,396 Lean lines**
 total).
+
+## Fiber-mean determinant reduction milestone
+
+`FiniteFiveGramEigenvalueLowerBound.lean` now supplies the reusable real
+`5 x 5` determinant/trace-to-quadratic-form theorem.  It diagonalizes a
+positive-semidefinite matrix and proves
+
+```text
+(d / T^4) * ||x||^2 <= x^T G x
+```
+
+from `d <= det G`, `trace G <= T`, and `0 < T`.
+`InitializationOuterBiasFiberFiveFiberMeanPSD.lean` proves the new explicit
+trace cap `trace M_e <= 5 * n` for the exact width-rescaled fiber mean.
+
+`InitializationOuterBiasFiberFiveFiberMeanDeterminantMargin.lean` therefore
+defines a measurable determinant event `E_delta` and proves the concrete
+reduction
+
+```text
+E_delta => M_e >= [delta / (5 * n)^4] I,
+P(actual Gram margin failure) <= 50 * exp(-epsilon^2 / (2 * sum variance_k))
+  + P(E_delta^c).
+```
+
+This is a deterministic/probability-ledger reduction only.  It does not prove
+that `E_delta` has high probability: an arbitrary frozen fiber can be
+rank-deficient, so its determinant tail is a genuine remaining random
+outer-weight problem.  The economical analytic mainline is consequently to
+condition on the shared non-outer-row environment and center directly at the
+complete-row population Gram, rather than attempting a uniform tail for every
+frozen outer-weight fiber.  The unconditional main theorem remains unproved.
+
+The changed Lean modules passed targeted Lean `4.34.0-rc2` builds and axiom
+audits with only standard axioms:
+
+```sh
+lake build MMNNTrain.FiniteFiveGramEigenvalueLowerBound
+lake build MMNNTrain.InitializationOuterBiasFiberFiveFiberMeanPSD
+lake build MMNNTrain.InitializationOuterBiasFiberFiveFiberMeanDeterminantMargin
+```
+
+After this milestone, the committed source inventory is **92,151** `MMNNTrain`
+lines, **186** facade lines, and **283** audit lines (**92,620 Lean lines**
+total).
