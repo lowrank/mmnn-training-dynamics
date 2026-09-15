@@ -5484,3 +5484,23 @@ Hoeffding theorem entrywise; no frozen-outer-weight determinant claim is
 needed or justified.  After that finite plumbing, the irreducible analytic
 obligation is the TeX `K_*`/finite-convergence proof of a sufficiently likely
 strictly positive complete-row `Fin 5` population margin.
+
+### Complete-row reference-convergence splice
+
+The determinant event can now be replaced, without introducing a matrix norm,
+by the exact finite convergence event supplied by the manuscript.  Continuity
+of `det` on real `Fin 5` matrices produces 25 positive coordinate tolerances
+around every reference `A` with `0 < det A`; entrywise closeness then gives
+`det A / 2 <= det(M)`.  The complete-row mean reference event is measurable,
+and the existing centered union ledger consequently yields
+
+```text
+P(actual Gram misses det(A) / (2 * (5 * n)^4))
+  <= 50 * exp(-epsilon^2 / (2 * sum_k variance_k))
+     + P(M is not entrywise close to A).
+```
+
+This is the narrowest remaining analytic interface.  It still requires a
+reference covariance with positive determinant and the TeX finite-covariance
+convergence tail for its 25 entries.  It neither proves either requirement nor
+the unconditional main theorem.

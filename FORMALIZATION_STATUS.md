@@ -3959,3 +3959,34 @@ finite `K_*`/population-strictness step in the TeX proof.
 After this milestone, the committed source inventory is **94,082** `MMNNTrain`
 lines, **186** facade lines, and **283** audit lines (**94,551 Lean lines**
 total).
+
+## Complete-row reference-convergence reduction milestone
+
+`FiniteFiveMatrixDeterminantStability.lean` now supplies the economical
+topological splice for a real `5 x 5` reference matrix `A` with `0 < det A`:
+there are 25 strictly positive entrywise tolerances `rho i j` such that an
+entrywise `rho`-close matrix has determinant at least `det A / 2`.  This uses
+continuity of the existing determinant, not a new matrix norm or a bespoke
+five-by-five determinant expansion.
+
+`InitializationOuterFeatureMatrixFiberFiveMeanReferenceMargin.lean` defines
+and proves measurable the corresponding complete-row product-mean event.  It
+then composes determinant stability with the existing centered 25-entry
+Hoeffding ledger.  For any supplied positive-determinant reference `A`, the
+literal initialized Gram failure event obeys
+
+```text
+P(actual Gram misses det(A) / (2 * (5 * n)^4))
+  <= 50 * exp(-epsilon^2 / (2 * sum_k variance_k))
+     + P(the complete-row mean is not entrywise rho-close to A).
+```
+
+The changed modules passed targeted Lean `4.34.0-rc2` builds and axiom audits
+with only standard axioms.  This does not construct `A`, prove `det A > 0`, or
+bound the new reference-event complement.  Those are exactly the manuscript's
+remaining finite-covariance convergence and strict `K_*` population-margin
+steps; the unconditional main theorem remains unproved.
+
+After this milestone, the committed source inventory is **94,243** `MMNNTrain`
+lines, **186** facade lines, and **283** audit lines (**94,712 Lean lines**
+total).
