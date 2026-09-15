@@ -3990,3 +3990,26 @@ steps; the unconditional main theorem remains unproved.
 After this milestone, the committed source inventory is **94,243** `MMNNTrain`
 lines, **186** facade lines, and **283** audit lines (**94,712 Lean lines**
 total).
+
+## Canonical complete-row population-reference milestone
+
+`InitializationOuterFeatureMatrixFiberFivePopulationReference.lean` now names
+the deterministic reference matrix as the unconditional expectation of the
+common-environment-dependent complete-row population mean.  Its entrywise
+identity with the unconditional expectation of the actual width-rescaled
+five-mode Gram is proved by the already compiled independence/product law and
+Mathlib's `integral_map` and Fubini theorem.  The proof uses the existing
+`[-1, 1]` row-summand bound to establish exactly the integrability that Fubini
+requires; it does not duplicate a concentration argument.
+
+The changed module passed its targeted Lean `4.34.0-rc2` build and axiom audit
+with only standard axioms.  This identifies the reference canonically but does
+not prove its positive determinant, identify its TeX limiting kernel, or bound
+the probability that the environment-dependent mean is entrywise close to it.
+Those finite-covariance convergence and strict-population-margin results remain
+the exact analytic gap before the existing determinant-transfer ledger can
+yield an unconditional initialized margin.
+
+After this milestone, the committed source inventory is **94,373** `MMNNTrain`
+lines, **186** facade lines, and **283** audit lines (**94,842 Lean lines**
+total).

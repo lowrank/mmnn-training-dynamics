@@ -5504,3 +5504,20 @@ This is the narrowest remaining analytic interface.  It still requires a
 reference covariance with positive determinant and the TeX finite-covariance
 convergence tail for its 25 entries.  It neither proves either requirement nor
 the unconditional main theorem.
+
+### Canonical complete-row population reference
+
+`InitializationOuterFeatureMatrixFiberFivePopulationReference.lean` removes an
+otherwise avoidable choice from the reference-convergence interface.  It defines
+the finite reference matrix to be the unconditional expectation of the
+environment-dependent complete-row population mean, and proves entrywise that
+this is the same as the unconditional expectation of the actual normalized
+five-mode Gram.  The proof reuses the exact independent complete-row product
+law and Mathlib Fubini; boundedness of the existing row summands supplies the
+needed integrability directly.
+
+This is an identification theorem only.  It does not calculate the reference
+as the manuscript's limiting `K_*`, establish a positive determinant, or prove
+the common-environment convergence tail.  The next economical proof target is
+therefore a finite, quantitative comparison of this named reference with the
+TeX covariance calculation, followed by its 25-entry probability estimate.
