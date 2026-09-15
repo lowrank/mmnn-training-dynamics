@@ -5392,6 +5392,32 @@ finite-convergence argument proving a high-probability strictly positive
 not itself prove the bounded summands, their Hoeffding tails, that population
 margin, a first-kick conclusion, or the unconditional main theorem.
 
+### Complete-row centered concentration and finite union
+
+The complete-row probability plumbing is now finished economically.
+`InitializationOuterFeatureMatrixFiberFiveCentered.lean` centers every
+width-rescaled five-mode entry at the exact product law of the complete rows,
+and proves the centered statistic is a sum of bounded independent row terms.
+It reuses the existing two-sided finite Hoeffding theorem rather than proving a
+new concentration inequality.
+
+`InitializationOuterFeatureMatrixFiberFiveConditionalLaw.lean` maps this row
+product law through the jointly measurable centered statistic and proves its
+conditional distribution given the common environment.  The kernel is Markov.
+The fixed-fiber and integrated ENNReal tails are then compiled in the two
+following modules, and `InitializationOuterFeatureMatrixFiberFiveInitializedEntrywiseTail.lean`
+takes the literal `Fin 5 × Fin 5` union.  The final bound is the expected
+`50 * exp(-epsilon^2 / (2 * sum_k variance_k))` charge for the absolute
+entrywise centered event.
+
+This closes finite concentration around the exact common-environment-dependent
+population matrix.  It does not establish a deterministic center, a positive
+population margin, a spectral event, a first-kick conclusion, or the main
+theorem.  The next genuine theorem remains the TeX `K_*`/finite-convergence
+argument: construct a sufficiently likely common-environment event on which
+that complete-row population matrix has a strictly positive `Fin 5` quadratic
+margin.
+
 ### Complete-row statistic interface
 
 The next finite interface is now compiled in

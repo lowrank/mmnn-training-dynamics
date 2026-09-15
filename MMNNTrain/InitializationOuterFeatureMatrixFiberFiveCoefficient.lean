@@ -88,6 +88,21 @@ theorem measurable_outerFeatureMatrixFiberTrigonometricFiveCoefficient
       (measurable_const.prodMk
         (measurable_pi_lambda _ fun _ ↦ measurable_id)))
 
+/-- The row-local coefficient is jointly measurable in the common environment
+and one complete phase/weight row. -/
+theorem measurable_uncurry_outerFeatureMatrixFiberTrigonometricFiveCoefficient
+    {n r : ℕ} (j : Fin 5) (k : Fin n) :
+    Measurable
+      (fun p : ((Finset.univ \ initializationOuterFeatureCoordinates n r :
+        Finset (InitializationCoordinate n r)) → ℝ) × (ℝ × (Fin r → ℝ)) ↦
+        outerFeatureMatrixFiberTrigonometricFiveCoefficient p.1 j k p.2) := by
+  apply (measurable_sourceTrigonometricFiveAnalysisCoefficient j k).comp
+  refine measurable_pi_lambda _ fun c ↦ ?_
+  exact (measurable_pi_apply (c : InitializationCoordinate n r)).comp
+    ((measurable_outerFeatureMatrixReassembly n r).comp
+      (measurable_fst.prodMk
+        (measurable_pi_lambda _ fun _ ↦ measurable_snd)))
+
 /-- The width-rescaled contribution of one complete outer row to a five-mode
 Gram entry on a fixed common-environment fiber. -/
 def outerFeatureMatrixFiberTrigonometricFiveNormalizedRowProduct {n r : ℕ}

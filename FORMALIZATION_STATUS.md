@@ -3885,3 +3885,43 @@ lake build MMNNTrain.InitializationOuterFeatureMatrixFiberFiveCoefficient
 After this milestone, the committed source inventory is **92,755** `MMNNTrain`
 lines, **186** facade lines, and **283** audit lines (**93,224 Lean lines**
 total).
+
+## Complete-row centered concentration and union milestone
+
+`InitializationOuterFeatureMatrixFiberFiveCentered.lean` now defines the
+exact product law of all complete outer rows `(B_k, W_k)`, the corresponding
+common-environment fiber mean, and its centered five-mode statistic.  The
+literal centered statistic is proved equal to the sum of its product-law
+centered row contributions.  Each contribution remains in `[-1, 1]`, so the
+existing generic two-sided Hoeffding theorem supplies both fixed-fiber tails.
+
+`InitializationOuterFeatureMatrixFiberFiveConditionalLaw.lean` gives the
+conditional distribution of the actual initialized statistic given the common
+environment, and proves its mapped row-product kernel Markov.  The kernel tail
+and integration modules convert the two fixed-fiber estimates into actual
+initialized one-entry ENNReal tails.  Finally,
+`InitializationOuterFeatureMatrixFiberFiveInitializedEntrywiseTail.lean`
+forms the literal union of all twenty-five absolute centered-entry events and
+proves the `50`-charge Hoeffding bound.
+
+The center is deliberately the exact complete-row population matrix depending
+on the common environment.  No lower margin for that matrix, complement tail
+for a good environment event, uncentered spectral bound, stopped-path result,
+or unconditional main theorem is claimed.  The remaining analytic tail is
+precisely the TeX `K_*`/finite-convergence population-strictness argument.
+
+The changed Lean modules passed targeted Lean `4.34.0-rc2` builds and axiom
+audits with only standard axioms:
+
+```sh
+lake build MMNNTrain.InitializationOuterFeatureMatrixFiberFiveCoefficient
+lake build MMNNTrain.InitializationOuterFeatureMatrixFiberFiveCentered
+lake build MMNNTrain.InitializationOuterFeatureMatrixFiberFiveConditionalLaw
+lake build MMNNTrain.InitializationOuterFeatureMatrixFiberFiveCenteredKernelTail
+lake build MMNNTrain.InitializationOuterFeatureMatrixFiberFiveInitializedTailENNReal
+lake build MMNNTrain.InitializationOuterFeatureMatrixFiberFiveInitializedEntrywiseTail
+```
+
+After this milestone, the committed source inventory is **93,416** `MMNNTrain`
+lines, **186** facade lines, and **283** audit lines (**93,885 Lean lines**
+total).
