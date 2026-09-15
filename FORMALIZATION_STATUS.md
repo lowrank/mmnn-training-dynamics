@@ -3812,3 +3812,39 @@ lake build MMNNTrain.InitializationOuterBiasFiberFiveFiberMeanDeterminantMargin
 After this milestone, the committed source inventory is **92,151** `MMNNTrain`
 lines, **186** facade lines, and **283** audit lines (**92,620 Lean lines**
 total).
+
+## Common-environment complete-row product-law milestone
+
+`InitializationOuterFeatureMatrixConditionalLaw.lean` now removes the
+structural conditioning defect of the outer-bias-only fiber.  It groups every
+outer phase and every outer-weight coordinate into one complete row
+`(B_k, W_k)`, proves that the whole row array is independent of the common
+complementary initialization environment, and gives its constant conditional
+law there.
+
+More specifically, the module proves that the raw complete rows are an
+`iIndepFun` family and that their array law is the finite product of the
+individual row-pair laws.  The proof reuses the existing full bias-vector and
+outer-weight-matrix product laws, then applies Mathlib's measurable
+equivalence between a row-pair array and a pair of arrays.  The conditional
+kernel is consequently rewritten in exactly this row-product form.
+
+This is the probability interface needed for the economical analytic route:
+given the common environment, each empirical five-mode Gram summand may now
+depend on its entire random pair `(B_k, W_k)`, while the `n` summands remain
+independent.  No complete-row Gram statistic, boundedness theorem, Hoeffding
+tail, deterministic-given-environment population matrix, or positive
+population margin has been proved in this module.  In particular, it does not
+bound the determinant tail of the earlier frozen outer-weight fiber, establish
+the first-kick/stopped-path branches, or prove the unconditional main theorem.
+
+The changed Lean module passed its targeted Lean `4.34.0-rc2` build and an
+axiom audit with only standard axioms:
+
+```sh
+lake build MMNNTrain.InitializationOuterFeatureMatrixConditionalLaw
+```
+
+After this milestone, the committed source inventory is **92,436** `MMNNTrain`
+lines, **186** facade lines, and **283** audit lines (**92,905 Lean lines**
+total).

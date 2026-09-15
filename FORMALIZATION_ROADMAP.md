@@ -5364,3 +5364,30 @@ that population matrix (the TeX `K_*`/finite-convergence argument), not a
 fiber-mean complement tail.  The existing row-law and Gaussian phase modules
 provide ingredients but not this combined-row concentration or population
 strictness theorem.
+
+### Common-environment complete-row product fiber
+
+`InitializationOuterFeatureMatrixConditionalLaw.lean` now supplies the exact
+probabilistic base for that mainline.  The union of all outer-bias and
+outer-weight coordinates is separated from one common complementary tuple;
+the resulting complete matrix of pairs `(B_k, W_k)` is independent of that
+tuple.  Its conditional kernel is constant and is identified with the finite
+product of its row-pair marginals.  The row-pair family is therefore an
+`iIndepFun` family under the initialization measure, not merely a collection
+of incompatible one-row conditional laws.
+
+The proof is deliberately economical: it reuses the already compiled product
+law of the full bias vector and that of the full outer-weight matrix, then
+uses Mathlib's `arrowProdEquivProdArrow` measure-preserving equivalence to
+reshape their product into a product of complete-row laws.  No custom
+grouping theorem for disjoint scalar coordinate blocks is introduced.
+
+The next implementation step is now clear and finite-dimensional.  Define
+the literal five-mode Gram entry as a measurable bounded function of the
+common environment and one complete row, invoke this `iIndepFun` law for its
+25 entries, and center at the corresponding complete-row population Gram.
+The remaining mathematical bottleneck is then the TeX `K_*`/
+finite-convergence argument proving a high-probability strictly positive
+`Fin 5` margin for that population matrix.  This product-law milestone does
+not itself prove the bounded summands, their Hoeffding tails, that population
+margin, a first-kick conclusion, or the unconditional main theorem.
