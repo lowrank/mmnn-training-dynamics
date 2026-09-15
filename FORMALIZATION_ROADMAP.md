@@ -5169,6 +5169,33 @@ a stated uniform fiber-tail hypothesis on a measurable environment event;
 attempting to prove that hypothesis by more measure-theoretic rewriting would
 not address the actual analytic population-margin gap.
 
+### Fiberwise simultaneous tail and margin-event closure
+
+`InitializationOuterBiasFiberFiveGramEntrywiseTail.lean` now consumes the
+twenty-five existing fixed-fiber scalar tails directly.  For the matrix of
+centered, width-rescaled Gram entries it gives the exact fixed-fiber failure
+charge
+`50 * exp (-epsilon^2 / (2 * sum_k boundedIntervalSubgaussianVariance (-1) 1))`.
+There is no new row algebra or determinant calculation left in the finite
+concentration step.
+
+`FiniteFiveGramMarginEvent.lean` records the matching deterministic event
+closure.  Given a population quadratic margin and the simultaneous entrywise
+estimate, failure of the transferred `gamma - 5 * epsilon` margin is contained
+in the same entrywise bad event; PSD additionally gives the eigenvalue form.
+This keeps the random estimate and deterministic perturbation loss in one
+literal event ledger.
+
+The remaining next theorem is now sharply specified: expose a finite/s-finite
+instance for the parametric outer-bias kernel (or prove a specialized
+integration lemma without unfolding its map), integrate this centered
+fiberwise tail, and prove a measurable environment event on which the
+unscaled fiber population Gram has a useful uniform lower margin.  The first
+item is an infrastructure issue; the population-margin construction and its
+probability are the substantive analytic gap.  Only after both are present can
+the `50`-charge event feed the `5 * epsilon` spectral margin and then the
+first-kick shell/chord route.
+
 ### Two-sided scalar concentration
 
 `FiniteEmpiricalMeanHoeffdingTwoSided.lean` now obtains the lower tail at the

@@ -3496,3 +3496,40 @@ lake build MMNNTrain.InitializationOuterBiasFiberFiveInitializedMeasurability
 After this milestone, the committed source inventory is **90,361** `MMNNTrain`
 lines, **186** facade lines, and **283** audit lines (**90,830 Lean lines**
 total).
+
+## Fiberwise five-mode concentration and margin-event milestone
+
+`InitializationOuterBiasFiberFiveGramEntrywiseTail.lean` packages the actual
+centered five-mode Gram entries into one `5 × 5` matrix on each frozen
+non-bias fiber.  Its literal simultaneous absolute-deviation bad event has
+the verified charge
+`50 * exp (-epsilon^2 / (2 * sum_k boundedIntervalSubgaussianVariance (-1) 1))`.
+The center is still the exact product-phase fiber mean, and the result is only
+a real-measure estimate on that one fiber.
+
+`FiniteFiveGramMarginEvent.lean` supplies the complementary deterministic
+closure: a supplied population quadratic lower margin, together with an
+entrywise `epsilon` estimate, gives the `gamma - 5 * epsilon` quadratic
+margin.  The corresponding quadratic-margin failure event is a subset of the
+entrywise bad event, and the same good event bounds every eigenvalue when the
+empirical matrix is PSD.
+
+Neither module evaluates the product-phase population matrix, integrates the
+fiber tail over initialization, or proves a positive population margin.  An
+attempted direct unconditional integration wrapper was not retained: the
+current parametric kernel does not expose the needed finite/s-finite instance,
+and its raw map pullback exceeded the local heartbeat budget.  Thus the
+unconditional Gram/spectral event, first-kick shell/chord conclusion, stopped
+transport, constant-target branch, and main theorem all remain unproved.
+
+The two changed Lean modules passed targeted Lean `4.34.0-rc2` builds and
+axiom audits with only standard axioms:
+
+```sh
+lake build MMNNTrain.InitializationOuterBiasFiberFiveGramEntrywiseTail
+lake build MMNNTrain.FiniteFiveGramMarginEvent
+```
+
+After this milestone, the committed source inventory is **90,495** `MMNNTrain`
+lines, **186** facade lines, and **283** audit lines (**90,964 Lean lines**
+total).
