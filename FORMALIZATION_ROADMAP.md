@@ -5521,3 +5521,12 @@ as the manuscript's limiting `K_*`, establish a positive determinant, or prove
 the common-environment convergence tail.  The next economical proof target is
 therefore a finite, quantitative comparison of this named reference with the
 TeX covariance calculation, followed by its 25-entry probability estimate.
+
+### Hermitian population-reference structure
+
+The named unconditional reference is now proved Hermitian by integrating the
+already established pointwise Hermitian identity of every complete-row fiber
+mean.  This makes the reference compatible with the existing finite spectral
+API without a duplicate covariance computation.  It does not add a positive
+eigenvalue or determinant claim: the TeX limiting-kernel identification and
+finite-covariance convergence tail are still the sole route to that margin.

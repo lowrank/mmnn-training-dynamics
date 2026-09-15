@@ -4013,3 +4013,21 @@ yield an unconditional initialized margin.
 After this milestone, the committed source inventory is **94,373** `MMNNTrain`
 lines, **186** facade lines, and **283** audit lines (**94,842 Lean lines**
 total).
+
+## Complete-row population-reference Hermitian milestone
+
+`InitializationOuterFeatureMatrixFiberFivePopulationReferenceHermitian.lean`
+proves that the canonical unconditional five-by-five reference is Hermitian.
+This follows directly by integrating the Hermitian identity already proved for
+each common-environment population mean; it introduces no separate covariance
+calculation.  The module passed its targeted Lean `4.34.0-rc2` build and axiom
+audit with only standard axioms.
+
+Hermitian structure is necessary for the later finite spectral route, but it
+does not imply a positive determinant or supply an eigenvalue margin.  The
+remaining analytic work is unchanged: identify the TeX `K_*` limit and prove
+the finite common-environment convergence tail that gives it a strict margin.
+
+After this milestone, the committed source inventory is **94,405** `MMNNTrain`
+lines, **186** facade lines, and **283** audit lines (**94,874 Lean lines**
+total).
