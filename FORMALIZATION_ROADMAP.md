@@ -5252,6 +5252,32 @@ spectral margin.  No deterministic population centering, lower margin,
 spectral event, first-kick conclusion, or main theorem follows from the new
 union bound alone.
 
+### Initialized dynamic fiber-mean margin ledger
+
+The finite-dimensional splice is now compiled without additional analytic
+assumptions.  `FiniteFiveGramDynamicCenterMarginEvent.lean` lets the center
+matrix depend on the initialized sample, while
+`InitializationOuterBiasFiberFiveInitializedGramMargin.lean` proves that the
+actual width-rescaled Gram minus its exact random fiber mean is precisely the
+frozen centered-entry union.  The existing unconditional `50`-charge tail
+therefore controls that actual dynamic-center event directly, not merely an
+abstract centered matrix.
+
+For any explicitly supplied environment event `E` on which the random
+fiber-mean matrix has quadratic lower margin `gamma`, the compiled ledger is
+
+```text
+P(actual Gram fails the gamma - 5 * epsilon margin)
+  <= 50 * exp (-epsilon^2 / (2 * sum_k variance_k)) + P(Eᶜ).
+```
+
+The exact frozen event is also null measurable under the initialization law.
+This completes the finite union/perturbation/probability bookkeeping and
+locates the missing analytic tail exactly: construct an appropriate measurable
+event `E`, prove the fiber-mean lower margin on `E`, and bound its complement.
+Nothing in this ledger supplies those three inputs, a deterministic population
+center, or any downstream first-kick or main-theorem conclusion.
+
 ### Two-sided scalar concentration
 
 `FiniteEmpiricalMeanHoeffdingTwoSided.lean` now obtains the lower tail at the

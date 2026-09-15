@@ -3638,3 +3638,50 @@ lake build MMNNTrain.InitializationOuterBiasFiberFiveInitializedEntrywiseTail
 After this milestone, the committed source inventory is **91,046** `MMNNTrain`
 lines, **186** facade lines, and **283** audit lines (**91,515 Lean lines**
 total).
+
+## Initialized dynamic fiber-mean margin ledger milestone
+
+`FiniteFiveGramDynamicCenterMarginEvent.lean` isolates the economical
+deterministic transfer that permits the center matrix to depend on the sample.
+On any supplied event carrying a quadratic lower bound for that center, a
+failure of the transferred `gamma - 5 * epsilon` margin is contained in the
+same finite entrywise-deviation event.
+
+`InitializationOuterBiasFiberFiveInitializedEntrywiseEventBridge.lean` and
+`InitializationOuterBiasFiberFiveInitializedEntrywiseMeasurability.lean`
+respectively identify the frozen initialized 25-entry union with the generic
+centered matrix event and prove its null measurability under the initialization
+law.  The latter correctly uses the existing a.e.-measurable entry API rather
+than claiming ambient set measurability.
+
+`InitializationOuterBiasFiberFiveInitializedGramMargin.lean` then identifies
+the actual initialized width-rescaled Gram matrix minus its random exact
+fiber-mean matrix with that frozen centered event.  Hence the already proved
+unconditional `50 * exp (-epsilon^2 / (2 * sum_k variance_k))` charge applies
+directly to the actual dynamic-center deviation event.  More importantly, for
+every explicitly supplied environment event `E` on which the fiber mean has
+the stated quadratic lower margin, Lean now proves the exact global ledger
+
+```text
+P(margin failure) <= 50 * exp (-epsilon^2 / (2 * sum_k variance_k)) + P(Eᶜ).
+```
+
+This is a conditional interface, not a population-margin theorem: no concrete
+event `E`, lower bound for the fiber mean on it, measurability of that future
+environment event, or upper bound for `P(Eᶜ)` has been proved here.  Thus no
+spectral, first-kick, stopped-dynamics, constant-target, or main-theorem claim
+is added.
+
+The four changed Lean modules passed targeted Lean `4.34.0-rc2` builds and
+axiom audits with only standard axioms:
+
+```sh
+lake build MMNNTrain.FiniteFiveGramDynamicCenterMarginEvent
+lake build MMNNTrain.InitializationOuterBiasFiberFiveInitializedEntrywiseEventBridge
+lake build MMNNTrain.InitializationOuterBiasFiberFiveInitializedEntrywiseMeasurability
+lake build MMNNTrain.InitializationOuterBiasFiberFiveInitializedGramMargin
+```
+
+After this milestone, the committed source inventory is **91,380** `MMNNTrain`
+lines, **186** facade lines, and **283** audit lines (**91,849 Lean lines**
+total).
