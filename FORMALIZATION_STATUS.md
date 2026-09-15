@@ -3925,3 +3925,37 @@ lake build MMNNTrain.InitializationOuterFeatureMatrixFiberFiveInitializedEntrywi
 After this milestone, the committed source inventory is **93,416** `MMNNTrain`
 lines, **186** facade lines, and **283** audit lines (**93,885 Lean lines**
 total).
+
+## Complete-row population determinant reduction milestone
+
+`InitializationOuterFeatureMatrixFiberFiveInitializedGramMargin.lean` first
+identifies the literal width-rescaled initialized five-mode Gram with the
+existing row-Gram, proves it positive semidefinite, and instantiates the
+generic dynamic-center ledger around the exact complete-row population mean.
+`InitializationOuterFeatureMatrixFiberFiveMeanMarginEvent.lean` registers its
+quadratic-margin event and the measurability needed to use it probabilistically.
+
+`InitializationOuterFeatureMatrixFiberFiveMeanPSD.lean` proves that the
+complete-row product population mean is positive semidefinite, by integrating
+the pointwise positive-semidefinite normalized row Grams, and that its trace
+is at most `5 * n`.  Finally,
+`InitializationOuterFeatureMatrixFiberFiveMeanDeterminantMargin.lean` reuses
+the generic five-dimensional determinant/trace theorem.  Its measurable event
+`delta <= det(M)` gives the margin `delta / (5 * n)^4`, yielding the literal
+ledger
+
+```text
+P(actual Gram misses that margin)
+  <= 50 * exp(-epsilon^2 / (2 * sum_k variance_k)) + P(delta > det(M)).
+```
+
+The four changed modules passed targeted Lean `4.34.0-rc2` builds and axiom
+audits with only standard axioms.  No positive determinant, determinant
+lower-tail estimate, stopped-path conclusion, or unconditional main theorem
+is asserted.  The sole new analytic obligation is to make this displayed
+complete-row population determinant event sufficiently likely, which is the
+finite `K_*`/population-strictness step in the TeX proof.
+
+After this milestone, the committed source inventory is **94,082** `MMNNTrain`
+lines, **186** facade lines, and **283** audit lines (**94,551 Lean lines**
+total).

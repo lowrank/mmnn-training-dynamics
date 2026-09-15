@@ -5392,6 +5392,47 @@ finite-convergence argument proving a high-probability strictly positive
 not itself prove the bounded summands, their Hoeffding tails, that population
 margin, a first-kick conclusion, or the unconditional main theorem.
 
+### Complete-row population determinant reduction
+
+The finite bridge to the TeX population-strictness argument is now complete.
+The actual initialized normalized Gram is definitionally the width-scaled
+five-mode row Gram, and its deviation from the complete-row product mean is
+the dynamic-center deviation already controlled by the 25-entry Hoeffding
+union.  This reuses the existing dynamic-center ledger rather than introducing
+an additional matrix perturbation proof.
+
+For every fixed common environment, the product population mean is formally
+positive semidefinite: its quadratic form is the integral of the quadratic
+forms of the pointwise normalized row Grams.  Its trace is at most `5 * n`.
+The existing generic `Fin 5` spectral result therefore converts
+
+```text
+delta <= det(M_env)
+```
+
+into the quantitative quadratic lower bound
+
+```text
+(delta / (5 * n)^4) * ||x||^2 <= x^T M_env x.
+```
+
+The determinant function and its threshold event are measurable.  Combining
+the preceding deterministic implication with the dynamic-center ledger gives
+
+```text
+P(actual Gram misses delta / (5 * n)^4)
+  <= 50 * exp(-epsilon^2 / (2 * sum_k variance_k))
+     + P(delta > det(M_env)).
+```
+
+This is deliberately a reduction, not a claimed lower-tail theorem.  The
+irreducible next analytic module must extract from the manuscript's
+`K_*`/finite-covariance convergence argument a concrete positive `delta` and
+a high-probability common-environment event on which the complete-row product
+mean has determinant at least `delta`.  Once that is supplied, no new
+entrywise concentration, PSD, trace, spectral, or event-measurability proof
+is needed to transfer it to the actual initialized Gram.
+
 ### Complete-row centered concentration and finite union
 
 The complete-row probability plumbing is now finished economically.
