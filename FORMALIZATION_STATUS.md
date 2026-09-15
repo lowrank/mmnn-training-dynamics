@@ -3728,3 +3728,42 @@ lake build MMNNTrain.InitializationFullEntryCanonicalResidualLocalLogDegreeCoeff
 After this milestone, the committed source inventory is **91,806** `MMNNTrain`
 lines, **186** facade lines, and **283** audit lines (**92,275 Lean lines**
 total).
+
+## Nonvacuous self-determinant stopped-path bridge milestone
+
+`InitializationFullEntryCanonicalSelfDetDistinctInitialHighShellHitting.lean`
+corrects the remaining self-determinant high-shell interface.  The older
+same-error handoff used its moving relative error also at initialization; its
+transport inequality is vacuous at positive stopped-ball movement.  The new
+theorem instead asks the source shell for the strictly smaller initial defect
+`relativeError / 2`.
+
+It derives the stopped-ball transport from the two concrete scalar checks
+
+```text
+B + n * A + coefficientSum <= 3 * residualFloor / 2,
+12 * movementCap <= relativeError * residualFloor.
+```
+
+It also reuses positive residual-local PL to derive the formerly explicit
+determinant-coefficient sign.  Therefore the proof is a nonvacuous
+deterministic handoff from the projected-high shell to `HitsBy`, without a
+new trajectory assumption or duplicate scalar algebra.
+
+The quantitative content is unchanged and remains open: the projected-high
+shell probability, a positive target-Gram determinant (or another covariance)
+tail, the two displayed scalar calibrations, and a uniform probability ledger.
+In particular, the self-determinant coefficient remains sample-dependent and
+does not prove the unconditional main theorem or the separate constant-target
+branch.
+
+The changed Lean module passed its targeted Lean `4.34.0-rc2` build and an
+axiom audit with only standard axioms:
+
+```sh
+lake build MMNNTrain.InitializationFullEntryCanonicalSelfDetDistinctInitialHighShellHitting
+```
+
+After this milestone, the committed source inventory is **91,927** `MMNNTrain`
+lines, **186** facade lines, and **283** audit lines (**92,396 Lean lines**
+total).

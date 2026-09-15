@@ -5298,6 +5298,28 @@ log-degree hitting wrapper now derives that sign rather than assuming it.
 This saves one scalar premise but does not address the fixed high target-Gram
 lower tail or the uniform positive-time Taylor/PL tail.
 
+### Nonvacuous self-determinant high-shell transport
+
+The self-determinant high-shell route now uses the correct two-error
+calibration.  A same-error entry-to-stopped-ball transport is vacuous once the
+movement allowance is positive, so the new
+`InitializationFullEntryCanonicalSelfDetDistinctInitialHighShellHitting.lean`
+feeds the shell into the existing self-determinant route with initial relative
+error `relativeError / 2`.  Its transport premise follows from the explicit
+entry-ceiling and movement checks
+
+```text
+B + n * A + coefficientSum <= 3 * residualFloor / 2,
+12 * movementCap <= relativeError * residualFloor.
+```
+
+Positive residual-local PL again discharges the redundant determinant
+coefficient sign.  This is the shortest nonvacuous deterministic
+stopped-trajectory handoff for the self-determinant alternative; it does not
+estimate the high shell, make `qTail` uniform, prove a positive determinant
+tail, or address the constant-target branch.  The mainline analytic route
+therefore remains the target-independent fiber-mean margin and its tail.
+
 ### Two-sided scalar concentration
 
 `FiniteEmpiricalMeanHoeffdingTwoSided.lean` now obtains the lower tail at the
