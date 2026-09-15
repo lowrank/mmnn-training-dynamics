@@ -5217,6 +5217,21 @@ map-preimage reductions.  This remains implementation work, distinct from the
 genuine analytic task of constructing a sufficiently likely environment event
 with a useful uniform fiber-mean margin.
 
+### Initialized centered entry tail
+
+The kernel event conversion is now factored and compiled.  The uniform
+conditional-tail corollary, the two ENNReal fiber-kernel bounds, and the
+Markov outer-bias kernel yield unconditional upper and lower Hoeffding tails
+for each actual initialized centered five-mode entry.  This removes both the
+missing-instance and heartbeat obstacles from the one-entry integration step.
+
+The next finite probability step is only a literal `Fin 5 × Fin 5` union for
+the initialized centered matrix.  It must retain the environment-dependent
+fiber mean as its center.  The following, genuinely analytic, step is to
+construct a sufficiently likely environment event on which that mean matrix
+has a useful uniform quadratic lower bound.  Only then can the compiled
+`5 * epsilon` transfer give a global spectral margin for the uncentered Gram.
+
 ### Two-sided scalar concentration
 
 `FiniteEmpiricalMeanHoeffdingTwoSided.lean` now obtains the lower tail at the

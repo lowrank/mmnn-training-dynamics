@@ -3568,3 +3568,37 @@ lake build MMNNTrain.InitializationOuterBiasFiberParametricKernelMarkov
 After this milestone, the committed source inventory is **90,684** `MMNNTrain`
 lines, **186** facade lines, and **283** audit lines (**91,153 Lean lines**
 total).
+
+## Initialized centered five-mode tail-integration milestone
+
+`ConditionalKernelTailIntegrationUniform.lean` gives the short global form of
+the existing conditional-kernel integration theorem.  It transports a bound
+holding on every kernel fiber directly to the unconditional target event.
+
+`InitializationOuterBiasFiberFiveCenteredKernelTail.lean` applies the
+rewrite-first ENNReal conversion to the explicit outer-bias kernel: both
+one-sided centered-entry events have the same fixed-fiber Hoeffding charge.
+`InitializationOuterBiasFiberFiveInitializedTailENNReal.lean` then combines
+that kernel result with the conditional distribution and its Markov interface.
+It proves unconditional initialization-law upper and lower tails for every
+one centered five-mode Gram entry, with no heartbeat increase and no raw
+`Measure.real` pullback in the final theorem.
+
+The center remains the random non-bias-environment-dependent product-fiber
+mean.  Thus this is not yet a 25-entry unconditional matrix event, a
+deterministic population-centered Gram tail, or a quantitative population
+margin.  Those items, followed by first-kick shell/chord and stopped dynamics,
+remain unproved; so does the main theorem.
+
+The three changed Lean modules passed targeted Lean `4.34.0-rc2` builds and
+axiom audits with only standard axioms:
+
+```sh
+lake build MMNNTrain.ConditionalKernelTailIntegrationUniform
+lake build MMNNTrain.InitializationOuterBiasFiberFiveCenteredKernelTail
+lake build MMNNTrain.InitializationOuterBiasFiberFiveInitializedTailENNReal
+```
+
+After this milestone, the committed source inventory is **90,863** `MMNNTrain`
+lines, **186** facade lines, and **283** audit lines (**91,332 Lean lines**
+total).
