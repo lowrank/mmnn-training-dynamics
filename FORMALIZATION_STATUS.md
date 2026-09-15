@@ -3848,3 +3848,40 @@ lake build MMNNTrain.InitializationOuterFeatureMatrixConditionalLaw
 After this milestone, the committed source inventory is **92,436** `MMNNTrain`
 lines, **186** facade lines, and **283** audit lines (**92,905 Lean lines**
 total).
+
+## Complete-row five-mode statistic milestone
+
+`InitializationOuterFeatureMatrixReassembly.lean` now gives the literal
+inverse of the common-environment/complete-row split: it reassembles the raw
+initialization coordinates from the common environment and an array of pairs
+`(B_k, W_k)`, is jointly measurable, and proves that row `k`'s initialized
+outer feature is unchanged when all other rows change.
+
+`InitializationOuterFeatureMatrixFiberFiveCoefficient.lean` uses that
+locality economically.  It defines the actual five-mode coefficient of one
+complete row by replacing every row with that pair, proves equality with the
+literal coefficient in an arbitrary reassembled or raw initialized sample,
+and proves measurability without repeating integral-measurability arguments.
+It then defines the width-rescaled five-mode Gram summand, proves its exact
+`[-1, 1]` Hoeffding bound using the existing source normalization lemma, and
+proves its `iIndepFun` law under the exact finite product of complete-row
+marginals.
+
+This is the concentration-ready interface for all 25 Gram entries.  It does
+not yet construct their product-kernel means, apply Hoeffding conditionally,
+assemble the finite union, or prove the required strictly positive
+complete-row population margin.  The first-kick shell/chord, stopped-path,
+and constant-target branches also remain open; the unconditional main theorem
+is unproved.
+
+The changed Lean modules passed targeted Lean `4.34.0-rc2` builds and axiom
+audits with only standard axioms:
+
+```sh
+lake build MMNNTrain.InitializationOuterFeatureMatrixReassembly
+lake build MMNNTrain.InitializationOuterFeatureMatrixFiberFiveCoefficient
+```
+
+After this milestone, the committed source inventory is **92,755** `MMNNTrain`
+lines, **186** facade lines, and **283** audit lines (**93,224 Lean lines**
+total).

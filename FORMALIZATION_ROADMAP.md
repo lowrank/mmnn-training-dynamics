@@ -5391,3 +5391,29 @@ finite-convergence argument proving a high-probability strictly positive
 `Fin 5` margin for that population matrix.  This product-law milestone does
 not itself prove the bounded summands, their Hoeffding tails, that population
 margin, a first-kick conclusion, or the unconditional main theorem.
+
+### Complete-row statistic interface
+
+The next finite interface is now compiled in
+`InitializationOuterFeatureMatrixReassembly.lean` and
+`InitializationOuterFeatureMatrixFiberFiveCoefficient.lean`.  The former
+reassembles every raw initialization sample from the common environment and
+its complete row array `(B_k, W_k)`, and proves row-locality of the literal
+outer sine feature.  The latter uses a constant-row reassembly to name the
+actual five-mode coefficient of one complete row.  This avoids a duplicate
+integral-measurability proof while retaining both the random outer phase and
+the random outer weights in the row variable.
+
+For each pair of test indices it now supplies the literal normalized summand
+
+```text
+n * c_i(B_k, W_k) * c_j(B_k, W_k),
+```
+
+its `[-1, 1]` bound, its equality with the raw initialized coefficient, and
+the exact `iIndepFun` theorem under the complete-row product law.  Thus the
+next module can define the product-kernel center and apply the existing finite
+Hoeffding theorem entrywise; no frozen-outer-weight determinant claim is
+needed or justified.  After that finite plumbing, the irreducible analytic
+obligation is the TeX `K_*`/finite-convergence proof of a sufficiently likely
+strictly positive complete-row `Fin 5` population margin.
