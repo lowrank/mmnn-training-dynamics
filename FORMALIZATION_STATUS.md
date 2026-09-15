@@ -3602,3 +3602,39 @@ lake build MMNNTrain.InitializationOuterBiasFiberFiveInitializedTailENNReal
 After this milestone, the committed source inventory is **90,863** `MMNNTrain`
 lines, **186** facade lines, and **283** audit lines (**91,332 Lean lines**
 total).
+
+## Initialized simultaneous centered-entry tail milestone
+
+`FiniteFiveGramEntrywiseUnionENNReal.lean` supplies the native-`ENNReal`
+version of the reusable finite-union ledger: the literal `5 × 5` union costs
+the sum of its `25` entry charges, hence `25 * c` under a uniform bound.  It
+also specializes this statement to the generic Gram-entry deviation event.
+
+`InitializationOuterBiasFiberFiveInitializedEntrywiseTail.lean` applies that
+ledger to the actual initialized centered five-mode entries.  Its frozen
+literal bad event is the union over all `Fin 5 × Fin 5` entries of deviations
+from the exact environment-dependent product-phase fiber means.  It proves
+the unconditional initialization-law charge
+`50 * exp (-epsilon^2 / (2 * sum_k boundedIntervalSubgaussianVariance (-1) 1))`.
+The frozen event wrapper prevents the large MMNN expression from being
+unfolded during polymorphic unification; the proof explicitly unfolds it once
+and then uses Mathlib's finite union bound.
+
+This is not a concentration bound around a deterministic population matrix,
+and it does not prove a positive quadratic or spectral margin.  In particular,
+the needed sufficiently likely environment event giving a uniform lower bound
+for the fiber-mean matrix is still analytic work.  The first-kick shell/chord,
+stopped transport, constant-target branch, and unconditional main theorem
+remain unproved.
+
+The two changed Lean modules passed targeted Lean `4.34.0-rc2` builds and
+axiom audits with only standard axioms:
+
+```sh
+lake build MMNNTrain.FiniteFiveGramEntrywiseUnionENNReal
+lake build MMNNTrain.InitializationOuterBiasFiberFiveInitializedEntrywiseTail
+```
+
+After this milestone, the committed source inventory is **91,046** `MMNNTrain`
+lines, **186** facade lines, and **283** audit lines (**91,515 Lean lines**
+total).

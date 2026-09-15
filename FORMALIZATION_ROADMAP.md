@@ -5232,6 +5232,26 @@ construct a sufficiently likely environment event on which that mean matrix
 has a useful uniform quadratic lower bound.  Only then can the compiled
 `5 * epsilon` transfer give a global spectral margin for the uncentered Gram.
 
+### Initialized simultaneous centered-entry tail
+
+The initialized finite union is now compiled in native `ENNReal`.  The
+generic `FiniteFiveGramEntrywiseUnionENNReal.lean` interface costs `25 * c`
+for one uniform entry charge, and the actual initialized centered event costs
+`50` such one-sided Hoeffding charges.  Its center is deliberately still the
+exact product-phase fiber mean determined by the non-bias initialization
+environment.  A frozen event alias keeps this literal MMNN union inexpensive
+to elaborate while the proof explicitly unfolds it before applying the
+standard finite union bound.
+
+The remaining probability-side work is no longer a finite-union issue.  The
+next meaningful theorem must construct a measurable, sufficiently likely
+environment event on which the fiber-mean `5 × 5` Gram matrix has a useful
+uniform quadratic lower bound.  On that event the existing `5 * epsilon`
+perturbation interface transfers the compiled centered tail to an uncentered
+spectral margin.  No deterministic population centering, lower margin,
+spectral event, first-kick conclusion, or main theorem follows from the new
+union bound alone.
+
 ### Two-sided scalar concentration
 
 `FiniteEmpiricalMeanHoeffdingTwoSided.lean` now obtains the lower tail at the
