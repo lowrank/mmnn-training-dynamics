@@ -97,7 +97,7 @@ keeping the displayed charges small.
 ## Line estimate and completion boundary
 
 This is a planning estimate, not evidence that the missing results hold.  The
-direct Lean sources currently total **116,406** lines, including the finite
+direct Lean sources currently total **116,536** lines, including the finite
 stopped-prefix, stopped-region, candidate-segment, and full-entry
 manuscript-budget closures.  Reusing the existing
 finite-dimensional, measure-theoretic, and calculus results in Mathlib, the
@@ -107,7 +107,7 @@ the population/empirical covariance and ridge comparison, 15--25k for the
 conditional all-order analytic field and outer response, 7.5--11.5k for the
 uniform stopped-ball half-descent/PL estimates, and 3--5k for scalar
 selections and final wiring.  Thus a realistic end-to-end development is
-approximately 163,906--192,906 lines before generated build artifacts.  This
+approximately 164,036--193,036 lines before generated build artifacts.  This
 estimate can fall only if a directly applicable Mathlib theorem or a prior
 verified module replaces one of those quantitative arguments; it must not be
 interpreted as progress toward the theorem.
@@ -7204,3 +7204,33 @@ positive covariance floor `lambda`, relative residual error at most
 error split or prove the coefficient sign after the scalar tail is available.
 The required relative residual event, the probability union with the tail,
 and all first-kick/stopped-path estimates remain separate.
+
+### Completed substep: constant-mode raw-residual event ledger
+
+`InitializationConstantModeRawResidualEvents.lean` names the exact bad event
+for the desired homogeneous raw-residual covariance lower form and the exact
+relative-residual bad event.  It proves the former is contained in the union
+of the positive scalar constant-covariance lower-tail event and that named
+relative-residual event.  Thus the rank-one argument has no hidden logical
+transition from a scalar covariance floor to an arbitrary raw residual.
+
+`InitializationConstantModeRawResidualTail.lean` composes this containment,
+the existing positive-level selector, and real-measure subadditivity.  It
+selects positive scalar-tail parameters and bounds the raw covariance bad
+event by the one-coordinate compactified-grid/Hoeffding charge plus exactly
+the measure of the relative-residual bad event.  This is an honest union
+ledger, not a claim that either total charge is subunit or that the relative
+residual is high probability.  The latter event, moving covariance, target
+entry, and adaptive stopped-GD estimates remain open.
+
+Targeted Lean `4.34.0-rc2` verification passed:
+
+```text
+lake env lean MMNNTrain/InitializationConstantModeRawResidualEvents.lean
+lake build MMNNTrain.InitializationConstantModeRawResidualEvents
+lake env lean MMNNTrain/InitializationConstantModeRawResidualTail.lean
+lake build MMNNTrain.InitializationConstantModeRawResidualTail
+```
+
+The narrow axiom audit checked four declarations across the two modules and
+reported only `propext`, `Classical.choice`, and `Quot.sound`.

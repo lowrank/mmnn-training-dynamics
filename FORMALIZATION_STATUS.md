@@ -6010,6 +6010,26 @@ lake build MMNNTrain.InitializationOuterFeatureMatrixFiberGaussianChordRelativeB
 The local axiom audit checked the module's four public declarations and found
 only `propext`, `Classical.choice`, and `Quot.sound`.
 
+## Constant-mode raw-residual event ledger
+
+`InitializationConstantModeRawResidualEvents.lean` formally separates the
+rank-one constant-mode handoff into its two literal failures: insufficient
+scalar covariance in `oneL2`, or relative residual error from `a * oneL2`.
+Outside both events, the prior positive-relative theorem yields the desired
+positive homogeneous raw covariance form.
+
+`InitializationConstantModeRawResidualTail.lean` transfers the selected
+positive scalar tail through this union.  Its probability upper bound is the
+existing compactified-grid plus one centered-Hoeffding charge, followed by
+the measure of the named relative-residual bad event.  It establishes no
+probability estimate for that final event, no subunit budget, and no moving
+or stopped-path covariance claim; those are still necessary for the
+unconditional first-hitting theorem.
+
+Targeted Lean `4.34.0-rc2` source checks and module builds passed for both
+new files.  The narrow axiom audit covered their four declarations and found
+only `propext`, `Classical.choice`, and `Quot.sound`.
+
 ## Scalar constant-mode covariance lower tail
 
 `InitializationConstantModeDirectTail.lean` gives a shorter literal route
