@@ -45,6 +45,17 @@ theorem centeredTargetL2Energy_pos_of_exists_nonzero_positiveCoefficient
         Finset.sum_pos' (fun i _ => sq_nonneg (target.sine i))
           ⟨k, Finset.mem_univ _, sq_pos_of_ne_zero hsin⟩
 
+/-- Positive centered energy has a nonzero positive Fourier coefficient. -/
+theorem exists_nonzero_positiveCoefficient_of_centeredTargetL2Energy_pos
+    (target : RealTrigPolynomial)
+    (henergy : 0 < target.centeredTargetL2Energy) :
+    ∃ k : Fin target.degree,
+      target.cosine k.succ ≠ 0 ∨ target.sine k ≠ 0 := by
+  by_contra hcoeff
+  push Not at hcoeff
+  rw [centeredTargetL2Energy_eq_positiveFrequencyEnergy] at henergy
+  simp [hcoeff] at henergy
+
 /-- The preceding finite coefficient condition supplies the nonzero-energy
 hypothesis used by the diagonal Gram parametrix. -/
 theorem centeredTargetL2Energy_ne_zero_of_exists_nonzero_positiveCoefficient

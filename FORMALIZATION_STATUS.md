@@ -6090,6 +6090,53 @@ it or a numerical determinant floor.  Its targeted source check, module build,
 and audit of six declarations passed under Lean `4.34.0-rc2`, with only
 `propext`, `Classical.choice`, and `Quot.sound`.  No full-project build ran.
 
+## Raw two-row target-reference route
+
+The fixed-fiber-mean route above would require a target-specific strict
+positive-definiteness argument for the Gaussian-chord kernel. The new raw
+route avoids that analytic detour. It is valid on the nonconstant branch
+`0 < centeredTargetL2Energy`; the constant-target branch still needs its own
+output-bias treatment.
+
+`TargetCenteredEnergyCoefficient.lean` now proves the converse coefficient
+selection: positive centered energy yields a nonzero positive-frequency
+cosine or sine coefficient. `TargetCenteredFourierCorrelation.lean` converts
+that coefficient into a nonzero centered-target Fourier correlation and gives
+the explicit near-identity correlation error bound. Consequently, a small
+enough near-identity scale preserves the selected nonzero correlation.
+
+`InitializationNearIdentityTwoRowWidthWitness.lean` defines the corresponding
+raw sample at every width `2 + m` and rank `1 + s`: row zero is exactly the
+constant feature, row one is the selected near-identity sine or cosine mode,
+and all extra rows and hidden coordinates vanish. Its compact frequency,
+phase, and outer-bias coordinates are interior, so the exact product law
+supports every scale in `(0, 1)`.
+
+The reference bridge is now entirely literal.
+`InitializationOuterFeatureMatrixFiberTargetBasisTestPopulationReferenceActualWitness.lean`
+identifies the deterministic two-target reference with the initialization-law
+mean of the actual bounded raw Gram and proves that a positive-measure raw
+determinant event makes the reference positive definite. The companion raw
+witness module proves continuity, openness, and the support lift, exporting
+`det_targetBasisTestPopulationReference_pos_of_interior_rawTargetGram`.
+Finally, the existing rank-decaying relative determinant tail now accepts an
+arbitrary positive deterministic reference determinant, rather than only the
+older fixed-mean witness interface.
+
+The only unformalized step in this route is finite algebra, not a new analytic
+claim: factor the raw Gram of the two-row sample as its two-column analysis
+minor times its transpose, simplify the zero extension, and identify its
+determinant as a positive normalization factor times the square of the
+selected correlation. Once that lemma is added, the compiled support and raw
+reference bridge will give strict deterministic reference positivity for every
+nonconstant target. A numerical determinant margin, the direct-Taylor
+comparison, compatible tail calibration, and stopped-GD closure remain open.
+
+Targeted Lean `4.34.0-rc2` source checks and a multi-target build passed for
+the six edited/new modules only. The narrow audit of their six end-to-end
+declarations reported only `propext`, `Classical.choice`, and `Quot.sound`.
+No full-project build ran.
+
 ## Direct-Taylor global random-center tail milestone
 
 `InitializationOuterFeatureMatrixFiberDirectTaylorTargetNormCap.lean` replaces

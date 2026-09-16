@@ -52,10 +52,34 @@ recording precisely what they must prove.
    analytic modules are proved can the source theorem be exported with no
    certificate hypotheses.
 
+## Current economical target-reference subpath
+
+For a nonconstant target, reference positivity now follows a raw two-row
+route rather than a fixed-fiber Gaussian-kernel strict-PD route:
+
+1. Select a nonzero positive-frequency Fourier coefficient from positive
+   centered target energy.
+2. Use a near-identity hidden coordinate and one outer sine/cosine row to
+   retain a nonzero centered-target correlation at a small positive scale.
+3. Pair that row with an exactly constant row, zero-extend it to width
+   `2 + m` and rank `1 + s`, and use interior compact coordinates for support.
+4. Factor the literal raw two-target Gram as a two-column analysis minor times
+   its transpose. Its determinant is a positive normalization factor times
+   the square of the selected correlation.
+5. Lift the open positive raw-determinant event through the exact finite
+   product support theorem, then apply the compiled raw-Gram-to-reference
+   Fubini/PSD bridge and the existing rank-decaying determinant tail.
+
+Steps 1--3 and the support, Fubini, PSD, and tail interfaces are compiled.
+Step 4 is the remaining finite `Fin` reindexing and determinant calculation;
+it is intentionally kept separate from the later direct-Taylor and stopped-GD
+analytic certificates. This route applies only to positive centered energy;
+the normalized constant-target branch needs a separate output-bias argument.
+
 ## Line estimate and completion boundary
 
 This is a planning estimate, not evidence that the missing results hold.  The
-direct Lean sources currently total **98,476** lines, including the finite
+direct Lean sources currently total **115,032** lines, including the finite
 stopped-prefix, stopped-region, candidate-segment, and full-entry
 manuscript-budget closures.  Reusing the existing
 finite-dimensional, measure-theoretic, and calculus results in Mathlib, the
