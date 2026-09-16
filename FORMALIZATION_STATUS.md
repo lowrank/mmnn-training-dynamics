@@ -4090,3 +4090,36 @@ or the unconditional main theorem.
 After this milestone, the committed source inventory is **94,576** `MMNNTrain`
 lines, **186** facade lines, and **283** audit lines (**95,045 Lean lines**
 total).
+
+## Canonical population-reference margin splice milestone
+
+`InitializationOuterFeatureMatrixFiberFivePopulationReferenceMargin.lean`
+connects the named unconditional reference to the existing initialized
+five-mode ledger.  A supplied determinant lower bound for that exact reference
+now gives the explicit quadratic lower bound
+
+```text
+(delta / (5 * n)^4) * ||x||^2 <= x^T reference x,
+```
+
+using its compiled PSD and trace structure.  More importantly, a positive
+determinant of this specific reference—not an arbitrary replacement matrix—now
+reduces empirical margin failure to the existing 25-entry Hoeffding charge and
+the complement of the event that the common-environment fiber mean is
+entrywise close to this reference.
+
+The changed Lean `4.34.0-rc2` target and axiom audit passed with only standard
+axioms:
+
+```sh
+lake build MMNNTrain.InitializationOuterFeatureMatrixFiberFivePopulationReferenceMargin
+```
+
+This removes the final abstract reference choice from the finite reduction. It
+does not prove its required positive determinant or the finite
+common-environment convergence tail, so it does not supply an unconditional
+margin or the main theorem.
+
+After this milestone, the committed source inventory is **94,639** `MMNNTrain`
+lines, **186** facade lines, and **283** audit lines (**95,108 Lean lines**
+total).

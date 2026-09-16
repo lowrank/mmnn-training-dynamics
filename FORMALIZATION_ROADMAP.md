@@ -5561,3 +5561,19 @@ The missing input remains strictly analytic: a positive determinant or a
 positive lower-eigenvalue margin for this exact reference, with the
 finite-covariance convergence tail needed to reach it with the required
 probability.  The trace cap cannot replace that strictness result.
+
+### Canonical reference-to-empirical margin splice
+
+The final finite reduction now names no arbitrary covariance.  If the exact
+unconditional complete-row reference has positive determinant, its compiled
+PSD and trace bounds give the deterministic margin
+`det(reference) / (5 * n)^4`.  Determinant continuity then supplies entrywise
+tolerances around this same matrix, and the existing centered 25-entry union
+gives the initialized empirical-margin bound with only the complement of that
+canonical convergence event as an additional charge.
+
+Consequently the remaining proof obligation is precisely the manuscript's
+analytic one: prove strict positivity of this named reference and bound the
+common-environment probability that its fiber mean misses the corresponding
+finite entrywise neighborhood.  Neither fact follows from PSD or the trace
+cap alone.
