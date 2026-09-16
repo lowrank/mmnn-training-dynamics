@@ -6221,6 +6221,21 @@ Only the extended truncation module was source-checked and built with Lean
 `4.34.0-rc2`; its local audit covered sixteen declarations using only `propext`,
 `Classical.choice`, and `Quot.sound`.  No full-project build was run.
 
+`InitializationOuterFeatureMatrixFiberTargetBasisTestMeanPSD.lean` now makes
+the bounded actual-test structure explicit: every complete-row matrix is a
+finite Euclidean Gram matrix, and its fixed-environment product-row mean is
+positive semidefinite after the finite sum/integral interchange.  The
+initialized wrapper is immediate.  Mathlib's positive-semidefinite determinant
+criterion then reduces qualitative strictness to nonvanishing of this exact
+two-by-two determinant.  This is not a target-positivity proof: a constant
+target already makes the centered coordinate vanish, and a nonconstant target
+still needs a target-dependent nonzero-determinant witness and quantitative
+margin.
+
+Only this new module was source-checked and target-built with Lean `4.34.0-rc2`;
+its local audit covered four declarations using only `propext`,
+`Classical.choice`, and `Quot.sound`.  No full-project build was run.
+
 The target-basis representative module was checked with Lean `4.34.0-rc2`;
 its source check and module target passed, and the local audit covered six
 declarations using only `propext`, `Classical.choice`, and `Quot.sound`.  No

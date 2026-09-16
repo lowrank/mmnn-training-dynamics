@@ -6959,6 +6959,13 @@ There is also a necessary quantifier correction before any positivity claim:
 at a prescribed finite Taylor order, a nonzero high-frequency trigonometric
 target can vanish against every Taylor-moment test.  The final determinant
 argument must choose the order from a target-specific polynomial-separation
-witness.  Neither this Fubini interface nor the existing finite tail proves
-that witness, strict determinant positivity, a reference-tail rate, adaptive
-stopped dynamics, or the manuscript's unconditional first-hitting theorem.
+witness.  The bounded actual-test mean is now known positive semidefinite by
+its literal finite-row Gram representation and finite sum/integral
+interchange.  Hence Mathlib reduces qualitative strictness to the nonvanishing
+of its exact two-by-two determinant.  This does not discharge the witness:
+constant targets make the centered coordinate identically zero, while a
+nonconstant target still needs a target-dependent nonzero determinant and a
+quantitative floor.  Neither this Fubini/PSD interface nor the existing finite
+tail proves that witness, strict determinant positivity, a reference-tail rate,
+adaptive stopped dynamics, or the manuscript's unconditional first-hitting
+theorem.
