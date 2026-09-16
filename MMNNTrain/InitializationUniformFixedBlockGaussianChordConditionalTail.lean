@@ -20,14 +20,14 @@ noncomputable section
 def uniformFixedBlockGaussianChordHighTailLevel (r : ℕ) (threshold : ℝ) : ℝ :=
   Real.exp (-((outerWeightVariance r : ℝ) * threshold / 2)) / 2
 
-/-- At a positive rank, the upper tail of the conditional Gaussian chord is
-controlled by the exact lower-energy Chernoff product. -/
-theorem uniformFixedBlockGaussianChordConditionalKernel_highTail_measureReal_le
-    (n r : ℕ) (hr : 0 < r) (x y threshold : ℝ) (u : UniformFixedBlock n) :
+/-- At a positive rank, every nonnegative Chernoff parameter controls the
+conditional Gaussian-chord upper tail through the exact lower-energy product. -/
+theorem uniformFixedBlockGaussianChordConditionalKernel_highTail_measureReal_le_chernoff
+    (n r : ℕ) (hr : 0 < r) (x y threshold c : ℝ) (hc : 0 ≤ c) (u : UniformFixedBlock n) :
     (uniformFixedBlockGaussianChordConditionalKernel n r x y u).real
       {t | uniformFixedBlockGaussianChordHighTailLevel r threshold < t} ≤
-      Real.exp ((outerWeightVariance r : ℝ) * threshold / 2) *
-        ∏ _ : Fin r, (Real.sqrt (1 + (outerWeightVariance r : ℝ) *
+      Real.exp (c * threshold / 2) *
+        ∏ _ : Fin r, (Real.sqrt (1 + c *
           (Real.toNNReal ((trainableVariance n : ℝ) * ∑ j,
             (Real.sin (u.1 j * x + u.2.1 j) -
               Real.sin (u.1 j * y + u.2.1 j)) ^ 2) : ℝ)))⁻¹ := by
@@ -62,18 +62,18 @@ theorem uniformFixedBlockGaussianChordConditionalKernel_highTail_measureReal_le
     exact le_of_lt (lt_of_mul_lt_mul_left hmul ha.le)
   have hchernoff :=
     uniformFixedBlockHiddenCoordinateChordVectorConditionalKernel_sq_measureReal_le_chernoff
-      n r x y threshold (outerWeightVariance r) (le_of_lt ha) u
+      n r x y threshold c hc u
   have henergy_chernoff :
       (uniformFixedBlockHiddenCoordinateChordVectorConditionalKernel n r x y u).real
         (energy ⁻¹' Set.Iic threshold) ≤
-      Real.exp (a * threshold / 2) *
-        ∏ _ : Fin r, (Real.sqrt (1 + a *
+      Real.exp (c * threshold / 2) *
+        ∏ _ : Fin r, (Real.sqrt (1 + c *
           (Real.toNNReal ((trainableVariance n : ℝ) * ∑ j,
             (Real.sin (u.1 j * x + u.2.1 j) -
               Real.sin (u.1 j * y + u.2.1 j)) ^ 2) : ℝ)))⁻¹ := by
     change (uniformFixedBlockHiddenCoordinateChordVectorConditionalKernel n r x y u).real
       {v | ∑ i, v i ^ 2 ≤ threshold} ≤ _
-    simpa only [a] using hchernoff
+    exact hchernoff
   let _ : IsFiniteMeasure
       (uniformFixedBlockHiddenCoordinateChordVectorConditionalKernel n r x y u) := by
     rw [uniformFixedBlockHiddenCoordinateChordVectorConditionalKernel_apply]
@@ -92,18 +92,29 @@ theorem uniformFixedBlockGaussianChordConditionalKernel_highTail_measureReal_le
         (uniformFixedBlockHiddenCoordinateChordVectorConditionalKernel n r x y u).real
           (energy ⁻¹' Set.Iic threshold) :=
       measureReal_mono hsubset (measure_ne_top _ _)
-    _ ≤ Real.exp (a * threshold / 2) *
-        ∏ _ : Fin r, (Real.sqrt (1 + a *
+    _ ≤ Real.exp (c * threshold / 2) *
+        ∏ _ : Fin r, (Real.sqrt (1 + c *
           (Real.toNNReal ((trainableVariance n : ℝ) * ∑ j,
             (Real.sin (u.1 j * x + u.2.1 j) -
               Real.sin (u.1 j * y + u.2.1 j)) ^ 2) : ℝ)))⁻¹ :=
       henergy_chernoff
-    _ = Real.exp ((outerWeightVariance r : ℝ) * threshold / 2) *
+
+/-- The conditional Gaussian-chord upper tail at the outer variance is the
+profile-compatible specialization of the exact Chernoff family. -/
+theorem uniformFixedBlockGaussianChordConditionalKernel_highTail_measureReal_le
+    (n r : ℕ) (hr : 0 < r) (x y threshold : ℝ) (u : UniformFixedBlock n) :
+    (uniformFixedBlockGaussianChordConditionalKernel n r x y u).real
+      {t | uniformFixedBlockGaussianChordHighTailLevel r threshold < t} ≤
+      Real.exp ((outerWeightVariance r : ℝ) * threshold / 2) *
         ∏ _ : Fin r, (Real.sqrt (1 + (outerWeightVariance r : ℝ) *
           (Real.toNNReal ((trainableVariance n : ℝ) * ∑ j,
             (Real.sin (u.1 j * x + u.2.1 j) -
               Real.sin (u.1 j * y + u.2.1 j)) ^ 2) : ℝ)))⁻¹ := by
-      rfl
+  have hc : 0 ≤ (outerWeightVariance r : ℝ) := by
+    rw [outerWeightVariance_coe]
+    positivity
+  simpa using uniformFixedBlockGaussianChordConditionalKernel_highTail_measureReal_le_chernoff
+    n r hr x y threshold (outerWeightVariance r) hc u
 
 /-- The same conditional upper-tail charge is two times the exponential
 factor times the literal conditional Gaussian-chord profile. -/

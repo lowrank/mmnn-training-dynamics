@@ -5514,3 +5514,42 @@ lake build MMNNTrain.InitializationOuterFeatureMatrixFiberGaussianChordReference
 
 The changed declaration audit found only Lean's standard axioms (`propext`,
 `Classical.choice`, and `Quot.sound`).
+
+## Two-sided conditional Gaussian-chord band milestone
+
+`InitializationUniformFixedBlockGaussianChordConditionalTail.lean` now
+exposes its upper chord tail for every nonnegative Chernoff parameter, while
+`InitializationUniformFixedBlockGaussianChordConditionalBandTail.lean` joins
+that result to the existing positive-Laplace lower tail.  Conditional on one
+uniform fixed block, the literal Gaussian chord remains in the image of any
+chosen hidden-energy interval except with the sum of the exact two Chernoff
+products.  A relative-energy specialization chooses the standard
+`(1 - delta)` and `(1 + delta)` thresholds and proves the positive-Laplace
+admissibility condition when the row variance is positive.
+
+`ConditionalKernelParametricBandTail.lean` supplies the reusable transport
+step.  Given a conditional law, a measurable center, and fiberwise interval
+endpoints contained in the centered epsilon-interval, it bounds the raw
+absolute-deviation event by the bad-environment probability plus the uniform
+fiber-band charge.  It uses the existing parameterized conditional-map and
+conditional-tail-integration theorems rather than reproving disintegration.
+
+This is still not an unconditional reference-tail bound.  The concrete
+Gaussian-chord instantiation must establish the endpoint containment and
+measurability, treat the zero-variance case without division, and compare the
+realized variance with the conditional profile.  Existing Hoeffding control
+of the fixed-block sine-square profile is available for that second layer.
+
+No subunit grid tail, determinant margin, stopped-dynamics estimate, or
+first-hitting theorem is claimed here.
+
+Verification was restricted to the three edited Lean targets:
+
+```text
+lake build MMNNTrain.InitializationUniformFixedBlockGaussianChordConditionalTail
+lake build MMNNTrain.InitializationUniformFixedBlockGaussianChordConditionalBandTail
+lake build MMNNTrain.ConditionalKernelParametricBandTail
+```
+
+Each changed declaration passed the local axiom audit using only Lean's
+standard axioms (`propext`, `Classical.choice`, and `Quot.sound`).

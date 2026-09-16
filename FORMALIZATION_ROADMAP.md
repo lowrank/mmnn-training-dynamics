@@ -6308,3 +6308,22 @@ fixed: prove variance-sensitive two-sided conditional concentration for the
 hidden chord energy, and pair it with concentration of the common
 fixed-block sine-square profile.  Those two layers can then be unioned over
 the finite grid before reusing the existing mesh and five-Gram ledger.
+
+### Two-sided conditional Gaussian-chord band
+
+The hidden-row replacement has now been formalized at a fixed common block.
+The conditional high-tail theorem accepts an arbitrary nonnegative Chernoff
+parameter rather than fixing it to the outer variance.  Combined with the
+existing positive-Laplace lower tail, it bounds exit from the literal image of
+an arbitrary hidden-energy interval by the two exact finite Gaussian products.
+For positive row variance, the standard relative interval
+`[(1 - delta) r V, (1 + delta) r V]` has explicit admissible parameters.
+
+The generic transport bridge is now formalized: a measurable conditional band
+whose endpoints lie inside a measurable centered interval bounds the raw
+absolute-deviation event by its fiber charge plus the bad-environment mass.
+The concrete next step is to instantiate this bridge for the Gaussian chord,
+treat `V = 0` without division, and compare the resulting typical chord to
+the conditional profile.  The existing independent Hoeffding profile tail
+then supplies the common-block layer before the finite source-grid union can
+resume.
