@@ -16,7 +16,9 @@ open MeasureTheory ProbabilityTheory
 
 noncomputable section
 
-private theorem integrable_initializationOuterFeatureMatrixFiberFiveMeanMatrix_apply
+/-- Every entry of the common-environment-dependent complete-row population
+mean is integrable under the initialization law. -/
+theorem integrable_initializationOuterFeatureMatrixFiberFiveMeanMatrix_apply
     {n r : ℕ} (hn : n ≠ 0) (i j : Fin 5) :
     Integrable (fun z ↦ initializationOuterFeatureMatrixFiberFiveMeanMatrix z i j)
       (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)) := by
@@ -132,6 +134,35 @@ theorem posSemidef_initializationOuterFeatureMatrixFiberFivePopulationReference
     intro z
     have hmean := posSemidef_initializationOuterFeatureMatrixFiberFiveMeanMatrix hn z
     exact hmean.dotProduct_mulVec_nonneg x
+
+/-- The canonical unconditional complete-row population reference has trace at
+most five times the width. -/
+theorem trace_initializationOuterFeatureMatrixFiberFivePopulationReference_le_five_mul_width
+    {n r : ℕ} (hn : n ≠ 0) :
+    Matrix.trace (initializationOuterFeatureMatrixFiberFivePopulationReference n r) ≤
+      5 * (n : ℝ) := by
+  let μ : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
+  have hdiagonal (i : Fin 5) :
+      Integrable (fun z ↦ initializationOuterFeatureMatrixFiberFiveMeanMatrix z i i) μ := by
+    simpa only [μ] using
+      integrable_initializationOuterFeatureMatrixFiberFiveMeanMatrix_apply hn i i
+  have htrace :
+      Integrable (fun z ↦ Matrix.trace (initializationOuterFeatureMatrixFiberFiveMeanMatrix z))
+        μ := by
+    change Integrable (fun z ↦ ∑ i, initializationOuterFeatureMatrixFiberFiveMeanMatrix z i i) μ
+    exact integrable_finsetSum Finset.univ fun i _ ↦ hdiagonal i
+  change (∑ i : Fin 5, ∫ z, initializationOuterFeatureMatrixFiberFiveMeanMatrix z i i ∂μ) ≤
+    5 * (n : ℝ)
+  calc
+    ∑ i : Fin 5, ∫ z, initializationOuterFeatureMatrixFiberFiveMeanMatrix z i i ∂μ =
+        ∫ z, Matrix.trace (initializationOuterFeatureMatrixFiberFiveMeanMatrix z) ∂μ := by
+      rw [← integral_finsetSum Finset.univ fun i _ ↦ hdiagonal i]
+      rfl
+    _ ≤ ∫ _z, 5 * (n : ℝ) ∂μ := by
+      apply integral_mono_ae htrace (integrable_const _)
+      filter_upwards with z
+      exact trace_initializationOuterFeatureMatrixFiberFiveMeanMatrix_le_five_mul_width hn z
+    _ = 5 * (n : ℝ) := by simp
 
 end
 

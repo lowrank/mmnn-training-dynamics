@@ -5547,3 +5547,17 @@ quadratic margin) for this exact reference, followed by the manuscript's
 finite common-environment 25-entry convergence tail.  Those two inputs plug
 directly into the existing determinant-continuity and centered-union ledger;
 without them, no unconditional initialized margin or main theorem follows.
+
+### Population-reference trace cap
+
+The unconditional reference now carries the quantitative trace bound
+`trace(reference) <= 5 * n`.  This is obtained by moving the finite diagonal
+sum through the same unconditional integral and applying the fiberwise trace
+bound pointwise.  Together with its Hermitian and PSD structure, it completes
+all presently available free finite-dimensional inputs to the existing
+determinant/trace spectral API.
+
+The missing input remains strictly analytic: a positive determinant or a
+positive lower-eigenvalue margin for this exact reference, with the
+finite-covariance convergence tail needed to reach it with the required
+probability.  The trace cap cannot replace that strictness result.

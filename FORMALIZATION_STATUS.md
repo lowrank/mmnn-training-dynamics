@@ -4059,3 +4059,34 @@ is not claimed here.
 After this milestone, the committed source inventory is **94,545** `MMNNTrain`
 lines, **186** facade lines, and **283** audit lines (**95,014 Lean lines**
 total).
+
+## Complete-row population-reference trace milestone
+
+`InitializationOuterFeatureMatrixFiberFivePopulationReferencePSD.lean` now
+also proves the deterministic cap
+
+```text
+trace(reference) <= 5 * n.
+```
+
+The proof moves the finite diagonal sum through the unconditional integral and
+applies the already compiled `5 * n` bound for every common-environment fiber.
+The entry-integrability lemma used by that Fubini step is now a documented
+public API, so downstream finite spectral arguments can reuse it without
+reconstructing the complete-row product law.
+
+The changed Lean `4.34.0-rc2` target and its axiom audit passed with only
+standard axioms:
+
+```sh
+lake build MMNNTrain.InitializationOuterFeatureMatrixFiberFivePopulationReferencePSD
+```
+
+This upper trace bound combines with PSD only after a genuine positive
+determinant or lower-eigenvalue certificate is supplied.  It does not prove
+such a certificate, the TeX `K_*` identification, the finite covariance tail,
+or the unconditional main theorem.
+
+After this milestone, the committed source inventory is **94,576** `MMNNTrain`
+lines, **186** facade lines, and **283** audit lines (**95,045 Lean lines**
+total).
