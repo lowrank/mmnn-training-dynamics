@@ -6291,6 +6291,20 @@ Only these three new modules were source-checked and target-built with Lean
 only `propext`, `Classical.choice`, and `Quot.sound`.  No full-project build
 was run.
 
+`InitializationOuterFeatureMatrixFiberTargetBasisTestPopulationReferencePSD.lean`
+now closes the reference's structural sign gap without assuming a margin.  It
+proves integrability of every random exact fiber-mean entry under the complete
+initialization law, transfers the finite two-by-two Gram identity through that
+average, and concludes that the deterministic reference is positive
+semidefinite.  Consequently its nonzero determinant is equivalent to positive
+definiteness and automatically has positive sign.  The missing target-specific
+claim is therefore exactly nonvanishing (and a quantitative lower bound), not
+an additional Hermitian or sign argument.
+
+Only this new PSD module was source-checked and target-built with Lean
+`4.34.0-rc2`; its narrow audit reported only `propext`, `Classical.choice`,
+and `Quot.sound`.  No full-project build was run.
+
 ## Direct-Taylor environment/row envelope bridge
 
 `InitializationOuterFeatureMatrixFiberDirectTaylorEnvironmentEnvelope.lean`

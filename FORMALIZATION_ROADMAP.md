@@ -7005,6 +7005,23 @@ lake build MMNNTrain.InitializationOuterFeatureMatrixFiberTargetBasisTestReferen
 The narrow axiom audit of the three end-to-end declarations reported only
 `propext`, `Classical.choice`, and `Quot.sound`; no full-project build was run.
 
+The deterministic reference itself is now also proved positive semidefinite:
+the PSD module establishes integrability of its fiber-mean entries and
+transfers the exact finite Gram form through the initialization-law average.
+Thus a reference determinant is positive exactly when it is nonzero, and
+nonsingularity is equivalent to positive definiteness.  This removes a
+spurious sign obligation but deliberately does not manufacture the required
+target-dependent nonzero determinant witness or its quantitative floor.
+
+Targeted Lean `4.34.0-rc2` verification passed:
+
+```text
+lake env lean MMNNTrain/InitializationOuterFeatureMatrixFiberTargetBasisTestPopulationReferencePSD.lean
+lake build MMNNTrain.InitializationOuterFeatureMatrixFiberTargetBasisTestPopulationReferencePSD
+```
+
+Its narrow audit reported only `propext`, `Classical.choice`, and `Quot.sound`.
+
 There is also a necessary quantifier correction before any positivity claim:
 at a prescribed finite Taylor order, a nonzero high-frequency trigonometric
 target can vanish against every Taylor-moment test.  The final determinant
