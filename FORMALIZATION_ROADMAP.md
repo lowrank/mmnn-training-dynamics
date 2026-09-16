@@ -6052,3 +6052,21 @@ directly sufficient weighted-integral/quadrature replacement) from the
 reference-centered source-grid tail and a reference modulus.  After that, a
 genuine five-mode positive margin and the first-hitting assembly are still
 needed; this interface does not establish any of them.
+
+### Compactified Gaussian-reference tail
+
+That uniform reference-centered kernel event is now compiled.  The reference
+modulus is obtained economically by averaging the existing actual-kernel
+row-energy modulus: the good-set Lipschitz constant is unchanged, and the
+only exceptional charge is the already available all-hidden-row-energy tail.
+Combining it with the actual-kernel modulus and the finite ordered-grid tail
+gives a compactified-square absolute-deviation event whose probability is the
+literal double grid sum plus `2 * r * n * exp (-3 * tau / 2)`.
+
+Thus no new quadrature argument is needed merely to pass from the grid to the
+continuum.  The immediate integration task is a threshold wrapper that turns
+avoidance of this compactified event into the uniform hypothesis of the
+existing reference-to-five-mode entrywise bridge.  The central unsolved
+analytic obligation is still a genuine quantitative positive margin for the
+five-mode reference matrix; parameter/probability budgeting and the
+first-hitting theorem depend on that margin and remain unproved.

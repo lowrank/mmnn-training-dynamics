@@ -5020,3 +5020,41 @@ The declaration audit found only Lean's standard axioms (`propext`,
 After this milestone, the committed source inventory is **99,463**
 `MMNNTrain` lines, **186** facade lines, and **283** audit lines (**99,932
 Lean lines** total).
+
+## Compactified Gaussian-reference tail milestone
+
+`InitializationOuterFeatureMatrixFiberGaussianChordReferenceModulus.lean`
+establishes the missing deterministic modulus for the Gaussian-chord
+reference itself.  Averaging the compiled actual-kernel row-energy modulus
+over the common Gaussian environment gives, on the compactified source square,
+the endpoint error
+`outerWeightVariance * r * n * tau * distance + 2 * r * n * exp (-3 * tau / 2)`.
+The unit-frequency support remains almost sure, so only the all-row-energy
+tail is charged.
+
+`InitializationOuterFeatureMatrixFiberGaussianChordReferenceTailMesh.lean`
+then combines that reference modulus, the actual-kernel modulus, and the
+already compiled reference-centered grid tail.  Its literal compactified
+absolute-deviation event has probability at most the exact ordered-grid sum
+of existing reference-tail charges plus `2 * r * n * exp (-3 * tau / 2)`.
+
+This closes the finite-grid-to-continuum reference-kernel tail, but not the
+main theorem.  The existing five-mode bridge can now consume this uniform
+event after a threshold-selection wrapper.  A quantitative five-mode positive
+margin, an overall probability/parameter budget, and the first-hitting
+assembly remain open.
+
+Targeted Lean `4.34.0-rc2` verification passed:
+
+```sh
+lake env lean MMNNTrain/InitializationOuterFeatureMatrixFiberGaussianChordReferenceModulus.lean
+lake env lean MMNNTrain/InitializationOuterFeatureMatrixFiberGaussianChordReferenceTailMesh.lean
+lake build MMNNTrain.InitializationOuterFeatureMatrixFiberGaussianChordReferenceTailMesh
+```
+
+Both declaration audits found only Lean's standard axioms (`propext`,
+`Classical.choice`, and `Quot.sound`).
+
+After this milestone, the committed source inventory is **99,890**
+`MMNNTrain` lines, **186** facade lines, and **283** audit lines (**100,359
+Lean lines** total).
