@@ -6059,6 +6059,29 @@ passed.  The local audit checked its two declarations and found only
 source count is 119,767 lines; the end-to-end estimate remains
 164,974--193,974 lines.
 
+## Common profile/rank/centered-tail calibration
+
+`InitializationOuterFeatureMatrixFiberGaussianChordRelativeBandJointTailCalibration.lean`
+chooses one common width, rank, relative-band scale, and profile tolerance.
+At that same width, the relative-band profile mesh deviation, the unmeshed
+rank charge, and the explicit four-entry centered target-test charge are all
+strictly below independently supplied positive budgets.  The proof intersects
+the two exponential eventualities before selecting width, so it does not make
+the invalid inference that separately selected widths are compatible.
+
+The unresolved coupling is now precise: the subsequently selected compactified
+mesh has a grid-squared rank multiplier, while the mesh resolution itself
+depends on the selected width/rank/profile data.  This module does not control
+that multiplier, make the full Cauchy/residual ledger subunit, realize the
+residual shell, or prove stopped-path transport.  The main theorem is still
+unproved; roadmap-weighted progress is approximately 73 percent.
+
+Targeted Lean `4.34.0-rc2` source checking and the individual module build
+passed.  The local audit checked its sole declaration and found only
+`propext`, `Classical.choice`, and `Quot.sound`.  The current `MMNNTrain`
+source count is 119,911 lines; the end-to-end estimate remains
+164,974--193,974 lines.
+
 ## Cauchy degree and actual source-covariance interfaces
 
 `RowEnergyCauchyLogDegreeResidual.lean` removes the separate factored
