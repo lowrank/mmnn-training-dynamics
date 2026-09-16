@@ -97,11 +97,11 @@ keeping the displayed charges small.
 ## Line estimate and completion boundary
 
 This is a planning estimate, not evidence that the missing results hold.  The
-direct Lean sources currently total **119,690** lines, including the finite
+direct Lean sources currently total **119,767** lines, including the finite
 stopped-prefix, stopped-region, candidate-segment, and full-entry
 manuscript-budget closures.  Reusing the existing
 finite-dimensional, measure-theoretic, and calculus results in Mathlib, the
-remaining quantified work is still estimated at roughly 45,300--74,300
+remaining quantified work is still estimated at roughly 45,200--74,200
 additional Lean lines: about 10--15k for the first-update shell, 12--20k for
 the population/empirical covariance and ridge comparison, 15--25k for the
 conditional all-order analytic field and outer response, 7.5--11.5k for the
@@ -7806,3 +7806,19 @@ separate main-theorem obligations.  Targeted source checks and individual
 builds passed for the three changed Lean files; the narrow audit covered ten
 declarations using only standard axioms.  The Lean source count is now
 119,690, while the end-to-end estimate remains 164,974--193,974 lines.
+
+### Implemented next: isolated centered-tail width selector
+
+`InitializationOuterFeatureMatrixFiberTargetBasisTestCenteredTailWidthCalibration.lean`
+uses Mathlib's exponential decay at infinity to choose a nonzero width at
+which the explicit centered four-entry target-test charge is below any given
+positive budget.  Its second theorem applies that choice to the actual
+initialized event, so this is a probability selector rather than a purely
+algebraic rewrite.
+
+The selector is intentionally not advertised as joint calibration: its width
+has not yet been reconciled with the profile/mesh width, rank charge, Cauchy
+failures, or a positive residual-shell lower bound.  Targeted source checking,
+the individual module build, and a two-declaration standard-axiom audit
+passed.  The Lean source count is now 119,767; the end-to-end estimate remains
+164,974--193,974 lines.

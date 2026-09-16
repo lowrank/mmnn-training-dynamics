@@ -6038,6 +6038,27 @@ declarations across the three files and found only `propext`,
 `Classical.choice`, and `Quot.sound`.  The current `MMNNTrain` source count is
 119,690 lines; the end-to-end estimate remains 164,974--193,974 lines.
 
+## Centered target-test width calibration
+
+`InitializationOuterFeatureMatrixFiberTargetBasisTestCenteredTailWidthCalibration.lean`
+turns the explicit width-linear exponent into an actual selector.  For every
+positive centered-tail budget, it chooses a nonzero width at which the
+four-entry charge is strictly smaller than that budget, and immediately lifts
+the result to the initialized centered-tail event.  The proof reuses
+Mathlib's exponential limit at infinity and the already verified exact
+variance identity; it does not introduce an artificial logarithmic bound.
+
+This is deliberately an isolated calibration.  It does not yet synchronize
+that width with the profile/mesh selector, rank charge, Cauchy failures, or a
+positive residual-shell lower bound.  Those compatibility and stopped-path
+obligations remain the real gap to the main theorem.
+
+Targeted Lean `4.34.0-rc2` source checking and the individual module build
+passed.  The local audit checked its two declarations and found only
+`propext`, `Classical.choice`, and `Quot.sound`.  The current `MMNNTrain`
+source count is 119,767 lines; the end-to-end estimate remains
+164,974--193,974 lines.
+
 ## Cauchy degree and actual source-covariance interfaces
 
 `RowEnergyCauchyLogDegreeResidual.lean` removes the separate factored
