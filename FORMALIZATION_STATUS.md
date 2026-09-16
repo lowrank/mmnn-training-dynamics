@@ -6176,6 +6176,16 @@ That conditional-error module alone was source-checked and built with Lean
 `4.34.0-rc2`; its four declarations use only `propext`, `Classical.choice`,
 and `Quot.sound`.  No full-project build was run.
 
+`InitializationOuterFeatureMatrixFiberDirectTaylorActualTruncatedBridge.lean`
+now transfers the same cap to the outer-weight-truncated direct-Taylor row
+sum whenever no row is discarded.  It is a pathwise bridge outside the
+existing failure union, not an estimate of that union or a truncated-mean
+comparison.
+
+That bridge module alone was source-checked and built with Lean `4.34.0-rc2`;
+its sole declaration uses only `propext`, `Classical.choice`, and `Quot.sound`.
+No full-project build was run.
+
 `InitializationOuterFeatureMatrixFiberTargetBasisTestMean.lean` now gives the
 exact product-row mean of the bounded target-test Gram as one Gaussian-chord
 double integral, with the width normalization cancelled algebraically.  This

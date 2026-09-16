@@ -6927,6 +6927,12 @@ summand and the complete row sum.  The next required bridge is a valid
 truncated-mean comparison and a probability estimate for the environment;
 this cap alone carries neither.
 
+`InitializationOuterFeatureMatrixFiberDirectTaylorActualTruncatedBridge.lean`
+now substitutes the outer-weight-truncated Taylor sum on the complement of
+its already defined row-failure union.  This is the correct pathwise link to
+the existing truncated tail, but it still needs a mean-level comparison and
+the recorded failure probability before it becomes a high-probability result.
+
 `InitializationOuterFeatureMatrixFiberTargetBasisTestMean.lean` now provides
 the exact bounded-test product-row mean: it is the Gaussian-chord double
 integral against the two selected target representatives, with the width
