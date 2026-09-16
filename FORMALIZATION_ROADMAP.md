@@ -6920,6 +6920,13 @@ envelope.  The remaining obstruction is analytic rather than algebraic: one
 needs a truncation or integrable domination for this cumulative error before
 comparing conditional means or the deterministic population references.
 
+`InitializationOuterFeatureMatrixFiberDirectTaylorActualConditionalError.lean`
+now places that finite error sum under the existing bounded-environment and
+retained-row hypotheses, yielding named deterministic caps for both a
+summand and the complete row sum.  The next required bridge is a valid
+truncated-mean comparison and a probability estimate for the environment;
+this cap alone carries neither.
+
 `InitializationOuterFeatureMatrixFiberTargetBasisTestMean.lean` now provides
 the exact bounded-test product-row mean: it is the Gaussian-chord double
 integral against the two selected target representatives, with the width

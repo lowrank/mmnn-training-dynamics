@@ -6165,6 +6165,17 @@ That new row-comparison module alone was source-checked and built with Lean
 `4.34.0-rc2`; its four declarations use only `propext`, `Classical.choice`,
 and `Quot.sound`.  No full-project build was run.
 
+`InitializationOuterFeatureMatrixFiberDirectTaylorActualConditionalError.lean`
+now instantiates the cumulative comparison on the stated bounded environment
+and retained-row conditions.  Each summand error, then the complete row-sum
+error, has a named deterministic cap.  It does not prove that the conditions
+are likely, nor does it exchange the cap through a truncated or population
+mean.
+
+That conditional-error module alone was source-checked and built with Lean
+`4.34.0-rc2`; its four declarations use only `propext`, `Classical.choice`,
+and `Quot.sound`.  No full-project build was run.
+
 `InitializationOuterFeatureMatrixFiberTargetBasisTestMean.lean` now gives the
 exact product-row mean of the bounded target-test Gram as one Gaussian-chord
 double integral, with the width normalization cancelled algebraically.  This
