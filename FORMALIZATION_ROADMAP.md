@@ -6573,3 +6573,19 @@ remaining scalar assumption is the explicit profile slack below
 `d / (10 (5 n)^4)`, which still requires a quantitative determinant rate
 compatible with the mesh, rank, and profile parameters.  The target-entry and
 adaptive stopped-GD portions of the manuscript theorem remain untouched.
+
+### Completed substep: constant-mode covariance tail transfer
+
+The separate constant direction now has a genuine initialized covariance
+interface.  The zeroth trigonometric `L2` test is the literal constant
+`oneL2`; its diagonal source-analysis Gram entry equals the source covariance
+quadratic form.  At an initialization sample, the width-rescaled complete-row
+five-Gram zeroth coordinate is consequently
+`n * <normalizedOutputFeatureCovariance z oneL2, oneL2>`.
+
+Using the zeroth coordinate vector, the existing near-identity five-Gram
+reference-tail ledger gives the corresponding one-dimensional lower tail with
+the same explicit charge.  This addresses neither a subunit calibration of
+that charge nor the residual transport and moving-kernel estimates required
+to turn the covariance fact into a constant-target training theorem.  The
+adaptive stopped-dynamics closure remains the main decisive gap.

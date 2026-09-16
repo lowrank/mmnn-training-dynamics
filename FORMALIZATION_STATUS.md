@@ -6038,6 +6038,32 @@ lake build MMNNTrain.InitializationTrigonometricFiveCovarianceRelativeBandExplic
 The local axiom audit checked both declarations and found only `propext`,
 `Classical.choice`, and `Quot.sound`.
 
+## Constant-mode output-covariance tail bridge
+
+`InitializationConstantModeCovariance.lean` identifies the zeroth normalized
+trigonometric test with `RealTrigPolynomial.oneL2`.  It then proves that the
+zeroth diagonal entry of the width-rescaled initialized five-Gram is exactly
+`n * <C_z oneL2, oneL2>`, where `C_z` is the literal normalized
+output-feature covariance at initialization.  This uses the source-covariance
+identification and carries no Gaussian-amplitude `1 / 3` factor.
+
+Taking the zeroth coordinate vector transfers the existing near-identity
+five-Gram reference-tail ledger to the one-dimensional constant covariance
+bad event.  The result is an explicit tail for
+`n * <C_z oneL2, oneL2>` below the five-Gram margin minus `5 * epsilon`.
+The inherited ledger is still not proved subunit, so this is not yet a
+nonvacuous initialization probability bound or a constant-target GD result.
+Targeted Lean `4.34.0-rc2` verification passed:
+
+```text
+lake env lean MMNNTrain/InitializationConstantModeCovariance.lean
+lake build MMNNTrain.InitializationConstantModeCovariance
+```
+
+The local axiom audit checked five public declarations and found only
+`propext`, `Classical.choice`, and `Quot.sound`; no whole-project verification
+was run.
+
 ## Explicit determinant-derived relative-band margin
 
 `InitializationOuterFeatureMatrixFiberGaussianChordRelativeBandExplicitMargin.lean`
