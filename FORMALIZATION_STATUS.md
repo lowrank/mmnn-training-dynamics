@@ -5449,3 +5449,39 @@ lake build MMNNTrain.InitializationNearIdentityFiveWidthWitness
 
 The changed declaration audits found only Lean's standard axioms (`propext`,
 `Classical.choice`, and `Quot.sound`).
+
+## Generic-width reference-tail parameter-selection milestone
+
+`InitializationNearIdentityFiveReferenceTailParameters.lean` now removes the
+qualitative parameter assumptions from the initialized five-mode reference-tail
+ledger at every width `n = 5 + m` and rank `r = 1 + s`.  It reuses the
+generic-width near-identity witness for strict reference-determinant
+positivity and the existing finite determinant-stability theorem for positive
+entrywise radii.
+
+The new scalar selection is deliberately economical.  Mathlib's standard
+limit `exp (-t) -> 0` selects a nonnegative row-energy cutoff; its
+Archimedean reciprocal lemma then selects a positive mesh resolution making
+the explicit two-part mesh excess arbitrarily small.  A literal positive
+finite-grid reference minimum supplies the common deviation.  Those choices
+discharge both the grid-reference and all 25 determinant-stability mesh-budget
+premises, so the existing five-Gram margin ledger now has an existentially
+selected `N`, deviation, and cutoff rather than externally supplied ones.
+
+This is not a subunit probability result.  The chosen resolution is only
+existential and the displayed grid union charge grows with its cardinality.
+The formalization does not prove that the resulting reference-tail expression
+is below `1`, gives no quantitative lower reference margin, and makes no
+stopped-GD or first-hitting claim.  The remaining analytic tail is a
+quantitative compatible calibration of the grid, deviation, cutoff, and all
+tail charges.
+
+Targeted Lean `4.34.0-rc2` verification passed:
+
+```sh
+lake env lean MMNNTrain/InitializationNearIdentityFiveReferenceTailParameters.lean
+lake build MMNNTrain.InitializationNearIdentityFiveReferenceTailParameters
+```
+
+The changed declaration audit found only Lean's standard axioms (`propext`,
+`Classical.choice`, and `Quot.sound`).

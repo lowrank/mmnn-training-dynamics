@@ -6269,3 +6269,25 @@ margin or any tail estimate.  The next economical task on this branch is a
 quantitative lower margin for the population reference, followed separately
 by the raw/reference-tail, mesh, and probability-budget estimates needed by
 the initialized first-hitting certificate.
+
+### Generic-width reference-tail parameter selection closure
+
+The qualitative parameter interface is now also closed.  From strict
+reference-determinant positivity, finite determinant stability yields positive
+entrywise radii.  The common finite-radius minimum is positive.  Mathlib's
+`exp (-t) -> 0` limit chooses a nonnegative energy cutoff that suppresses the
+reference-modulus exponential, and its Archimedean reciprocal lemma chooses a
+positive mesh resolution that suppresses the remaining `tau / N` mesh term.
+The literal positive grid minimum then chooses a common deviation.  The result
+discharges every reference-grid and five-by-five mesh-budget premise of the
+existing initialized margin ledger for `n = 5 + m`, `r = 1 + s`.
+
+This is intentionally existential and does not close the probability budget:
+the selected mesh has no useful upper bound, while the finite-grid union charge
+depends on its cardinality and on the selected deviation.  The next analytic
+milestone is therefore a quantitative compatible tail calibration: establish
+explicit lower control on the determinant-stability and reference-grid scales,
+choose `N`, the cutoff, and deviation with usable bounds, and prove the full
+displayed reference-tail plus centered-row charge is strictly below `1`.
+Only that subunit result can feed the existing positive-measure/margin route;
+the independent stopped-dynamics and first-hitting obligations remain after it.
