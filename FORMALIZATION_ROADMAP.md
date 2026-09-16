@@ -7074,3 +7074,11 @@ analytic assumption.  Its remaining input is sharply finite: for every
 nonconstant target, construct an interior near-identity environment having a
 constant feature and one feature at a nonzero Fourier coefficient of the
 centered target.  Constant targets must instead use the output-bias branch.
+
+The follow-on
+`InitializationOuterFeatureMatrixFiberTargetBasisTestPositiveRelativeReferenceDeterminantTail.lean`
+already consumes precisely that witness, using one half of the resulting
+positive determinant as the tail floor.  Its targeted Lean `4.34.0-rc2`
+source check, module build, and narrow axiom audit passed.  Therefore the
+remaining reference branch is the supported fixed-mean witness itself and
+compatible scalar calibration, rather than any missing determinant-tail glue.

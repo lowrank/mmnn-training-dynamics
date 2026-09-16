@@ -6047,6 +6047,14 @@ fixed-environment mean.  The remaining analytic witness is now concrete: for
 a nonconstant target, construct a supported near-identity environment with a
 constant feature and a feature at one nonzero Fourier coefficient.
 
+`InitializationOuterFeatureMatrixFiberTargetBasisTestPositiveRelativeReferenceDeterminantTail.lean`
+now consumes that positive-mean witness directly: it selects half the proved
+positive reference determinant as the lower floor in the relative-band
+determinant event.  Thus no second margin hypothesis is needed after the
+witness.  Its targeted Lean `4.34.0-rc2` source check, module build, and
+narrow axiom audit passed with only `propext`, `Classical.choice`, and
+`Quot.sound`.
+
 ## Direct-Taylor global random-center tail milestone
 
 `InitializationOuterFeatureMatrixFiberDirectTaylorTargetNormCap.lean` replaces
