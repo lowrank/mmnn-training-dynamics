@@ -6010,6 +6010,45 @@ lake build MMNNTrain.InitializationOuterFeatureMatrixFiberGaussianChordRelativeB
 The local axiom audit checked the module's four public declarations and found
 only `propext`, `Classical.choice`, and `Quot.sound`.
 
+## Four-entry raw direct-Taylor determinant-tail reduction
+
+`FiniteTwoGramEntrywiseUnion.lean` supplies the exact four-event union bound
+for real `2 x 2` Gram matrices.  The new
+`InitializationDirectTaylorRawDeterminantEntrywiseTail.lean` applies the
+existing entrywise determinant-stability expansion to the literal measurable
+raw direct-Taylor target Gram.  For any deterministic reference `A` with
+`d <= det(A)`, uniform scalar entry tails at radius `epsilon` imply the mapped
+environment bound
+
+```text
+P(det(rawGram) < d - loss(A, epsilon)) <= 4 * c,
+```
+
+where `loss(A, epsilon)` is the explicit first- and second-order determinant
+loss and `c` bounds each of the four entry deviations.  A final composition
+theorem inserts this `4 * c` charge into the compiled projected-high residual
+shell ledger, so no future manual event conversion is needed.  The generic
+measure-real theorem carries the necessary finite-measure scope; the literal
+initialization specialization obtains it from the probability pushforward.
+
+This is a finite reduction, not the missing concentration proof: no
+deterministic reference Gram and no entrywise tail rate are provided here.
+Those two analytic facts are now the only inputs needed to produce the raw
+determinant tail on the nonconstant two-coordinate branch.  The constant
+target branch and adaptive stopped dynamics remain separate obligations.
+
+Targeted Lean `4.34.0-rc2` verification passed:
+
+```text
+lake env lean MMNNTrain/FiniteTwoGramEntrywiseUnion.lean
+lake build MMNNTrain.FiniteTwoGramEntrywiseUnion
+lake env lean MMNNTrain/InitializationDirectTaylorRawDeterminantEntrywiseTail.lean
+lake build MMNNTrain.InitializationDirectTaylorRawDeterminantEntrywiseTail
+```
+
+Local axiom audits checked all eight helper declarations and all five bridge
+declarations; both used only `propext`, `Classical.choice`, and `Quot.sound`.
+
 ## Quantitative raw-event population-reference determinant bound
 
 `InitializationOuterFeatureMatrixFiberFivePopulationReferenceRawDeterminantLower.lean`

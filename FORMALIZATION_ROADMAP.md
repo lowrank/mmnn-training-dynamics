@@ -6607,3 +6607,22 @@ the raw-event probability—without restating the integral or spectral proof.
 
 The result does not make that event likely, establish a subunit covariance
 tail, or resolve the target-entry and adaptive stopped-dynamics obligations.
+
+### Completed substep: four-entry raw direct-Taylor tail reduction
+
+The raw two-coordinate direct-Taylor determinant tail has now been reduced
+to the smallest possible finite concentration problem.  A new generic
+four-entry union module combines scalar entry failures into `4 * c`, and the
+raw determinant stability formula converts entrywise radius `epsilon` around
+a deterministic reference Gram `A` into the exact threshold
+`det(A) - loss(A, epsilon)`.  The resulting theorem is stated under the
+mapped non-amplitude initialization law, so it plugs directly into the
+existing raw shell/determinant probability ledger; a final composition theorem
+already makes that insertion with the exact `4 * c` charge.
+
+The next analytic milestone is precise: construct a deterministic positive
+two-by-two reference Gram and prove all four entrywise deviations at a useful
+rate.  This reduction is not a reference construction or concentration
+result, and it does not address the constant-target branch or adaptive
+stopped-GD stability.  Targeted file-level and module-target Lean verification
+now passes, with standard axioms only.
