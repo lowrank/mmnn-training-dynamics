@@ -5737,3 +5737,32 @@ lake build MMNNTrain.InitializationOuterFeatureMatrixFiberGaussianChordRelativeB
 Local axiom audits checked three profile-transport declarations and one
 reference-tail declaration; all use only Lean's standard axioms (`propext`,
 `Classical.choice`, and `Quot.sound`).
+
+## Finite-rank relative-band radius envelope milestone
+
+`InitializationOuterFeatureMatrixFiberGaussianChordRelativeBandRadiusEnvelope.lean`
+closes the named radius exception without adding a new concentration input.
+It rewrites the conditional mean as the scalar finite product
+`(sqrt (1 + V / (3 r)))^-r / 2`, then reuses Mathlib's two logarithmic bounds
+to place that mean between the relative endpoints.  The already proved
+deterministic row-variance envelope `V <= 4 / 3` gives the concrete rank
+condition `2 / (9 r + 2) <= delta`; for `0 <= delta < 1` it proves
+`radius <= 2 delta / 9` on every common block.  Consequently the raw radius
+event at that tolerance is literally empty.
+
+The final theorem of this module is a fixed-pair, reference-centered tail with
+only two terms: the variance-free relative Chernoff charge and the existing
+Hoeffding profile charge.  It is conditional on the explicit rank/error
+calibration above; it is not a finite-grid estimate, a covariance margin, a
+stopped-dynamics theorem, or the manuscript's main theorem.
+
+Verification is restricted to the changed target:
+
+```text
+lake env lean MMNNTrain/InitializationOuterFeatureMatrixFiberGaussianChordRelativeBandRadiusEnvelope.lean
+lake build MMNNTrain.InitializationOuterFeatureMatrixFiberGaussianChordRelativeBandRadiusEnvelope
+```
+
+The local axiom audit is likewise restricted to this new module.  Its public
+declarations use only Lean's standard axioms (`propext`, `Classical.choice`,
+and `Quot.sound`).

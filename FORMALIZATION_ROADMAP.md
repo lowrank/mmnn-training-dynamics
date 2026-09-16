@@ -6351,6 +6351,17 @@ reference-centered fixed-pair bound: its three charges are the raw radius
 exception, the universal relative Chernoff charge, and the profile Hoeffding
 charge.
 
-The next genuine analytic step remains a deterministic finite-rank bound on
-the relative-band radius.  Once it bounds the named raw exception, the
-existing finite source-grid union and covariance-margin route can resume.
+The finite-rank radius comparison is now compiled.  Mathlib's
+`log (1 + a) <= a` and `2a / (a + 2) <= log (1 + a)` bracket the exact
+finite-product conditional mean between the relative endpoints.  The existing
+`V <= 4 / 3` sine envelope then gives, for
+`2 / (9 r + 2) <= delta < 1`, the deterministic radius bound
+`radius <= 2 delta / 9`.  Thus at that tolerance the raw radius event is
+empty, and the fixed-pair reference tail has only the variance-free relative
+Chernoff charge and the existing Hoeffding profile charge.
+
+This closes the initialization-radius exception but not the main theorem.
+The next economic step is to choose rank/error/profile parameters for a
+subunit finite source-grid union, then reuse the existing covariance-margin
+ledger.  The five-mode margin, adaptive stopped dynamics, and final theorem
+remain independent open obligations.
