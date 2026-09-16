@@ -6908,6 +6908,12 @@ inequality.  The next step is to sum this stated error over the finite rows;
 only after a compatible truncation/integrability argument may it be moved
 through a conditional or unconditional mean.
 
+`InitializationOuterFeatureMatrixFiberDirectTaylorActualRowComparison.lean`
+now performs that finite sum exactly, with a named per-row product-error
+envelope.  The remaining obstruction is analytic rather than algebraic: one
+needs a truncation or integrable domination for this cumulative error before
+comparing conditional means or the deterministic population references.
+
 There is also a necessary quantifier correction before any positivity claim:
 at a prescribed finite Taylor order, a nonzero high-frequency trigonometric
 target can vanish against every Taylor-moment test.  The final determinant

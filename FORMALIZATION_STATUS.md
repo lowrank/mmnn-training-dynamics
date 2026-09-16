@@ -6149,6 +6149,16 @@ That new module alone was source-checked and built with Lean `4.34.0-rc2`;
 its six declarations use only `propext`, `Classical.choice`, and `Quot.sound`.
 No full-project build was run.
 
+`InitializationOuterFeatureMatrixFiberDirectTaylorActualRowComparison.lean`
+now names and sums those explicit one-row errors, bounding the complete
+direct-Taylor fiber Gram entry from its bounded-test counterpart.  This is
+finite triangle-inequality bookkeeping; it does not show the summed error is
+integrable, small, truncated, or compatible with any population mean.
+
+That new row-comparison module alone was source-checked and built with Lean
+`4.34.0-rc2`; its four declarations use only `propext`, `Classical.choice`,
+and `Quot.sound`.  No full-project build was run.
+
 That bounded-test module was source- and target-checked with Lean `4.34.0-rc2`.
 Its audit covered three declarations using only `propext`, `Classical.choice`,
 and `Quot.sound`; no full-project build was run.
