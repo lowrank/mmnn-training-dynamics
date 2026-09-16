@@ -4123,3 +4123,32 @@ margin or the main theorem.
 After this milestone, the committed source inventory is **94,639** `MMNNTrain`
 lines, **186** facade lines, and **283** audit lines (**95,108 Lean lines**
 total).
+
+## Canonical population-reference strictness interface milestone
+
+The canonical reference margin module now proves that, because the reference
+is PSD, its three natural strictness formulations agree at the required
+interface: positive definiteness is equivalent to nonzero determinant, and a
+nonzero determinant is automatically positive.  The initialized empirical
+five-mode margin ledger consequently accepts reference nonsingularity
+directly.
+
+This is the formulation supplied by the manuscript's intended injectivity
+argument: establish that no nonzero five-mode combination lies in the kernel.
+Lean then supplies the determinant sign and the previously compiled
+determinant-continuity/25-entry transfer without a separate positivity proof.
+
+The changed Lean `4.34.0-rc2` target and axiom audit passed with only standard
+axioms:
+
+```sh
+lake build MMNNTrain.InitializationOuterFeatureMatrixFiberFivePopulationReferenceMargin
+```
+
+The actual injectivity/nonsingularity proof and the finite
+common-environment convergence tail remain unproved; this does not establish
+the unconditional margin or main theorem.
+
+After this milestone, the committed source inventory is **94,681** `MMNNTrain`
+lines, **186** facade lines, and **283** audit lines (**95,150 Lean lines**
+total).

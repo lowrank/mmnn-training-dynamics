@@ -5577,3 +5577,17 @@ analytic one: prove strict positivity of this named reference and bound the
 common-environment probability that its fiber mean misses the corresponding
 finite entrywise neighborhood.  Neither fact follows from PSD or the trace
 cap alone.
+
+### Canonical reference strictness formulation
+
+For the PSD canonical reference, no independent sign argument is needed.
+Mathlib identifies positive definiteness with nonzero determinant, and PSD
+then makes that determinant positive.  Thus the desired analytic proof can be
+stated in its natural injectivity form: exclude a nonzero five-mode vector in
+the reference kernel.  Once that is proved, the determinant-continuity and
+centered-union theorem already yields the exact initialized empirical-margin
+ledger.
+
+The unresolved work remains substantive: prove that injectivity for the
+actual reference and establish the finite common-environment convergence
+probability.  This reformulation does not weaken either requirement.
