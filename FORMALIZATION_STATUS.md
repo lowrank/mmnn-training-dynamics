@@ -6029,6 +6029,25 @@ no positive-time stopped-GD control.  Targeted Lean `4.34.0-rc2` source checks
 and module builds passed for both modules.  Narrow axiom audits checked three
 declarations and found only `propext`, `Classical.choice`, and `Quot.sound`.
 
+## Calibrated constant-mode first-hitting interface
+
+`InitializationConstantModeEntryTailCertificate.lean` packages a selected
+constant-mode entry ledger as the existing initialized first-hitting
+certificate.  Its native `ENNReal` failure is exactly the full-entry,
+scalar grid/Hoeffding, and off-target source-output charge.
+`InitializationConstantModeEntryHitting.lean` applies the generic
+certificate-to-paper-horizon theorem to the actual initialized run.
+
+The interface requires the probability ledger, first-kick margin and
+normalization, and later stopped-trajectory tail for one common selected
+`lambda`.  The present selector only proves that some positive `lambda`
+exists; proving it is compatible with the first-kick calibration remains
+open.  The source-output tail rate, subunit budget, and positive-time
+stopped-GD estimates also remain open.  Targeted Lean `4.34.0-rc2` source
+checks and module builds passed for both modules; narrow axiom audits checked
+four declarations and found only `propext`, `Classical.choice`, and
+`Quot.sound`.
+
 ## Constant-mode raw-residual event ledger
 
 `InitializationConstantModeRawResidualEvents.lean` formally separates the
