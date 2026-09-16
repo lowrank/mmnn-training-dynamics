@@ -97,7 +97,7 @@ keeping the displayed charges small.
 ## Line estimate and completion boundary
 
 This is a planning estimate, not evidence that the missing results hold.  The
-direct Lean sources currently total **116,593** lines, including the finite
+direct Lean sources currently total **116,667** lines, including the finite
 stopped-prefix, stopped-region, candidate-segment, and full-entry
 manuscript-budget closures.  Reusing the existing
 finite-dimensional, measure-theoretic, and calculus results in Mathlib, the
@@ -107,7 +107,7 @@ the population/empirical covariance and ridge comparison, 15--25k for the
 conditional all-order analytic field and outer response, 7.5--11.5k for the
 uniform stopped-ball half-descent/PL estimates, and 3--5k for scalar
 selections and final wiring.  Thus a realistic end-to-end development is
-approximately 164,093--193,093 lines before generated build artifacts.  This
+approximately 164,167--193,167 lines before generated build artifacts.  This
 estimate can fall only if a directly applicable Mathlib theorem or a prior
 verified module replaces one of those quantitative arguments; it must not be
 interpreted as progress toward the theorem.
@@ -7247,3 +7247,17 @@ until the remaining two quantitative charges are controlled.
 Its targeted Lean `4.34.0-rc2` source check, module build, and narrow axiom
 audit passed; the single declaration uses only `propext`,
 `Classical.choice`, and `Quot.sound`.
+
+`InitializationConstantModeProjectedResidual.lean` removes the arbitrary
+scalar from the residual side of the rank-one route.  It projects each actual
+residual onto `oneL2` using its own Hilbert coefficient and proves that raw
+covariance failure is covered by the scalar covariance tail or by the
+relative error from this canonical projection.  This is the form that can be
+compared with the one-dimensional target projection in a true constant-target
+analysis.  It establishes neither that comparison nor a probability estimate
+for the new event, and it does not change the moving-covariance or stopped-GD
+gaps.
+
+The targeted Lean `4.34.0-rc2` source check, module build, and three-
+declaration axiom audit passed with only `propext`, `Classical.choice`, and
+`Quot.sound`.

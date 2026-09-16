@@ -6038,6 +6038,16 @@ until those charges are quantitatively controlled.  The targeted source
 check, module build, and one-declaration axiom audit passed under Lean
 `4.34.0-rc2`, with only `propext`, `Classical.choice`, and `Quot.sound`.
 
+`InitializationConstantModeProjectedResidual.lean` replaces the externally
+fixed scalar in the deterministic residual handoff with the actual residual's
+constant-mode Hilbert projection.  Its containment shows that raw covariance
+failure entails either scalar covariance failure or a large orthogonal
+residual component relative to that canonical projection.  No estimate for
+the projected-residual event, target-projection identification, subunit
+budget, or stopped-path conclusion is claimed.  The targeted source check,
+module build, and three-declaration audit passed under Lean `4.34.0-rc2`
+using only `propext`, `Classical.choice`, and `Quot.sound`.
+
 ## Scalar constant-mode covariance lower tail
 
 `InitializationConstantModeDirectTail.lean` gives a shorter literal route
