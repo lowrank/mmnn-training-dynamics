@@ -4031,3 +4031,31 @@ the finite common-environment convergence tail that gives it a strict margin.
 After this milestone, the committed source inventory is **94,405** `MMNNTrain`
 lines, **186** facade lines, and **283** audit lines (**94,874 Lean lines**
 total).
+
+## Complete-row population-reference PSD milestone
+
+`InitializationOuterFeatureMatrixFiberFivePopulationReferencePSD.lean` proves
+that the canonical unconditional five-by-five population reference is positive
+semidefinite.  The economical proof exports the existing integrability fact
+for a bounded complete-row summand, uses Mathlib Fubini to move the finite
+quadratic form through the unconditional expectation, and then integrates the
+already compiled pointwise PSD inequality for every common-environment fiber.
+No new covariance estimate or matrix expansion is introduced.
+
+The changed population-reference modules passed their targeted Lean
+`4.34.0-rc2` build and axiom audit with only standard axioms:
+
+```sh
+lake build MMNNTrain.InitializationOuterFeatureMatrixFiberFivePopulationReferencePSD
+```
+
+Positive semidefiniteness alone supplies neither a positive determinant nor a
+strict eigenvalue margin.  The remaining analytic gap is unchanged: identify
+the TeX `K_*` reference with a strictly positive finite margin and prove the
+finite common-environment covariance-convergence tail needed to transfer that
+margin through the existing 25-entry ledger.  The unconditional main theorem
+is not claimed here.
+
+After this milestone, the committed source inventory is **94,545** `MMNNTrain`
+lines, **186** facade lines, and **283** audit lines (**95,014 Lean lines**
+total).

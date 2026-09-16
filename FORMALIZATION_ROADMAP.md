@@ -5530,3 +5530,20 @@ mean.  This makes the reference compatible with the existing finite spectral
 API without a duplicate covariance computation.  It does not add a positive
 eigenvalue or determinant claim: the TeX limiting-kernel identification and
 finite-covariance convergence tail are still the sole route to that margin.
+
+### Positive-semidefinite population reference
+
+The same named reference is now formally positive semidefinite.  Its finite
+quadratic form is pushed through the unconditional expectation using Fubini,
+then bounded below by the integral of the already available fiberwise PSD
+quadratic forms.  This reuses the complete-row summand integrability proved
+for the canonical-reference identity, rather than duplicating a boundedness
+or covariance argument.
+
+This is the end of the free finite-dimensional structure: Hermitian and PSD
+do not yield a strict lower eigenvalue.  The next economical target is the
+analytic `K_*` comparison that supplies a strictly positive determinant (or
+quadratic margin) for this exact reference, followed by the manuscript's
+finite common-environment 25-entry convergence tail.  Those two inputs plug
+directly into the existing determinant-continuity and centered-union ledger;
+without them, no unconditional initialized margin or main theorem follows.

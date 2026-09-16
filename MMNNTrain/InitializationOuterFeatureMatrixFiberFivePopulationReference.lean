@@ -18,7 +18,9 @@ open MeasureTheory ProbabilityTheory
 
 noncomputable section
 
-private theorem integrable_uncurry_outerFeatureMatrixFiberFiveNormalizedRowSum
+/-- The complete-row normalized five-mode summand is integrable under the
+product of the common-environment and complete-row laws. -/
+theorem integrable_uncurry_outerFeatureMatrixFiberFiveNormalizedRowSum
     {n r : ℕ} (hn : n ≠ 0) (i j : Fin 5) :
     Integrable
       (fun p : ((Finset.univ \ initializationOuterFeatureCoordinates n r :
