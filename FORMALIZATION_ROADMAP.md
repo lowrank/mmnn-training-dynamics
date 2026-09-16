@@ -7748,3 +7748,21 @@ Targeted Lean `4.34.0-rc2` source checking and the individual module build
 passed.  A narrow audit checked its sole declaration and found only `propext`,
 `Classical.choice`, and `Quot.sound`.  The Lean source count is now 119,437;
 the end-to-end estimate remains 164,974--193,974 lines.
+
+### Implemented next: two-target calibrated mesh-budget selector
+
+`InitializationOuterFeatureMatrixFiberTargetBasisTestRelativeBandHiddenEnergyMeshChoice.lean`
+uses strict slack in the profile part of the two-target mesh budget to select
+both compactified resolution and the calibrated hidden-row failure budget.
+It removes the remaining absolute-tail mesh-excess term by reusing the
+existing selector, including the zero-envelope edge case.
+
+The premise still requires strict profile slack.  Selecting `delta` and `eta`
+to obtain it, controlling the centered target-test Hoeffding charge, making
+the full probability ledger subunit, and transporting the residual condition
+through stopped GD all remain open.
+
+Targeted Lean `4.34.0-rc2` source checking and the individual module build
+passed.  A narrow audit checked its sole declaration and found only `propext`,
+`Classical.choice`, and `Quot.sound`.  The Lean source count is now 119,527;
+the end-to-end estimate remains 164,974--193,974 lines.

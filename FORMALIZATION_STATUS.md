@@ -7514,6 +7514,25 @@ passed.  The local audit checked its sole declaration and found only `propext`,
 `Classical.choice`, and `Quot.sound`.  The current `MMNNTrain` source count is
 119,437 lines; the end-to-end estimate remains 164,974--193,974 lines.
 
+## Two-target calibrated mesh-budget selector
+
+`InitializationOuterFeatureMatrixFiberTargetBasisTestRelativeBandHiddenEnergyMeshChoice.lean`
+turns a strict profile-only slack inequality into the full two-target
+relative-band mesh budget.  It uses the existing hidden-energy cutoff/mesh
+selector to choose a positive resolution and failure budget; the zero-envelope
+case is handled separately, while positive envelope scale spends exactly the
+available strict slack.
+
+This removes the absolute-tail mesh-excess choice, but not its required strict
+profile slack.  It does not select `delta` and `eta` to establish that slack,
+bound the centered Hoeffding term, or make the combined Cauchy/residual ledger
+subunit.  No stopped-trajectory conclusion follows.
+
+Targeted Lean `4.34.0-rc2` source checking and the individual module build
+passed.  The local audit checked its sole declaration and found only `propext`,
+`Classical.choice`, and `Quot.sound`.  The current `MMNNTrain` source count is
+119,527 lines; the end-to-end estimate remains 164,974--193,974 lines.
+
 ## Relative-band full-entry residual-probability milestone
 
 `InitializationTrigonometricFiveCovarianceRelativeBandProbability.lean`
