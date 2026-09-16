@@ -97,11 +97,11 @@ keeping the displayed charges small.
 ## Line estimate and completion boundary
 
 This is a planning estimate, not evidence that the missing results hold.  The
-direct Lean sources currently total **119,911** lines, including the finite
+direct Lean sources currently total **119,982** lines, including the finite
 stopped-prefix, stopped-region, candidate-segment, and full-entry
 manuscript-budget closures.  Reusing the existing
 finite-dimensional, measure-theoretic, and calculus results in Mathlib, the
-remaining quantified work is still estimated at roughly 45,100--74,100
+remaining quantified work is still estimated at roughly 45,000--74,000
 additional Lean lines: about 10--15k for the first-update shell, 12--20k for
 the population/empirical covariance and ridge comparison, 15--25k for the
 conditional all-order analytic field and outer response, 7.5--11.5k for the
@@ -7839,3 +7839,20 @@ choices compatible.  The full Cauchy/residual probability and stopped dynamics
 also remain open.  Targeted source checking, the individual module build, and
 a one-declaration standard-axiom audit passed.  The Lean source count is now
 119,911; the end-to-end estimate remains 164,974--193,974 lines.
+
+### Implemented next: two-target pre-grid mesh calibration
+
+`InitializationOuterFeatureMatrixFiberTargetBasisTestRelativeBandJointMeshCalibration.lean`
+combines the common profile/rank/centered-tail selector with the existing
+hidden-energy mesh selector.  One returned tuple now satisfies the literal
+two-target mesh budget, the unmeshed rank budget, and the centered target-test
+budget simultaneously.  Its profile allowance is chosen as the mesh budget
+divided by twice the squared target envelope, providing the strict slack
+needed by the mesh theorem without a duplicate tail argument.
+
+This does not conceal the remaining finite-tail issue: the selected grid
+multiplies the rank charge by `(N + 1)^2`, and no compatible selection theorem
+for that product exists yet.  Cauchy/residual closure and stopped dynamics are
+also still open.  Targeted source checking, the individual module build, and
+a one-declaration standard-axiom audit passed.  The Lean source count is now
+119,982; the end-to-end estimate remains 164,974--193,974 lines.

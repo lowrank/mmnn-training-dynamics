@@ -6082,6 +6082,30 @@ passed.  The local audit checked its sole declaration and found only
 source count is 119,911 lines; the end-to-end estimate remains
 164,974--193,974 lines.
 
+## Joint two-target pre-grid mesh calibration
+
+`InitializationOuterFeatureMatrixFiberTargetBasisTestRelativeBandJointMeshCalibration.lean`
+feeds the common profile/rank/centered-tail selector into the existing
+hidden-energy mesh selector.  It returns one width, rank, compactified mesh,
+relative-band scale, profile tolerance, and positive failure budget satisfying
+the literal two-target mesh budget, the unmeshed rank budget, and the centered
+Hoeffding budget at once.  The proof chooses the profile budget after dividing
+the mesh allowance by twice the squared target envelope, so the required
+strict mesh slack is obtained without a new estimate.
+
+The compactified grid multiplier is intentionally still present: this result
+only bounds the rank charge before multiplication by `(N + 1)^2`.  Establishing
+that the mesh-selected `N` and rank choice make the multiplied charge small is
+the unresolved finite-tail compatibility lemma.  Cauchy/residual probability
+closure and stopped dynamics are separate outstanding gaps.  Roadmap-weighted
+progress remains approximately 73 percent.
+
+Targeted Lean `4.34.0-rc2` source checking and the individual module build
+passed.  The local audit checked its sole declaration and found only
+`propext`, `Classical.choice`, and `Quot.sound`.  The current `MMNNTrain`
+source count is 119,982 lines; the end-to-end estimate remains
+164,974--193,974 lines.
+
 ## Cauchy degree and actual source-covariance interfaces
 
 `RowEnergyCauchyLogDegreeResidual.lean` removes the separate factored
