@@ -4681,3 +4681,30 @@ lake env lean MMNNTrain/InitializationUniformFixedBlockGaussianChordConditionalT
 After this milestone, the committed source inventory is **98,007**
 `MMNNTrain` lines, **186** facade lines, and **283** audit lines (**98,476
 Lean lines** total).
+
+## Actual Gaussian-chord high-tail transport milestone
+
+`InitializationOuterFeatureMatrixFiberGaussianChordHighTail.lean` transports
+the conditional one-sided high tail through the existing exact
+`HasCondDistrib` law.  First, a profile upper bound `q` charges only the raw
+event on which the conditional profile exceeds `q`.  The reference-tail
+specialization consequently proves, for one source pair, the actual
+initialized Gaussian-chord high-tail bound
+`HoeffdingFailure + 2 * exp (outerWeightVariance * threshold / 2) *
+(reference + profileRadius)`.
+
+This is an unconditional fixed-pair bound for the literal initialized chord,
+but it remains one-sided.  It does not yet union the actual event over a
+source mesh, use the continuum modulus, establish strict reference
+positivity, prove the five-mode covariance margin, or prove the main theorem.
+
+Only the new Lean `4.34.0-rc2` module was checked directly, and its axiom
+audit found only standard axioms:
+
+```sh
+lake env lean MMNNTrain/InitializationOuterFeatureMatrixFiberGaussianChordHighTail.lean
+```
+
+After this milestone, the committed source inventory is **98,244**
+`MMNNTrain` lines, **186** facade lines, and **283** audit lines (**98,713
+Lean lines** total).
