@@ -4906,3 +4906,36 @@ The declaration audit found only Lean's standard axioms (`propext`,
 After this milestone, the committed source inventory is **99,020**
 `MMNNTrain` lines, **186** facade lines, and **283** audit lines (**99,489
 Lean lines** total).
+
+## Fixed-pair Gaussian-chord reference-tail milestone
+
+`InitializationOuterFeatureMatrixFiberGaussianChordReferenceTail.lean`
+inverts the positive Gaussian-chord energy level explicitly.  For every
+positive level `u`, the threshold
+`-(2 / outerWeightVariance) * log (2 * u)` has Gaussian-chord level exactly
+`u`.  Using the strict scalar reference positivity, this selects the two
+levels `reference + deviation` and `reference - deviation` whenever the
+nonnegative deviation is strictly below the reference.
+
+The module therefore proves a literal fixed-source-pair tail for
+`|actualGaussianChord - reference|`: it is the sum of the existing
+profile-reference upper-tail charge at the upper selected level and the
+uniform lower-tail charge at the lower selected level.  This is no longer an
+assumed level-compatibility interface.
+
+It remains a fixed-pair statement.  A finite source-grid union, a deterministic
+source-integral/quadrature error, a five-mode covariance margin, and the
+first-hitting theorem remain unproved.
+
+Targeted verification passed:
+
+```sh
+lake env lean MMNNTrain/InitializationOuterFeatureMatrixFiberGaussianChordReferenceTail.lean
+```
+
+The declaration audit found only Lean's standard axioms (`propext`,
+`Classical.choice`, and `Quot.sound`).
+
+After this milestone, the committed source inventory is **99,229**
+`MMNNTrain` lines, **186** facade lines, and **283** audit lines (**99,698
+Lean lines** total).

@@ -5985,11 +5985,26 @@ the mesh excess `outerWeightVariance * r * n * tau * (4 / N)`.  The resulting
 literal continuum exceptional event has exactly the double low-tail grid sum
 plus the existing energy charge `2 * r * n * exp (-3 * tau / 2)`.
 
-This closes the geometric grid-to-continuum step for the coarse lower tail,
-but not the analytic covariance gap.  Its level is still unrelated to the
-deterministic Gaussian-chord reference, whereas the high-tail level depends
-on profile/reference data.  The next economical milestone is a quantitative
-comparison that makes those levels compatible around the reference; only then
-can the existing source-test reassembly be used toward a five-mode covariance
-margin.  Strict positive definiteness of that reference remains a separate
-certificate.
+This closes the geometric grid-to-continuum step for the coarse lower tail.
+The reference-level compatibility is handled separately by the next
+fixed-pair tail module, but a deterministic source-integral bridge and the
+five-mode covariance margin remain absent.  Strict positive definiteness of
+that reference remains a separate certificate.
+
+### Fixed-pair Gaussian-chord reference tail
+
+`InitializationOuterFeatureMatrixFiberGaussianChordReferenceTail.lean` now
+eliminates the former level-compatibility interface.  At every positive level
+`u`, the explicit threshold `-(2 / outerWeightVariance) * log (2 * u)` maps
+back to `u` under the Gaussian-chord energy-level function.  Scalar reference
+positivity and a deviation strictly below the reference therefore select both
+the upper and lower energy thresholds constructively.  The compiled result is
+a literal tail for the absolute difference between the actual initialized
+chord and its deterministic reference at one source pair.
+
+This does not yet provide a useful uniform continuum covariance estimate.  A
+finite source-grid union must retain the pairwise positivity condition (or
+derive a finite-grid reference minimum), and the source-test covariance still
+needs a deterministic quadrature or weighted-integral error.  Those are now
+the direct prerequisites before the existing five-mode margin ledger can be
+applied.
