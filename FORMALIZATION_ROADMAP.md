@@ -6820,3 +6820,27 @@ reference at a rate compatible with the determinant margin.  That comparison,
 the resulting nonvacuous probability ledger, and the separate adaptive
 stopped-GD closure are still indispensable before the main theorem can be
 called unconditional.
+
+### Implemented next splice: fixed-reference and determinant ledger
+
+The next finite layer is now written and verified as two deliberately narrow
+modules.  Only their edited Lean targets were checked; no full-project build
+was run.
+`InitializationOuterFeatureMatrixFiberDirectTaylorRandomMeanReferenceBridge.lean`
+defines the literal raw-Gram and truncated-mean reference-tail events.  A
+single triangle inequality proves that the raw Gram's radius
+`epsilon + eta` failure lies in the union of the existing random-center
+radius-`epsilon` failure and the supplied mean-reference radius-`eta` failure.
+Its probability theorem consequently adds exactly the existing global
+random-center charge and the mean-reference-tail charge.
+
+`InitializationOuterFeatureMatrixFiberDirectTaylorDeterminantReferenceBridge.lean`
+then consumes that shared event in two steps: it transfers the two failures to
+the existing deterministic two-by-two determinant stability event, and feeds
+the resulting complement charge into the compiled residual-shell ledger.
+There is no new concentration, reference, or positivity assertion in either
+module.  The sole missing analytic input remains a deterministic reference
+with a positive determinant and a quantitative tail for the random truncated
+mean about it; after that input, this splice reaches the already available
+determinant/shell interface.  The adaptive stopped-GD theorem is still a
+separate final gap.

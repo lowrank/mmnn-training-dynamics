@@ -6044,6 +6044,31 @@ event, event-tail bridge, conditional-law interface, and global tail.  The
 local axiom audit covered 42 declarations across the six new modules and
 reported only `propext`, `Classical.choice`, and `Quot.sound`.
 
+## Direct-Taylor fixed-reference determinant ledger
+
+`InitializationDirectTaylorCompressionTargetGramRandomMeanTail.lean` rewrites
+the complete-row random-center tail for the literal initialized direct-Taylor
+target Gram.  The new
+`InitializationOuterFeatureMatrixFiberDirectTaylorRandomMeanReferenceBridge.lean`
+then performs exactly one finite triangle splice: a raw-Gram entrywise failure
+at radius `epsilon + eta` is contained in the union of the verified
+random-center failure at `epsilon` and an explicit truncated-mean reference
+failure at `eta`.
+
+`InitializationOuterFeatureMatrixFiberDirectTaylorDeterminantReferenceBridge.lean`
+uses that literal tail to charge the existing deterministic two-by-two
+determinant lower event, and inserts the charge into the already compiled
+high-residual-shell ledger.  This is finite bookkeeping only.  In particular,
+it does not construct a deterministic reference, prove its positive
+determinant, or estimate the stated truncated-mean reference event.  Those are
+the remaining analytic initialization gap; adaptive stopped-GD closure and
+the manuscript's first-hitting theorem remain independent open work.
+
+Only the edited Lean targets were checked with Lean `4.34.0-rc2`; no
+full-project build was run.  Source checks and module targets passed for all
+three modules.  The local axiom audit covered 11 declarations and reported
+only `propext`, `Classical.choice`, and `Quot.sound`.
+
 ## Direct-Taylor environment/row envelope bridge
 
 `InitializationOuterFeatureMatrixFiberDirectTaylorEnvironmentEnvelope.lean`
