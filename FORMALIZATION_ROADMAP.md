@@ -97,7 +97,7 @@ keeping the displayed charges small.
 ## Line estimate and completion boundary
 
 This is a planning estimate, not evidence that the missing results hold.  The
-direct Lean sources currently total **116,250** lines, including the finite
+direct Lean sources currently total **116,314** lines, including the finite
 stopped-prefix, stopped-region, candidate-segment, and full-entry
 manuscript-budget closures.  Reusing the existing
 finite-dimensional, measure-theoretic, and calculus results in Mathlib, the
@@ -107,7 +107,7 @@ the population/empirical covariance and ridge comparison, 15--25k for the
 conditional all-order analytic field and outer response, 7.5--11.5k for the
 uniform stopped-ball half-descent/PL estimates, and 3--5k for scalar
 selections and final wiring.  Thus a realistic end-to-end development is
-approximately 163,750--192,750 lines before generated build artifacts.  This
+approximately 163,814--192,814 lines before generated build artifacts.  This
 estimate can fall only if a directly applicable Mathlib theorem or a prior
 verified module replaces one of those quantitative arguments; it must not be
 interpreted as progress toward the theorem.
@@ -7177,3 +7177,13 @@ The coefficient is now selected canonically as
 nonnegative. This removes an auxiliary scalar premise from the rank-one
 branch, but it cannot establish the relative residual event or make the
 resulting coefficient positive.
+
+`InitializationConstantModeDirectTailPositiveLevel.lean` also removes the
+previously unselected positivity condition in the scalar tail itself. The
+existing reference-mesh selector supplies a nonnegative row-energy cutoff and
+positive mesh resolution for which `highTailLevel - meshExcess` is positive;
+half of this level yields both a positive centered-entry allowance and a
+positive covariance coefficient with the exact width-scaled identity. This
+is a deterministic parameter selection only. It does not bound the enlarged
+grid charge below one, establish the raw relative residual event, or control
+the moving covariance and stopped dynamics.

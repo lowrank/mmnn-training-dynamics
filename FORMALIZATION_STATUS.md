@@ -6068,6 +6068,15 @@ coefficient rather than asking callers to provide it: when
 and narrow audit of its sole declaration passed under Lean `4.34.0-rc2`, again
 using only `propext`, `Classical.choice`, and `Quot.sound`.
 
+`InitializationConstantModeDirectTailPositiveLevel.lean` now selects a
+nonnegative row-energy cutoff and positive mesh at which the direct
+Gaussian-chord level minus its mesh excess is strictly positive. Taking half
+of that level gives a positive centered-entry allowance and positive
+covariance coefficient with their exact width-scaled relation. The module
+was source-checked and target-built under Lean `4.34.0-rc2`; its audit checked
+two declarations and found only `propext`, `Classical.choice`, and
+`Quot.sound`. This is not a subunit-probability calibration.
+
 ## Two-target relative-band deterministic-reference tail
 
 `InitializationOuterFeatureMatrixFiberTargetBasisTestRelativeReferenceTail.lean`
