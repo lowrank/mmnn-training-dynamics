@@ -1,5 +1,6 @@
 import MMNNTrain.InitializationOuterFeatureMatrixFiberGaussianChordReferenceTailFiveMean
 import MMNNTrain.InitializationOuterFeatureMatrixFiberGaussianChordRelativeBandRadiusEnvelopeGrid
+import MMNNTrain.InitializationUniformFixedBlockGaussianChordProfileRadiusEnvelope
 
 /-!
 The compactified continuation of the rank-calibrated relative Gaussian-chord
@@ -120,6 +121,49 @@ theorem relativeBandReferenceTail_compactified_measureReal_le
       measureReal_mono hsubset (measure_ne_top _ _)
     _ ≤ μ.real energy + μ.real grid := measureReal_union_le _ _
     _ ≤ _ := by simpa only [add_comm] using add_le_add henergyBound hgridBound
+
+/-- The deterministic compactified tolerance obtained from the global
+profile-radius envelope. -/
+def initializationOuterFeatureMatrixFiberGaussianChordRelativeBandProfileMeshDeviation
+    (n : ℕ) (delta eta : ℝ) : ℝ :=
+  2 * delta / 9 + eta / (18 * (n : ℝ)) +
+    Real.exp (-eta ^ 2 / (2 * ∑ _j ∈ (Finset.univ : Finset (Fin n)),
+      boundedIntervalSubgaussianVariance 0 4))
+
+/-- The relative-band compactified tail needs no supplied pairwise
+profile-radius budget: the compiled global Lipschitz--Hoeffding envelope
+provides its explicit mesh deviation. -/
+theorem relativeBandReferenceTail_compactified_measureReal_le_of_profileRadiusEnvelope
+    {n r N : ℕ} (k : Fin n) (hn : n ≠ 0) (hr : 0 < r) (hN : 0 < N)
+    (delta eta tau : ℝ) (hdelta : 0 ≤ delta) (hdelta_lt_one : delta < 1)
+    (hdelta_rank : 2 / (9 * (r : ℝ) + 2) ≤ delta) (heta : 0 ≤ eta) (htau : 0 ≤ tau) :
+    (initializationProbabilitySpace n r :
+      Measure (InitializationCoordinate n r → ℝ)).real
+      (initializationOuterFeatureMatrixFiberGaussianChordReferenceAbsTailCompactifiedEvent
+        n r N
+          (initializationOuterFeatureMatrixFiberGaussianChordRelativeBandProfileMeshDeviation
+            n delta eta) tau) ≤
+      ((N + 1 : ℕ) : ℝ) ^ 2 *
+          initializationOuterFeatureMatrixFiberGaussianChordRelativeBandReferenceTailRankCharge
+            n r delta eta +
+        2 * (r : ℝ) * (n : ℝ) * Real.exp (-(3 * tau / 2)) := by
+  apply relativeBandReferenceTail_compactified_measureReal_le
+    k hn hr hN delta eta
+      (initializationOuterFeatureMatrixFiberGaussianChordRelativeBandProfileMeshDeviation
+        n delta eta) tau hdelta hdelta_lt_one hdelta_rank heta htau
+  intro x _ y _
+  unfold initializationOuterFeatureMatrixFiberGaussianChordRelativeBandProfileMeshDeviation
+  calc
+    2 * delta / 9 +
+        initializationUniformFixedBlockGaussianChordProfileReferenceTailRadius n r x y eta ≤
+        2 * delta / 9 +
+          (eta / (18 * (n : ℝ)) +
+            Real.exp (-eta ^ 2 / (2 * ∑ _j ∈ (Finset.univ : Finset (Fin n)),
+              boundedIntervalSubgaussianVariance 0 4))) := by
+          gcongr
+          exact initializationUniformFixedBlockGaussianChordProfileReferenceTailRadius_le_eta_div
+            hn hr x y eta heta
+    _ = _ := by ring
 
 /-- The compactified relative-band ledger controls every five-mode reference
 entrywise neighborhood satisfying the already compiled mesh budget. -/

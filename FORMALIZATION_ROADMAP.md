@@ -6367,11 +6367,10 @@ between pairs is claimed or needed.  This closes finite-grid probability
 bookkeeping for the new tail.
 
 The relative-band ledger now also reaches the existing compactified continuum
-event and five-mode entrywise neighborhood.  That composition is explicitly
-conditional on a finite-grid bound
-`2 * delta / 9 + profileReferenceTailRadius <= deviation`; it contributes no
-new concentration argument.  The next economic step is to prove that uniform
-profile-radius budget with a usable numerical rank/error/profile/mesh choice,
-then show the resulting explicit charge is subunit and fits a quantitative
-determinant margin.  Adaptive stopped dynamics and the final theorem remain
-independent open obligations.
+event using a proved, source-uniform profile envelope:
+`profileReferenceTailRadius <= eta / (18 * n) + HoeffdingCharge`.  Thus the
+mesh deviation is explicit and no longer carries a pairwise profile-radius
+hypothesis.  The next economic step is a usable numerical rank/error/profile/
+mesh calibration, followed by a proof that the resulting exact charge is
+subunit and fits a quantitative determinant margin.  Adaptive stopped
+dynamics and the final theorem remain independent open obligations.

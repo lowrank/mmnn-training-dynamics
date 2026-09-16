@@ -5677,6 +5677,45 @@ lake build MMNNTrain.InitializationOuterFeatureMatrixFiberGaussianChordRelativeB
 The local axiom audit checked its four declarations and found only Lean's
 standard axioms (`propext`, `Classical.choice`, and `Quot.sound`).
 
+## Uniform relative-band profile-radius envelope milestone
+
+`InitializationUniformFixedBlockGaussianChordProfileRadiusEnvelope.lean`
+now proves the missing uniform profile-radius estimate.  It uses Mathlib's
+mean-value/Lipschitz theorem for the smooth map
+`v |-> (sqrt (1 + c * v))^-r / 2`, proves its derivative bound
+`r * c / 4`, and combines it with the 1-Lipschitz positive-part behavior of
+the existing `toNNReal` variance extension.  Consequently, at `n > 0` and
+`r > 0`, every source pair satisfies
+
+```text
+profileReferenceTailRadius <= eta / (18 * n)
+  + exp (-eta^2 / (2 * sum boundedIntervalSubgaussianVariance 0 4)).
+```
+
+`InitializationOuterFeatureMatrixFiberGaussianChordRelativeBandRadiusEnvelopeMesh.lean`
+consumes this estimate.  Its new compactified-tail theorem instantiates the
+mesh deviation directly as `2 * delta / 9` plus the displayed uniform radius,
+so it no longer assumes any pairwise profile-radius bound.  The exact
+`(N + 1)^2` relative-band grid charge and all-row energy charge are unchanged.
+
+This closes a genuine analytic tail interface, but not its numerical
+calibration: no concrete `delta`, `eta`, rank, mesh, determinant margin, or
+subunit probability budget is selected here.  The five-mode determinant
+margin and adaptive stopped-dynamics proof also remain open; this is not the
+main theorem.
+
+Targeted Lean `4.34.0-rc2` verification passed for both edited targets:
+
+```text
+lake build MMNNTrain.InitializationUniformFixedBlockGaussianChordProfileRadiusEnvelope
+lake env lean MMNNTrain/InitializationOuterFeatureMatrixFiberGaussianChordRelativeBandRadiusEnvelopeMesh.lean
+lake build MMNNTrain.InitializationOuterFeatureMatrixFiberGaussianChordRelativeBandRadiusEnvelopeMesh
+```
+
+The local axiom audit checked ten changed declarations across these two
+modules and found only Lean's standard axioms (`propext`, `Classical.choice`,
+and `Quot.sound`).
+
 ## Canonical relative-band radius event milestone
 
 `InitializationOuterFeatureMatrixFiberGaussianChordRelativeBandRadiusEvent.lean`
