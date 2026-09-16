@@ -6335,12 +6335,15 @@ Gaussian-chord law is `dirac (1 / 2)`, and its conditional mean is `1 / 2`,
 with no division by `V`.  The existing independent Hoeffding profile tail can
 then supply the common-block layer before the finite source-grid union resumes.
 
-The two branches are now joined in one transport theorem.  For any measurable
-positive-variance environment `A` on which the relative-band radius is at
-most the selected tolerance, the raw centered tail charges only
-`(A union {V = 0})ᶜ` plus that universal Chernoff charge.  Thus exact
-degenerate fibers are not incorrectly treated as bad environment mass, and
-the future profile good event no longer needs a separate charge condition.
-The next genuine analytic step is to define `A` from the empirical
-sine-square profile and prove a quantitative radius bound there; only then
-can its complement be controlled by the existing profile concentration theorem.
+The two branches are now joined in a canonical transport theorem.  The event
+`A = {V > 0 and radius <= epsilon}` is measurable, and nonnegativity of `V`
+simplifies `(A union {V = 0})ᶜ` exactly to
+`{V > 0 and epsilon < radius}`.  The raw centered tail is therefore bounded
+by that literal positive-variance radius exception plus the universal
+Chernoff charge.  Exact degenerate fibers are not treated as bad environment
+mass, and no future profile event needs a separate charge condition.
+
+The next genuine analytic step is a deterministic radius comparison to the
+empirical sine-square profile, followed by the existing profile concentration
+theorem.  Only then can the finite source-grid union, reference comparison,
+and covariance-margin route resume.

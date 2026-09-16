@@ -5676,3 +5676,30 @@ lake build MMNNTrain.InitializationOuterFeatureMatrixFiberGaussianChordRelativeB
 
 The local axiom audit checked its four declarations and found only Lean's
 standard axioms (`propext`, `Classical.choice`, and `Quot.sound`).
+
+## Canonical relative-band radius event milestone
+
+`InitializationOuterFeatureMatrixFiberGaussianChordRelativeBandRadiusEvent.lean`
+now eliminates the remaining arbitrary-good-set interface.  It proves
+measurability of the relative-band radius and of the canonical event
+`{V > 0 and radius <= epsilon}`.  Since the variance is everywhere
+nonnegative, the exact zero-aware complement simplifies to the literal
+positive-variance radius exception `{V > 0 and epsilon < radius}`.
+The compiled raw-tail theorem has precisely that exception probability plus
+the variance-free rank/error Chernoff charge.
+
+The theorem deliberately does not bound this exception event.  Its next
+input is a quantitative deterministic comparison from the radius to the
+empirical sine-square profile, after which the existing Hoeffding profile tail
+can control it.  The conditional-mean/population bridge, finite source-grid
+union, covariance margin, stopped dynamics, and main theorem remain open.
+
+Verification was restricted to the changed target:
+
+```text
+lake env lean MMNNTrain/InitializationOuterFeatureMatrixFiberGaussianChordRelativeBandRadiusEvent.lean
+lake build MMNNTrain.InitializationOuterFeatureMatrixFiberGaussianChordRelativeBandRadiusEvent
+```
+
+The local axiom audit checked all five declarations and found only Lean's
+standard axioms (`propext`, `Classical.choice`, and `Quot.sound`).
