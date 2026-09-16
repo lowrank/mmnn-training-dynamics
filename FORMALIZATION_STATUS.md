@@ -4472,3 +4472,36 @@ unconditional main theorem also remain open.
 After this milestone, the committed source inventory is **96,609**
 `MMNNTrain` lines, **186** facade lines, and **283** audit lines (**97,078
 Lean lines** total).
+
+## Hidden-row quadratic upper-Chernoff milestone
+
+The missing positive-Laplace companion is now compiled economically.  The
+scalar centered-Gaussian quadratic transform and its integrability condition
+are transported through one initialized hidden row and then through the
+independent finite row product.  The new
+`InitializationHiddenWeightRowsQuadraticUpperChernoff.lean` applies
+Mathlib's upper Chernoff inequality to give the exact fixed-coefficient bound
+for the initialized hidden-row squared energy, under the sharp condition
+`c * variance < 1`.
+
+Only the four changed Lean `4.34.0-rc2` modules were checked directly, and
+their axiom audits found only standard axioms:
+
+```sh
+lake env lean MMNNTrain/GaussianQuadraticLaplace.lean
+lake env lean MMNNTrain/InitializationHiddenWeightRowQuadraticLaplace.lean
+lake env lean MMNNTrain/InitializationHiddenWeightRowsQuadraticLaplace.lean
+lake env lean MMNNTrain/InitializationHiddenWeightRowsQuadraticUpperChernoff.lean
+```
+
+This is a deterministic-coefficient upper tail, not the missing
+common-environment theorem.  The remaining analytic comparison still needs
+to condition on the uniform block, control its random empirical
+sine-square profile, prove two-sided finite-grid kernel concentration around
+the deterministic reference, and combine that event with the compiled
+continuum bridge.  Strict positivity of the reference and the unconditional
+main theorem remain separate open inputs.
+
+After this milestone, the committed source inventory is **96,905**
+`MMNNTrain` lines, **186** facade lines, and **283** audit lines (**97,374
+Lean lines** total).

@@ -129,6 +129,86 @@ theorem initialization_hiddenWeight_rows_weighted_integral_exp_neg_mul_sq_sum_di
       simpa only [X, μ] using
         initialization_hiddenWeight_row_weighted_integral_exp_neg_mul_sq_div_two n r i a c hc
 
+/-- Below the exact one-row variance threshold, the positive quadratic Laplace
+transform of deterministic initialized hidden-row forms factors over rows. -/
+theorem initialization_hiddenWeight_rows_weighted_integral_exp_mul_sq_sum_div_two
+    (n r : ℕ) (a : Fin n → ℝ) (c : ℝ) (hc : 0 ≤ c)
+    (hcv : c * (Real.toNNReal ((trainableVariance n : ℝ) * ∑ j, a j ^ 2) : ℝ) < 1) :
+    ∫ z, Real.exp (c * ∑ i, (∑ j, a j * z (.hiddenWeight i j)) ^ 2 / 2)
+      ∂(initializationProbabilitySpace n r :
+        Measure (InitializationCoordinate n r → ℝ)) =
+      ∏ _ : Fin r, (Real.sqrt (1 - c * (Real.toNNReal ((trainableVariance n : ℝ) *
+        ∑ j, a j ^ 2) : ℝ)))⁻¹ := by
+  let μ : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
+  let X : Fin r → (InitializationCoordinate n r → ℝ) → ℝ :=
+    fun i z => ∑ j, a j * z (.hiddenWeight i j)
+  change ∫ z, Real.exp (c * ∑ i, (X i z) ^ 2 / 2) ∂μ = _
+  have hX : iIndepFun X μ := by
+    simpa only [X, μ] using initialization_hiddenWeight_rows_weighted_iIndepFun n r a
+  have hmeas (i : Fin r) : AEStronglyMeasurable
+      (fun z => Real.exp (c * (X i z) ^ 2 / 2)) μ := by
+    apply Measurable.aestronglyMeasurable
+    fun_prop
+  have hY : iIndepFun (fun i z => Real.exp (c * (X i z) ^ 2 / 2)) μ :=
+    hX.comp (fun _ x => Real.exp (c * x ^ 2 / 2)) (fun _ => by fun_prop)
+  calc
+    ∫ z, Real.exp (c * ∑ i, (X i z) ^ 2 / 2) ∂μ =
+        ∫ z, ∏ i, Real.exp (c * (X i z) ^ 2 / 2) ∂μ := by
+          apply integral_congr_ae
+          filter_upwards with z
+          rw [← Real.exp_sum]
+          congr 1
+          calc
+            c * (∑ i, (X i z) ^ 2 / 2) =
+                ∑ i, c * ((X i z) ^ 2 / 2) := by
+                  rw [Finset.mul_sum]
+            _ = ∑ i, c * (X i z) ^ 2 / 2 := by
+                  apply Finset.sum_congr rfl
+                  intro i _
+                  ring
+    _ = ∏ i, ∫ z, Real.exp (c * (X i z) ^ 2 / 2) ∂μ :=
+      hY.integral_fun_prod_eq_prod_integral hmeas
+    _ = _ := by
+      apply Finset.prod_congr rfl
+      intro i _
+      simpa only [X, μ] using
+        initialization_hiddenWeight_row_weighted_integral_exp_mul_sq_div_two n r i a c hc hcv
+
+/-- Below the exact one-row variance threshold, the positive quadratic
+Laplace integrand of all deterministic initialized hidden-row forms is
+integrable. -/
+theorem initialization_hiddenWeight_rows_weighted_integrable_exp_mul_sq_sum_div_two
+    (n r : ℕ) (a : Fin n → ℝ) (c : ℝ) (hc : 0 ≤ c)
+    (hcv : c * (Real.toNNReal ((trainableVariance n : ℝ) * ∑ j, a j ^ 2) : ℝ) < 1) :
+    Integrable (fun z ↦ Real.exp (c * ∑ i, (∑ j, a j * z (.hiddenWeight i j)) ^ 2 / 2))
+      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)) := by
+  let μ : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
+  let X : Fin r → (InitializationCoordinate n r → ℝ) → ℝ :=
+    fun i z => ∑ j, a j * z (.hiddenWeight i j)
+  let Q : Fin r → (InitializationCoordinate n r → ℝ) → ℝ :=
+    fun i z => (X i z) ^ 2 / 2
+  have hX : iIndepFun X μ := by
+    simpa only [X, μ] using initialization_hiddenWeight_rows_weighted_iIndepFun n r a
+  have hXmeas (i : Fin r) : Measurable (X i) := by
+    dsimp only [X]
+    apply Finset.measurable_sum
+    intro j _
+    exact measurable_const.mul (measurable_pi_apply _)
+  have hQ : iIndepFun Q μ :=
+    hX.comp (fun _ x ↦ x ^ 2 / 2) (fun _ ↦ by fun_prop)
+  have hQmeas (i : Fin r) : Measurable (Q i) := by
+    dsimp only [Q]
+    exact (hXmeas i).pow_const 2 |>.div_const 2
+  have hrow (i : Fin r) : Integrable (fun z ↦ Real.exp (c * Q i z)) μ := by
+    dsimp only [Q, X]
+    convert initialization_hiddenWeight_row_weighted_integrable_exp_mul_sq_div_two
+      n r i a c hc hcv using 1
+    ring
+  have hsum := hQ.integrable_exp_mul_sum hQmeas (s := Finset.univ)
+    (fun i _ ↦ hrow i)
+  change Integrable (fun z ↦ Real.exp (c * ∑ i, Q i z)) μ
+  simpa only [Finset.sum_apply] using hsum
+
 end
 
 end MMNNTrain

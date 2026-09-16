@@ -5786,3 +5786,23 @@ reference, then union it over the finite grid and use the compiled continuum
 error.  The current lower quadratic Chernoff theorem cannot provide that
 two-sided grid comparison.  Neither the mesh modulus nor a pointwise kernel
 lower bound proves the five-mode reference strictly positive definite.
+
+### Positive hidden-row quadratic transform and upper tail
+
+The fixed-coefficient Gaussian energy now has its exact positive-Laplace
+counterpart.  The scalar transform is valid strictly below the threshold
+`c * variance < 1`, and its integrability is formalized rather than inferred
+from the integral formula.  Transport through one initialized hidden row and
+the independent product of `r` rows gives a short invocation of Mathlib's
+upper Chernoff inequality for the literal sum of squared weighted hidden
+linear forms.
+
+This removes the one-sided obstruction in the finite Gaussian primitive, but
+it does not make the coefficient vector deterministic after conditioning on
+the common uniform block.  The next economical analytic module must first
+state and prove the conditional fixed-block version, then supply a
+high-probability lower profile for the uniform block on the finite source
+mesh.  Combining that profile with both Chernoff directions can give the
+needed two-sided mesh comparison; the existing deterministic continuum
+modulus then transfers it to the source integrals.  The strict-positive
+reference certificate remains independent of this concentration route.
