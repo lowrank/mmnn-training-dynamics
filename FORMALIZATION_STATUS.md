@@ -6083,6 +6083,16 @@ moving covariance estimate, or stopped-dynamics result is added.  Targeted
 source checks, module builds, and two one-declaration axiom audits passed under
 Lean `4.34.0-rc2` using only standard axioms.
 
+`InitializationConstantModeFirstKickCaptureOrPL.lean` now turns the
+complement of the raw constant covariance bad event into the literal
+first-kick capture-or-PL alternative on full entry, after the explicit
+feature-motion and residual-motion scalar budgets are paid.  Its companion
+reindexes this alternative to time zero of the exact initialized post-entry
+run.  It does not make the intersected good event likely, calibrate the
+remaining scalar margin, or establish any later stopped trajectory estimate.
+Targeted source checks, module builds, and five-declaration axiom audits passed
+under Lean `4.34.0-rc2` using only standard axioms.
+
 ## Scalar constant-mode covariance lower tail
 
 `InitializationConstantModeDirectTail.lean` gives a shorter literal route
