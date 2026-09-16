@@ -7503,6 +7503,21 @@ It derives the positive population reference through the existing two-row
 witness and uses half its determinant, so this initial PL result has no
 separate reference-determinant hypothesis.
 
+### Implemented next: named raw-PL scalar budgets
+
+`InitializationCauchyActualReferenceRawPLCalibration.lean` names the exact
+six-entry determinant loss and normalized raw PL coefficient.  It proves that
+loss strictly below the baseline makes the determinant threshold positive, and
+that one explicit denominator-scaled inequality makes the coefficient
+positive.  These are algebraic interfaces only: choosing parameters that meet
+them while retaining a useful probability bound is still the numerical
+analytic task.
+
+Targeted Lean `4.34.0-rc2` source checking and the module build passed for
+this new module.  A narrow audit checked five declarations and found only
+`propext`, `Classical.choice`, and `Quot.sound`.  The Lean source count is now
+118,493; the end-to-end estimate remains 164,974--193,974 lines.
+
 Targeted Lean `4.34.0-rc2` source checks and module builds passed for exactly
 these two new modules.  A narrow audit checked two declarations and found only
 `propext`, `Classical.choice`, and `Quot.sound`.  The Lean source count is now

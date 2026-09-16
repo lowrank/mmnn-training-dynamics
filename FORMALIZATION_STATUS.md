@@ -6112,6 +6112,20 @@ these two new modules.  A narrow audit checked two declarations and found only
 source count is 118,411 lines; the end-to-end estimate remains 164,974--193,974
 lines.
 
+## Named raw-PL scalar budgets
+
+`InitializationCauchyActualReferenceRawPLCalibration.lean` records the exact
+determinant-transfer loss and normalized raw PL coefficient.  Strict loss
+below the baseline proves threshold positivity; one displayed scaled budget
+proves coefficient positivity.  Parameter selection compatible with useful
+tail charges remains an analytic task.
+
+Targeted Lean `4.34.0-rc2` source checking and the module build passed for
+this new module.  A narrow audit checked five declarations and found only
+`propext`, `Classical.choice`, and `Quot.sound`.  The current `MMNNTrain`
+source count is 118,493 lines; the end-to-end estimate remains 164,974--193,974
+lines.
+
 ## Common constant-mode entry-event probability ledger
 
 `InitializationConstantModeEntryEvent.lean` names the common accepted event:
