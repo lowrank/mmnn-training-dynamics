@@ -7581,6 +7581,26 @@ for all three new files. Narrow audits checked their three declarations and
 found only `propext`, `Classical.choice`, and `Quot.sound`. The Lean source
 count is now 118,790; the end-to-end estimate remains 164,974--193,974 lines.
 
+### Implemented next: initial PL on the raw joint event
+
+`InitializationRawJointPL.lean` consumes the exact intersection event from
+the preceding ledger. The residual shell supplies the target-projection
+relative-residual estimate, while the second component supplies the raw
+direct-Taylor determinant certificate at the existing logarithmic degree.
+Together with the standard full-entry source-error bound, the existing raw
+compression theorem yields the literal initial population-gradient PL
+inequality.
+
+This is deliberately an initial-time implication. It retains the explicit
+nonnegative coefficient and shell-budget premises, proves neither that the
+coefficient is positive for the tail's reference tolerance nor the required
+stopped-path relative-residual transport.
+
+Its targeted Lean `4.34.0-rc2` source check and module build passed. A narrow
+audit checked its one declaration and found only `propext`, `Classical.choice`,
+and `Quot.sound`. The Lean source count is now 118,859; the end-to-end estimate
+remains 164,974--193,974 lines.
+
 Targeted Lean `4.34.0-rc2` source checks and module builds passed for exactly
 these two new modules.  A narrow audit checked two declarations and found only
 `propext`, `Classical.choice`, and `Quot.sound`.  The Lean source count is now

@@ -6174,6 +6174,22 @@ builds passed for all three files; their three declarations audit to only
 `propext`, `Classical.choice`, and `Quot.sound`. The current source count is
 118,790 lines; the end-to-end estimate remains 164,974--193,974 lines.
 
+## Initial PL on the raw joint event
+
+`InitializationRawJointPL.lean` consumes the residual-shell/determinant
+intersection directly. The shell gives initial target-relative residual
+control and the raw event gives the logarithmic-degree determinant certificate;
+the pre-existing full-entry source-error bound then gives the initial
+population-gradient PL inequality.
+
+The theorem retains its explicit coefficient and shell-budget assumptions and
+is strictly initial-time: it neither calibrates those assumptions against the
+explicit tail nor transports the relative-residual bound along stopped GD. Its
+targeted Lean `4.34.0-rc2` source check and module build passed; its sole
+declaration audited to `propext`, `Classical.choice`, and `Quot.sound`. The
+current source count is 118,859 lines; the end-to-end estimate remains
+164,974--193,974 lines.
+
 ## Common constant-mode entry-event probability ledger
 
 `InitializationConstantModeEntryEvent.lean` names the common accepted event:
