@@ -116,6 +116,89 @@ theorem fiveMeanEvent_compl_measureReal_le_refTail
           k hn hr hN profileEpsilon deviation tau hprofileEpsilon hdeviation
           hdeviation_lt_reference htau
 
+/-- A determinant-stable five-mode reference neighborhood converts the
+compactified reference tail into an initialized finite-Gram margin ledger. -/
+theorem fiveGramMargin_measureReal_le_refTail
+    {n r N : ℕ} (k : Fin n) (hn : n ≠ 0) (hr : 0 < r) (hN : 0 < N)
+    (profileEpsilon deviation tau : ℝ) (hprofileEpsilon : 0 ≤ profileEpsilon)
+    (hdeviation : 0 ≤ deviation)
+    (hdeviation_lt_reference : ∀ x ∈ compactifiedChordSourceGrid N,
+      ∀ y ∈ compactifiedChordSourceGrid N,
+        deviation < initializationOuterFeatureMatrixFiberGaussianChordReferenceKernel n r x y)
+    (htau : 0 ≤ tau) (rho : Matrix (Fin 5) (Fin 5) ℝ)
+    (hstable : ∀ B : Matrix (Fin 5) (Fin 5) ℝ,
+      finiteFiveMatrixEntrywiseClose
+        (initializationOuterFeatureMatrixFiberFivePopulationReference n r) B rho →
+        (initializationOuterFeatureMatrixFiberFivePopulationReference n r).det / 2 ≤ B.det)
+    (hbudget : ∀ i j : Fin 5,
+      (n : ℝ) * 4 *
+          (deviation + initializationOuterFeatureMatrixFiberGaussianChordReferenceAbsTailMeshExcess
+            n r N tau) < rho i j)
+    {epsilon : ℝ} (hepsilon : 0 ≤ epsilon) :
+    (initializationProbabilitySpace n r :
+      Measure (InitializationCoordinate n r → ℝ)).real
+      (finiteFiveGramQuadraticMarginBadEvent
+        (initializationOuterFeatureMatrixFiberFiveNormalizedRowGramMatrix (n := n) (r := r))
+        (((initializationOuterFeatureMatrixFiberFivePopulationReference n r).det / 2) /
+          (5 * (n : ℝ)) ^ 4) epsilon) ≤
+      50 * Real.exp (-epsilon ^ 2 /
+        (2 * ∑ _k : Fin n, boundedIntervalSubgaussianVariance (-1) 1)) +
+        (∑ x ∈ compactifiedChordSourceGrid N, ∑ y : compactifiedChordSourceGrid N,
+          initializationOuterFeatureMatrixFiberGaussianChordReferenceAbsTailCharge
+            n r x y profileEpsilon deviation +
+          2 * (r : ℝ) * (n : ℝ) * Real.exp (-(3 * tau / 2))) := by
+  let reference := initializationOuterFeatureMatrixFiberFivePopulationReference n r
+  let determinantEvent := initializationOuterFeatureMatrixFiberFiveMeanDeterminantEvent
+    (n := n) (r := r) (reference.det / 2)
+  have htail_subset :
+      (initializationOuterFeatureMatrixFiberGaussianChordReferenceAbsTailCompactifiedEvent
+        n r N deviation tau)ᶜ ⊆ determinantEvent := by
+    apply Set.Subset.trans (referenceTail_compl_subset_fiveMeanEvent
+      hn hdeviation htau rho hbudget)
+    dsimp only [reference, determinantEvent]
+    exact initializationOuterFeatureMatrixFiberFiveMeanReferenceEntrywiseEvent_subset_detEvent
+      reference rho hstable
+  have hdeterminant_compl : determinantEventᶜ ⊆
+      initializationOuterFeatureMatrixFiberGaussianChordReferenceAbsTailCompactifiedEvent
+        n r N deviation tau := by
+    simpa only [compl_compl] using Set.compl_subset_compl.mpr htail_subset
+  have hmargin :
+      (initializationProbabilitySpace n r :
+        Measure (InitializationCoordinate n r → ℝ)).real
+        (finiteFiveGramQuadraticMarginBadEvent
+          (initializationOuterFeatureMatrixFiberFiveNormalizedRowGramMatrix (n := n) (r := r))
+          ((reference.det / 2) / (5 * (n : ℝ)) ^ 4) epsilon) ≤
+        50 * Real.exp (-epsilon ^ 2 /
+          (2 * ∑ _k : Fin n, boundedIntervalSubgaussianVariance (-1) 1)) +
+          (initializationProbabilitySpace n r :
+            Measure (InitializationCoordinate n r → ℝ)).real determinantEventᶜ := by
+    apply initializationOuterFeatureMatrixFiniteFiveQuadraticMarginBadEvent_measureReal_le_add
+      hn determinantEvent
+    · intro z hz x
+      exact quadratic_lower_initializationOuterFeatureMatrixFiberFiveMean_of_det_lower
+        hn z hz x
+    · exact hepsilon
+  change _ ≤ _
+  calc
+    _ ≤ 50 * Real.exp (-epsilon ^ 2 /
+          (2 * ∑ _k : Fin n, boundedIntervalSubgaussianVariance (-1) 1)) +
+        (initializationProbabilitySpace n r :
+          Measure (InitializationCoordinate n r → ℝ)).real determinantEventᶜ := hmargin
+    _ ≤ 50 * Real.exp (-epsilon ^ 2 /
+          (2 * ∑ _k : Fin n, boundedIntervalSubgaussianVariance (-1) 1)) +
+        (initializationProbabilitySpace n r :
+          Measure (InitializationCoordinate n r → ℝ)).real
+          (initializationOuterFeatureMatrixFiberGaussianChordReferenceAbsTailCompactifiedEvent
+            n r N deviation tau) := by
+          apply add_le_add_right
+          exact measureReal_mono (μ := initializationProbabilitySpace n r)
+            hdeterminant_compl
+    _ ≤ _ := by
+      gcongr
+      exact referenceAbsTail_compactified_measureReal_le
+        k hn hr hN profileEpsilon deviation tau hprofileEpsilon hdeviation
+        hdeviation_lt_reference htau
+
 end
 
 end MMNNTrain

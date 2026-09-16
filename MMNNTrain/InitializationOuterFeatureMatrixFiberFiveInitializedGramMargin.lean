@@ -190,6 +190,54 @@ theorem initializationOuterFeatureMatrixFiniteFiveQuadraticMarginBadEvent_measur
       exact initializationOuterFeatureMatrixFiniteFiveQuadraticMarginBadEvent_inter_measure_le
         hn E hlower hepsilon
 
+/-- The same complete-row margin ledger stated in real probability, for
+combination with real-valued initialization-tail charges. -/
+theorem initializationOuterFeatureMatrixFiniteFiveQuadraticMarginBadEvent_measureReal_le_add
+    {n r : ℕ} (hn : n ≠ 0) (E : Set (InitializationCoordinate n r → ℝ))
+    {gamma epsilon : ℝ}
+    (hlower : ∀ z ∈ E, ∀ x,
+      gamma * dotProduct x x ≤ dotProduct x
+        (Matrix.mulVec (initializationOuterFeatureMatrixFiberFiveMeanMatrix z) x))
+    (hepsilon : 0 ≤ epsilon) :
+    (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).real
+        (finiteFiveGramQuadraticMarginBadEvent
+          (initializationOuterFeatureMatrixFiberFiveNormalizedRowGramMatrix (n := n) (r := r))
+          gamma epsilon) ≤
+      50 * Real.exp (-epsilon ^ 2 /
+        (2 * ∑ _k : Fin n, boundedIntervalSubgaussianVariance (-1) 1)) +
+        (initializationProbabilitySpace n r :
+          Measure (InitializationCoordinate n r → ℝ)).real Eᶜ := by
+  let μ : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
+  let c : ℝ := 50 * Real.exp (-epsilon ^ 2 /
+    (2 * ∑ _k : Fin n, boundedIntervalSubgaussianVariance (-1) 1))
+  have hcenter_ne_top : 50 * ENNReal.ofReal (Real.exp (-epsilon ^ 2 /
+      (2 * ∑ _k : Fin n, boundedIntervalSubgaussianVariance (-1) 1))) ≠ ∞ := by
+    finiteness
+  have htail : μ
+      (finiteFiveGramQuadraticMarginBadEvent
+        (initializationOuterFeatureMatrixFiberFiveNormalizedRowGramMatrix (n := n) (r := r))
+        gamma epsilon) ≤
+      50 * ENNReal.ofReal (Real.exp (-epsilon ^ 2 /
+        (2 * ∑ _k : Fin n, boundedIntervalSubgaussianVariance (-1) 1))) + μ Eᶜ := by
+    dsimp only [μ]
+    exact initializationOuterFeatureMatrixFiniteFiveQuadraticMarginBadEvent_measure_le_add
+      hn E hlower hepsilon
+  change μ.real _ ≤ c + μ.real Eᶜ
+  rw [Measure.real]
+  calc
+    (μ (finiteFiveGramQuadraticMarginBadEvent
+      (initializationOuterFeatureMatrixFiberFiveNormalizedRowGramMatrix (n := n) (r := r))
+      gamma epsilon)).toReal ≤
+        (50 * ENNReal.ofReal (Real.exp (-epsilon ^ 2 /
+          (2 * ∑ _k : Fin n, boundedIntervalSubgaussianVariance (-1) 1))) + μ Eᶜ).toReal :=
+      (ENNReal.toReal_le_toReal (measure_ne_top _ _)
+        (ENNReal.add_ne_top.mpr ⟨hcenter_ne_top, measure_ne_top _ _⟩)).mpr htail
+    _ = c + (μ Eᶜ).toReal := by
+      rw [ENNReal.toReal_add hcenter_ne_top (measure_ne_top _ _)]
+      dsimp only [c]
+      rw [ENNReal.toReal_mul, ENNReal.toReal_ofReal (Real.exp_nonneg _)]
+      norm_num
+
 end
 
 end MMNNTrain

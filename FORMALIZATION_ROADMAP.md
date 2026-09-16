@@ -6092,3 +6092,20 @@ five-mode population reference and choose `N`, `tau`, and the deviation so the
 displayed mesh error fits inside its stability radii while preserving the
 probability budget.  Only then can this initialized covariance route feed the
 concrete first-hitting certificate.
+
+### Reference-tail to initialized five-Gram margin
+
+The tail route now reaches the existing initialized five-Gram ledger.  A
+real-probability form of the complete-row concentration result combines with
+the literal inclusion from the reference-tail complement to the entrywise
+determinant neighborhood.  Conditional on supplied stability radii and the
+explicit mesh budget, the five-Gram quadratic margin is
+`reference.det / (2 * (5 * n)^4)`, with failure charge the existing centered
+row fluctuation plus the compactified reference-tail charge.
+
+The next milestone is deliberately not another event rearrangement.  It is a
+quantitative positive-determinant certificate for
+`initializationOuterFeatureMatrixFiberFivePopulationReference`, followed by a
+concrete selection of mesh and tail parameters that fits its stability radii.
+That analytic certificate and the resulting probability budget are still
+necessary before the first-hitting assembly can be formalized.

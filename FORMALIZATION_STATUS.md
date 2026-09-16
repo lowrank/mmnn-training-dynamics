@@ -5096,3 +5096,44 @@ The four changed declaration audits found only Lean's standard axioms
 After this milestone, the committed source inventory is **100,044**
 `MMNNTrain` lines, **186** facade lines, and **283** audit lines (**100,513
 Lean lines** total).
+
+## Reference-tail to initialized five-Gram margin milestone
+
+`InitializationOuterFeatureMatrixFiberFiveInitializedGramMargin.lean` now
+states the existing complete-row concentration ledger in real probability.
+This is a representation change only: it converts the existing ENNReal
+centered five-by-five margin bound without adding a concentration estimate.
+
+`InitializationOuterFeatureMatrixFiberGaussianChordReferenceTailFiveMean.lean`
+then composes the compactified reference-tail complement, the simultaneous
+25-entry comparison, and the existing determinant-stability transfer.  Given
+a supplied determinant-stability neighborhood and a supplied explicit mesh
+budget, it yields the initialized five-Gram quadratic margin
+
+```text
+reference.det / (2 * (5 * n)^4)
+```
+
+apart from the existing centered complete-row fluctuation.  The remaining
+failure charge is exactly that fluctuation charge plus the compiled ordered
+reference-tail grid sum and all-row energy charge.
+
+This remains a conditional ledger, not a positive-definiteness proof.  It
+does not prove `reference.det > 0`, construct stability radii, choose `N`,
+`tau`, or the deviation to meet the mesh budget, close the final probability
+budget, or establish the manuscript's first-hitting theorem.
+
+Targeted Lean `4.34.0-rc2` verification passed:
+
+```sh
+lake env lean MMNNTrain/InitializationOuterFeatureMatrixFiberFiveInitializedGramMargin.lean
+lake env lean MMNNTrain/InitializationOuterFeatureMatrixFiberGaussianChordReferenceTailFiveMean.lean
+lake build MMNNTrain.InitializationOuterFeatureMatrixFiberGaussianChordReferenceTailFiveMean
+```
+
+Both changed declaration audits found only Lean's standard axioms (`propext`,
+`Classical.choice`, and `Quot.sound`).
+
+After this milestone, the committed source inventory is **100,175**
+`MMNNTrain` lines, **186** facade lines, and **283** audit lines (**100,644
+Lean lines** total).
