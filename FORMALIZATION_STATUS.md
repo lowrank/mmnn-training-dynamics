@@ -4766,3 +4766,30 @@ The declaration audit found only Lean's standard axioms (`propext`,
 After this milestone, the committed source inventory is **98,476**
 `MMNNTrain` lines, **186** facade lines, and **283** audit lines (**98,945
 Lean lines** total).
+
+## Strict scalar Gaussian-chord reference-positivity milestone
+
+`InitializationOuterFeatureMatrixFiberGaussianChordReferencePositivity.lean`
+reuses the existing fixed-block quadratic covariance lower profile to prove
+that every deterministic Gaussian-chord reference-kernel value is strictly
+positive.  The proof is only the positivity of a finite product of reciprocal
+square roots, followed by the previously checked covariance comparison; it
+introduces no second covariance calculation or new analytic estimate.
+
+This removes scalar vanishing as an obstruction, but does **not** prove that
+the five-mode population-reference matrix is positive definite, give it a
+quantitative determinant margin, compare a random fiber mean to that
+reference, establish two-sided concentration, or prove the main theorem.
+
+Targeted verification passed:
+
+```sh
+lake env lean MMNNTrain/InitializationOuterFeatureMatrixFiberGaussianChordReferencePositivity.lean
+```
+
+The declaration audit found only Lean's standard axioms (`propext`,
+`Classical.choice`, and `Quot.sound`).
+
+After this milestone, the committed source inventory is **98,510**
+`MMNNTrain` lines, **186** facade lines, and **283** audit lines (**98,979
+Lean lines** total).

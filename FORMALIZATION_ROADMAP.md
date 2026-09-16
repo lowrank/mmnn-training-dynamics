@@ -5915,6 +5915,24 @@ pair-dependent grid sum plus `2 * r * n * exp (-3 * tau / 2)`.
 
 This remains only a one-sided upper-tail route.  The next genuine analytic
 task is to turn it into the source-integral/covariance comparison needed for a
-positive deterministic reference margin.  Strict positivity of that reference
-and the remaining covariance/margin analysis are independent required
-certificates.
+positive deterministic reference margin.  Scalar strict positivity of the
+Gaussian-chord reference is now compiled from its fixed-block quadratic lower
+profile, but it is not a five-mode positive-definiteness or determinant-margin
+theorem.  The remaining covariance/margin analysis is therefore still an
+independent required certificate.
+
+### Strict scalar Gaussian-chord reference positivity
+
+`InitializationOuterFeatureMatrixFiberGaussianChordReferencePositivity.lean`
+proves that each averaged Gaussian-chord reference-kernel value is strictly
+positive.  It reuses the raw-covariance identification and its existing
+fixed-block quadratic lower profile; a finite product of positive reciprocal
+square roots supplies the lower bound.  This economical scalar fact avoids a
+duplicate integral or covariance proof.
+
+It does not imply strict positive definiteness of the five-test source Gram
+matrix: signed test functions and their linear dependences require a separate
+quadratic-form or finite-minor argument.  Nor does it upgrade the available
+one-sided actual-kernel high tail to the missing two-sided covariance
+comparison.  Those remain the immediate analytic prerequisites for a usable
+positive population-reference margin.
