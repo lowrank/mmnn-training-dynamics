@@ -6010,6 +6010,33 @@ lake build MMNNTrain.InitializationOuterFeatureMatrixFiberGaussianChordRelativeB
 The local axiom audit checked the module's four public declarations and found
 only `propext`, `Classical.choice`, and `Quot.sound`.
 
+## Scalar constant-mode covariance lower tail
+
+`InitializationConstantModeDirectTail.lean` gives a shorter literal route
+for the constant output direction. It identifies the zeroth five-test
+coordinate with the initialized constant covariance already supplied by
+`InitializationConstantModeCovariance.lean`. Avoiding the compactified
+Gaussian-chord low-tail event lower-bounds its fiber mean by
+`n * (highTailLevel - meshExcess)`, and a single centered zeroth-coordinate
+deviation transfers that lower bound to the actual covariance.
+
+The resulting real lower-tail estimate has the existing compactified-chord
+charge plus one centered Hoeffding exponential; it does not pay the former
+five-by-five, fifty-charge union. It remains a conditional interface in the
+substantive sense: no parameter selection proves a positive level or a
+subunit failure charge, and no moving-covariance or stopped-GD conclusion is
+claimed.
+
+Only this module was source-checked and target-built with Lean `4.34.0-rc2`:
+
+```text
+lake env lean MMNNTrain/InitializationConstantModeDirectTail.lean
+lake build MMNNTrain.InitializationConstantModeDirectTail
+```
+
+Its local axiom audit checked four declarations and found only `propext`,
+`Classical.choice`, and `Quot.sound`; no full-project build was run.
+
 ## Two-target relative-band deterministic-reference tail
 
 `InitializationOuterFeatureMatrixFiberTargetBasisTestRelativeReferenceTail.lean`

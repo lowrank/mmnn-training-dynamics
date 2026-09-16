@@ -97,7 +97,7 @@ keeping the displayed charges small.
 ## Line estimate and completion boundary
 
 This is a planning estimate, not evidence that the missing results hold.  The
-direct Lean sources currently total **115,906** lines, including the finite
+direct Lean sources currently total **116,120** lines, including the finite
 stopped-prefix, stopped-region, candidate-segment, and full-entry
 manuscript-budget closures.  Reusing the existing
 finite-dimensional, measure-theoretic, and calculus results in Mathlib, the
@@ -107,7 +107,7 @@ the population/empirical covariance and ridge comparison, 15--25k for the
 conditional all-order analytic field and outer response, 7.5--11.5k for the
 uniform stopped-ball half-descent/PL estimates, and 3--5k for scalar
 selections and final wiring.  Thus a realistic end-to-end development is
-approximately 142,364--167,364 lines before generated build artifacts.  This
+approximately 142,578--167,578 lines before generated build artifacts.  This
 estimate can fall only if a directly applicable Mathlib theorem or a prior
 verified module replaces one of those quantitative arguments; it must not be
 interpreted as progress toward the theorem.
@@ -7143,3 +7143,20 @@ sole remaining reference witness input is therefore the actual target-specific
 interior configuration and its positive Gaussian-chord mean determinant.  The
 new module was source-checked, target-built, and audited under Lean `4.34.0-rc2`;
 all six declarations use only `propext`, `Classical.choice`, and `Quot.sound`.
+
+### Completed substep: scalar constant-mode covariance lower tail
+
+`InitializationConstantModeDirectTail.lean` replaces the inherited
+five-by-five determinant route for the constant output direction by its
+literal zeroth trigonometric coordinate. Outside the existing compactified
+Gaussian-chord low-tail event, the fixed-fiber zeroth mean is at least
+`n * (highTailLevel - meshExcess)`. Combining this with exactly one centered
+row-entry lower deviation gives a lower tail for
+`n * <normalizedOutputFeatureCovariance z oneL2, oneL2>` with the
+compactified-chord charge plus **one** Hoeffding exponential, rather than the
+five-by-five `50`-charge union.
+
+This is an economical finite-probability transfer, not a usable constant
+target theorem yet: no selected parameters make the displayed level positive
+or the total charge subunit, and it supplies neither the moving-covariance
+lower bound nor the adaptive stopped-GD argument.
