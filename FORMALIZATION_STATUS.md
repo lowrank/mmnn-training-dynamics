@@ -7533,6 +7533,25 @@ passed.  The local audit checked its sole declaration and found only `propext`,
 `Classical.choice`, and `Quot.sound`.  The current `MMNNTrain` source count is
 119,527 lines; the end-to-end estimate remains 164,974--193,974 lines.
 
+## Joint profile-mesh and rank-charge calibration
+
+`InitializationOuterFeatureMatrixFiberGaussianChordRelativeBandProfileMeshCalibration.lean`
+selects width, rank, a relative-band scale, and a profile tolerance so that
+both the explicit profile mesh deviation and the rank-relative charge are
+below arbitrary positive budgets.  It chooses a small `delta`, reuses the
+profile calibration for width/tolerance, and independently reuses the rank
+Chernoff calibration; no tail estimate is reproved.
+
+Together with the new two-target mesh selector this can discharge strict
+profile slack and the mesh-excess choice.  It still leaves the centered
+target-test Hoeffding charge, Cauchy source failures, compatible scalar PL
+parameters, useful total probability, and stopped-path transport unresolved.
+
+Targeted Lean `4.34.0-rc2` source checking and the individual module build
+passed.  The local audit checked its sole declaration and found only `propext`,
+`Classical.choice`, and `Quot.sound`.  The current `MMNNTrain` source count is
+119,581 lines; the end-to-end estimate remains 164,974--193,974 lines.
+
 ## Relative-band full-entry residual-probability milestone
 
 `InitializationTrigonometricFiveCovarianceRelativeBandProbability.lean`

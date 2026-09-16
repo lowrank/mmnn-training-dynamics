@@ -7766,3 +7766,22 @@ Targeted Lean `4.34.0-rc2` source checking and the individual module build
 passed.  A narrow audit checked its sole declaration and found only `propext`,
 `Classical.choice`, and `Quot.sound`.  The Lean source count is now 119,527;
 the end-to-end estimate remains 164,974--193,974 lines.
+
+### Implemented next: joint profile-mesh and rank-charge calibration
+
+`InitializationOuterFeatureMatrixFiberGaussianChordRelativeBandProfileMeshCalibration.lean`
+jointly selects width, rank, `delta`, and `eta` so the explicit relative-band
+profile mesh deviation and rank-relative charge each meet arbitrary positive
+budgets.  It uses a small `delta` for the deterministic mesh term and combines
+the existing profile and rank selectors without duplicating concentration
+arguments.
+
+This now supplies the strict profile slack needed by the two-target mesh
+selector, but does not control the target-test centered Hoeffding term or the
+full ledger.  The residual-shell realization and stopped dynamics remain
+separate, unproved obligations.
+
+Targeted Lean `4.34.0-rc2` source checking and the individual module build
+passed.  A narrow audit checked its sole declaration and found only `propext`,
+`Classical.choice`, and `Quot.sound`.  The Lean source count is now 119,581;
+the end-to-end estimate remains 164,974--193,974 lines.
