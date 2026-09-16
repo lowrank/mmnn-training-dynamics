@@ -97,11 +97,11 @@ keeping the displayed charges small.
 ## Line estimate and completion boundary
 
 This is a planning estimate, not evidence that the missing results hold.  The
-direct Lean sources currently total **120,211** lines, including the finite
+direct Lean sources currently total **120,285** lines, including the finite
 stopped-prefix, stopped-region, candidate-segment, and full-entry
 manuscript-budget closures.  Reusing the existing
 finite-dimensional, measure-theoretic, and calculus results in Mathlib, the
-remaining quantified work is still estimated at roughly 44,800--73,800
+remaining quantified work is still estimated at roughly 44,700--73,700
 additional Lean lines: about 10--15k for the first-update shell, 12--20k for
 the population/empirical covariance and ridge comparison, 15--25k for the
 conditional all-order analytic field and outer response, 7.5--11.5k for the
@@ -7902,3 +7902,19 @@ stopped dynamics are selected by it.  Targeted source checking, the individual
 module build, and a one-declaration standard-axiom audit passed.  The Lean
 source count is now 120,211; the end-to-end estimate remains 164,974--193,974
 lines.
+
+### Implemented next: diagonal width-rank-cutoff mesh calibration
+
+`InitializationOuterFeatureMatrixFiberGaussianChordDiagonalMesh.lean` chooses
+one common natural parameter for width, hidden rank, and energy cutoff.  It
+proves the mesh coefficient is then quadratic, the energy term vanishes, and
+a ceiling-selected positive mesh satisfies both a quadratic resolution bound
+and the strict mesh-excess budget.
+
+This is the constructive diagonal scaffold for the remaining grid/rank
+closure.  The actual combined tail still needs to multiply this grid bound by
+the rank-geometric, profile, and centered exponential charges.  No full
+probability, residual-shell, or stopped-dynamics result is claimed.  Targeted
+source checking, the individual module build, and a three-declaration
+standard-axiom audit passed.  The Lean source count is now 120,285; the
+end-to-end estimate remains 164,974--193,974 lines.

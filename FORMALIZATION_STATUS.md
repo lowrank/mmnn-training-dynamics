@@ -6167,6 +6167,28 @@ passed.  The local audit checked its sole declaration and found only
 source count is 120,211 lines; the end-to-end estimate remains
 164,974--193,974 lines.
 
+## Diagonal width-rank-cutoff mesh calibration
+
+`InitializationOuterFeatureMatrixFiberGaussianChordDiagonalMesh.lean` now
+sets width, hidden rank, and energy cutoff equal to one common parameter.  On
+this diagonal, it proves that the mesh coefficient is exactly quadratic, the
+energy charge tends to zero, and every positive mesh budget has a positive
+ceiling-selected resolution with the stated quadratic bound and strict mesh
+excess bound.
+
+This is a constructive diagonal route rather than an incompatible collection
+of existential selectors.  The remaining work is to combine its polynomial
+grid bound with both the rank-geometric and profile/centered exponential
+charges in one quantified tail theorem.  No such full tail, residual shell,
+or stopped-trajectory conclusion is claimed; roadmap-weighted progress
+remains approximately 73 percent.
+
+Targeted Lean `4.34.0-rc2` source checking and the individual module build
+passed.  The local audit checked its three declarations and found only
+`propext`, `Classical.choice`, and `Quot.sound`.  The current `MMNNTrain`
+source count is 120,285 lines; the end-to-end estimate remains
+164,974--193,974 lines.
+
 ## Cauchy degree and actual source-covariance interfaces
 
 `RowEnergyCauchyLogDegreeResidual.lean` removes the separate factored
