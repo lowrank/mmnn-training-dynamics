@@ -6037,3 +6037,18 @@ The remaining gap is no longer a finite probability threshold.  It is the
 deterministic bridge from this mesh estimate to the weighted source integrals
 of the five tests, followed by a genuine five-mode positive margin.  Neither
 is replaced by the finite-grid minimum, and the main theorem remains open.
+
+### Reference-to-five-mode source-integral bridge
+
+`InitializationOuterFeatureMatrixFiberGaussianChordReferenceFiveMean.lean`
+now discharges the bookkeeping half of that bridge.  It identifies the
+comparison integral in the existing uniform-kernel stability theorem with the
+named population reference, so any uniform actual-versus-reference kernel
+estimate produces the simultaneous entrywise bound `4 * n * epsilon` for the
+five-by-five fiber mean.
+
+The remaining analytic task is exactly to supply that uniform estimate (or a
+directly sufficient weighted-integral/quadrature replacement) from the
+reference-centered source-grid tail and a reference modulus.  After that, a
+genuine five-mode positive margin and the first-hitting assembly are still
+needed; this interface does not establish any of them.

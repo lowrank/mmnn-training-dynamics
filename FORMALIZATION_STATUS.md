@@ -4993,3 +4993,30 @@ The declaration audit found only Lean's standard axioms (`propext`,
 After this milestone, the committed source inventory is **99,384**
 `MMNNTrain` lines, **186** facade lines, and **283** audit lines (**99,853
 Lean lines** total).
+
+## Reference-to-five-mode source-integral bridge milestone
+
+`InitializationOuterFeatureMatrixFiberGaussianChordReferenceFiveMean.lean`
+specializes the existing weighted-integral stability theorem to the named
+deterministic Gaussian-chord reference.  Thus any uniform source-square error
+between the actual kernel and that reference gives, with no new analytic
+argument, a `4 * n * epsilon` error in every fixed-fiber five-mode mean entry;
+the companion theorem packages the same conclusion for all 25 entries.
+
+This is an interface, not the missing uniform approximation.  It proves no
+source mesh or continuum bound, no quadrature estimate, no five-mode positive
+margin, and no first-hitting theorem.  Those remain required for the main
+theorem.
+
+Targeted verification passed:
+
+```sh
+lake env lean MMNNTrain/InitializationOuterFeatureMatrixFiberGaussianChordReferenceFiveMean.lean
+```
+
+The declaration audit found only Lean's standard axioms (`propext`,
+`Classical.choice`, and `Quot.sound`).
+
+After this milestone, the committed source inventory is **99,463**
+`MMNNTrain` lines, **186** facade lines, and **283** audit lines (**99,932
+Lean lines** total).
