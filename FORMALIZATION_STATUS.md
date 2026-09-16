@@ -5790,3 +5790,41 @@ lake build MMNNTrain.InitializationOuterFeatureMatrixFiberGaussianChordRelativeB
 ```
 
 The local axiom audit checks its five declarations only.
+
+## Rank-calibrated relative-band compactified mesh milestone
+
+`InitializationOuterFeatureMatrixFiberGaussianChordRelativeBandRadiusEnvelopeMesh.lean`
+connects the new fixed-pair ledger to the already compiled compactified mesh
+and five-mode entrywise interfaces.  Its only new hypothesis is explicit and
+finite: every compactified-grid pair must satisfy
+`2 * delta / 9 + profileReferenceTailRadius <= deviation`.  Under that
+supplied profile-radius budget, the old uniform absolute-deviation grid event
+is contained in the relative-band grid event.  The existing actual/reference
+moduli then give the same compactified continuum event with failure charge
+
+```text
+(N + 1)^2 * (relativeBandUniversalCharge + profileHoeffdingCharge)
+  + 2 * r * n * exp (-3 * tau / 2).
+```
+
+The final theorem transfers that bound to every five-mode
+population-reference entrywise neighborhood satisfying the existing explicit
+mesh and determinant-radius budget.  It reuses the compiled source-integral
+and mesh proof; it adds no independence claim and no new concentration
+estimate.
+
+This remains conditional.  It does not prove the displayed uniform
+profile-radius budget, choose numerical rank/error/profile/mesh parameters,
+show the two-term charge is subunit, give a quantitative determinant margin,
+or establish the adaptive stopped-dynamics estimates.  Consequently it is
+not the manuscript's main theorem.
+
+Targeted Lean `4.34.0-rc2` verification passed:
+
+```text
+lake env lean MMNNTrain/InitializationOuterFeatureMatrixFiberGaussianChordRelativeBandRadiusEnvelopeMesh.lean
+lake build MMNNTrain.InitializationOuterFeatureMatrixFiberGaussianChordRelativeBandRadiusEnvelopeMesh
+```
+
+The local axiom audit checked its four declarations and found only Lean's
+standard axioms (`propext`, `Classical.choice`, and `Quot.sound`).

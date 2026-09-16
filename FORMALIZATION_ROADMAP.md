@@ -6366,8 +6366,12 @@ exactly `(N + 1)^2` times the rank-calibrated two-term charge; no independence
 between pairs is claimed or needed.  This closes finite-grid probability
 bookkeeping for the new tail.
 
-The next economic step is a compatible numerical rank/error/profile/mesh
-calibration making that explicit charge subunit and small enough for the
-existing continuum and covariance-margin ledgers.  The five-mode margin,
-adaptive stopped dynamics, and final theorem remain independent open
-obligations.
+The relative-band ledger now also reaches the existing compactified continuum
+event and five-mode entrywise neighborhood.  That composition is explicitly
+conditional on a finite-grid bound
+`2 * delta / 9 + profileReferenceTailRadius <= deviation`; it contributes no
+new concentration argument.  The next economic step is to prove that uniform
+profile-radius budget with a usable numerical rank/error/profile/mesh choice,
+then show the resulting explicit charge is subunit and fits a quantitative
+determinant margin.  Adaptive stopped dynamics and the final theorem remain
+independent open obligations.
