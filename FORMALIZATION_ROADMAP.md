@@ -7730,3 +7730,21 @@ Targeted Lean `4.34.0-rc2` source checking and the individual module build
 passed.  A narrow audit checked its two declarations and found only `propext`,
 `Classical.choice`, and `Quot.sound`.  The Lean source count is now 119,386;
 the end-to-end estimate remains 164,974--193,974 lines.
+
+### Implemented next: fixed-mesh rank-relative charge calibration
+
+`InitializationOuterFeatureMatrixFiberGaussianChordRelativeBandCompactifiedChargeCalibration.lean`
+shows that for each fixed compactified mesh the exact grid-squared
+rank-relative charge can be driven below any positive budget.  It uses the
+existing two-term selector at budget `epsilon / (gridSquared + 1)`, retaining
+the accompanying uniform profile-radius conclusion.
+
+This closes only one term of the finite reference-tail calculation.  It does
+not provide the profile/absolute-tail mesh inequality, centered fluctuation
+control, a subunit total ledger, a residual-shell event, or stopped-path
+transport.  Those remain the substantive blockers to the global theorem.
+
+Targeted Lean `4.34.0-rc2` source checking and the individual module build
+passed.  A narrow audit checked its sole declaration and found only `propext`,
+`Classical.choice`, and `Quot.sound`.  The Lean source count is now 119,437;
+the end-to-end estimate remains 164,974--193,974 lines.

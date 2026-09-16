@@ -7496,6 +7496,24 @@ passed.  The local audit checked its definition and theorem and found only
 source count is 119,386 lines; the end-to-end estimate remains
 164,974--193,974 lines.
 
+## Fixed-mesh rank-relative charge calibration
+
+`InitializationOuterFeatureMatrixFiberGaussianChordRelativeBandCompactifiedChargeCalibration.lean`
+proves that at every fixed compactified mesh resolution the grid-squared
+rank-relative charge can be made smaller than any positive target.  It
+reuses the existing two-term calibration with the budget divided by
+`gridSquared + 1`, so the finite-grid multiplicity is accounted for exactly.
+
+This controls only that rank-relative stochastic summand.  It does not select
+the centered-tail parameter, discharge the profile/absolute-tail mesh budget,
+or control the row-energy and Cauchy charges simultaneously.  Consequently it
+does not yet prove that any full initialization ledger is positive.
+
+Targeted Lean `4.34.0-rc2` source checking and the individual module build
+passed.  The local audit checked its sole declaration and found only `propext`,
+`Classical.choice`, and `Quot.sound`.  The current `MMNNTrain` source count is
+119,437 lines; the end-to-end estimate remains 164,974--193,974 lines.
+
 ## Relative-band full-entry residual-probability milestone
 
 `InitializationTrigonometricFiveCovarianceRelativeBandProbability.lean`
