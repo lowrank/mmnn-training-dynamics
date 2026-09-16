@@ -6043,9 +6043,11 @@ positive-measure set of fixed common environments whose two-by-two fiber-mean
 Gram has positive determinant forces the deterministic target reference to be
 positive definite, hence gives its positive determinant.  It reuses the
 already proved integrability, Fubini quadratic-form identity, and PSD of each
-fixed-environment mean.  The remaining analytic witness is now concrete: for
-a nonconstant target, construct a supported near-identity environment with a
-constant feature and a feature at one nonzero Fourier coefficient.
+fixed-environment mean.  The remaining analytic witness is target-specific:
+for a nonconstant target, construct a supported common environment where the
+Gaussian-chord fiber-mean determinant is positive.  This requires an actual
+strict-positivity or separation argument for that kernel; merely naming two
+features does not establish the needed determinant.
 
 `InitializationOuterFeatureMatrixFiberTargetBasisTestPositiveRelativeReferenceDeterminantTail.lean`
 now consumes that positive-mean witness directly: it selects half the proved
@@ -6054,6 +6056,25 @@ determinant event.  Thus no second margin hypothesis is needed after the
 witness.  Its targeted Lean `4.34.0-rc2` source check, module build, and
 narrow axiom audit passed with only `propext`, `Classical.choice`, and
 `Quot.sound`.
+
+## Continuity of the two-target fixed-fiber mean
+
+`InitializationOuterFeatureMatrixFiberTargetBasisTestMeanContinuity.lean`
+proves joint continuity of the hidden coordinate and Gaussian-chord kernel,
+then uses Mathlib's compact parametric-integral theorem twice to make every
+bounded two-target fiber-mean entry continuous in the common environment.
+It exports the induced continuity of the full two-by-two mean matrix and of
+its determinant.  Thus, once a concrete environment with positive determinant
+is constructed, its positivity persists on an open neighbourhood.
+
+This is only the topological half of the witness lift: the explicit
+target-specific positive configuration and the proof that its neighbourhood
+has positive initialization probability remain open.  It makes neither claim
+and does not affect the independent direct-Taylor or stopped-dynamics gaps.
+
+The new module's targeted Lean `4.34.0-rc2` source check and module build
+passed.  Its narrow audit of the three public declarations found only
+`propext`, `Classical.choice`, and `Quot.sound`; no full-project build ran.
 
 ## Direct-Taylor global random-center tail milestone
 

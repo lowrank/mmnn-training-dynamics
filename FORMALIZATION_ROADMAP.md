@@ -7071,9 +7071,10 @@ set of common environments has a nonsingular two-by-two fixed fiber mean,
 then the reference is positive definite and its determinant is positive.  The
 proof uses the exact Fubini quadratic-form representation and does not add an
 analytic assumption.  Its remaining input is sharply finite: for every
-nonconstant target, construct an interior near-identity environment having a
-constant feature and one feature at a nonzero Fourier coefficient of the
-centered target.  Constant targets must instead use the output-bias branch.
+nonconstant target, construct a supported common environment whose
+Gaussian-chord fiber-mean determinant is positive.  The required strict
+positivity/separation proof cannot be replaced by simply naming features.
+Constant targets must instead use the output-bias branch.
 
 The follow-on
 `InitializationOuterFeatureMatrixFiberTargetBasisTestPositiveRelativeReferenceDeterminantTail.lean`
@@ -7082,3 +7083,13 @@ positive determinant as the tail floor.  Its targeted Lean `4.34.0-rc2`
 source check, module build, and narrow axiom audit passed.  Therefore the
 remaining reference branch is the supported fixed-mean witness itself and
 compatible scalar calibration, rather than any missing determinant-tail glue.
+
+`InitializationOuterFeatureMatrixFiberTargetBasisTestMeanContinuity.lean`
+now supplies the topological part of this branch: the fixed mean entries,
+their two-by-two matrix, and its determinant are continuous in the common
+environment.  A future concrete positive configuration therefore gives an
+open determinant-positive neighbourhood.  Still required are the concrete
+target-specific configuration and a support/positive-measure lift of that
+neighbourhood; this continuity module proves neither.  It was source-checked,
+target-built, and narrowly audited under Lean `4.34.0-rc2`, with only
+`propext`, `Classical.choice`, and `Quot.sound` in its three declarations.
