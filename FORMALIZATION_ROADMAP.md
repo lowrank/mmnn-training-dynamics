@@ -6695,3 +6695,14 @@ fiber.  The remaining link is genuinely analytic: a good common environment
 must turn the row cap into a useful bound on the derivative envelope already
 proved above.  Targeted file-level and module-target Lean verification now
 pass, and the local audit reports only standard axioms.
+
+### Completed substep: raw direct-Taylor tail after outer-weight truncation
+
+`InitializationOuterFeatureMatrixFiberDirectTaylorOuterWeightTruncatedTail.lean`
+is the first actual entry-tail statement in this route.  For a supplied
+retained-row summand interval, it charges the explicit
+outer-weight row-failure union and the exact finite Hoeffding exponent, on
+both sides of the raw entry around its truncated fiber mean.  The outstanding
+analytic condition is now precisely the supplied interval bound; no global
+boundedness is being assumed.  Targeted file-level and module-target Lean
+verification now pass, with only standard axioms in the local audit.

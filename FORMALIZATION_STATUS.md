@@ -6117,6 +6117,24 @@ The local axiom audit checked all nine declarations and found only `propext`,
 hidden environment needed to turn the direct-Taylor correlation envelope into
 a row-cap summand bound.
 
+## Direct-Taylor raw entry tail after outer-weight truncation milestone
+
+`InitializationOuterFeatureMatrixFiberDirectTaylorOuterWeightTruncatedTail.lean`
+combines the row-cap Gaussian failure charge and the bounded Hoeffding term on
+both sides of a raw direct-Taylor entry around its truncated fiber mean.
+
+Targeted Lean `4.34.0-rc2` verification passed:
+
+```text
+lake env lean MMNNTrain/InitializationOuterFeatureMatrixFiberDirectTaylorOuterWeightTruncatedTail.lean
+lake build MMNNTrain.InitializationOuterFeatureMatrixFiberDirectTaylorOuterWeightTruncatedTail
+```
+
+The local axiom audit checked both declarations and found only `propext`,
+`Classical.choice`, and `Quot.sound`.  Its interval premise is intentionally
+explicit: proving that interval from a common-environment derivative envelope
+remains the actual analytic gap.
+
 ## Four-entry raw direct-Taylor determinant-tail reduction
 
 `FiniteTwoGramEntrywiseUnion.lean` supplies the exact four-event union bound
