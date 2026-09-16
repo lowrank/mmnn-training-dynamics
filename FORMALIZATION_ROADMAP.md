@@ -97,17 +97,17 @@ keeping the displayed charges small.
 ## Line estimate and completion boundary
 
 This is a planning estimate, not evidence that the missing results hold.  The
-direct Lean sources currently total **116,120** lines, including the finite
+direct Lean sources currently total **116,211** lines, including the finite
 stopped-prefix, stopped-region, candidate-segment, and full-entry
 manuscript-budget closures.  Reusing the existing
 finite-dimensional, measure-theoretic, and calculus results in Mathlib, the
-remaining quantified work is still estimated at roughly 43,888--68,888
+remaining quantified work is still estimated at roughly 47,500--76,500
 additional Lean lines: about 10--15k for the first-update shell, 12--20k for
 the population/empirical covariance and ridge comparison, 15--25k for the
 conditional all-order analytic field and outer response, 7.5--11.5k for the
 uniform stopped-ball half-descent/PL estimates, and 3--5k for scalar
 selections and final wiring.  Thus a realistic end-to-end development is
-approximately 142,578--167,578 lines before generated build artifacts.  This
+approximately 163,711--192,711 lines before generated build artifacts.  This
 estimate can fall only if a directly applicable Mathlib theorem or a prior
 verified module replaces one of those quantitative arguments; it must not be
 interpreted as progress toward the theorem.
@@ -7160,3 +7160,14 @@ This is an economical finite-probability transfer, not a usable constant
 target theorem yet: no selected parameters make the displayed level positive
 or the total charge subunit, and it supplies neither the moving-covariance
 lower bound nor the adaptive stopped-GD argument.
+
+`InitializationConstantModeRawResidual.lean` supplies the immediate
+deterministic handoff from that scalar tail. If the raw residual is relatively
+close to `a * oneL2`, then a width-scaled lower bound `lambda` in the constant
+covariance direction gives the homogeneous raw covariance form
+`kappa * ||residual||^2 <= <C residual, residual>` whenever
+`kappa * (1 + epsilon)^2 <= lambda - 2 * epsilon`. This is exactly the form
+already transported through the literal first update by the existing
+first-kick covariance module. The new bridge proves no residual-amplitude
+bound, positivity calibration, probability union, or later stopped-path
+estimate.

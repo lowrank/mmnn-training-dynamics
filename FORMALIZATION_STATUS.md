@@ -6037,6 +6037,30 @@ lake build MMNNTrain.InitializationConstantModeDirectTail
 Its local axiom audit checked four declarations and found only `propext`,
 `Classical.choice`, and `Quot.sound`; no full-project build was run.
 
+## Constant-mode raw-residual covariance handoff
+
+`InitializationConstantModeRawResidual.lean` turns the width-scaled scalar
+constant covariance lower bound into the homogeneous raw-residual form used
+by the existing first-kick transport. For a residual relatively close to
+`a • oneL2`, it proves
+`kappa * ||residual||^2 <= <C residual, residual>` from the scalar lower
+level `lambda` and the explicit sufficient scalar condition
+`kappa * (1 + epsilon)^2 <= lambda - 2 * epsilon`.
+
+This is only the rank-one deterministic geometry. The required relative
+initialized output-field estimate, positivity calibration, joint probability
+ledger, and every later stopped-path estimate remain open.
+
+Only this module was source-checked and target-built with Lean `4.34.0-rc2`:
+
+```text
+lake env lean MMNNTrain/InitializationConstantModeRawResidual.lean
+lake build MMNNTrain.InitializationConstantModeRawResidual
+```
+
+Its local axiom audit checked its sole declaration and found only `propext`,
+`Classical.choice`, and `Quot.sound`; no full-project build was run.
+
 ## Two-target relative-band deterministic-reference tail
 
 `InitializationOuterFeatureMatrixFiberTargetBasisTestRelativeReferenceTail.lean`
