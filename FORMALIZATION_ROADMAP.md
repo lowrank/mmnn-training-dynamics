@@ -7601,6 +7601,27 @@ audit checked its one declaration and found only `propext`, `Classical.choice`,
 and `Quot.sound`. The Lean source count is now 118,859; the end-to-end estimate
 remains 164,974--193,974 lines.
 
+### Implemented next: positive two-tolerance raw-PL calibration
+
+`InitializationCauchyRawPLPositiveReferenceTolerance.lean` proves that strict
+raw-PL scalar budgets persist when the reference tolerance moves from zero to
+a positive value. `InitializationCauchyRawPLTwoTolerance.lean` composes this
+with the existing positive Cauchy-tolerance selector. Finally,
+`InitializationCauchyPositiveReferenceRawPLTwoTolerance.lean` specializes
+the result to the two-row witness: positive centered target energy selects
+positive Cauchy and reference tolerances at which both the half-reference raw
+determinant threshold and normalized raw-PL coefficient are strictly positive.
+
+This removes the prior scalar incompatibility with a nonzero reference tail.
+It does not choose the tail's decomposition into `epsilon + rho`, prove the
+required finite-tail side conditions at the selected scale, make the combined
+charge subunit, or establish stopped-path transport.
+
+Targeted Lean `4.34.0-rc2` source checks and individual module builds passed
+for all three new files. Narrow audits checked their three declarations and
+found only `propext`, `Classical.choice`, and `Quot.sound`. The Lean source
+count is now 119,016; the end-to-end estimate remains 164,974--193,974 lines.
+
 Targeted Lean `4.34.0-rc2` source checks and module builds passed for exactly
 these two new modules.  A narrow audit checked two declarations and found only
 `propext`, `Classical.choice`, and `Quot.sound`.  The Lean source count is now

@@ -6190,6 +6190,24 @@ declaration audited to `propext`, `Classical.choice`, and `Quot.sound`. The
 current source count is 118,859 lines; the end-to-end estimate remains
 164,974--193,974 lines.
 
+## Positive two-tolerance raw-PL calibration
+
+`InitializationCauchyRawPLPositiveReferenceTolerance.lean` shows strict
+scalar budgets persist from zero to a positive reference tolerance.
+`InitializationCauchyRawPLTwoTolerance.lean` combines this with the positive
+Cauchy-tolerance selector, and the positive-reference specialization then
+uses the two-row witness. For positive centered target energy at width `2 + m`
+and rank `1 + s`, Lean selects positive Cauchy and reference tolerances with
+strictly positive raw determinant threshold and normalized raw-PL coefficient.
+
+Thus the scalar route is compatible with a nonzero reference tail tolerance.
+Selecting a tail split, proving its finite-tail inequalities at this scale,
+making the total charge useful, and stopped-path transport all remain open.
+Targeted Lean `4.34.0-rc2` source checks and individual module builds passed
+for all three files; their three declarations audit to only `propext`,
+`Classical.choice`, and `Quot.sound`. The current source count is 119,016
+lines; the end-to-end estimate remains 164,974--193,974 lines.
+
 ## Common constant-mode entry-event probability ledger
 
 `InitializationConstantModeEntryEvent.lean` names the common accepted event:
