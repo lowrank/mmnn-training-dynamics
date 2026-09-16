@@ -6048,6 +6048,19 @@ budget, or stopped-path conclusion is claimed.  The targeted source check,
 module build, and three-declaration audit passed under Lean `4.34.0-rc2`
 using only `propext`, `Classical.choice`, and `Quot.sound`.
 
+`TargetConstantModeProjection.lean` now proves the necessary constant-target
+identification: zero centered energy makes the target space exactly the span
+of `oneL2`, and its orthogonal projection is the literal Hilbert
+constant-mode projection.  The companion
+`InitializationConstantModeTargetProjection.lean` transfers the existing
+target-projection residual estimate to the canonical constant-mode estimate
+when `epsilon <= (lambda / 4) * (1 - epsilon)`.  Consequently a future
+constant-target target-projection probability bound can enter the rank-one
+covariance ledger directly.  Neither that bound, a subunit budget, moving
+covariance, nor stopped-GD stability is supplied here.  Targeted source
+checks, the dependent build, and audits of all five declarations passed under
+Lean `4.34.0-rc2` with only standard axioms.
+
 ## Scalar constant-mode covariance lower tail
 
 `InitializationConstantModeDirectTail.lean` gives a shorter literal route

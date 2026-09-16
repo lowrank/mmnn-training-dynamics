@@ -97,7 +97,7 @@ keeping the displayed charges small.
 ## Line estimate and completion boundary
 
 This is a planning estimate, not evidence that the missing results hold.  The
-direct Lean sources currently total **116,667** lines, including the finite
+direct Lean sources currently total **116,812** lines, including the finite
 stopped-prefix, stopped-region, candidate-segment, and full-entry
 manuscript-budget closures.  Reusing the existing
 finite-dimensional, measure-theoretic, and calculus results in Mathlib, the
@@ -107,7 +107,7 @@ the population/empirical covariance and ridge comparison, 15--25k for the
 conditional all-order analytic field and outer response, 7.5--11.5k for the
 uniform stopped-ball half-descent/PL estimates, and 3--5k for scalar
 selections and final wiring.  Thus a realistic end-to-end development is
-approximately 164,167--193,167 lines before generated build artifacts.  This
+approximately 164,312--193,312 lines before generated build artifacts.  This
 estimate can fall only if a directly applicable Mathlib theorem or a prior
 verified module replaces one of those quantitative arguments; it must not be
 interpreted as progress toward the theorem.
@@ -7261,3 +7261,25 @@ gaps.
 The targeted Lean `4.34.0-rc2` source check, module build, and three-
 declaration axiom audit passed with only `propext`, `Classical.choice`, and
 `Quot.sound`.
+
+### Completed substep: constant-target projection splice
+
+`TargetConstantModeProjection.lean` proves that zero centered target energy
+forces the centered `L²` target vector to vanish, collapses the manuscript
+target space to `span {oneL2}`, and identifies its exact orthogonal projector
+with the Hilbert constant-mode projection.  It uses Mathlib's uniqueness
+characterization of orthogonal projection, rather than a brittle rewrite
+under instance-dependent projectors.
+
+`InitializationConstantModeTargetProjection.lean` then connects the existing
+target-projection residual event to the canonical rank-one residual event. If
+the standard error is `epsilon` and
+`epsilon <= (lambda / 4) * (1 - epsilon)`, the triangle inequality gives the
+constant-mode relative error required by the positive covariance handoff.
+Thus the constant branch can consume the same target-projection condition
+when its centered energy is zero.  This does not prove that condition likely,
+make either charge subunit, or establish moving covariance/stopped dynamics.
+
+Targeted Lean `4.34.0-rc2` source checks, the dependent module build, and
+narrow audits passed for all five declarations; the audits found only
+`propext`, `Classical.choice`, and `Quot.sound`.
