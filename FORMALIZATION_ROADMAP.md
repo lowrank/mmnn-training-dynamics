@@ -7518,6 +7518,27 @@ this new module.  A narrow audit checked five declarations and found only
 `propext`, `Classical.choice`, and `Quot.sound`.  The Lean source count is now
 118,493; the end-to-end estimate remains 164,974--193,974 lines.
 
+### Implemented next: qualitative small raw-PL tolerance
+
+`InitializationCauchyActualReferenceRawPLSmallTolerance.lean` supplies the
+economical scalar selector missing from the raw Cauchy route.  For every
+strictly positive determinant baseline, continuity at zero gives a strictly
+positive Cauchy tolerance for which both the six-entry determinant loss is
+below that baseline and the explicit normalized raw-PL coefficient budget is
+strict.  It is a single topological proof, reusing the named loss and
+threshold instead of expanding six entries again.
+
+The reference tolerance is intentionally fixed to zero.  Consequently this
+does not turn the actual-reference tail into a useful positive-probability
+estimate: a nonzero reference tolerance compatible with the finite tail, the
+target-relative residual event, and its stopped-path transport remain genuine
+analytic gaps.
+
+Targeted Lean `4.34.0-rc2` source checking and the module build passed for
+this new module.  A narrow audit checked its one declaration and found only
+`propext`, `Classical.choice`, and `Quot.sound`.  The Lean source count is now
+118,589; the end-to-end estimate remains 164,974--193,974 lines.
+
 Targeted Lean `4.34.0-rc2` source checks and module builds passed for exactly
 these two new modules.  A narrow audit checked two declarations and found only
 `propext`, `Classical.choice`, and `Quot.sound`.  The Lean source count is now

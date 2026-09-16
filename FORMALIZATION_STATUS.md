@@ -6126,6 +6126,21 @@ this new module.  A narrow audit checked five declarations and found only
 source count is 118,493 lines; the end-to-end estimate remains 164,974--193,974
 lines.
 
+## Qualitative small raw-PL tolerance
+
+`InitializationCauchyActualReferenceRawPLSmallTolerance.lean` proves the
+scalar compatibility selector: a positive raw-determinant baseline admits a
+strictly positive Cauchy tolerance such that the exact determinant loss stays
+below the baseline and the exact raw-PL coefficient budget is strict.  The
+proof uses continuity at zero and keeps reference tolerance equal to zero.
+
+It therefore does not supply a useful tail parameter, a relative-residual
+event, or any stopped-trajectory control.  Its targeted Lean `4.34.0-rc2`
+source check and module build passed; the local audit checked its sole
+declaration and reported only `propext`, `Classical.choice`, and `Quot.sound`.
+The current `MMNNTrain` source count is 118,589 lines; the end-to-end estimate
+remains 164,974--193,974 lines.
+
 ## Common constant-mode entry-event probability ledger
 
 `InitializationConstantModeEntryEvent.lean` names the common accepted event:
