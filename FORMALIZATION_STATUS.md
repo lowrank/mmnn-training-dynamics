@@ -4851,3 +4851,28 @@ Their declaration audits found only Lean's standard axioms (`propext`,
 After this milestone, the committed source inventory is **98,800**
 `MMNNTrain` lines, **186** facade lines, and **283** audit lines (**99,269
 Lean lines** total).
+
+## Gaussian-chord low-tail source-grid milestone
+
+`InitializationOuterFeatureMatrixFiberGaussianChordLowTailGrid.lean` unions
+the new literal lower-tail event over every ordered pair in an arbitrary finite
+source set.  It uses the shared finite-grid interface and preserves the exact
+double sum of the uniform fixed-pair charge
+`exp (-threshold / 4) * product_{i < r} (sqrt (1 / 3))⁻¹`.
+
+This only reaches mesh nodes.  The compactified continuum transfer, compatible
+upper/lower threshold selection around the reference, five-mode covariance
+comparison, and main theorem remain unproved.
+
+Targeted verification passed:
+
+```sh
+lake env lean MMNNTrain/InitializationOuterFeatureMatrixFiberGaussianChordLowTailGrid.lean
+```
+
+The declaration audit found only Lean's standard axioms (`propext`,
+`Classical.choice`, and `Quot.sound`).
+
+After this milestone, the committed source inventory is **98,849**
+`MMNNTrain` lines, **186** facade lines, and **283** audit lines (**99,318
+Lean lines** total).

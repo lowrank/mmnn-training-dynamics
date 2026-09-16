@@ -5960,3 +5960,17 @@ dependent.  The next useful synthesis must union compatible upper and lower
 levels on a finite source mesh, use the continuum modulus, and relate those
 levels to the deterministic reference before a covariance comparison can be
 claimed.
+
+### Gaussian-chord lower-tail source grid
+
+`InitializationOuterFeatureMatrixFiberGaussianChordLowTailGrid.lean` now
+unions the unconditional lower tail over every ordered pair of a finite source
+set.  Its bound is the literal double finite sum of the common lower-tail
+charge, which keeps it compatible with a later joint source-grid event rather
+than prematurely collapsing the mesh cardinality.
+
+The remaining deterministic step is symmetric to the existing high-tail
+continuum bridge: the source-square modulus must transfer nodewise avoidance
+of the low event to a lower bound throughout the compactified square.  That
+will still be an uncentered energy-level statement until thresholds are tied
+quantitatively to the deterministic reference.
