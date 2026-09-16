@@ -7559,6 +7559,28 @@ this new module. A narrow audit checked its one declaration and found only
 `propext`, `Classical.choice`, and `Quot.sound`. The Lean source count is now
 118,637; the end-to-end estimate remains 164,974--193,974 lines.
 
+### Implemented next: raw Cauchy residual-shell probability ledger
+
+`MeasureRealIntersectionLowerBound.lean` adds the standard lower-bound form
+of the two-good-event union bound. `InitializationCauchyRawJointProbability.lean`
+uses it to join any projected-high residual-shell lower bound with any raw
+direct-Taylor determinant lower bound; neither event is treated as independent.
+`InitializationCauchyRawJointExplicitProbability.lean` then supplies the
+existing positive-reference Cauchy/reference determinant ledger. Its literal
+joint lower bound is the shell lower bound minus exactly the Cauchy row-energy
+charge and the bounded actual-reference charge.
+
+This establishes the previously missing joint initialization ledger, not a
+useful probability. The current selector fixes reference tolerance to zero,
+whereas this explicit tail uses a potentially positive reference tolerance;
+calibrating these together, making all charges subunit, and transporting the
+relative-residual condition through stopped GD remain open.
+
+Targeted Lean `4.34.0-rc2` source checks and individual module builds passed
+for all three new files. Narrow audits checked their three declarations and
+found only `propext`, `Classical.choice`, and `Quot.sound`. The Lean source
+count is now 118,790; the end-to-end estimate remains 164,974--193,974 lines.
+
 Targeted Lean `4.34.0-rc2` source checks and module builds passed for exactly
 these two new modules.  A narrow audit checked two declarations and found only
 `propext`, `Classical.choice`, and `Quot.sound`.  The Lean source count is now

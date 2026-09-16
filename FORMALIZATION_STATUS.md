@@ -6156,6 +6156,24 @@ audit checked its sole declaration and found only `propext`, `Classical.choice`,
 and `Quot.sound`. The current `MMNNTrain` source count is 118,637 lines; the
 end-to-end estimate remains 164,974--193,974 lines.
 
+## Raw Cauchy residual-shell probability ledger
+
+`MeasureRealIntersectionLowerBound.lean` proves the real-probability
+two-good-event union bound. `InitializationCauchyRawJointProbability.lean`
+uses it to combine any projected-high residual shell and raw direct-Taylor
+determinant lower bounds without an independence assumption. Its explicit
+companion inserts the existing Cauchy row-energy and actual-reference tail,
+giving the shell lower bound minus precisely those two charges.
+
+This joins the initial residual and raw-determinant branches but does not make
+the displayed lower bound positive. In particular, the explicit tail permits
+positive reference tolerance while the current raw-PL scalar selector fixes
+that tolerance to zero. Compatible numerical calibration and stopped-path
+transport remain open. Source checks and individual Lean `4.34.0-rc2` module
+builds passed for all three files; their three declarations audit to only
+`propext`, `Classical.choice`, and `Quot.sound`. The current source count is
+118,790 lines; the end-to-end estimate remains 164,974--193,974 lines.
+
 ## Common constant-mode entry-event probability ledger
 
 `InitializationConstantModeEntryEvent.lean` names the common accepted event:
