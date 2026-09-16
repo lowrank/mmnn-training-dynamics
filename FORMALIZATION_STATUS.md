@@ -6077,6 +6077,14 @@ was source-checked and target-built under Lean `4.34.0-rc2`; its audit checked
 two declarations and found only `propext`, `Classical.choice`, and
 `Quot.sound`. This is not a subunit-probability calibration.
 
+`InitializationConstantModePositiveTail.lean` composes that selector with
+the direct scalar lower-tail result. It returns a strictly positive coefficient
+`lambda` and an exact bound for the event
+`n * <C_z oneL2, oneL2> < n * lambda`, with the compactified-grid charge plus
+one centered Hoeffding exponential. Source check, target build, and the audit
+of its sole declaration passed under Lean `4.34.0-rc2`; no subunit estimate or
+raw-residual/trajectory claim follows.
+
 ## Two-target relative-band deterministic-reference tail
 
 `InitializationOuterFeatureMatrixFiberTargetBasisTestRelativeReferenceTail.lean`
