@@ -6343,7 +6343,14 @@ by that literal positive-variance radius exception plus the universal
 Chernoff charge.  Exact degenerate fibers are not treated as bad environment
 mass, and no future profile event needs a separate charge condition.
 
-The next genuine analytic step is a deterministic radius comparison to the
-empirical sine-square profile, followed by the existing profile concentration
-theorem.  Only then can the finite source-grid union, reference comparison,
-and covariance-margin route resume.
+The radius exception has now been transported back to raw initialization using
+the exact identity `V = trainableVariance * empirical sine-square profile`
+(with the total `toNNReal` coercion retained).  Combining the resulting
+centered tail with the existing profile-to-reference tail gives a literal
+reference-centered fixed-pair bound: its three charges are the raw radius
+exception, the universal relative Chernoff charge, and the profile Hoeffding
+charge.
+
+The next genuine analytic step remains a deterministic finite-rank bound on
+the relative-band radius.  Once it bounds the named raw exception, the
+existing finite source-grid union and covariance-margin route can resume.

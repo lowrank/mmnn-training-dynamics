@@ -5691,8 +5691,9 @@ the variance-free rank/error Chernoff charge.
 The theorem deliberately does not bound this exception event.  Its next
 input is a quantitative deterministic comparison from the radius to the
 empirical sine-square profile, after which the existing Hoeffding profile tail
-can control it.  The conditional-mean/population bridge, finite source-grid
-union, covariance margin, stopped dynamics, and main theorem remain open.
+can control it.  The following reference-tail module supplies the already
+available conditional-mean/population bridge; a finite source-grid union,
+covariance margin, stopped dynamics, and the main theorem remain open.
 
 Verification was restricted to the changed target:
 
@@ -5703,3 +5704,36 @@ lake build MMNNTrain.InitializationOuterFeatureMatrixFiberGaussianChordRelativeB
 
 The local axiom audit checked all five declarations and found only Lean's
 standard axioms (`propext`, `Classical.choice`, and `Quot.sound`).
+
+## Profile-exposed reference-centered relative-band tail milestone
+
+`InitializationOuterFeatureMatrixFiberGaussianChordRelativeBandRadiusProfile.lean`
+identifies the decoded fixed-block variance exactly with `trainableVariance`
+times the existing empirical sine-square profile, then transports the radius
+exception from the common-block pushforward back to raw initialization.
+`InitializationOuterFeatureMatrixFiberGaussianChordRelativeBandReferenceTail.lean`
+combines that centered tail with the established profile-to-reference
+Hoeffding tail by the triangle inequality.  Thus the literal raw event at
+radius `epsilon + profileReferenceTailRadius(eta)` is bounded by three terms:
+the raw radius exception, the variance-free relative Chernoff charge, and the
+existing Hoeffding charge.
+
+This is a reference-centered fixed-pair tail decomposition, not a usable
+subunit tail estimate yet: the named radius exception is still unbounded.
+The required next lemma is a finite-rank deterministic estimate for the
+relative endpoints versus the product conditional mean.  Only after that
+radius term is controlled can the existing finite-grid and covariance path be
+reused.
+
+Verification was restricted to the two changed targets:
+
+```text
+lake env lean MMNNTrain/InitializationOuterFeatureMatrixFiberGaussianChordRelativeBandRadiusProfile.lean
+lake build MMNNTrain.InitializationOuterFeatureMatrixFiberGaussianChordRelativeBandRadiusProfile
+lake env lean MMNNTrain/InitializationOuterFeatureMatrixFiberGaussianChordRelativeBandReferenceTail.lean
+lake build MMNNTrain.InitializationOuterFeatureMatrixFiberGaussianChordRelativeBandReferenceTail
+```
+
+Local axiom audits checked three profile-transport declarations and one
+reference-tail declaration; all use only Lean's standard axioms (`propext`,
+`Classical.choice`, and `Quot.sound`).
