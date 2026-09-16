@@ -4793,3 +4793,30 @@ The declaration audit found only Lean's standard axioms (`propext`,
 After this milestone, the committed source inventory is **98,510**
 `MMNNTrain` lines, **186** facade lines, and **283** audit lines (**98,979
 Lean lines** total).
+
+## Conditional Gaussian-chord low-tail milestone
+
+`InitializationUniformFixedBlockGaussianChordConditionalLowTail.lean` adds
+the complementary fixed-uniform-block lower tail.  A chord below the existing
+energy level forces the hidden-chord energy above that level, so the proof
+reuses the positive-Laplace upper Chernoff product.  Its exact admissibility
+condition, `c * variance < 1`, remains an explicit hypothesis.
+
+This is not an unconditional lower tail: the Chernoff charge still depends on
+the common uniform block, and no measurable good-block event or uniform charge
+has yet been supplied.  It therefore does not give centered two-sided kernel
+concentration, a source-grid/continuum comparison, a five-mode determinant
+margin, or the main theorem.
+
+Targeted verification passed:
+
+```sh
+lake env lean MMNNTrain/InitializationUniformFixedBlockGaussianChordConditionalLowTail.lean
+```
+
+The declaration audit found only Lean's standard axioms (`propext`,
+`Classical.choice`, and `Quot.sound`).
+
+After this milestone, the committed source inventory is **98,604**
+`MMNNTrain` lines, **186** facade lines, and **283** audit lines (**99,073
+Lean lines** total).

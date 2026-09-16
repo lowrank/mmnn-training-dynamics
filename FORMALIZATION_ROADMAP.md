@@ -5936,3 +5936,19 @@ quadratic-form or finite-minor argument.  Nor does it upgrade the available
 one-sided actual-kernel high tail to the missing two-sided covariance
 comparison.  Those remain the immediate analytic prerequisites for a usable
 positive population-reference margin.
+
+### Conditional Gaussian-chord lower tail
+
+`InitializationUniformFixedBlockGaussianChordConditionalLowTail.lean` now
+supplies the complementary fixed-block estimate.  A chord below the displayed
+energy level forces a high hidden-chord energy, and the existing
+positive-Laplace Chernoff theorem gives the corresponding product charge.
+The hypothesis `c * variance < 1` is retained pointwise rather than hidden in
+an unproved uniform constant.
+
+This is progress toward a two-sided route but not two-sided concentration:
+the product charge and its admissibility still depend on the common uniform
+block.  A later transport must construct a measurable good-block event on
+which both are controlled, charge its complement, and then choose upper and
+lower energy levels around the deterministic reference.  Only then can the
+existing finite-grid and continuum machinery support a covariance comparison.
