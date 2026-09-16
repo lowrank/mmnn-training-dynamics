@@ -48,6 +48,26 @@ theorem abs_sourceTaylorCorrelation_le_of_norm_sub
       apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
       simpa only [add_comm] using add_le_add_left hFP ‖F‖
 
+/-- A normalized-`L²` Taylor remainder bounds the error made when replacing a
+literal source correlation by the correlation of the actual source function. -/
+theorem abs_sourceTaylorCorrelation_sub_inner_le_of_norm_sub
+    {f : ℝ → ℝ} (hf : MemLp f 2 normalizedIntervalMeasure) (M : ℕ)
+    (g : Lp ℝ 2 normalizedIntervalMeasure) {C : ℝ}
+    (hC : ‖hf.toLp f - sourcePolynomialTestL2 (sourceTaylorPolynomial f M)‖ ≤ C) :
+    |sourceTaylorCorrelation f M g - inner ℝ (hf.toLp f) g| ≤ C * ‖g‖ := by
+  let F : Lp ℝ 2 normalizedIntervalMeasure := hf.toLp f
+  let P : Lp ℝ 2 normalizedIntervalMeasure :=
+    sourcePolynomialTestL2 (sourceTaylorPolynomial f M)
+  have hFP : ‖F - P‖ ≤ C := by
+    simpa only [F, P] using hC
+  have hcorrelation : sourceTaylorCorrelation f M g = inner ℝ P g := by
+    rfl
+  rw [hcorrelation, ← inner_sub_left, ← Real.norm_eq_abs]
+  calc
+    ‖inner ℝ (P - F) g‖ ≤ ‖P - F‖ * ‖g‖ := norm_inner_le_norm _ _
+    _ = ‖F - P‖ * ‖g‖ := by rw [norm_sub_rev]
+    _ ≤ C * ‖g‖ := mul_le_mul_of_nonneg_right hFP (norm_nonneg _)
+
 /-- The direct-Taylor correlation of an outer sine feature has the explicit
 factorial derivative-envelope bound. -/
 theorem abs_sourceTaylorCorrelation_outerFeature_le
@@ -72,6 +92,19 @@ theorem abs_sourceTaylorCorrelation_outerFeature_le
       apply mul_le_mul_of_nonneg_right
       · exact add_le_add_left hnorm _
       · exact norm_nonneg _
+
+/-- The direct-Taylor correlation of an outer feature differs from its actual
+`L²` correlation by at most its explicit factorial Taylor-remainder bound. -/
+theorem abs_sourceTaylorCorrelation_outerFeature_sub_inner_le
+    {n r : ℕ} (fixed : FixedParameters n r) (trainable : TrainableParameters n r)
+    (k : Fin n) (M : ℕ) (g : Lp ℝ 2 normalizedIntervalMeasure) :
+    |sourceTaylorCorrelation (outerFeature fixed trainable k) M g -
+        inner ℝ ((outerFeature_memLpTwo fixed trainable k).toLp
+          (outerFeature fixed trainable k)) g| ≤
+      (outerFeatureDerivativeEnvelope fixed trainable k (M + 1) / M.factorial) * ‖g‖ := by
+  exact abs_sourceTaylorCorrelation_sub_inner_le_of_norm_sub
+    (outerFeature_memLpTwo fixed trainable k) M g
+    (norm_sub_outerFeature_sourceTaylorPolynomialTestL2_le fixed trainable k M)
 
 namespace RealTrigPolynomial
 

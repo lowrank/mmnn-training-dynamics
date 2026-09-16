@@ -6881,6 +6881,25 @@ Gaussian-chord covariance of the two target representatives.  It does not
 yet identify direct-Taylor correlations with those sine-test coordinates,
 assemble a finite-row mean, or exchange the outer population integral.
 
+The direct-Taylor side has one additional economical transfer:
+`InitializationOuterFeatureMatrixFiberDirectTaylorCorrelationEnvelope.lean`
+now converts its already-proved normalized-`L²` remainder into a correlation
+error bound `C * ‖g‖`.  The outer-feature specialization inserts the existing
+factorial derivative envelope.  This should be used to pay a chosen
+target-dependent Taylor-error budget once the actual `Lp` correlation is
+identified with the bounded representative integral; it does not itself
+provide that a.e.-representative identification, any finite-row mean, outer
+Fubini, or a tail bound.
+
+That a.e.-representative step is now isolated in
+`InitializationOuterFeatureMatrixFiberDirectTaylorActualBridge.lean`: each
+actual fiber-row `L²` correlation equals its bounded source-test coefficient.
+Together with the factorial `L²` comparison, this yields a direct-Taylor
+error bound to the coordinate already covered by the Gaussian-chord Fubini
+identity.  The next economical target is a finite-row comparison/mean lemma;
+it must retain the Taylor-error terms rather than silently replacing the
+Taylor Gram by the actual sine-test Gram.
+
 There is also a necessary quantifier correction before any positivity claim:
 at a prescribed finite Taylor order, a nonzero high-frequency trigonometric
 target can vanish against every Taylor-moment test.  The final determinant

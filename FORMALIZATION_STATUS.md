@@ -6111,6 +6111,31 @@ or deterministic population-reference identity; connecting the Taylor
 correlations, assembling the finite row mean, and swapping the outer
 population integral remain separate work.
 
+`InitializationOuterFeatureMatrixFiberDirectTaylorCorrelationEnvelope.lean`
+now also has the exact deterministic comparison from a direct-Taylor
+correlation to the actual `L²` correlation of the same source function.  A
+normalized-`L²` Taylor remainder `C` gives correlation error at most
+`C * ‖g‖`; for an initialized outer sine feature, the existing factorial
+derivative envelope supplies that `C`.  This is a row-local Hilbert-space
+transfer only.  It neither identifies an actual correlation with the
+pointwise sine-test integral, nor supplies its outer expectation,
+concentration, positivity, or any stopped-GD statement.
+
+`InitializationOuterFeatureMatrixFiberDirectTaylorActualBridge.lean` composes
+that Hilbert-space comparison with the selected target representatives.  It
+identifies the actual correlation of each fiber row with its bounded
+source-test coefficient and therefore bounds the literal direct-Taylor
+correlation's error from that coefficient by the existing factorial envelope.
+The row/source Gaussian-chord identity can now apply to the actual comparison
+coordinate.  Finite-row averaging, its conditional mean, the outer
+population exchange, a target-selected positivity witness, and any
+concentration estimate are still not formalized.
+
+Only the two edited Lean modules were checked with Lean `4.34.0-rc2`: their
+source checks and module builds passed, and the local audit covered all eight
+declarations using only `propext`, `Classical.choice`, and `Quot.sound`.  No
+full-project build was run.
+
 That bounded-test module was source- and target-checked with Lean `4.34.0-rc2`.
 Its audit covered three declarations using only `propext`, `Classical.choice`,
 and `Quot.sound`; no full-project build was run.
