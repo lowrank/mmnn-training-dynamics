@@ -4653,3 +4653,31 @@ lake env lean MMNNTrain/InitializationUniformFixedBlockGaussianChordProfileGridT
 After this milestone, the committed source inventory is **97,864**
 `MMNNTrain` lines, **186** facade lines, and **283** audit lines (**98,333
 Lean lines** total).
+
+## Conditional Gaussian-chord high-tail milestone
+
+`InitializationUniformFixedBlockGaussianChordConditionalTail.lean` proves
+the economical one-sided conditional fluctuation bound.  At positive rank,
+the event that the Gaussian chord exceeds
+`exp (-outerWeightVariance * threshold / 2) / 2` pulls back to a lower
+hidden-chord-energy event.  The existing exact quadratic Chernoff theorem
+therefore gives the displayed finite product upper bound.  Its corollary
+identifies the product charge as twice the exponential factor times the
+literal conditional Gaussian-chord profile.
+
+This remains a pointwise conditional-kernel result.  It is neither a
+two-sided tail nor a `HasCondDistrib` transport to the actual initialized
+chord; it does not yet form an actual-chord finite-grid union, transfer to
+the continuum, establish deterministic-reference positivity, or prove the
+unconditional main theorem.
+
+Only the new Lean `4.34.0-rc2` module was checked directly, and its axiom
+audit found only standard axioms:
+
+```sh
+lake env lean MMNNTrain/InitializationUniformFixedBlockGaussianChordConditionalTail.lean
+```
+
+After this milestone, the committed source inventory is **98,007**
+`MMNNTrain` lines, **186** facade lines, and **283** audit lines (**98,476
+Lean lines** total).

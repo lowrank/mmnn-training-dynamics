@@ -55,11 +55,11 @@ recording precisely what they must prove.
 ## Line estimate and completion boundary
 
 This is a planning estimate, not evidence that the missing results hold.  The
-direct Lean sources currently total **97,864** lines, including the finite
+direct Lean sources currently total **98,007** lines, including the finite
 stopped-prefix, stopped-region, candidate-segment, and full-entry
 manuscript-budget closures.  Reusing the existing
 finite-dimensional, measure-theoretic, and calculus results in Mathlib, the
-remaining quantified work is still estimated at roughly 44,500--69,500
+remaining quantified work is still estimated at roughly 44,357--69,357
 additional Lean lines: about 10--15k for the first-update shell, 12--20k for
 the population/empirical covariance and ridge comparison, 15--25k for the
 conditional all-order analytic field and outer response, 7.5--11.5k for the
@@ -5892,9 +5892,13 @@ compactified source mesh this is exactly `(N + 1)^2` charges, by its existing
 cardinality theorem.
 
 This is intentionally a finite-grid result for the conditional mean profile,
-not for the actual fixed-environment Gaussian chord.  The next economic gap
-is to combine the existing conditional Gaussian fluctuation law with this
-profile control and reassemble the required source tests.  Only then can the
-already compiled actual-kernel continuum modulus be used for a continuum
-statement.  Strict positivity of the deterministic reference remains a
-separate analytic certificate.
+not for the actual fixed-environment Gaussian chord.  The new one-sided
+conditional high-tail module bounds the literal Gaussian chord by the exact
+quadratic Chernoff product; its profile corollary writes that charge as twice
+the exponential factor times the literal profile.  The next economic gap is
+to use `HasCondDistrib` to integrate that pointwise charge on the exact
+profile-grid good event and then take the finite source-pair union for the
+actual chord.  Only after this transport can the already compiled
+actual-kernel continuum modulus be used for a continuum statement.  Strict
+positivity of the deterministic reference remains a separate analytic
+certificate.
