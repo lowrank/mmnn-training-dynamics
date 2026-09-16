@@ -5235,3 +5235,39 @@ The changed declaration audit found only Lean's standard axioms (`propext`,
 After this milestone, the committed source inventory is **100,469**
 `MMNNTrain` lines, **186** facade lines, and **283** audit lines (**100,938
 Lean lines** total).
+
+## Raw row-Gram tail-to-margin milestone
+
+`InitializationOuterFeatureMatrixFiberFivePopulationReferenceActualWitness.lean`
+now makes the raw analytic tail interface directly reusable.  A real
+complement tail strictly below `1` for the mapped
+`sourceTrigonometricFiveOutputAnalysisRowGramDetEvent delta` gives that event
+positive measure by the exact probability-complement identity.  For any
+`delta > 0`, the existing actual-Gram witness then gives a positive canonical
+reference determinant.
+
+The same positive-probability raw event now feeds the existing finite
+determinant-stability reduction, producing its initialized five-Gram margin
+ledger with the literal centered-row charge plus the named reference-entrywise
+convergence event.  This is only composition of existing exact identities,
+PSD, Mathlib probability, and determinant stability; it adds no claimed
+concentration estimate.
+
+In particular, no subunit bound for the raw event complement, determinant
+lower bound, reference-convergence tail, compatible parameter budget, or
+stopped-trajectory/dynamics closure is proved.  The finite-width first-hitting
+theorem remains open.
+
+Targeted Lean `4.34.0-rc2` verification passed:
+
+```sh
+lake env lean MMNNTrain/InitializationOuterFeatureMatrixFiberFivePopulationReferenceActualWitness.lean
+lake build MMNNTrain.InitializationOuterFeatureMatrixFiberFivePopulationReferenceActualWitness
+```
+
+The changed declaration audit found only Lean's standard axioms (`propext`,
+`Classical.choice`, and `Quot.sound`).
+
+After this milestone, the committed source inventory is **100,548**
+`MMNNTrain` lines, **186** facade lines, and **283** audit lines (**101,017
+Lean lines** total).

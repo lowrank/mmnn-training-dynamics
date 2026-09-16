@@ -6161,3 +6161,18 @@ non-circular analytic target for the raw first-hitting probability ledger and
 the population-reference route.  It remains only an interface: no lower bound
 for that probability, quantitative determinant margin, compatible mesh/tail
 budget, or dynamic first-hitting closure is yet proved.
+
+### Raw row-Gram tail-to-margin interface
+
+The raw event now has a direct probability form suitable for a future
+analytic estimate: if its mapped real complement mass is strictly below `1`,
+the event itself has positive measure.  Combined with a positive threshold,
+this yields strict positivity of the canonical population determinant.  The
+same event can then invoke the existing finite determinant-stability and
+centered-row reduction, yielding the initialized five-Gram margin ledger.
+
+Thus a proof of one literal raw row-Gram subunit tail would now close every
+bookkeeping step from that tail through reference positivity and the finite
+Gram margin.  It would still not establish the separate reference-convergence
+tail, its mesh/parameter budget, or the stopped GD estimates required for the
+main theorem.

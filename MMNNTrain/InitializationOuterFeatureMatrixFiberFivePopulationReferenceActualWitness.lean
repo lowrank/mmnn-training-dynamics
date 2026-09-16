@@ -1,4 +1,5 @@
 import MMNNTrain.InitializationOuterFeatureMatrixFiberFivePopulationReferencePSD
+import MMNNTrain.InitializationOuterFeatureMatrixFiberFivePopulationReferenceMargin
 import MMNNTrain.InitializationTrigonometricFiveGramMeasurability
 
 /-!
@@ -211,6 +212,84 @@ theorem det_initializationOuterFeatureMatrixFiberFivePopulationReference_pos_of_
     outerFeatureMatrixReassembly_environment_rows_eq]
   simpa only [Matrix.det_smul, Fintype.card_fin] using
     mul_pos (pow_pos (Nat.cast_pos.mpr (Nat.pos_of_ne_zero hn)) 5) (lt_of_lt_of_le hdelta hz)
+
+/-- A subunit real tail for the mapped raw row-Gram determinant event makes
+that event have positive probability. -/
+theorem map_rowGramDetEvent_measure_pos_of_subunit_tail
+    {n r : ℕ} {delta : ℝ}
+    (htail : ((initializationProbabilitySpace n r :
+      Measure (InitializationCoordinate n r → ℝ)).map
+        (nonAmplitudeEnvironmentTuple n r)).real
+      (RealTrigPolynomial.sourceTrigonometricFiveOutputAnalysisRowGramDetEvent
+        (n := n) (r := r) delta)ᶜ < 1) :
+    0 < ((initializationProbabilitySpace n r :
+      Measure (InitializationCoordinate n r → ℝ)).map
+        (nonAmplitudeEnvironmentTuple n r))
+      (RealTrigPolynomial.sourceTrigonometricFiveOutputAnalysisRowGramDetEvent
+        (n := n) (r := r) delta) := by
+  let μ : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
+  let D := RealTrigPolynomial.sourceTrigonometricFiveOutputAnalysisRowGramDetEvent
+    (n := n) (r := r) delta
+  let ν := μ.map (nonAmplitudeEnvironmentTuple n r)
+  have hEnvironment : Measurable (nonAmplitudeEnvironmentTuple n r) := by
+    unfold nonAmplitudeEnvironmentTuple
+    exact measurable_pi_lambda _ fun j ↦ measurable_pi_apply (j : InitializationCoordinate n r)
+  let _ : IsProbabilityMeasure μ := by
+    dsimp only [μ]
+    infer_instance
+  let _ : IsProbabilityMeasure ν :=
+    Measure.isProbabilityMeasure_map hEnvironment.aemeasurable
+  have hcomplement : ν.real D + ν.real Dᶜ = 1 := by
+    dsimp only [D]
+    exact probReal_add_probReal_compl
+      (RealTrigPolynomial.measurableSet_sourceTrigonometricFiveOutputAnalysisRowGramDetEvent delta)
+  have htail' : ν.real Dᶜ < 1 := by
+    simpa only [ν, μ, D] using htail
+  have hmeasureReal : 0 < ν.real D := by
+    linarith
+  change 0 < ν D
+  rw [← MeasureTheory.ofReal_measureReal]
+  exact ENNReal.ofReal_pos.mpr hmeasureReal
+
+/-- A subunit real tail for the mapped raw row-Gram determinant event forces
+strict positivity of the unconditional population reference determinant. -/
+theorem det_populationReference_pos_of_subunit_rowGramTail
+    {n r : ℕ} (hn : n ≠ 0) {delta : ℝ} (hdelta : 0 < delta)
+    (htail : ((initializationProbabilitySpace n r :
+      Measure (InitializationCoordinate n r → ℝ)).map
+        (nonAmplitudeEnvironmentTuple n r)).real
+      (RealTrigPolynomial.sourceTrigonometricFiveOutputAnalysisRowGramDetEvent
+        (n := n) (r := r) delta)ᶜ < 1) :
+    0 < (initializationOuterFeatureMatrixFiberFivePopulationReference n r).det :=
+  det_initializationOuterFeatureMatrixFiberFivePopulationReference_pos_of_map_rowGramDetEvent
+    hn hdelta (map_rowGramDetEvent_measure_pos_of_subunit_tail htail)
+
+/-- A positive-probability raw row-Gram determinant event supplies the
+existing initialized five-Gram margin ledger around the canonical reference. -/
+theorem exists_initializationOuterFeatureMatrixFiniteFiveMargin_of_map_rowGramDetEvent
+    {n r : ℕ} (hn : n ≠ 0) {delta epsilon : ℝ} (hdelta : 0 < delta)
+    (hmeasure : 0 < ((initializationProbabilitySpace n r :
+      Measure (InitializationCoordinate n r → ℝ)).map
+        (nonAmplitudeEnvironmentTuple n r))
+      (RealTrigPolynomial.sourceTrigonometricFiveOutputAnalysisRowGramDetEvent
+        (n := n) (r := r) delta))
+    (hepsilon : 0 ≤ epsilon) :
+    ∃ rho : Matrix (Fin 5) (Fin 5) ℝ, (∀ i j, 0 < rho i j) ∧
+      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+          (finiteFiveGramQuadraticMarginBadEvent
+            (initializationOuterFeatureMatrixFiberFiveNormalizedRowGramMatrix
+              (n := n) (r := r))
+            (((initializationOuterFeatureMatrixFiberFivePopulationReference n r).det / 2) /
+              (5 * (n : ℝ)) ^ 4) epsilon) ≤
+        50 * ENNReal.ofReal (Real.exp (-epsilon ^ 2 /
+          (2 * ∑ _k : Fin n, boundedIntervalSubgaussianVariance (-1) 1))) +
+          (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+            (initializationOuterFeatureMatrixFiberFiveMeanReferenceEntrywiseEvent
+              (n := n) (r := r)
+              (initializationOuterFeatureMatrixFiberFivePopulationReference n r) rho)ᶜ := by
+  exact exists_initializationOuterFeatureMatrixFiniteFiveMargin_measure_le_add_populationReference
+    hn (det_initializationOuterFeatureMatrixFiberFivePopulationReference_pos_of_map_rowGramDetEvent
+      hn hdelta hmeasure) hepsilon
 
 end
 
