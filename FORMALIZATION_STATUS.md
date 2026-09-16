@@ -4876,3 +4876,33 @@ The declaration audit found only Lean's standard axioms (`propext`,
 After this milestone, the committed source inventory is **98,849**
 `MMNNTrain` lines, **186** facade lines, and **283** audit lines (**99,318
 Lean lines** total).
+
+## Gaussian-chord compactified low-tail milestone
+
+`InitializationOuterFeatureMatrixFiberGaussianChordLowTailMesh.lean` carries
+the literal initialized lower tail from the endpoint grid to every ordered
+pair in the compactified source square.  On simultaneous unit-frequency
+support and outside the all-hidden-row energy event, the existing deterministic
+modulus subtracts
+`outerWeightVariance * r * n * tau * (4 / N)` from the grid energy level.
+Consequently the continuum lower-tail event is bounded by the exact double
+finite sum of the uniform low-tail charges plus
+`2 * r * n * exp (-3 * tau / 2)`.
+
+This is an uncentered lower energy-level bound.  It neither couples to the
+profile/reference-dependent upper-tail level nor proves a source-integral,
+five-mode covariance, positive-margin, or first-hitting theorem.
+
+Only the new target was checked directly (after compiling its existing
+high-tail-mesh dependency):
+
+```sh
+lake env lean MMNNTrain/InitializationOuterFeatureMatrixFiberGaussianChordLowTailMesh.lean
+```
+
+The declaration audit found only Lean's standard axioms (`propext`,
+`Classical.choice`, and `Quot.sound`).
+
+After this milestone, the committed source inventory is **99,020**
+`MMNNTrain` lines, **186** facade lines, and **283** audit lines (**99,489
+Lean lines** total).

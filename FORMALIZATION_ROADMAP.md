@@ -5974,3 +5974,22 @@ continuum bridge: the source-square modulus must transfer nodewise avoidance
 of the low event to a lower bound throughout the compactified square.  That
 will still be an uncentered energy-level statement until thresholds are tied
 quantitatively to the deterministic reference.
+
+### Gaussian-chord compactified lower tail
+
+`InitializationOuterFeatureMatrixFiberGaussianChordLowTailMesh.lean` now
+completes that symmetric deterministic transfer.  On the almost-everywhere
+unit-frequency support and outside the all-hidden-row energy tail, every
+compactified source pair is bounded below by the low-tail grid level minus
+the mesh excess `outerWeightVariance * r * n * tau * (4 / N)`.  The resulting
+literal continuum exceptional event has exactly the double low-tail grid sum
+plus the existing energy charge `2 * r * n * exp (-3 * tau / 2)`.
+
+This closes the geometric grid-to-continuum step for the coarse lower tail,
+but not the analytic covariance gap.  Its level is still unrelated to the
+deterministic Gaussian-chord reference, whereas the high-tail level depends
+on profile/reference data.  The next economical milestone is a quantitative
+comparison that makes those levels compatible around the reference; only then
+can the existing source-test reassembly be used toward a five-mode covariance
+margin.  Strict positive definiteness of that reference remains a separate
+certificate.
