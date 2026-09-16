@@ -7429,6 +7429,29 @@ lake build MMNNTrain.InitializationTrigonometricFiveGramMarginTailBridge
 The local axiom audit checked four public declarations across the two modules;
 all use only `propext`, `Classical.choice`, and `Quot.sound`.
 
+## Rank-relative Cauchy/reference determinant ledger
+
+`InitializationCauchyPositiveReferenceRelativeBandProbability.lean` supplies
+an alternative finite-tail input to the positive-reference Cauchy determinant
+ledger.  It uses the rank-relative Gaussian-chord reference tail, rather than
+the earlier absolute profile/deviation tail, together with the existing Cauchy
+row-energy event.  The resulting lower bound subtracts exactly the Cauchy
+row-energy charge and the named rank-relative four-entry reference charge.
+No independence assertion is used.
+
+The theorem leaves its relative-band side conditions explicit: the rank mesh
+condition for `delta`, nonnegative tail parameters, and the envelope-scaled
+profile/absolute-tail budget.  In particular it does not choose compatible
+width, rank, or tail parameters, prove the displayed charge is subunit, or
+realize the target-relative residual event.  It is an initial determinant
+ledger only, not a stopped-dynamics or first-hitting result.
+
+Targeted Lean `4.34.0-rc2` source checking and the individual module build
+passed.  The local audit checked its definition and theorem and found only
+`propext`, `Classical.choice`, and `Quot.sound`.  The current `MMNNTrain`
+source count is 119,224 lines; the end-to-end estimate remains
+164,974--193,974 lines.
+
 ## Relative-band full-entry residual-probability milestone
 
 `InitializationTrigonometricFiveCovarianceRelativeBandProbability.lean`

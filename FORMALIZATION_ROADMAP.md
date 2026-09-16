@@ -7666,3 +7666,25 @@ Targeted Lean `4.34.0-rc2` source checks and module builds passed for exactly
 these two new modules.  A narrow audit checked two declarations and found only
 `propext`, `Classical.choice`, and `Quot.sound`.  The Lean source count is now
 118,411; the end-to-end estimate remains 164,974--193,974 lines.
+
+### Implemented next: rank-relative Cauchy/reference determinant ledger
+
+`InitializationCauchyPositiveReferenceRelativeBandProbability.lean` connects
+the positive-reference Cauchy determinant event to the existing
+rank-relative Gaussian-chord reference tail.  Its literal lower probability
+is one minus the Cauchy row-energy failure and the four-entry rank-relative
+reference failure.  This is shorter and less restrictive than requiring the
+absolute profile/deviation tail's pointwise grid condition, while preserving
+the exact finite-tail charges and making no independence claim.
+
+The new interface still requires the relative-band rank mesh inequality,
+nonnegative tail parameters, and the envelope-scaled mesh budget.  It neither
+selects those parameters nor proves that the two displayed failures have
+useful total mass.  It also has no residual-shell realization or
+stopped-trajectory transport, so it is not evidence for the manuscript's
+global main theorem.
+
+Targeted Lean `4.34.0-rc2` source checking and the individual module build
+passed.  A narrow audit checked its two declarations and found only `propext`,
+`Classical.choice`, and `Quot.sound`.  The Lean source count is now 119,224;
+the end-to-end estimate remains 164,974--193,974 lines.
