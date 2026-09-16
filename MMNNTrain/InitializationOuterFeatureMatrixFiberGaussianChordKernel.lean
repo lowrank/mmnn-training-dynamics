@@ -74,6 +74,75 @@ theorem outerFeatureMatrixFiberTrigonometricFiveNormalizedRowMean_eq_gaussianCho
     outerFeatureMatrixFiberTrigonometricFiveNormalizedRowMean_eq_gaussian_chord_integral
       hn e i j
 
+/-- A measurable source kernel with a uniform absolute bound has an integrable
+weighted five-mode source integrand. -/
+theorem integrable_trigonometricFiveWeightedKernel_of_bound
+    (i j : Fin 5) (K : ℝ → ℝ → ℝ)
+    (hmeas : Measurable (fun p : ℝ × ℝ ↦ K p.1 p.2))
+    {C : ℝ} (hC : 0 ≤ C) (hbound : ∀ x y, |K x y| ≤ C) :
+    Integrable (fun p : ℝ × ℝ ↦ K p.1 p.2 *
+      trigonometricFiveTest i p.1 * trigonometricFiveTest j p.2)
+      (normalizedIntervalMeasure.prod normalizedIntervalMeasure) := by
+  let _ : IsFiniteMeasure normalizedIntervalMeasure := ⟨by
+    rw [normalizedIntervalMeasure_univ]
+    norm_num⟩
+  have hintegrand : Measurable (fun p : ℝ × ℝ ↦ K p.1 p.2 *
+      trigonometricFiveTest i p.1 * trigonometricFiveTest j p.2) :=
+    (hmeas.mul ((continuous_trigonometricFiveTest i).measurable.comp measurable_fst)).mul
+      ((continuous_trigonometricFiveTest j).measurable.comp measurable_snd)
+  refine Integrable.of_bound hintegrand.aestronglyMeasurable (4 * C) ?_
+  filter_upwards with p
+  rw [Real.norm_eq_abs, abs_mul, abs_mul]
+  calc
+    |K p.1 p.2| * |trigonometricFiveTest i p.1| *
+        |trigonometricFiveTest j p.2| ≤ C * 2 * 2 := by
+      gcongr
+      · exact hbound p.1 p.2
+      · exact abs_trigonometricFiveTest_le_two i p.1
+      · exact abs_trigonometricFiveTest_le_two j p.2
+    _ = 4 * C := by ring
+
+/-- The actual bounded Gaussian hidden-chord kernel has an integrable weighted
+five-mode source integrand. -/
+theorem integrable_outerFeatureMatrixFiberGaussianChordKernel_weighted
+    {n r : ℕ}
+    (e : (Finset.univ \ initializationOuterFeatureCoordinates n r :
+      Finset (InitializationCoordinate n r)) → ℝ)
+    (i j : Fin 5) :
+    Integrable (fun p : ℝ × ℝ ↦
+      outerFeatureMatrixFiberGaussianChordKernel e p.1 p.2 *
+        trigonometricFiveTest i p.1 * trigonometricFiveTest j p.2)
+      (normalizedIntervalMeasure.prod normalizedIntervalMeasure) := by
+  apply integrable_trigonometricFiveWeightedKernel_of_bound i j
+    (C := (1 / 2 : ℝ))
+    (outerFeatureMatrixFiberGaussianChordKernel e)
+  · exact measurable_outerFeatureMatrixFiberGaussianChordKernel_source e
+  · norm_num
+  · intro x y
+    rw [abs_of_nonneg (outerFeatureMatrixFiberGaussianChordKernel_nonneg e x y)]
+    exact outerFeatureMatrixFiberGaussianChordKernel_le_half e x y
+
+/-- Product-measure form of the fixed-fiber Gaussian hidden-chord identity. -/
+theorem
+    outerFeatureMatrixFiberFiveMean_eq_gaussianChordKernel_integral_prod
+    {n r : ℕ} (hn : n ≠ 0)
+    (e : (Finset.univ \ initializationOuterFeatureCoordinates n r :
+      Finset (InitializationCoordinate n r)) → ℝ)
+    (i j : Fin 5) :
+    outerFeatureMatrixFiberTrigonometricFiveNormalizedRowMean e i j =
+      (n : ℝ) * ∫ p : ℝ × ℝ,
+        outerFeatureMatrixFiberGaussianChordKernel e p.1 p.2 *
+          trigonometricFiveTest i p.1 * trigonometricFiveTest j p.2
+        ∂(normalizedIntervalMeasure.prod normalizedIntervalMeasure) := by
+  let _ : IsFiniteMeasure normalizedIntervalMeasure := ⟨by
+    rw [normalizedIntervalMeasure_univ]
+    norm_num⟩
+  rw [outerFeatureMatrixFiberTrigonometricFiveNormalizedRowMean_eq_gaussianChordKernel_integral
+    hn e i j]
+  congr 1
+  exact (integral_prod _
+    (integrable_outerFeatureMatrixFiberGaussianChordKernel_weighted e i j)).symm
+
 /-- A uniform source-kernel error transfers directly to one fixed-fiber
 five-mode mean entry.  This is the deterministic final step needed after a
 future finite-source approximation supplies the displayed kernel error. -/
@@ -154,6 +223,27 @@ theorem abs_outerFeatureMatrixFiberTrigonometricFiveNormalizedRowMean_sub_kernel
     _ ≤ (n : ℝ) * (4 * epsilon) :=
       mul_le_mul_of_nonneg_left herror (Nat.cast_nonneg n)
     _ = (n : ℝ) * 4 * epsilon := by ring
+
+/-- The kernel-stability bound with the actual Gaussian-kernel integrability
+premise discharged once and for all. -/
+theorem
+    abs_outerFeatureMatrixFiberFiveMean_sub_kernelIntegral_le_of_integrable
+    {n r : ℕ} (hn : n ≠ 0)
+    (e : (Finset.univ \ initializationOuterFeatureCoordinates n r :
+      Finset (InitializationCoordinate n r)) → ℝ)
+    (i j : Fin 5) (K : ℝ → ℝ → ℝ)
+    (hK : Integrable (fun p : ℝ × ℝ ↦ K p.1 p.2 *
+      trigonometricFiveTest i p.1 * trigonometricFiveTest j p.2)
+      (normalizedIntervalMeasure.prod normalizedIntervalMeasure))
+    {epsilon : ℝ} (hepsilon : 0 ≤ epsilon)
+    (happrox : ∀ x y, |outerFeatureMatrixFiberGaussianChordKernel e x y - K x y| ≤ epsilon) :
+    |outerFeatureMatrixFiberTrigonometricFiveNormalizedRowMean e i j -
+      (n : ℝ) * ∫ x, ∫ y, K x y * trigonometricFiveTest i x * trigonometricFiveTest j y
+        ∂normalizedIntervalMeasure ∂normalizedIntervalMeasure| ≤
+      (n : ℝ) * 4 * epsilon := by
+  exact abs_outerFeatureMatrixFiberTrigonometricFiveNormalizedRowMean_sub_kernelIntegral_le
+    hn e i j K (integrable_outerFeatureMatrixFiberGaussianChordKernel_weighted e i j) hK
+    hepsilon happrox
 
 end
 

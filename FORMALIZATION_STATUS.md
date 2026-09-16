@@ -4383,3 +4383,35 @@ positivity of the canonical reference, or the main theorem.
 After this milestone, the committed source inventory is **95,869** `MMNNTrain`
 lines, **186** facade lines, and **283** audit lines (**96,338 Lean lines**
 total).
+
+## Deterministic Gaussian-chord population-reference milestone
+
+`InitializationOuterFeatureMatrixFiberGaussianChordReference.lean` defines
+the deterministic source kernel obtained by averaging the exact
+common-environment Gaussian chord kernel under the actual initialization law.
+It proves source measurability, the sharp range `[0, 1/2]`, and integrability
+against every five-mode source-test product.  A bounded joint Fubini argument
+then identifies each entry of
+`initializationOuterFeatureMatrixFiberFivePopulationReference` as width times
+the two-source integral of that averaged kernel.  The fixed-fiber formula is
+also restated over the source product measure, reusing Mathlib's Fubini
+theorem rather than a new iterated-integral calculation.
+
+The changed Lean `4.34.0-rc2` targets and their axiom audits passed with only
+standard axioms:
+
+```sh
+lake build MMNNTrain.InitializationOuterFeatureMatrixFiberGaussianChordKernel
+lake build MMNNTrain.InitializationOuterFeatureMatrixFiberGaussianChordReference
+```
+
+This is an exact deterministic identification, not the missing analytic
+tail.  It supplies neither a finite source-mesh/quadrature theorem, a
+high-probability common-environment approximation, identification with the
+manuscript's limiting `K_*`, nor strict positivity of the reference.  Those
+remain necessary before the compiled determinant-transfer ledger can yield
+the unconditional main theorem.
+
+After this milestone, the committed source inventory is **96,172**
+`MMNNTrain` lines, **186** facade lines, and **283** audit lines (**96,641
+Lean lines** total).
