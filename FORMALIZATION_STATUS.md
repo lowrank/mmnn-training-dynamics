@@ -6068,13 +6068,27 @@ its determinant.  Thus, once a concrete environment with positive determinant
 is constructed, its positivity persists on an open neighbourhood.
 
 This is only the topological half of the witness lift: the explicit
-target-specific positive configuration and the proof that its neighbourhood
-has positive initialization probability remain open.  It makes neither claim
+target-specific positive configuration remains open.  It makes no such claim
 and does not affect the independent direct-Taylor or stopped-dynamics gaps.
 
 The new module's targeted Lean `4.34.0-rc2` source check and module build
 passed.  Its narrow audit of the three public declarations found only
 `propext`, `Classical.choice`, and `Quot.sound`; no full-project build ran.
+
+`InitializationOuterFeatureMatrixFiberTargetBasisTestMeanWitness.lean` now
+completes the support half economically.  It composes that determinant
+continuity with the continuous common-environment projection and the existing
+finite-product support theorem.  Hence one raw initialization with interior
+frequency, phase, and outer-bias coordinates and positive fixed-mean
+determinant gives a positive-measure determinant event, then strict positivity
+of the deterministic population reference.  Gaussian coordinates need no
+extra conditions because their support is already all of `ℝ`.
+
+The remaining analytic claim is precisely construction of that one interior
+raw initialization for each nonconstant target; the module does not produce
+it or a numerical determinant floor.  Its targeted source check, module build,
+and audit of six declarations passed under Lean `4.34.0-rc2`, with only
+`propext`, `Classical.choice`, and `Quot.sound`.  No full-project build ran.
 
 ## Direct-Taylor global random-center tail milestone
 

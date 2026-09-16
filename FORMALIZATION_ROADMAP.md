@@ -7088,8 +7088,16 @@ compatible scalar calibration, rather than any missing determinant-tail glue.
 now supplies the topological part of this branch: the fixed mean entries,
 their two-by-two matrix, and its determinant are continuous in the common
 environment.  A future concrete positive configuration therefore gives an
-open determinant-positive neighbourhood.  Still required are the concrete
-target-specific configuration and a support/positive-measure lift of that
-neighbourhood; this continuity module proves neither.  It was source-checked,
-target-built, and narrowly audited under Lean `4.34.0-rc2`, with only
-`propext`, `Classical.choice`, and `Quot.sound` in its three declarations.
+open determinant-positive neighbourhood.
+
+The companion
+`InitializationOuterFeatureMatrixFiberTargetBasisTestMeanWitness.lean`
+completes the positive-measure lift: an interior raw initialization with that
+positive determinant lies in the support of the finite product law, so the
+open event has positive measure and the deterministic reference determinant
+is positive.  It uses existing full-support facts for Gaussian coordinates;
+only frequency, phase, and outer-bias interior hypotheses are explicit.  The
+sole remaining reference witness input is therefore the actual target-specific
+interior configuration and its positive Gaussian-chord mean determinant.  The
+new module was source-checked, target-built, and audited under Lean `4.34.0-rc2`;
+all six declarations use only `propext`, `Classical.choice`, and `Quot.sound`.
