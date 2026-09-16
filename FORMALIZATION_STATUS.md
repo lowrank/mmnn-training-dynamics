@@ -6069,6 +6069,37 @@ full-project build was run.  Source checks and module targets passed for all
 three modules.  The local axiom audit covered 11 declarations and reported
 only `propext`, `Classical.choice`, and `Quot.sound`.
 
+## Canonical truncated direct-Taylor population reference
+
+`InitializationOuterFeatureMatrixFiberDirectTaylorTruncatedPopulationReference.lean`
+now gives the deterministic two-by-two reference whose `(i,j)` entry is the
+initialization-law integral of the literal outer-weight-truncated fiber mean.
+It proves that this random mean is measurable and, under the explicitly
+displayed joint-product integrability premise for one complete-row sum, that
+the reference entry equals the expectation of the actual initialized row sum.
+This is a real Fubini interface for the existing determinant ledger, rather
+than another conditional tail wrapper.
+
+The premise is not yet discharged from Gaussian estimates; the module proves
+no positive semidefiniteness, strict determinant positivity, or quantitative
+tail around the reference.  A separate audit also rules out asserting such a
+positive determinant at an arbitrary fixed Taylor order: a nonzero
+high-frequency target can be orthogonal to all finitely many Taylor moments.
+The eventual argument must select the order from a target-specific
+polynomial-separation witness.
+
+The existing Gaussian-chord implementation cannot be cheaply specialized to
+`centeredTargetL2Basis`: it is hard-wired to the five continuous bounded
+trigonometric tests, while the target basis is an `Lp` family.  The next
+reusable analytic API is a finite-family bounded measurable representative,
+its conditional fiber mean/Gaussian-chord identity, and its population Fubini
+identity.  Only then can the two-target transfer be a short specialization.
+
+Only this edited Lean module was checked with Lean `4.34.0-rc2`; its source
+check and module target passed, and its local axiom audit reported only
+`propext`, `Classical.choice`, and `Quot.sound`.  No full-project build was
+run.
+
 ## Direct-Taylor environment/row envelope bridge
 
 `InitializationOuterFeatureMatrixFiberDirectTaylorEnvironmentEnvelope.lean`

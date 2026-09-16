@@ -6844,3 +6844,31 @@ with a positive determinant and a quantitative tail for the random truncated
 mean about it; after that input, this splice reaches the already available
 determinant/shell interface.  The adaptive stopped-GD theorem is still a
 separate final gap.
+
+### Completed substep: canonical truncated-population Fubini interface
+
+`InitializationOuterFeatureMatrixFiberDirectTaylorTruncatedPopulationReference.lean`
+defines the deterministic reference as the initialization-law integral of the
+actual outer-weight-truncated direct-Taylor fiber mean.  Its new Fubini theorem
+identifies each entry with the expectation of the literal initialized
+complete-row sum, under exactly the needed joint-product integrability
+assumption.  This creates a usable reference object for the determinant ledger
+without pretending that the needed Gaussian integrability or concentration
+has been established.
+
+The attempted shortcut through the existing five-mode Gaussian-chord reference
+is not economical: those kernel and population proofs require fixed continuous
+tests bounded by two, whereas `centeredTargetL2Basis` is an `Lp` family with
+only an a.e. synthesis envelope.  The next implementation target is therefore
+a generic finite-family test interface with chosen bounded measurable
+representatives, a conditional fiber-mean/Gaussian-chord theorem, and its
+population Fubini companion.  It will make the two-target reference a genuine
+specialization instead of duplicating the five-mode proof.
+
+There is also a necessary quantifier correction before any positivity claim:
+at a prescribed finite Taylor order, a nonzero high-frequency trigonometric
+target can vanish against every Taylor-moment test.  The final determinant
+argument must choose the order from a target-specific polynomial-separation
+witness.  Neither this Fubini interface nor the existing finite tail proves
+that witness, strict determinant positivity, a reference-tail rate, adaptive
+stopped dynamics, or the manuscript's unconditional first-hitting theorem.
