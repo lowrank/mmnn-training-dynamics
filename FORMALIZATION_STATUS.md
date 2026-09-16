@@ -5271,3 +5271,34 @@ The changed declaration audit found only Lean's standard axioms (`propext`,
 After this milestone, the committed source inventory is **100,548**
 `MMNNTrain` lines, **186** facade lines, and **283** audit lines (**101,017
 Lean lines** total).
+
+## Supported raw row-Gram witness milestone
+
+`InitializationTrigonometricFiveGramRawWitness.lean` now makes the raw
+five-row determinant route topologically explicit.  The standardized source
+column, its five trigonometric analysis coefficients, every raw row-Gram
+entry, and its determinant are continuous in the non-amplitude environment.
+Consequently, if one environment lies in the support of the mapped
+non-amplitude law and has strictly positive raw determinant, the half-sized
+determinant threshold has positive measure.  The existing actual-Gram bridge
+then gives a strictly positive canonical population-reference determinant.
+
+This is a support-to-probability reduction, not the missing analytic result:
+it constructs neither a supported full-rank environment nor a quantitative
+determinant or complement-tail bound.  It proves no reference-convergence
+tail, parameter budget, stopped-ball dynamics estimate, or finite-width
+first-hitting theorem.
+
+Targeted Lean `4.34.0-rc2` verification passed:
+
+```sh
+lake env lean MMNNTrain/InitializationTrigonometricFiveGramRawWitness.lean
+lake build MMNNTrain.InitializationTrigonometricFiveGramRawWitness
+```
+
+The changed declaration audit found only Lean's standard axioms (`propext`,
+`Classical.choice`, and `Quot.sound`).
+
+After this milestone, the committed source inventory is **100,697**
+`MMNNTrain` lines, **186** facade lines, and **283** audit lines (**101,166
+Lean lines** total).

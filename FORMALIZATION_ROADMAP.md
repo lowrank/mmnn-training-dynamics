@@ -6176,3 +6176,23 @@ bookkeeping step from that tail through reference positivity and the finite
 Gram margin.  It would still not establish the separate reference-convergence
 tail, its mesh/parameter budget, or the stopped GD estimates required for the
 main theorem.
+
+### Supported raw row-Gram witness reduction
+
+The raw route now also admits an economical qualitative entrance point.
+`InitializationTrigonometricFiveGramRawWitness.lean` proves continuity of the
+standardized source column, the five trigonometric analysis coefficients, the
+raw row Gram, and its determinant in the finite non-amplitude environment.
+Therefore any environment in the support of the mapped non-amplitude law with
+strictly positive determinant has an open neighborhood on which the
+determinant exceeds half its witness value.  By the defining support property,
+that neighborhood has positive measure and is contained in the corresponding
+closed determinant-threshold event.
+
+This connects a single supported full-rank witness directly to strict
+population-reference positivity through the existing actual-Gram bridge.  It
+does not prove that such a witness exists or belongs to the support, and it
+does not yield a quantitative probability, determinant margin, tail,
+reference-convergence, or stopped-dynamics estimate.  Producing that supported
+witness (or a literal subunit raw-tail estimate) remains the next analytic
+obligation.
