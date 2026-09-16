@@ -6008,3 +6008,19 @@ derive a finite-grid reference minimum), and the source-test covariance still
 needs a deterministic quadrature or weighted-integral error.  Those are now
 the direct prerequisites before the existing five-mode margin ledger can be
 applied.
+
+### Reference-centered Gaussian-chord source grid
+
+`InitializationOuterFeatureMatrixFiberGaussianChordReferenceTailGrid.lean`
+now performs the finite union without losing the pairwise structure.  For any
+finite source set and any nonnegative deviation lying strictly below every
+reference value on its ordered grid square, the literal actual-chord
+absolute-deviation event is bounded by the exact double sum of the compiled
+fixed-pair charges.
+
+This supplies the probability side of a finite reference-centered mesh
+estimate.  It deliberately leaves the uniform reference lower level explicit:
+turning scalar positivity into a chosen finite-grid minimum, and then proving
+the deterministic quadrature or weighted-integral bridge to the five source
+tests, are the next analytic obligations.  The five-mode positive margin and
+the main theorem remain open.

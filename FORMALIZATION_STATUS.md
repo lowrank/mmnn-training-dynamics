@@ -4939,3 +4939,30 @@ The declaration audit found only Lean's standard axioms (`propext`,
 After this milestone, the committed source inventory is **99,229**
 `MMNNTrain` lines, **186** facade lines, and **283** audit lines (**99,698
 Lean lines** total).
+
+## Reference-centered Gaussian-chord source-grid milestone
+
+`InitializationOuterFeatureMatrixFiberGaussianChordReferenceTailGrid.lean`
+unions the literal fixed-pair absolute-deviation event over arbitrary ordered
+finite source pairs.  Under the explicit grid premise
+`deviation < reference(x,y)` at every pair, its probability is bounded by the
+exact double sum of the already compiled pair-dependent reference-tail
+charges.  No minimum is chosen implicitly and no independence is used.
+
+The result is still only a finite-grid estimate.  A finite-grid lower bound
+for the reference (or a supplied deviation), a deterministic source-integral
+or quadrature error, a five-mode covariance margin, and the first-hitting
+theorem remain unproved.
+
+Targeted verification passed:
+
+```sh
+lake env lean MMNNTrain/InitializationOuterFeatureMatrixFiberGaussianChordReferenceTailGrid.lean
+```
+
+The declaration audit found only Lean's standard axioms (`propext`,
+`Classical.choice`, and `Quot.sound`).
+
+After this milestone, the committed source inventory is **99,284**
+`MMNNTrain` lines, **186** facade lines, and **283** audit lines (**99,753
+Lean lines** total).
