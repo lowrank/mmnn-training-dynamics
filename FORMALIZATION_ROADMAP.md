@@ -6524,3 +6524,18 @@ quantitative determinant and stability rate that can be made compatible with
 the finite grid and rank/profile charges.  A subunit total probability bound,
 target-entry proof, and adaptive stopped-GD control remain necessary for the
 finite-width first-hitting theorem.
+
+### Completed substep: positive relative-band residual assembly
+
+The full-entry residual shell now consumes the qualitative determinant
+positivity result directly.  At each width `5 + m` and rank `1 + s`, Lean
+selects the relative-band epsilon, a positive covariance small-ball scale,
+the mesh, and the calibrated hidden-row failure budget, then emits the literal
+lower probability formula for an arbitrary residual floor.  This removes the
+separate nonnegative-margin and sigma-square premises from this branch.
+
+The still-essential hypotheses are the determinant-stability neighborhood and
+strict profile/mesh slack; their quantitative compatibility with the finite
+grid and stochastic charges remains the next proof target.  A subunit lower
+probability, target-entry theorem, and adaptive stopped-GD closure are still
+open.

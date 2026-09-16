@@ -6071,6 +6071,30 @@ lake build MMNNTrain.InitializationTrigonometricFiveRelativeBandPositiveCalibrat
 The local axiom audit checked one declaration in each module; both use only
 `propext`, `Classical.choice`, and `Quot.sound`.
 
+## Positive relative-band residual-probability assembly
+
+`InitializationTrigonometricFiveCovarianceRelativeBandPositiveProbability.lean`
+feeds the selected positive determinant half-margin and covariance scale into
+the full-entry residual-shell ledger.  For every width `5 + m` and rank
+`1 + s`, it returns positive `d`, epsilon, sigma, mesh resolution, and hidden
+energy budget, with the exact lower probability expression for any residual
+floor.  Callers no longer supply nonnegative margin or the sigma-square bound.
+
+The result still assumes the existing reference determinant-stability
+neighborhood and strict profile/mesh slack, and it does not prove the displayed
+probability is positive.  It remains a conditional assembly result rather than
+the manuscript's first-hitting theorem.
+
+Targeted Lean `4.34.0-rc2` verification passed:
+
+```text
+lake env lean MMNNTrain/InitializationTrigonometricFiveCovarianceRelativeBandPositiveProbability.lean
+lake build MMNNTrain.InitializationTrigonometricFiveCovarianceRelativeBandPositiveProbability
+```
+
+The local axiom audit checked its public declaration and found only `propext`,
+`Classical.choice`, and `Quot.sound`.
+
 ## Five-Gram to trigonometric determinant-tail bridge
 
 `FiniteFiveGramQuadraticMarginDeterminant.lean` proves the reverse finite
