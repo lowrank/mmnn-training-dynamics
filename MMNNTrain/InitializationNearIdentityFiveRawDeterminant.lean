@@ -124,7 +124,8 @@ private theorem nearIdentityFiveAnalysisErrorScale_nonneg (k : Fin 5) :
   unfold nearIdentityFiveAnalysisErrorScale
   positivity
 
-private theorem exists_pos_lt_all_finite {α : Type*} [Fintype α] [Nonempty α]
+/-- A finite nonempty family of positive radii has one common smaller positive radius. -/
+theorem exists_pos_lt_all_finite {α : Type*} [Fintype α] [Nonempty α]
     (f : α → ℝ) (hpos : ∀ a, 0 < f a) :
     ∃ epsilon : ℝ, 0 < epsilon ∧ ∀ a, epsilon < f a := by
   classical

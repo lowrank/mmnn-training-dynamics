@@ -5418,3 +5418,34 @@ The changed declaration audit found only Lean's standard axioms (`propext`,
 After this milestone, the committed source inventory is **101,513**
 `MMNNTrain` lines, **186** facade lines, and **283** audit lines (**101,982
 Lean lines** total).
+
+## Generic-width near-identity reference-positivity milestone
+
+`InitializationNearIdentityFiveWidthWitness.lean` now pads the verified
+five-column Fourier witness to every width `5 + m` and rank `1 + s`.  The
+first five output rows retain their exact near-identity features and literal
+`(sqrt (5 + m))⁻¹` source normalization; all added output rows have zero
+features and zero source-analysis columns.  A finite-sum split proves that
+the full raw row Gram is precisely the Gram of the first five columns.
+
+The existing coefficient approximation and finite determinant-stability
+lemmas then yield an interior scale in `(0, 1)` with positive raw five-mode
+Gram determinant for every such width and rank.  The established
+interior-support bridge consequently proves
+`0 < (initializationOuterFeatureMatrixFiberFivePopulationReference n r).det`
+for all `n ≥ 5` and `r ≥ 1`, expressed as `n = 5 + m`, `r = 1 + s`.
+
+This is qualitative reference positivity only.  It contains no uniform
+positive determinant lower bound, no reference-tail or concentration result,
+no mesh or probability-budget closure, and no stopped-GD or first-hitting
+claim.  Those independent analytic obligations remain open.
+
+Targeted Lean `4.34.0-rc2` verification passed:
+
+```sh
+lake build MMNNTrain.InitializationNearIdentityFiveRawDeterminant
+lake build MMNNTrain.InitializationNearIdentityFiveWidthWitness
+```
+
+The changed declaration audits found only Lean's standard axioms (`propext`,
+`Classical.choice`, and `Quot.sound`).

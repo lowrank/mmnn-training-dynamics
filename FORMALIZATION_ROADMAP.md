@@ -6251,3 +6251,21 @@ width `n >= 5` and rank `r >= 1`, with all other output columns made zero.
 Only after that qualitative positivity is available at the manuscript's
 large widths should the project pursue a quantitative determinant margin and
 the independent reference-tail and probability-budget closures.
+
+### Generic-width reference-positivity closure
+
+The padded-minor generalization is now compiled.  For `n = 5 + m` and
+`r = 1 + s`, the first five rows realize the same near-identity Fourier
+witness with the literal normalization `(sqrt n)⁻¹`, while all added rows are
+identically zero.  Splitting the finite column sum identifies the full raw
+five-mode Gram with the Gram of that five-column minor.  The existing
+finite-minimum and determinant-stability proof therefore selects an interior
+positive scale for every `m, s`, and the existing support bridge proves
+strict positivity of the corresponding population-reference determinant.
+
+This completes the qualitative reference-positivity branch for all manuscript
+widths `n >= 5` and ranks `r >= 1`.  It does not provide a uniform determinant
+margin or any tail estimate.  The next economical task on this branch is a
+quantitative lower margin for the population reference, followed separately
+by the raw/reference-tail, mesh, and probability-budget estimates needed by
+the initialized first-hitting certificate.
