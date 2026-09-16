@@ -5648,3 +5648,21 @@ Gaussian outer row to derive a conditional covariance formula for the
 complete-row fiber mean.  The new quadratic tail then controls its
 hidden-coordinate energy factor; only after a finite source mesh and union
 can it become the missing 25-entry common-environment convergence estimate.
+
+### Fixed-fiber outer-row covariance
+
+The first conditional covariance calculation is now compiled.  With the
+common hidden and non-row outer coordinates fixed, averaging a single outer
+phase and its Gaussian outer-weight row gives exactly one half times the
+Gaussian damping factor of the squared fiber-hidden-coordinate chord.  The
+proof reuses the phase-product identity and the existing parametric Gaussian
+law, so no new integration theory was added.
+
+This is the missing conditional orientation that the raw unconditional
+covariance formula cannot provide, but it is only one row and two fixed source
+points.  The next economical closure is a finite source-test Fubini/reassembly
+lemma for this identity, followed by the hidden-row quadratic tail on a finite
+mesh and a union bound.  It must retain the common environment until the
+resulting 25-entry fiber-mean convergence event has been proved.  Separately,
+the positive-energy-support condition still has to be established for the
+canonical five-mode reference.

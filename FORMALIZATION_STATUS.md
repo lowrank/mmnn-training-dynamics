@@ -4245,3 +4245,32 @@ initialized margin, or the main theorem.
 After this milestone, the committed source inventory is **95,004** `MMNNTrain`
 lines, **186** facade lines, and **283** audit lines (**95,473 Lean lines**
 total).
+
+## Fixed-fiber outer-row covariance milestone
+
+`InitializationOuterFeatureMatrixFiberRowPopulationCovariance.lean` now
+proves the exact conditional covariance identity for one outer row.  For every
+fixed common environment, integrating only that row's uniform outer phase and
+Gaussian outer-weight vector gives one half of the Gaussian damping factor
+whose exponent is the squared chord energy of the fiber hidden coordinates.
+
+The proof reuses the existing phase-product integral and the parametric
+Gaussian law of a weighted outer row; the environment stays a parameter
+throughout.  This is therefore a conditional identity, not a restatement of
+the already available unconditional raw covariance formula.
+
+The changed Lean `4.34.0-rc2` target and its axiom audit passed with only
+standard axioms:
+
+```sh
+lake build MMNNTrain.InitializationOuterFeatureMatrixFiberRowPopulationCovariance
+```
+
+It does not yet assemble a source-test covariance formula, prove a random
+common-environment tail, build a finite source mesh, establish positive
+reference energy, or prove the main theorem.  Those remain the analytic
+closure work.
+
+After this milestone, the committed source inventory is **95,190** `MMNNTrain`
+lines, **186** facade lines, and **283** audit lines (**95,659 Lean lines**
+total).
