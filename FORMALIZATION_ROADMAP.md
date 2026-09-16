@@ -6900,6 +6900,14 @@ identity.  The next economical target is a finite-row comparison/mean lemma;
 it must retain the Taylor-error terms rather than silently replacing the
 Taylor Gram by the actual sine-test Gram.
 
+The first finite-row algebra is now in
+`InitializationOuterFeatureMatrixFiberDirectTaylorActualGramComparison.lean`.
+It supplies a named factorial coordinate error, a uniform bound for each
+actual bounded-test coordinate, and the resulting one-summand product-error
+inequality.  The next step is to sum this stated error over the finite rows;
+only after a compatible truncation/integrability argument may it be moved
+through a conditional or unconditional mean.
+
 There is also a necessary quantifier correction before any positivity claim:
 at a prescribed finite Taylor order, a nonzero high-frequency trigonometric
 target can vanish against every Taylor-moment test.  The final determinant

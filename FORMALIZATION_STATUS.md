@@ -6136,6 +6136,19 @@ source checks and module builds passed, and the local audit covered all eight
 declarations using only `propext`, `Classical.choice`, and `Quot.sound`.  No
 full-project build was run.
 
+`InitializationOuterFeatureMatrixFiberDirectTaylorActualGramComparison.lean`
+now carries the two row-coordinate Taylor errors through one normalized Gram
+summand.  It names the factorial error budget, proves the actual bounded
+source-test coefficient is controlled by the target representative envelope,
+and gives an explicit product comparison retaining both coordinate errors.
+This removes no tail or mean obligation: the new actual-test Gram has not
+been summed over rows, truncated, averaged, or identified with a deterministic
+population reference.
+
+That new module alone was source-checked and built with Lean `4.34.0-rc2`;
+its six declarations use only `propext`, `Classical.choice`, and `Quot.sound`.
+No full-project build was run.
+
 That bounded-test module was source- and target-checked with Lean `4.34.0-rc2`.
 Its audit covered three declarations using only `propext`, `Classical.choice`,
 and `Quot.sound`; no full-project build was run.
