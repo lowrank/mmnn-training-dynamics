@@ -7377,3 +7377,43 @@ charge subunit, or establish the supplied later stopped-trajectory tail.
 Targeted Lean `4.34.0-rc2` source checks and module builds passed for both
 modules; narrow audits covered four declarations using only `propext`,
 `Classical.choice`, and `Quot.sound`.
+
+### Completed substep: Cauchy degree and actual-Gram covariance interfaces
+
+`RowEnergyCauchyLogDegreeResidual.lean` discharges the factored Cauchy
+residual premise at the already-defined fixed-parameter logarithmic degree.
+The two companion modules pass that residual directly into the existing
+row-energy initialization probability/covariance and initialized-PL handoffs.
+They do not prove the supplied high-sector lower form: that analytic premise
+remains explicit, so no unconditional covariance or training conclusion is
+being claimed.
+
+`InitializationActualTargetGramCovariance.lean` proves the exact finite
+identity between every entry of the literal bounded two-target initialization
+Gram and the bilinear form of the actual initialized output-source covariance
+on the corresponding target basis vectors.  This is the economical bridge for
+the raw route: the existing Cauchy source error can now be transferred to
+covariance error before a finite `2 x 2` entry/determinant comparison.  It
+does not transfer a raw determinant lower bound to the high sector; the
+existing comparison is only high `<=` raw, so a reverse/null-sector estimate
+or an independent high-Gram lower tail is still required.
+
+Targeted Lean `4.34.0-rc2` source checks and module builds passed for exactly
+the four changed modules:
+
+```text
+lake env lean MMNNTrain/RowEnergyCauchyLogDegreeResidual.lean
+lake build MMNNTrain.RowEnergyCauchyLogDegreeResidual
+lake env lean MMNNTrain/RowEnergyLogDegreeCovarianceProbability.lean
+lake build MMNNTrain.RowEnergyLogDegreeCovarianceProbability
+lake env lean MMNNTrain/RowEnergyLogDegreePL.lean
+lake build MMNNTrain.RowEnergyLogDegreePL
+lake env lean MMNNTrain/InitializationActualTargetGramCovariance.lean
+lake build MMNNTrain.InitializationActualTargetGramCovariance
+```
+
+The narrow audits covered five declarations and found only `propext`,
+`Classical.choice`, and `Quot.sound`.  The Lean source count is now 117,771;
+the prior end-to-end estimate of 164,974--193,974 lines is unchanged because
+the remaining determinant-tail, scalar-calibration, and stopped-dynamics
+work is analytic rather than interface boilerplate.

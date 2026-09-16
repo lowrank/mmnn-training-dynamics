@@ -6010,6 +6010,25 @@ lake build MMNNTrain.InitializationOuterFeatureMatrixFiberGaussianChordRelativeB
 The local axiom audit checked the module's four public declarations and found
 only `propext`, `Classical.choice`, and `Quot.sound`.
 
+## Cauchy degree and actual source-covariance interfaces
+
+`RowEnergyCauchyLogDegreeResidual.lean` removes the separate factored
+Cauchy-residual hypothesis from the existing row-energy initialization
+handoffs at their named logarithmic degree.  The associated covariance and PL
+wrappers remain conditional on the same unresolved high-sector lower form.
+
+`InitializationActualTargetGramCovariance.lean` identifies the literal
+bounded two-target initialization Gram entry with the actual initialized
+source-output covariance bilinear form.  This creates the finite bridge needed
+for the economical raw determinant-tail route, but it neither supplies that
+tail nor converts a raw lower bound into high-sector coercivity.
+
+Only these four modules were checked with Lean `v4.34.0-rc2`: direct source
+checks, module builds, and a five-declaration axiom audit all passed.  The
+audit reported only `propext`, `Classical.choice`, and `Quot.sound`.  The
+current `MMNNTrain` source count is 117,771 lines; the end-to-end estimate
+remains 164,974--193,974 lines.
+
 ## Common constant-mode entry-event probability ledger
 
 `InitializationConstantModeEntryEvent.lean` names the common accepted event:
