@@ -6169,6 +6169,22 @@ The local axiom audit checked both declarations and found only `propext`,
 `Classical.choice`, and `Quot.sound`.  The cap remains a conditional analytic
 input, not an asserted global bound.
 
+## Absolute direct-Taylor envelope entry tail milestone
+
+`InitializationOuterFeatureMatrixFiberDirectTaylorOuterWeightAbsTail.lean`
+combines the two one-sided canonical-envelope tails into the absolute scalar
+form required by the existing four-entry union machinery.
+
+Targeted Lean `4.34.0-rc2` verification passed:
+
+```text
+lake env lean MMNNTrain/InitializationOuterFeatureMatrixFiberDirectTaylorOuterWeightAbsTail.lean
+lake build MMNNTrain.InitializationOuterFeatureMatrixFiberDirectTaylorOuterWeightAbsTail
+```
+
+The local axiom audit checked both declarations and found only `propext`,
+`Classical.choice`, and `Quot.sound`.
+
 ## Four-entry raw direct-Taylor determinant-tail reduction
 
 `FiniteTwoGramEntrywiseUnion.lean` supplies the exact four-event union bound

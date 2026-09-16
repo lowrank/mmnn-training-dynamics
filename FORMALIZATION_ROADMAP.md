@@ -6727,3 +6727,13 @@ theorem, selecting the canonical symmetric interval
 outer-weight good set—with no duplicated interval algebra.  Targeted file-
 level and module-target Lean verification now pass, and the local audit
 reports only standard axioms.
+
+### Completed substep: absolute direct-Taylor entry tail
+
+`InitializationOuterFeatureMatrixFiberDirectTaylorOuterWeightAbsTail.lean`
+joins the verified upper and lower envelope tails into one absolute scalar
+entry bound with exactly twice the one-sided charge.  This is
+the economy point at which the pre-existing four-entry `2 x 2` union lemma
+can be reused without proving another matrix concentration theorem.  Targeted
+file-level and module-target Lean verification now pass, with only standard
+axioms in the local audit.
