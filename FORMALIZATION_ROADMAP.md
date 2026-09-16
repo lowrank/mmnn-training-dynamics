@@ -6360,8 +6360,14 @@ finite-product conditional mean between the relative endpoints.  The existing
 empty, and the fixed-pair reference tail has only the variance-free relative
 Chernoff charge and the existing Hoeffding profile charge.
 
-This closes the initialization-radius exception but not the main theorem.
-The next economic step is to choose rank/error/profile parameters for a
-subunit finite source-grid union, then reuse the existing covariance-margin
-ledger.  The five-mode margin, adaptive stopped dynamics, and final theorem
-remain independent open obligations.
+The pointwise result is now unioned over every ordered finite source grid and
+specialized to the compactified `(N + 1)`-point mesh.  Its failure budget is
+exactly `(N + 1)^2` times the rank-calibrated two-term charge; no independence
+between pairs is claimed or needed.  This closes finite-grid probability
+bookkeeping for the new tail.
+
+The next economic step is a compatible numerical rank/error/profile/mesh
+calibration making that explicit charge subunit and small enough for the
+existing continuum and covariance-margin ledgers.  The five-mode margin,
+adaptive stopped dynamics, and final theorem remain independent open
+obligations.

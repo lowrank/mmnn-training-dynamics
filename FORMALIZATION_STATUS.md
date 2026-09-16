@@ -5766,3 +5766,27 @@ lake build MMNNTrain.InitializationOuterFeatureMatrixFiberGaussianChordRelativeB
 The local axiom audit is likewise restricted to this new module.  Its public
 declarations use only Lean's standard axioms (`propext`, `Classical.choice`,
 and `Quot.sound`).
+
+## Rank-calibrated relative-band source-grid milestone
+
+`InitializationOuterFeatureMatrixFiberGaussianChordRelativeBandRadiusEnvelopeGrid.lean`
+unions the new radius-free fixed-pair reference tail over arbitrary ordered
+source grids.  It retains the exact common charge
+`relativeBandUniversalCharge + profileHoeffdingCharge`, then collapses the
+double sum to `sites.card^2` times that charge.  The compactified specialization
+has exactly `(N + 1)^2` copies when `N > 0`.
+
+This is probability bookkeeping only.  It does not select numerical rank,
+relative error, profile tolerance, or mesh values; prove the two-term charge
+subunit; transfer the new tail to the continuum; establish a five-mode margin;
+or control adaptive stopped dynamics.  Those remain required before the main
+theorem can be claimed.
+
+Verification is restricted to the changed target:
+
+```text
+lake env lean MMNNTrain/InitializationOuterFeatureMatrixFiberGaussianChordRelativeBandRadiusEnvelopeGrid.lean
+lake build MMNNTrain.InitializationOuterFeatureMatrixFiberGaussianChordRelativeBandRadiusEnvelopeGrid
+```
+
+The local axiom audit checks its five declarations only.
