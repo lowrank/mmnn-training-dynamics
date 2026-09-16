@@ -4303,3 +4303,28 @@ common-environment covariance tail remain unproved.
 After this milestone, the committed source inventory is **95,291** `MMNNTrain`
 lines, **186** facade lines, and **283** audit lines (**95,760 Lean lines**
 total).
+
+## Fixed-fiber source covariance milestone
+
+`InitializationOuterFeatureMatrixFiberRowSourceCoefficient.lean` now exposes
+the literal source integral behind one five-mode outer-row coefficient.  A
+bounded Fubini argument, using only the existing fixed-fiber row covariance,
+proves that the expectation of each width-normalized row Gram summand is the
+double source integral of the named Gaussian hidden-chord kernel.  The width
+normalization is cancelled exactly by the existing source-normalization lemma.
+
+The changed Lean `4.34.0-rc2` target and its axiom audit passed with only
+standard axioms:
+
+```sh
+lake build MMNNTrain.InitializationOuterFeatureMatrixFiberRowSourceCoefficient
+```
+
+This is a fixed-fiber, one-row identity.  It does not control the random
+common environment on a source mesh, sum the row expectations into a
+five-by-five fiber-mean tail, establish strict positivity of the canonical
+reference, or prove the main theorem.
+
+After this milestone, the committed source inventory is **95,620** `MMNNTrain`
+lines, **186** facade lines, and **283** audit lines (**96,089 Lean lines**
+total).

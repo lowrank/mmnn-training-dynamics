@@ -5682,3 +5682,21 @@ uniform-block lower chord estimate on a finite source mesh, integrate its
 conditional tail, and use a source-test Fubini/reassembly calculation to
 control the five-by-five fiber mean.  Those steps, together with reference
 strictness, are required before the final initialized margin ledger applies.
+
+### Fixed-fiber source covariance
+
+The source-test reassembly step is now exact at the individual-row level.  For
+each of the 25 five-mode pairs, bounded Fubini converts the normalized row
+expectation into the double source integral of the common-environment Gaussian
+hidden-chord kernel; no unproved interchange is left in this finite source
+calculation.
+
+The economical remaining route is to use this formula only at a finite source
+mesh, combine the existing conditional hidden-chord law and quadratic Chernoff
+bound to control the kernel there, and then prove a deterministic quadrature
+or modulus bridge for the five fixed tests.  A mesh union alone is not a tail
+for the continuum source integral.  The proof must still supply that bridge,
+the resulting 25-entry common-environment covariance convergence estimate,
+and the separate positive-energy-support certificate for the canonical
+reference before the compiled determinant-transfer ledger can close the main
+theorem.
