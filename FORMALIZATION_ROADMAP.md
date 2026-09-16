@@ -5946,9 +5946,17 @@ positive-Laplace Chernoff theorem gives the corresponding product charge.
 The hypothesis `c * variance < 1` is retained pointwise rather than hidden in
 an unproved uniform constant.
 
-This is progress toward a two-sided route but not two-sided concentration:
-the product charge and its admissibility still depend on the common uniform
-block.  A later transport must construct a measurable good-block event on
-which both are controlled, charge its complement, and then choose upper and
-lower energy levels around the deterministic reference.  Only then can the
-existing finite-grid and continuum machinery support a covariance comparison.
+The immediate uniformization is now compiled.  Since every sine difference
+has square at most four, the common-block variance proxy is at most `4 / 3`.
+At `c = 1 / 2` the positive-Laplace condition is automatic and the product is
+bounded by `product_{i < r} (sqrt (1 / 3))⁻¹`.  The exact conditional law
+therefore transports this to an unconditional fixed-pair lower tail for the
+literal initialized chord, with charge
+`exp (-threshold / 4) * product_{i < r} (sqrt (1 / 3))⁻¹`.
+
+This is still not centered two-sided concentration: the lower tail is a
+coarse energy-level bound, while the existing upper tail is profile/reference
+dependent.  The next useful synthesis must union compatible upper and lower
+levels on a finite source mesh, use the continuum modulus, and relate those
+levels to the deterministic reference before a covariance comparison can be
+claimed.

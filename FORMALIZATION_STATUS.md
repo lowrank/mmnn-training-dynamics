@@ -4820,3 +4820,34 @@ The declaration audit found only Lean's standard axioms (`propext`,
 After this milestone, the committed source inventory is **98,604**
 `MMNNTrain` lines, **186** facade lines, and **283** audit lines (**99,073
 Lean lines** total).
+
+## Uniform and actual Gaussian-chord low-tail milestone
+
+`InitializationUniformFixedBlockGaussianChordConditionalLowTailUniform.lean`
+proves the deterministic sine-chord variance envelope `4 / 3`, specializes
+the positive-Laplace Chernoff parameter to `1 / 2`, and obtains a common
+fixed-block lower-tail charge
+`exp (-threshold / 4) * product_{i < r} (sqrt (1 / 3))⁻¹`.
+`InitializationOuterFeatureMatrixFiberGaussianChordLowTail.lean` then
+transports that uniform charge through the exact conditional law, giving the
+literal initialized Gaussian chord an unconditional fixed-source-pair lower
+tail without an exceptional common-environment event.
+
+The bound is deliberately coarse and uncentered.  It has not been unioned on
+a source grid or transferred to the continuum, and it does not compare the
+kernel to its deterministic reference, establish a five-mode margin, or prove
+the main theorem.
+
+Only the two new Lean targets were checked directly:
+
+```sh
+lake env lean MMNNTrain/InitializationUniformFixedBlockGaussianChordConditionalLowTailUniform.lean
+lake env lean MMNNTrain/InitializationOuterFeatureMatrixFiberGaussianChordLowTail.lean
+```
+
+Their declaration audits found only Lean's standard axioms (`propext`,
+`Classical.choice`, and `Quot.sound`).
+
+After this milestone, the committed source inventory is **98,800**
+`MMNNTrain` lines, **186** facade lines, and **283** audit lines (**99,269
+Lean lines** total).
