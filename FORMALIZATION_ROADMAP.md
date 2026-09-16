@@ -6626,3 +6626,19 @@ rate.  This reduction is not a reference construction or concentration
 result, and it does not address the constant-target branch or adaptive
 stopped-GD stability.  Targeted file-level and module-target Lean verification
 now passes, with standard axioms only.
+
+### Completed substep: direct-Taylor complete-row factorization
+
+The new `InitializationOuterFeatureMatrixFiberDirectTaylorCoefficient.lean`
+uses the existing complete outer-row product law instead of inventing a
+frozen-weight surrogate.  It writes each literal uncut direct-Taylor
+correlation as a measurable function of the common environment and one full
+phase/outer-weight row, proves the exact product-law `iIndepFun` statement,
+and reexpresses each raw two-by-two target-Gram entry as the corresponding
+finite sum of row products.
+
+This is the right input surface for a later truncated/Hoeffding or
+positive-Laplace argument.  It gives no boundedness, deterministic reference,
+or tail estimate, and it does not touch adaptive stopped-GD stability.
+Targeted file-level and module-target Lean verification now passes, and the
+local audit reports only standard axioms.

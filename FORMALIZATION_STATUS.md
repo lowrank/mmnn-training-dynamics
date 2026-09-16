@@ -6010,6 +6010,30 @@ lake build MMNNTrain.InitializationOuterFeatureMatrixFiberGaussianChordRelativeB
 The local axiom audit checked the module's four public declarations and found
 only `propext`, `Classical.choice`, and `Quot.sound`.
 
+## Direct-Taylor complete-row factorization milestone
+
+`InitializationOuterFeatureMatrixFiberDirectTaylorCoefficient.lean` is now
+implemented as the literal product-fiber representation for the uncut
+two-coordinate direct-Taylor target Gram.  Each correlation factors through
+the common non-outer environment and one complete phase/outer-weight row; the
+file also states its row measurability, joint measurability, product-law
+independence, and the finite sum-of-row-products identity for each raw Gram
+entry.
+
+This is deliberately not a concentration claim: these Taylor correlations are
+unbounded.  A truncation or an explicit positive quadratic-Gaussian MGF is
+still needed before the four-entry union lemma can supply a tail.
+
+Targeted Lean `4.34.0-rc2` verification passed:
+
+```text
+lake env lean MMNNTrain/InitializationOuterFeatureMatrixFiberDirectTaylorCoefficient.lean
+lake build MMNNTrain.InitializationOuterFeatureMatrixFiberDirectTaylorCoefficient
+```
+
+The local axiom audit checked all seven declarations and found only
+`propext`, `Classical.choice`, and `Quot.sound`.
+
 ## Four-entry raw direct-Taylor determinant-tail reduction
 
 `FiniteTwoGramEntrywiseUnion.lean` supplies the exact four-event union bound
