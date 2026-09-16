@@ -6073,6 +6073,16 @@ address moving covariance or stopped dynamics.  Targeted source checks,
 module builds, and four-declaration axiom audits passed under Lean `4.34.0-rc2`
 using only standard axioms.
 
+`InitializationConstantModeSourceOutputTail.lean` replaces the remaining
+target-projection failure charge by the exact off-target component of the
+standardized source-output field, using the existing equality rather than a
+lossy whole-field implication.  Its good-event companion exports the matching
+raw-covariance complement lower bound.  This identifies, but does not bound,
+the sole remaining source-field failure probability; no subunit charge,
+moving covariance estimate, or stopped-dynamics result is added.  Targeted
+source checks, module builds, and two one-declaration axiom audits passed under
+Lean `4.34.0-rc2` using only standard axioms.
+
 ## Scalar constant-mode covariance lower tail
 
 `InitializationConstantModeDirectTail.lean` gives a shorter literal route
