@@ -6010,6 +6010,25 @@ lake build MMNNTrain.InitializationOuterFeatureMatrixFiberGaussianChordRelativeB
 The local axiom audit checked the module's four public declarations and found
 only `propext`, `Classical.choice`, and `Quot.sound`.
 
+## Common constant-mode entry-event probability ledger
+
+`InitializationConstantModeEntryEvent.lean` names the common accepted event:
+full entry together with the complement of the raw constant-covariance bad
+event.  Its membership theorem immediately supplies the exact initialized
+post-entry capture-or-PL alternative.  The companion
+`InitializationConstantModeEntryProbability.lean` combines the calibrated
+full-entry lower bound and the raw covariance/source-output tail using
+real-measure subadditivity.  No independent-event assertion is used: the
+result charges precisely full-entry Gaussian failure, the scalar
+compactified-grid/Hoeffding term, and the complement of the sharp off-target
+source-output event.
+
+This establishes an exact probability ledger but no numerical tail for that
+source-output event, no subunit total charge, no scalar/step calibration, and
+no positive-time stopped-GD control.  Targeted Lean `4.34.0-rc2` source checks
+and module builds passed for both modules.  Narrow axiom audits checked three
+declarations and found only `propext`, `Classical.choice`, and `Quot.sound`.
+
 ## Constant-mode raw-residual event ledger
 
 `InitializationConstantModeRawResidualEvents.lean` formally separates the

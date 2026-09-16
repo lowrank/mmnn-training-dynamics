@@ -97,7 +97,7 @@ keeping the displayed charges small.
 ## Line estimate and completion boundary
 
 This is a planning estimate, not evidence that the missing results hold.  The
-direct Lean sources currently total **117,187** lines, including the finite
+direct Lean sources currently total **117,321** lines, including the finite
 stopped-prefix, stopped-region, candidate-segment, and full-entry
 manuscript-budget closures.  Reusing the existing
 finite-dimensional, measure-theoretic, and calculus results in Mathlib, the
@@ -107,7 +107,7 @@ the population/empirical covariance and ridge comparison, 15--25k for the
 conditional all-order analytic field and outer response, 7.5--11.5k for the
 uniform stopped-ball half-descent/PL estimates, and 3--5k for scalar
 selections and final wiring.  Thus a realistic end-to-end development is
-approximately 164,687--193,687 lines before generated build artifacts.  This
+approximately 164,821--193,821 lines before generated build artifacts.  This
 estimate can fall only if a directly applicable Mathlib theorem or a prior
 verified module replaces one of those quantitative arguments; it must not be
 interpreted as progress toward the theorem.
@@ -7337,3 +7337,24 @@ calibrated, and all positive-time stopped-GD inputs remain open.  Targeted
 Lean `4.34.0-rc2` source checks and module builds passed for the two changed
 modules.  The narrow audits covered five declarations and found only
 `propext`, `Classical.choice`, and `Quot.sound`.
+
+### Completed substep: common constant-mode entry-event probability ledger
+
+`InitializationConstantModeEntryEvent.lean` intersects full entry with the
+complement of the raw constant-covariance bad event.  Membership in that
+single event directly supplies the exact initialized post-entry
+capture-or-PL alternative from the preceding deterministic handoff.
+`InitializationConstantModeEntryProbability.lean` combines the calibrated
+full-entry lower bound and the raw covariance/source-output tail by
+real-measure subadditivity, without an independence assumption.  Its one
+displayed lower bound contains exactly the full-entry Gaussian budget, the
+scalar compactified-grid/Hoeffding charge, and failure of the sharp off-target
+source-output event.
+
+This is a correctly joined ledger, not a useful numerical probability: the
+source-output failure still has no quantitative bound and the total charge is
+not known to be subunit.  It also does not calibrate the scalar/step inputs or
+prove any positive-time stopped-GD estimate.  Targeted Lean `4.34.0-rc2`
+source checks and module builds passed for these two modules; narrow audits
+checked three declarations and found only `propext`, `Classical.choice`, and
+`Quot.sound`.
