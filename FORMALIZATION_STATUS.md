@@ -6126,6 +6126,28 @@ passed.  The local audit checked its two declarations and found only
 source count is 120,071 lines; the end-to-end estimate remains
 164,974--193,974 lines.
 
+## Explicit compactified mesh resolution
+
+`InitializationOuterFeatureMatrixFiberGaussianChordReferenceTailMeshExplicitResolution.lean`
+replaces the opaque existential mesh resolution by a concrete ceiling choice.
+It proves positivity, an explicit upper bound for that resolution, and the
+full mesh-excess inequality whenever the exponential energy term has already
+spent at most half the supplied budget.  The remaining inverse-resolution
+term is bounded algebraically using the ceiling inequality.
+
+Together with polynomial rank-charge decay, this supplies the two elementary
+ingredients for a diagonal grid/rank calibration.  What remains is the
+nontrivial synchronized choice of width, rank, and energy cutoff that makes
+the explicit resolution polynomial while controlling both exponential terms.
+No full probability or stopped-dynamics theorem follows yet; the
+roadmap-weighted estimate remains approximately 73 percent.
+
+Targeted Lean `4.34.0-rc2` source checking and the individual module build
+passed.  The local audit checked its five declarations and found only
+`propext`, `Classical.choice`, and `Quot.sound`.  The current `MMNNTrain`
+source count is 120,174 lines; the end-to-end estimate remains
+164,974--193,974 lines.
+
 ## Cauchy degree and actual source-covariance interfaces
 
 `RowEnergyCauchyLogDegreeResidual.lean` removes the separate factored

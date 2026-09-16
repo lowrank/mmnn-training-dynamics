@@ -97,11 +97,11 @@ keeping the displayed charges small.
 ## Line estimate and completion boundary
 
 This is a planning estimate, not evidence that the missing results hold.  The
-direct Lean sources currently total **120,071** lines, including the finite
+direct Lean sources currently total **120,174** lines, including the finite
 stopped-prefix, stopped-region, candidate-segment, and full-entry
 manuscript-budget closures.  Reusing the existing
 finite-dimensional, measure-theoretic, and calculus results in Mathlib, the
-remaining quantified work is still estimated at roughly 44,900--73,900
+remaining quantified work is still estimated at roughly 44,800--73,800
 additional Lean lines: about 10--15k for the first-update shell, 12--20k for
 the population/empirical covariance and ridge comparison, 15--25k for the
 conditional all-order analytic field and outer response, 7.5--11.5k for the
@@ -7872,3 +7872,20 @@ stopped dynamics conclusion follows.  Targeted source checking, the individual
 module build, and a two-declaration standard-axiom audit passed.  The Lean
 source count is now 120,071; the end-to-end estimate remains 164,974--193,974
 lines.
+
+### Implemented next: explicit compactified mesh resolution
+
+`InitializationOuterFeatureMatrixFiberGaussianChordReferenceTailMeshExplicitResolution.lean`
+defines the compactified mesh by a ceiling.  It proves the resolution is
+positive, records its explicit upper bound, and proves that this choice makes
+the complete mesh excess smaller than its budget once the exponential energy
+term has been allocated half that budget.  The proof uses only the standard
+ceiling inequalities and avoids an opaque existence witness.
+
+This makes the grid/rank closure quantitatively accessible: combined with the
+polynomial rank-charge decay, the remaining work is a synchronized diagonal
+choice of width, rank, and energy cutoff.  No such diagonal theorem, full
+probability closure, or stopped-dynamics result is claimed here.  Targeted
+source checking, the individual module build, and a five-declaration
+standard-axiom audit passed.  The Lean source count is now 120,174; the
+end-to-end estimate remains 164,974--193,974 lines.
