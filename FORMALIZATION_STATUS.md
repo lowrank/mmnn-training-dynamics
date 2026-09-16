@@ -6010,6 +6010,38 @@ lake build MMNNTrain.InitializationOuterFeatureMatrixFiberGaussianChordRelativeB
 The local axiom audit checked the module's four public declarations and found
 only `propext`, `Classical.choice`, and `Quot.sound`.
 
+## Quantitative raw-event population-reference determinant bound
+
+`InitializationOuterFeatureMatrixFiberFivePopulationReferenceRawDeterminantLower.lean`
+turns a measurable raw five-mode row-Gram determinant event into the first
+explicit lower magnitude for the unconditional population-reference
+determinant.  If the event `delta <= det(rawGram)` has mapped real probability
+at least `p`, then Lean proves
+
+```text
+(n * p * delta / 625)^5 <= det(populationReference).
+```
+
+The proof reuses the compiled raw-Gram PSD and trace bound: on the event its
+quadratic form is at least `delta / 625`; width rescales this by `n`; and the
+reference is the initialization expectation of the actual complete-row Gram.
+The existing reverse five-dimensional spectral theorem then gives the stated
+determinant floor.  The two expectation helpers were made public in
+`InitializationOuterFeatureMatrixFiberFivePopulationReferenceActualWitness.lean`
+instead of reproving their finite integral calculation.
+
+This is an event-to-reference reduction, not a lower-tail theorem.  It still
+assumes the probability `p`, proves neither a usable rate for it nor a subunit
+failure ledger, and does not address target entry or adaptive stopped GD.
+
+Targeted Lean `4.34.0-rc2` verification passed:
+
+```text
+lake env lean MMNNTrain/InitializationOuterFeatureMatrixFiberFivePopulationReferenceActualWitness.lean
+lake build MMNNTrain.InitializationOuterFeatureMatrixFiberFivePopulationReferenceRawDeterminantLower
+lake env lean MMNNTrain/InitializationOuterFeatureMatrixFiberFivePopulationReferenceRawDeterminantLower.lean
+```
+
 ## Explicit-margin full-entry residual shell
 
 `InitializationTrigonometricFiveCovarianceRelativeBandExplicitMargin.lean`

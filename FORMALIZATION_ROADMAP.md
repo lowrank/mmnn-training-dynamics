@@ -6589,3 +6589,21 @@ the same explicit charge.  This addresses neither a subunit calibration of
 that charge nor the residual transport and moving-kernel estimates required
 to turn the covariance fact into a constant-target training theorem.  The
 adaptive stopped-dynamics closure remains the main decisive gap.
+
+### Completed substep: quantitative raw-event reference determinant floor
+
+The raw source row-Gram event now gives more than qualitative reference
+positivity.  If its mapped real probability is at least `p` and its determinant
+threshold is `delta`, the unconditional complete-row population reference has
+determinant at least `(n * p * delta / 625)^5`.
+
+This is the economical finite-dimensional route: the raw Gram's existing PSD,
+trace-at-most-five, and determinant threshold give the quadratic lower margin
+`delta / 625`; multiplying by width and integrating over the event gives the
+reference margin `n * p * delta / 625`; the existing reverse five-Gram
+spectral lemma yields its fifth-power determinant bound.  It exposes the sole
+remaining analytic input in this route—an actual quantitative lower bound for
+the raw-event probability—without restating the integral or spectral proof.
+
+The result does not make that event likely, establish a subunit covariance
+tail, or resolve the target-entry and adaptive stopped-dynamics obligations.

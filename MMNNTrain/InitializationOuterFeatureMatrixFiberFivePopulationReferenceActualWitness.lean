@@ -20,7 +20,7 @@ noncomputable section
 
 /-- Every actual complete-row normalized Gram entry is integrable under the
 initialization law. -/
-private theorem integrable_initializationOuterFeatureMatrixFiberFiveNormalizedRowGramMatrix_apply
+theorem integrable_initializationOuterFeatureMatrixFiberFiveNormalizedRowGramMatrix_apply
     {n r : ℕ} (hn : n ≠ 0) (i j : Fin 5) :
     Integrable (fun z ↦ initializationOuterFeatureMatrixFiberFiveNormalizedRowGramMatrix z i j)
       (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)) := by
@@ -60,7 +60,7 @@ private theorem integrable_initializationOuterFeatureMatrixFiberFiveNormalizedRo
         hn (E z) i j k (R z k)
     _ = (n : ℝ) := by simp
 
-private theorem dotProduct_mulVec_populationReference_eq_integral_actualGram
+theorem dotProduct_mulVec_populationReference_eq_integral_actualGram
     {n r : ℕ} (hn : n ≠ 0) (x : Fin 5 → ℝ) :
     dotProduct x (Matrix.mulVec
       (initializationOuterFeatureMatrixFiberFivePopulationReference n r) x) =
