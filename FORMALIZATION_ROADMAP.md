@@ -6215,3 +6215,22 @@ near-identity hidden curve and five outer sine phases).  That construction
 must still prove a nonzero raw determinant in Lean.  Quantitative tail,
 reference-convergence, mesh-budget, and stopped-GD obligations remain
 independent after the qualitative witness is obtained.
+
+### Near-identity finite encoding
+
+The suggested concrete construction is now encoded at width `5` and rank
+`1`.  A compact inner frequency `epsilon`, zero inner phase, and one Gaussian
+hidden weight `epsilon⁻¹` produce `sin (epsilon * x) / epsilon`; five outer
+rows with phases `pi / 2, pi / 2, 0, pi / 2, 0` and frequencies
+`0, pi, pi, 2*pi, 2*pi` approach the constant and first two real Fourier
+modes.  The exact normalized source coefficient formula is checked, rather
+than inferred from an informal feature diagram.
+
+The economical remaining proof is finite.  The explicit `epsilon^2 / 6`
+pointwise curve error already transfers to the five bounded source-test
+coefficients.  Choose a sufficiently small positive `epsilon` for the 25
+entrywise stability radii of the ideal Gram, use the existing determinant
+stability theorem to obtain a positive raw determinant, and invoke the
+interior-support closure.  This qualitative route proves strict reference
+positivity only; it does not replace the independent quantitative raw tail,
+reference convergence, mesh selection, or stopped-trajectory estimates.

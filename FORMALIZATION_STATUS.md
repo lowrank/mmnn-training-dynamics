@@ -5340,3 +5340,44 @@ The changed declaration audits found only Lean's standard axioms (`propext`,
 After this milestone, the committed source inventory is **100,858**
 `MMNNTrain` lines, **186** facade lines, and **283** audit lines (**101,327
 Lean lines** total).
+
+## Near-identity raw witness encoding milestone
+
+`InitializationNearIdentityWitness.lean` now proves the elementary analytic
+estimate actually needed by the proposed witness: for positive `epsilon`,
+`sin (epsilon * x) / epsilon` differs from `x` by at most `epsilon^2 / 6` on
+the source interval.  Mathlib's sine/cosine Lipschitz estimates transfer this
+to every outer Fourier feature.  `NormalizedIntegralBounds.lean` adds the
+matching almost-everywhere normalized-integral envelope, and
+`InitializationNearIdentityFiveAnalysis.lean` turns the pointwise error into
+five source-test coefficient bounds and proves that the ideal bounded
+five-mode analysis matrix has positive Gram determinant.
+
+`InitializationNearIdentityFiveActualWitness.lean` realizes this family as a
+literal width-`5`, rank-`1` initialization coordinate tuple: one inner
+frequency is `epsilon`, its single nonzero hidden weight is `epsilon⁻¹`, and
+the five outer rows select the constant, first, and second real Fourier
+modes.  Lean proves the decoded outer feature identity, the exact ideal-mode
+identification, and the source coefficient formula with its literal
+`(sqrt 5)⁻¹` normalization.
+
+This is still not a positive raw determinant.  The remaining finite step is
+to use the explicit coefficient error at a sufficiently small positive
+`epsilon`, transfer the ideal determinant through the existing finite
+entrywise determinant-stability lemma, and then apply the already proved
+interior-support bridge.  No quantitative raw tail, reference-convergence
+bound, mesh budget, stopped-GD estimate, or finite-width first-hitting result
+is claimed.
+
+Targeted Lean `4.34.0-rc2` verification passed:
+
+```sh
+lake build MMNNTrain.InitializationNearIdentityFiveActualWitness
+```
+
+The changed declaration audits found only Lean's standard axioms (`propext`,
+`Classical.choice`, and `Quot.sound`).
+
+After this milestone, the committed source inventory is **101,257**
+`MMNNTrain` lines, **186** facade lines, and **283** audit lines (**101,726
+Lean lines** total).
