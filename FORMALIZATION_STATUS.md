@@ -6152,6 +6152,23 @@ The local axiom audit checked all four declarations and found only `propext`,
 `Classical.choice`, and `Quot.sound`.  It does not claim a common-environment
 cap for that envelope.
 
+## Canonical direct-Taylor envelope entry tail milestone
+
+`InitializationOuterFeatureMatrixFiberDirectTaylorOuterWeightEnvelopeTail.lean`
+instantiates the raw truncated-entry tail with `[-D,D]` directly from a
+retained-row summand-envelope cap.
+
+Targeted Lean `4.34.0-rc2` verification passed:
+
+```text
+lake env lean MMNNTrain/InitializationOuterFeatureMatrixFiberDirectTaylorOuterWeightEnvelopeTail.lean
+lake build MMNNTrain.InitializationOuterFeatureMatrixFiberDirectTaylorOuterWeightEnvelopeTail
+```
+
+The local axiom audit checked both declarations and found only `propext`,
+`Classical.choice`, and `Quot.sound`.  The cap remains a conditional analytic
+input, not an asserted global bound.
+
 ## Four-entry raw direct-Taylor determinant-tail reduction
 
 `FiniteTwoGramEntrywiseUnion.lean` supplies the exact four-event union bound

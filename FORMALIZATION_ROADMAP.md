@@ -6717,3 +6717,13 @@ interval needed by the verified truncated-entry tail.  The cap itself is not
 yet derived from the common environment.  Targeted file-level and module-
 target Lean verification now pass, and the local audit reports only standard
 axioms.
+
+### Completed substep: canonical envelope entry tail
+
+`InitializationOuterFeatureMatrixFiberDirectTaylorOuterWeightEnvelopeTail.lean`
+feeds a retained-row cap on the named summand envelope into the preceding tail
+theorem, selecting the canonical symmetric interval
+`[-D,D]`.  This leaves one sharp analytic interface—an envelope cap on the
+outer-weight good set—with no duplicated interval algebra.  Targeted file-
+level and module-target Lean verification now pass, and the local audit
+reports only standard axioms.
