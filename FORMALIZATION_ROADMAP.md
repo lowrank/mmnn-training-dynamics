@@ -6973,6 +6973,38 @@ environment-complement charge.  The next necessary step is therefore a
 genuine deterministic strict reference/margin argument, followed by the
 direct-Taylor comparison; neither follows from bounded concentration alone.
 
+The deterministic-reference concentration portion is now complete for this
+bounded actual-test matrix.  The new population-reference module defines its
+Gaussian-chord double-integral reference, proves the representative-envelope
+comparison from a compactified kernel bound, and applies Fubini to identify it
+with the initialization-law mean of the random exact fiber mean.  The new
+reference-tail module composes this with the global row Hoeffding estimate,
+giving an unconditional four-entry tail around that deterministic matrix with
+the sum of the two explicit pre-existing charges.  Finally, the determinant
+tail module applies the imported real `2 x 2` entrywise stability theorem and
+therefore gives a determinant lower-tail bound conditional only on a displayed
+deterministic reference-determinant lower bound.
+
+This is an economical reduction, not a positivity proof.  For a constant
+target the centered coordinate vanishes; for a nonconstant target the next
+analytic theorem must supply a target-dependent nonzero determinant witness
+and quantitative floor for this particular reference, then choose the mesh
+and row-tail parameters so the exact entrywise determinant loss lies below the
+floor.  The direct-Taylor truncation comparison and adaptive stopped-GD
+closure remain separate subsequent gaps.
+
+Targeted Lean `4.34.0-rc2` verification passed for the three new modules:
+
+```text
+lake env lean MMNNTrain/InitializationOuterFeatureMatrixFiberTargetBasisTestPopulationReference.lean
+lake env lean MMNNTrain/InitializationOuterFeatureMatrixFiberTargetBasisTestReferenceTail.lean
+lake env lean MMNNTrain/InitializationOuterFeatureMatrixFiberTargetBasisTestReferenceDeterminantTail.lean
+lake build MMNNTrain.InitializationOuterFeatureMatrixFiberTargetBasisTestReferenceDeterminantTail
+```
+
+The narrow axiom audit of the three end-to-end declarations reported only
+`propext`, `Classical.choice`, and `Quot.sound`; no full-project build was run.
+
 There is also a necessary quantifier correction before any positivity claim:
 at a prescribed finite Taylor order, a nonzero high-frequency trigonometric
 target can vanish against every Taylor-moment test.  The final determinant

@@ -6263,6 +6263,34 @@ and target-built with Lean `4.34.0-rc2`; their audits covered seventeen
 declarations and reported only `propext`, `Classical.choice`, and
 `Quot.sound`.  No full-project build was run.
 
+`InitializationOuterFeatureMatrixFiberTargetBasisTestPopulationReference.lean`
+now names the deterministic two-by-two Gaussian-chord population matrix for
+the manuscript's actual constant/centered-target representatives.  It proves
+bounded source-square integrability, transfers a compactified kernel error to
+the exact fiber mean with the squared representative envelope, and identifies
+the matrix entrywise with the initialization-law mean of that random fiber
+mean.  `InitializationOuterFeatureMatrixFiberTargetBasisTestReferenceTail.lean`
+then combines that transfer with the existing global complete-row Hoeffding
+tail.  The result is an unconditional four-entry tail around this deterministic
+matrix, with exactly the existing compactified Gaussian-chord charge plus the
+bounded-row Hoeffding charge.
+
+`InitializationOuterFeatureMatrixFiberTargetBasisTestReferenceDeterminantTail.lean`
+uses the existing standard real `2 x 2` entrywise determinant-stability lemma
+to turn this tail into a determinant lower-tail bound.  Its sole extra premise
+is an explicit lower bound for the deterministic reference determinant; the
+finite loss is the exact first- and second-order four-entry loss.  Thus the
+remaining target-specific analytic gap is sharp: produce a nonzero,
+quantitative determinant margin for the actual target reference and calibrate
+the displayed tail radius below that margin.  This does not establish such a
+margin, transfer the result to the direct-Taylor Gram, or control stopped
+gradient descent.
+
+Only these three new modules were source-checked and target-built with Lean
+`4.34.0-rc2`; an axiom audit of their three end-to-end declarations reported
+only `propext`, `Classical.choice`, and `Quot.sound`.  No full-project build
+was run.
+
 ## Direct-Taylor environment/row envelope bridge
 
 `InitializationOuterFeatureMatrixFiberDirectTaylorEnvironmentEnvelope.lean`
