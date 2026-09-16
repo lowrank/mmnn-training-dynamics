@@ -4182,3 +4182,34 @@ unconditional margin or the main theorem.
 After this milestone, the committed source inventory is **94,785** `MMNNTrain`
 lines, **186** facade lines, and **283** audit lines (**95,254 Lean lines**
 total).
+
+## Canonical population-reference energy-support bridge milestone
+
+`InitializationOuterFeatureMatrixFiberFivePopulationReferencePSD.lean` now
+proves that the canonical five-by-five reference is positive definite when
+every nonzero five-mode vector has positive-measure quadratic energy under the
+common-environment fiber measure.  The companion theorem turns this exact
+energy-support criterion into a strictly positive determinant.
+
+The proof is deliberately finite and reuses existing work: entry
+integrability, the finite Fubini identity for the reference quadratic form,
+fiberwise positive semidefiniteness, Mathlib's
+`integral_pos_iff_support_of_nonneg`, and `Matrix.PosDef.det_pos`.  No
+covariance expansion or new concentration lemma is introduced.
+
+The changed Lean `4.34.0-rc2` target and its axiom audit passed with only
+standard axioms:
+
+```sh
+lake build MMNNTrain.InitializationOuterFeatureMatrixFiberFivePopulationReferencePSD
+```
+
+This is an analytic interface, not an injectivity proof.  The positive-support
+premise still requires the manuscript's phase/Gaussian argument, and the
+separate finite common-environment covariance-convergence tail is still needed
+to transfer the strict reference margin to the random fiber mean.  Therefore
+it does not establish an unconditional initialized margin or the main theorem.
+
+After this milestone, the committed source inventory is **94,836** `MMNNTrain`
+lines, **186** facade lines, and **283** audit lines (**95,305 Lean lines**
+total).

@@ -5606,3 +5606,27 @@ module must still prove the TeX finite `K_*` comparison: a sufficiently likely
 event on which the fiber mean is entrywise close to the named reference, plus
 the reference injectivity certificate.  Those are the only missing inputs to
 the compiled determinant-transfer ledger.
+
+### Canonical reference energy-support criterion
+
+The strictness side of that ledger is now reduced to one precise analytic
+statement.  For every nonzero `x : Fin 5 -> R`, prove that the common-
+environment fiber set on which
+
+```text
+x^T fiberMean(z) x > 0
+```
+
+has positive measure.  The compiled bridge integrates the nonnegative
+fiberwise quadratic form, invokes Mathlib's
+`integral_pos_iff_support_of_nonneg`, and concludes that the named canonical
+reference is positive definite; `PosDef.det_pos` then gives the determinant
+required by the margin ledger.  This is the finite measure-theoretic form of
+the manuscript's intended `K_*` injectivity argument.
+
+It does not prove the displayed positive-support premise.  The next economic
+analytic module must derive it by retaining the common environment while
+integrating the outer phase and Gaussian outer row, then separately prove the
+finite common-environment covariance tail.  Reapplying the already compiled
+outer-row Hoeffding bound cannot fill that gap, because it only concentrates
+the empirical Gram around its environment-dependent fiber mean.

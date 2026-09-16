@@ -135,6 +135,57 @@ theorem posSemidef_initializationOuterFeatureMatrixFiberFivePopulationReference
     have hmean := posSemidef_initializationOuterFeatureMatrixFiberFiveMeanMatrix hn z
     exact hmean.dotProduct_mulVec_nonneg x
 
+/-- The canonical reference is positive definite when every nonzero
+five-mode direction has positive-measure fiber population energy.  This is
+the finite measure-theoretic form of the analytic injectivity input. -/
+theorem posDef_initializationOuterFeatureMatrixFiberFivePopulationReference_of_quadratic_support_pos
+    {n r : ℕ} (hn : n ≠ 0)
+    (hsupport : ∀ x : Fin 5 → ℝ, x ≠ 0 →
+      0 < (initializationProbabilitySpace n r :
+        Measure (InitializationCoordinate n r → ℝ))
+        (Function.support fun z ↦ dotProduct x
+          (Matrix.mulVec (initializationOuterFeatureMatrixFiberFiveMeanMatrix z) x))) :
+    (initializationOuterFeatureMatrixFiberFivePopulationReference n r).PosDef := by
+  let μ : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
+  have hintegrable_entry (i j : Fin 5) :
+      Integrable (fun z ↦ initializationOuterFeatureMatrixFiberFiveMeanMatrix z i j) μ := by
+    simpa only [μ] using
+      integrable_initializationOuterFeatureMatrixFiberFiveMeanMatrix_apply hn i j
+  apply Matrix.PosDef.of_dotProduct_mulVec_pos
+  · exact initializationOuterFeatureMatrixFiberFivePopulationReference_isHermitian hn
+  · intro x hx
+    simp only [star_trivial]
+    have hintegrable : Integrable (fun z ↦ dotProduct x
+        (Matrix.mulVec (initializationOuterFeatureMatrixFiberFiveMeanMatrix z) x)) μ := by
+      change Integrable (fun z ↦ ∑ i, x i * ∑ j,
+        initializationOuterFeatureMatrixFiberFiveMeanMatrix z i j * x j) μ
+      apply integrable_finsetSum Finset.univ
+      intro i _
+      exact (integrable_finsetSum Finset.univ fun j _ ↦
+        (hintegrable_entry i j).mul_const (x j)).const_mul (x i)
+    have hnonneg (z : InitializationCoordinate n r → ℝ) :
+        0 ≤ dotProduct x
+          (Matrix.mulVec (initializationOuterFeatureMatrixFiberFiveMeanMatrix z) x) :=
+      have hmean := posSemidef_initializationOuterFeatureMatrixFiberFiveMeanMatrix hn z
+      hmean.dotProduct_mulVec_nonneg x
+    rw [dotProduct_mulVec_populationReference_eq_integral hn x]
+    exact (MeasureTheory.integral_pos_iff_support_of_nonneg hnonneg hintegrable).mpr
+      (by simpa only [μ] using hsupport x hx)
+
+/-- The positive-measure quadratic-energy criterion supplies the positive
+determinant required by the complete-row margin ledger. -/
+theorem
+    det_initializationOuterFeatureMatrixFiberFivePopulationReference_pos_of_quadratic_support_pos
+    {n r : ℕ} (hn : n ≠ 0)
+    (hsupport : ∀ x : Fin 5 → ℝ, x ≠ 0 →
+      0 < (initializationProbabilitySpace n r :
+        Measure (InitializationCoordinate n r → ℝ))
+        (Function.support fun z ↦ dotProduct x
+          (Matrix.mulVec (initializationOuterFeatureMatrixFiberFiveMeanMatrix z) x))) :
+    0 < (initializationOuterFeatureMatrixFiberFivePopulationReference n r).det :=
+  (posDef_initializationOuterFeatureMatrixFiberFivePopulationReference_of_quadratic_support_pos
+    hn hsupport).det_pos
+
 /-- The canonical unconditional complete-row population reference has trace at
 most five times the width. -/
 theorem trace_initializationOuterFeatureMatrixFiberFivePopulationReference_le_five_mul_width
