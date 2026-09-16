@@ -5630,3 +5630,21 @@ integrating the outer phase and Gaussian outer row, then separately prove the
 finite common-environment covariance tail.  Reapplying the already compiled
 outer-row Hoeffding bound cannot fill that gap, because it only concentrates
 the empirical Gram around its environment-dependent fiber mean.
+
+### Hidden-row quadratic lower tail
+
+The first missing Gaussian concentration primitive is now concrete.  For every
+deterministic coefficient vector, the sum over hidden rows of the squared
+weighted Gaussian linear forms has its exact Chernoff lower tail, obtained by
+combining the existing independent-row Laplace product with Mathlib's scalar
+MGF bound.  The same statement is transported through the fixed-uniform-block
+hidden-coordinate chord kernel, so its variance profile is the literal finite
+sine-chord energy.
+
+This is deliberately a fixed-block, fixed-chord result.  It neither supplies
+a source mesh nor controls the random common environment.  The next economic
+bridge must retain that environment while integrating the outer phase and
+Gaussian outer row to derive a conditional covariance formula for the
+complete-row fiber mean.  The new quadratic tail then controls its
+hidden-coordinate energy factor; only after a finite source mesh and union
+can it become the missing 25-entry common-environment convergence estimate.

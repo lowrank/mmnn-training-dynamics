@@ -4213,3 +4213,35 @@ it does not establish an unconditional initialized margin or the main theorem.
 After this milestone, the committed source inventory is **94,836** `MMNNTrain`
 lines, **186** facade lines, and **283** audit lines (**95,305 Lean lines**
 total).
+
+## Hidden-row quadratic Chernoff milestone
+
+`InitializationHiddenWeightRowsQuadraticChernoff.lean` now proves the exact
+one-parameter lower-tail Chernoff bound for a deterministic weighted sum of
+squares of all initialized hidden-weight row linear forms.  It reuses the
+compiled independent-row Gaussian Laplace product and Mathlib's generic
+`measure_le_le_exp_mul_mgf`; no new Gaussian integral or concentration theorem
+is introduced.
+
+`InitializationUniformFixedBlockHiddenChordQuadraticChernoff.lean` transports
+that result through the literal conditional hidden-coordinate chord kernel at
+each fixed uniform block.  Thus the actual chord-vector squared energy has the
+same explicit product bound, with the sine-chord coefficient as its variance
+profile.  The transport is only a measurable pushforward calculation.
+
+The changed Lean `4.34.0-rc2` target and both axiom audits passed with only
+standard axioms:
+
+```sh
+lake build MMNNTrain.InitializationUniformFixedBlockHiddenChordQuadraticChernoff
+```
+
+This gives a genuine lower-tail ingredient for the manuscript's
+hidden-coordinate-square step.  It remains pointwise in the fixed block: it
+does not prove a source mesh bound, the common-environment covariance tail,
+the positive energy-support condition for the five-mode reference, an
+initialized margin, or the main theorem.
+
+After this milestone, the committed source inventory is **95,004** `MMNNTrain`
+lines, **186** facade lines, and **283** audit lines (**95,473 Lean lines**
+total).
