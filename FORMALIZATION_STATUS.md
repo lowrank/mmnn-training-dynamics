@@ -4274,3 +4274,32 @@ closure work.
 After this milestone, the committed source inventory is **95,190** `MMNNTrain`
 lines, **186** facade lines, and **283** audit lines (**95,659 Lean lines**
 total).
+
+## Fiber hidden-chord conditional-law milestone
+
+`InitializationOuterFeatureMatrixFiberHiddenChordConditionalLaw.lean` now
+defines the hidden-coordinate chord as an observable of the common
+outer-feature environment.  It proves that evaluating this observable on a
+raw initialization sample recovers the literal hidden-coordinate chord, and
+that the observable has the existing exact conditional Gaussian law given the
+uniform fixed block.
+
+The module also restates the fixed-fiber outer-row covariance through this
+named chord.  Thus the covariance damping factor and the hidden-row quadratic
+Chernoff kernel now refer to the same random quantity, without integrating
+away the common environment.
+
+The changed Lean `4.34.0-rc2` target and its axiom audit passed with only
+standard axioms:
+
+```sh
+lake build MMNNTrain.InitializationOuterFeatureMatrixFiberHiddenChordConditionalLaw
+```
+
+This is an exact distributional bridge, not a lower-tail estimate.  A finite
+source mesh, uniform-block chord control, and the resulting 25-entry
+common-environment covariance tail remain unproved.
+
+After this milestone, the committed source inventory is **95,291** `MMNNTrain`
+lines, **186** facade lines, and **283** audit lines (**95,760 Lean lines**
+total).

@@ -5666,3 +5666,19 @@ mesh and a union bound.  It must retain the common environment until the
 resulting 25-entry fiber-mean convergence event has been proved.  Separately,
 the positive-energy-support condition still has to be established for the
 canonical five-mode reference.
+
+### Fiber hidden-chord conditional law
+
+The hidden chord in the fixed-fiber covariance identity is now named as a
+measurable common-environment observable.  Evaluated at a raw initialization
+sample it is definitionally the literal initialized hidden-coordinate chord,
+and conditional on the uniform fixed block it has the already compiled
+parametric Gaussian hidden-chord kernel.  Consequently the row covariance and
+the hidden-row Chernoff estimate now apply to one exact quantity.
+
+This removes a coordinate-model mismatch but does not make the Chernoff bound
+uniform in source points.  The next analytic work is still to obtain a
+uniform-block lower chord estimate on a finite source mesh, integrate its
+conditional tail, and use a source-test Fubini/reassembly calculation to
+control the five-by-five fiber mean.  Those steps, together with reference
+strictness, are required before the final initialized margin ledger applies.
