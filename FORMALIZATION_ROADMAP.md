@@ -6441,3 +6441,19 @@ mesh excess fit into the determinant-stability radii.  Thus this avoids a
 spurious free scalar but does not manufacture the missing quantitative
 determinant estimate, compatible mesh selection, subunit total charge, or
 adaptive stopped-dynamics closure.
+
+### Completed substep: calibrated relative-band mesh selection
+
+The hidden energy calibration is now inverted exactly: assigning
+`failureBudget = 4 n r exp (-3 tau / 2)` gives back the original cutoff
+`tau`.  The existing mesh-excess limit can consequently select a positive mesh
+and a calibrated positive budget with arbitrarily small mesh excess, without
+leaving an auxiliary cutoff parameter in the conclusion.
+
+For a fixed profile deviation with strict entrywise `4 n`-scaled slack inside
+the determinant-stability radii, Lean applies that selection to the
+relative-band five-Gram quadratic-margin ledger.  This removes its separate
+mesh-budget premise.  The determinant radii and slack remain conditional, and
+the selected mesh cardinality is still not coupled to the rank/Hoeffding
+calibration strongly enough to establish a subunit total tail charge.  The
+adaptive stopped-dynamics and first-hitting layers remain open.

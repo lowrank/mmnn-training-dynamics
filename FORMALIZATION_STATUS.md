@@ -5981,3 +5981,31 @@ lake build MMNNTrain.InitializationOuterFeatureMatrixFiberGaussianChordReference
 lake env lean MMNNTrain/InitializationNearIdentityFiveReferenceTailParameters.lean
 lake build MMNNTrain.InitializationNearIdentityFiveReferenceTailParameters
 ```
+
+## Calibrated relative-band mesh-choice milestone
+
+`InitializationOuterFeatureMatrixFiberGaussianChordRelativeBandHiddenEnergyMeshChoice.lean`
+inverts the hidden-row logarithmic calibration: the failure budget
+`4 n r exp (-3 tau / 2)` reproduces the cutoff `tau`.  Reusing the existing
+mesh-excess selector, it therefore chooses a positive mesh resolution and a
+positive calibrated failure budget with arbitrarily small mesh excess.
+
+For any fixed relative-band profile deviation that already lies strictly
+inside every determinant-stability radius after the `4 n` scaling, the module
+selects those mesh parameters and instantiates the five-Gram quadratic-margin
+bound.  Thus the tail statement no longer has either an external `tau` or an
+external mesh-budget hypothesis.
+
+The determinant-stability matrix and its positive slack are still conditional
+inputs, and the displayed probability bound is not proved subunit.  This does
+not prove adaptive stopped dynamics or the finite-width first-hitting theorem.
+
+Targeted Lean `4.34.0-rc2` verification passed:
+
+```text
+lake env lean MMNNTrain/InitializationOuterFeatureMatrixFiberGaussianChordRelativeBandHiddenEnergyMeshChoice.lean
+lake build MMNNTrain.InitializationOuterFeatureMatrixFiberGaussianChordRelativeBandHiddenEnergyMeshChoice
+```
+
+The local axiom audit checked the module's four public declarations and found
+only `propext`, `Classical.choice`, and `Quot.sound`.
