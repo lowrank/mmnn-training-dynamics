@@ -208,6 +208,143 @@ theorem relativeBandReferenceTail_fiveMeanEvent_compl_measureReal_le
     _ ≤ _ := relativeBandReferenceTail_compactified_measureReal_le
       k hn hr hN delta eta deviation tau hdelta hdelta_lt_one hdelta_rank heta htau hthreshold
 
+/-- The five-mode entrywise ledger with the profile-radius hypothesis
+discharged by the uniform Lipschitz--Hoeffding envelope. -/
+theorem relativeBandReferenceTail_fiveMeanEvent_compl_measureReal_le_of_profileRadiusEnvelope
+    {n r N : ℕ} (k : Fin n) (hn : n ≠ 0) (hr : 0 < r) (hN : 0 < N)
+    (delta eta tau : ℝ) (hdelta : 0 ≤ delta) (hdelta_lt_one : delta < 1)
+    (hdelta_rank : 2 / (9 * (r : ℝ) + 2) ≤ delta) (heta : 0 ≤ eta) (htau : 0 ≤ tau)
+    (rho : Matrix (Fin 5) (Fin 5) ℝ)
+    (hbudget : ∀ i j : Fin 5,
+      (n : ℝ) * 4 *
+          (initializationOuterFeatureMatrixFiberGaussianChordRelativeBandProfileMeshDeviation
+              n delta eta +
+            initializationOuterFeatureMatrixFiberGaussianChordReferenceAbsTailMeshExcess
+              n r N tau) < rho i j) :
+    (initializationProbabilitySpace n r :
+      Measure (InitializationCoordinate n r → ℝ)).real
+      (initializationOuterFeatureMatrixFiberFiveMeanReferenceEntrywiseEvent
+        (n := n) (r := r)
+        (initializationOuterFeatureMatrixFiberFivePopulationReference n r) rho)ᶜ ≤
+      ((N + 1 : ℕ) : ℝ) ^ 2 *
+          initializationOuterFeatureMatrixFiberGaussianChordRelativeBandReferenceTailRankCharge
+            n r delta eta +
+        2 * (r : ℝ) * (n : ℝ) * Real.exp (-(3 * tau / 2)) := by
+  have hdeviation : 0 ≤
+      initializationOuterFeatureMatrixFiberGaussianChordRelativeBandProfileMeshDeviation
+        n delta eta := by
+    unfold initializationOuterFeatureMatrixFiberGaussianChordRelativeBandProfileMeshDeviation
+    have hnReal : 0 < (n : ℝ) := by exact_mod_cast Nat.pos_of_ne_zero hn
+    positivity
+  calc
+    (initializationProbabilitySpace n r :
+      Measure (InitializationCoordinate n r → ℝ)).real
+        (initializationOuterFeatureMatrixFiberFiveMeanReferenceEntrywiseEvent
+          (n := n) (r := r)
+          (initializationOuterFeatureMatrixFiberFivePopulationReference n r) rho)ᶜ ≤
+        (initializationProbabilitySpace n r :
+          Measure (InitializationCoordinate n r → ℝ)).real
+          (initializationOuterFeatureMatrixFiberGaussianChordReferenceAbsTailCompactifiedEvent
+            n r N
+              (initializationOuterFeatureMatrixFiberGaussianChordRelativeBandProfileMeshDeviation
+                n delta eta) tau) := by
+          apply measureReal_mono
+          · simpa only [compl_compl] using Set.compl_subset_compl.mpr
+              (referenceTail_compl_subset_fiveMeanEvent
+                hn hdeviation htau rho hbudget)
+          · exact measure_ne_top _ _
+    _ ≤ _ := relativeBandReferenceTail_compactified_measureReal_le_of_profileRadiusEnvelope
+      k hn hr hN delta eta tau hdelta hdelta_lt_one hdelta_rank heta htau
+
+/-- The uniform profile envelope feeds the existing determinant and
+quadratic-margin ledger without any remaining profile-radius hypothesis. -/
+theorem relativeBandReferenceTail_fiveGramMargin_measureReal_le_of_profileRadiusEnvelope
+    {n r N : ℕ} (k : Fin n) (hn : n ≠ 0) (hr : 0 < r) (hN : 0 < N)
+    (delta eta tau : ℝ) (hdelta : 0 ≤ delta) (hdelta_lt_one : delta < 1)
+    (hdelta_rank : 2 / (9 * (r : ℝ) + 2) ≤ delta) (heta : 0 ≤ eta) (htau : 0 ≤ tau)
+    (rho : Matrix (Fin 5) (Fin 5) ℝ)
+    (hstable : ∀ B : Matrix (Fin 5) (Fin 5) ℝ,
+      finiteFiveMatrixEntrywiseClose
+        (initializationOuterFeatureMatrixFiberFivePopulationReference n r) B rho →
+        (initializationOuterFeatureMatrixFiberFivePopulationReference n r).det / 2 ≤ B.det)
+    (hbudget : ∀ i j : Fin 5,
+      (n : ℝ) * 4 *
+          (initializationOuterFeatureMatrixFiberGaussianChordRelativeBandProfileMeshDeviation
+              n delta eta +
+            initializationOuterFeatureMatrixFiberGaussianChordReferenceAbsTailMeshExcess
+              n r N tau) < rho i j)
+    {epsilon : ℝ} (hepsilon : 0 ≤ epsilon) :
+    (initializationProbabilitySpace n r :
+      Measure (InitializationCoordinate n r → ℝ)).real
+      (finiteFiveGramQuadraticMarginBadEvent
+        (initializationOuterFeatureMatrixFiberFiveNormalizedRowGramMatrix (n := n) (r := r))
+        (((initializationOuterFeatureMatrixFiberFivePopulationReference n r).det / 2) /
+          (5 * (n : ℝ)) ^ 4) epsilon) ≤
+      50 * Real.exp (-epsilon ^ 2 /
+        (2 * ∑ _k : Fin n, boundedIntervalSubgaussianVariance (-1) 1)) +
+        (((N + 1 : ℕ) : ℝ) ^ 2 *
+          initializationOuterFeatureMatrixFiberGaussianChordRelativeBandReferenceTailRankCharge
+            n r delta eta +
+          2 * (r : ℝ) * (n : ℝ) * Real.exp (-(3 * tau / 2))) := by
+  let deviation :=
+    initializationOuterFeatureMatrixFiberGaussianChordRelativeBandProfileMeshDeviation n delta eta
+  let reference := initializationOuterFeatureMatrixFiberFivePopulationReference n r
+  let determinantEvent := initializationOuterFeatureMatrixFiberFiveMeanDeterminantEvent
+    (n := n) (r := r) (reference.det / 2)
+  have hdeviation : 0 ≤ deviation := by
+    dsimp only [deviation]
+    unfold initializationOuterFeatureMatrixFiberGaussianChordRelativeBandProfileMeshDeviation
+    have hnReal : 0 < (n : ℝ) := by exact_mod_cast Nat.pos_of_ne_zero hn
+    positivity
+  have htail_subset :
+      (initializationOuterFeatureMatrixFiberGaussianChordReferenceAbsTailCompactifiedEvent
+        n r N deviation tau)ᶜ ⊆ determinantEvent := by
+    apply Set.Subset.trans (referenceTail_compl_subset_fiveMeanEvent
+      hn hdeviation htau rho (by simpa only [deviation] using hbudget))
+    dsimp only [reference, determinantEvent]
+    exact initializationOuterFeatureMatrixFiberFiveMeanReferenceEntrywiseEvent_subset_detEvent
+      reference rho hstable
+  have hdeterminant_compl : determinantEventᶜ ⊆
+      initializationOuterFeatureMatrixFiberGaussianChordReferenceAbsTailCompactifiedEvent
+        n r N deviation tau := by
+    simpa only [compl_compl] using Set.compl_subset_compl.mpr htail_subset
+  have hmargin :
+      (initializationProbabilitySpace n r :
+        Measure (InitializationCoordinate n r → ℝ)).real
+        (finiteFiveGramQuadraticMarginBadEvent
+          (initializationOuterFeatureMatrixFiberFiveNormalizedRowGramMatrix (n := n) (r := r))
+          ((reference.det / 2) / (5 * (n : ℝ)) ^ 4) epsilon) ≤
+        50 * Real.exp (-epsilon ^ 2 /
+          (2 * ∑ _k : Fin n, boundedIntervalSubgaussianVariance (-1) 1)) +
+          (initializationProbabilitySpace n r :
+            Measure (InitializationCoordinate n r → ℝ)).real determinantEventᶜ := by
+    apply initializationOuterFeatureMatrixFiniteFiveQuadraticMarginBadEvent_measureReal_le_add
+      hn determinantEvent
+    · intro z hz x
+      exact quadratic_lower_initializationOuterFeatureMatrixFiberFiveMean_of_det_lower
+        hn z hz x
+    · exact hepsilon
+  change _ ≤ _
+  calc
+    _ ≤ 50 * Real.exp (-epsilon ^ 2 /
+          (2 * ∑ _k : Fin n, boundedIntervalSubgaussianVariance (-1) 1)) +
+        (initializationProbabilitySpace n r :
+          Measure (InitializationCoordinate n r → ℝ)).real determinantEventᶜ := hmargin
+    _ ≤ 50 * Real.exp (-epsilon ^ 2 /
+          (2 * ∑ _k : Fin n, boundedIntervalSubgaussianVariance (-1) 1)) +
+        (initializationProbabilitySpace n r :
+          Measure (InitializationCoordinate n r → ℝ)).real
+          (initializationOuterFeatureMatrixFiberGaussianChordReferenceAbsTailCompactifiedEvent
+            n r N deviation tau) := by
+          apply add_le_add_right
+          exact measureReal_mono (μ := initializationProbabilitySpace n r)
+            hdeterminant_compl
+    _ ≤ _ := by
+      gcongr
+      simpa only [deviation] using
+        (relativeBandReferenceTail_compactified_measureReal_le_of_profileRadiusEnvelope
+          k hn hr hN delta eta tau hdelta hdelta_lt_one hdelta_rank heta htau)
+
 end
 
 end MMNNTrain

@@ -6366,8 +6366,9 @@ exactly `(N + 1)^2` times the rank-calibrated two-term charge; no independence
 between pairs is claimed or needed.  This closes finite-grid probability
 bookkeeping for the new tail.
 
-The relative-band ledger now also reaches the existing compactified continuum
-event using a proved, source-uniform profile envelope:
+The relative-band ledger now reaches the existing compactified continuum,
+five-mode entrywise, and five-Gram quadratic-margin ledgers using a proved,
+source-uniform profile envelope:
 `profileReferenceTailRadius <= eta / (18 * n) + HoeffdingCharge`.  Thus the
 mesh deviation is explicit and no longer carries a pairwise profile-radius
 hypothesis.  The next economic step is a usable numerical rank/error/profile/
