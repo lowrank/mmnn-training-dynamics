@@ -5769,3 +5769,20 @@ control its random common-environment fiber mean, provide a finite source mesh
 or continuum modulus, or prove the 25-entry probability union.  Those are
 still the next substantive prerequisites before determinant transfer can enter
 the unconditional theorem.
+
+### Compactified Gaussian-chord continuum bridge
+
+The deterministic continuum bridge is now compiled.  On the simultaneous
+unit-frequency support and a common hidden-row energy cap `tau`, the actual
+fixed-environment Gaussian chord kernel has source-square modulus
+`outerWeightVariance * r * n * tau`; the endpoint grid therefore contributes
+at most the same coefficient times `4 / N`.  This uses finite
+Cauchy--Schwarz and the mean-value theorem, rather than a source Taylor
+expansion or an unbounded-domain argument.
+
+The next economical gap is consequently narrow: prove a two-sided
+finite-grid concentration estimate for this kernel around its deterministic
+reference, then union it over the finite grid and use the compiled continuum
+error.  The current lower quadratic Chernoff theorem cannot provide that
+two-sided grid comparison.  Neither the mesh modulus nor a pointwise kernel
+lower bound proves the five-mode reference strictly positive definite.

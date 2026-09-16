@@ -4441,3 +4441,34 @@ reference, or the unconditional main theorem.
 After this milestone, the committed source inventory is **96,296**
 `MMNNTrain` lines, **186** facade lines, and **283** audit lines (**96,765
 Lean lines** total).
+
+## Compactified Gaussian-chord mesh-modulus milestone
+
+`InitializationOuterFeatureMatrixFiberGaussianChordMesh.lean` now proves the
+deterministic continuum half of the common-environment comparison.  Under the
+already natural simultaneous unit-frequency support and one energy cap `tau`
+for every hidden-weight row, the exact fixed-environment Gaussian chord kernel
+is Lipschitz on `[-1,1]^2` with bound
+`outerWeightVariance * r * n * tau` times the endpoint `l1` distance.  The
+proof reuses the existing hidden-coordinate chord estimate and finite
+Cauchy--Schwarz; the scalar damping step is proved once by the mean-value
+theorem.  The existing compactified finite grid therefore gives an explicit
+`4 / N` endpoint-mesh error.
+
+The changed Lean `4.34.0-rc2` target and its axiom audit passed with only
+standard axioms:
+
+```sh
+lake env lean MMNNTrain/InitializationOuterFeatureMatrixFiberGaussianChordMesh.lean
+```
+
+This is a deterministic modulus, not the missing common-environment tail.  A
+new two-sided conditional finite-grid concentration estimate is still needed
+to compare the kernel with its deterministic Gaussian-chord reference at mesh
+points; only then can the existing `n * 4 * epsilon` transfer and 25-entry
+margin ledger apply.  Strict positivity of that reference and the
+unconditional main theorem also remain open.
+
+After this milestone, the committed source inventory is **96,609**
+`MMNNTrain` lines, **186** facade lines, and **283** audit lines (**97,078
+Lean lines** total).
