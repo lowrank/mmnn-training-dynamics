@@ -7613,14 +7613,16 @@ positive Cauchy and reference tolerances at which both the half-reference raw
 determinant threshold and normalized raw-PL coefficient are strictly positive.
 
 This removes the prior scalar incompatibility with a nonzero reference tail.
-It does not choose the tail's decomposition into `epsilon + rho`, prove the
-required finite-tail side conditions at the selected scale, make the combined
-charge subunit, or establish stopped-path transport.
+`InitializationCauchyPositiveReferenceRawPLTailTolerance.lean` further splits
+the selected positive reference tolerance into equal positive tail parameters
+`epsilon` and `rho`, preserving both strict margins at `epsilon + rho`.
+Proving the finite-tail side conditions at that selected scale, making the
+combined charge subunit, and establishing stopped-path transport remain open.
 
 Targeted Lean `4.34.0-rc2` source checks and individual module builds passed
-for all three new files. Narrow audits checked their three declarations and
+for all four new files. Narrow audits checked their four declarations and
 found only `propext`, `Classical.choice`, and `Quot.sound`. The Lean source
-count is now 119,016; the end-to-end estimate remains 164,974--193,974 lines.
+count is now 119,054; the end-to-end estimate remains 164,974--193,974 lines.
 
 Targeted Lean `4.34.0-rc2` source checks and module builds passed for exactly
 these two new modules.  A narrow audit checked two declarations and found only
