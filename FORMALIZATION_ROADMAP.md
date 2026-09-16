@@ -5716,3 +5716,19 @@ entries.  The existing fixed-block hidden-row Chernoff estimate is one input,
 but a deterministic modulus or quadrature estimate and a mesh union are still
 needed.  Independently, a positive-energy-support argument must make the
 canonical reference strictly positive definite.
+
+### Fixed-fiber Gaussian-kernel stability
+
+The source integrand is now a named common-environment Gaussian kernel with
+proved source measurability and range `[0, 1/2]`.  The complete fiber mean is
+also stable under a uniform two-source kernel replacement: for every one of
+the 25 five-mode entries, a kernel sup-error `epsilon` gives mean-entry error
+at most `n * 4 * epsilon`.  This is a deterministic theorem, with explicit
+integrability premises for the two weighted source integrands.
+
+Thus the next analytic work has a narrow, non-circular target: prove a
+measurable high-probability uniform approximation of this exact kernel (or a
+quadrature theorem with an equivalent weighted-integral error) from a finite
+source mesh, its deterministic modulus, and the conditional hidden-chord
+tail.  A mesh union by itself remains insufficient, and neither reference
+strictness nor the common-environment covariance tail is yet proved.

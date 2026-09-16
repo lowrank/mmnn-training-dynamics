@@ -4353,3 +4353,33 @@ canonical reference; those remain necessary for the main theorem.
 After this milestone, the committed source inventory is **95,709** `MMNNTrain`
 lines, **186** facade lines, and **283** audit lines (**96,178 Lean lines**
 total).
+
+## Fixed-fiber Gaussian-kernel stability milestone
+
+`InitializationOuterFeatureMatrixFiberGaussianChordKernel.lean` gives the
+remaining common-environment integrand a single bounded name.  Its source
+measurability and exact range `[0, 1/2]` are proved, and the five-mode fiber
+mean is restated through that kernel.
+
+More importantly, a uniform two-source kernel error `epsilon` now transfers
+to each fiber-mean entry with the explicit deterministic bound
+`n * 4 * epsilon`.  The proof uses the already fixed trigonometric-test bound
+and two applications of the normalized source-integral estimate.  It is the
+final deterministic handoff from a future mesh/modulus theorem to the
+existing 25-entry reference-margin ledger.
+
+The changed Lean `4.34.0-rc2` target and its axiom audit passed with only
+standard axioms:
+
+```sh
+lake build MMNNTrain.InitializationOuterFeatureMatrixFiberGaussianChordKernel
+```
+
+The theorem deliberately assumes integrability of the two source integrands
+and a uniform kernel approximation; it constructs neither.  In particular it
+does not prove a finite mesh bound, a random common-environment tail, strict
+positivity of the canonical reference, or the main theorem.
+
+After this milestone, the committed source inventory is **95,869** `MMNNTrain`
+lines, **186** facade lines, and **283** audit lines (**96,338 Lean lines**
+total).
