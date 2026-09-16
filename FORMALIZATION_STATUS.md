@@ -6159,6 +6159,17 @@ That new row-comparison module alone was source-checked and built with Lean
 `4.34.0-rc2`; its four declarations use only `propext`, `Classical.choice`,
 and `Quot.sound`.  No full-project build was run.
 
+`InitializationOuterFeatureMatrixFiberTargetBasisTestMean.lean` now gives the
+exact product-row mean of the bounded target-test Gram as one Gaussian-chord
+double integral, with the width normalization cancelled algebraically.  This
+is the natural deterministic reference for the bounded actual-test Gram, but
+it has not been compared to the unbounded or truncated direct-Taylor means;
+no determinant positivity, target-order witness, or tail follows from it.
+
+That mean module alone was source-checked and built with Lean `4.34.0-rc2`;
+its two declarations use only `propext`, `Classical.choice`, and `Quot.sound`.
+No full-project build was run.
+
 That bounded-test module was source- and target-checked with Lean `4.34.0-rc2`.
 Its audit covered three declarations using only `propext`, `Classical.choice`,
 and `Quot.sound`; no full-project build was run.

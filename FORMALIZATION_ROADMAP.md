@@ -6914,6 +6914,14 @@ envelope.  The remaining obstruction is analytic rather than algebraic: one
 needs a truncation or integrable domination for this cumulative error before
 comparing conditional means or the deterministic population references.
 
+`InitializationOuterFeatureMatrixFiberTargetBasisTestMean.lean` now provides
+the exact bounded-test product-row mean: it is the Gaussian-chord double
+integral against the two selected target representatives, with the width
+normalization cancelling.  This supplies a usable bounded actual-test
+reference, but the Taylor-to-reference link still requires a truncation or
+integrable domination of the cumulative error; it does not establish strict
+positivity or select the Taylor order.
+
 There is also a necessary quantifier correction before any positivity claim:
 at a prescribed finite Taylor order, a nonzero high-frequency trigonometric
 target can vanish against every Taylor-moment test.  The final determinant
