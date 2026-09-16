@@ -75,6 +75,39 @@ theorem HasCondDistrib.measure_preimage_abs_sub_gt_le_of_band_on
   change P {omega | epsilon < |F (U omega, Y omega)|} ≤ P.map U Aᶜ + c at hmeasure
   simpa only [F] using hmeasure
 
+/-- The real-valued version of the parameterized conditional-band transport.
+Finite conditional kernels permit direct reuse of real Chernoff bounds. -/
+theorem HasCondDistrib.measureReal_preimage_abs_sub_gt_le_of_band_on
+    {Ω X : Type*} [MeasurableSpace Ω] [MeasurableSpace X]
+    {P : Measure Ω} [IsProbabilityMeasure P] {A : Set X}
+    {U : Ω → X} {Y : Ω → ℝ} {κ : Kernel X ℝ} [IsFiniteKernel κ]
+    (h : HasCondDistrib Y U κ P) (hA : MeasurableSet A)
+    (center lower upper : X → ℝ) (hcenter : Measurable center) (epsilon c : ℝ)
+    (hc : 0 ≤ c)
+    (hband : ∀ u ∈ A, (κ u).real (Set.Icc (lower u) (upper u))ᶜ ≤ c)
+    (hcontain : ∀ u ∈ A,
+      center u - epsilon ≤ lower u ∧ upper u ≤ center u + epsilon) :
+    P.real {omega | epsilon < |Y omega - center (U omega)|} ≤
+      (P.map U).real Aᶜ + c := by
+  let _ : IsProbabilityMeasure (P.map U) :=
+    Measure.isProbabilityMeasure_map h.aemeasurable_fst
+  have hkernel (u : X) (hu : u ∈ A) :
+      κ u (Set.Icc (lower u) (upper u))ᶜ ≤ ENNReal.ofReal c := by
+    rw [ENNReal.le_ofReal_iff_toReal_le (measure_ne_top _ _) hc]
+    exact hband u hu
+  have hmeasure := HasCondDistrib.measure_preimage_abs_sub_gt_le_of_band_on h hA
+    center lower upper hcenter epsilon hkernel hcontain
+  change (P {omega | epsilon < |Y omega - center (U omega)|}).toReal ≤
+    (P.map U Aᶜ).toReal + c
+  calc
+    (P {omega | epsilon < |Y omega - center (U omega)|}).toReal ≤
+        (P.map U Aᶜ + ENNReal.ofReal c).toReal :=
+      ENNReal.toReal_mono
+        (ENNReal.add_ne_top.mpr ⟨measure_ne_top _ _, ENNReal.ofReal_ne_top⟩) hmeasure
+    _ = (P.map U Aᶜ).toReal + c := by
+      rw [ENNReal.toReal_add (measure_ne_top _ _) ENNReal.ofReal_ne_top,
+        ENNReal.toReal_ofReal hc]
+
 end
 
 end MMNNTrain

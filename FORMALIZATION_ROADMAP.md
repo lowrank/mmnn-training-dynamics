@@ -6319,11 +6319,13 @@ an arbitrary hidden-energy interval by the two exact finite Gaussian products.
 For positive row variance, the standard relative interval
 `[(1 - delta) r V, (1 + delta) r V]` has explicit admissible parameters.
 
-The generic transport bridge is now formalized: a measurable conditional band
-whose endpoints lie inside a measurable centered interval bounds the raw
-absolute-deviation event by its fiber charge plus the bad-environment mass.
-The concrete next step is to instantiate this bridge for the Gaussian chord,
-treat `V = 0` without division, and compare the resulting typical chord to
-the conditional profile.  The existing independent Hoeffding profile tail
-then supplies the common-block layer before the finite source-grid union can
-resume.
+The generic transport bridge is now instantiated for the actual initialized
+Gaussian chord.  On any measurable common-block environment with positive
+row variance, a uniform relative-band radius, and a uniform Chernoff charge,
+the raw chord's deviation from its named conditional mean is bounded by that
+charge plus the environment-complement mass.  The remaining analytic task is
+to construct such an environment from the sine-square profile, control its
+radius and charge, treat `V = 0` without division, and compare the resulting
+conditional mean to the deterministic reference.  The existing independent
+Hoeffding profile tail can then supply the common-block layer before the
+finite source-grid union resumes.

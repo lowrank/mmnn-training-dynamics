@@ -5553,3 +5553,34 @@ lake build MMNNTrain.ConditionalKernelParametricBandTail
 
 Each changed declaration passed the local axiom audit using only Lean's
 standard axioms (`propext`, `Classical.choice`, and `Quot.sound`).
+
+## Initialized relative-band transport milestone
+
+`InitializationOuterFeatureMatrixFiberGaussianChordRelativeBandTail.lean`
+now instantiates the two-sided conditional band for the literal initialized
+Gaussian chord.  It names the measurable fixed-block row variance, exact
+conditional mean, relative-energy chord endpoints, required centered radius,
+and exact Chernoff charge.  On an arbitrary measurable environment where the
+variance is positive and the radius and charge have given uniform bounds, the
+raw initialized chord deviates from its conditional mean with probability at
+most the environment-complement mass plus that charge.
+
+`ConditionalKernelParametricBandTail.lean` also now has a finite-kernel,
+real-valued transport theorem, so the existing real Chernoff inequalities are
+used directly rather than duplicated through `ENNReal` conversions.
+
+This leaves the essential analytic work explicit: construct the positive-
+variance environment from the sine-square profile, prove a useful common
+radius and charge there, handle the `V = 0` branch, and compare the
+conditional mean to the deterministic reference.  No source-grid budget,
+five-mode margin, stopped-GD estimate, or first-hitting theorem follows yet.
+
+Verification was restricted to the edited targets:
+
+```text
+lake build MMNNTrain.ConditionalKernelParametricBandTail
+lake build MMNNTrain.InitializationOuterFeatureMatrixFiberGaussianChordRelativeBandTail
+```
+
+The changed declaration audits found only Lean's standard axioms (`propext`,
+`Classical.choice`, and `Quot.sound`).
