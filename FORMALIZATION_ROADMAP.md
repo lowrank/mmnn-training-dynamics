@@ -7624,6 +7624,25 @@ for all four new files. Narrow audits checked their four declarations and
 found only `propext`, `Classical.choice`, and `Quot.sound`. The Lean source
 count is now 119,054; the end-to-end estimate remains 164,974--193,974 lines.
 
+### Implemented next: positive raw-PL relative-error selector
+
+`RawPLPositiveRelativeError.lean` completes the scalar rate selection step.
+For every strictly positive normalized raw coefficient, continuity at zero
+selects a strictly positive relative-residual tolerance below one for which
+the final factor `coefficient * (1 - relativeError)^2 - 2 * relativeError` is
+strictly positive. This avoids hard-coding an unnecessarily restrictive error
+fraction.
+
+This is not a residual estimate: it does not show the initialization or a
+stopped trajectory satisfies the selected relative-error event. The remaining
+work is analytic/probabilistic realization of that event and calibration of
+all tail and dynamics budgets.
+
+Its targeted Lean `4.34.0-rc2` source check and module build passed. A narrow
+audit checked its one declaration and found only `propext`, `Classical.choice`,
+and `Quot.sound`. The Lean source count is now 119,109; the end-to-end estimate
+remains 164,974--193,974 lines.
+
 Targeted Lean `4.34.0-rc2` source checks and module builds passed for exactly
 these two new modules.  A narrow audit checked two declarations and found only
 `propext`, `Classical.choice`, and `Quot.sound`.  The Lean source count is now

@@ -6210,6 +6210,19 @@ for all four files; their four declarations audit to only `propext`,
 `Classical.choice`, and `Quot.sound`. The current source count is 119,054
 lines; the end-to-end estimate remains 164,974--193,974 lines.
 
+## Positive raw-PL relative-error selector
+
+`RawPLPositiveRelativeError.lean` proves that every positive normalized raw
+coefficient admits a positive relative-residual tolerance below one with a
+strictly positive final PL factor. The proof selects a small positive error by
+continuity at zero.
+
+It does not establish the selected residual event at initialization or along
+the stopped trajectory. Its targeted Lean `4.34.0-rc2` source check and module
+build passed; its sole declaration audits to `propext`, `Classical.choice`,
+and `Quot.sound`. The current source count is 119,109 lines; the end-to-end
+estimate remains 164,974--193,974 lines.
+
 ## Common constant-mode entry-event probability ledger
 
 `InitializationConstantModeEntryEvent.lean` names the common accepted event:
