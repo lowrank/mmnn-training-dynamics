@@ -4571,3 +4571,33 @@ reference and the unconditional main theorem remain separate open inputs.
 After this milestone, the committed source inventory is **97,350**
 `MMNNTrain` lines, **186** facade lines, and **283** audit lines (**97,819
 Lean lines** total).
+
+## Uniform-block Gaussian-chord profile bridge milestone
+
+`InitializationUniformFixedBlockGaussianChordProfile.lean` packages the
+nonlinear conditional Gaussian product as an antitone scalar function of the
+empirical sine-square profile.  It transfers the compiled two-sided Hoeffding
+event to an explicit interval for the literal conditional mean, without a
+new derivative or Lipschitz estimate.
+
+For any actual outer row, the module also reuses the compiled raw same-row
+covariance reduction to prove that the deterministic Gaussian-chord reference
+kernel is exactly the initialization expectation of this profile.  This is an
+identity, not yet a concentration statement around that expectation.
+
+Only this newly added Lean `4.34.0-rc2` module was checked directly, and its
+axiom audit found only standard axioms:
+
+```sh
+lake env lean MMNNTrain/InitializationUniformFixedBlockGaussianChordProfile.lean
+```
+
+The remaining one-pair analytic task is to turn the profile interval into a
+tail around its exact expectation (the reference), with a quantitative bias
+or bounded-interval comparison.  A finite source-grid union, the compiled
+continuum transfer, and strict positivity of the reference remain separate
+required branches; the unconditional main theorem is still open.
+
+After this milestone, the committed source inventory is **97,530**
+`MMNNTrain` lines, **186** facade lines, and **283** audit lines (**97,999
+Lean lines** total).

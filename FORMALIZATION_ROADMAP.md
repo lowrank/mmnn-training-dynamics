@@ -55,7 +55,7 @@ recording precisely what they must prove.
 ## Line estimate and completion boundary
 
 This is a planning estimate, not evidence that the missing results hold.  The
-direct Lean sources currently total **96,296** lines, including the finite
+direct Lean sources currently total **97,530** lines, including the finite
 stopped-prefix, stopped-region, candidate-segment, and full-entry
 manuscript-budget closures.  Reusing the existing
 finite-dimensional, measure-theoretic, and calculus results in Mathlib, the
@@ -65,7 +65,7 @@ the population/empirical covariance and ridge comparison, 15--25k for the
 conditional all-order analytic field and outer response, 7.5--11.5k for the
 uniform stopped-ball half-descent/PL estimates, and 3--5k for scalar
 selections and final wiring.  Thus a realistic end-to-end development is
-approximately 140,600--165,800 lines before generated build artifacts.  This
+approximately 142,030--167,030 lines before generated build artifacts.  This
 estimate can fall only if a directly applicable Mathlib theorem or a prior
 verified module replaces one of those quantitative arguments; it must not be
 interpreted as progress toward the theorem.
@@ -5844,3 +5844,21 @@ with the exact averaged Gaussian-chord reference.  Once that one-pair kernel
 tail is exact, use a finite endpoint-grid union and the already compiled
 actual-kernel continuum modulus to control source integrals.  The final
 strict-positive reference certificate remains an independent required branch.
+
+### Uniform-block Gaussian-chord profile and reference bridge
+
+The conditional Gaussian product has now been packaged as an antitone scalar
+function of the literal empirical sine-square profile.  The existing
+two-sided profile Hoeffding tail therefore gives a checked interval for the
+actual conditional Gaussian-chord mean without proving a derivative bound.
+Moreover, reusing the already compiled raw same-row covariance identity shows
+that the deterministic Gaussian-chord reference is exactly the initialization
+expectation of that profile.
+
+The next economical gap is consequently precise: derive a one-pair tail
+around that expectation from the current profile interval, by proving the
+needed quantitative comparison of its endpoints with the exact expected
+profile.  No new conditional-law or covariance calculation is needed.  Only
+after that comparison should the work branch to a finite source-grid union and
+the existing continuum modulus; strict positivity of the deterministic
+reference is still a separate analytic certificate.
