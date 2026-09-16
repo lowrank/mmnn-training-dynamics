@@ -6061,6 +6061,18 @@ covariance, nor stopped-GD stability is supplied here.  Targeted source
 checks, the dependent build, and audits of all five declarations passed under
 Lean `4.34.0-rc2` with only standard axioms.
 
+`InitializationConstantModeTargetProjectionEvent.lean` fixes the compatible
+target-projection tolerance as `lambda / (4 + lambda)` and proves raw
+covariance failure lies in the union of the scalar covariance failure and the
+complement of that standard target-projection event.  The tail companion
+combines the union with the selected positive scalar covariance tail.  Hence
+the constant branch now charges its raw covariance failure by the existing
+one-coordinate scalar charge plus precisely the established target-projection
+failure event.  It does not estimate that event, prove a subunit budget, or
+address moving covariance or stopped dynamics.  Targeted source checks,
+module builds, and four-declaration axiom audits passed under Lean `4.34.0-rc2`
+using only standard axioms.
+
 ## Scalar constant-mode covariance lower tail
 
 `InitializationConstantModeDirectTail.lean` gives a shorter literal route
