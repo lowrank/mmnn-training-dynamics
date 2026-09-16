@@ -5200,3 +5200,38 @@ The changed declaration audit found only Lean's standard axioms (`propext`,
 After this milestone, the committed source inventory is **100,252**
 `MMNNTrain` lines, **186** facade lines, and **283** audit lines (**100,721
 Lean lines** total).
+
+## Actual row-Gram witness milestone
+
+`InitializationOuterFeatureMatrixFiberFivePopulationReferenceActualWitness.lean`
+now supplies a non-circular strict-reference bridge.  Each actual normalized
+five-by-five complete-row Gram entry is integrable, and the population
+reference is its unconditional entrywise expectation.  Therefore a
+positive-measure set on which the actual Gram determinant is positive makes
+the reference positive definite and gives a positive reference determinant.
+
+The bridge is specialized to the existing measurable
+`sourceTrigonometricFiveOutputAnalysisRowGramDetEvent delta`: a positive
+probability for its image under `nonAmplitudeEnvironmentTuple`, at any
+`delta > 0`, implies the positive deterministic reference determinant.  The
+proof uses the existing exact width-scaled actual-Gram identity, pointwise
+PSD, and Mathlib's integral positivity criterion; it assumes neither a
+reference determinant nor a determinant-stability neighborhood.
+
+This does not prove positive probability (or a subunit complement tail) for
+the raw row-Gram event.  It also proves no quantitative reference margin,
+parameter budget, stopped-ball dynamics estimate, or first-hitting theorem.
+
+Targeted Lean `4.34.0-rc2` verification passed:
+
+```sh
+lake env lean MMNNTrain/InitializationOuterFeatureMatrixFiberFivePopulationReferenceActualWitness.lean
+lake build MMNNTrain.InitializationOuterFeatureMatrixFiberFivePopulationReferenceActualWitness
+```
+
+The changed declaration audit found only Lean's standard axioms (`propext`,
+`Classical.choice`, and `Quot.sound`).
+
+After this milestone, the committed source inventory is **100,469**
+`MMNNTrain` lines, **186** facade lines, and **283** audit lines (**100,938
+Lean lines** total).

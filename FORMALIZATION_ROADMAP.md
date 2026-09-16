@@ -6141,3 +6141,23 @@ that complementary tail estimate, after which the existing determinant
 stability and compactified reference-tail conditions still require a concrete
 compatible parameter/probability budget.  The dynamics and first-hitting
 parts are untouched.
+
+### Actual row-Gram positivity witness
+
+The raw finite row-Gram event now also reaches strict positivity of the
+canonical reference without entering the circular reference-tail route.  The
+actual normalized complete-row Gram is width times the source trigonometric
+row Gram of the reassembled sample, and the canonical reference is its
+unconditional expectation.  Since each actual Gram is PSD, a positive-measure
+set on which its determinant is positive makes every nonzero five-mode
+quadratic form positive on a set of positive measure; the integral is then
+strictly positive.
+
+Consequently it is enough, for strict reference positivity alone, to prove
+positive probability for one explicit threshold event
+`sourceTrigonometricFiveOutputAnalysisRowGramDetEvent delta` under the
+non-amplitude environment law, with `delta > 0`.  This is the shared
+non-circular analytic target for the raw first-hitting probability ledger and
+the population-reference route.  It remains only an interface: no lower bound
+for that probability, quantitative determinant margin, compatible mesh/tail
+budget, or dynamic first-hitting closure is yet proved.
