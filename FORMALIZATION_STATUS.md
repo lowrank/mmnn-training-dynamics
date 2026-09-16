@@ -6141,6 +6141,21 @@ declaration and reported only `propext`, `Classical.choice`, and `Quot.sound`.
 The current `MMNNTrain` source count is 118,589 lines; the end-to-end estimate
 remains 164,974--193,974 lines.
 
+## Positive-reference raw-PL calibration
+
+`InitializationCauchyPositiveReferenceRawPLCalibration.lean` combines the
+small-tolerance selector with the two-row near-identity reference witness.
+For every positive centered target energy at width `2 + m` and rank `1 + s`,
+it selects a positive Cauchy tolerance with strictly positive half-reference
+determinant threshold and normalized raw-PL coefficient.
+
+The reference tolerance is still zero, so the result does not establish a
+useful concentration probability, residual event, or stopped-path estimate.
+Its targeted Lean `4.34.0-rc2` source check and module build passed; the local
+audit checked its sole declaration and found only `propext`, `Classical.choice`,
+and `Quot.sound`. The current `MMNNTrain` source count is 118,637 lines; the
+end-to-end estimate remains 164,974--193,974 lines.
+
 ## Common constant-mode entry-event probability ledger
 
 `InitializationConstantModeEntryEvent.lean` names the common accepted event:
