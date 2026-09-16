@@ -6330,6 +6330,34 @@ That bridge module alone was source-checked and built with Lean `4.34.0-rc2`;
 its sole declaration uses only `propext`, `Classical.choice`, and `Quot.sound`.
 No full-project build was run.
 
+`InitializationDirectTaylorTargetBasisTestActualBridge.lean` now takes the
+economical literal route one step further: on the same common environment and
+no-discarded-row event, it compares each raw initialized direct-Taylor Gram
+entry directly to the literal bounded actual target-test Gram entry.  Thus it
+does not introduce a separate random truncated-mean reference event.
+
+`InitializationDirectTaylorTargetBasisTestReferenceTransfer.lean` composes
+this pathwise comparison with the already verified unconditional bounded
+target-test population-reference tail.  Given an explicit scalar `C` that
+dominates every summed Taylor-entry cap, raw direct-Taylor reference failure
+and the corresponding determinant failure are contained in exactly three
+events: a common-environment failure, an outer-row truncation failure, or the
+bounded actual-test reference failure.  Its final theorem adds the existing
+three charges and the standard `2 x 2` determinant loss, so this route no
+longer assumes the formerly open truncated-mean reference-tail interface.
+
+This is not a quantitative closure of the manuscript theorem.  No supplied
+rate yet proves that `C` plus the bounded-reference tolerance leaves a
+positive determinant floor, or that the displayed charge is suitably small.
+The nonconstant reference floor is available from positive centered energy;
+the separate constant-target branch and the adaptive stopped-GD calibration
+remain open.
+
+Only these two edited Lean modules were source-checked and target-built with
+Lean `4.34.0-rc2`; their local axiom audit covered five declarations using
+only `propext`, `Classical.choice`, and `Quot.sound`.  No full-project build
+was run.
+
 `InitializationOuterFeatureMatrixFiberTargetBasisTestMean.lean` now gives the
 exact product-row mean of the bounded target-test Gram as one Gaussian-chord
 double integral, with the width normalization cancelled algebraically.  This

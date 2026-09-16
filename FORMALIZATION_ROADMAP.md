@@ -79,10 +79,24 @@ positive centered target energy at every width `2 + m` and rank `1 + s`.
 This route applies only to positive centered energy; the normalized
 constant-target branch needs a separate output-bias argument.
 
+The raw direct-Taylor determinant now reaches this same bounded deterministic
+reference without an assumed random-truncated-mean reference tail.
+`InitializationDirectTaylorTargetBasisTestActualBridge.lean` compares the
+literal raw Taylor Gram with the literal bounded actual-test Gram outside the
+existing common-environment and outer-row failures. The successor
+`InitializationDirectTaylorTargetBasisTestReferenceTransfer.lean` transfers
+the existing unconditional bounded-reference tail through that comparison and
+the finite `2 x 2` determinant stability bound. Its scalar `C` is explicitly
+required to dominate all four summed factorial Taylor caps. This is a valid
+tail reduction with no unproved mean-reference-tail charge, but its displayed
+cap and positive reference-margin premises are not yet calibrated to theorem
+scale: the open analytic work must make the determinant loss smaller than the
+margin while keeping the displayed charges small.
+
 ## Line estimate and completion boundary
 
 This is a planning estimate, not evidence that the missing results hold.  The
-direct Lean sources currently total **115,456** lines, including the finite
+direct Lean sources currently total **115,795** lines, including the finite
 stopped-prefix, stopped-region, candidate-segment, and full-entry
 manuscript-budget closures.  Reusing the existing
 finite-dimensional, measure-theoretic, and calculus results in Mathlib, the
