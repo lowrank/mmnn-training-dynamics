@@ -6941,6 +6941,16 @@ reference, but the Taylor-to-reference link still requires a truncation or
 integrable domination of the cumulative error; it does not establish strict
 positivity or select the Taylor order.
 
+`InitializationOuterFeatureMatrixFiberTargetBasisTestTruncation.lean` now
+matches the existing outer-weight indicator on the bounded actual-test
+summands.  The conditional Taylor-error cap consequently compares the two
+truncated row sums everywhere, including discarded rows where both indicators
+vanish.  The next economical step is mean-level rather than more pathwise
+algebra: prove integrable domination for these matched bounded sums, transfer
+the displayed cap through their product-row means, and then separately bound
+the actual-test truncation bias.  That work must retain the environment
+hypotheses and should not be confused with strict positivity or a tail bound.
+
 There is also a necessary quantifier correction before any positivity claim:
 at a prescribed finite Taylor order, a nonzero high-frequency trigonometric
 target can vanish against every Taylor-moment test.  The final determinant

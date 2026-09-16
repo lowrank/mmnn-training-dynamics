@@ -6201,6 +6201,22 @@ That bounded-test module was source- and target-checked with Lean `4.34.0-rc2`.
 Its audit covered three declarations using only `propext`, `Classical.choice`,
 and `Quot.sound`; no full-project build was run.
 
+`InitializationOuterFeatureMatrixFiberTargetBasisTestTruncation.lean` now
+applies the *same* outer-weight row indicator to the bounded actual-test Gram
+summand and its finite row sum.  Under the pre-existing bounded-environment
+hypotheses, the matched truncated Taylor and actual-test rows differ by the
+finite sum of their named deterministic Taylor-error caps.  Because both
+sides are zero on discarded rows, this is a global pathwise comparison, not
+one restricted to the no-row-failure event.  It still does not establish
+integrability or compare their truncated means, bound the truncation bias,
+make the environment likely, prove target-dependent positivity, or give a
+tail.
+
+Only this new truncation module and the edited bounded-test-mean module were
+source-checked and built with Lean `4.34.0-rc2`.  Their local audits covered,
+respectively, four and three declarations using only `propext`,
+`Classical.choice`, and `Quot.sound`; no full-project build was run.
+
 The target-basis representative module was checked with Lean `4.34.0-rc2`;
 its source check and module target passed, and the local audit covered six
 declarations using only `propext`, `Classical.choice`, and `Quot.sound`.  No

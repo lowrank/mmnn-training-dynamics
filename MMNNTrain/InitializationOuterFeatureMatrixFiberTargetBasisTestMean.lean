@@ -46,7 +46,8 @@ private theorem measurable_outerFeatureMatrixFiberRowTargetBasisTestCoefficient
   unfold outerFeatureMatrixFiberRowTestCoefficient
   exact hmeas.stronglyMeasurable.integral_prod_right'.measurable
 
-private theorem measurable_outerFeatureMatrixFiberTargetBasisTestGramEntrySummand
+/-- Each bounded target-basis test summand is Borel on its complete outer row. -/
+theorem measurable_outerFeatureMatrixFiberTargetBasisTestGramEntrySummand
     {n r : ℕ}
     (e : (Finset.univ \ initializationOuterFeatureCoordinates n r :
       Finset (InitializationCoordinate n r)) → ℝ)
