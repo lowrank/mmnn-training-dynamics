@@ -6095,10 +6095,19 @@ reusable analytic API is a finite-family bounded measurable representative,
 its conditional fiber mean/Gaussian-chord identity, and its population Fubini
 identity.  Only then can the two-target transfer be a short specialization.
 
-Only this edited Lean module was checked with Lean `4.34.0-rc2`; its source
-check and module target passed, and its local axiom audit reported only
-`propext`, `Classical.choice`, and `Quot.sound`.  No full-project build was
-run.
+`TargetCenteredBasisRepresentative.lean` now discharges exactly the
+representative prerequisite: it gives each of the two `Lp` basis coordinates a
+named Borel representative, proves almost-everywhere agreement, and supplies
+the uniform pointwise envelope
+`1 + coefficientSum + |cosine 0|`.  It does not supply the still-missing
+generic fiber-mean, Gaussian-chord, or population-Fubini theorem.
+
+The target-basis representative module was checked with Lean `4.34.0-rc2`;
+its source check and module target passed, and the local audit covered six
+declarations using only `propext`, `Classical.choice`, and `Quot.sound`.  No
+full-project build was run.  The preceding truncated-reference module was
+likewise source- and target-checked, with five declarations using only the
+same standard axioms.
 
 ## Direct-Taylor environment/row envelope bridge
 

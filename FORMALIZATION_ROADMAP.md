@@ -6865,6 +6865,14 @@ representatives, a conditional fiber-mean/Gaussian-chord theorem, and its
 population Fubini companion.  It will make the two-target reference a genuine
 specialization instead of duplicating the five-mode proof.
 
+That first prerequisite is now concrete:
+`TargetCenteredBasisRepresentative.lean` supplies a named Borel
+representative for each of `centeredTargetL2Basis`'s two coordinates, proves
+their almost-everywhere agreement with the `Lp` elements, and gives the common
+pointwise envelope `1 + coefficientSum + |cosine 0|`.  The remaining generic
+fiber-mean, Gaussian-chord, and population-Fubini components are still real
+analytic work, not consequences of this representative selection.
+
 There is also a necessary quantifier correction before any positivity claim:
 at a prescribed finite Taylor order, a nonzero high-frequency trigonometric
 target can vanish against every Taylor-moment test.  The final determinant
