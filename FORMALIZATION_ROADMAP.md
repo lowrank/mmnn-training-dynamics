@@ -6908,6 +6908,12 @@ inequality.  The next step is to sum this stated error over the finite rows;
 only after a compatible truncation/integrability argument may it be moved
 through a conditional or unconditional mean.
 
+On the existing common-environment and retained-row hypotheses, that named
+Taylor error is now bounded by the factorial
+`entryOuterFeatureDerivativeEnvelope` cap.  Thus the eventual truncated-mean
+comparison has an explicit conditional error scale; proving a high-probability
+common-environment event and making that scale small remain analytic work.
+
 `InitializationOuterFeatureMatrixFiberDirectTaylorActualRowComparison.lean`
 now performs that finite sum exactly, with a named per-row product-error
 envelope.  The remaining obstruction is analytic rather than algebraic: one

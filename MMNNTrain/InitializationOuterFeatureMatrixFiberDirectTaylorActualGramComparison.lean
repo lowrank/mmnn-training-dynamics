@@ -1,4 +1,5 @@
 import MMNNTrain.InitializationOuterFeatureMatrixFiberDirectTaylorActualBridge
+import MMNNTrain.InitializationOuterFeatureMatrixFiberDirectTaylorEnvironmentEnvelope
 import MMNNTrain.InitializationOuterFeatureMatrixFiberDirectTaylorHoeffding
 
 /-!
@@ -45,6 +46,65 @@ theorem outerFeatureMatrixFiberDirectTaylorCorrelationErrorEnvelope_nonneg
   apply mul_nonneg
   · exact div_nonneg (outerFeatureDerivativeEnvelope_nonneg _ _ _ _) (by positivity)
   · exact norm_nonneg _
+
+/-- On the existing bounded common-environment and retained-row hypotheses,
+the named Taylor error has the corresponding deterministic factorial cap. -/
+theorem outerFeatureMatrixFiberDirectTaylorCorrelationErrorEnvelope_le_of_environment_row_cap
+    {n r : ℕ}
+    (e : (Finset.univ \ initializationOuterFeatureCoordinates n r :
+      Finset (InitializationCoordinate n r)) → ℝ)
+    (target : RealTrigPolynomial) (M : ℕ) {W H : ℝ}
+    (hW : 0 ≤ W) (hH : 0 ≤ H)
+    (hfrequency : ∀ a : Fin n,
+      |e ⟨.innerFrequency a, by
+        simp [initializationOuterFeatureCoordinates, initializationOuterBiasCoordinates,
+          initializationOuterWeightCoordinates]⟩| ≤ 1)
+    (hhidden : ∀ a : Fin r, ∀ b : Fin n,
+      |e ⟨.hiddenWeight a b, by
+        simp [initializationOuterFeatureCoordinates, initializationOuterBiasCoordinates,
+          initializationOuterWeightCoordinates]⟩| ≤ H)
+    (i : Fin 2) (k : Fin n) (p : ℝ × (Fin r → ℝ))
+    (hp : p ∈ outerFeatureMatrixFiberOuterWeightRowGoodSet r W) :
+    target.outerFeatureMatrixFiberDirectTaylorCorrelationErrorEnvelope e M i k p ≤
+      (entryOuterFeatureDerivativeEnvelope n r W H (M + 1) / M.factorial) *
+        ‖target.centeredTargetL2Basis i‖ := by
+  unfold outerFeatureMatrixFiberDirectTaylorCorrelationErrorEnvelope
+  apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+  apply div_le_div_of_nonneg_right _ (by positivity)
+  apply outerFeatureDerivativeEnvelope_le_entryOuterFeatureDerivativeEnvelope _ _ hW hH
+  · intro a
+    change |nonAmplitudeEnvironmentLift n r
+      (nonAmplitudeEnvironmentTuple n r
+        (outerFeatureMatrixReassembly n r e (outerFeatureMatrixConstantRows p)))
+      (.innerFrequency a)| ≤ 1
+    have hnot : InitializationCoordinate.innerFrequency a ∉
+        initializationOutputAmplitudeCoordinates n r := by
+      simp [initializationOutputAmplitudeCoordinates]
+    rw [nonAmplitudeEnvironmentLift, dite_eq_right hnot]
+    exact hfrequency a
+  · intro l a
+    have hnotbad : p ∉ outerFeatureMatrixFiberOuterWeightRowBadSet r W := hp
+    have hlt : |p.2 a| < W := lt_of_not_ge fun ha ↦
+      hnotbad ((mem_outerFeatureMatrixFiberOuterWeightRowBadSet_iff r W p).mpr ⟨a, ha⟩)
+    change |nonAmplitudeEnvironmentLift n r
+      (nonAmplitudeEnvironmentTuple n r
+        (outerFeatureMatrixReassembly n r e (outerFeatureMatrixConstantRows p)))
+      (.outerWeight l a)| ≤ W
+    have hnot : InitializationCoordinate.outerWeight l a ∉
+        initializationOutputAmplitudeCoordinates n r := by
+      simp [initializationOutputAmplitudeCoordinates]
+    rw [nonAmplitudeEnvironmentLift, dite_eq_right hnot]
+    exact hlt.le
+  · intro a b
+    change |nonAmplitudeEnvironmentLift n r
+      (nonAmplitudeEnvironmentTuple n r
+        (outerFeatureMatrixReassembly n r e (outerFeatureMatrixConstantRows p)))
+      (.hiddenWeight a b)| ≤ H
+    have hnot : InitializationCoordinate.hiddenWeight a b ∉
+        initializationOutputAmplitudeCoordinates n r := by
+      simp [initializationOutputAmplitudeCoordinates]
+    rw [nonAmplitudeEnvironmentLift, dite_eq_right hnot]
+    exact hhidden a b
 
 /-- The literal direct-Taylor row correlation differs from its bounded test
 coordinate by its named factorial error budget. -/

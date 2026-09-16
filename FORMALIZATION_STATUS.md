@@ -6145,8 +6145,14 @@ This removes no tail or mean obligation: the new actual-test Gram has not
 been summed over rows, truncated, averaged, or identified with a deterministic
 population reference.
 
+The same module now also bounds that named Taylor error on the pre-existing
+common-environment and retained-outer-row hypotheses by the factorial
+`entryOuterFeatureDerivativeEnvelope` cap.  This is conditional deterministic
+control only: it supplies neither the common-environment probability nor a
+mean comparison by itself.
+
 That new module alone was source-checked and built with Lean `4.34.0-rc2`;
-its six declarations use only `propext`, `Classical.choice`, and `Quot.sound`.
+its seven declarations use only `propext`, `Classical.choice`, and `Quot.sound`.
 No full-project build was run.
 
 `InitializationOuterFeatureMatrixFiberDirectTaylorActualRowComparison.lean`
