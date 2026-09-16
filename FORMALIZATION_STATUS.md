@@ -6223,6 +6223,21 @@ build passed; its sole declaration audits to `propext`, `Classical.choice`,
 and `Quot.sound`. The current source count is 119,109 lines; the end-to-end
 estimate remains 164,974--193,974 lines.
 
+## Complete positive raw initial-PL scalar calibration
+
+`InitializationCauchyPositiveReferenceRawPLFullCalibration.lean` composes the
+positive Cauchy tolerance, positive tail split, and positive relative-error
+selectors. For positive centered target energy it selects all four positive
+parameters, with relative error below one and a strictly positive final raw
+initial-PL factor.
+
+This closes scalar selection only. The selected tail/residual events still
+need analytic probability estimates and their stopped-path transport remains
+unproved. Its targeted Lean `4.34.0-rc2` source check and module build passed;
+its sole declaration audits to `propext`, `Classical.choice`, and `Quot.sound`.
+The current source count is 119,145 lines; the end-to-end estimate remains
+164,974--193,974 lines.
+
 ## Common constant-mode entry-event probability ledger
 
 `InitializationConstantModeEntryEvent.lean` names the common accepted event:

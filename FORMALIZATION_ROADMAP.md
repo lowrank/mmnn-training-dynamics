@@ -7643,6 +7643,25 @@ audit checked its one declaration and found only `propext`, `Classical.choice`,
 and `Quot.sound`. The Lean source count is now 119,109; the end-to-end estimate
 remains 164,974--193,974 lines.
 
+### Implemented next: complete positive raw initial-PL scalar calibration
+
+`InitializationCauchyPositiveReferenceRawPLFullCalibration.lean` composes the
+positive Cauchy tolerance, positive `epsilon + rho` tail split, and positive
+relative-error selectors. For positive centered target energy, it selects all
+four positive parameters with relative error below one and a strictly positive
+final raw initial-PL factor. No free scalar sign or smallness premise remains
+in this finite two-row calibration.
+
+This does not realize the selected tail and residual events, prove their
+combined lower probability is useful, or transport the relative-residual
+estimate through the stopped trajectory. Those are the remaining substantive
+analytic/probabilistic and dynamics gaps.
+
+Its targeted Lean `4.34.0-rc2` source check and module build passed. A narrow
+audit checked its one declaration and found only `propext`, `Classical.choice`,
+and `Quot.sound`. The Lean source count is now 119,145; the end-to-end estimate
+remains 164,974--193,974 lines.
+
 Targeted Lean `4.34.0-rc2` source checks and module builds passed for exactly
 these two new modules.  A narrow audit checked two declarations and found only
 `propext`, `Classical.choice`, and `Quot.sound`.  The Lean source count is now
