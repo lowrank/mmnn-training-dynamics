@@ -4601,3 +4601,30 @@ required branches; the unconditional main theorem is still open.
 After this milestone, the committed source inventory is **97,530**
 `MMNNTrain` lines, **186** facade lines, and **283** audit lines (**97,999
 Lean lines** total).
+
+## Gaussian-chord reference tail milestone
+
+The same profile module now proves the missing fixed-pair centering result.
+It first establishes the reusable fact that a measurable `[0, C]` random
+variable which lies in `[a, b]` outside a bad event has expectation in
+`[a - C delta, b + C delta]` when that event has probability at most `delta`.
+For the Gaussian-chord profile, `C = 1 / 2`.
+
+Consequently the literal conditional Gaussian-chord mean has a checked strict
+tail around the deterministic averaged Gaussian-chord reference.  Its explicit
+radius is the nonlinear profile interval width plus half the already compiled
+two-sided Hoeffding charge.  This is a one-pair theorem for the conditional
+mean; it does not yet form a source-grid union, control the actual
+fixed-environment chord, establish reference positivity, or prove the main
+theorem.
+
+Only the edited Lean `4.34.0-rc2` module was checked directly, and its axiom
+audit found only standard axioms:
+
+```sh
+lake env lean MMNNTrain/InitializationUniformFixedBlockGaussianChordProfile.lean
+```
+
+After this milestone, the committed source inventory is **97,760**
+`MMNNTrain` lines, **186** facade lines, and **283** audit lines (**98,229
+Lean lines** total).

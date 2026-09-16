@@ -55,7 +55,7 @@ recording precisely what they must prove.
 ## Line estimate and completion boundary
 
 This is a planning estimate, not evidence that the missing results hold.  The
-direct Lean sources currently total **97,530** lines, including the finite
+direct Lean sources currently total **97,760** lines, including the finite
 stopped-prefix, stopped-region, candidate-segment, and full-entry
 manuscript-budget closures.  Reusing the existing
 finite-dimensional, measure-theoretic, and calculus results in Mathlib, the
@@ -65,7 +65,7 @@ the population/empirical covariance and ridge comparison, 15--25k for the
 conditional all-order analytic field and outer response, 7.5--11.5k for the
 uniform stopped-ball half-descent/PL estimates, and 3--5k for scalar
 selections and final wiring.  Thus a realistic end-to-end development is
-approximately 142,030--167,030 lines before generated build artifacts.  This
+approximately 142,260--167,260 lines before generated build artifacts.  This
 estimate can fall only if a directly applicable Mathlib theorem or a prior
 verified module replaces one of those quantitative arguments; it must not be
 interpreted as progress toward the theorem.
@@ -5862,3 +5862,22 @@ profile.  No new conditional-law or covariance calculation is needed.  Only
 after that comparison should the work branch to a finite source-grid union and
 the existing continuum modulus; strict positivity of the deterministic
 reference is still a separate analytic certificate.
+
+### Fixed-pair Gaussian-chord reference tail
+
+The one-pair centering gap is now closed.  A generic bounded-exceptional-set
+integral lemma shows that a `[0, C]` profile lying in `[a, b]` outside an event
+of probability at most `delta` has expectation in
+`[a - C delta, b + C delta]`.  Applied with `C = 1 / 2`, the exact
+reference-as-expectation identity centers the conditional Gaussian-chord
+profile at the deterministic reference.  The compiled strict tail has radius
+equal to the existing nonlinear profile interval width plus half the
+Hoeffding charge.
+
+The next economical branch is now finite-dimensional: take a finite source
+grid union of this literal one-pair tail and combine it with the existing
+continuum modulus.  That still controls the conditional mean profile rather
+than the actual fixed-environment chord, so the conditional Gaussian tail and
+the required source-test reassembly must be connected explicitly.  Strict
+positivity of the deterministic reference remains a separate analytic
+certificate.
