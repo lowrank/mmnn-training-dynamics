@@ -6706,3 +6706,14 @@ both sides of the raw entry around its truncated fiber mean.  The outstanding
 analytic condition is now precisely the supplied interval bound; no global
 boundedness is being assumed.  Targeted file-level and module-target Lean
 verification now pass, with only standard axioms in the local audit.
+
+### Completed substep: direct-Taylor Gram-summand envelope
+
+`InitializationOuterFeatureMatrixFiberDirectTaylorSummandEnvelope.lean`
+packages the two literal correlation envelopes and the source normalization
+into one nonnegative summand envelope.  Capping that
+quantity on the retained outer-weight rows yields exactly the symmetric
+interval needed by the verified truncated-entry tail.  The cap itself is not
+yet derived from the common environment.  Targeted file-level and module-
+target Lean verification now pass, and the local audit reports only standard
+axioms.

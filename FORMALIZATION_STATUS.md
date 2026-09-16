@@ -6135,6 +6135,23 @@ The local axiom audit checked both declarations and found only `propext`,
 explicit: proving that interval from a common-environment derivative envelope
 remains the actual analytic gap.
 
+## Direct-Taylor Gram-summand envelope milestone
+
+`InitializationOuterFeatureMatrixFiberDirectTaylorSummandEnvelope.lean`
+multiplies the two proven correlation envelopes and derives the symmetric
+summand interval consumed by the outer-weight-truncated tail.
+
+Targeted Lean `4.34.0-rc2` verification passed:
+
+```text
+lake env lean MMNNTrain/InitializationOuterFeatureMatrixFiberDirectTaylorSummandEnvelope.lean
+lake build MMNNTrain.InitializationOuterFeatureMatrixFiberDirectTaylorSummandEnvelope
+```
+
+The local axiom audit checked all four declarations and found only `propext`,
+`Classical.choice`, and `Quot.sound`.  It does not claim a common-environment
+cap for that envelope.
+
 ## Four-entry raw direct-Taylor determinant-tail reduction
 
 `FiniteTwoGramEntrywiseUnion.lean` supplies the exact four-event union bound
