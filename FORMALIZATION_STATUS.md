@@ -6185,6 +6185,23 @@ lake build MMNNTrain.InitializationOuterFeatureMatrixFiberDirectTaylorOuterWeigh
 The local axiom audit checked both declarations and found only `propext`,
 `Classical.choice`, and `Quot.sound`.
 
+## Simultaneous direct-Taylor fiber-Gram tail milestone
+
+`InitializationOuterFeatureMatrixFiberDirectTaylorOuterWeightFourEntryTail.lean`
+reuses the existing four-entry union bound to control the complete two-by-two
+raw fiber Gram around its exact truncated mean, conditionally on the common
+summand-envelope cap.
+
+Targeted Lean `4.34.0-rc2` verification passed:
+
+```text
+lake env lean MMNNTrain/InitializationOuterFeatureMatrixFiberDirectTaylorOuterWeightFourEntryTail.lean
+lake build MMNNTrain.InitializationOuterFeatureMatrixFiberDirectTaylorOuterWeightFourEntryTail
+```
+
+The local axiom audit checked all three declarations and found only `propext`,
+`Classical.choice`, and `Quot.sound`.
+
 ## Four-entry raw direct-Taylor determinant-tail reduction
 
 `FiniteTwoGramEntrywiseUnion.lean` supplies the exact four-event union bound

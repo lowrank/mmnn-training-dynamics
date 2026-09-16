@@ -6737,3 +6737,14 @@ the economy point at which the pre-existing four-entry `2 x 2` union lemma
 can be reused without proving another matrix concentration theorem.  Targeted
 file-level and module-target Lean verification now pass, with only standard
 axioms in the local audit.
+
+### Completed substep: simultaneous direct-Taylor fiber-Gram tail
+
+`InitializationOuterFeatureMatrixFiberDirectTaylorOuterWeightFourEntryTail.lean`
+feeds the four scalar absolute tails into the existing `2 x 2` entrywise union
+theorem.  Its center is explicitly the
+truncated fiber mean matrix, not yet a deterministic reference.  Thus the
+remaining main analytic task is unchanged: control that environment-dependent
+center and verify its common-environment envelope cap on a high-probability
+event.  Targeted file-level and module-target Lean verification now pass, and
+the local audit reports only standard axioms.
