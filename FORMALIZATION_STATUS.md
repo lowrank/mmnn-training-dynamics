@@ -6034,6 +6034,30 @@ lake build MMNNTrain.InitializationOuterFeatureMatrixFiberDirectTaylorCoefficien
 The local axiom audit checked all seven declarations and found only
 `propext`, `Classical.choice`, and `Quot.sound`.
 
+## Direct-Taylor fixed-fiber Hoeffding milestone
+
+`InitializationOuterFeatureMatrixFiberDirectTaylorHoeffding.lean` now turns
+the literal row factorization into a fixed-common-environment concentration
+theorem.  It defines the exact direct-Taylor Gram row summand, product-fiber
+mean, and centered deviation; identifies the reassembled target-Gram entry
+with that sum; and proves its complete-row measurability and independence.
+
+For any supplied interval `[a,b]` containing every complete-row summand, the
+file proves both centered Hoeffding tails with the exact finite variance proxy
+`sum_k boundedIntervalSubgaussianVariance a b`.  The interval premise is
+essential: direct-Taylor correlations are unbounded, so no unconditional
+entrywise rate or deterministic reference is asserted here.
+
+Targeted Lean `4.34.0-rc2` verification passed:
+
+```text
+lake env lean MMNNTrain/InitializationOuterFeatureMatrixFiberDirectTaylorHoeffding.lean
+lake build MMNNTrain.InitializationOuterFeatureMatrixFiberDirectTaylorHoeffding
+```
+
+The local axiom audit checked all ten declarations and found only `propext`,
+`Classical.choice`, and `Quot.sound`.
+
 ## Four-entry raw direct-Taylor determinant-tail reduction
 
 `FiniteTwoGramEntrywiseUnion.lean` supplies the exact four-event union bound

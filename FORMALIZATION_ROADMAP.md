@@ -6642,3 +6642,18 @@ positive-Laplace argument.  It gives no boundedness, deterministic reference,
 or tail estimate, and it does not touch adaptive stopped-GD stability.
 Targeted file-level and module-target Lean verification now passes, and the
 local audit reports only standard axioms.
+
+### Completed substep: direct-Taylor fixed-fiber Hoeffding reduction
+
+`InitializationOuterFeatureMatrixFiberDirectTaylorHoeffding.lean` now gives
+the exact concentration layer on the complete-outer-row product fiber.  It
+reuses the literal row law and generic finite Hoeffding theorem to control
+both centered deviations of each raw two-coordinate direct-Taylor Gram entry,
+provided the row summand lies in a supplied interval `[a,b]`.
+
+The bound is intentionally explicit rather than hidden: Taylor correlations
+are unbounded, so the remaining analytic task is to prove a useful row-local
+bound or truncation estimate and then control the associated truncation error.
+Only after that may these entry tails be combined with the existing four-entry
+determinant union and a deterministic two-by-two reference.  Adaptive
+stopped-GD stability remains a separate final branch.
