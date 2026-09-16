@@ -6030,6 +6030,14 @@ Targeted Lean `4.34.0-rc2` source checks and module builds passed for both
 new files.  The narrow axiom audit covered their four declarations and found
 only `propext`, `Classical.choice`, and `Quot.sound`.
 
+`InitializationConstantModeRawResidualProbability.lean` also exports the
+same ledger as a lower bound for the complement of the raw covariance bad
+event.  Its lower probability is exactly one minus the scalar-tail charge and
+the named relative-residual charge; the result deliberately may be vacuous
+until those charges are quantitatively controlled.  The targeted source
+check, module build, and one-declaration axiom audit passed under Lean
+`4.34.0-rc2`, with only `propext`, `Classical.choice`, and `Quot.sound`.
+
 ## Scalar constant-mode covariance lower tail
 
 `InitializationConstantModeDirectTail.lean` gives a shorter literal route
