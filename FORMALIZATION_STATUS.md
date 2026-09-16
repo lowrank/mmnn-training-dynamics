@@ -5302,3 +5302,41 @@ The changed declaration audit found only Lean's standard axioms (`propext`,
 After this milestone, the committed source inventory is **100,697**
 `MMNNTrain` lines, **186** facade lines, and **283** audit lines (**101,166
 Lean lines** total).
+
+## Interior raw row-Gram witness milestone
+
+`InitializationRawSupport.lean` now proves the support facts that the
+qualitative raw-witness route actually consumes.  Every compact coordinate in
+the interior of its uniform law is supported, every coordinate of a
+nondegenerate Gaussian is supported, finite supported products are supported,
+and continuous images preserve supported points.  Hence an initialization
+tuple whose inner frequencies and phases lie in `(-1, 1)` and whose outer
+biases lie in `(-pi, pi)` has a supported non-amplitude environment.
+
+`InitializationTrigonometricFiveGramRawWitness.lean` therefore removes the
+remaining abstract support premise: any such interior tuple with positive raw
+five-row Gram determinant gives strict positivity of the canonical
+five-mode population-reference determinant.  Gaussian weights, biases, and
+amplitudes require no artificial interior restriction.
+
+This is a qualitative reduction only.  It does not construct the required
+interior tuple, prove its raw determinant positive, quantify a determinant
+margin or probability, prove reference convergence, or establish the
+first-hitting dynamics.  Those remain distinct prerequisites for the main
+theorem.
+
+Targeted Lean `4.34.0-rc2` verification passed:
+
+```sh
+lake env lean MMNNTrain/InitializationRawSupport.lean
+lake build MMNNTrain.InitializationRawSupport
+lake env lean MMNNTrain/InitializationTrigonometricFiveGramRawWitness.lean
+lake build MMNNTrain.InitializationTrigonometricFiveGramRawWitness
+```
+
+The changed declaration audits found only Lean's standard axioms (`propext`,
+`Classical.choice`, and `Quot.sound`).
+
+After this milestone, the committed source inventory is **100,858**
+`MMNNTrain` lines, **186** facade lines, and **283** audit lines (**101,327
+Lean lines** total).

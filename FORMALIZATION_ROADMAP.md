@@ -6196,3 +6196,22 @@ does not yield a quantitative probability, determinant margin, tail,
 reference-convergence, or stopped-dynamics estimate.  Producing that supported
 witness (or a literal subunit raw-tail estimate) remains the next analytic
 obligation.
+
+### Interior raw witness support closure
+
+The support side of that witness has now been discharged for the literal
+finite-product initialization law.  Interior points of both compact uniform
+coordinates, all points of every nondegenerate Gaussian coordinate, their
+finite product, and the continuous non-amplitude projection are handled in
+`InitializationRawSupport.lean`.  Consequently an explicit tuple with inner
+frequencies and phases in `(-1, 1)`, outer biases in `(-pi, pi)`, and positive
+raw five-row determinant immediately supplies the supported witness required
+by the preceding reduction.
+
+This is intentionally not a positivity proof.  The economical next analytic
+target is a concrete interior parameter tuple whose five output features have
+linearly independent trigonometric analysis rows (for example, a controlled
+near-identity hidden curve and five outer sine phases).  That construction
+must still prove a nonzero raw determinant in Lean.  Quantitative tail,
+reference-convergence, mesh-budget, and stopped-GD obligations remain
+independent after the qualitative witness is obtained.

@@ -1,4 +1,5 @@
 import MMNNTrain.InitializationOuterFeatureMatrixFiberFivePopulationReferenceActualWitness
+import MMNNTrain.InitializationRawSupport
 import Mathlib.MeasureTheory.Integral.Bochner.Set
 import Mathlib.MeasureTheory.Measure.Support
 
@@ -143,6 +144,20 @@ theorem det_initializationOuterFeatureMatrixFiberFivePopulationReference_pos_of_
       hsupport hdet
   exact det_initializationOuterFeatureMatrixFiberFivePopulationReference_pos_of_map_rowGramDetEvent
     hn hdelta hmeasure
+
+/-- An interior raw determinant witness already gives strict positivity of
+the canonical population reference; its support is automatic from the exact
+finite product law. -/
+theorem det_initializationOuterFeatureMatrixFiberFivePopulationReference_pos_of_interior_rowGram
+    {n r : ℕ} (hn : n ≠ 0) (hr : r ≠ 0) {z : InitializationCoordinate n r → ℝ}
+    (hfrequency : ∀ j, z (.innerFrequency j) ∈ Set.Ioo (-1 : ℝ) 1)
+    (hphase : ∀ j, z (.innerPhase j) ∈ Set.Ioo (-1 : ℝ) 1)
+    (houterBias : ∀ k, z (.outerBias k) ∈ Set.Ioo (-Real.pi) Real.pi)
+    (hdet : 0 < (RealTrigPolynomial.sourceTrigonometricFiveOutputAnalysisRowGram
+      (nonAmplitudeEnvironmentTuple n r z)).det) :
+    0 < (initializationOuterFeatureMatrixFiberFivePopulationReference n r).det := by
+  exact det_initializationOuterFeatureMatrixFiberFivePopulationReference_pos_of_supported_rowGram
+    hn (mem_support_nonAmplitudeEnvironmentTuple hn hr hfrequency hphase houterBias) hdet
 
 end
 
