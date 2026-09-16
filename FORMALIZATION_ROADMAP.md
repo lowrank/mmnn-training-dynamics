@@ -6557,3 +6557,19 @@ therefore explicit: the profile deviation must lie strictly below
 global closure: a numerical determinant lower rate and a compatible mesh/rank
 calibration are still needed to prove a subunit probability, and target-entry
 plus adaptive stopped-GD estimates remain independent obligations.
+
+### Completed substep: explicit-margin residual-shell assembly
+
+The explicit five-Gram margin is now connected all the way to the existing
+full-entry covariance residual shell.  Reusing the source-determinant bridge
+and the `ENNReal` small-ball ledger eliminates the qualitative
+determinant-continuity hypothesis from that path.  At widths `5 + m` and ranks
+`1 + s`, the established qualitative reference positivity selects half the
+reference determinant, the retained margin's one-tenth epsilon, and a
+positive covariance scale automatically.
+
+This does not assert that the resulting lower probability is positive.  Its
+remaining scalar assumption is the explicit profile slack below
+`d / (10 (5 n)^4)`, which still requires a quantitative determinant rate
+compatible with the mesh, rank, and profile parameters.  The target-entry and
+adaptive stopped-GD portions of the manuscript theorem remain untouched.

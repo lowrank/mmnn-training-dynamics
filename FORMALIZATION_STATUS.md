@@ -6010,6 +6010,34 @@ lake build MMNNTrain.InitializationOuterFeatureMatrixFiberGaussianChordRelativeB
 The local axiom audit checked the module's four public declarations and found
 only `propext`, `Classical.choice`, and `Quot.sound`.
 
+## Explicit-margin full-entry residual shell
+
+`InitializationTrigonometricFiveCovarianceRelativeBandExplicitMargin.lean`
+threads the explicit determinant-derived five-Gram margin through the existing
+source-determinant and covariance small-ball bridges.  Its generic theorem
+uses a reference lower bound `d` and the explicit profile slack to produce the
+literal full-entry residual-shell lower probability, with no qualitative
+determinant-stability (`hstable`) input.
+
+For each width `5 + m` and rank `1 + s`, a second theorem uses the already
+proved qualitative reference positivity to select `d = det(reference) / 2`,
+the positive margin slack `epsilon = gamma / 10`, and a positive covariance
+scale.  Thus determinant positivity, margin nonnegativity, and the
+small-ball-scale inequality are no longer caller hypotheses on this route.
+The essential remaining hypothesis is the displayed explicit profile slack;
+there is still no quantitative determinant rate, subunit probability ledger,
+target-entry estimate, or uniform stopped-GD theorem.
+
+Targeted Lean `4.34.0-rc2` verification passed:
+
+```text
+lake env lean MMNNTrain/InitializationTrigonometricFiveCovarianceRelativeBandExplicitMargin.lean
+lake build MMNNTrain.InitializationTrigonometricFiveCovarianceRelativeBandExplicitMargin
+```
+
+The local axiom audit checked both declarations and found only `propext`,
+`Classical.choice`, and `Quot.sound`.
+
 ## Explicit determinant-derived relative-band margin
 
 `InitializationOuterFeatureMatrixFiberGaussianChordRelativeBandExplicitMargin.lean`
