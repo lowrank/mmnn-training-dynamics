@@ -96,6 +96,27 @@ theorem uniformFixedBlockGaussianChordConditionalMean_eq_half_of_rowVariance_eq_
       x y u hvariance]
   simp
 
+/-- A zero-variance fiber has no positive centered Gaussian-chord deviation. -/
+theorem uniformFixedBlockGaussianChordConditionalKernel_absTail_measureReal_eq_zero
+    {n r : ℕ} (x y epsilon : ℝ) (u : UniformFixedBlock n)
+    (hepsilon : 0 ≤ epsilon)
+    (hvariance : uniformFixedBlockGaussianChordRowVariance n x y u = 0) :
+    (uniformFixedBlockGaussianChordConditionalKernel n r x y u).real
+      {t | epsilon < |t - uniformFixedBlockGaussianChordConditionalMean n r x y u|} = 0 := by
+  rw [uniformFixedBlockGaussianChordConditionalKernel_eq_dirac_half_of_rowVariance_eq_zero
+    x y u hvariance,
+    uniformFixedBlockGaussianChordConditionalMean_eq_half_of_rowVariance_eq_zero x y u hvariance,
+    Measure.real]
+  have hset : MeasurableSet {t : ℝ | epsilon < |t - 1 / 2|} := by
+    change MeasurableSet ((fun t : ℝ ↦ |t - 1 / 2|) ⁻¹' Set.Ioi epsilon)
+    exact MeasurableSet.preimage measurableSet_Ioi
+      (continuous_abs.measurable.comp (measurable_id.sub measurable_const))
+  rw [Measure.dirac_apply' _ hset]
+  have hnot : (1 / 2 : ℝ) ∉ {t | epsilon < |t - 1 / 2|} := by
+    simpa using (not_lt_of_ge hepsilon)
+  rw [Set.indicator_of_notMem hnot]
+  simp
+
 end
 
 end MMNNTrain

@@ -6331,3 +6331,12 @@ hidden-coordinate chords vanish, the conditional Gaussian-chord law is
 `dirac (1 / 2)`, and its conditional mean is `1 / 2`, with no division by
 `V`.  The existing independent Hoeffding profile tail can then supply the
 common-block layer before the finite source-grid union resumes.
+
+The two branches are now joined in one transport theorem.  For any measurable
+positive-variance environment `A` on which the relative-band radius and
+charge are uniform, the raw centered tail charges only
+`(A union {V = 0})ᶜ` plus the Chernoff charge.  Thus exact degenerate fibers
+are not incorrectly treated as bad environment mass.  The next genuine
+analytic step is still to define `A` from the empirical sine-square profile
+and prove quantitative radius and charge bounds there; only then can its
+complement be controlled by the existing profile concentration theorem.

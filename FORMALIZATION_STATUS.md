@@ -5612,3 +5612,38 @@ lake build MMNNTrain.InitializationOuterFeatureMatrixFiberGaussianChordZeroVaria
 
 The local axiom audit checked its three declarations and found only Lean's
 standard axioms (`propext`, `Classical.choice`, and `Quot.sound`).
+
+## Zero-aware relative-band Gaussian-chord transport milestone
+
+`ConditionalKernelParametricBandTail.lean` now also provides a direct
+fiber-centered-tail transport interface.  The new
+`InitializationOuterFeatureMatrixFiberGaussianChordRelativeBandZeroVariance.lean`
+uses it to join the existing positive-variance relative Chernoff band with
+the exact zero-variance Dirac fiber.  At every positive-variance fiber, the
+named relative band bounds the centered tail directly; at `V = 0`, that tail
+is exactly zero for every nonnegative radius.
+
+Consequently, for any measurable positive-variance good set `A` with a
+uniform radius and Chernoff charge, the initialized raw chord tail charges
+only the pushforward mass of `(A union {V = 0})ᶜ`, plus the charge.  This is a
+strictly sharper proof boundary than charging all of `Aᶜ`: degenerate fibers
+are no longer counted as failures.
+
+The theorem does not yet construct `A`, bound the surviving positive-variance
+complement, compare conditional means with the deterministic reference, or
+form a source-grid union.  It therefore supplies an exact case split for the
+analytic tail but does not prove a reference-centered covariance estimate,
+a five-mode margin, stopped-GD control, or the unconditional first-hitting
+theorem.
+
+Verification was restricted to edited Lean targets:
+
+```text
+lake build MMNNTrain.ConditionalKernelParametricBandTail
+lake build MMNNTrain.InitializationOuterFeatureMatrixFiberGaussianChordZeroVariance
+lake build MMNNTrain.InitializationOuterFeatureMatrixFiberGaussianChordRelativeBandZeroVariance
+```
+
+Local axiom audits checked four generic declarations, four zero-fiber
+declarations, and two synthesis declarations; all use only Lean's standard
+axioms (`propext`, `Classical.choice`, and `Quot.sound`).
