@@ -10,7 +10,7 @@ only on rank and the relative error.
 
 namespace MMNNTrain
 
-open MeasureTheory ProbabilityTheory Set
+open Filter Topology MeasureTheory ProbabilityTheory Set
 
 noncomputable section
 
@@ -64,6 +64,55 @@ theorem uniformFixedBlockGaussianChordRelativeBandUniversalCharge_nonneg
   apply add_nonneg <;> apply mul_nonneg
   all_goals first | exact (Real.exp_pos _).le |
     exact Finset.prod_nonneg fun _ _ ↦ inv_nonneg.mpr (Real.sqrt_nonneg _)
+
+/-- At every fixed relative tolerance in `(0, 1)`, the variance-free
+relative-band Chernoff charge vanishes as the hidden rank tends to infinity. -/
+theorem tendsto_uniformFixedBlockGaussianChordRelativeBandUniversalCharge_zero
+    (delta : ℝ) (hdelta : 0 < delta) (hdelta_lt_one : delta < 1) :
+    Tendsto (fun r : ℕ ↦ uniformFixedBlockGaussianChordRelativeBandUniversalCharge r delta)
+      atTop (𝓝 0) := by
+  let plus : ℝ := Real.exp (-delta / 2) * Real.sqrt (1 + delta)
+  let minus : ℝ := Real.exp (delta / 2) * Real.sqrt (1 - delta)
+  have hplus_nonneg : 0 ≤ plus := by positivity
+  have hminus_nonneg : 0 ≤ minus := by positivity
+  have hsqrt_plus : Real.sqrt (1 + delta) < Real.exp (delta / 2) := by
+    rw [Real.exp_half]
+    exact Real.sqrt_lt_sqrt (by linarith) (by
+      simpa [add_comm] using Real.add_one_lt_exp (ne_of_gt hdelta))
+  have hsqrt_minus : Real.sqrt (1 - delta) < Real.exp (-delta / 2) := by
+    rw [Real.exp_half]
+    apply Real.sqrt_lt_sqrt (by linarith)
+    have h := Real.add_one_lt_exp (neg_ne_zero.mpr (ne_of_gt hdelta))
+    nlinarith
+  have hplus_lt_one : plus < 1 := by
+    calc
+      plus < Real.exp (-delta / 2) * Real.exp (delta / 2) := by
+        dsimp only [plus]
+        gcongr
+      _ = 1 := by rw [← Real.exp_add]; ring_nf; simp
+  have hminus_lt_one : minus < 1 := by
+    calc
+      minus < Real.exp (delta / 2) * Real.exp (-delta / 2) := by
+        dsimp only [minus]
+        gcongr
+      _ = 1 := by rw [← Real.exp_add]; ring_nf; simp
+  have hformula : ∀ r : ℕ,
+      uniformFixedBlockGaussianChordRelativeBandUniversalCharge r delta = plus ^ r + minus ^ r := by
+    intro r
+    unfold uniformFixedBlockGaussianChordRelativeBandUniversalCharge
+    dsimp only [plus, minus]
+    rw [show -(delta * (r : ℝ) / 2) = (r : ℝ) * (-delta / 2) by ring]
+    rw [Real.exp_nat_mul]
+    rw [show delta * (r : ℝ) / 2 = (r : ℝ) * (delta / 2) by ring]
+    rw [Real.exp_nat_mul]
+    simp only [Finset.prod_const, Finset.card_univ, Fintype.card_fin]
+    rw [show 1 / (1 + delta) = (1 + delta)⁻¹ by field_simp]
+    rw [show 1 / (1 - delta) = (1 - delta)⁻¹ by field_simp]
+    simp only [Real.sqrt_inv, inv_inv]
+    rw [mul_pow, mul_pow]
+  rw [tendsto_congr hformula]
+  simpa using (tendsto_pow_atTop_nhds_zero_of_lt_one hplus_nonneg hplus_lt_one).add
+    (tendsto_pow_atTop_nhds_zero_of_lt_one hminus_nonneg hminus_lt_one)
 
 /-- After the positive and zero fibers are joined, only the relative-band
 radius remains an environment-dependent hypothesis. -/

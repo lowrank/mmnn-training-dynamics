@@ -6375,3 +6375,19 @@ hypothesis.  The next economic step is a usable numerical rank/error/profile/
 mesh calibration, followed by a proof that the resulting exact charge is
 subunit and fits a quantitative determinant margin.  Adaptive stopped
 dynamics and the final theorem remain independent open obligations.
+
+### Completed substep: rank-only Chernoff calibration
+
+For each fixed `0 < delta < 1`, the exact variance-free relative-band
+Chernoff charge now tends to zero with hidden rank.  Its two products reduce
+to geometric bases
+`exp (-delta / 2) * sqrt (1 + delta)` and
+`exp (delta / 2) * sqrt (1 - delta)`, both strictly below one by
+`1 + t < exp t`.  This makes it legitimate to choose a large rank against
+any fixed finite multiplier.
+
+The remaining calibration is genuinely joint: mesh resolution changes the
+finite-grid multiplier, `eta` trades Hoeffding decay against the proved
+`eta / (18 * n)` profile radius, and the acceptable deviation is controlled
+by a still-quantitative determinant margin.  The rank-decay fact alone is
+not a proof that the full failure charge is subunit.

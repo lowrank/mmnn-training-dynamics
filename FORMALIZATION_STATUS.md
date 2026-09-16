@@ -5857,3 +5857,30 @@ lake build MMNNTrain.InitializationOuterFeatureMatrixFiberGaussianChordRelativeB
 Local axiom audits checked four public declarations in the radius-envelope
 module and eight in the mesh/five-Gram module; all use only `propext`,
 `Classical.choice`, and `Quot.sound`.
+
+## Relative-band rank-charge decay milestone
+
+`InitializationOuterFeatureMatrixFiberGaussianChordRelativeBandCharge.lean`
+now proves that, for every fixed `0 < delta < 1`, the variance-free
+two-sided relative-band Chernoff charge tends to zero as hidden rank tends to
+infinity.  The proof rewrites the charge as the sum of two geometric
+sequences.  Their bases are respectively
+`exp (-delta / 2) * sqrt (1 + delta)` and
+`exp (delta / 2) * sqrt (1 - delta)`; the strict tangent inequality for `exp` makes both
+strictly smaller than one.
+
+This discharges the rank-only portion of scalar calibration.  It does not
+select a rank compatible with the source-mesh cardinality, the profile
+Hoeffding term and its `eta / n` radius cost, or a quantitative determinant
+margin.  It therefore does not prove a subunit probability budget or the
+manuscript's main theorem.
+
+Targeted Lean `4.34.0-rc2` verification passed:
+
+```text
+lake env lean MMNNTrain/InitializationOuterFeatureMatrixFiberGaussianChordRelativeBandCharge.lean
+lake build MMNNTrain.InitializationOuterFeatureMatrixFiberGaussianChordRelativeBandCharge
+```
+
+The local axiom audit covers the module's five public declarations and finds
+only `propext`, `Classical.choice`, and `Quot.sound`.
