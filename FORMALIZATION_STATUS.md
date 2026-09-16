@@ -6010,6 +6010,31 @@ lake build MMNNTrain.InitializationOuterFeatureMatrixFiberGaussianChordRelativeB
 The local axiom audit checked the module's four public declarations and found
 only `propext`, `Classical.choice`, and `Quot.sound`.
 
+## Direct-Taylor environment/row envelope bridge
+
+`InitializationOuterFeatureMatrixFiberDirectTaylorEnvironmentEnvelope.lean`
+now proves the missing deterministic analytic bridge for the direct-Taylor
+fiber route.  If the common environment bounds every inner frequency by one
+and every hidden weight by `H`, then each row retained by the existing
+outer-weight cap `W` has its named direct-Taylor correlation envelope bounded
+by the finite `entryOuterFeatureDerivativeEnvelope n r W H (M + 1)` formula.
+
+This is a conditional envelope theorem, not a common-environment probability
+bound.  The next required composition is to turn its two correlation caps
+into a uniform Gram-summand cap, feed that into the already verified
+four-entry tail, and then prove both a high-probability environment event and
+a deterministic-reference comparison for the truncated fiber mean.
+
+Targeted Lean `4.34.0-rc2` verification passed:
+
+```text
+lake env lean MMNNTrain/InitializationOuterFeatureMatrixFiberDirectTaylorEnvironmentEnvelope.lean
+lake build MMNNTrain.InitializationOuterFeatureMatrixFiberDirectTaylorEnvironmentEnvelope
+```
+
+The local axiom audit checked its declaration and found only `propext`,
+`Classical.choice`, and `Quot.sound`.
+
 ## Direct-Taylor complete-row factorization milestone
 
 `InitializationOuterFeatureMatrixFiberDirectTaylorCoefficient.lean` is now

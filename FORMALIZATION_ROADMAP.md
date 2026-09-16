@@ -6748,3 +6748,29 @@ remaining main analytic task is unchanged: control that environment-dependent
 center and verify its common-environment envelope cap on a high-probability
 event.  Targeted file-level and module-target Lean verification now pass, and
 the local audit reports only standard axioms.
+
+### Completed substep: direct-Taylor environment/row envelope bridge
+
+`InitializationOuterFeatureMatrixFiberDirectTaylorEnvironmentEnvelope.lean`
+now derives the analytic premise previously left open by the outer-weight
+truncation tail.  On a common environment with unit-bounded inner frequencies
+and hidden weights bounded by `H`, every row in the existing outer-weight good
+set has direct-Taylor correlation envelope at most
+
+```text
+(1 + entryOuterFeatureDerivativeEnvelope n r W H (M + 1) / M.factorial)
+  * ‖target.centeredTargetL2Basis i‖.
+```
+
+The proof reuses `outerFeatureDerivativeEnvelope_le_entryOuterFeatureDerivativeEnvelope`
+and the already charged outer-weight good set; it does not add a full-entry or
+global Cauchy event.  Consequently it is the economical common-environment /
+row-local bridge for the existing truncated Hoeffding tail.
+
+What remains is not cosmetic: combine the two correlation caps into one
+uniform Gram-summand cap, establish a measurable common-environment event
+with a useful probability lower bound, and compare the truncated fiber mean
+on that event with a deterministic positive reference.  Until those steps are
+formalized, the four-entry tail remains centered at its random fiber mean and
+does not prove the unconditional determinant or main theorem.  Targeted
+file-level and module-target Lean verification pass with standard axioms only.
