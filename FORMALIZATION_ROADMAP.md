@@ -6325,7 +6325,9 @@ row variance, a uniform relative-band radius, and a uniform Chernoff charge,
 the raw chord's deviation from its named conditional mean is bounded by that
 charge plus the environment-complement mass.  The remaining analytic task is
 to construct such an environment from the sine-square profile, control its
-radius and charge, treat `V = 0` without division, and compare the resulting
-conditional mean to the deterministic reference.  The existing independent
-Hoeffding profile tail can then supply the common-block layer before the
-finite source-grid union resumes.
+radius and charge, and compare the resulting conditional mean to the
+deterministic reference.  The complementary `V = 0` branch is now exact: all
+hidden-coordinate chords vanish, the conditional Gaussian-chord law is
+`dirac (1 / 2)`, and its conditional mean is `1 / 2`, with no division by
+`V`.  The existing independent Hoeffding profile tail can then supply the
+common-block layer before the finite source-grid union resumes.

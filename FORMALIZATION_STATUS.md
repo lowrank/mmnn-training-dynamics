@@ -5584,3 +5584,31 @@ lake build MMNNTrain.InitializationOuterFeatureMatrixFiberGaussianChordRelativeB
 
 The changed declaration audits found only Lean's standard axioms (`propext`,
 `Classical.choice`, and `Quot.sound`).
+
+## Zero-variance Gaussian-chord fiber milestone
+
+`InitializationOuterFeatureMatrixFiberGaussianChordZeroVariance.lean` closes
+the degenerate branch left by the relative-band transport.  If the literal
+fixed-block sine-square row variance is zero, every deterministic sine-chord
+coefficient is zero (including the `n = 0` case), so the full hidden-coordinate
+chord vector vanishes for every hidden-weight matrix.  Reusing the exact
+conditional-law pushforward, the conditional Gaussian-chord kernel is then
+exactly `Measure.dirac (1 / 2)`, and the named conditional mean is `1 / 2`.
+This avoids every division by the variance.
+
+This resolves only the degenerate conditional fiber.  The remaining analytic
+tail still needs a measurable positive-variance profile event with useful
+radius and Chernoff-charge bounds, followed by comparison of the conditional
+mean with the deterministic reference and the finite source-grid union.  It
+does not establish a reference-centered raw tail, a covariance margin, a
+stopped-GD estimate, or the main first-hitting theorem.
+
+Verification was restricted to the changed module:
+
+```text
+lake env lean MMNNTrain/InitializationOuterFeatureMatrixFiberGaussianChordZeroVariance.lean
+lake build MMNNTrain.InitializationOuterFeatureMatrixFiberGaussianChordZeroVariance
+```
+
+The local axiom audit checked its three declarations and found only Lean's
+standard axioms (`propext`, `Classical.choice`, and `Quot.sound`).
