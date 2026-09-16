@@ -4536,3 +4536,38 @@ the unconditional main theorem remain open.
 After this milestone, the committed source inventory is **97,053**
 `MMNNTrain` lines, **186** facade lines, and **283** audit lines (**97,522
 Lean lines** total).
+
+## Uniform-block sine-chord profile concentration milestone
+
+`InitializationUniformFixedBlockHiddenChordProfileIndependence.lean` now
+groups the two uniform coordinates of each hidden neuron into one block.  It
+uses the existing independent-coordinate product law and Mathlib's
+`MeasurableEquiv.curry` product-measure theorem, so the resulting family of
+squared sine-chord summands is genuinely jointly independent, rather than
+merely pairwise independent.  Each summand is measurable and lies in `[0, 4]`.
+
+`InitializationUniformFixedBlockHiddenChordProfileHoeffding.lean` consequently
+reuses the project's existing two-sided Hoeffding theorem.  For every fixed
+source pair it proves an unconditional two-sided tail for the raw empirical
+uniform-block sine-square profile about its literal finite population mean,
+with the exact finite-sum bounded-interval variance proxy.  This is the first
+compiled high-probability statement for the random uniform-block profile.
+
+Only these two new Lean `4.34.0-rc2` modules were checked directly, and their
+axiom audits found only standard axioms:
+
+```sh
+lake env lean MMNNTrain/InitializationUniformFixedBlockHiddenChordProfileIndependence.lean
+lake env lean MMNNTrain/InitializationUniformFixedBlockHiddenChordProfileHoeffding.lean
+```
+
+This is not yet a tail for the Gaussian-chord kernel around its deterministic
+reference.  The profile must still be passed through the nonlinear conditional
+Gaussian product, and its resulting deterministic center must be compared with
+the exact averaged reference.  Then a finite source-grid union can be combined
+with the compiled actual-kernel continuum bridge.  Strict positivity of the
+reference and the unconditional main theorem remain separate open inputs.
+
+After this milestone, the committed source inventory is **97,350**
+`MMNNTrain` lines, **186** facade lines, and **283** audit lines (**97,819
+Lean lines** total).

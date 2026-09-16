@@ -5825,3 +5825,22 @@ hidden-energy events can then feed the Gaussian-chord kernel comparison on
 the endpoint mesh; the deterministic continuum bridge will extend it away
 from the mesh.  The separate strict-positive reference certificate remains
 necessary for the final margin.
+
+### Uniform-block empirical sine-chord profile concentration
+
+The random uniform fixed block now has the missing independent-summand
+primitive.  Each hidden-neuron sine-square chord summand depends only on its
+own frequency/phase pair.  A finite-product `curry` calculation, reusing the
+existing raw coordinate law, establishes full joint independence of these
+blocks; it is not inferred from pairwise independence.  The summands are
+measurable and pointwise in `[0,4]`, so the pre-existing Hoeffding upper and
+lower theorems give a two-sided tail for their empirical sum about its literal
+finite population mean at every fixed source pair.
+
+The next economical theorem is not another raw-coordinate concentration
+argument.  It must transfer this profile tail through the explicit nonlinear
+conditional Gaussian product and compare the resulting deterministic center
+with the exact averaged Gaussian-chord reference.  Once that one-pair kernel
+tail is exact, use a finite endpoint-grid union and the already compiled
+actual-kernel continuum modulus to control source integrals.  The final
+strict-positive reference certificate remains an independent required branch.
