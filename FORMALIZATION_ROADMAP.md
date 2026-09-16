@@ -5806,3 +5806,22 @@ mesh.  Combining that profile with both Chernoff directions can give the
 needed two-sided mesh comparison; the existing deterministic continuum
 modulus then transfers it to the source integrals.  The strict-positive
 reference certificate remains independent of this concentration route.
+
+### Conditional Gaussian-chord law and two-sided hidden-energy tails
+
+The exact actual Gaussian-chord observable is now explicitly conditioned on
+the common uniform block.  Its kernel is the measurable image of the existing
+conditional hidden-chord vector kernel, and its fixed-block mean is the
+already available finite Gaussian product.  The positive Chernoff result has
+also been transported through this conditional vector law, so the fixed-block
+hidden energy has both lower and upper variance-sensitive tails.
+
+This closes the conditional Gaussian layer, not the common-environment
+concentration layer.  The coefficient variance remains the empirical average
+of bounded sine-square summands in the independent uniform coordinates.  The
+next economic target is a two-sided Hoeffding bound for that exact empirical
+profile at one source pair, then a finite-pair union.  Those profile and
+hidden-energy events can then feed the Gaussian-chord kernel comparison on
+the endpoint mesh; the deterministic continuum bridge will extend it away
+from the mesh.  The separate strict-positive reference certificate remains
+necessary for the final margin.

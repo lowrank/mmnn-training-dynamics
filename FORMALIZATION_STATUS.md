@@ -4505,3 +4505,34 @@ main theorem remain separate open inputs.
 After this milestone, the committed source inventory is **96,905**
 `MMNNTrain` lines, **186** facade lines, and **283** audit lines (**97,374
 Lean lines** total).
+
+## Conditional Gaussian-chord two-sided-tail milestone
+
+`InitializationOuterFeatureMatrixFiberGaussianChordConditionalLaw.lean` now
+exposes the literal fixed-environment Gaussian chord as the pushforward of its
+existing conditional hidden-chord law given the common uniform block.  Its
+conditional mean is the exact finite Gaussian product profile.  The companion
+`InitializationUniformFixedBlockHiddenChordQuadraticUpperChernoff.lean`
+transports the newly formalized positive quadratic Chernoff bound through that
+same conditional law.  Together with the pre-existing lower-tail module, this
+provides both conditional tails for every fixed source pair and fixed uniform
+block.
+
+Only these two new Lean `4.34.0-rc2` modules were checked directly, and their
+axiom audits found only standard axioms:
+
+```sh
+lake env lean MMNNTrain/InitializationOuterFeatureMatrixFiberGaussianChordConditionalLaw.lean
+lake env lean MMNNTrain/InitializationUniformFixedBlockHiddenChordQuadraticUpperChernoff.lean
+```
+
+The uniform-block profile is still random.  Therefore these conditional
+statements do not yet yield a finite-grid tail around the deterministic
+reference: the remaining essential theorem is concentration of the empirical
+inner sine-square profile, followed by a finite source-grid union and the
+already compiled continuum transfer.  Strict positivity of the reference and
+the unconditional main theorem remain open.
+
+After this milestone, the committed source inventory is **97,053**
+`MMNNTrain` lines, **186** facade lines, and **283** audit lines (**97,522
+Lean lines** total).
