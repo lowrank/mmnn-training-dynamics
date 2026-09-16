@@ -6424,3 +6424,20 @@ cutoff and mesh still lack the quantitative upper bounds needed to balance the
 relative-band grid factor and the all-row energy term.  Establishing those
 determinant and mesh rates is the next task before a subunit five-Gram tail
 budget can be claimed; the adaptive stopped-dynamics tail is still separate.
+
+### Completed substep: calibrated all-hidden-row energy budget
+
+The finite all-hidden-row energy union now reuses the exact logarithmic cutoff
+already proved for all outer rows.  For any positive `failureBudget` at most
+`4 n r`, Lean proves that the hidden cutoff
+`tau = (2 / 3) log (4 n r / failureBudget)` is nonnegative and that its
+literal charge `2 r n exp (-3 tau / 2)` equals `failureBudget / 2`.
+
+This cutoff is threaded through the compactified relative-band and five-Gram
+quadratic-margin ledgers.  Their probability displays now contain the chosen
+`failureBudget / 2` rather than an unselected `tau`.  The remaining `hbudget`
+hypothesis still asks that the profile mesh deviation plus the cutoff-dependent
+mesh excess fit into the determinant-stability radii.  Thus this avoids a
+spurious free scalar but does not manufacture the missing quantitative
+determinant estimate, compatible mesh selection, subunit total charge, or
+adaptive stopped-dynamics closure.

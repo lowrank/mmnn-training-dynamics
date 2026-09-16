@@ -5483,6 +5483,37 @@ lake env lean MMNNTrain/InitializationNearIdentityFiveReferenceTailParameters.le
 lake build MMNNTrain.InitializationNearIdentityFiveReferenceTailParameters
 ```
 
+## Hidden-row energy calibration in the relative-band ledger
+
+`InitializationHiddenWeightRowEnergyTailCalibration.lean` reuses the existing
+logarithmic scalar cutoff for outer rows to calibrate the all-hidden-row
+energy union: at
+`tau = (2 / 3) log (4 n r / failureBudget)`, its exact charge
+`2 r n exp (-3 tau / 2)` is `failureBudget / 2`.
+
+`InitializationOuterFeatureMatrixFiberGaussianChordRelativeBandHiddenEnergyCalibration.lean`
+then substitutes that cutoff into both the compactified relative-band tail and
+the existing five-Gram quadratic-margin ledger.  Those theorems remove the
+free energy parameter from their displayed probability bounds, but retain the
+explicit mesh, relative-band, and determinant-stability hypotheses.
+
+This is a scalar-probability calibration only.  It neither supplies a
+quantitative determinant radius nor selects a compatible mesh, and it has no
+adaptive stopped-dynamics or first-hitting content.  The manuscript's main
+theorem is therefore still open.
+
+Targeted Lean `4.34.0-rc2` verification passed:
+
+```text
+lake env lean MMNNTrain/InitializationHiddenWeightRowEnergyTailCalibration.lean
+lake build MMNNTrain.InitializationHiddenWeightRowEnergyTailCalibration
+lake env lean MMNNTrain/InitializationOuterFeatureMatrixFiberGaussianChordRelativeBandHiddenEnergyCalibration.lean
+lake build MMNNTrain.InitializationOuterFeatureMatrixFiberGaussianChordRelativeBandHiddenEnergyCalibration
+```
+
+The local axiom audit checked six public declarations across the two modules;
+all use only `propext`, `Classical.choice`, and `Quot.sound`.
+
 The changed declaration audit found only Lean's standard axioms (`propext`,
 `Classical.choice`, and `Quot.sound`).
 
