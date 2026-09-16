@@ -6024,9 +6024,9 @@ lower bound `d` for the normalized five-test determinant, choosing
 `n * d / 2500` and the source row-Gram determinant floor `(d / 2500)^5`.
 These constants exactly account for the existing `(5 * n)^4` normalization.
 
-This is a scale calibration, not the missing analytic estimate: no proof yet
-establishes a positive uniform `d`, quantitative stability/profile slack, a
-subunit probability budget, target entry control, or stopped GD dynamics.
+This is a scale calibration, not a numerical rate: no explicit uniform lower
+rate for `d`, quantitative stability/profile slack, subunit probability budget,
+target entry control, or stopped GD dynamics is established here.
 
 Targeted Lean `4.34.0-rc2` verification passed:
 
@@ -6039,6 +6039,37 @@ lake build MMNNTrain.InitializationTrigonometricFiveRelativeBandMarginCalibratio
 
 The local axiom audit checked seven public declarations across these modules;
 all use only `propext`, `Classical.choice`, and `Quot.sound`.
+
+## Positive relative-band scale selection
+
+The existing near-identity witness proves strict positivity of the population
+reference at every width `5 + m` and rank `1 + s`.  The new
+`InitializationOuterFeatureMatrixFiberGaussianChordReferenceFiveTestMatrixPositive.lean`
+transfers it through the exact scale identity, giving strict positivity of the
+normalized Gaussian-chord five-test determinant itself.
+
+`InitializationTrigonometricFiveRelativeBandPositiveCalibration.lean` selects
+half that determinant as `d`, the prior epsilon calibration, and
+`sigma = sqrt (((d / 2500)^5) / 1875) / 2`.  Lean proves the relative-band
+margin is nonnegative and this sigma satisfies the covariance small-ball
+scale inequality.  The construction is qualitative: it exposes a positive
+parameter but does not provide a usable numerical determinant rate.
+
+Quantitative determinant stability/profile slack, a subunit probability
+ledger, entry estimates, and adaptive stopped dynamics remain independent open
+requirements for the manuscript theorem.
+
+Targeted Lean `4.34.0-rc2` verification passed:
+
+```text
+lake env lean MMNNTrain/InitializationOuterFeatureMatrixFiberGaussianChordReferenceFiveTestMatrixPositive.lean
+lake build MMNNTrain.InitializationOuterFeatureMatrixFiberGaussianChordReferenceFiveTestMatrixPositive
+lake env lean MMNNTrain/InitializationTrigonometricFiveRelativeBandPositiveCalibration.lean
+lake build MMNNTrain.InitializationTrigonometricFiveRelativeBandPositiveCalibration
+```
+
+The local axiom audit checked one declaration in each module; both use only
+`propext`, `Classical.choice`, and `Quot.sound`.
 
 ## Five-Gram to trigonometric determinant-tail bridge
 

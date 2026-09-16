@@ -6502,9 +6502,25 @@ relative-band margin definition: with `epsilon = n d / 12500`, its margin is
 at least `n d / 2500`, and the transferred source determinant floor is at
 least `(d / 2500)^5`.
 
-The economical next analytic lemma is therefore sharply delimited: prove a
-strict positive lower bound for this width-normalized Gaussian-chord five-test
-determinant.  That alone is not enough for the main theorem; it must still be
-combined with quantitative determinant stability, profile/mesh compatibility,
-a subunit probability budget, target-entry estimates, and adaptive stopped-GD
-control.
+The near-identity witness now discharges qualitative strict positivity of this
+determinant: at each `n = 5 + m`, `r = 1 + s`, Lean may select half of its
+positive value as `d`.  The same interface then selects epsilon and a positive
+sigma satisfying the small-ball covariance-scale inequality.  This is not an
+explicit numerical lower rate, so it cannot yet calibrate mesh cardinality,
+determinant stability, or the probability charges.
+
+### Completed substep: positive relative-band scale selection
+
+The exact `n^5` determinant scaling and the existing near-identity reference
+positivity theorem now give a positive normalized five-test determinant at
+every admissible width and rank.  Choosing `d` as half that determinant yields
+the previously calibrated relative-band margin and source determinant floor.
+The covariance small-ball parameter is no longer a hypothesis: Lean chooses
+`sqrt (((d / 2500)^5) / 1875) / 2` and verifies its square lies below the
+determinant floor divided by `1875`.
+
+This is deliberately qualitative.  The remaining economic target is a
+quantitative determinant and stability rate that can be made compatible with
+the finite grid and rank/profile charges.  A subunit total probability bound,
+target-entry proof, and adaptive stopped-GD control remain necessary for the
+finite-width first-hitting theorem.
