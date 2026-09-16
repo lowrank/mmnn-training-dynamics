@@ -5137,3 +5137,37 @@ Both changed declaration audits found only Lean's standard axioms (`propext`,
 After this milestone, the committed source inventory is **100,175**
 `MMNNTrain` lines, **186** facade lines, and **283** audit lines (**100,644
 Lean lines** total).
+
+## Positive fiber-determinant witness milestone
+
+`InitializationOuterFeatureMatrixFiberFivePopulationReferencePSD.lean` now
+reduces strict positivity of the deterministic five-mode reference to one
+concrete event.  If the fiber-mean determinant is strictly positive on any
+positive-measure set of initializations, the pointwise PSD fiber mean is
+positive definite there.  Every nonzero five-mode direction then has positive
+quadratic energy on that same set, so the existing integral criterion yields
+a positive-definite unconditional reference and hence a positive determinant.
+
+The named corollary accepts the existing
+`initializationOuterFeatureMatrixFiberFiveMeanDeterminantEvent delta` with
+`0 < delta`.  This replaces the former all-directions support obligation with
+the single analytic task of proving that one positive determinant threshold
+has positive probability.
+
+No lower bound for that event's probability, numerical determinant margin, or
+parameter choice is proved here.  Thus the compactified-tail-to-Gram ledger
+remains conditional, and the finite-width first-hitting theorem remains open.
+
+Targeted Lean `4.34.0-rc2` verification passed:
+
+```sh
+lake env lean MMNNTrain/InitializationOuterFeatureMatrixFiberFivePopulationReferencePSD.lean
+lake build MMNNTrain.InitializationOuterFeatureMatrixFiberFivePopulationReferencePSD
+```
+
+The changed declaration audit found only Lean's standard axioms (`propext`,
+`Classical.choice`, and `Quot.sound`).
+
+After this milestone, the committed source inventory is **100,222**
+`MMNNTrain` lines, **186** facade lines, and **283** audit lines (**100,691
+Lean lines** total).

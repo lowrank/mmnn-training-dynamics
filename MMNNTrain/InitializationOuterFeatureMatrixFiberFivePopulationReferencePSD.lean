@@ -1,5 +1,6 @@
 import MMNNTrain.InitializationOuterFeatureMatrixFiberFiveMeanPSD
 import MMNNTrain.InitializationOuterFeatureMatrixFiberFivePopulationReferenceHermitian
+import MMNNTrain.InitializationOuterFeatureMatrixFiberFiveMeanDeterminantMargin
 
 /-!
 Positive semidefiniteness of the unconditional complete-row population
@@ -171,6 +172,52 @@ theorem posDef_initializationOuterFeatureMatrixFiberFivePopulationReference_of_q
     rw [dotProduct_mulVec_populationReference_eq_integral hn x]
     exact (MeasureTheory.integral_pos_iff_support_of_nonneg hnonneg hintegrable).mpr
       (by simpa only [μ] using hsupport x hx)
+
+/-- A positive-measure family of strictly nonsingular fiber means supplies the
+analytic injectivity required by the unconditional population reference. -/
+theorem posDef_initializationOuterFeatureMatrixFiberFivePopulationReference_of_measure_pos_det
+    {n r : ℕ} (hn : n ≠ 0) (E : Set (InitializationCoordinate n r → ℝ))
+    (hE : 0 < (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)) E)
+    (hdet : ∀ z ∈ E,
+      0 < (initializationOuterFeatureMatrixFiberFiveMeanMatrix z).det) :
+    (initializationOuterFeatureMatrixFiberFivePopulationReference n r).PosDef := by
+  apply posDef_initializationOuterFeatureMatrixFiberFivePopulationReference_of_quadratic_support_pos
+    hn
+  intro x hx
+  apply lt_of_lt_of_le hE
+  apply measure_mono
+  intro z hz
+  rw [Function.mem_support]
+  have hmean : (initializationOuterFeatureMatrixFiberFiveMeanMatrix z).PosDef :=
+    (posSemidef_initializationOuterFeatureMatrixFiberFiveMeanMatrix hn z).posDef_iff_det_ne_zero.mpr
+      (ne_of_gt (hdet z hz))
+  exact ne_of_gt (by
+    simpa only [star_trivial] using hmean.dotProduct_mulVec_pos hx)
+
+/-- A single positive-measure fiber determinant event supplies the positive
+unconditional determinant needed by the initialized Gram-margin ledger. -/
+theorem det_initializationOuterFeatureMatrixFiberFivePopulationReference_pos_of_measure_pos_det
+    {n r : ℕ} (hn : n ≠ 0) (E : Set (InitializationCoordinate n r → ℝ))
+    (hE : 0 < (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)) E)
+    (hdet : ∀ z ∈ E,
+      0 < (initializationOuterFeatureMatrixFiberFiveMeanMatrix z).det) :
+    0 < (initializationOuterFeatureMatrixFiberFivePopulationReference n r).det :=
+  (posDef_initializationOuterFeatureMatrixFiberFivePopulationReference_of_measure_pos_det
+    hn E hE hdet).det_pos
+
+/-- A positive-probability positive threshold for the named fiber determinant
+event already forces strict positivity of the unconditional reference. -/
+theorem
+    det_initializationOuterFeatureMatrixFiberFivePopulationReference_pos_of_measure_pos_detEvent
+    {n r : ℕ} (hn : n ≠ 0) {delta : ℝ} (hdelta : 0 < delta)
+    (hmeasure : 0 < (initializationProbabilitySpace n r :
+      Measure (InitializationCoordinate n r → ℝ))
+        (initializationOuterFeatureMatrixFiberFiveMeanDeterminantEvent delta)) :
+    0 < (initializationOuterFeatureMatrixFiberFivePopulationReference n r).det := by
+  apply det_initializationOuterFeatureMatrixFiberFivePopulationReference_pos_of_measure_pos_det
+    hn (initializationOuterFeatureMatrixFiberFiveMeanDeterminantEvent delta) hmeasure
+  intro z hz
+  exact lt_of_lt_of_le hdelta hz
 
 /-- The positive-measure quadratic-energy criterion supplies the positive
 determinant required by the complete-row margin ledger. -/

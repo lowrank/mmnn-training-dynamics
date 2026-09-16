@@ -6109,3 +6109,18 @@ quantitative positive-determinant certificate for
 concrete selection of mesh and tail parameters that fits its stability radii.
 That analytic certificate and the resulting probability budget are still
 necessary before the first-hitting assembly can be formalized.
+
+### Positive fiber-determinant witness
+
+The strict-reference task now has a single finite witness formulation.  A
+positive-measure event on which the fiber-mean five-by-five determinant is
+above any positive threshold implies positive definiteness, and therefore a
+strictly positive determinant, for the unconditional population reference.
+The proof reuses fiber PSD and the existing integral support criterion; no
+new covariance or concentration estimate is introduced.
+
+The immediate analytic goal is now exact: establish positive probability for
+`initializationOuterFeatureMatrixFiberFiveMeanDeterminantEvent delta` at one
+explicit `delta > 0`.  A quantitative bound for that event, and then a mesh
+and tail parameter choice compatible with its induced stability radii, remain
+needed for the first-hitting theorem.
