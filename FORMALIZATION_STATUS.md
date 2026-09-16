@@ -6010,6 +6010,40 @@ lake build MMNNTrain.InitializationOuterFeatureMatrixFiberGaussianChordRelativeB
 The local axiom audit checked the module's four public declarations and found
 only `propext`, `Classical.choice`, and `Quot.sound`.
 
+## Direct-Taylor global random-center tail milestone
+
+`InitializationOuterFeatureMatrixFiberDirectTaylorTargetNormCap.lean` replaces
+the supplied two-coordinate target cap by the explicit scalar
+`max 1 (sqrt centeredTargetL2Energy)`.  The new
+`InitializationOuterFeatureMatrixFiberDirectTaylorEnvironmentEvent.lean`
+defines a measurable common-environment event containing only unit inner
+frequency support and the complement of the existing remaining-trainable
+tail.  It deliberately excludes all outer phases and outer weights, so its
+complement is exactly charged by the existing output-bias, hidden-bias, and
+hidden-weight Gaussian union bound.
+
+`InitializationOuterFeatureMatrixFiberDirectTaylorConditionalLaw.lean` then
+makes the literal raw two-by-two direct-Taylor row sum minus its measurable
+truncated fiber mean jointly measurable, identifies its product-row
+conditional kernel, and proves the exact conditional law.  Combining this
+with the event-restricted four-entry fiber tail gives
+`InitializationOuterFeatureMatrixFiberDirectTaylorGlobalEnvironmentTail.lean`:
+an initialized four-entry tail equal to the common-environment complement
+charge plus the existing explicit `8 *` outer-weight/Hoeffding charge.
+
+The center remains the random truncated fiber mean matrix.  Consequently this
+is not a deterministic positive-reference or determinant lower-tail theorem,
+and it does not prove the analytic certificate or the manuscript's main
+first-hitting theorem.  The next actual analytic gap is a useful comparison
+of that random mean with a deterministic positive two-by-two reference;
+adaptive stopped-GD closure remains separate.
+
+Only edited Lean modules were verified with Lean `4.34.0-rc2`; no full-project
+build was run.  Source checks and module targets passed for the environment
+event, event-tail bridge, conditional-law interface, and global tail.  The
+local axiom audit covered 42 declarations across the six new modules and
+reported only `propext`, `Classical.choice`, and `Quot.sound`.
+
 ## Direct-Taylor environment/row envelope bridge
 
 `InitializationOuterFeatureMatrixFiberDirectTaylorEnvironmentEnvelope.lean`

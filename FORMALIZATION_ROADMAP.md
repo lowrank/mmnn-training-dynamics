@@ -6797,3 +6797,26 @@ with enough margin for determinant stability.  The conditional tail alone is
 not an unconditional Gram lower-tail theorem and does not address the
 separate adaptive stopped-GD hypotheses.  Targeted file-level and
 module-target Lean verification pass with standard axioms only.
+
+### Completed substep: global direct-Taylor tail around the random fiber mean
+
+The remaining common-environment probability and conditional-law wiring is
+now implemented economically.  The environment event uses only coordinates
+that remain after removing the complete outer feature block, so it does not
+pay an unnecessary outer-row Gaussian failure charge.  Its complement is the
+existing remaining-trainable-coordinate union bound, because inner-frequency
+support already holds almost everywhere.
+
+The raw two-by-two row-sum matrix minus its outer-weight-truncated fiber mean
+is now a measurable parametric observable with the exact complete-row product
+conditional law.  Integrating the certified fiberwise `8 *` tail on the good
+environment event yields one literal initialized tail: the environment
+Gaussian union charge plus that row-tail charge.  The centered target norm
+cap is explicit, so this final tail contains no caller-supplied target bound.
+
+This closes only the random-center concentration layer.  The next milestone
+must compare the resulting random truncated mean to a deterministic positive
+reference at a rate compatible with the determinant margin.  That comparison,
+the resulting nonvacuous probability ledger, and the separate adaptive
+stopped-GD closure are still indispensable before the main theorem can be
+called unconditional.
