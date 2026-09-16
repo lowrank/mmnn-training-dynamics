@@ -7036,3 +7036,41 @@ quantitative floor.  Neither this Fubini/PSD interface nor the existing finite
 tail proves that witness, strict determinant positivity, a reference-tail rate,
 adaptive stopped dynamics, or the manuscript's unconditional first-hitting
 theorem.
+
+### Implemented next step: two-target rank-decaying relative reference tail
+
+The old absolute compactified reference-tail display was formally proved but
+its high-tail profile charge has a separate obstruction: it cannot be made a
+usable subunit bound merely by mesh refinement.  The economical replacement
+already exists generically.  The new
+`InitializationOuterFeatureMatrixFiberTargetBasisTestRelativeReferenceTail.lean`
+uses the rank-calibrated relative-band event to control the same compactified
+absolute kernel neighborhood used by the actual two-target source-integral
+comparison.  It therefore gives the random exact fiber mean, and after the
+existing global Hoeffding union the actual bounded target Gram, the charge
+
+```text
+8 * rowHoeffdingCharge
+  + (N + 1)^2 * relativeBandReferenceTailRankCharge
+  + 2 * r * n * exp (-3 * tau / 2).
+```
+
+`InitializationOuterFeatureMatrixFiberTargetBasisTestRelativeReferenceDeterminantTail.lean`
+immediately transfers it to the imported exact two-by-two determinant loss.
+No concentration result was reproved.  The remaining entry premise is still
+an explicit target-specific deterministic determinant floor and a compatible
+mesh/rank/energy parameter selection below that floor.  Constant targets
+remain a separate output-bias branch.  Targeted Lean `4.34.0-rc2` checks and
+module builds passed for these new modules; this is not a claim that the
+manuscript theorem is proved.
+
+The new
+`InitializationOuterFeatureMatrixFiberTargetBasisTestPopulationReferencePositive.lean`
+isolates the complementary deterministic-margin route.  If a positive-measure
+set of common environments has a nonsingular two-by-two fixed fiber mean,
+then the reference is positive definite and its determinant is positive.  The
+proof uses the exact Fubini quadratic-form representation and does not add an
+analytic assumption.  Its remaining input is sharply finite: for every
+nonconstant target, construct an interior near-identity environment having a
+constant feature and one feature at a nonzero Fourier coefficient of the
+centered target.  Constant targets must instead use the output-bias branch.

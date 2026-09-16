@@ -6010,6 +6010,43 @@ lake build MMNNTrain.InitializationOuterFeatureMatrixFiberGaussianChordRelativeB
 The local axiom audit checked the module's four public declarations and found
 only `propext`, `Classical.choice`, and `Quot.sound`.
 
+## Two-target relative-band deterministic-reference tail
+
+`InitializationOuterFeatureMatrixFiberTargetBasisTestRelativeReferenceTail.lean`
+specializes the already verified rank-calibrated relative-band compactified
+Gaussian-chord tail to the actual bounded constant/centered-target test pair.
+It reuses the existing source-integral transfer and global four-entry row
+Hoeffding tail, so its new mean charge is
+
+```text
+(N + 1)^2 * relativeBandReferenceTailRankCharge
+  + 2 * r * n * exp (-3 * tau / 2).
+```
+
+`InitializationOuterFeatureMatrixFiberTargetBasisTestRelativeReferenceDeterminantTail.lean`
+then reuses the standard two-by-two determinant-stability lemma to export the
+same charge for the determinant lower event.  This removes the proved
+high-charge obstruction of the prior absolute-tail route: at fixed relative
+tolerance, the Chernoff summand is rank-decaying.  It does not supply the
+still-required target-specific positive reference determinant, its numerical
+floor, a compatible mesh/energy/rank calibration, a direct-Taylor comparison,
+or stopped-GD estimates.
+
+Targeted Lean `4.34.0-rc2` source checks and module builds passed for the
+edited PSD bridge and all three new modules.  The narrow audit of the five
+public end-to-end declarations reported only `propext`, `Classical.choice`,
+and `Quot.sound`; no full-project build was run.
+
+`InitializationOuterFeatureMatrixFiberTargetBasisTestPopulationReferencePositive.lean`
+also exposes the exact positivity bridge needed by that determinant tail.  A
+positive-measure set of fixed common environments whose two-by-two fiber-mean
+Gram has positive determinant forces the deterministic target reference to be
+positive definite, hence gives its positive determinant.  It reuses the
+already proved integrability, Fubini quadratic-form identity, and PSD of each
+fixed-environment mean.  The remaining analytic witness is now concrete: for
+a nonconstant target, construct a supported near-identity environment with a
+constant feature and a feature at one nonzero Fourier coefficient.
+
 ## Direct-Taylor global random-center tail milestone
 
 `InitializationOuterFeatureMatrixFiberDirectTaylorTargetNormCap.lean` replaces

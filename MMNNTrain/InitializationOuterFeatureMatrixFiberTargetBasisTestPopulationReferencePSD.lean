@@ -75,7 +75,9 @@ private theorem populationReference_eq_integral_meanMatrix
   ext i j
   exact populationReference_apply_eq_integral_mean hn target i j
 
-private theorem dotProduct_mulVec_populationReference_eq_integral
+/-- The quadratic form of the deterministic target reference is the
+initialization-law integral of the fixed-environment mean quadratic form. -/
+theorem dotProduct_mulVec_targetBasisTestPopulationReference_eq_integral_mean
     {n r : ℕ} (hn : n ≠ 0) (target : RealTrigPolynomial) (x : Fin 2 → ℝ) :
     dotProduct x (Matrix.mulVec
       (initializationOuterFeatureMatrixFiberTargetBasisTestPopulationReference target n r) x) =
@@ -160,7 +162,7 @@ theorem posSemidef_targetBasisTestPopulationReference
     simpa only [star_trivial] using hmean.isHermitian.apply i j
   · intro x
     simp only [star_trivial]
-    rw [dotProduct_mulVec_populationReference_eq_integral hn target x]
+    rw [dotProduct_mulVec_targetBasisTestPopulationReference_eq_integral_mean hn target x]
     apply integral_nonneg
     intro z
     have hmean := posSemidef_initializationOuterFeatureMatrixFiberTargetBasisTestGramEntryMean
