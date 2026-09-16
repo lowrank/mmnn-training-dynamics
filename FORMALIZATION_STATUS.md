@@ -6010,6 +6010,34 @@ lake build MMNNTrain.InitializationOuterFeatureMatrixFiberGaussianChordRelativeB
 The local axiom audit checked the module's four public declarations and found
 only `propext`, `Classical.choice`, and `Quot.sound`.
 
+## Exact width-normalized centered target-test tail
+
+`TargetCenteredBasisRepresentative.lean` now records that the common two-target
+representative envelope is at least one, hence strictly positive.
+`InitializationOuterFeatureMatrixFiberTargetBasisTestCenteredTailVariance.lean`
+then computes the literal finite Hoeffding variance sum for one bounded
+target-test entry as `envelope^4 / n`; this is an exact normalization identity,
+not an asymptotic estimate.  Finally,
+`InitializationOuterFeatureMatrixFiberTargetBasisTestCenteredTailExplicit.lean`
+substitutes it into the already proved conditional-law integration theorem.
+The simultaneous four-entry centered tail therefore has the explicit charge
+`8 * exp (-epsilon^2 / (2 * (envelope^4 / n)))`, so its exponent is linear in
+width and introduces neither a truncation nor an environment-complement term.
+
+This closes the centered-tail *normalization* gap, but not its complete
+calibration: a future joint selector must choose width compatibly with the
+mesh/rank parameters and make this charge, the Cauchy failures, and the
+residual-shell ledger jointly subunit.  It also does not realize the residual
+event or transport it through the stopped gradient-descent path.  The main
+theorem remains unproved.  Roadmap-weighted progress remains approximately
+72 percent.
+
+Targeted Lean `4.34.0-rc2` source checks and individual module builds passed
+for exactly these changed Lean files.  The local axiom audit checked ten
+declarations across the three files and found only `propext`,
+`Classical.choice`, and `Quot.sound`.  The current `MMNNTrain` source count is
+119,690 lines; the end-to-end estimate remains 164,974--193,974 lines.
+
 ## Cauchy degree and actual source-covariance interfaces
 
 `RowEnergyCauchyLogDegreeResidual.lean` removes the separate factored

@@ -97,11 +97,11 @@ keeping the displayed charges small.
 ## Line estimate and completion boundary
 
 This is a planning estimate, not evidence that the missing results hold.  The
-direct Lean sources currently total **117,474** lines, including the finite
+direct Lean sources currently total **119,690** lines, including the finite
 stopped-prefix, stopped-region, candidate-segment, and full-entry
 manuscript-budget closures.  Reusing the existing
 finite-dimensional, measure-theoretic, and calculus results in Mathlib, the
-remaining quantified work is still estimated at roughly 47,500--76,500
+remaining quantified work is still estimated at roughly 45,300--74,300
 additional Lean lines: about 10--15k for the first-update shell, 12--20k for
 the population/empirical covariance and ridge comparison, 15--25k for the
 conditional all-order analytic field and outer response, 7.5--11.5k for the
@@ -113,7 +113,7 @@ verified module replaces one of those quantitative arguments; it must not be
 interpreted as progress toward the theorem.
 
 Measured by logical closure rather than lines, the project is presently about
-75% complete: the exact model, gradient/descent bridge, initialization law,
+72% complete: the exact model, gradient/descent bridge, initialization law,
 finite tail ledgers, compactified first-kick score factorization and mesh
 regularity, certificate-to-hitting implication, and the finite candidate
 stopped-region architecture are compiled.  In particular,
@@ -7785,3 +7785,24 @@ Targeted Lean `4.34.0-rc2` source checking and the individual module build
 passed.  A narrow audit checked its sole declaration and found only `propext`,
 `Classical.choice`, and `Quot.sound`.  The Lean source count is now 119,581;
 the end-to-end estimate remains 164,974--193,974 lines.
+
+### Implemented next: exact centered-tail width normalization
+
+`TargetCenteredBasisRepresentative.lean` proves the shared two-target
+envelope is at least one and positive.  The new
+`InitializationOuterFeatureMatrixFiberTargetBasisTestCenteredTailVariance.lean`
+uses the existing normalization cancellation theorem to evaluate the complete
+finite Hoeffding variance sum exactly as `envelope^4 / n`.  The follow-on
+`InitializationOuterFeatureMatrixFiberTargetBasisTestCenteredTailExplicit.lean`
+rewrites the existing global four-entry centered tail with that identity.
+Thus the target-test centered fluctuation has a literal width-linear exponent,
+with no new truncation or conditioning charge.
+
+The next analytic milestone is a *joint* selector, not another restatement of
+Hoeffding: it must make this centered charge compatible with the mesh-selected
+width, rank charge, Cauchy source failures, and a positive residual-shell
+probability.  The residual-shell realization and stopped-path transport remain
+separate main-theorem obligations.  Targeted source checks and individual
+builds passed for the three changed Lean files; the narrow audit covered ten
+declarations using only standard axioms.  The Lean source count is now
+119,690, while the end-to-end estimate remains 164,974--193,974 lines.

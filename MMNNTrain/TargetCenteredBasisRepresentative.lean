@@ -53,6 +53,17 @@ theorem centeredTargetL2BasisRepresentativeEnvelope_nonneg (target : RealTrigPol
   unfold centeredTargetL2BasisRepresentativeEnvelope
   linarith [target.coefficientSum_nonneg, abs_nonneg (target.cosine 0)]
 
+/-- The common representative envelope is at least one. -/
+theorem one_le_centeredTargetL2BasisRepresentativeEnvelope (target : RealTrigPolynomial) :
+    1 ≤ target.centeredTargetL2BasisRepresentativeEnvelope := by
+  unfold centeredTargetL2BasisRepresentativeEnvelope
+  linarith [target.coefficientSum_nonneg, abs_nonneg (target.cosine 0)]
+
+/-- The common representative envelope is strictly positive. -/
+theorem centeredTargetL2BasisRepresentativeEnvelope_pos (target : RealTrigPolynomial) :
+    0 < target.centeredTargetL2BasisRepresentativeEnvelope := by
+  exact lt_of_lt_of_le zero_lt_one target.one_le_centeredTargetL2BasisRepresentativeEnvelope
+
 /-- Both chosen target-basis representatives satisfy the common envelope
 pointwise, not merely almost everywhere. -/
 theorem abs_centeredTargetL2BasisRepresentative_le_envelope
