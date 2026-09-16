@@ -6010,6 +6010,36 @@ lake build MMNNTrain.InitializationOuterFeatureMatrixFiberGaussianChordRelativeB
 The local axiom audit checked the module's four public declarations and found
 only `propext`, `Classical.choice`, and `Quot.sound`.
 
+## Width-normalized five-test determinant calibration
+
+`InitializationOuterFeatureMatrixFiberGaussianChordReferenceFiveTestMatrix.lean`
+isolates the exact scale of the five-mode population reference: it is `n`
+times a width-normalized Gaussian-chord five-test integral matrix.  Its
+determinant therefore equals `n^5` times the determinant of that matrix.
+
+`InitializationTrigonometricFiveRelativeBandMarginCalibration.lean` uses that
+identity to make the remaining analytic input explicit.  Conditional on a
+lower bound `d` for the normalized five-test determinant, choosing
+`epsilon = n * d / 12500` supplies the transferred quadratic margin
+`n * d / 2500` and the source row-Gram determinant floor `(d / 2500)^5`.
+These constants exactly account for the existing `(5 * n)^4` normalization.
+
+This is a scale calibration, not the missing analytic estimate: no proof yet
+establishes a positive uniform `d`, quantitative stability/profile slack, a
+subunit probability budget, target entry control, or stopped GD dynamics.
+
+Targeted Lean `4.34.0-rc2` verification passed:
+
+```text
+lake env lean MMNNTrain/InitializationOuterFeatureMatrixFiberGaussianChordReferenceFiveTestMatrix.lean
+lake build MMNNTrain.InitializationOuterFeatureMatrixFiberGaussianChordReferenceFiveTestMatrix
+lake env lean MMNNTrain/InitializationTrigonometricFiveRelativeBandMarginCalibration.lean
+lake build MMNNTrain.InitializationTrigonometricFiveRelativeBandMarginCalibration
+```
+
+The local axiom audit checked seven public declarations across these modules;
+all use only `propext`, `Classical.choice`, and `Quot.sound`.
+
 ## Five-Gram to trigonometric determinant-tail bridge
 
 `FiniteFiveGramQuadraticMarginDeterminant.lean` proves the reverse finite

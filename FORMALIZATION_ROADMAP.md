@@ -6491,3 +6491,20 @@ must be nonnegative, the small-ball scale must fit the determinant floor, and
 the determinant-stability/profile slack hypotheses remain.  Even after a
 subunit bound, target-entry and uniform stopped-dynamics estimates would still
 be required for the finite-width first-hitting theorem.
+
+### Completed substep: width-normalized five-test determinant calibration
+
+The five-mode population reference is now identified exactly as `n` times a
+Gaussian-chord test matrix with no remaining width factor in its integral.
+Thus a lower bound `d` for the latter determinant yields a lower bound
+`n^5 d` for the population determinant.  This fixes the scale in the existing
+relative-band margin definition: with `epsilon = n d / 12500`, its margin is
+at least `n d / 2500`, and the transferred source determinant floor is at
+least `(d / 2500)^5`.
+
+The economical next analytic lemma is therefore sharply delimited: prove a
+strict positive lower bound for this width-normalized Gaussian-chord five-test
+determinant.  That alone is not enough for the main theorem; it must still be
+combined with quantitative determinant stability, profile/mesh compatibility,
+a subunit probability budget, target-entry estimates, and adaptive stopped-GD
+control.
