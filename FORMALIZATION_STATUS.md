@@ -7452,6 +7452,28 @@ passed.  The local audit checked its definition and theorem and found only
 source count is 119,224 lines; the end-to-end estimate remains
 164,974--193,974 lines.
 
+## Rank-relative raw joint-event ledger
+
+`InitializationCauchyRelativeBandRawJointProbability.lean` intersects the
+rank-relative Cauchy/reference determinant ledger with any lower bound for the
+projected-high residual shell.  Its conclusion is a literal lower bound for
+the joint initialization event, with the shell lower probability minus the
+Cauchy row-energy failure and the rank-relative four-entry reference failure.
+It uses the standard two-good-event union bound, not an independence claim.
+
+The residual-shell lower probability is still an explicit input.  The theorem
+does not prove its total charge positive, choose parameters satisfying the
+relative-band hypotheses, or transport the shell condition through stopped
+gradient descent.  The existing deterministic raw-joint-to-PL theorem can use
+membership in this event, but that does not supply the missing analytic or
+dynamical realization.
+
+Targeted Lean `4.34.0-rc2` source checking and the individual module build
+passed.  The local axiom audit checked its sole declaration and found only
+`propext`, `Classical.choice`, and `Quot.sound`.  The current `MMNNTrain`
+source count is 119,301 lines; the end-to-end estimate remains
+164,974--193,974 lines.
+
 ## Relative-band full-entry residual-probability milestone
 
 `InitializationTrigonometricFiveCovarianceRelativeBandProbability.lean`

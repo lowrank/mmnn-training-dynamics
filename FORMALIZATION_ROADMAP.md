@@ -7688,3 +7688,24 @@ Targeted Lean `4.34.0-rc2` source checking and the individual module build
 passed.  A narrow audit checked its two declarations and found only `propext`,
 `Classical.choice`, and `Quot.sound`.  The Lean source count is now 119,224;
 the end-to-end estimate remains 164,974--193,974 lines.
+
+### Implemented next: rank-relative raw joint-event ledger
+
+`InitializationCauchyRelativeBandRawJointProbability.lean` joins the
+rank-relative Cauchy/reference determinant lower bound to any projected-high
+residual-shell lower bound.  The exact result is the shell probability minus
+the Cauchy row-energy charge and the rank-relative four-entry reference
+charge.  It reuses the standard intersection lower bound and makes no
+independence assertion.
+
+This is the useful stopping point for the composition: the existing raw-joint
+PL theorem already converts a point of the joint event into the initial PL
+inequality.  A probability theorem merely restating that inclusion incurred
+substantial elaboration cost and was intentionally not retained.  The actual
+open tasks are to make the displayed charge useful, realize the residual
+shell, and transport it along the stopped path.
+
+Targeted Lean `4.34.0-rc2` source checking and the individual module build
+passed.  A narrow audit checked its sole declaration and found only `propext`,
+`Classical.choice`, and `Quot.sound`.  The Lean source count is now 119,301;
+the end-to-end estimate remains 164,974--193,974 lines.
