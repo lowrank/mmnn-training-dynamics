@@ -6058,6 +6058,26 @@ lake build MMNNTrain.InitializationOuterFeatureMatrixFiberDirectTaylorHoeffding
 The local axiom audit checked all ten declarations and found only `propext`,
 `Classical.choice`, and `Quot.sound`.
 
+## Direct-Taylor row-local truncation milestone
+
+`InitializationOuterFeatureMatrixFiberDirectTaylorTruncation.lean` now
+defines a measurable complete-row truncation, preserves its product-row
+independence, establishes bounded two-sided Hoeffding interfaces, and proves
+that the literal direct-Taylor Gram entry equals the truncated sum whenever no
+row lies outside the specified row-good set.
+
+Targeted Lean `4.34.0-rc2` verification passed:
+
+```text
+lake env lean MMNNTrain/InitializationOuterFeatureMatrixFiberDirectTaylorTruncation.lean
+lake build MMNNTrain.InitializationOuterFeatureMatrixFiberDirectTaylorTruncation
+```
+
+The local axiom audit checked all fourteen declarations and found only
+`propext`, `Classical.choice`, and `Quot.sound`.  The module supplies no Taylor
+envelope and no row-failure probability; those are the remaining analytic
+inputs needed to turn the truncation reduction into a numerical tail bound.
+
 ## Four-entry raw direct-Taylor determinant-tail reduction
 
 `FiniteTwoGramEntrywiseUnion.lean` supplies the exact four-event union bound

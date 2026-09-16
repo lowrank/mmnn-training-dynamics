@@ -6657,3 +6657,18 @@ bound or truncation estimate and then control the associated truncation error.
 Only after that may these entry tails be combined with the existing four-entry
 determinant union and a deterministic two-by-two reference.  Adaptive
 stopped-GD stability remains a separate final branch.
+
+### Completed substep: row-local direct-Taylor truncation
+
+`InitializationOuterFeatureMatrixFiberDirectTaylorTruncation.lean` gives a
+row-local truncation layer.  Given a
+measurable complete-row good set, it replaces only rejected direct-Taylor
+summands by zero, proves the retained summands stay independent and bounded,
+and identifies the original reassembled Gram entry with the truncated sum off
+the explicit finite row-failure event.  This is the economical way to use a
+future analytic envelope without falsely imposing a global Taylor bound.
+
+Targeted file-level and module-target Lean verification now pass, and the
+local audit reports only standard axioms.  The remaining substantive input is
+still an actual measurable row-good event with both a usable summand envelope
+and a probability bound for its complement.
