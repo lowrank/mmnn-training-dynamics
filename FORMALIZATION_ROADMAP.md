@@ -55,11 +55,11 @@ recording precisely what they must prove.
 ## Line estimate and completion boundary
 
 This is a planning estimate, not evidence that the missing results hold.  The
-direct Lean sources currently total **98,304** lines, including the finite
+direct Lean sources currently total **98,476** lines, including the finite
 stopped-prefix, stopped-region, candidate-segment, and full-entry
 manuscript-budget closures.  Reusing the existing
 finite-dimensional, measure-theoretic, and calculus results in Mathlib, the
-remaining quantified work is still estimated at roughly 44,060--69,060
+remaining quantified work is still estimated at roughly 43,888--68,888
 additional Lean lines: about 10--15k for the first-update shell, 12--20k for
 the population/empirical covariance and ridge comparison, 15--25k for the
 conditional all-order analytic field and outer response, 7.5--11.5k for the
@@ -5906,9 +5906,15 @@ Hoeffding failure plus the conditional Gaussian transfer charge, and the
 generic source-grid API gives their literal double finite sum without a loose
 uniform surrogate.
 
-The next economic gap is to make this pair-dependent grid estimate compatible
-with the compact-support/hidden-energy event consumed by the existing
-actual-kernel continuum modulus.  That can then transfer the mesh result to
-the compact source square, but it remains only a one-sided upper-tail route.
-Strict positivity of the deterministic reference and the remaining
-covariance/margin analysis are independent required certificates.
+`InitializationOuterFeatureMatrixFiberGaussianChordHighTailMesh.lean` now
+performs that compatibility step.  The unit-frequency support holds almost
+everywhere and so incurs no charge; outside the all-hidden-row energy tail,
+the existing modulus transfers the compactified mesh tail to every source
+pair.  The resulting unconditional continuum event is bounded by the literal
+pair-dependent grid sum plus `2 * r * n * exp (-3 * tau / 2)`.
+
+This remains only a one-sided upper-tail route.  The next genuine analytic
+task is to turn it into the source-integral/covariance comparison needed for a
+positive deterministic reference margin.  Strict positivity of that reference
+and the remaining covariance/margin analysis are independent required
+certificates.

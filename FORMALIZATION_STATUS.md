@@ -4737,3 +4737,32 @@ The declaration audit found only Lean's standard axioms (`propext`,
 After this milestone, the committed source inventory is **98,304**
 `MMNNTrain` lines, **186** facade lines, and **283** audit lines (**98,773
 Lean lines** total).
+
+## Compactified actual Gaussian-chord high-tail milestone
+
+`InitializationOuterFeatureMatrixFiberGaussianChordHighTailMesh.lean` combines
+the literal compactified source-grid high tail with the compiled deterministic
+Gaussian-chord modulus.  On the almost-sure unit-frequency support and outside
+the all-hidden-row energy tail, every compactified source pair is bounded by
+the grid high-tail level plus its explicit mesh excess.  Consequently the
+unconditional continuum high-tail probability is bounded by the pair-dependent
+grid charge plus `2 * r * n * exp (-3 * tau / 2)`; no artificial support
+failure charge is introduced.
+
+This is still an upper-tail control of the actual kernel.  It neither compares
+the continuum source integral to a deterministic reference, proves a positive
+covariance margin, establishes a two-sided concentration theorem, nor proves
+the main theorem.
+
+Targeted verification passed:
+
+```sh
+lake env lean MMNNTrain/InitializationOuterFeatureMatrixFiberGaussianChordHighTailMesh.lean
+```
+
+The declaration audit found only Lean's standard axioms (`propext`,
+`Classical.choice`, and `Quot.sound`).
+
+After this milestone, the committed source inventory is **98,476**
+`MMNNTrain` lines, **186** facade lines, and **283** audit lines (**98,945
+Lean lines** total).
