@@ -6955,6 +6955,19 @@ select `W`, `H`, and the target-dependent Taylor order so these errors are
 small on a likely common environment, then establish positivity of that mean.
 Neither task is a strict-positivity or a tail conclusion yet.
 
+The untruncated bounded side now has its own economical concentration module:
+`InitializationOuterFeatureMatrixFiberTargetBasisTestHoeffding.lean`.  Its
+row summands are bounded uniformly by the square of the normalized target
+representative envelope, independently of the common environment.  Lean
+therefore applies the standard independent bounded Hoeffding estimate directly
+to each of the four entries and takes the finite union.  This removes the
+Taylor truncation and outer-weight failure charges from the *actual-test*
+row-fluctuation layer.  The result is still a fixed-fiber statement around a
+random exact mean, whose Gaussian-chord integral identification needs nonzero
+width.  The next necessary splice is its measurable conditional-law
+integration, followed by a genuine deterministic strict reference/margin
+argument; neither follows from bounded concentration alone.
+
 There is also a necessary quantifier correction before any positivity claim:
 at a prescribed finite Taylor order, a nonzero high-frequency trigonometric
 target can vanish against every Taylor-moment test.  The final determinant

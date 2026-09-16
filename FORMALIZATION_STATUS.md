@@ -6236,6 +6236,18 @@ Only this new module was source-checked and target-built with Lean `4.34.0-rc2`;
 its local audit covered four declarations using only `propext`,
 `Classical.choice`, and `Quot.sound`.  No full-project build was run.
 
+`InitializationOuterFeatureMatrixFiberTargetBasisTestHoeffding.lean` now
+proves the missing *fixed-fiber* concentration fact for the bounded actual
+target-test Gram.  Each normalized row summand lies in one deterministic
+symmetric interval, so the existing independent bounded Hoeffding theorem
+gives two-sided entry tails and their four-entry union around the exact fiber
+mean (identified elsewhere with the Gaussian-chord integral at nonzero width).
+This uses neither a Taylor degree, outer-weight truncation, nor a
+common-environment event.  It does not yet integrate the conditional fiber law
+into a global initialized tail, compare direct Taylor to the actual Gram,
+prove the deterministic reference nondegenerate, or control the stopped
+gradient trajectory.
+
 The target-basis representative module was checked with Lean `4.34.0-rc2`;
 its source check and module target passed, and the local audit covered six
 declarations using only `propext`, `Classical.choice`, and `Quot.sound`.  No
