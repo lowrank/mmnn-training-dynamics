@@ -7482,3 +7482,28 @@ Targeted Lean `4.34.0-rc2` source checks and module builds passed for exactly
 these two new modules.  A narrow audit checked four declarations and found
 only `propext`, `Classical.choice`, and `Quot.sound`.  The Lean source count is
 now 118,252; the end-to-end estimate remains 164,974--193,974 lines.
+
+### Implemented next: raw Cauchy determinant-to-PL bridge
+
+`InitializationCauchyActualReferenceRawPL.lean` feeds the Cauchy/reference
+raw determinant event into the existing finite uncut direct-Taylor covariance
+and trace theorems.  With explicit nonnegative determinant threshold,
+coefficient, and target-relative residual premises, it proves the actual
+initial population-gradient PL inequality.  This bypasses the old
+high-sector lower-form premise rather than attempting an invalid reversal of
+the high `<=` raw covariance comparison.
+
+The target-relative residual estimate and the scalar positivity conditions
+remain analytic inputs, and this is only an initial-time result: it does not
+give their stopped-path transport or the final first-hitting theorem.
+
+`InitializationCauchyPositiveReferenceRawPL.lean` specializes the same PL
+bridge to positive centered target energy at widths `2 + m`, ranks `1 + s`.
+It derives the positive population reference through the existing two-row
+witness and uses half its determinant, so this initial PL result has no
+separate reference-determinant hypothesis.
+
+Targeted Lean `4.34.0-rc2` source checks and module builds passed for exactly
+these two new modules.  A narrow audit checked two declarations and found only
+`propext`, `Classical.choice`, and `Quot.sound`.  The Lean source count is now
+118,411; the end-to-end estimate remains 164,974--193,974 lines.

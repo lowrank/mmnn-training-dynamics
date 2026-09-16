@@ -6091,6 +6091,27 @@ only `propext`, `Classical.choice`, and `Quot.sound`.  The current `MMNNTrain`
 source count is 118,252 lines; the end-to-end estimate remains 164,974--193,974
 lines.
 
+## Raw Cauchy determinant-to-PL bridge
+
+`InitializationCauchyActualReferenceRawPL.lean` converts the Cauchy/reference
+raw determinant event to the initial population-gradient PL inequality using
+the finite uncut direct-Taylor compression and its existing deterministic trace
+bound.  This avoids any high-sector coercivity premise.
+
+It retains the genuine remaining requirements: positivity of the transferred
+threshold and coefficient, a relative target-residual estimate, and a
+stopped-path extension of that estimate.
+
+`InitializationCauchyPositiveReferenceRawPL.lean` also removes the separate
+reference-determinant input at widths `2 + m` and ranks `1 + s` under positive
+centered target energy.
+
+Targeted Lean `4.34.0-rc2` source checks and module builds passed for exactly
+these two new modules.  A narrow audit checked two declarations and found only
+`propext`, `Classical.choice`, and `Quot.sound`.  The current `MMNNTrain`
+source count is 118,411 lines; the end-to-end estimate remains 164,974--193,974
+lines.
+
 ## Common constant-mode entry-event probability ledger
 
 `InitializationConstantModeEntryEvent.lean` names the common accepted event:
