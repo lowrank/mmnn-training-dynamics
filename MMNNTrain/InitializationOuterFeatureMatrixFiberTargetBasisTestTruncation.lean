@@ -92,6 +92,72 @@ theorem abs_outerFeatureMatrixFiberTargetBasisTestGramEntryTruncatedSummand_le_e
         (mul_nonneg (abs_nonneg ((Real.sqrt (n : ℝ))⁻¹))
           target.centeredTargetL2BasisRepresentativeEnvelope_nonneg)
 
+/-- The untruncated bounded-test summand obeys the same envelope. -/
+theorem abs_outerFeatureMatrixFiberTargetBasisTestGramEntrySummand_le_envelope
+    {n r : ℕ}
+    (e : (Finset.univ \ initializationOuterFeatureCoordinates n r :
+      Finset (InitializationCoordinate n r)) → ℝ)
+    (target : RealTrigPolynomial) (i j : Fin 2) (k : Fin n)
+    (p : ℝ × (Fin r → ℝ)) :
+    |target.outerFeatureMatrixFiberTargetBasisTestGramEntrySummand e i j k p| ≤
+      (|(Real.sqrt (n : ℝ))⁻¹| * target.centeredTargetL2BasisRepresentativeEnvelope) *
+        (|(Real.sqrt (n : ℝ))⁻¹| * target.centeredTargetL2BasisRepresentativeEnvelope) := by
+  simpa only [outerFeatureMatrixFiberTargetBasisTestGramEntryTruncatedSummand,
+    Set.indicator_univ] using
+    target.abs_outerFeatureMatrixFiberTargetBasisTestGramEntryTruncatedSummand_le_envelope
+      e i j k Set.univ p
+
+/-- A complete bounded-test row is bounded by the finite sum of its uniform
+summand envelopes. -/
+theorem abs_outerFeatureMatrixFiberTargetBasisTestGramEntryRowSum_le_envelope
+    {n r : ℕ}
+    (e : (Finset.univ \ initializationOuterFeatureCoordinates n r :
+      Finset (InitializationCoordinate n r)) → ℝ)
+    (target : RealTrigPolynomial) (rows : Fin n → ℝ × (Fin r → ℝ))
+    (i j : Fin 2) :
+    |target.outerFeatureMatrixFiberTargetBasisTestGramEntryRowSum e rows i j| ≤
+      ∑ _k : Fin n,
+        (|(Real.sqrt (n : ℝ))⁻¹| * target.centeredTargetL2BasisRepresentativeEnvelope) *
+          (|(Real.sqrt (n : ℝ))⁻¹| * target.centeredTargetL2BasisRepresentativeEnvelope) := by
+  unfold outerFeatureMatrixFiberTargetBasisTestGramEntryRowSum
+  calc
+    |∑ k, target.outerFeatureMatrixFiberTargetBasisTestGramEntrySummand e i j k (rows k)| ≤
+        ∑ k, |target.outerFeatureMatrixFiberTargetBasisTestGramEntrySummand e i j k (rows k)| :=
+      Finset.abs_sum_le_sum_abs _ _
+    _ ≤ ∑ _k : Fin n,
+        (|(Real.sqrt (n : ℝ))⁻¹| * target.centeredTargetL2BasisRepresentativeEnvelope) *
+          (|(Real.sqrt (n : ℝ))⁻¹| * target.centeredTargetL2BasisRepresentativeEnvelope) := by
+      apply Finset.sum_le_sum
+      intro k _
+      exact target.abs_outerFeatureMatrixFiberTargetBasisTestGramEntrySummand_le_envelope
+        e i j k (rows k)
+
+/-- The row-local truncation preserves the same complete-row envelope. -/
+theorem abs_outerFeatureMatrixFiberTargetBasisTestGramEntryTruncatedRowSum_le_envelope
+    {n r : ℕ}
+    (e : (Finset.univ \ initializationOuterFeatureCoordinates n r :
+      Finset (InitializationCoordinate n r)) → ℝ)
+    (target : RealTrigPolynomial) (good : Set (ℝ × (Fin r → ℝ)))
+    (rows : Fin n → ℝ × (Fin r → ℝ)) (i j : Fin 2) :
+    |target.outerFeatureMatrixFiberTargetBasisTestGramEntryTruncatedRowSum e good rows i j| ≤
+      ∑ _k : Fin n,
+        (|(Real.sqrt (n : ℝ))⁻¹| * target.centeredTargetL2BasisRepresentativeEnvelope) *
+          (|(Real.sqrt (n : ℝ))⁻¹| * target.centeredTargetL2BasisRepresentativeEnvelope) := by
+  unfold outerFeatureMatrixFiberTargetBasisTestGramEntryTruncatedRowSum
+  calc
+    |∑ k, target.outerFeatureMatrixFiberTargetBasisTestGramEntryTruncatedSummand
+        e i j k good (rows k)| ≤
+        ∑ k, |target.outerFeatureMatrixFiberTargetBasisTestGramEntryTruncatedSummand
+          e i j k good (rows k)| :=
+      Finset.abs_sum_le_sum_abs _ _
+    _ ≤ ∑ _k : Fin n,
+        (|(Real.sqrt (n : ℝ))⁻¹| * target.centeredTargetL2BasisRepresentativeEnvelope) *
+          (|(Real.sqrt (n : ℝ))⁻¹| * target.centeredTargetL2BasisRepresentativeEnvelope) := by
+      apply Finset.sum_le_sum
+      intro k _
+      exact target.abs_outerFeatureMatrixFiberTargetBasisTestGramEntryTruncatedSummand_le_envelope
+        e i j k good (rows k)
+
 /-- The matched bounded-test complete-row sum is integrable under any Borel
 row truncation. -/
 theorem integrable_outerFeatureMatrixFiberTargetBasisTestGramEntryTruncatedRowSum
@@ -125,6 +191,48 @@ theorem integrable_outerFeatureMatrixFiberTargetBasisTestGramEntryTruncatedRowSu
   rw [Real.norm_eq_abs]
   exact target.abs_outerFeatureMatrixFiberTargetBasisTestGramEntryTruncatedSummand_le_envelope
     e i j k good (rows k)
+
+/-- The untruncated bounded-test complete row is integrable as the trivial
+row truncation. -/
+theorem integrable_outerFeatureMatrixFiberTargetBasisTestGramEntryRowSum
+    {n r : ℕ}
+    (e : (Finset.univ \ initializationOuterFeatureCoordinates n r :
+      Finset (InitializationCoordinate n r)) → ℝ)
+    (target : RealTrigPolynomial) (i j : Fin 2) :
+    Integrable (fun rows ↦ target.outerFeatureMatrixFiberTargetBasisTestGramEntryRowSum e rows i j)
+      (outerFeatureMatrixFiberRowMeasure n r) := by
+  have h := target.integrable_outerFeatureMatrixFiberTargetBasisTestGramEntryTruncatedRowSum
+    e Set.univ MeasurableSet.univ i j
+  refine h.congr ?_
+  filter_upwards with rows
+  unfold outerFeatureMatrixFiberTargetBasisTestGramEntryRowSum
+    outerFeatureMatrixFiberTargetBasisTestGramEntryTruncatedRowSum
+  apply Finset.sum_congr rfl
+  intro k _
+  rw [outerFeatureMatrixFiberTargetBasisTestGramEntryTruncatedSummand,
+    Set.indicator_univ]
+
+/-- Outside its row-failure union, the bounded-test row sum is unchanged by
+the same row-local truncation. -/
+theorem outerFeatureMatrixFiberTargetBasisTestGramEntryRowSum_eq_truncatedRowSum_of_not_mem
+    {n r : ℕ}
+    (e : (Finset.univ \ initializationOuterFeatureCoordinates n r :
+      Finset (InitializationCoordinate n r)) → ℝ)
+    (target : RealTrigPolynomial) (good : Set (ℝ × (Fin r → ℝ)))
+    (rows : Fin n → ℝ × (Fin r → ℝ)) (i j : Fin 2)
+    (hrows : rows ∉ outerFeatureMatrixFiberDirectTaylorTruncationBadEvent good) :
+    target.outerFeatureMatrixFiberTargetBasisTestGramEntryRowSum e rows i j =
+      target.outerFeatureMatrixFiberTargetBasisTestGramEntryTruncatedRowSum e good rows i j := by
+  unfold outerFeatureMatrixFiberTargetBasisTestGramEntryRowSum
+    outerFeatureMatrixFiberTargetBasisTestGramEntryTruncatedRowSum
+  apply Finset.sum_congr rfl
+  intro k _
+  have hk : rows k ∈ good := by
+    by_contra hnot
+    apply hrows
+    exact ⟨k, hnot⟩
+  rw [outerFeatureMatrixFiberTargetBasisTestGramEntryTruncatedSummand,
+    Set.indicator_of_mem hk]
 
 private theorem outerFeatureMatrixFiberDirectTaylorGramEntrySummandConditionalErrorCap_nonneg
     {n r : ℕ} (target : RealTrigPolynomial) (M : ℕ) {W H : ℝ}
@@ -342,6 +450,221 @@ theorem abs_outerFeatureMatrixFiberDirectTaylorTruncatedMean_sub_targetBasisTest
     _ = ∑ _k : Fin n,
         target.outerFeatureMatrixFiberDirectTaylorGramEntrySummandConditionalErrorCap
           (n := n) (r := r) M W H i j := rfl
+
+/-- The bounded actual-test truncation bias is charged only to the explicit
+outer-weight row-failure event. -/
+theorem abs_outerFeatureMatrixFiberTargetBasisTestTruncatedMean_sub_mean_le_outerWeightCharge
+    {n r : ℕ}
+    (e : (Finset.univ \ initializationOuterFeatureCoordinates n r :
+      Finset (InitializationCoordinate n r)) → ℝ)
+    (target : RealTrigPolynomial) {W : ℝ} (hW : 0 ≤ W) (i j : Fin 2) :
+    |target.outerFeatureMatrixFiberTargetBasisTestGramEntryTruncatedMean e
+        (outerFeatureMatrixFiberOuterWeightRowGoodSet r W) i j -
+        target.outerFeatureMatrixFiberTargetBasisTestGramEntryMean e i j| ≤
+      (2 * ∑ _k : Fin n,
+        (|(Real.sqrt (n : ℝ))⁻¹| * target.centeredTargetL2BasisRepresentativeEnvelope) *
+          (|(Real.sqrt (n : ℝ))⁻¹| * target.centeredTargetL2BasisRepresentativeEnvelope)) *
+        (∑ _k : Fin n, ∑ _l : Fin r,
+          2 * Real.exp (-W ^ 2 / (2 * (outerWeightVariance r : ℝ)))) := by
+  let good : Set (ℝ × (Fin r → ℝ)) := outerFeatureMatrixFiberOuterWeightRowGoodSet r W
+  let bad : Set (Fin n → ℝ × (Fin r → ℝ)) :=
+    outerFeatureMatrixFiberOuterWeightTruncationBadEvent (n := n) (r := r) W
+  let B : ℝ := ∑ _k : Fin n,
+    (|(Real.sqrt (n : ℝ))⁻¹| * target.centeredTargetL2BasisRepresentativeEnvelope) *
+      (|(Real.sqrt (n : ℝ))⁻¹| * target.centeredTargetL2BasisRepresentativeEnvelope)
+  let K : ℝ := 2 * B
+  let _ : ∀ k : Fin n, IsProbabilityMeasure
+      ((initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).map
+        (initializationOuterFeatureRowPair n r k)) := fun k ↦
+    Measure.isProbabilityMeasure_map
+      ((measurable_pi_apply _).prodMk
+        (measurable_pi_lambda _ fun _ ↦ measurable_pi_apply _)).aemeasurable
+  let _ : IsProbabilityMeasure (outerFeatureMatrixFiberRowMeasure n r) := by
+    unfold outerFeatureMatrixFiberRowMeasure
+    infer_instance
+  have hgood : MeasurableSet good := by
+    exact measurableSet_outerFeatureMatrixFiberOuterWeightRowGoodSet r W
+  have hbad : MeasurableSet bad := by
+    dsimp only [bad]
+    rw [outerFeatureMatrixFiberOuterWeightTruncationBadEvent_eq_iUnion]
+    apply MeasurableSet.iUnion
+    intro k
+    exact (measurableSet_outerFeatureMatrixFiberOuterWeightRowBadSet r W).preimage
+      (measurable_pi_apply k)
+  have hB : 0 ≤ B := by
+    dsimp only [B]
+    apply Finset.sum_nonneg
+    intro k _
+    exact mul_nonneg
+      (mul_nonneg (abs_nonneg _) target.centeredTargetL2BasisRepresentativeEnvelope_nonneg)
+      (mul_nonneg (abs_nonneg _) target.centeredTargetL2BasisRepresentativeEnvelope_nonneg)
+  have hK : 0 ≤ K := by
+    dsimp only [K]
+    exact mul_nonneg (by norm_num) hB
+  have htruncated : Integrable (fun rows ↦
+      target.outerFeatureMatrixFiberTargetBasisTestGramEntryTruncatedRowSum e good rows i j)
+      (outerFeatureMatrixFiberRowMeasure n r) := by
+    exact
+      target.integrable_outerFeatureMatrixFiberTargetBasisTestGramEntryTruncatedRowSum
+        e good hgood i j
+  have hmean : Integrable (fun rows ↦
+      target.outerFeatureMatrixFiberTargetBasisTestGramEntryRowSum e rows i j)
+      (outerFeatureMatrixFiberRowMeasure n r) :=
+    target.integrable_outerFeatureMatrixFiberTargetBasisTestGramEntryRowSum e i j
+  let h : (Fin n → ℝ × (Fin r → ℝ)) → ℝ := bad.indicator fun _ ↦ K
+  have hh : Integrable h (outerFeatureMatrixFiberRowMeasure n r) := by
+    dsimp only [h]
+    rw [integrable_indicator_iff hbad]
+    exact integrableOn_const
+  have hpoint (rows : Fin n → ℝ × (Fin r → ℝ)) :
+      ‖target.outerFeatureMatrixFiberTargetBasisTestGramEntryTruncatedRowSum e good rows i j -
+          target.outerFeatureMatrixFiberTargetBasisTestGramEntryRowSum e rows i j‖ ≤ h rows := by
+    by_cases hrows : rows ∈ bad
+    · dsimp only [h]
+      rw [Set.indicator_of_mem hrows]
+      rw [Real.norm_eq_abs]
+      have htruncatedBound :=
+        target.abs_outerFeatureMatrixFiberTargetBasisTestGramEntryTruncatedRowSum_le_envelope
+          e good rows i j
+      have hmeanBound :=
+        target.abs_outerFeatureMatrixFiberTargetBasisTestGramEntryRowSum_le_envelope e rows i j
+      calc
+        |target.outerFeatureMatrixFiberTargetBasisTestGramEntryTruncatedRowSum e good rows i j -
+            target.outerFeatureMatrixFiberTargetBasisTestGramEntryRowSum e rows i j| ≤
+            |target.outerFeatureMatrixFiberTargetBasisTestGramEntryTruncatedRowSum
+              e good rows i j| +
+              |target.outerFeatureMatrixFiberTargetBasisTestGramEntryRowSum e rows i j| :=
+          calc
+            |target.outerFeatureMatrixFiberTargetBasisTestGramEntryTruncatedRowSum
+                e good rows i j -
+                target.outerFeatureMatrixFiberTargetBasisTestGramEntryRowSum e rows i j| =
+                |target.outerFeatureMatrixFiberTargetBasisTestGramEntryTruncatedRowSum
+                  e good rows i j +
+                  -target.outerFeatureMatrixFiberTargetBasisTestGramEntryRowSum e rows i j| := by
+              rw [sub_eq_add_neg]
+            _ ≤ |target.outerFeatureMatrixFiberTargetBasisTestGramEntryTruncatedRowSum
+                e good rows i j| +
+                |-target.outerFeatureMatrixFiberTargetBasisTestGramEntryRowSum e rows i j| :=
+              abs_add_le _ _
+            _ = |target.outerFeatureMatrixFiberTargetBasisTestGramEntryTruncatedRowSum
+                e good rows i j| +
+                |target.outerFeatureMatrixFiberTargetBasisTestGramEntryRowSum e rows i j| := by
+              rw [abs_neg]
+        _ ≤ B + B := by simpa only [B] using add_le_add htruncatedBound hmeanBound
+        _ = K := by dsimp only [K]; ring
+    · dsimp only [h]
+      rw [Set.indicator_of_notMem hrows]
+      rw [Real.norm_eq_abs]
+      have heq : target.outerFeatureMatrixFiberTargetBasisTestGramEntryRowSum e rows i j =
+          target.outerFeatureMatrixFiberTargetBasisTestGramEntryTruncatedRowSum
+            e good rows i j := by
+        apply
+          target.outerFeatureMatrixFiberTargetBasisTestGramEntryRowSum_eq_truncatedRowSum_of_not_mem
+            e good rows i j
+        simpa only [bad, good, outerFeatureMatrixFiberOuterWeightTruncationBadEvent] using hrows
+      rw [← heq, sub_self, abs_zero]
+  have hcharge : (outerFeatureMatrixFiberRowMeasure n r).real bad ≤
+      ∑ _k : Fin n, ∑ _l : Fin r,
+        2 * Real.exp (-W ^ 2 / (2 * (outerWeightVariance r : ℝ))) := by
+    dsimp only [bad]
+    exact measureReal_outerFeatureMatrixFiberOuterWeightTruncationBadEvent_le hW
+  unfold outerFeatureMatrixFiberTargetBasisTestGramEntryTruncatedMean
+    outerFeatureMatrixFiberTargetBasisTestGramEntryMean
+  calc
+    |(∫ rows,
+        target.outerFeatureMatrixFiberTargetBasisTestGramEntryTruncatedRowSum e good rows i j
+          ∂outerFeatureMatrixFiberRowMeasure n r) -
+        ∫ rows, target.outerFeatureMatrixFiberTargetBasisTestGramEntryRowSum e rows i j
+          ∂outerFeatureMatrixFiberRowMeasure n r| =
+        ‖∫ rows,
+          target.outerFeatureMatrixFiberTargetBasisTestGramEntryTruncatedRowSum e good rows i j -
+            target.outerFeatureMatrixFiberTargetBasisTestGramEntryRowSum e rows i j
+            ∂outerFeatureMatrixFiberRowMeasure n r‖ := by
+      rw [integral_sub htruncated hmean, Real.norm_eq_abs]
+    _ ≤ ∫ rows, h rows ∂outerFeatureMatrixFiberRowMeasure n r := by
+      apply norm_integral_le_of_norm_le hh
+      filter_upwards with rows
+      exact hpoint rows
+    _ = (outerFeatureMatrixFiberRowMeasure n r).real bad * K := by
+      dsimp only [h]
+      rw [integral_indicator_const K hbad, smul_eq_mul]
+    _ = K * (outerFeatureMatrixFiberRowMeasure n r).real bad := by ring
+    _ ≤ K * (∑ _k : Fin n, ∑ _l : Fin r,
+        2 * Real.exp (-W ^ 2 / (2 * (outerWeightVariance r : ℝ)))) :=
+      mul_le_mul_of_nonneg_left hcharge hK
+    _ = (2 * ∑ _k : Fin n,
+        (|(Real.sqrt (n : ℝ))⁻¹| * target.centeredTargetL2BasisRepresentativeEnvelope) *
+          (|(Real.sqrt (n : ℝ))⁻¹| * target.centeredTargetL2BasisRepresentativeEnvelope)) *
+        (∑ _k : Fin n, ∑ _l : Fin r,
+          2 * Real.exp (-W ^ 2 / (2 * (outerWeightVariance r : ℝ)))) := by
+      rfl
+
+/-- The direct-Taylor truncated mean is close to the untruncated bounded-test
+mean by the conditional Taylor cap plus the explicit row-failure charge. -/
+theorem abs_outerFeatureMatrixFiberDirectTaylorTruncatedMean_sub_targetBasisTestMean_le
+    {n r : ℕ}
+    (e : (Finset.univ \ initializationOuterFeatureCoordinates n r :
+      Finset (InitializationCoordinate n r)) → ℝ)
+    (target : RealTrigPolynomial) (M : ℕ) {W H : ℝ}
+    (hW : 0 ≤ W) (hH : 0 ≤ H)
+    (hfrequency : ∀ a : Fin n,
+      |e ⟨.innerFrequency a, by
+        simp [initializationOuterFeatureCoordinates, initializationOuterBiasCoordinates,
+          initializationOuterWeightCoordinates]⟩| ≤ 1)
+    (hhidden : ∀ a : Fin r, ∀ b : Fin n,
+      |e ⟨.hiddenWeight a b, by
+        simp [initializationOuterFeatureCoordinates, initializationOuterBiasCoordinates,
+          initializationOuterWeightCoordinates]⟩| ≤ H)
+    (i j : Fin 2) :
+    |target.outerFeatureMatrixFiberDirectTaylorGramEntryTruncatedMean e M
+        (outerFeatureMatrixFiberOuterWeightRowGoodSet r W) i j -
+        target.outerFeatureMatrixFiberTargetBasisTestGramEntryMean e i j| ≤
+      (∑ _k : Fin n,
+        target.outerFeatureMatrixFiberDirectTaylorGramEntrySummandConditionalErrorCap
+          (n := n) (r := r) M W H i j) +
+        (2 * ∑ _k : Fin n,
+          (|(Real.sqrt (n : ℝ))⁻¹| * target.centeredTargetL2BasisRepresentativeEnvelope) *
+            (|(Real.sqrt (n : ℝ))⁻¹| * target.centeredTargetL2BasisRepresentativeEnvelope)) *
+          (∑ _k : Fin n, ∑ _l : Fin r,
+            2 * Real.exp (-W ^ 2 / (2 * (outerWeightVariance r : ℝ)))) := by
+  calc
+    |target.outerFeatureMatrixFiberDirectTaylorGramEntryTruncatedMean e M
+        (outerFeatureMatrixFiberOuterWeightRowGoodSet r W) i j -
+        target.outerFeatureMatrixFiberTargetBasisTestGramEntryMean e i j| =
+        |(target.outerFeatureMatrixFiberDirectTaylorGramEntryTruncatedMean e M
+            (outerFeatureMatrixFiberOuterWeightRowGoodSet r W) i j -
+            target.outerFeatureMatrixFiberTargetBasisTestGramEntryTruncatedMean e
+              (outerFeatureMatrixFiberOuterWeightRowGoodSet r W) i j) +
+          (target.outerFeatureMatrixFiberTargetBasisTestGramEntryTruncatedMean e
+              (outerFeatureMatrixFiberOuterWeightRowGoodSet r W) i j -
+            target.outerFeatureMatrixFiberTargetBasisTestGramEntryMean e i j)| := by
+      congr 1
+      ring
+    _ ≤
+        |target.outerFeatureMatrixFiberDirectTaylorGramEntryTruncatedMean e M
+            (outerFeatureMatrixFiberOuterWeightRowGoodSet r W) i j -
+            target.outerFeatureMatrixFiberTargetBasisTestGramEntryTruncatedMean e
+              (outerFeatureMatrixFiberOuterWeightRowGoodSet r W) i j| +
+          |target.outerFeatureMatrixFiberTargetBasisTestGramEntryTruncatedMean e
+              (outerFeatureMatrixFiberOuterWeightRowGoodSet r W) i j -
+            target.outerFeatureMatrixFiberTargetBasisTestGramEntryMean e i j| :=
+      abs_add_le _ _
+    _ ≤
+        (∑ _k : Fin n,
+          target.outerFeatureMatrixFiberDirectTaylorGramEntrySummandConditionalErrorCap
+            (n := n) (r := r) M W H i j) +
+          (2 * ∑ _k : Fin n,
+            (|(Real.sqrt (n : ℝ))⁻¹| * target.centeredTargetL2BasisRepresentativeEnvelope) *
+              (|(Real.sqrt (n : ℝ))⁻¹| * target.centeredTargetL2BasisRepresentativeEnvelope)) *
+            (∑ _k : Fin n, ∑ _l : Fin r,
+              2 * Real.exp (-W ^ 2 / (2 * (outerWeightVariance r : ℝ)))) := by
+      apply add_le_add
+      · exact
+          abs_outerFeatureMatrixFiberDirectTaylorTruncatedMean_sub_targetBasisTestTruncatedMean_le
+            e target M hW hH hfrequency hhidden i j
+      · exact
+          abs_outerFeatureMatrixFiberTargetBasisTestTruncatedMean_sub_mean_le_outerWeightCharge
+            e target hW i j
 
 end RealTrigPolynomial
 

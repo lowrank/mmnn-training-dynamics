@@ -6209,12 +6209,16 @@ finite sum of their named deterministic Taylor-error caps.  Because both
 sides are zero on discarded rows, this is a global pathwise comparison, not
 one restricted to the no-row-failure event.  Its bounded-test row sum is now
 also Borel and integrable, and the same cap has been transferred through the
-two exact product-row means.  This still does not bound the actual-test
-truncation bias, make the environment likely, prove target-dependent
-positivity, or give a tail.
+two exact product-row means.  The bounded actual-test truncation bias is now
+charged to the existing outer-weight failure probability, and the two bounds
+combine to compare the direct-Taylor truncated mean with the *untruncated*
+bounded Gaussian-chord test mean by “conditional Taylor cap + explicit
+outer-weight charge.”  This still does not make that error small, make the
+common environment likely, prove target-dependent positivity, or give the
+required tail/reference concentration.
 
 Only the extended truncation module was source-checked and built with Lean
-`4.34.0-rc2`; its local audit covered nine declarations using only `propext`,
+`4.34.0-rc2`; its local audit covered sixteen declarations using only `propext`,
 `Classical.choice`, and `Quot.sound`.  No full-project build was run.
 
 The target-basis representative module was checked with Lean `4.34.0-rc2`;

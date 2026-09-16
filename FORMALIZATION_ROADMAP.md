@@ -6947,10 +6947,13 @@ summands.  The conditional Taylor-error cap consequently compares the two
 truncated row sums everywhere, including discarded rows where both indicators
 vanish.  Borel/integrable domination for the bounded side is now supplied,
 and the displayed cap transfers through the two exact product-row means.  The
-next economical step is to bound the *actual-test* truncation bias against its
-untruncated Gaussian-chord mean, then attach the already explicit row-failure
-probability.  Those steps remain conditional on the environment and must not
-be confused with strict positivity or a tail bound.
+actual-test truncation bias is now bounded by its uniform row envelope times
+the existing outer-weight failure charge.  Therefore the direct-Taylor
+truncated mean is conditionally close to the untruncated Gaussian-chord mean
+by the sum of those two displayed errors.  The next economical step is to
+select `W`, `H`, and the target-dependent Taylor order so these errors are
+small on a likely common environment, then establish positivity of that mean.
+Neither task is a strict-positivity or a tail conclusion yet.
 
 There is also a necessary quantifier correction before any positivity claim:
 at a prescribed finite Taylor order, a nonzero high-frequency trigonometric
