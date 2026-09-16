@@ -31,6 +31,17 @@ private theorem ae_mem_unitInterval_normalizedIntervalMeasure_centeredFourier :
 
 namespace RealTrigPolynomial
 
+/-- The centered target representative has zero normalized source mean. -/
+theorem normalized_integral_centeredTarget_eq_zero (target : RealTrigPolynomial) :
+    (∫ x, target.eval x - target.cosine 0 ∂normalizedIntervalMeasure) = 0 := by
+  have heval : Integrable target.eval normalizedIntervalMeasure :=
+    integrable_normalized_of_continuous target.continuous_eval
+  have hconst : Integrable (fun _ : ℝ ↦ target.cosine 0) normalizedIntervalMeasure :=
+    integrable_normalized_of_continuous continuous_const
+  rw [integral_sub heval hconst, target.normalized_integral_eval_eq_cosine_zero]
+  rw [integral_const, Measure.real, normalizedIntervalMeasure_univ]
+  norm_num
+
 /-- Centering leaves every positive cosine Fourier correlation unchanged. -/
 theorem normalized_integral_centeredTarget_mul_cos_pi_succ_eq_half_cosine
     (target : RealTrigPolynomial) (k : Fin target.degree) :
