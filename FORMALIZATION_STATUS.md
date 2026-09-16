@@ -5381,3 +5381,40 @@ The changed declaration audits found only Lean's standard axioms (`propext`,
 After this milestone, the committed source inventory is **101,257**
 `MMNNTrain` lines, **186** facade lines, and **283** audit lines (**101,726
 Lean lines** total).
+
+## Width-five near-identity raw determinant milestone
+
+`InitializationNearIdentityFiveRawDeterminant.lean` completes the finite
+determinant argument that the preceding encoding isolated.  It identifies the
+ideal Fourier rows with the diagonal source-analysis matrix, proves the
+actual source-coefficient error, and uses the existing finite entrywise
+determinant-stability theorem to select one `epsilon` in `(0, 1)` for which
+the actual width-`5`, rank-`1` source-analysis matrix is invertible.  Its raw
+five-row Gram determinant is therefore strictly positive.
+
+All compact coordinates of that explicit sample are then proved interior to
+their initialized uniform laws.  The existing support bridge consequently
+yields
+`0 < (initializationOuterFeatureMatrixFiberFivePopulationReference 5 1).det`.
+This is a genuine qualitative population-reference positivity result, not a
+numeric determinant bound or an assumption.
+
+The scope matters: the proof currently treats the literal width `5`, rank
+`1` reference only.  Extending the minor construction to arbitrary `n >= 5`
+and `r >= 1`, obtaining a quantitative reference margin, and proving the
+independent reference-tail, mesh, probability-budget, and stopped-GD
+estimates remain open.  The finite-width first-hitting theorem is not yet
+proved.
+
+Targeted Lean `4.34.0-rc2` verification passed:
+
+```sh
+lake build MMNNTrain.InitializationNearIdentityFiveRawDeterminant
+```
+
+The changed declaration audit found only Lean's standard axioms (`propext`,
+`Classical.choice`, and `Quot.sound`).
+
+After this milestone, the committed source inventory is **101,513**
+`MMNNTrain` lines, **186** facade lines, and **283** audit lines (**101,982
+Lean lines** total).

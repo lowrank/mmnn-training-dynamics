@@ -6234,3 +6234,20 @@ stability theorem to obtain a positive raw determinant, and invoke the
 interior-support closure.  This qualitative route proves strict reference
 positivity only; it does not replace the independent quantitative raw tail,
 reference convergence, mesh selection, or stopped-trajectory estimates.
+
+### Width-five raw determinant closure
+
+The finite step above is now complete for the literal `n = 5`, `r = 1`
+model.  Rather than perturbing a quadratic Gram directly, the proof observes
+that the source-analysis matrix is square at this width.  The diagonal ideal
+matrix has positive determinant; a finite minimum over the 25 supplied
+stability radii selects `epsilon` in `(0, 1)`; the actual matrix is then
+invertible.  Its Gram determinant is the square of this determinant, and the
+already checked interior-support implication gives strict positivity of the
+canonical `5`-by-`1` population reference.
+
+The next economical generalization is a five-column minor embedded in every
+width `n >= 5` and rank `r >= 1`, with all other output columns made zero.
+Only after that qualitative positivity is available at the manuscript's
+large widths should the project pursue a quantitative determinant margin and
+the independent reference-tail and probability-budget closures.
