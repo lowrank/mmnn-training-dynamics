@@ -6085,6 +6085,13 @@ one centered Hoeffding exponential. Source check, target build, and the audit
 of its sole declaration passed under Lean `4.34.0-rc2`; no subunit estimate or
 raw-residual/trajectory claim follows.
 
+`InitializationConstantModeRawResidualPositive.lean` fixes the remaining
+rank-one scalar split: a positive floor `lambda` and relative residual error
+at most `lambda / 4` give the positive coefficient
+`(lambda / 2) / (1 + lambda / 4)^2`. Its source check, target build, and
+three-declaration audit passed under Lean `4.34.0-rc2`; the relative residual
+event and its probability are still assumptions, not proved facts.
+
 ## Two-target relative-band deterministic-reference tail
 
 `InitializationOuterFeatureMatrixFiberTargetBasisTestRelativeReferenceTail.lean`
