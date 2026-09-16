@@ -6042,9 +6042,28 @@ high-sector lower-form claim.
 
 Targeted Lean `v4.34.0-rc2` source checks, module builds, and a four-
 declaration axiom audit passed for both modules; only `propext`,
-`Classical.choice`, and `Quot.sound` occurred.  The current `MMNNTrain`
-source count is 117,940 lines; the end-to-end estimate remains
+`Classical.choice`, and `Quot.sound` occurred.  The then-current `MMNNTrain`
+source count was 117,940 lines; the end-to-end estimate remains
 164,974--193,974 lines.
+
+## Cauchy--actual-reference determinant ledger
+
+`InitializationCauchyActualReferenceDeterminantEvent.lean` combines the
+row-energy Cauchy source event with the complement of the bounded actual
+target-Gram reference bad event and proves membership in the literal raw
+direct-Taylor determinant event.
+
+`InitializationCauchyActualReferenceDeterminantProbability.lean` gives the
+matching real-measure ledger: any lower bound for the Cauchy event and upper
+bound for the actual-reference bad event yield their difference as a lower
+bound for the raw determinant event.  It is an honest two-charge interface;
+positive reference determinant, scalar calibration, high-sector coercivity,
+and stopped-path control remain unproved.
+
+Both new modules passed targeted Lean `v4.34.0-rc2` source checks and builds.
+Their three audited declarations use only `propext`, `Classical.choice`, and
+`Quot.sound`.  The current `MMNNTrain` source count is 118,096 lines; the
+end-to-end estimate remains 164,974--193,974 lines.
 
 ## Common constant-mode entry-event probability ledger
 

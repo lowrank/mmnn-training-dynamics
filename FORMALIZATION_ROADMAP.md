@@ -7433,6 +7433,26 @@ coercivity because the present high-to-raw comparison has the wrong direction.
 
 Targeted source checks and module builds passed for both changed modules; the
 four audited declarations use only `propext`, `Classical.choice`, and
-`Quot.sound`.  The Lean source count is now 117,940; the prior end-to-end
-estimate of 164,974--193,974 lines remains unchanged because the remaining
-determinant-tail, scalar-calibration, and stopped-dynamics work is analytic.
+`Quot.sound`.
+
+### Completed substep: Cauchy--actual-reference determinant ledger
+
+`InitializationCauchyActualReferenceDeterminantEvent.lean` intersects the
+feature row-energy Cauchy event with the complement of the already bounded
+actual target-Gram reference event.  On that literal joint event it proves the
+non-amplitude raw direct-Taylor determinant event with the exact threshold
+from the prior covariance-to-entry losses.
+
+`InitializationCauchyActualReferenceDeterminantProbability.lean` applies the
+standard real-measure intersection lemma.  Any row-energy lower probability
+and actual-reference upper failure charge now give one lower probability for
+the raw determinant event, with loss `lower - failure`.  The existing
+row-energy and actual-reference theorems can be supplied to this ledger, but
+the resulting reference determinant positivity and scalar compatibility still
+remain analytic assumptions; it does not establish high-sector coercivity or
+the stopped-path residual condition.
+
+Targeted source checks and module builds passed for both modules.  The narrow
+audits checked three declarations and found only `propext`, `Classical.choice`,
+and `Quot.sound`.  The Lean source count is now 118,096; the prior end-to-end
+estimate of 164,974--193,974 lines remains unchanged.
