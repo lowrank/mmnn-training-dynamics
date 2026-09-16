@@ -6148,6 +6148,25 @@ passed.  The local audit checked its five declarations and found only
 source count is 120,174 lines; the end-to-end estimate remains
 164,974--193,974 lines.
 
+## Reusable polynomial--exponential width decay
+
+`PolynomialExponentialNatDecay.lean` packages the standard asymptotic fact
+needed by the diagonal calibration: for every positive rate, a fixed power of
+the natural width times `exp (-rate * width)` tends to zero.  Its proof is a
+direct scaling of Mathlib's existing `x^k exp(-x)` limit, not a new analytic
+estimate.
+
+The lemma will be used for the diagonal energy, profile, and centered-tail
+charges once their common width/rank choice is assembled.  It does not itself
+select parameters or establish a probability bound; roadmap-weighted progress
+remains approximately 73 percent.
+
+Targeted Lean `4.34.0-rc2` source checking and the individual module build
+passed.  The local audit checked its sole declaration and found only
+`propext`, `Classical.choice`, and `Quot.sound`.  The current `MMNNTrain`
+source count is 120,211 lines; the end-to-end estimate remains
+164,974--193,974 lines.
+
 ## Cauchy degree and actual source-covariance interfaces
 
 `RowEnergyCauchyLogDegreeResidual.lean` removes the separate factored

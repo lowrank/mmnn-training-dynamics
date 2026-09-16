@@ -97,7 +97,7 @@ keeping the displayed charges small.
 ## Line estimate and completion boundary
 
 This is a planning estimate, not evidence that the missing results hold.  The
-direct Lean sources currently total **120,174** lines, including the finite
+direct Lean sources currently total **120,211** lines, including the finite
 stopped-prefix, stopped-region, candidate-segment, and full-entry
 manuscript-budget closures.  Reusing the existing
 finite-dimensional, measure-theoretic, and calculus results in Mathlib, the
@@ -7889,3 +7889,16 @@ probability closure, or stopped-dynamics result is claimed here.  Targeted
 source checking, the individual module build, and a five-declaration
 standard-axiom audit passed.  The Lean source count is now 120,174; the
 end-to-end estimate remains 164,974--193,974 lines.
+
+### Implemented next: reusable polynomial--exponential decay
+
+`PolynomialExponentialNatDecay.lean` scales Mathlib's standard
+`x^k exp(-x)` limit to positive rates along natural widths.  This gives the
+common asymptotic fact needed by the diagonal energy, profile, and centered
+tail calculations without reproving an analytic limit for each charge.
+
+It is only a reusable building block; no parameters, full probability, or
+stopped dynamics are selected by it.  Targeted source checking, the individual
+module build, and a one-declaration standard-axiom audit passed.  The Lean
+source count is now 120,211; the end-to-end estimate remains 164,974--193,974
+lines.
