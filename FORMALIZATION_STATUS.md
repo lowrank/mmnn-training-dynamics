@@ -6065,6 +6065,32 @@ Their three audited declarations use only `propext`, `Classical.choice`, and
 `Quot.sound`.  The current `MMNNTrain` source count is 118,096 lines; the
 end-to-end estimate remains 164,974--193,974 lines.
 
+## Positive-reference Cauchy determinant ledger
+
+`InitializationCauchyPositiveReferenceDeterminantProbability.lean` uses the
+already formalized two-row near-identity witness to discharge strict positivity
+of the population reference whenever the centered target energy is positive.
+It selects half that determinant in the Cauchy--actual-reference probability
+ledger, at widths `2 + m` and ranks `1 + s`.
+
+The result remains qualitative: it does not bound the determinant away from
+zero numerically, prove that the combined approximation error preserves the
+half-determinant threshold, or address high-sector coercivity and the stopped
+path.  Verification was deferred until after the implementation batch, as
+requested.
+
+`InitializationCauchyPositiveReferenceDeterminantExplicitProbability.lean`
+also composes the pre-existing Cauchy and actual-reference finite tails, so
+the combined raw determinant event has one literal two-charge lower bound.
+It does not make its displayed lower bound positive or its determinant
+threshold useful.
+
+Targeted Lean `4.34.0-rc2` source checks and module builds passed for exactly
+these two new modules.  A narrow audit checked four declarations and found
+only `propext`, `Classical.choice`, and `Quot.sound`.  The current `MMNNTrain`
+source count is 118,252 lines; the end-to-end estimate remains 164,974--193,974
+lines.
+
 ## Common constant-mode entry-event probability ledger
 
 `InitializationConstantModeEntryEvent.lean` names the common accepted event:

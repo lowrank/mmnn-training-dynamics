@@ -7456,3 +7456,29 @@ Targeted source checks and module builds passed for both modules.  The narrow
 audits checked three declarations and found only `propext`, `Classical.choice`,
 and `Quot.sound`.  The Lean source count is now 118,096; the prior end-to-end
 estimate of 164,974--193,974 lines remains unchanged.
+
+### Implemented next: positive-reference Cauchy determinant ledger
+
+`InitializationCauchyPositiveReferenceDeterminantProbability.lean` composes
+the Cauchy--actual-reference ledger with the existing two-row near-identity
+witness.  For width `2 + m`, rank `1 + s`, and positive centered target
+energy, it selects half of the now-proved positive population-reference
+determinant as the baseline.  Thus the Cauchy determinant probability result
+no longer asks callers to assume reference positivity.
+
+This is only qualitative positivity: it supplies no numerical lower rate for
+that determinant, no compatibility showing the accumulated error is smaller
+than the selected half-baseline, and no high-sector or stopped-dynamics
+coercivity.  Those remain the relevant analytic gaps.  Verification of this
+new module was deferred until the implementation batch ended, as requested.
+
+`InitializationCauchyPositiveReferenceDeterminantExplicitProbability.lean`
+then supplies the two existing finite tail bounds to that ledger.  Its single
+literal lower probability subtracts the Cauchy hidden/lattice/row-energy
+charge and the bounded actual-reference charge from one.  This avoids any
+independence claim and leaves every remaining quantitative premise visible.
+
+Targeted Lean `4.34.0-rc2` source checks and module builds passed for exactly
+these two new modules.  A narrow audit checked four declarations and found
+only `propext`, `Classical.choice`, and `Quot.sound`.  The Lean source count is
+now 118,252; the end-to-end estimate remains 164,974--193,974 lines.
