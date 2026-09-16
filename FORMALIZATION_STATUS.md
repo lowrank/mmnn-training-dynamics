@@ -4966,3 +4966,30 @@ The declaration audit found only Lean's standard axioms (`propext`,
 After this milestone, the committed source inventory is **99,284**
 `MMNNTrain` lines, **186** facade lines, and **283** audit lines (**99,753
 Lean lines** total).
+
+## Positive reference-grid-minimum milestone
+
+`InitializationOuterFeatureMatrixFiberGaussianChordReferenceTailGridMinimum.lean`
+defines the literal minimum of the deterministic Gaussian-chord reference over
+the ordered square of any nonempty finite source set.  The minimum is strictly
+positive because it is itself one of the finite scalar reference values.
+Consequently, half this displayed minimum is nonnegative and lies strictly
+below every grid reference value, discharging the only hypothesis of the
+reference-centered source-grid tail.
+
+The result supplies an unconditional finite-grid probability estimate, not a
+numerical reference margin.  A deterministic source-integral or quadrature
+error, five-mode covariance margin, and first-hitting theorem remain unproved.
+
+Targeted verification passed:
+
+```sh
+lake env lean MMNNTrain/InitializationOuterFeatureMatrixFiberGaussianChordReferenceTailGridMinimum.lean
+```
+
+The declaration audit found only Lean's standard axioms (`propext`,
+`Classical.choice`, and `Quot.sound`).
+
+After this milestone, the committed source inventory is **99,384**
+`MMNNTrain` lines, **186** facade lines, and **283** audit lines (**99,853
+Lean lines** total).

@@ -6002,12 +6002,11 @@ the upper and lower energy thresholds constructively.  The compiled result is
 a literal tail for the absolute difference between the actual initialized
 chord and its deterministic reference at one source pair.
 
-This does not yet provide a useful uniform continuum covariance estimate.  A
-finite source-grid union must retain the pairwise positivity condition (or
-derive a finite-grid reference minimum), and the source-test covariance still
-needs a deterministic quadrature or weighted-integral error.  Those are now
-the direct prerequisites before the existing five-mode margin ledger can be
-applied.
+This does not yet provide a useful uniform continuum covariance estimate.  The
+finite-grid reference minimum has now discharged the pairwise positivity
+condition, but the source-test covariance still needs a deterministic
+quadrature or weighted-integral error.  That is the direct prerequisite before
+the existing five-mode margin ledger can be applied.
 
 ### Reference-centered Gaussian-chord source grid
 
@@ -6024,3 +6023,17 @@ turning scalar positivity into a chosen finite-grid minimum, and then proving
 the deterministic quadrature or weighted-integral bridge to the five source
 tests, are the next analytic obligations.  The five-mode positive margin and
 the main theorem remain open.
+
+### Positive Gaussian-chord reference grid minimum
+
+`InitializationOuterFeatureMatrixFiberGaussianChordReferenceTailGridMinimum.lean`
+now removes the final premise from the finite-grid probability statement.  It
+takes the literal `Finset.min'` of the ordered-grid reference values; since
+each scalar value is strictly positive, this minimum is positive too.  Half
+that explicit minimum is below every grid reference value and hence supplies
+the common deviation required by the reference-centered source-grid union.
+
+The remaining gap is no longer a finite probability threshold.  It is the
+deterministic bridge from this mesh estimate to the weighted source integrals
+of the five tests, followed by a genuine five-mode positive margin.  Neither
+is replaced by the finite-grid minimum, and the main theorem remains open.
