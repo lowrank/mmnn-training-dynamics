@@ -6338,13 +6338,15 @@ does not introduce a separate random truncated-mean reference event.
 
 `InitializationDirectTaylorTargetBasisTestReferenceTransfer.lean` composes
 this pathwise comparison with the already verified unconditional bounded
-target-test population-reference tail.  Given an explicit scalar `C` that
-dominates every summed Taylor-entry cap, raw direct-Taylor reference failure
-and the corresponding determinant failure are contained in exactly three
+target-test population-reference tail.  Its canonical cap is the finite sum
+of all four summed Taylor-entry budgets, and it proves that every individual
+entry cap is below that quantity.  Raw direct-Taylor reference failure and the
+corresponding determinant failure are therefore contained in exactly three
 events: a common-environment failure, an outer-row truncation failure, or the
 bounded actual-test reference failure.  Its final theorem adds the existing
 three charges and the standard `2 x 2` determinant loss, so this route no
-longer assumes the formerly open truncated-mean reference-tail interface.
+longer assumes either the formerly open truncated-mean reference-tail
+interface or a caller-supplied uniform-cap premise.
 
 This is not a quantitative closure of the manuscript theorem.  No supplied
 rate yet proves that `C` plus the bounded-reference tolerance leaves a
@@ -6354,7 +6356,7 @@ the separate constant-target branch and the adaptive stopped-GD calibration
 remain open.
 
 Only these two edited Lean modules were source-checked and target-built with
-Lean `4.34.0-rc2`; their local axiom audit covered five declarations using
+Lean `4.34.0-rc2`; their local axiom audit covered seven declarations using
 only `propext`, `Classical.choice`, and `Quot.sound`.  No full-project build
 was run.
 
