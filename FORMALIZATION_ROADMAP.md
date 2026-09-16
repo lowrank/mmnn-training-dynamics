@@ -6774,3 +6774,26 @@ on that event with a deterministic positive reference.  Until those steps are
 formalized, the four-entry tail remains centered at its random fiber mean and
 does not prove the unconditional determinant or main theorem.  Targeted
 file-level and module-target Lean verification pass with standard axioms only.
+
+### Completed substep: conditional direct-Taylor four-entry environment tail
+
+`InitializationOuterFeatureMatrixFiberDirectTaylorEnvironmentTail.lean`
+now supplies the economical composition that the preceding bridge left open.
+Given a common-environment frequency cap, a hidden-weight cap `H`, and a
+uniform centered-target norm cap `T`, it derives one retained-row bound for
+all four Gram summands and passes it to the existing four-entry truncated
+Hoeffding theorem.  Its conclusion is the explicit `8 *` row-tail charge
+around the exact outer-weight-truncated fiber mean matrix.
+
+No new concentration theorem or artificial global Cauchy bound is used: the
+result is only the product of the already certified row-local derivative
+envelope and finite four-entry union.  It is therefore the final algebraic
+tail composition available under the present caps.
+
+The remaining work is genuinely probabilistic and analytic.  We must make
+the common-environment cap measurable and likely under initialization, then
+compare the random truncated fiber mean to a deterministic positive reference
+with enough margin for determinant stability.  The conditional tail alone is
+not an unconditional Gram lower-tail theorem and does not address the
+separate adaptive stopped-GD hypotheses.  Targeted file-level and
+module-target Lean verification pass with standard axioms only.

@@ -6035,6 +6035,41 @@ lake build MMNNTrain.InitializationOuterFeatureMatrixFiberDirectTaylorEnvironmen
 The local axiom audit checked its declaration and found only `propext`,
 `Classical.choice`, and `Quot.sound`.
 
+## Direct-Taylor conditional four-entry environment tail
+
+`InitializationOuterFeatureMatrixFiberDirectTaylorEnvironmentTail.lean`
+now composes the environment/row envelope bridge with the existing
+outer-weight-truncated four-entry Hoeffding theorem.  A uniform cap `T` on
+the two centered target-basis norms yields the explicit retained-row summand
+cap
+
+```text
+(|(sqrt n)^(-1)| *
+  ((1 + entryOuterFeatureDerivativeEnvelope n r W H (M + 1) / M.factorial) * T))^2.
+```
+
+Under the stated common-environment frequency and hidden-weight caps, all
+four direct-Taylor Gram entries therefore obey the finite fiber tail with its
+existing `8 *` outer-weight/Hoeffding charge, centered at the exact truncated
+fiber mean matrix.  The proof only composes existing certified envelopes and
+the four-entry union theorem; it adds no duplicate concentration argument.
+
+This remains conditional and fiberwise.  The actual analytic tail gap is now
+focused on a measurable high-probability common-environment cap and a
+comparison of the resulting random truncated fiber mean with a deterministic
+positive reference.  Those gaps, and the independent adaptive stopped-GD
+branch, still prevent an unconditional main theorem.
+
+Targeted Lean `4.34.0-rc2` verification passed:
+
+```text
+lake env lean MMNNTrain/InitializationOuterFeatureMatrixFiberDirectTaylorEnvironmentTail.lean
+lake build MMNNTrain.InitializationOuterFeatureMatrixFiberDirectTaylorEnvironmentTail
+```
+
+The local axiom audit checked all three public declarations and found only
+`propext`, `Classical.choice`, and `Quot.sound`.
+
 ## Direct-Taylor complete-row factorization milestone
 
 `InitializationOuterFeatureMatrixFiberDirectTaylorCoefficient.lean` is now
