@@ -6009,3 +6009,33 @@ lake build MMNNTrain.InitializationOuterFeatureMatrixFiberGaussianChordRelativeB
 
 The local axiom audit checked the module's four public declarations and found
 only `propext`, `Classical.choice`, and `Quot.sound`.
+
+## Five-Gram to trigonometric determinant-tail bridge
+
+`FiniteFiveGramQuadraticMarginDeterminant.lean` proves the reverse finite
+spectral implication needed by the covariance route: a nonnegative quadratic
+margin `gamma` for a positive-semidefinite real five-by-five Gram gives the
+determinant lower bound `gamma ^ 5`.  It reuses the compiled eigenvalue lower
+bound and Mathlib's determinant-as-eigenvalue-product theorem.
+
+`InitializationTrigonometricFiveGramMarginTailBridge.lean` applies this to
+the initialized normalized five-Gram.  Outside its `gamma, epsilon` margin
+bad event, the trigonometric source row-Gram determinant is at least
+`(gamma - 5 epsilon)^5 / n^5`.  Consequently, the calibrated relative-band
+five-Gram tail is now also a tail for the exact determinant event consumed by
+the residual-covariance small-ball shell.
+
+The bridge retains the nonnegative transferred-margin, determinant-stability,
+and profile-slack hypotheses.  It does not show the resulting tail is subunit,
+nor does it prove the entry or stopped-dynamics fields of the main theorem.
+
+Targeted Lean `4.34.0-rc2` verification passed:
+
+```text
+lake build MMNNTrain.FiniteFiveGramQuadraticMarginDeterminant
+lake env lean MMNNTrain/InitializationTrigonometricFiveGramMarginTailBridge.lean
+lake build MMNNTrain.InitializationTrigonometricFiveGramMarginTailBridge
+```
+
+The local axiom audit checked four public declarations across the two modules;
+all use only `propext`, `Classical.choice`, and `Quot.sound`.

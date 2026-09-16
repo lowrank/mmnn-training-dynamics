@@ -6457,3 +6457,21 @@ mesh-budget premise.  The determinant radii and slack remain conditional, and
 the selected mesh cardinality is still not coupled to the rank/Hoeffding
 calibration strongly enough to establish a subunit total tail charge.  The
 adaptive stopped-dynamics and first-hitting layers remain open.
+
+### Completed substep: five-Gram margin to covariance determinant tail
+
+The relative-band tail is now connected to the existing direct residual
+covariance route.  A nonnegative lower quadratic margin `gamma` for the
+positive-semidefinite initialized five-Gram gives a determinant lower bound
+`gamma^5`, by its Hermitian eigenvalues and Mathlib's determinant product.
+Since that normalized Gram is exactly `n` times the trigonometric source row
+Gram, absence of the margin bad event places the source determinant above
+`(gamma - 5 epsilon)^5 / n^5`.
+
+The complement probability of this concrete source determinant event is
+therefore bounded by the five-Gram margin tail.  This makes the new tail
+available to the already formalized conditional Gaussian residual small-ball
+ledger rather than leaving the two routes disconnected.  The transferred
+margin must still be nonnegative and the determinant-stability/profile-slack
+assumptions remain unresolved; no subunit total charge or adaptive trajectory
+bound follows yet.
