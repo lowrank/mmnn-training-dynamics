@@ -55,11 +55,11 @@ recording precisely what they must prove.
 ## Line estimate and completion boundary
 
 This is a planning estimate, not evidence that the missing results hold.  The
-direct Lean sources currently total **98,244** lines, including the finite
+direct Lean sources currently total **98,304** lines, including the finite
 stopped-prefix, stopped-region, candidate-segment, and full-entry
 manuscript-budget closures.  Reusing the existing
 finite-dimensional, measure-theoretic, and calculus results in Mathlib, the
-remaining quantified work is still estimated at roughly 44,120--69,120
+remaining quantified work is still estimated at roughly 44,060--69,060
 additional Lean lines: about 10--15k for the first-update shell, 12--20k for
 the population/empirical covariance and ridge comparison, 15--25k for the
 conditional all-order analytic field and outer response, 7.5--11.5k for the
@@ -5899,9 +5899,16 @@ Gaussian chord.  Its reference specialization has the exact charge
 `HoeffdingFailure + 2 * exp (outerWeightVariance * threshold / 2) *
 (reference + profileRadius)`.
 
-The next economic gap is now a finite source-pair union of this actual event;
-the previously compiled actual-kernel continuum modulus can then transfer a
-mesh result to the compact source square.  This still supplies only a
-one-sided upper-tail route.  Strict positivity of the deterministic reference
-and the remaining covariance/margin analysis are independent required
-certificates.
+`InitializationOuterFeatureMatrixFiberGaussianChordHighTailGrid.lean` now
+also unions that literal actual event over every ordered pair in a finite
+source set.  Its named pair-dependent charge is exactly the fixed-pair
+Hoeffding failure plus the conditional Gaussian transfer charge, and the
+generic source-grid API gives their literal double finite sum without a loose
+uniform surrogate.
+
+The next economic gap is to make this pair-dependent grid estimate compatible
+with the compact-support/hidden-energy event consumed by the existing
+actual-kernel continuum modulus.  That can then transfer the mesh result to
+the compact source square, but it remains only a one-sided upper-tail route.
+Strict positivity of the deterministic reference and the remaining
+covariance/margin analysis are independent required certificates.

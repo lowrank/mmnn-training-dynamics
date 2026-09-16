@@ -4708,3 +4708,32 @@ lake env lean MMNNTrain/InitializationOuterFeatureMatrixFiberGaussianChordHighTa
 After this milestone, the committed source inventory is **98,244**
 `MMNNTrain` lines, **186** facade lines, and **283** audit lines (**98,713
 Lean lines** total).
+
+## Actual Gaussian-chord source-grid high-tail milestone
+
+`InitializationOuterFeatureMatrixFiberGaussianChordHighTailGrid.lean` unions
+the literal initialized Gaussian-chord high-tail event over every ordered pair
+in an arbitrary finite source set.  It retains a named pair-dependent charge:
+the fixed-pair profile Hoeffding failure plus
+`2 * exp (outerWeightVariance * threshold / 2) * (reference + profileRadius)`.
+The existing finite-source-grid union theorem therefore yields the exact
+double finite sum, without replacing distinct reference/profile terms by an
+unproved uniform envelope.
+
+This is an unconditional finite-grid, one-sided upper-tail statement.  It
+does not prove a mesh-to-continuum transfer, the required simultaneous
+compact-support/hidden-energy event, reference positivity, a covariance
+margin, or the main theorem.
+
+Targeted verification passed:
+
+```sh
+lake env lean MMNNTrain/InitializationOuterFeatureMatrixFiberGaussianChordHighTailGrid.lean
+```
+
+The declaration audit found only Lean's standard axioms (`propext`,
+`Classical.choice`, and `Quot.sound`).
+
+After this milestone, the committed source inventory is **98,304**
+`MMNNTrain` lines, **186** facade lines, and **283** audit lines (**98,773
+Lean lines** total).
