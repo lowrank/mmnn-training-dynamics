@@ -6475,3 +6475,19 @@ ledger rather than leaving the two routes disconnected.  The transferred
 margin must still be nonnegative and the determinant-stability/profile-slack
 assumptions remain unresolved; no subunit total charge or adaptive trajectory
 bound follows yet.
+
+### Completed substep: relative-band full-entry residual probability
+
+The determinant-tail bridge is now substituted into the concrete full-entry
+and conditional-Gaussian residual ledger.  The selected relative-band mesh
+and calibrated hidden energy budget give a literal lower probability for the
+full-entry residual shell.  Its three charges are the existing full-entry
+Gaussian budget, the five-Gram relative-band expression, and the direct
+five-dimensional Gaussian small-ball term.
+
+This closes a probability-interface gap, including the real/`ENNReal`
+conversion, but does not close the probability estimate itself.  The margin
+must be nonnegative, the small-ball scale must fit the determinant floor, and
+the determinant-stability/profile slack hypotheses remain.  Even after a
+subunit bound, target-entry and uniform stopped-dynamics estimates would still
+be required for the finite-width first-hitting theorem.

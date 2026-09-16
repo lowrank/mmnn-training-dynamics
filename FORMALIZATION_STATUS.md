@@ -6039,3 +6039,31 @@ lake build MMNNTrain.InitializationTrigonometricFiveGramMarginTailBridge
 
 The local axiom audit checked four public declarations across the two modules;
 all use only `propext`, `Classical.choice`, and `Quot.sound`.
+
+## Relative-band full-entry residual-probability milestone
+
+`InitializationTrigonometricFiveCovarianceRelativeBandProbability.lean`
+substitutes the transferred real determinant-event tail into the existing
+`ENNReal` covariance/full-entry lower-residual ledger.  It handles the
+necessary `toReal` addition explicitly, so the resulting lower probability
+contains the full-entry Gaussian charge, the relative-band five-Gram charge,
+and the five-dimensional Gaussian small-ball charge as one literal real
+expression.
+
+The existential specialization selects the compactified mesh and calibrated
+hidden-row budget, then supplies this lower-residual probability statement
+with determinant floor `(gamma - 5 epsilon)^5 / n^5`.  It still requires
+nonnegative transferred margin, a compatible positive `sigma`, and the
+determinant-stability/profile slack.  It supplies no subunit ledger, target
+entry estimate, or stopped-trajectory estimate, so the main theorem remains
+unproved.
+
+Targeted Lean `4.34.0-rc2` verification passed:
+
+```text
+lake env lean MMNNTrain/InitializationTrigonometricFiveCovarianceRelativeBandProbability.lean
+lake build MMNNTrain.InitializationTrigonometricFiveCovarianceRelativeBandProbability
+```
+
+The local axiom audit checked the module's four public declarations and found
+only `propext`, `Classical.choice`, and `Quot.sound`.
