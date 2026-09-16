@@ -5700,3 +5700,19 @@ the resulting 25-entry common-environment covariance convergence estimate,
 and the separate positive-energy-support certificate for the canonical
 reference before the compiled determinant-transfer ledger can close the main
 theorem.
+
+### Fixed-fiber five-mode mean source kernel
+
+The entire 5-by-5 fiber mean now has the desired common-environment source
+representation: each entry is width times a double source integral of the
+Gaussian damping kernel.  This removes the product-row reassembly gap and
+makes clear that all remaining randomness in the fiber mean is carried by the
+hidden-coordinate chord observable.
+
+The next analytic task cannot be replaced by another algebraic Fubini step.
+It must prove a quantitative finite-source approximation for these integrals
+and a high-probability common-environment bound on the corresponding kernel
+entries.  The existing fixed-block hidden-row Chernoff estimate is one input,
+but a deterministic modulus or quadrature estimate and a mesh union are still
+needed.  Independently, a positive-energy-support argument must make the
+canonical reference strictly positive definite.

@@ -4328,3 +4328,28 @@ reference, or prove the main theorem.
 After this milestone, the committed source inventory is **95,620** `MMNNTrain`
 lines, **186** facade lines, and **283** audit lines (**96,089 Lean lines**
 total).
+
+## Fixed-fiber mean source-kernel milestone
+
+`InitializationOuterFeatureMatrixFiberFiveMeanSourceKernel.lean` now lifts
+the one-row source covariance formula through the exact product law of all
+outer rows.  Each entry of the fixed-fiber five-mode mean is exactly width
+times the double source integral of the named Gaussian hidden-chord kernel.
+The proof reuses Mathlib's `integral_comp_eval` for the product-measure
+marginals and the previously verified one-row identity.
+
+The changed Lean `4.34.0-rc2` target and its axiom audit passed with only
+standard axioms:
+
+```sh
+lake build MMNNTrain.InitializationOuterFeatureMatrixFiberFiveMeanSourceKernel
+```
+
+This completes the finite five-mode reassembly, but not its analytic
+closure.  It supplies no source-mesh/quadrature bound, no tail for the random
+common environment, and no positive-energy-support certificate for the
+canonical reference; those remain necessary for the main theorem.
+
+After this milestone, the committed source inventory is **95,709** `MMNNTrain`
+lines, **186** facade lines, and **283** audit lines (**96,178 Lean lines**
+total).
