@@ -175,7 +175,7 @@ theorem not_mem_initializationOuterFeatureMatrixFiberGaussianChordReferenceAbsTa
 /-- The compactified reference-centered Gaussian-chord tail is bounded by
 the literal finite-grid charge plus the all-row energy charge. -/
 theorem
-    initialization_outerFeatureMatrixFiberGaussianChordReferenceAbsTail_compactified_measureReal_le
+    referenceAbsTail_compactified_measureReal_le
     {n r N : ℕ} (k : Fin n) (hn : n ≠ 0) (hr : 0 < r) (hN : 0 < N)
     (profileEpsilon deviation tau : ℝ) (hprofileEpsilon : 0 ≤ profileEpsilon)
     (hdeviation : 0 ≤ deviation)

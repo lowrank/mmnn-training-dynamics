@@ -5058,3 +5058,41 @@ Both declaration audits found only Lean's standard axioms (`propext`,
 After this milestone, the committed source inventory is **99,890**
 `MMNNTrain` lines, **186** facade lines, and **283** audit lines (**100,359
 Lean lines** total).
+
+## Reference-tail to five-mode event milestone
+
+The weighted source-integral comparison was sharpened to require an error only
+on `[-1, 1]^2`, the literal support of the normalized source measure.  This
+removes an unnecessary all-real-source premise without changing the existing
+`4 * n * epsilon` five-mode entry bound.
+
+`InitializationOuterFeatureMatrixFiberGaussianChordReferenceTailFiveMean.lean`
+uses the complement of the compiled compactified Gaussian-reference tail to
+obtain that simultaneous bound for all 25 entries.  If the explicit error
+`4 * n * (deviation + meshExcess)` is strictly below every supplied
+determinant-stability radius, the tail complement is contained in the existing
+five-mode reference-entrywise event.  Its complement therefore has exactly
+the already proved finite-grid reference-tail charge plus the row-energy
+charge.
+
+This is a conditional splice, not a five-mode positivity proof: selecting
+parameters inside a determinant-stability neighborhood and proving a positive
+determinant for the deterministic five-mode reference are still open.  The
+first-hitting theorem is consequently not yet established for concrete MMNN.
+
+Targeted Lean `4.34.0-rc2` verification passed:
+
+```sh
+lake env lean MMNNTrain/InitializationOuterFeatureMatrixFiberGaussianChordKernel.lean
+lake env lean MMNNTrain/InitializationOuterFeatureMatrixFiberGaussianChordReferenceFiveMean.lean
+lake env lean MMNNTrain/InitializationOuterFeatureMatrixFiberGaussianChordReferenceTailMesh.lean
+lake env lean MMNNTrain/InitializationOuterFeatureMatrixFiberGaussianChordReferenceTailFiveMean.lean
+lake build MMNNTrain.InitializationOuterFeatureMatrixFiberGaussianChordReferenceTailFiveMean
+```
+
+The four changed declaration audits found only Lean's standard axioms
+(`propext`, `Classical.choice`, and `Quot.sound`).
+
+After this milestone, the committed source inventory is **100,044**
+`MMNNTrain` lines, **186** facade lines, and **283** audit lines (**100,513
+Lean lines** total).

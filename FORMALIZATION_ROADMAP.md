@@ -6070,3 +6070,25 @@ existing reference-to-five-mode entrywise bridge.  The central unsolved
 analytic obligation is still a genuine quantitative positive margin for the
 five-mode reference matrix; parameter/probability budgeting and the
 first-hitting theorem depend on that margin and remain unproved.
+
+### Reference-tail to five-mode entrywise event
+
+The integration splice is now literal.  The weighted-integral stability lemma
+was strengthened to use only the compactified source square, since the
+normalized interval measure is supported on `[-1, 1]`.  Consequently the
+complement of the compactified reference-tail event gives the simultaneous
+entrywise covariance estimate `4 * n * (deviation + meshExcess)` for the
+actual five-mode fiber mean.
+
+For any supplied determinant-stability radii that strictly dominate that
+explicit error, the tail complement is contained in the existing five-mode
+reference-entrywise event.  Its complement is thus bounded by the exact
+ordered source-grid charge already proved for the reference tail.  No new
+union bound or quadrature estimate is introduced.
+
+The remaining obstacle is substantive rather than bookkeeping: prove a
+positive determinant (preferably a quantitative margin) for the deterministic
+five-mode population reference and choose `N`, `tau`, and the deviation so the
+displayed mesh error fits inside its stability radii while preserving the
+probability budget.  Only then can this initialized covariance route feed the
+concrete first-hitting certificate.

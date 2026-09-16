@@ -13,14 +13,15 @@ open MeasureTheory ProbabilityTheory
 
 noncomputable section
 
-/-- A uniform error from the deterministic Gaussian-chord reference transfers
-to one fixed-fiber five-mode mean entry with the existing `4 n` factor. -/
+/-- A compactified source-square error from the deterministic Gaussian-chord
+reference transfers to one fixed-fiber five-mode mean entry with the existing
+`4 n` factor. -/
 theorem abs_outerFeatureMatrixFiberFiveMean_sub_gaussianChordReference_le
     {n r : ℕ} (hn : n ≠ 0)
     (e : (Finset.univ \ initializationOuterFeatureCoordinates n r :
       Finset (InitializationCoordinate n r)) → ℝ)
     (i j : Fin 5) {epsilon : ℝ} (hepsilon : 0 ≤ epsilon)
-    (happrox : ∀ x y,
+    (happrox : ∀ x ∈ Set.Icc (-1 : ℝ) 1, ∀ y ∈ Set.Icc (-1 : ℝ) 1,
       |outerFeatureMatrixFiberGaussianChordKernel e x y -
         initializationOuterFeatureMatrixFiberGaussianChordReferenceKernel n r x y| ≤ epsilon) :
     |outerFeatureMatrixFiberTrigonometricFiveNormalizedRowMean e i j -
@@ -56,14 +57,14 @@ theorem abs_outerFeatureMatrixFiberFiveMean_sub_gaussianChordReference_le
     (integrable_initializationOuterFeatureMatrixFiberGaussianChordReferenceKernel_weighted n r i j)
     hepsilon happrox
 
-/-- The same uniform Gaussian-chord reference error controls all 25 fixed-fiber
-five-mode entries with the common `4 n` deterministic bound. -/
+/-- The same compactified source-square reference error controls all 25
+fixed-fiber five-mode entries with the common `4 n` deterministic bound. -/
 theorem outerFeatureMatrixFiberFiveMean_entrywise_gaussianChordReference_le
     {n r : ℕ} (hn : n ≠ 0)
     (e : (Finset.univ \ initializationOuterFeatureCoordinates n r :
       Finset (InitializationCoordinate n r)) → ℝ)
     {epsilon : ℝ} (hepsilon : 0 ≤ epsilon)
-    (happrox : ∀ x y,
+    (happrox : ∀ x ∈ Set.Icc (-1 : ℝ) 1, ∀ y ∈ Set.Icc (-1 : ℝ) 1,
       |outerFeatureMatrixFiberGaussianChordKernel e x y -
         initializationOuterFeatureMatrixFiberGaussianChordReferenceKernel n r x y| ≤ epsilon) :
     ∀ i j : Fin 5,
