@@ -6061,6 +6061,13 @@ lake build MMNNTrain.InitializationConstantModeRawResidual
 Its local axiom audit checked its sole declaration and found only `propext`,
 `Classical.choice`, and `Quot.sound`; no full-project build was run.
 
+`InitializationConstantModeRawResidualCalibration.lean` chooses the
+coefficient rather than asking callers to provide it: when
+`lambda - 2 * epsilon >= 0`, it is exactly
+`(lambda - 2 * epsilon) / (1 + epsilon)^2`. The source check, target build,
+and narrow audit of its sole declaration passed under Lean `4.34.0-rc2`, again
+using only `propext`, `Classical.choice`, and `Quot.sound`.
+
 ## Two-target relative-band deterministic-reference tail
 
 `InitializationOuterFeatureMatrixFiberTargetBasisTestRelativeReferenceTail.lean`

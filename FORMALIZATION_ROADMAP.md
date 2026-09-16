@@ -97,7 +97,7 @@ keeping the displayed charges small.
 ## Line estimate and completion boundary
 
 This is a planning estimate, not evidence that the missing results hold.  The
-direct Lean sources currently total **116,211** lines, including the finite
+direct Lean sources currently total **116,250** lines, including the finite
 stopped-prefix, stopped-region, candidate-segment, and full-entry
 manuscript-budget closures.  Reusing the existing
 finite-dimensional, measure-theoretic, and calculus results in Mathlib, the
@@ -107,7 +107,7 @@ the population/empirical covariance and ridge comparison, 15--25k for the
 conditional all-order analytic field and outer response, 7.5--11.5k for the
 uniform stopped-ball half-descent/PL estimates, and 3--5k for scalar
 selections and final wiring.  Thus a realistic end-to-end development is
-approximately 163,711--192,711 lines before generated build artifacts.  This
+approximately 163,750--192,750 lines before generated build artifacts.  This
 estimate can fall only if a directly applicable Mathlib theorem or a prior
 verified module replaces one of those quantitative arguments; it must not be
 interpreted as progress toward the theorem.
@@ -7171,3 +7171,9 @@ already transported through the literal first update by the existing
 first-kick covariance module. The new bridge proves no residual-amplitude
 bound, positivity calibration, probability union, or later stopped-path
 estimate.
+
+The coefficient is now selected canonically as
+`(lambda - 2 * epsilon) / (1 + epsilon)^2` whenever the numerator is
+nonnegative. This removes an auxiliary scalar premise from the rank-one
+branch, but it cannot establish the relative residual event or make the
+resulting coefficient positive.
