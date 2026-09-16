@@ -6078,6 +6078,26 @@ The local axiom audit checked all fourteen declarations and found only
 envelope and no row-failure probability; those are the remaining analytic
 inputs needed to turn the truncation reduction into a numerical tail bound.
 
+## Direct-Taylor deterministic correlation-envelope milestone
+
+`InitializationOuterFeatureMatrixFiberDirectTaylorCorrelationEnvelope.lean`
+now turns the existing factorial direct-Taylor remainder bound into a
+pointwise bound on each literal complete-row correlation.  The general
+correlation lemma is reused for the outer sine feature, using its standard
+unit normalized-`L²` norm, then specializes to the literal fiber row.
+
+Targeted Lean `4.34.0-rc2` verification passed:
+
+```text
+lake env lean MMNNTrain/InitializationOuterFeatureMatrixFiberDirectTaylorCorrelationEnvelope.lean
+lake build MMNNTrain.InitializationOuterFeatureMatrixFiberDirectTaylorCorrelationEnvelope
+```
+
+The local axiom audit checked all four declarations and found only `propext`,
+`Classical.choice`, and `Quot.sound`.  This remains only an analytic envelope:
+the still-missing measurable row-good probability estimate is not represented
+as an unconditional tail claim.
+
 ## Four-entry raw direct-Taylor determinant-tail reduction
 
 `FiniteTwoGramEntrywiseUnion.lean` supplies the exact four-event union bound

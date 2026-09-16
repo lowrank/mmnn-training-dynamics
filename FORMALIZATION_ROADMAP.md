@@ -6672,3 +6672,15 @@ Targeted file-level and module-target Lean verification now pass, and the
 local audit reports only standard axioms.  The remaining substantive input is
 still an actual measurable row-good event with both a usable summand envelope
 and a probability bound for its complement.
+
+### Completed substep: deterministic direct-Taylor correlation envelope
+
+`InitializationOuterFeatureMatrixFiberDirectTaylorCorrelationEnvelope.lean`
+factors the pointwise analytic part from the probabilistic part.  It bounds
+each source-Taylor correlation by the unit outer-feature
+`L²` norm plus its existing factorial Taylor-remainder envelope, then writes
+that bound as a named complete-row-fiber quantity.  This is the direct input
+for choosing a row-good set by an envelope cap.  It does not estimate the
+probability of that cap, so it does not yet make the truncation tail numeric.
+Targeted file-level and module-target Lean verification now pass, with only
+standard axioms in the local audit.
