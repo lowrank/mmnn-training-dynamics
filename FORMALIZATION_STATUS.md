@@ -6098,6 +6098,25 @@ The local axiom audit checked all four declarations and found only `propext`,
 the still-missing measurable row-good probability estimate is not represented
 as an unconditional tail claim.
 
+## Direct-Taylor outer-weight row-cap tail milestone
+
+`InitializationOuterFeatureMatrixFiberOuterWeightTruncationTail.lean` reuses
+the existing Gaussian outer-weight-coordinate union bound under the exact
+complete-row product fiber.  It gives the concrete width-times-row-cap
+probability charge for rejecting an excessive outer-weight row.
+
+Targeted Lean `4.34.0-rc2` verification passed:
+
+```text
+lake env lean MMNNTrain/InitializationOuterFeatureMatrixFiberOuterWeightTruncationTail.lean
+lake build MMNNTrain.InitializationOuterFeatureMatrixFiberOuterWeightTruncationTail
+```
+
+The local axiom audit checked all nine declarations and found only `propext`,
+`Classical.choice`, and `Quot.sound`.  The result does not yet bind the common
+hidden environment needed to turn the direct-Taylor correlation envelope into
+a row-cap summand bound.
+
 ## Four-entry raw direct-Taylor determinant-tail reduction
 
 `FiniteTwoGramEntrywiseUnion.lean` supplies the exact four-event union bound

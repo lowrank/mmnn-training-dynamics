@@ -6684,3 +6684,14 @@ for choosing a row-good set by an envelope cap.  It does not estimate the
 probability of that cap, so it does not yet make the truncation tail numeric.
 Targeted file-level and module-target Lean verification now pass, with only
 standard axioms in the local audit.
+
+### Completed substep: outer-weight row-cap truncation tail
+
+`InitializationOuterFeatureMatrixFiberOuterWeightTruncationTail.lean`
+supplies the probabilistic half of a concrete row-good set.  It identifies a
+complete-row outer-weight cap with the existing scalar
+Gaussian finite-union tail, then lifts it through the literal finite product
+fiber.  The remaining link is genuinely analytic: a good common environment
+must turn the row cap into a useful bound on the derivative envelope already
+proved above.  Targeted file-level and module-target Lean verification now
+pass, and the local audit reports only standard axioms.
