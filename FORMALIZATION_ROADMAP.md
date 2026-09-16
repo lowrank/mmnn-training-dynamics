@@ -71,20 +71,18 @@ route rather than a fixed-fiber Gaussian-kernel strict-PD route:
    Fubini/PSD bridge and the existing rank-decaying determinant tail.
 
 All five interfaces are now compiled in
-`InitializationNearIdentityTwoRowTargetBasisTestWitness.lean`. In particular,
-its two mode-specific theorems turn an explicitly supplied strict-smallness
-bound for a selected nonzero Fourier coefficient into a strictly positive
-deterministic reference determinant at every width `2 + m` and rank `1 + s`.
-The only local selection still unstated by that module is the elementary
-existence of a positive `epsilon < 1` satisfying that strict bound; it is
-separate from the later direct-Taylor and stopped-GD analytic certificates.
+`InitializationNearIdentityTwoRowTargetBasisTestWitness.lean`. Its final
+theorem selects a positive `epsilon < 1` by the explicit scalar radius
+`min 1 (D / (1 + S)) / 2`, transfers the selected Fourier correlation, and
+therefore proves a strictly positive deterministic reference determinant from
+positive centered target energy at every width `2 + m` and rank `1 + s`.
 This route applies only to positive centered energy; the normalized
 constant-target branch needs a separate output-bias argument.
 
 ## Line estimate and completion boundary
 
 This is a planning estimate, not evidence that the missing results hold.  The
-direct Lean sources currently total **115,355** lines, including the finite
+direct Lean sources currently total **115,456** lines, including the finite
 stopped-prefix, stopped-region, candidate-segment, and full-entry
 manuscript-budget closures.  Reusing the existing
 finite-dimensional, measure-theoretic, and calculus results in Mathlib, the

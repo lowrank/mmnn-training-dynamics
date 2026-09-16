@@ -6105,6 +6105,8 @@ that coefficient into a nonzero centered-target Fourier correlation and gives
 the explicit near-identity correlation error bound. It also proves that the
 centered representative has zero normalized mean. Consequently, an explicitly
 small-enough near-identity scale preserves the selected nonzero correlation.
+The same module now supplies that scale constructively by a scalar radius
+argument, rather than leaving an existential smallness condition.
 
 `InitializationNearIdentityTwoRowWidthWitness.lean` defines the corresponding
 raw sample at every width `2 + m` and rank `1 + s`: row zero is exactly the
@@ -6129,18 +6131,15 @@ finite algebra. It identifies each literal initialized row coefficient with
 its decoded source integral, factors the raw Gram as a two-column minor times
 its transpose, and uses the constant/centered triangular minor to show a
 positive determinant from either nonzero selected near-identity correlation.
-It then invokes the existing compact-support and raw-reference bridge. Thus,
-for a supplied positive `epsilon < 1` satisfying the displayed strict
-correlation-smallness inequality, a selected nonzero cosine or sine
-coefficient yields strict deterministic reference positivity at every width
-`2 + m` and rank `1 + s`.
+It then invokes the existing compact-support and raw-reference bridge. Its
+final energy theorem selects the frequency and a positive `epsilon < 1`, so
+positive centered target energy yields strict deterministic reference
+positivity at every width `2 + m` and rank `1 + s`.
 
-What remains in this subpath is only the elementary scalar selection of a
-positive small enough `epsilon` from that strict inequality, followed by a
-separate numerical determinant margin if a quantitative tail calibration is
-needed. The direct-Taylor comparison, compatible tail calibration, and
-stopped-GD closure remain open; the constant-target branch still requires an
-output-bias argument.
+What remains in this subpath is a separate numerical determinant margin if a
+quantitative tail calibration is needed. The direct-Taylor comparison,
+compatible tail calibration, and stopped-GD closure remain open; the
+constant-target branch still requires an output-bias argument.
 
 Targeted Lean `4.34.0-rc2` source checks and a multi-target build passed for
 the six edited/new modules only. The narrow audit of their six end-to-end

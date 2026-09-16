@@ -305,6 +305,27 @@ theorem det_targetBasisTestPopulationReference_sine_pos_of_small_witness
   simpa only [nearIdentityTwoRowOuterFrequency] using
     target.integral_centeredTarget_mul_nearIdentityOuterFeature_sin_ne_zero k hsin hepsilon hsmall
 
+/-- Positive centered target energy forces strict positivity of the literal
+two-target population reference at every width at least two and positive rank. -/
+theorem det_targetBasisTestPopulationReference_pos_of_centeredTargetL2Energy_pos
+    (target : RealTrigPolynomial) (m s : ℕ) (henergy : 0 < target.centeredTargetL2Energy) :
+    0 < (initializationOuterFeatureMatrixFiberTargetBasisTestPopulationReference target
+      (2 + m) (1 + s)).det := by
+  rcases exists_nonzero_positiveCoefficient_of_centeredTargetL2Energy_pos target henergy with
+    ⟨k, hcos | hsin⟩
+  · obtain ⟨epsilon, hepsilon, hepsilon_one, hcorrelation⟩ :=
+      target.exists_pos_lt_one_integral_centeredTarget_mul_nearIdentityOuterFeature_cos_ne_zero
+        k hcos
+    exact det_targetBasisTestPopulationReference_cosine_pos_of_witness
+      target m s k (epsilon := epsilon) hepsilon hepsilon_one (by
+        simpa only [nearIdentityTwoRowOuterFrequency] using hcorrelation)
+  · obtain ⟨epsilon, hepsilon, hepsilon_one, hcorrelation⟩ :=
+      target.exists_pos_lt_one_integral_centeredTarget_mul_nearIdentityOuterFeature_sin_ne_zero
+        k hsin
+    exact det_targetBasisTestPopulationReference_sine_pos_of_witness
+      target m s k (epsilon := epsilon) hepsilon hepsilon_one (by
+        simpa only [nearIdentityTwoRowOuterFrequency] using hcorrelation)
+
 end RealTrigPolynomial
 
 end

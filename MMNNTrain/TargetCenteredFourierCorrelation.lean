@@ -266,6 +266,86 @@ theorem integral_centeredTarget_mul_nearIdentityOuterFeature_sin_ne_zero
   rw [hideal] at hbound
   exact (not_lt_of_ge hbound) hsmall
 
+private theorem exists_pos_lt_one_quadratic_error_small
+    {C A D : ℝ} (hC : 0 ≤ C) (hA : 0 ≤ A) (hD : 0 < D) :
+    ∃ epsilon : ℝ, 0 < epsilon ∧ epsilon < 1 ∧ C * (A * (epsilon ^ 2 / 6)) < D := by
+  let S : ℝ := C * (A / 6)
+  have hS : 0 ≤ S := by
+    dsimp only [S]
+    exact mul_nonneg hC (div_nonneg hA (by norm_num))
+  have hden : 0 < 1 + S := add_pos_of_pos_of_nonneg zero_lt_one hS
+  let radius : ℝ := min 1 (D / (1 + S))
+  have hradius : 0 < radius := by
+    dsimp only [radius]
+    exact lt_min zero_lt_one (div_pos hD hden)
+  let epsilon : ℝ := radius / 2
+  have hepsilon : 0 < epsilon := by
+    dsimp only [epsilon]
+    exact div_pos hradius (by norm_num)
+  have hepsilon_radius : epsilon < radius := by
+    dsimp only [epsilon]
+    exact half_lt_self hradius
+  have hepsilon_one : epsilon < 1 :=
+    hepsilon_radius.trans_le (min_le_left _ _)
+  refine ⟨epsilon, hepsilon, hepsilon_one, ?_⟩
+  have hepsilon_ratio : epsilon < D / (1 + S) :=
+    hepsilon_radius.trans_le (min_le_right _ _)
+  have hmul : epsilon * (1 + S) < D :=
+    (lt_div_iff₀ hden).mp hepsilon_ratio
+  have hsquare : epsilon ^ 2 ≤ epsilon := by
+    nlinarith [hepsilon.le, hepsilon_one.le]
+  have hlinear : S * epsilon < D := by
+    calc
+      S * epsilon ≤ epsilon * (1 + S) := by
+        nlinarith [mul_nonneg hepsilon.le hS]
+      _ < D := hmul
+  calc
+    C * (A * (epsilon ^ 2 / 6)) = S * epsilon ^ 2 := by
+      dsimp only [S]
+      ring
+    _ ≤ S * epsilon := mul_le_mul_of_nonneg_left hsquare hS
+    _ < D := hlinear
+
+/-- Every nonzero positive cosine coefficient has a supported near-identity
+scale with nonzero centered target correlation. -/
+theorem exists_pos_lt_one_integral_centeredTarget_mul_nearIdentityOuterFeature_cos_ne_zero
+    (target : RealTrigPolynomial) (k : Fin target.degree) (hcos : target.cosine k.succ ≠ 0) :
+    ∃ epsilon : ℝ, 0 < epsilon ∧ epsilon < 1 ∧
+      (∫ x, (target.eval x - target.cosine 0) *
+        nearIdentityOuterFeature (Real.pi / 2) (Real.pi * ((k : ℝ) + 1)) epsilon x
+          ∂normalizedIntervalMeasure) ≠ 0 := by
+  have hmargin : 0 < |(1 / 2 : ℝ) * target.cosine k.succ| :=
+    abs_pos.mpr (mul_ne_zero (by norm_num) hcos)
+  obtain ⟨epsilon, hepsilon, hepsilon_one, hsmall⟩ :=
+    exists_pos_lt_one_quadratic_error_small
+      (C := target.centeredTargetL2BasisRepresentativeEnvelope)
+      (A := |Real.pi * ((k : ℝ) + 1)|)
+      (D := |(1 / 2 : ℝ) * target.cosine k.succ|)
+      target.centeredTargetL2BasisRepresentativeEnvelope_nonneg (abs_nonneg _) hmargin
+  exact ⟨epsilon, hepsilon, hepsilon_one,
+    target.integral_centeredTarget_mul_nearIdentityOuterFeature_cos_ne_zero
+      k hcos hepsilon hsmall⟩
+
+/-- Every nonzero positive sine coefficient has a supported near-identity
+scale with nonzero centered target correlation. -/
+theorem exists_pos_lt_one_integral_centeredTarget_mul_nearIdentityOuterFeature_sin_ne_zero
+    (target : RealTrigPolynomial) (k : Fin target.degree) (hsin : target.sine k ≠ 0) :
+    ∃ epsilon : ℝ, 0 < epsilon ∧ epsilon < 1 ∧
+      (∫ x, (target.eval x - target.cosine 0) *
+        nearIdentityOuterFeature 0 (Real.pi * ((k : ℝ) + 1)) epsilon x
+          ∂normalizedIntervalMeasure) ≠ 0 := by
+  have hmargin : 0 < |(1 / 2 : ℝ) * target.sine k| :=
+    abs_pos.mpr (mul_ne_zero (by norm_num) hsin)
+  obtain ⟨epsilon, hepsilon, hepsilon_one, hsmall⟩ :=
+    exists_pos_lt_one_quadratic_error_small
+      (C := target.centeredTargetL2BasisRepresentativeEnvelope)
+      (A := |Real.pi * ((k : ℝ) + 1)|)
+      (D := |(1 / 2 : ℝ) * target.sine k|)
+      target.centeredTargetL2BasisRepresentativeEnvelope_nonneg (abs_nonneg _) hmargin
+  exact ⟨epsilon, hepsilon, hepsilon_one,
+    target.integral_centeredTarget_mul_nearIdentityOuterFeature_sin_ne_zero
+      k hsin hepsilon hsmall⟩
+
 end RealTrigPolynomial
 
 end
