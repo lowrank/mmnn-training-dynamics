@@ -7474,6 +7474,28 @@ passed.  The local axiom audit checked its sole declaration and found only
 source count is 119,301 lines; the end-to-end estimate remains
 164,974--193,974 lines.
 
+## Calibrated hidden-energy rank-relative determinant ledger
+
+`InitializationCauchyPositiveReferenceRelativeBandHiddenEnergyProbability.lean`
+specializes the rank-relative determinant ledger to the existing logarithmic
+all-hidden-row energy threshold.  The adjustable energy-tail threshold is
+replaced by a positive `failureBudget` (bounded by `4 n r`), and the displayed
+reference charge becomes the grid-squared rank charge plus `failureBudget / 2`.
+The proof reuses the compiled exact calibrated-tail identity rather than
+reproving an exponential estimate.
+
+The profile/mesh budget, rank-relative condition, centered-tail parameter, and
+all Cauchy source conditions remain hypotheses.  Crucially, this does not make
+the combined charge subunit or establish the residual shell or its stopped
+transport; it is a smaller finite-tail interface, not a quantitative main
+theorem.
+
+Targeted Lean `4.34.0-rc2` source checking and the individual module build
+passed.  The local audit checked its definition and theorem and found only
+`propext`, `Classical.choice`, and `Quot.sound`.  The current `MMNNTrain`
+source count is 119,386 lines; the end-to-end estimate remains
+164,974--193,974 lines.
+
 ## Relative-band full-entry residual-probability milestone
 
 `InitializationTrigonometricFiveCovarianceRelativeBandProbability.lean`

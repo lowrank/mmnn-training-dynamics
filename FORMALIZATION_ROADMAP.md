@@ -7709,3 +7709,24 @@ Targeted Lean `4.34.0-rc2` source checking and the individual module build
 passed.  A narrow audit checked its sole declaration and found only `propext`,
 `Classical.choice`, and `Quot.sound`.  The Lean source count is now 119,301;
 the end-to-end estimate remains 164,974--193,974 lines.
+
+### Implemented next: calibrated hidden-energy rank-relative ledger
+
+`InitializationCauchyPositiveReferenceRelativeBandHiddenEnergyProbability.lean`
+instantiates the relative-band reference tail's row-energy threshold from an
+explicit positive failure budget.  The new displayed charge is exactly the
+grid-squared rank-relative charge plus `failureBudget / 2`, reusing the
+existing calibrated all-hidden-row energy identity.  This removes one free
+tail scale from the Cauchy determinant ledger without expanding a second
+exponential proof.
+
+The rank mesh inequality, profile/absolute-tail mesh budget, centered-tail
+parameter, and Cauchy conditions remain visible.  There is still no proof that
+the total charge is useful, no selected residual-shell lower probability, and
+no stopped-dynamics transport.  The manuscript's main theorem therefore
+remains open.
+
+Targeted Lean `4.34.0-rc2` source checking and the individual module build
+passed.  A narrow audit checked its two declarations and found only `propext`,
+`Classical.choice`, and `Quot.sound`.  The Lean source count is now 119,386;
+the end-to-end estimate remains 164,974--193,974 lines.
