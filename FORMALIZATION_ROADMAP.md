@@ -97,11 +97,11 @@ keeping the displayed charges small.
 ## Line estimate and completion boundary
 
 This is a planning estimate, not evidence that the missing results hold.  The
-direct Lean sources currently total **119,982** lines, including the finite
+direct Lean sources currently total **120,071** lines, including the finite
 stopped-prefix, stopped-region, candidate-segment, and full-entry
 manuscript-budget closures.  Reusing the existing
 finite-dimensional, measure-theoretic, and calculus results in Mathlib, the
-remaining quantified work is still estimated at roughly 45,000--74,000
+remaining quantified work is still estimated at roughly 44,900--73,900
 additional Lean lines: about 10--15k for the first-update shell, 12--20k for
 the population/empirical covariance and ridge comparison, 15--25k for the
 conditional all-order analytic field and outer response, 7.5--11.5k for the
@@ -7856,3 +7856,19 @@ for that product exists yet.  Cauchy/residual closure and stopped dynamics are
 also still open.  Targeted source checking, the individual module build, and
 a one-declaration standard-axiom audit passed.  The Lean source count is now
 119,982; the end-to-end estimate remains 164,974--193,974 lines.
+
+### Implemented next: polynomial rank-charge decay
+
+`InitializationOuterFeatureMatrixFiberGaussianChordRelativeBandPolynomialDecay.lean`
+identifies the variance-free relative-band Chernoff charge as the sum of two
+strictly subunit geometric sequences and invokes Mathlib's
+polynomial-times-geometric decay theorem.  It proves that multiplying this
+rank charge by any fixed polynomial still tends to zero.
+
+This supplies one required analytic ingredient for the grid-square closure,
+but not the other: an explicit polynomial upper bound for the mesh selected
+from the width/rank data is still absent.  No full tail, residual event, or
+stopped dynamics conclusion follows.  Targeted source checking, the individual
+module build, and a two-declaration standard-axiom audit passed.  The Lean
+source count is now 120,071; the end-to-end estimate remains 164,974--193,974
+lines.

@@ -6106,6 +6106,26 @@ passed.  The local audit checked its sole declaration and found only
 source count is 119,982 lines; the end-to-end estimate remains
 164,974--193,974 lines.
 
+## Polynomially weighted relative-band rank decay
+
+`InitializationOuterFeatureMatrixFiberGaussianChordRelativeBandPolynomialDecay.lean`
+exports the relative-band universal Chernoff charge as an exact sum of two
+geometric sequences.  It then reuses Mathlib's theorem that a polynomial times
+a geometric sequence of absolute value below one tends to zero.  Thus every
+fixed polynomial rank factor is dominated by the rank Chernoff decay.
+
+This is the analytic half of the remaining grid compatibility route.  It does
+not bound the mesh-selected resolution by a polynomial in rank (nor calibrate
+the accompanying width/profile tail), so it does not yet bound the actual
+grid-squared charge.  The main theorem remains unproved and the
+roadmap-weighted estimate remains approximately 73 percent.
+
+Targeted Lean `4.34.0-rc2` source checking and the individual module build
+passed.  The local audit checked its two declarations and found only
+`propext`, `Classical.choice`, and `Quot.sound`.  The current `MMNNTrain`
+source count is 120,071 lines; the end-to-end estimate remains
+164,974--193,974 lines.
+
 ## Cauchy degree and actual source-covariance interfaces
 
 `RowEnergyCauchyLogDegreeResidual.lean` removes the separate factored
