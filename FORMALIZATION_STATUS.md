@@ -5171,3 +5171,32 @@ The changed declaration audit found only Lean's standard axioms (`propext`,
 After this milestone, the committed source inventory is **100,222**
 `MMNNTrain` lines, **186** facade lines, and **283** audit lines (**100,691
 Lean lines** total).
+
+## Subunit fiber-determinant tail bridge milestone
+
+`InitializationOuterFeatureMatrixFiberFivePopulationReferencePSD.lean` now
+turns a real-probability upper bound strictly below `1` for the complement of
+`initializationOuterFeatureMatrixFiberFiveMeanDeterminantEvent delta` into
+strict positivity of the unconditional five-mode reference determinant, for
+any supplied `delta > 0`.  The proof reuses Mathlib's probability-complement
+identity and the preceding positive-measure determinant witness; no new
+matrix or covariance argument is duplicated.
+
+This is only a threshold splice.  No actual subunit bound for that determinant
+event complement, positive determinant threshold, stability radius, or mesh
+and tail parameter selection is proved.  The initialized five-Gram ledger and
+the finite-width first-hitting theorem therefore remain conditional/open.
+
+Targeted Lean `4.34.0-rc2` verification passed:
+
+```sh
+lake env lean MMNNTrain/InitializationOuterFeatureMatrixFiberFivePopulationReferencePSD.lean
+lake build MMNNTrain.InitializationOuterFeatureMatrixFiberFivePopulationReferencePSD
+```
+
+The changed declaration audit found only Lean's standard axioms (`propext`,
+`Classical.choice`, and `Quot.sound`).
+
+After this milestone, the committed source inventory is **100,252**
+`MMNNTrain` lines, **186** facade lines, and **283** audit lines (**100,721
+Lean lines** total).

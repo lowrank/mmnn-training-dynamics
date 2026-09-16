@@ -219,6 +219,36 @@ theorem
   intro z hz
   exact lt_of_lt_of_le hdelta hz
 
+/-- A subunit real tail for a positive fiber determinant threshold forces
+strict positivity of the unconditional reference determinant. -/
+theorem
+    det_initializationOuterFeatureMatrixFiberFivePopulationReference_pos_of_subunit_detEventTail
+    {n r : ℕ} (hn : n ≠ 0) {delta : ℝ} (hdelta : 0 < delta)
+    (htail : (initializationProbabilitySpace n r :
+      Measure (InitializationCoordinate n r → ℝ)).real
+        (initializationOuterFeatureMatrixFiberFiveMeanDeterminantEvent
+          (n := n) (r := r) delta)ᶜ < 1) :
+    0 < (initializationOuterFeatureMatrixFiberFivePopulationReference n r).det := by
+  let μ : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
+  let E := initializationOuterFeatureMatrixFiberFiveMeanDeterminantEvent
+    (n := n) (r := r) delta
+  let _ : IsProbabilityMeasure μ := by
+    dsimp only [μ]
+    infer_instance
+  have hcomplement : μ.real E + μ.real Eᶜ = 1 := by
+    dsimp only [E]
+    exact probReal_add_probReal_compl
+      (measurableSet_initializationOuterFeatureMatrixFiberFiveMeanDeterminantEvent delta)
+  have htail' : μ.real Eᶜ < 1 := by
+    simpa only [μ, E] using htail
+  have hmeasureReal : 0 < μ.real E := by
+    linarith
+  apply det_initializationOuterFeatureMatrixFiberFivePopulationReference_pos_of_measure_pos_detEvent
+    hn hdelta
+  change 0 < μ E
+  rw [← MeasureTheory.ofReal_measureReal]
+  exact ENNReal.ofReal_pos.mpr hmeasureReal
+
 /-- The positive-measure quadratic-energy criterion supplies the positive
 determinant required by the complete-row margin ledger. -/
 theorem

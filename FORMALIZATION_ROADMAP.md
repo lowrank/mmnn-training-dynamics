@@ -6124,3 +6124,20 @@ The immediate analytic goal is now exact: establish positive probability for
 explicit `delta > 0`.  A quantitative bound for that event, and then a mesh
 and tail parameter choice compatible with its induced stability radii, remain
 needed for the first-hitting theorem.
+
+### Subunit fiber-determinant tail bridge
+
+The probability threshold has now been connected to the strict-reference
+route with no additional analytic construction.  If the real measure of the
+complement of `initializationOuterFeatureMatrixFiberFiveMeanDeterminantEvent
+delta` is strictly below `1`, Mathlib's probability-complement identity gives
+positive measure for the event itself.  The existing fiber-determinant witness
+then gives a strictly positive determinant for the unconditional five-mode
+population reference.
+
+This does not establish the required subunit tail bound.  The remaining
+analytic certificate must still exhibit an explicit `delta > 0` and prove
+that complementary tail estimate, after which the existing determinant
+stability and compactified reference-tail conditions still require a concrete
+compatible parameter/probability budget.  The dynamics and first-hitting
+parts are untouched.
