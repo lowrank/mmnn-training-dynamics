@@ -6243,17 +6243,25 @@ symmetric interval, so the existing independent bounded Hoeffding theorem
 gives two-sided entry tails and their four-entry union around the exact fiber
 mean (identified elsewhere with the Gaussian-chord integral at nonzero width).
 This uses neither a Taylor degree, outer-weight truncation, nor a
-common-environment event.  It does not yet integrate the conditional fiber law
-into a global initialized tail, compare direct Taylor to the actual Gram,
-prove the deterministic reference nondegenerate, or control the stopped
-gradient trajectory.
+common-environment event.
 
-The target-basis representative module was checked with Lean `4.34.0-rc2`;
-its source check and module target passed, and the local audit covered six
-declarations using only `propext`, `Classical.choice`, and `Quot.sound`.  No
-full-project build was run.  The preceding truncated-reference module was
-likewise source- and target-checked, with five declarations using only the
-same standard axioms.
+`InitializationOuterFeatureMatrixFiberTargetBasisTestConditionalLaw.lean`
+then proves joint measurability of this actual row statistic and its exact
+fiber mean, packages their centered two-by-two matrix, and identifies its
+literal complete-row product conditional law.  The global wrapper
+`InitializationOuterFeatureMatrixFiberTargetBasisTestGlobalTail.lean` uses
+that kernel to integrate the fixed-fiber four-entry Hoeffding bound over every
+common environment.  The resulting initialized tail has the same explicit
+`8 * exp (...)` charge and no environment-complement term.
+
+Its center is still the random exact fiber-mean matrix.  These modules do not
+compare direct Taylor to the actual Gram, prove a deterministic nondegenerate
+reference or strict margin, or control the stopped gradient trajectory.
+
+Only the two new conditional-law and global-tail modules were source-checked
+and target-built with Lean `4.34.0-rc2`; their audits covered seventeen
+declarations and reported only `propext`, `Classical.choice`, and
+`Quot.sound`.  No full-project build was run.
 
 ## Direct-Taylor environment/row envelope bridge
 

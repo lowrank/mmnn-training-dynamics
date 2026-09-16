@@ -6964,9 +6964,14 @@ to each of the four entries and takes the finite union.  This removes the
 Taylor truncation and outer-weight failure charges from the *actual-test*
 row-fluctuation layer.  The result is still a fixed-fiber statement around a
 random exact mean, whose Gaussian-chord integral identification needs nonzero
-width.  The next necessary splice is its measurable conditional-law
-integration, followed by a genuine deterministic strict reference/margin
-argument; neither follows from bounded concentration alone.
+width.  That measurable conditional-law splice is now compiled:
+`InitializationOuterFeatureMatrixFiberTargetBasisTestConditionalLaw.lean`
+packages the centered matrix and literal complete-row product kernel, while
+`InitializationOuterFeatureMatrixFiberTargetBasisTestGlobalTail.lean`
+integrates the uniform fixed-fiber four-entry tail globally with no
+environment-complement charge.  The next necessary step is therefore a
+genuine deterministic strict reference/margin argument, followed by the
+direct-Taylor comparison; neither follows from bounded concentration alone.
 
 There is also a necessary quantifier correction before any positivity claim:
 at a prescribed finite Taylor order, a nonzero high-frequency trigonometric
