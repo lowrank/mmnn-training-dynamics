@@ -5882,5 +5882,45 @@ lake env lean MMNNTrain/InitializationOuterFeatureMatrixFiberGaussianChordRelati
 lake build MMNNTrain.InitializationOuterFeatureMatrixFiberGaussianChordRelativeBandCharge
 ```
 
-The local axiom audit covers the module's five public declarations and finds
+The local axiom audit at that milestone covered the module's five public declarations and found
 only `propext`, `Classical.choice`, and `Quot.sound`.
+
+## Joint relative-band finite-grid calibration milestone
+
+The scalar parameters for the relative-band tail are now selected jointly.
+For arbitrary positive profile-radius and Hoeffding budgets, the profile
+module chooses a width `n >= 5` and `eta = 9 * rho * n`.  This makes
+`eta / (18 * n) + exp (-eta^2 / (8 * n))` smaller than the radius budget
+and makes the exact Hoeffding charge smaller than its assigned budget.
+Independently, the relative-band charge module chooses a positive rank meeting
+`2 / (9 * r + 2) <= delta` while making its Chernoff summand arbitrarily
+small.
+
+`InitializationOuterFeatureMatrixFiberGaussianChordRelativeBandTailCalibration.lean`
+combines those choices and carries them through the existing finite-grid union
+theorem: for every fixed finite source grid and every positive failure budget,
+there are `n`, `r`, and `eta` for which the literal relative-band grid event
+has probability below that budget, while the actual profile radius is
+uniformly below the chosen radius budget.
+
+This is not yet a compactified-continuum or five-Gram probability result.
+The mesh resolution must still be selected compatibly with the determinant
+stability radii and the row-energy cutoff; its cardinality and the
+`2 * r * n * exp (-3 * tau / 2)` term remain coupled to that selection.
+The quantitative determinant and adaptive stopped-dynamics obligations also
+remain open, so the main theorem is not claimed.
+
+Targeted Lean `4.34.0-rc2` verification passed:
+
+```text
+lake env lean MMNNTrain/InitializationOuterFeatureMatrixFiberGaussianChordRelativeBandCharge.lean
+lake build MMNNTrain.InitializationOuterFeatureMatrixFiberGaussianChordRelativeBandCharge
+lake env lean MMNNTrain/InitializationUniformFixedBlockGaussianChordProfileRadiusEnvelope.lean
+lake build MMNNTrain.InitializationUniformFixedBlockGaussianChordProfileRadiusEnvelope
+lake env lean MMNNTrain/InitializationOuterFeatureMatrixFiberGaussianChordRelativeBandTailCalibration.lean
+lake build MMNNTrain.InitializationOuterFeatureMatrixFiberGaussianChordRelativeBandTailCalibration
+```
+
+The current local axiom audit checks six declarations in the rank-charge
+module, six in the profile-envelope module, and two in the new calibration
+module.  All fourteen use only `propext`, `Classical.choice`, and `Quot.sound`.

@@ -6391,3 +6391,19 @@ finite-grid multiplier, `eta` trades Hoeffding decay against the proved
 `eta / (18 * n)` profile radius, and the acceptable deviation is controlled
 by a still-quantitative determinant margin.  The rank-decay fact alone is
 not a proof that the full failure charge is subunit.
+
+### Completed substep: joint stochastic finite-grid calibration
+
+The relative-band Chernoff and common-block Hoeffding terms are now selected
+together.  For any fixed finite source grid, any positive uniform
+profile-radius allowance, and any positive probability budget, Lean chooses
+`n >= 5`, a positive `r`, and nonnegative `eta` so that the relative-band
+rank condition holds, the actual profile radius is below the allowance for
+every source pair, and the finite-grid tail is strictly below the budget.
+
+This resolves the stochastic fixed-grid multiplier rather than assuming it
+small.  The next indispensable compatibility proof is narrower but still
+substantial: select the compactified mesh and row-energy cutoff while fitting
+the resulting deviation into quantitative determinant-stability radii.  That
+must control both mesh cardinality and `2 * r * n * exp (-3 * tau / 2)`;
+afterward the adaptive stopped-dynamics theorem remains independent.

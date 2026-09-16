@@ -9,7 +9,8 @@ existing `toNNReal` extension does not lose that scale.
 
 namespace MMNNTrain
 
-open MeasureTheory ProbabilityTheory Set
+open Filter Topology MeasureTheory ProbabilityTheory Set
+open scoped NNReal
 
 noncomputable section
 
@@ -218,6 +219,78 @@ theorem initializationUniformFixedBlockGaussianChordProfileReferenceTailRadius_l
       have hrReal : (r : ℝ) ≠ 0 := by exact_mod_cast (Nat.ne_of_gt hr)
       field_simp
       ring
+
+/-- Any positive profile-radius and Hoeffding-charge budgets admit a common
+large width and nonnegative profile tolerance. -/
+theorem exists_initializationUniformFixedBlockGaussianChordProfile_calibration
+    {rho epsilon : ℝ} (hrho : 0 < rho) (hepsilon : 0 < epsilon) :
+    ∃ n : ℕ, 5 ≤ n ∧ ∃ eta : ℝ, 0 ≤ eta ∧
+      eta / (18 * (n : ℝ)) +
+          Real.exp (-eta ^ 2 / (2 * ∑ _j ∈ (Finset.univ : Finset (Fin n)),
+            boundedIntervalSubgaussianVariance 0 4)) < rho ∧
+        2 * Real.exp (-eta ^ 2 / (2 * ∑ _j ∈ (Finset.univ : Finset (Fin n)),
+          boundedIntervalSubgaussianVariance 0 4)) < epsilon := by
+  let c : ℝ := 81 * rho ^ 2 / 8
+  have hc : 0 < c := by positivity
+  have hlim : Tendsto (fun n : ℕ ↦ Real.exp (-(c * (n : ℝ)))) atTop (𝓝 0) :=
+    Real.tendsto_exp_neg_atTop_nhds_zero.comp
+      (tendsto_natCast_atTop_atTop.const_mul_atTop hc)
+  have hsmall : ∀ᶠ n : ℕ in atTop,
+      Real.exp (-(c * (n : ℝ))) < min (rho / 2) (epsilon / 2) :=
+    hlim.eventually (eventually_lt_nhds (lt_min (half_pos hrho) (half_pos hepsilon)))
+  obtain ⟨n, hn, hsmall⟩ := ((eventually_ge_atTop 5).and hsmall).exists
+  let eta : ℝ := 9 * rho * (n : ℝ)
+  have hnNat : 0 < n := lt_of_lt_of_le (by norm_num) hn
+  have hnReal : 0 < (n : ℝ) := by exact_mod_cast hnNat
+  have heta : 0 ≤ eta := by positivity
+  have hsum : (∑ _j : Fin n,
+      boundedIntervalSubgaussianVariance 0 4) = (4 * n : ℝ≥0) := by
+    norm_num [boundedIntervalSubgaussianVariance, Finset.sum_const, nsmul_eq_mul]
+    ring
+  have hlinear : eta / (18 * (n : ℝ)) = rho / 2 := by
+    dsimp only [eta]
+    field_simp
+    ring
+  have hquadratic : eta ^ 2 / (2 * (↑(∑ _j : Fin n,
+      boundedIntervalSubgaussianVariance 0 4) : ℝ)) = c * (n : ℝ) := by
+    rw [hsum]
+    dsimp only [eta, c]
+    push_cast
+    field_simp
+    ring
+  have hquadratic_neg : -eta ^ 2 / (2 * (↑(∑ _j : Fin n,
+      boundedIntervalSubgaussianVariance 0 4) : ℝ)) = -(c * (n : ℝ)) := by
+    rw [show -eta ^ 2 / (2 * (↑(∑ _j : Fin n,
+      boundedIntervalSubgaussianVariance 0 4) : ℝ)) =
+      -(eta ^ 2 / (2 * (↑(∑ _j : Fin n,
+        boundedIntervalSubgaussianVariance 0 4) : ℝ))) by ring]
+    rw [hquadratic]
+  refine ⟨n, hn, eta, heta, ?_, ?_⟩
+  · rw [hlinear, hquadratic_neg]
+    calc
+      rho / 2 + Real.exp (-(c * (n : ℝ))) < rho / 2 + rho / 2 := by
+        gcongr
+        exact hsmall.trans_le (min_le_left _ _)
+      _ = rho := by ring
+  · rw [hquadratic_neg]
+    nlinarith [hsmall.trans_le (min_le_right _ _)]
+
+/-- The preceding scalar choice controls the actual profile-centering radius
+uniformly over all source pairs at every fixed positive rank. -/
+theorem exists_initializationUniformFixedBlockGaussianChordProfileReferenceTail_calibration
+    (r : ℕ) (hr : 0 < r) {rho epsilon : ℝ} (hrho : 0 < rho) (hepsilon : 0 < epsilon) :
+    ∃ n : ℕ, 5 ≤ n ∧ ∃ eta : ℝ, 0 ≤ eta ∧
+      (∀ x y : ℝ,
+        initializationUniformFixedBlockGaussianChordProfileReferenceTailRadius n r x y eta < rho) ∧
+      2 * Real.exp (-eta ^ 2 / (2 * ∑ _j ∈ (Finset.univ : Finset (Fin n)),
+        boundedIntervalSubgaussianVariance 0 4)) < epsilon := by
+  obtain ⟨n, hn, eta, heta, hprofile, htail⟩ :=
+    exists_initializationUniformFixedBlockGaussianChordProfile_calibration hrho hepsilon
+  refine ⟨n, hn, eta, heta, ?_, htail⟩
+  intro x y
+  have hn' : n ≠ 0 := Nat.ne_of_gt (lt_of_lt_of_le (by norm_num) hn)
+  exact (initializationUniformFixedBlockGaussianChordProfileReferenceTailRadius_le_eta_div
+    hn' hr x y eta heta).trans_lt hprofile
 
 end
 

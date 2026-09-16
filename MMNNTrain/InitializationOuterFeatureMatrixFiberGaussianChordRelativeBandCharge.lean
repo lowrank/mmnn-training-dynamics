@@ -114,6 +114,34 @@ theorem tendsto_uniformFixedBlockGaussianChordRelativeBandUniversalCharge_zero
   simpa using (tendsto_pow_atTop_nhds_zero_of_lt_one hplus_nonneg hplus_lt_one).add
     (tendsto_pow_atTop_nhds_zero_of_lt_one hminus_nonneg hminus_lt_one)
 
+/-- A sufficiently large hidden rank both meets the relative-band admissibility
+threshold and makes its variance-free Chernoff charge arbitrarily small. -/
+theorem exists_uniformFixedBlockGaussianChordRelativeBand_rank_calibration
+    {delta epsilon : ℝ} (hdelta : 0 < delta) (hdelta_lt_one : delta < 1)
+    (hepsilon : 0 < epsilon) :
+    ∃ r : ℕ, 0 < r ∧ 2 / (9 * (r : ℝ) + 2) ≤ delta ∧
+      uniformFixedBlockGaussianChordRelativeBandUniversalCharge r delta < epsilon := by
+  obtain ⟨M, hM⟩ : ∃ M : ℕ, 2 / (9 * delta) ≤ (M : ℝ) := exists_nat_ge _
+  have hrank : ∀ r : ℕ, M ≤ r → 2 / (9 * (r : ℝ) + 2) ≤ delta := by
+    intro r hr
+    have hden : 0 < 9 * (r : ℝ) + 2 := by positivity
+    apply (div_le_iff₀ hden).mpr
+    have hmul := mul_le_mul_of_nonneg_left hM (by positivity : 0 ≤ 9 * delta)
+    have hdelta_ne : delta ≠ 0 := ne_of_gt hdelta
+    field_simp [hdelta_ne] at hmul
+    have hMr : (M : ℝ) ≤ (r : ℝ) := by exact_mod_cast hr
+    have hscale : 9 * delta * (M : ℝ) ≤ 9 * delta * (r : ℝ) := by
+      gcongr
+    nlinarith
+  have hlim := tendsto_uniformFixedBlockGaussianChordRelativeBandUniversalCharge_zero
+    delta hdelta hdelta_lt_one
+  have hsmall : ∀ᶠ r : ℕ in atTop,
+      uniformFixedBlockGaussianChordRelativeBandUniversalCharge r delta < epsilon :=
+    hlim.eventually (eventually_lt_nhds hepsilon)
+  obtain ⟨r, hr, hsmall⟩ := ((eventually_ge_atTop (max M 1)).and hsmall).exists
+  refine ⟨r, lt_of_lt_of_le (by simp) (le_max_right _ _ |>.trans hr), ?_, hsmall⟩
+  exact hrank r ((le_max_left _ _).trans hr)
+
 /-- After the positive and zero fibers are joined, only the relative-band
 radius remains an environment-dependent hypothesis. -/
 theorem initialization_outerFeatureMatrixFiberGaussianChord_relativeBand_radiusTail_on_or_zero
