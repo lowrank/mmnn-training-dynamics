@@ -6010,6 +6010,33 @@ lake build MMNNTrain.InitializationOuterFeatureMatrixFiberGaussianChordRelativeB
 The local axiom audit checked the module's four public declarations and found
 only `propext`, `Classical.choice`, and `Quot.sound`.
 
+## Explicit determinant-derived relative-band margin
+
+`InitializationOuterFeatureMatrixFiberGaussianChordRelativeBandExplicitMargin.lean`
+reuses the existing five-dimensional entrywise perturbation theorem instead of
+the generic determinant-continuity radius.  If the population-reference
+determinant is at least `d`, its quadratic margin is
+`d / (5 n)^4`; entrywise error below one tenth of that quantity transfers a
+margin of `d / (2 (5 n)^4)` to the conditional five-mode mean matrix.
+
+The existing relative-band tail and all-hidden-row mesh/budget selector now
+consume this fixed radius directly.  This removes the former arbitrary
+reference-stability-neighborhood hypothesis from this ledger.  What remains
+conditional is the numerical determinant lower bound `d` and the strict
+profile-deviation slack below this explicit radius; proving their compatible
+rate, a subunit total charge, target entry, and stopped-GD stability remains
+outside this milestone.
+
+Targeted Lean `4.34.0-rc2` verification passed:
+
+```text
+lake env lean MMNNTrain/InitializationOuterFeatureMatrixFiberGaussianChordRelativeBandExplicitMargin.lean
+lake build MMNNTrain.InitializationOuterFeatureMatrixFiberGaussianChordRelativeBandExplicitMargin
+```
+
+The local axiom audit checked all six declarations in the module and found
+only `propext`, `Classical.choice`, and `Quot.sound`.
+
 ## Width-normalized five-test determinant calibration
 
 `InitializationOuterFeatureMatrixFiberGaussianChordReferenceFiveTestMatrix.lean`

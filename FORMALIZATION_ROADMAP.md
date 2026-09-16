@@ -6539,3 +6539,21 @@ strict profile/mesh slack; their quantitative compatibility with the finite
 grid and stochastic charges remains the next proof target.  A subunit lower
 probability, target-entry theorem, and adaptive stopped-GD closure are still
 open.
+
+### Completed substep: explicit determinant-derived relative-band margin
+
+The relative-band five-Gram ledger no longer uses an unspecified
+determinant-continuity neighborhood.  The existing finite five-dimensional
+entrywise perturbation theorem gives a direct replacement: determinant lower
+bound `d` for the population reference gives quadratic margin `d / (5 n)^4`,
+and entrywise error below `d / (10 (5 n)^4)` retains margin
+`d / (2 (5 n)^4)` for the conditional mean matrix.  The proof is a direct
+reuse of the existing matrix theorem, avoiding a new continuity argument.
+
+The all-hidden-row selector now feeds the resulting fixed radius through the
+mesh and energy budget ledger.  The remaining compatibility hypothesis is
+therefore explicit: the profile deviation must lie strictly below
+`d / (10 (5 n)^4)`.  This is progress in the finite-tail interface, not a
+global closure: a numerical determinant lower rate and a compatible mesh/rank
+calibration are still needed to prove a subunit probability, and target-entry
+plus adaptive stopped-GD estimates remain independent obligations.
