@@ -6873,6 +6873,14 @@ pointwise envelope `1 + coefficientSum + |cosine 0|`.  The remaining generic
 fiber-mean, Gaussian-chord, and population-Fubini components are still real
 analytic work, not consequences of this representative selection.
 
+The bounded-test Fubini prerequisite is now also implemented in
+`InitializationOuterFeatureMatrixFiberRowSourceCoefficientBounded.lean`.
+It proves the generic three-variable integrability lemma and instantiates the
+existing arbitrary-test Fubini theorem to give the exact one-row
+Gaussian-chord covariance of the two target representatives.  It does not
+yet identify direct-Taylor correlations with those sine-test coordinates,
+assemble a finite-row mean, or exchange the outer population integral.
+
 There is also a necessary quantifier correction before any positivity claim:
 at a prescribed finite Taylor order, a nonzero high-frequency trigonometric
 target can vanish against every Taylor-moment test.  The final determinant

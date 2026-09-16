@@ -6102,6 +6102,19 @@ the uniform pointwise envelope
 `1 + coefficientSum + |cosine 0|`.  It does not supply the still-missing
 generic fiber-mean, Gaussian-chord, or population-Fubini theorem.
 
+`InitializationOuterFeatureMatrixFiberRowSourceCoefficientBounded.lean`
+now supplies the next reusable component: any two Borel tests with explicit
+pointwise bounds satisfy the three-variable Fubini integrability premise, and
+the two target representatives therefore have their exact one-row
+Gaussian-chord covariance identity.  This is not yet a direct-Taylor row-mean
+or deterministic population-reference identity; connecting the Taylor
+correlations, assembling the finite row mean, and swapping the outer
+population integral remain separate work.
+
+That bounded-test module was source- and target-checked with Lean `4.34.0-rc2`.
+Its audit covered three declarations using only `propext`, `Classical.choice`,
+and `Quot.sound`; no full-project build was run.
+
 The target-basis representative module was checked with Lean `4.34.0-rc2`;
 its source check and module target passed, and the local audit covered six
 declarations using only `propext`, `Classical.choice`, and `Quot.sound`.  No
