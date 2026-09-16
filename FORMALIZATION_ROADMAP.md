@@ -6321,22 +6321,26 @@ For positive row variance, the standard relative interval
 
 The generic transport bridge is now instantiated for the actual initialized
 Gaussian chord.  On any measurable common-block environment with positive
-row variance, a uniform relative-band radius, and a uniform Chernoff charge,
-the raw chord's deviation from its named conditional mean is bounded by that
-charge plus the environment-complement mass.  The remaining analytic task is
-to construct such an environment from the sine-square profile, control its
-radius and charge, and compare the resulting conditional mean to the
-deterministic reference.  The complementary `V = 0` branch is now exact: all
-hidden-coordinate chords vanish, the conditional Gaussian-chord law is
-`dirac (1 / 2)`, and its conditional mean is `1 / 2`, with no division by
-`V`.  The existing independent Hoeffding profile tail can then supply the
-common-block layer before the finite source-grid union resumes.
+row variance and a uniform relative-band radius, the raw chord's deviation
+from its named conditional mean is bounded by a rank-and-error-only Chernoff
+charge plus the environment-complement mass.  The charge cancellation is
+exact on every positive-variance fiber:
+`exp (-delta * r / 2) * product (sqrt (1 / (1 + delta)))^-1 +
+ exp (delta * r / 2) * product (sqrt (1 / (1 - delta)))^-1`.
+The remaining analytic task is to construct an environment from the
+sine-square profile that controls the radius, and compare the resulting
+conditional mean to the deterministic reference.  The complementary `V = 0`
+branch is now exact: all hidden-coordinate chords vanish, the conditional
+Gaussian-chord law is `dirac (1 / 2)`, and its conditional mean is `1 / 2`,
+with no division by `V`.  The existing independent Hoeffding profile tail can
+then supply the common-block layer before the finite source-grid union resumes.
 
 The two branches are now joined in one transport theorem.  For any measurable
-positive-variance environment `A` on which the relative-band radius and
-charge are uniform, the raw centered tail charges only
-`(A union {V = 0})ᶜ` plus the Chernoff charge.  Thus exact degenerate fibers
-are not incorrectly treated as bad environment mass.  The next genuine
-analytic step is still to define `A` from the empirical sine-square profile
-and prove quantitative radius and charge bounds there; only then can its
-complement be controlled by the existing profile concentration theorem.
+positive-variance environment `A` on which the relative-band radius is at
+most the selected tolerance, the raw centered tail charges only
+`(A union {V = 0})ᶜ` plus that universal Chernoff charge.  Thus exact
+degenerate fibers are not incorrectly treated as bad environment mass, and
+the future profile good event no longer needs a separate charge condition.
+The next genuine analytic step is to define `A` from the empirical
+sine-square profile and prove a quantitative radius bound there; only then
+can its complement be controlled by the existing profile concentration theorem.

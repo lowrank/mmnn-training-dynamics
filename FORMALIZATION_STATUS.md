@@ -5647,3 +5647,32 @@ lake build MMNNTrain.InitializationOuterFeatureMatrixFiberGaussianChordRelativeB
 Local axiom audits checked four generic declarations, four zero-fiber
 declarations, and two synthesis declarations; all use only Lean's standard
 axioms (`propext`, `Classical.choice`, and `Quot.sound`).
+
+## Variance-free relative-band charge milestone
+
+`InitializationOuterFeatureMatrixFiberGaussianChordRelativeBandCharge.lean`
+now proves the algebraic cancellation in the positive-variance branch.  With
+the relative Chernoff parameters, the two-sided charge is exactly
+`exp (-delta * r / 2) * product (sqrt (1 / (1 + delta)))^-1 +
+ exp (delta * r / 2) * product (sqrt (1 / (1 - delta)))^-1`.
+It therefore depends only on rank and relative error, not on the common-block
+row variance.  The resulting transport theorem joins this fixed charge with
+the previous zero-aware split: any measurable positive-variance set on which
+only the relative-band radius is at most `epsilon` has centered raw-tail
+probability bounded by the complement of that set together with `V = 0`, plus
+the universal charge.
+
+This is a simplification, not a global tail theorem.  The next analytic
+obligation is to define a measurable profile event that bounds the radius and
+to control its complement using empirical sine-square concentration.  The
+conditional-mean-to-population comparison, finite source-grid union,
+five-mode covariance margin, stopped dynamics, and main theorem remain open.
+
+Verification was restricted to the changed target:
+
+```text
+lake build MMNNTrain.InitializationOuterFeatureMatrixFiberGaussianChordRelativeBandCharge
+```
+
+The local axiom audit checked its four declarations and found only Lean's
+standard axioms (`propext`, `Classical.choice`, and `Quot.sound`).
