@@ -5924,3 +5924,29 @@ lake build MMNNTrain.InitializationOuterFeatureMatrixFiberGaussianChordRelativeB
 The current local axiom audit checks six declarations in the rank-charge
 module, six in the profile-envelope module, and two in the new calibration
 module.  All fourteen use only `propext`, `Classical.choice`, and `Quot.sound`.
+
+## Rank-uniform compactified Gaussian reference-floor milestone
+
+`InitializationOuterFeatureMatrixFiberGaussianChordReferenceFloor.lean` proves
+that the exact deterministic Gaussian chord reference kernel is at least
+`exp (-2 / 9) / 2` on the whole compactified source square, uniformly in every
+positive width and hidden rank.  The proof reuses the existing fixed-block
+covariance lower profile, the literal variances `1 / (3 n)` and `1 / (3 r)`,
+and Mathlib's exponential comparison; no new probabilistic assertion is made.
+
+The existing qualitative five-Gram reference-tail mesh selector now uses this
+floor rather than a finite-grid minimum.  Its reference threshold is therefore
+independent of the selected mesh and rank.  This removes one circular
+dependence from the old reference-tail branch, but it does not provide a lower
+bound for the determinant-stability radii, an upper bound for the selected mesh
+or energy cutoff, a subunit tail charge, or an adaptive stopped-dynamics proof.
+It consequently does not establish the manuscript's main theorem.
+
+Targeted Lean `4.34.0-rc2` verification passed:
+
+```text
+lake env lean MMNNTrain/InitializationOuterFeatureMatrixFiberGaussianChordReferenceFloor.lean
+lake build MMNNTrain.InitializationOuterFeatureMatrixFiberGaussianChordReferenceFloor
+lake env lean MMNNTrain/InitializationNearIdentityFiveReferenceTailParameters.lean
+lake build MMNNTrain.InitializationNearIdentityFiveReferenceTailParameters
+```

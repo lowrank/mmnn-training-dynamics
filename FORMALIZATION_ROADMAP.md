@@ -6407,3 +6407,20 @@ substantial: select the compactified mesh and row-energy cutoff while fitting
 the resulting deviation into quantitative determinant-stability radii.  That
 must control both mesh cardinality and `2 * r * n * exp (-3 * tau / 2)`;
 afterward the adaptive stopped-dynamics theorem remains independent.
+
+### Completed substep: rank-uniform compactified reference floor
+
+The deterministic Gaussian chord reference has an explicit floor
+`exp (-2 / 9) / 2` throughout the compactified source square.  This follows
+from the already formalized fixed-block covariance lower product: the literal
+variance product is bounded by `4 / (9 r)`, each square-root inverse is compared
+with its exponential envelope, and the finite product has total exponent at
+most `2 / 9`.  The existing qualitative reference-tail mesh selector now uses
+this floor instead of a grid-dependent minimum.
+
+This is a genuine removal of one mesh/rank dependency, not a probability
+closure.  The determinant-stability radius remains qualitative, and the
+cutoff and mesh still lack the quantitative upper bounds needed to balance the
+relative-band grid factor and the all-row energy term.  Establishing those
+determinant and mesh rates is the next task before a subunit five-Gram tail
+budget can be claimed; the adaptive stopped-dynamics tail is still separate.

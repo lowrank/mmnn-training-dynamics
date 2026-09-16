@@ -1,6 +1,6 @@
 import MMNNTrain.InitializationNearIdentityFiveWidthWitness
 import MMNNTrain.InitializationOuterFeatureMatrixFiberGaussianChordReferenceTailFiveMean
-import MMNNTrain.InitializationOuterFeatureMatrixFiberGaussianChordReferenceTailGridMinimum
+import MMNNTrain.InitializationOuterFeatureMatrixFiberGaussianChordReferenceFloor
 import Mathlib.Algebra.Order.Archimedean.Real.Basic
 
 /-!
@@ -101,29 +101,24 @@ theorem exists_initializationOuterFeatureMatrixFiberGaussianChordReferenceTail_m
   obtain ⟨N, tau, hN, htau, hmesh⟩ :=
     exists_initializationOuterFeatureMatrixFiberGaussianChordReferenceAbsTail_meshExcess_lt
       hn hr (div_pos hd (by positivity : 0 < 16 * (n : ℝ)))
-  have hsites : (compactifiedChordSourceGrid N).Nonempty := by
-    apply Finset.card_pos.mp
-    rw [card_compactifiedChordSourceGrid hN]
-    omega
-  let g := initializationOuterFeatureMatrixFiberGaussianChordReferenceGridMinimum
-    n r (compactifiedChordSourceGrid N) hsites
-  have hg : 0 < g := by
-    dsimp only [g]
-    exact initializationOuterFeatureMatrixFiberGaussianChordReferenceGridMinimum_pos k _ hsites
-  let deviation := min (g / 2) (d / (16 * (n : ℝ)))
+  let floor : ℝ := Real.exp (-(2 / 9 : ℝ)) / 2
+  have hfloor : 0 < floor := by
+    dsimp only [floor]
+    positivity
+  let deviation := min (floor / 2) (d / (16 * (n : ℝ)))
   have hdeviation : 0 < deviation := by
     dsimp only [deviation]
     apply lt_min
-    · exact div_pos hg (by norm_num)
+    · exact div_pos hfloor (by norm_num)
     · exact div_pos hd (by positivity)
   refine ⟨N, deviation, tau, hN, hdeviation.le, ?_, htau, ?_⟩
   · intro x hx y hy
     calc
-      deviation ≤ g / 2 := min_le_left _ _
+      deviation ≤ floor / 2 := min_le_left _ _
       _ < initializationOuterFeatureMatrixFiberGaussianChordReferenceKernel n r x y := by
-        dsimp only [g]
-        exact initializationOuterFeatureMatrixFiberGaussianChordReferenceGridMinimum_half_lt
-          k _ hsites hx hy
+        exact (half_lt_self hfloor).trans_le
+          (initializationOuterFeatureMatrixFiberGaussianChordReferenceKernel_grid_lower_floor
+            k hn hr hN hx hy)
   · intro i j
     have hsum : deviation +
         initializationOuterFeatureMatrixFiberGaussianChordReferenceAbsTailMeshExcess
