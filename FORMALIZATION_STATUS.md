@@ -4628,3 +4628,28 @@ lake env lean MMNNTrain/InitializationUniformFixedBlockGaussianChordProfile.lean
 After this milestone, the committed source inventory is **97,760**
 `MMNNTrain` lines, **186** facade lines, and **283** audit lines (**98,229
 Lean lines** total).
+
+## Gaussian-chord profile finite-grid tail milestone
+
+`InitializationUniformFixedBlockGaussianChordProfileGridTail.lean` takes the
+literal ordered union of the already checked fixed-pair profile tails over a
+finite source set.  It reuses the generic finite-source-grid union lemma, so
+the event has exactly the double finite sum of the existing Hoeffding charges.
+The algebraic corollary is `(sites.card)^2` times that common charge, and the
+existing compactified source mesh specializes this to `(N + 1)^2` charges.
+
+This is only a tail for the conditional Gaussian-chord profile around the
+deterministic reference at a finite set of source pairs.  It does not control
+the actual fixed-environment chord, transfer from the mesh to the continuum,
+establish reference positivity, or prove the unconditional main theorem.
+
+Only the new Lean `4.34.0-rc2` module was checked directly, and its axiom
+audit found only standard axioms:
+
+```sh
+lake env lean MMNNTrain/InitializationUniformFixedBlockGaussianChordProfileGridTail.lean
+```
+
+After this milestone, the committed source inventory is **97,864**
+`MMNNTrain` lines, **186** facade lines, and **283** audit lines (**98,333
+Lean lines** total).
