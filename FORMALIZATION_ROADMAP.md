@@ -6291,3 +6291,20 @@ choose `N`, the cutoff, and deviation with usable bounds, and prove the full
 displayed reference-tail plus centered-row charge is strictly below `1`.
 Only that subunit result can feed the existing positive-measure/margin route;
 the independent stopped-dynamics and first-hitting obligations remain after it.
+
+### Reference-tail high-charge obstruction
+
+The parameter-selection branch has a formal structural stop condition.
+For every admissible fixed pair, the exact high-tail component inherited from
+the current conditional-mean bound is strictly greater than `1 / 2`.  Since a
+positive-resolution source grid has at least two nodes and the reference-tail
+interface requires the same strict deviation condition at every ordered pair,
+the existing grid-union expression cannot be made subunit by scalar mesh,
+cutoff, or deviation tuning alone.
+
+This does not lower-bound the actual failure probability; it only identifies
+coarseness in its current certificate.  The economical replacement is now
+fixed: prove variance-sensitive two-sided conditional concentration for the
+hidden chord energy, and pair it with concentration of the common
+fixed-block sine-square profile.  Those two layers can then be unioned over
+the finite grid before reusing the existing mesh and five-Gram ledger.

@@ -5485,3 +5485,32 @@ lake build MMNNTrain.InitializationNearIdentityFiveReferenceTailParameters
 
 The changed declaration audit found only Lean's standard axioms (`propext`,
 `Classical.choice`, and `Quot.sound`).
+
+## Reference-tail high-charge obstruction milestone
+
+`InitializationOuterFeatureMatrixFiberGaussianChordReferenceTailObstruction.lean`
+now proves an exact limitation of the currently compiled reference-centered
+tail ledger.  Whenever a nonnegative deviation is strictly below a positive
+reference chord, the high-tail summand inherited from the conditional-mean
+Markov bound is itself strictly greater than `1 / 2`.
+
+This is a statement about the displayed upper-bound expression, not about a
+lower bound for the true deviation probability.  In particular, it rules out
+closing the existing positive-resolution grid union by parameter tuning alone:
+the grid has at least two source nodes and the ledger applies that non-small
+summand to every ordered pair.  The next route must replace this high-tail
+step with a variance-sensitive conditional fluctuation estimate and separately
+concentrate the common fixed-block profile around its deterministic reference.
+
+No subunit tail, quantitative determinant margin, stopped-dynamics estimate,
+or first-hitting theorem is proved by this obstruction result.
+
+Targeted Lean `4.34.0-rc2` verification passed:
+
+```sh
+lake env lean MMNNTrain/InitializationOuterFeatureMatrixFiberGaussianChordReferenceTailObstruction.lean
+lake build MMNNTrain.InitializationOuterFeatureMatrixFiberGaussianChordReferenceTailObstruction
+```
+
+The changed declaration audit found only Lean's standard axioms (`propext`,
+`Classical.choice`, and `Quot.sound`).
