@@ -6025,9 +6025,26 @@ tail nor converts a raw lower bound into high-sector coercivity.
 
 Only these four modules were checked with Lean `v4.34.0-rc2`: direct source
 checks, module builds, and a five-declaration axiom audit all passed.  The
-audit reported only `propext`, `Classical.choice`, and `Quot.sound`.  The
-current `MMNNTrain` source count is 117,771 lines; the end-to-end estimate
-remains 164,974--193,974 lines.
+audit reported only `propext`, `Classical.choice`, and `Quot.sound`.
+
+## Cauchy covariance-to-determinant transfer
+
+`InitializationActualTargetGramErrorTransfer.lean` turns the exact Cauchy
+source-map error into four raw direct-Taylor target-Gram entry errors relative
+to the literal actual Gram.  The loss is precisely
+`(2 * delta + delta^2) * ||basis_i|| * ||basis_j||`.
+
+`InitializationActualTargetGramDeterminantTransfer.lean` feeds those entries
+to the existing real `2 x 2` determinant stability theorem.  It gives a raw
+determinant lower bound from an actual-Gram reference approximation and the
+same source error, but deliberately contains no probability conclusion and no
+high-sector lower-form claim.
+
+Targeted Lean `v4.34.0-rc2` source checks, module builds, and a four-
+declaration axiom audit passed for both modules; only `propext`,
+`Classical.choice`, and `Quot.sound` occurred.  The current `MMNNTrain`
+source count is 117,940 lines; the end-to-end estimate remains
+164,974--193,974 lines.
 
 ## Common constant-mode entry-event probability ledger
 

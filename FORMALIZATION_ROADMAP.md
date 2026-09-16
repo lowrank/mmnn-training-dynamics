@@ -7413,7 +7413,26 @@ lake build MMNNTrain.InitializationActualTargetGramCovariance
 ```
 
 The narrow audits covered five declarations and found only `propext`,
-`Classical.choice`, and `Quot.sound`.  The Lean source count is now 117,771;
-the prior end-to-end estimate of 164,974--193,974 lines is unchanged because
-the remaining determinant-tail, scalar-calibration, and stopped-dynamics
-work is analytic rather than interface boilerplate.
+`Classical.choice`, and `Quot.sound`.
+
+### Completed substep: Cauchy covariance-to-determinant transfer
+
+`InitializationActualTargetGramErrorTransfer.lean` identifies a raw
+direct-Taylor target-Gram entry with the direct compression covariance form and
+then compares it with the literal actual Gram.  A source error `delta` loses
+exactly `(2 * delta + delta^2) * ||basis_i|| * ||basis_j||`; no coordinatewise
+factorial envelope, outer-row truncation, or surrogate Gram enters this step.
+
+`InitializationActualTargetGramDeterminantTransfer.lean` applies the existing
+real `2 x 2` entrywise determinant theorem to those four exact entry losses.
+Thus a future bounded actual-Gram reference event plus a Cauchy source-error
+event directly produces a raw direct-Taylor determinant event.  This is a
+deterministic splice only: it still needs their measurable joint probability
+bound and a positive reference determinant, and it cannot yield high-sector
+coercivity because the present high-to-raw comparison has the wrong direction.
+
+Targeted source checks and module builds passed for both changed modules; the
+four audited declarations use only `propext`, `Classical.choice`, and
+`Quot.sound`.  The Lean source count is now 117,940; the prior end-to-end
+estimate of 164,974--193,974 lines remains unchanged because the remaining
+determinant-tail, scalar-calibration, and stopped-dynamics work is analytic.
