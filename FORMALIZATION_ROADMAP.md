@@ -55,7 +55,7 @@ recording precisely what they must prove.
 ## Line estimate and completion boundary
 
 This is a planning estimate, not evidence that the missing results hold.  The
-direct Lean sources currently total **96,172** lines, including the finite
+direct Lean sources currently total **96,296** lines, including the finite
 stopped-prefix, stopped-region, candidate-segment, and full-entry
 manuscript-budget closures.  Reusing the existing
 finite-dimensional, measure-theoretic, and calculus results in Mathlib, the
@@ -65,7 +65,7 @@ the population/empirical covariance and ridge comparison, 15--25k for the
 conditional all-order analytic field and outer response, 7.5--11.5k for the
 uniform stopped-ball half-descent/PL estimates, and 3--5k for scalar
 selections and final wiring.  Thus a realistic end-to-end development is
-approximately 140,500--165,500 lines before generated build artifacts.  This
+approximately 140,600--165,800 lines before generated build artifacts.  This
 estimate can fall only if a directly applicable Mathlib theorem or a prior
 verified module replaces one of those quantitative arguments; it must not be
 interpreted as progress toward the theorem.
@@ -5752,3 +5752,20 @@ quadrature estimate, or prove any high-probability common-environment tail.
 The economic next theorem is still a finite source-mesh approximation with a
 deterministic continuum bridge, followed by the 25-entry probability union;
 the separate positive-reference certificate remains indispensable.
+
+### Raw covariance identification for the Gaussian-chord reference
+
+The deterministic Gaussian-chord reference has now been identified exactly
+with the raw same-row initialized outer-feature covariance.  The proof uses
+the already formalized independence of a complete outer row from its common
+environment, one bounded product-measure Fubini interchange, and the existing
+fixed-fiber Gaussian covariance formula.  Consequently the established
+fixed-block quadratic lower profile transfers directly to the reference
+kernel, with no duplicate covariance calculation.
+
+This is an economical algebraic reduction, not the missing analytic tail.  It
+does not establish strict positive definiteness of the five-mode reference,
+control its random common-environment fiber mean, provide a finite source mesh
+or continuum modulus, or prove the 25-entry probability union.  Those are
+still the next substantive prerequisites before determinant transfer can enter
+the unconditional theorem.

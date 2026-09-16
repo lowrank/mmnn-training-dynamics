@@ -4415,3 +4415,29 @@ the unconditional main theorem.
 After this milestone, the committed source inventory is **96,172**
 `MMNNTrain` lines, **186** facade lines, and **283** audit lines (**96,641
 Lean lines** total).
+
+## Gaussian-chord reference/raw covariance identification milestone
+
+`InitializationOuterFeatureMatrixFiberGaussianChordReferenceRaw.lean` proves
+that the deterministic Gaussian-chord reference kernel is exactly the raw
+same-row initialized outer-feature covariance.  It packages the complete-row
+and common-environment independence, the bounded joint Fubini interchange,
+and the existing fixed-fiber Gaussian covariance formula into one equality.
+The existing fixed-block quadratic covariance lower profile therefore applies
+to the deterministic reference immediately, without a parallel proof.
+
+The changed Lean `4.34.0-rc2` target and its axiom audit passed with only
+standard axioms:
+
+```sh
+lake build MMNNTrain.InitializationOuterFeatureMatrixFiberGaussianChordReferenceRaw
+```
+
+This is not a common-environment tail or a strict-positivity result.  It does
+not prove a source mesh/quadrature estimate, a continuum modulus, the 25-entry
+covariance convergence event, positive definiteness of the five-mode
+reference, or the unconditional main theorem.
+
+After this milestone, the committed source inventory is **96,296**
+`MMNNTrain` lines, **186** facade lines, and **283** audit lines (**96,765
+Lean lines** total).
