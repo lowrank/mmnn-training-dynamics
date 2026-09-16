@@ -5591,3 +5591,18 @@ ledger.
 The unresolved work remains substantive: prove that injectivity for the
 actual reference and establish the finite common-environment convergence
 probability.  This reformulation does not weaken either requirement.
+
+### Complete-row boundedness prerequisite
+
+The exact complete-row fiber mean and its canonical unconditional reference
+now have the uniform coordinate bound `|M[i,j]| <= n`.  This is obtained from
+the existing pointwise `[-1, 1]` row-product bound and integration, without a
+new covariance expansion.  It gives the boundedness side condition needed by a
+quantitative common-environment covariance argument.
+
+It does not yield any decay with width or inner dimension, and therefore is
+not itself a covariance-convergence tail.  The next substantive analytic
+module must still prove the TeX finite `K_*` comparison: a sufficiently likely
+event on which the fiber mean is entrywise close to the named reference, plus
+the reference injectivity certificate.  Those are the only missing inputs to
+the compiled determinant-transfer ledger.

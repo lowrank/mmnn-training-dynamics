@@ -4152,3 +4152,33 @@ the unconditional margin or main theorem.
 After this milestone, the committed source inventory is **94,681** `MMNNTrain`
 lines, **186** facade lines, and **283** audit lines (**95,150 Lean lines**
 total).
+
+## Complete-row population entry-bound milestone
+
+`InitializationOuterFeatureMatrixFiberFiveMeanBound.lean` now proves the
+uniform entrywise bounds
+
+```text
+|fiberMean[i,j]| <= n,       |canonicalReference[i,j]| <= n.
+```
+
+The proof is deliberately economical: it applies the existing `[-1, 1]` bound
+to the finite normalized row sum, uses Mathlib's integral absolute-value
+inequality, and then reuses the already exported integrability theorem for the
+outer expectation.  It adds no covariance expansion or concentration result.
+
+The new Lean `4.34.0-rc2` target passed its targeted build and axiom audit with
+only standard axioms:
+
+```sh
+lake build MMNNTrain.InitializationOuterFeatureMatrixFiberFiveMeanBound
+```
+
+These are boundedness prerequisites for a future finite
+common-environment covariance tail; they do not show that the fiber mean is
+close to the reference, prove reference nonsingularity, or establish an
+unconditional margin or the main theorem.
+
+After this milestone, the committed source inventory is **94,785** `MMNNTrain`
+lines, **186** facade lines, and **283** audit lines (**95,254 Lean lines**
+total).
