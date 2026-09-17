@@ -97,11 +97,11 @@ keeping the displayed charges small.
 ## Line estimate and completion boundary
 
 This is a planning estimate, not evidence that the missing results hold.  The
-direct Lean sources currently total **121,398** lines, including the finite
+direct Lean sources currently total **121,442** lines, including the finite
 stopped-prefix, stopped-region, candidate-segment, and full-entry
 manuscript-budget closures.  Reusing the existing
 finite-dimensional, measure-theoretic, and calculus results in Mathlib, the
-remaining quantified work is still estimated at roughly 43,500--72,500
+remaining quantified work is still estimated at roughly 43,400--72,500
 additional Lean lines: about 10--15k for the first-update shell, 12--20k for
 the population/empirical covariance and ridge comparison, 15--25k for the
 conditional all-order analytic field and outer response, 7.5--11.5k for the
@@ -7959,6 +7959,21 @@ condition in the stopped dynamics.  Targeted Lean `4.34.0-rc2` source checks,
 the terminal individual module build, and standard-axiom audits of all four
 changed modules passed.  The Lean source count is now 120,674; the end-to-end
 estimate remains 164,974--193,974 lines.
+
+### Implemented next: fixed-width diagonal positive margin
+
+`InitializationCauchyDiagonalPositiveReferenceCalibration.lean` exposes the
+existing positive determinant-threshold and raw-PL tolerance selection at a
+literal diagonal width `(t,t)`.  It confirms that every fixed selected width
+has a positive reference-margin branch whenever centered target energy is
+positive.
+
+This deliberately does not solve the next global step: the tail calibration
+can select a different width after its reference tolerance is chosen.  A
+uniform compatibility/lower-margin lemma is still required.  Targeted Lean
+`4.34.0-rc2` source checking, the individual module build, and a
+one-declaration standard-axiom audit passed.  The Lean source count is now
+121,442; the end-to-end estimate remains 164,974--193,974 lines.
 
 ### Implemented next: direct diagonal Cauchy handoff
 

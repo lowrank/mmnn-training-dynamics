@@ -6339,6 +6339,25 @@ passed.  The local audit checked its sole declaration and found only
 source count is 121,398 lines; the end-to-end estimate remains
 164,974--193,974 lines.
 
+## Fixed-width diagonal positive-margin branch
+
+`InitializationCauchyDiagonalPositiveReferenceCalibration.lean` directly
+exports the existing positive direct-Taylor determinant threshold and raw-PL
+coefficient at any fixed diagonal width `t ≥ 5` under positive centered target
+energy.  This removes another index-level interface obstacle.
+
+It also identifies the real remaining issue: these fixed-width tolerances are
+not yet uniformly compatible with the width later selected by the tail
+probability calibration.  No such global margin is claimed; the final theorem
+remains unproved and roadmap-weighted progress remains approximately 78
+percent.
+
+Targeted Lean `4.34.0-rc2` source checking and the individual module build
+passed.  The local audit checked its sole declaration and found only
+`propext`, `Classical.choice`, and `Quot.sound`.  The current `MMNNTrain`
+source count is 121,442 lines; the end-to-end estimate remains
+164,974--193,974 lines.
+
 ## Cauchy degree and actual source-covariance interfaces
 
 `RowEnergyCauchyLogDegreeResidual.lean` removes the separate factored
