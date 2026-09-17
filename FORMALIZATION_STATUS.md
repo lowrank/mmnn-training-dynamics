@@ -6302,6 +6302,25 @@ passed.  The local audit checked its sole declaration and found only
 source count is 121,247 lines; the end-to-end estimate remains
 164,974--193,974 lines.
 
+## Direct diagonal Cauchy handoff
+
+`InitializationCauchyDiagonalRelativeBandHandoff.lean` translates a selected
+diagonal `(t,t)` tail package to the Cauchy theorem's `(2+m,1+s)` indices,
+internally using `m = t - 2` and `s = t - 1`.  A supplied complex-disk
+certificate now receives the calibrated tail budget directly and yields the
+corresponding direct-Taylor determinant-event probability lower bound.
+
+This removes a finite wiring issue, not an analytic assumption: the Cauchy
+certificate, residual shell, and stopped-dynamics globalization remain open.
+The final theorem is unproved; roadmap-weighted progress remains approximately
+77 percent.
+
+Targeted Lean `4.34.0-rc2` source checking and the individual module build
+passed.  The local audit checked its sole declaration and found only
+`propext`, `Classical.choice`, and `Quot.sound`.  The current `MMNNTrain`
+source count is 121,328 lines; the end-to-end estimate remains
+164,974--193,974 lines.
+
 ## Cauchy degree and actual source-covariance interfaces
 
 `RowEnergyCauchyLogDegreeResidual.lean` removes the separate factored

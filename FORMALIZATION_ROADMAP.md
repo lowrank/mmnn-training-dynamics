@@ -97,11 +97,11 @@ keeping the displayed charges small.
 ## Line estimate and completion boundary
 
 This is a planning estimate, not evidence that the missing results hold.  The
-direct Lean sources currently total **121,247** lines, including the finite
+direct Lean sources currently total **121,328** lines, including the finite
 stopped-prefix, stopped-region, candidate-segment, and full-entry
 manuscript-budget closures.  Reusing the existing
 finite-dimensional, measure-theoretic, and calculus results in Mathlib, the
-remaining quantified work is still estimated at roughly 43,700--72,700
+remaining quantified work is still estimated at roughly 43,600--72,600
 additional Lean lines: about 10--15k for the first-update shell, 12--20k for
 the population/empirical covariance and ridge comparison, 15--25k for the
 conditional all-order analytic field and outer response, 7.5--11.5k for the
@@ -7959,6 +7959,21 @@ condition in the stopped dynamics.  Targeted Lean `4.34.0-rc2` source checks,
 the terminal individual module build, and standard-axiom audits of all four
 changed modules passed.  The Lean source count is now 120,674; the end-to-end
 estimate remains 164,974--193,974 lines.
+
+### Implemented next: direct diagonal Cauchy handoff
+
+`InitializationCauchyDiagonalRelativeBandHandoff.lean` removes the final
+finite index mismatch between the diagonal tail calibration and the Cauchy
+theorem: every selected `(t,t)` package is translated internally to the
+theorem's `(2+m,1+s)` convention.  With a supplied Cauchy certificate, it
+therefore yields the literal direct-Taylor determinant-event lower bound with
+the same calibrated failure budget.
+
+The Cauchy certificate remains a genuine analytic hypothesis, and no
+residual-shell or stopped-dynamics conclusion follows from this connector.
+Targeted Lean `4.34.0-rc2` source checking, the individual module build, and
+a one-declaration standard-axiom audit passed.  The Lean source count is now
+121,328; the end-to-end estimate remains 164,974--193,974 lines.
 
 ### Implemented next: calibrated-budget Cauchy handoff
 
