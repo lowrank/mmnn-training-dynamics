@@ -8076,3 +8076,22 @@ used to choose the tolerance before the diagonal tail.  The module has passed
 a targeted Lean `4.34.0-rc2` source check and a three-declaration
 standard-axiom audit.  The Lean source count is now 121,568; the end-to-end
 estimate remains 164,974--193,974 lines.
+
+### Implemented next: uniform tolerance reduction
+
+The same module now proves
+`exists_pos_uniform_directTaylorActualReferenceRawPL_tailTolerances_of_det_lower`.
+Given a positive `d` which lower-bounds the deterministic target-reference
+determinant, it constructs one positive Cauchy tolerance and two equal,
+positive tail tolerances.  Those scalars work uniformly for every width/rank
+whose reference determinant is at least `d`: the literal half-reference
+direct-Taylor determinant threshold and raw initial-PL coefficient are both
+strictly positive.  This formally eliminates the former quantifier-order
+gap between choosing a tolerance and choosing a diagonal tail width.
+
+The theorem is intentionally conditional on the uniform determinant bound;
+it neither manufactures that analytic coercivity estimate from pointwise
+positivity nor closes the residual-shell or stopped-dynamics arguments.
+Targeted Lean `4.34.0-rc2` source checking and the four-declaration
+standard-axiom audit passed.  The Lean source count is now 121,836; the
+end-to-end estimate remains 164,974--193,974 lines.
