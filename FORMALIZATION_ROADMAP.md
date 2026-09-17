@@ -97,11 +97,11 @@ keeping the displayed charges small.
 ## Line estimate and completion boundary
 
 This is a planning estimate, not evidence that the missing results hold.  The
-direct Lean sources currently total **120,370** lines, including the finite
+direct Lean sources currently total **120,674** lines, including the finite
 stopped-prefix, stopped-region, candidate-segment, and full-entry
 manuscript-budget closures.  Reusing the existing
 finite-dimensional, measure-theoretic, and calculus results in Mathlib, the
-remaining quantified work is still estimated at roughly 44,600--73,600
+remaining quantified work is still estimated at roughly 44,300--73,300
 additional Lean lines: about 10--15k for the first-update shell, 12--20k for
 the population/empirical covariance and ridge comparison, 15--25k for the
 conditional all-order analytic field and outer response, 7.5--11.5k for the
@@ -113,7 +113,7 @@ verified module replaces one of those quantitative arguments; it must not be
 interpreted as progress toward the theorem.
 
 Measured by logical closure rather than lines, the project is presently about
-74% complete: the exact model, gradient/descent bridge, initialization law,
+75% complete: the exact model, gradient/descent bridge, initialization law,
 finite tail ledgers, compactified first-kick score factorization and mesh
 regularity, certificate-to-hitting implication, and the finite candidate
 stopped-region architecture are compiled.  In particular,
@@ -7936,3 +7936,26 @@ subunit failure budget, and the stopped-trajectory probability transfer remain
 open.  Targeted Lean `4.34.0-rc2` source checking, the individual module build,
 and a one-declaration standard-axiom audit passed.  The Lean source count is
 now 120,370; the end-to-end estimate remains 164,974--193,974 lines.
+
+### Implemented next: common diagonal complete failure ledger
+
+The diagonal rank-grid estimate has now been factored into a generic
+fourth-power transfer lemma.  The new profile and centered-tail modules prove
+that the same grid square absorbs the profile Hoeffding and simultaneous
+two-target Hoeffding charges.  Finally,
+`InitializationOuterFeatureMatrixFiberGaussianChordDiagonalGridRelativeBandTailDecay.lean`
+combines those with the existing all-row energy decay: for every fixed
+positive relative tolerance, profile scale, target tolerance, mesh budget,
+and failure budget, one common sufficiently large width/rank/cutoff makes the
+literal displayed relative-band, centered, and energy failure ledger strictly
+subunit.  This replaces the former incompatible sequence of separate width,
+rank, mesh, and cutoff witnesses.
+
+This is an initialization-tail calibration, not the final theorem.  It has not
+yet selected the profile scale and relative tolerance from the actual
+determinant margin, connected this subunit ledger to every Cauchy/residual
+event, realized the residual shell, or discharged the moving-residual PL
+condition in the stopped dynamics.  Targeted Lean `4.34.0-rc2` source checks,
+the terminal individual module build, and standard-axiom audits of all four
+changed modules passed.  The Lean source count is now 120,674; the end-to-end
+estimate remains 164,974--193,974 lines.

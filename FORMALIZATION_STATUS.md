@@ -6212,6 +6212,31 @@ passed.  The local audit checked its sole declaration and found only
 source count is 120,370 lines; the end-to-end estimate remains
 164,974--193,974 lines.
 
+## Common diagonal initialization failure ledger
+
+`InitializationOuterFeatureMatrixFiberGaussianChordDiagonalGridRankDecay.lean`
+now exports a reusable transfer from fourth-power decay to the literal square
+of the diagonal compactified mesh.  The companion profile and centered modules
+apply that transfer to the profile Hoeffding and simultaneous two-target
+Hoeffding charges.  The resulting
+`InitializationOuterFeatureMatrixFiberGaussianChordDiagonalGridRelativeBandTailDecay.lean`
+then adds the existing all-hidden-row energy charge and selects one common
+large diagonal parameter making the complete displayed ledger smaller than any
+positive failure budget.
+
+This removes the previously open grid-multiplier incompatibility for these
+three finite-tail terms.  It remains a conditional initialization calibration:
+the determinant-margin choices, Cauchy/residual events, residual-shell
+realization, and moving-residual stopped-dynamics coercivity are still absent.
+The final theorem is unproved; roadmap-weighted progress is approximately 75
+percent.
+
+Targeted Lean `4.34.0-rc2` source checks and the terminal individual module
+build passed.  The local audits covered nine declarations across the four
+changed modules and found only `propext`, `Classical.choice`, and
+`Quot.sound`.  The current `MMNNTrain` source count is 120,674 lines; the
+end-to-end estimate remains 164,974--193,974 lines.
+
 ## Cauchy degree and actual source-covariance interfaces
 
 `RowEnergyCauchyLogDegreeResidual.lean` removes the separate factored
