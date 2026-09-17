@@ -6262,6 +6262,26 @@ modules and found only `propext`, `Classical.choice`, and `Quot.sound`.  The
 current `MMNNTrain` source count is 121,109 lines; the end-to-end estimate
 remains 164,974--193,974 lines.
 
+## Actual diagonal population-reference tail
+
+`InitializationOuterFeatureMatrixFiberGaussianChordDiagonalPopulationReferenceTail.lean`
+uses the common mesh/tail calibration to prove a literal probability bound for
+the bounded two-target population-reference bad event.  The statement exports
+the same deterministic relative-band mesh inequality, so it can feed the
+existing determinant-tail and Cauchy interfaces without reconstructing a
+separate probabilistic ledger.
+
+This closes the abstract-charge-to-event transition.  A compatible positive
+determinant margin, Cauchy certificate, residual shell, and moving-residual
+stopped-dynamics argument remain necessary; the final theorem is unproved.
+Roadmap-weighted progress is approximately 77 percent.
+
+Targeted Lean `4.34.0-rc2` source checking and the individual module build
+passed.  The local audit checked its sole declaration and found only
+`propext`, `Classical.choice`, and `Quot.sound`.  The current `MMNNTrain`
+source count is 121,183 lines; the end-to-end estimate remains
+164,974--193,974 lines.
+
 ## Cauchy degree and actual source-covariance interfaces
 
 `RowEnergyCauchyLogDegreeResidual.lean` removes the separate factored

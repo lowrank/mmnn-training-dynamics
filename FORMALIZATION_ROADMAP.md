@@ -97,11 +97,11 @@ keeping the displayed charges small.
 ## Line estimate and completion boundary
 
 This is a planning estimate, not evidence that the missing results hold.  The
-direct Lean sources currently total **121,109** lines, including the finite
+direct Lean sources currently total **121,183** lines, including the finite
 stopped-prefix, stopped-region, candidate-segment, and full-entry
 manuscript-budget closures.  Reusing the existing
 finite-dimensional, measure-theoretic, and calculus results in Mathlib, the
-remaining quantified work is still estimated at roughly 43,900--72,900
+remaining quantified work is still estimated at roughly 43,800--72,800
 additional Lean lines: about 10--15k for the first-update shell, 12--20k for
 the population/empirical covariance and ridge comparison, 15--25k for the
 conditional all-order analytic field and outer response, 7.5--11.5k for the
@@ -113,7 +113,7 @@ verified module replaces one of those quantitative arguments; it must not be
 interpreted as progress toward the theorem.
 
 Measured by logical closure rather than lines, the project is presently about
-76% complete: the exact model, gradient/descent bridge, initialization law,
+77% complete: the exact model, gradient/descent bridge, initialization law,
 finite tail ledgers, compactified first-kick score factorization and mesh
 regularity, certificate-to-hitting implication, and the finite candidate
 stopped-region architecture are compiled.  In particular,
@@ -7980,3 +7980,20 @@ the resulting initialization event into moving-residual PL control.  Targeted
 Lean `4.34.0-rc2` source checks, the terminal individual module build, and
 standard-axiom audits of both changed modules passed.  The Lean source count
 is now 121,109; the end-to-end estimate remains 164,974--193,974 lines.
+
+### Implemented next: actual population-reference event
+
+`InitializationOuterFeatureMatrixFiberGaussianChordDiagonalPopulationReferenceTail.lean`
+applies the calibrated mesh-and-failure package to the existing relative-band
+probability theorem.  It now returns an actual compactified target-test
+population-reference bad event with probability strictly below any prescribed
+positive budget, alongside the exact deterministic mesh inequality.  Thus the
+diagonal calculation is no longer only a formal charge estimate.
+
+The remaining boundary is structural: a positive determinant margin and the
+complex-disk Cauchy certificate must be made compatible with these selected
+parameters, and the resulting initialization event still needs a residual
+shell and stopped-trajectory globalization.  Targeted Lean `4.34.0-rc2`
+source checking, the individual module build, and a one-declaration
+standard-axiom audit passed.  The Lean source count is now 121,183; the
+end-to-end estimate remains 164,974--193,974 lines.
