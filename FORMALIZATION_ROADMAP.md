@@ -8095,3 +8095,20 @@ positivity nor closes the residual-shell or stopped-dynamics arguments.
 Targeted Lean `4.34.0-rc2` source checking and the four-declaration
 standard-axiom audit passed.  The Lean source count is now 121,836; the
 end-to-end estimate remains 164,974--193,974 lines.
+
+### Implemented next: limiting sine-feature separation
+
+`InitializationLimitSineFeatureSeparation.lean` formalizes the elementary
+injectivity seed of the manuscript's limiting-kernel argument.  On the full
+training interval, the interior feature `x ↦ sin(x / 2)` lies inside the
+strict-monotonicity interval for sine and therefore separates every distinct
+pair of source points.  Its cosine factor is strictly positive there, and
+the source derivative is exactly `cos(x / 2) / 2`.  These statements reuse
+Mathlib's trigonometric monotonicity and differentiation theorems.
+
+This is only the first analytic component: turning separation into strict
+positive definiteness of the limiting Gaussian kernel, quantitative finite
+covariance convergence, and the required uniform determinant lower bound
+remain open.  Targeted Lean `4.34.0-rc2` source checking and a
+five-declaration standard-axiom audit passed.  The Lean source count is now
+121,894; the end-to-end estimate remains 164,974--193,974 lines.
