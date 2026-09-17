@@ -97,11 +97,11 @@ keeping the displayed charges small.
 ## Line estimate and completion boundary
 
 This is a planning estimate, not evidence that the missing results hold.  The
-direct Lean sources currently total **120,674** lines, including the finite
+direct Lean sources currently total **121,109** lines, including the finite
 stopped-prefix, stopped-region, candidate-segment, and full-entry
 manuscript-budget closures.  Reusing the existing
 finite-dimensional, measure-theoretic, and calculus results in Mathlib, the
-remaining quantified work is still estimated at roughly 44,300--73,300
+remaining quantified work is still estimated at roughly 43,900--72,900
 additional Lean lines: about 10--15k for the first-update shell, 12--20k for
 the population/empirical covariance and ridge comparison, 15--25k for the
 conditional all-order analytic field and outer response, 7.5--11.5k for the
@@ -113,7 +113,7 @@ verified module replaces one of those quantitative arguments; it must not be
 interpreted as progress toward the theorem.
 
 Measured by logical closure rather than lines, the project is presently about
-75% complete: the exact model, gradient/descent bridge, initialization law,
+76% complete: the exact model, gradient/descent bridge, initialization law,
 finite tail ledgers, compactified first-kick score factorization and mesh
 regularity, certificate-to-hitting implication, and the finite candidate
 stopped-region architecture are compiled.  In particular,
@@ -7959,3 +7959,24 @@ condition in the stopped dynamics.  Targeted Lean `4.34.0-rc2` source checks,
 the terminal individual module build, and standard-axiom audits of all four
 changed modules passed.  The Lean source count is now 120,674; the end-to-end
 estimate remains 164,974--193,974 lines.
+
+### Implemented next: diagonal mesh-to-Cauchy failure calibration
+
+`InitializationOuterFeatureMatrixFiberGaussianChordDiagonalActualTailCalibration.lean`
+rewrites the common grid-weighted diagonal ledger into the literal
+`targetBasisTestPopulationReferenceRelativeBandHiddenEnergyFailure` used by
+the Cauchy determinant interface, with its calibrated row-energy threshold.
+The successor
+`InitializationOuterFeatureMatrixFiberGaussianChordDiagonalMeshTailCalibration.lean`
+selects the relative tolerance, profile scale, width/rank, compactified mesh,
+and failure budget simultaneously.  Its conclusion supplies both the exact
+deterministic mesh inequality required by the relative-band target-test tail
+and an arbitrarily small literal failure charge.
+
+This makes the stochastic input to the existing Cauchy determinant tail
+constructive.  It does **not** calibrate the complex-disk Cauchy certificate
+or determinant margin, prove a positive residual-shell probability, or turn
+the resulting initialization event into moving-residual PL control.  Targeted
+Lean `4.34.0-rc2` source checks, the terminal individual module build, and
+standard-axiom audits of both changed modules passed.  The Lean source count
+is now 121,109; the end-to-end estimate remains 164,974--193,974 lines.

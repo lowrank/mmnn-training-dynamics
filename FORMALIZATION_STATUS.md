@@ -6237,6 +6237,31 @@ changed modules and found only `propext`, `Classical.choice`, and
 `Quot.sound`.  The current `MMNNTrain` source count is 120,674 lines; the
 end-to-end estimate remains 164,974--193,974 lines.
 
+## Diagonal mesh-to-Cauchy failure calibration
+
+`InitializationOuterFeatureMatrixFiberGaussianChordDiagonalActualTailCalibration.lean`
+converts the grid-weighted diagonal limit into the exact hidden-energy failure
+expression used by the Cauchy determinant probability theorem.  Its reusable
+pointwise transfer accounts for the ungridded centered charge without losing
+the common width/rank selection.
+
+`InitializationOuterFeatureMatrixFiberGaussianChordDiagonalMeshTailCalibration.lean`
+then makes the profile scale, relative-band tolerance, mesh resolution, and
+row-energy budget compatible at that same diagonal.  It exports both the
+literal profile-plus-mesh deterministic inequality and an arbitrarily small
+literal relative-band hidden-energy failure charge.  This closes the
+initialization-tail interface to the existing Cauchy determinant theorem.
+
+The Cauchy certificate/margin, positive residual-shell realization, and
+moving-residual stopped-dynamics coercivity remain open, so the final theorem
+is still unproved.  Roadmap-weighted progress is approximately 76 percent.
+
+Targeted Lean `4.34.0-rc2` source checks and the terminal individual module
+build passed.  Local audits checked three declarations across the two changed
+modules and found only `propext`, `Classical.choice`, and `Quot.sound`.  The
+current `MMNNTrain` source count is 121,109 lines; the end-to-end estimate
+remains 164,974--193,974 lines.
+
 ## Cauchy degree and actual source-covariance interfaces
 
 `RowEnergyCauchyLogDegreeResidual.lean` removes the separate factored
