@@ -97,11 +97,11 @@ keeping the displayed charges small.
 ## Line estimate and completion boundary
 
 This is a planning estimate, not evidence that the missing results hold.  The
-direct Lean sources currently total **121,328** lines, including the finite
+direct Lean sources currently total **121,398** lines, including the finite
 stopped-prefix, stopped-region, candidate-segment, and full-entry
 manuscript-budget closures.  Reusing the existing
 finite-dimensional, measure-theoretic, and calculus results in Mathlib, the
-remaining quantified work is still estimated at roughly 43,600--72,600
+remaining quantified work is still estimated at roughly 43,500--72,500
 additional Lean lines: about 10--15k for the first-update shell, 12--20k for
 the population/empirical covariance and ridge comparison, 15--25k for the
 conditional all-order analytic field and outer response, 7.5--11.5k for the
@@ -113,7 +113,7 @@ verified module replaces one of those quantitative arguments; it must not be
 interpreted as progress toward the theorem.
 
 Measured by logical closure rather than lines, the project is presently about
-77% complete: the exact model, gradient/descent bridge, initialization law,
+78% complete: the exact model, gradient/descent bridge, initialization law,
 finite tail ledgers, compactified first-kick score factorization and mesh
 regularity, certificate-to-hitting implication, and the finite candidate
 stopped-region architecture are compiled.  In particular,
@@ -7974,6 +7974,20 @@ residual-shell or stopped-dynamics conclusion follows from this connector.
 Targeted Lean `4.34.0-rc2` source checking, the individual module build, and
 a one-declaration standard-axiom audit passed.  The Lean source count is now
 121,328; the end-to-end estimate remains 164,974--193,974 lines.
+
+### Implemented next: logarithmic-degree Cauchy certificate
+
+`InitializationCauchyDiagonalRelativeBandLogDegree.lean` instantiates the
+already implemented fixed-parameter logarithmic Cauchy degree.  The diagonal
+direct-Taylor determinant-event lower bound now has no certificate premise:
+any positive chosen tolerance produces the required degree automatically.
+
+This does not make the event useful by itself.  The determinant threshold
+still needs a compatible positive margin, and the residual-shell and
+moving-residual stopped-dynamics arguments remain.  Targeted Lean `4.34.0-rc2`
+source checking, the individual module build, and a one-declaration
+standard-axiom audit passed.  The Lean source count is now 121,398; the
+end-to-end estimate remains 164,974--193,974 lines.
 
 ### Implemented next: calibrated-budget Cauchy handoff
 

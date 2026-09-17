@@ -6321,6 +6321,24 @@ passed.  The local audit checked its sole declaration and found only
 source count is 121,328 lines; the end-to-end estimate remains
 164,974--193,974 lines.
 
+## Logarithmic-degree diagonal Cauchy certificate
+
+`InitializationCauchyDiagonalRelativeBandLogDegree.lean` replaces the
+fixed-parameter Cauchy certificate premise with the project's existing named
+logarithmic degree.  Thus a positive requested direct-Taylor tolerance now
+produces the calibrated diagonal determinant-event lower bound outright.
+
+The outstanding issue is no longer certificate existence: it is choosing a
+positive determinant margin compatible with the selected tolerances, then
+realizing the residual shell and global stopped dynamics.  The final theorem
+is unproved; roadmap-weighted progress is approximately 78 percent.
+
+Targeted Lean `4.34.0-rc2` source checking and the individual module build
+passed.  The local audit checked its sole declaration and found only
+`propext`, `Classical.choice`, and `Quot.sound`.  The current `MMNNTrain`
+source count is 121,398 lines; the end-to-end estimate remains
+164,974--193,974 lines.
+
 ## Cauchy degree and actual source-covariance interfaces
 
 `RowEnergyCauchyLogDegreeResidual.lean` removes the separate factored
