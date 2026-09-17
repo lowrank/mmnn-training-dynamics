@@ -8112,3 +8112,19 @@ covariance convergence, and the required uniform determinant lower bound
 remain open.  Targeted Lean `4.34.0-rc2` source checking and a
 five-declaration standard-axiom audit passed.  The Lean source count is now
 121,894; the end-to-end estimate remains 164,974--193,974 lines.
+
+### Implemented next: Stone--Weierstrass source algebra
+
+The limiting sine-feature module now packages `x ↦ sin(x / 2)` as a
+continuous map on the compact training interval.  Its generated real
+subalgebra separates points, so Mathlib's Stone--Weierstrass theorem supplies
+uniform approximation of every continuous source function by members of that
+algebra.  This replaces the manuscript's density invocation with an existing
+verified library theorem and isolates the remaining model-specific step:
+embed the relevant coordinate algebra into the limiting Hilbert-feature
+construction and transfer its tensor identities to vanishing residuals.
+
+No Gaussian-kernel strict-positive-definiteness or finite-width convergence
+claim is made here.  Targeted Lean `4.34.0-rc2` source checking and a
+nine-declaration standard-axiom audit passed.  The Lean source count is now
+121,926; the end-to-end estimate remains 164,974--193,974 lines.
