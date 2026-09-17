@@ -8057,3 +8057,22 @@ shell and stopped-trajectory globalization.  Targeted Lean `4.34.0-rc2`
 source checking, the individual module build, and a one-declaration
 standard-axiom audit passed.  The Lean source count is now 121,183; the
 end-to-end estimate remains 164,974--193,974 lines.
+
+### Implemented next: uniform-reference deterministic preparation
+
+`InitializationCauchyUniformReferenceCalibration.lean` proves that every
+entry of the exact two-target population reference is bounded by one half of
+the squared target-representative envelope, uniformly in width and hidden
+rank.  It also proves that both the raw direct-Taylor determinant threshold
+and the raw initial PL coefficient are monotone in their supplied determinant
+baseline.  Consequently, a future uniform lower bound for the diagonal
+reference determinant can be converted into one fixed tolerance before the
+tail selector runs; no width-dependent reference-entry growth remains in that
+scalar step.
+
+This is deterministic preparation, not the missing uniform lower bound
+itself.  In particular, pointwise positivity at each width still cannot be
+used to choose the tolerance before the diagonal tail.  The module has passed
+a targeted Lean `4.34.0-rc2` source check and a three-declaration
+standard-axiom audit.  The Lean source count is now 121,568; the end-to-end
+estimate remains 164,974--193,974 lines.
