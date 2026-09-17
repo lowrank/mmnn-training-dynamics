@@ -1,0 +1,93 @@
+import MMNNTrain.InitializationOuterFeatureMatrixFiberGaussianChordDiagonalMesh
+import MMNNTrain.InitializationOuterFeatureMatrixFiberGaussianChordRelativeBandPolynomialDecay
+
+/-!
+The diagonal compactified grid multiplicity is absorbed by rank Chernoff decay.
+-/
+
+namespace MMNNTrain
+
+open Filter Topology
+
+noncomputable section
+
+/-- Along the diagonal width-rank-cutoff choice, the squared explicit mesh
+cardinality times the relative-band universal rank charge tends to zero. -/
+theorem tendsto_diagonalMesh_gridSquared_mul_relativeBandRankCharge_zero
+    {a delta : ℝ} (ha : 0 < a) (hdelta : 0 < delta) (hdelta_lt_one : delta < 1) :
+    Tendsto (fun t : ℕ ↦
+      ((initializationOuterFeatureMatrixFiberGaussianChordReferenceMeshResolutionChoice
+        t t (t : ℝ) a + 1 : ℕ) : ℝ) ^ 2 *
+        uniformFixedBlockGaussianChordRelativeBandUniversalCharge t delta) atTop (𝓝 0) := by
+  let C : ℝ := 2 * ((8 / 3 : ℝ) + 1) / a + 3
+  have hC : 0 < C := by
+    dsimp only [C]
+    positivity
+  have hrank :=
+    tendsto_rankPower_mul_uniformFixedBlockGaussianChordRelativeBandUniversalCharge_zero 4
+      hdelta hdelta_lt_one
+  have hupperT : Tendsto (fun t : ℕ ↦ C ^ 2 *
+      ((t : ℝ) ^ 4 * uniformFixedBlockGaussianChordRelativeBandUniversalCharge t delta))
+      atTop (𝓝 0) := by
+    simpa only [mul_zero] using
+      (tendsto_const_nhds.mul hrank : Tendsto (fun t : ℕ ↦ C ^ 2 *
+        ((t : ℝ) ^ 4 * uniformFixedBlockGaussianChordRelativeBandUniversalCharge t delta))
+        atTop (𝓝 (C ^ 2 * 0)))
+  apply squeeze_zero'
+  · filter_upwards with t
+    exact mul_nonneg (sq_nonneg _)
+      (uniformFixedBlockGaussianChordRelativeBandUniversalCharge_nonneg t delta)
+  · filter_upwards [eventually_ge_atTop 1] with t ht
+    let N := initializationOuterFeatureMatrixFiberGaussianChordReferenceMeshResolutionChoice
+      t t (t : ℝ) a
+    have htpos : 0 < t := lt_of_lt_of_le Nat.zero_lt_one ht
+    have htReal : 1 ≤ (t : ℝ) := by exact_mod_cast ht
+    have htSq : 1 ≤ (t : ℝ) ^ 2 := by nlinarith [sq_nonneg ((t : ℝ) - 1)]
+    have hchoice : (N : ℝ) <
+        2 * ((8 / 3 : ℝ) * (t : ℝ) ^ 2 + 1) / a + 2 := by
+      dsimp only [N]
+      have hraw := initializationOuterFeatureMatrixFiberGaussianChordReferenceMeshResolutionChoice_lt
+        t t (tau := (t : ℝ)) (a := a) (Nat.cast_nonneg _) ha
+      rw [initializationOuterFeatureMatrixFiberGaussianChordReferenceMeshCoefficient_diagonal
+        htpos.ne'] at hraw
+      exact hraw
+    have hgridLinear : ((N + 1 : ℕ) : ℝ) ≤ C * (t : ℝ) ^ 2 := by
+      have hinside : (8 / 3 : ℝ) * (t : ℝ) ^ 2 + 1 ≤
+          ((8 / 3 : ℝ) + 1) * (t : ℝ) ^ 2 := by
+        nlinarith
+      have hchoice' : ((N + 1 : ℕ) : ℝ) <
+          2 * ((8 / 3 : ℝ) * (t : ℝ) ^ 2 + 1) / a + 3 := by
+        rw [Nat.cast_add, Nat.cast_one]
+        linarith
+      calc
+        (N + 1 : ℕ) ≤ 2 * ((8 / 3 : ℝ) * (t : ℝ) ^ 2 + 1) / a + 3 := hchoice'.le
+        _ ≤ 2 * (((8 / 3 : ℝ) + 1) * (t : ℝ) ^ 2) / a + 3 := by gcongr
+        _ = (2 * ((8 / 3 : ℝ) + 1) / a) * (t : ℝ) ^ 2 + 3 := by ring
+        _ ≤ (2 * ((8 / 3 : ℝ) + 1) / a) * (t : ℝ) ^ 2 + 3 * (t : ℝ) ^ 2 := by
+          nlinarith
+        _ = C * (t : ℝ) ^ 2 := by
+          dsimp only [C]
+          ring
+    have hgridSq : ((N + 1 : ℕ) : ℝ) ^ 2 ≤ C ^ 2 * (t : ℝ) ^ 4 := by
+      calc
+        ((N + 1 : ℕ) : ℝ) ^ 2 ≤ (C * (t : ℝ) ^ 2) ^ 2 :=
+          (sq_le_sq₀ (by positivity) (by positivity)).mpr hgridLinear
+        _ = C ^ 2 * (t : ℝ) ^ 4 := by ring
+    change ((N + 1 : ℕ) : ℝ) ^ 2 *
+        uniformFixedBlockGaussianChordRelativeBandUniversalCharge t delta ≤
+      C ^ 2 * ((t : ℝ) ^ 4 *
+        uniformFixedBlockGaussianChordRelativeBandUniversalCharge t delta)
+    calc
+      ((N + 1 : ℕ) : ℝ) ^ 2 *
+          uniformFixedBlockGaussianChordRelativeBandUniversalCharge t delta ≤
+          (C ^ 2 * (t : ℝ) ^ 4) *
+            uniformFixedBlockGaussianChordRelativeBandUniversalCharge t delta :=
+        mul_le_mul_of_nonneg_right hgridSq
+          (uniformFixedBlockGaussianChordRelativeBandUniversalCharge_nonneg t delta)
+      _ = C ^ 2 * ((t : ℝ) ^ 4 *
+          uniformFixedBlockGaussianChordRelativeBandUniversalCharge t delta) := by ring
+  · exact hupperT
+
+end
+
+end MMNNTrain

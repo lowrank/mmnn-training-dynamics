@@ -97,11 +97,11 @@ keeping the displayed charges small.
 ## Line estimate and completion boundary
 
 This is a planning estimate, not evidence that the missing results hold.  The
-direct Lean sources currently total **120,285** lines, including the finite
+direct Lean sources currently total **120,370** lines, including the finite
 stopped-prefix, stopped-region, candidate-segment, and full-entry
 manuscript-budget closures.  Reusing the existing
 finite-dimensional, measure-theoretic, and calculus results in Mathlib, the
-remaining quantified work is still estimated at roughly 44,700--73,700
+remaining quantified work is still estimated at roughly 44,600--73,600
 additional Lean lines: about 10--15k for the first-update shell, 12--20k for
 the population/empirical covariance and ridge comparison, 15--25k for the
 conditional all-order analytic field and outer response, 7.5--11.5k for the
@@ -113,7 +113,7 @@ verified module replaces one of those quantitative arguments; it must not be
 interpreted as progress toward the theorem.
 
 Measured by logical closure rather than lines, the project is presently about
-73% complete: the exact model, gradient/descent bridge, initialization law,
+74% complete: the exact model, gradient/descent bridge, initialization law,
 finite tail ledgers, compactified first-kick score factorization and mesh
 regularity, certificate-to-hitting implication, and the finite candidate
 stopped-region architecture are compiled.  In particular,
@@ -7918,3 +7918,21 @@ probability, residual-shell, or stopped-dynamics result is claimed.  Targeted
 source checking, the individual module build, and a three-declaration
 standard-axiom audit passed.  The Lean source count is now 120,285; the
 end-to-end estimate remains 164,974--193,974 lines.
+
+### Implemented next: diagonal grid-squared rank-charge decay
+
+`InitializationOuterFeatureMatrixFiberGaussianChordDiagonalGridRankDecay.lean`
+proves the missing rank-side half of the diagonal finite-grid estimate.  It
+uses the explicit quadratic ceiling bound for the compactified mesh to bound
+`(N + 1)^2` by a constant times the fourth power of the common parameter, then
+applies the existing polynomially weighted relative-band Chernoff decay.  Thus
+the *actual* grid-squared universal rank charge tends to zero along one common
+width-rank-cutoff diagonal; no incompatible separately selected mesh and rank
+remain in this term.
+
+The theorem deliberately covers only the universal rank Chernoff charge.  The
+profile and centered Hoeffding charges, the Cauchy/residual ledger, a common
+subunit failure budget, and the stopped-trajectory probability transfer remain
+open.  Targeted Lean `4.34.0-rc2` source checking, the individual module build,
+and a one-declaration standard-axiom audit passed.  The Lean source count is
+now 120,370; the end-to-end estimate remains 164,974--193,974 lines.

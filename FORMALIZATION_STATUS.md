@@ -6181,12 +6181,35 @@ of existential selectors.  The remaining work is to combine its polynomial
 grid bound with both the rank-geometric and profile/centered exponential
 charges in one quantified tail theorem.  No such full tail, residual shell,
 or stopped-trajectory conclusion is claimed; roadmap-weighted progress
-remains approximately 73 percent.
+remains approximately 74 percent.
 
 Targeted Lean `4.34.0-rc2` source checking and the individual module build
 passed.  The local audit checked its three declarations and found only
 `propext`, `Classical.choice`, and `Quot.sound`.  The current `MMNNTrain`
 source count is 120,285 lines; the end-to-end estimate remains
+164,974--193,974 lines.
+
+## Diagonal grid-squared rank-charge decay
+
+`InitializationOuterFeatureMatrixFiberGaussianChordDiagonalGridRankDecay.lean`
+now closes the previously exposed rank-grid compatibility subproblem.  Along
+the single diagonal choice of width, hidden rank, and energy cutoff, its
+explicit ceiling-selected compactified mesh has quadratic cardinality and the
+square of that cardinality times the literal universal relative-band Chernoff
+charge tends to zero.  The proof combines the quadratic mesh calculation with
+the existing fourth-power geometric-decay theorem; it does not introduce a
+new asymptotic axiom or an opaque selector.
+
+This does not establish the full initialization good event.  In particular,
+the grid-multiplied profile and centered charges, Cauchy/residual tail,
+residual-shell realization, and stopped-dynamics transfer still need one
+compatible calibration.  The final theorem remains unproved; the
+roadmap-weighted estimate is approximately 74 percent.
+
+Targeted Lean `4.34.0-rc2` source checking and the individual module build
+passed.  The local audit checked its sole declaration and found only
+`propext`, `Classical.choice`, and `Quot.sound`.  The current `MMNNTrain`
+source count is 120,370 lines; the end-to-end estimate remains
 164,974--193,974 lines.
 
 ## Cauchy degree and actual source-covariance interfaces
