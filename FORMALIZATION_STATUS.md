@@ -6282,6 +6282,26 @@ passed.  The local audit checked its sole declaration and found only
 source count is 121,183 lines; the end-to-end estimate remains
 164,974--193,974 lines.
 
+## Calibrated-budget Cauchy handoff
+
+`InitializationCauchyRelativeBandHiddenEnergyFailureBudget.lean` converts any
+strict bound on the literal calibrated hidden-energy relative-band failure
+into the corresponding Cauchy direct-Taylor determinant-event lower bound.
+It is a conditional connector: the complex-disk Cauchy certificate and its
+margin remain explicit inputs, rather than being inadvertently treated as
+proved by the tail calibration.
+
+This makes the selected diagonal probability budget usable by the Cauchy
+interface but does not close the analytic or stopped-dynamics gaps.  The final
+theorem remains unproved; roadmap-weighted progress remains approximately 77
+percent.
+
+Targeted Lean `4.34.0-rc2` source checking and the individual module build
+passed.  The local audit checked its sole declaration and found only
+`propext`, `Classical.choice`, and `Quot.sound`.  The current `MMNNTrain`
+source count is 121,247 lines; the end-to-end estimate remains
+164,974--193,974 lines.
+
 ## Cauchy degree and actual source-covariance interfaces
 
 `RowEnergyCauchyLogDegreeResidual.lean` removes the separate factored

@@ -97,11 +97,11 @@ keeping the displayed charges small.
 ## Line estimate and completion boundary
 
 This is a planning estimate, not evidence that the missing results hold.  The
-direct Lean sources currently total **121,183** lines, including the finite
+direct Lean sources currently total **121,247** lines, including the finite
 stopped-prefix, stopped-region, candidate-segment, and full-entry
 manuscript-budget closures.  Reusing the existing
 finite-dimensional, measure-theoretic, and calculus results in Mathlib, the
-remaining quantified work is still estimated at roughly 43,800--72,800
+remaining quantified work is still estimated at roughly 43,700--72,700
 additional Lean lines: about 10--15k for the first-update shell, 12--20k for
 the population/empirical covariance and ridge comparison, 15--25k for the
 conditional all-order analytic field and outer response, 7.5--11.5k for the
@@ -7959,6 +7959,22 @@ condition in the stopped dynamics.  Targeted Lean `4.34.0-rc2` source checks,
 the terminal individual module build, and standard-axiom audits of all four
 changed modules passed.  The Lean source count is now 120,674; the end-to-end
 estimate remains 164,974--193,974 lines.
+
+### Implemented next: calibrated-budget Cauchy handoff
+
+`InitializationCauchyRelativeBandHiddenEnergyFailureBudget.lean` consumes an
+arbitrary strict upper bound on the literal calibrated relative-band
+hidden-energy failure and substitutes that budget into the existing Cauchy
+direct-Taylor determinant lower bound.  This is the exact conditional handoff
+needed by the diagonal tail selector: no second tail estimate or silent
+renormalization of its failure probability is introduced.
+
+The Cauchy degree certificate remains an explicit hypothesis, as it should:
+the present module does not claim that its analytic bounds or determinant
+margin have been calibrated.  Targeted Lean `4.34.0-rc2` source checking, the
+individual module build, and a one-declaration standard-axiom audit passed.
+The Lean source count is now 121,247; the end-to-end estimate remains
+164,974--193,974 lines.
 
 ### Implemented next: diagonal mesh-to-Cauchy failure calibration
 
