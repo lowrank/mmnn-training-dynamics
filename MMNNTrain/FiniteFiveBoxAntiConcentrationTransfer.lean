@@ -28,6 +28,24 @@ theorem measure_finiteFiveAbsBoxEvent_le_measure_compl_add
           · exact Or.inl hgood)
     _ ≤ μ goodᶜ + μ (finiteFiveAbsBoxEvent Y (t + δ)) := measure_union_le _ _
 
+/-- The same perturbative split retains the candidate event on `good`.  It is
+useful when a conditional law is only invoked after the outer deterministic
+comparison has already restricted to that event. -/
+theorem measure_finiteFiveAbsBoxEvent_le_measure_compl_add_inter
+    {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) (good : Set Ω) (X Y : Ω → Fin 5 → ℝ)
+    {t δ : ℝ} (hperturb : ∀ ω ∈ good, ∀ i, |X ω i - Y ω i| ≤ δ) :
+    μ (finiteFiveAbsBoxEvent X t) ≤
+      μ goodᶜ + μ (finiteFiveAbsBoxEvent Y (t + δ) ∩ good) := by
+  calc
+    μ (finiteFiveAbsBoxEvent X t) ≤
+        μ (goodᶜ ∪ (finiteFiveAbsBoxEvent Y (t + δ) ∩ good)) := measure_mono (by
+          intro ω hX
+          by_cases hgood : ω ∈ good
+          · exact Or.inr ⟨finiteFiveAbsBoxEvent_subset_of_abs_sub_le good X Y hperturb
+              ⟨hgood, hX⟩, hgood⟩
+          · exact Or.inl hgood)
+    _ ≤ μ goodᶜ + μ (finiteFiveAbsBoxEvent Y (t + δ) ∩ good) := measure_union_le _ _
+
 end
 
 end MMNNTrain

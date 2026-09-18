@@ -8128,3 +8128,5405 @@ No Gaussian-kernel strict-positive-definiteness or finite-width convergence
 claim is made here.  Targeted Lean `4.34.0-rc2` source checking and a
 nine-declaration standard-axiom audit passed.  The Lean source count is now
 121,926; the end-to-end estimate remains 164,974--193,974 lines.
+
+### Implemented next: diagonal reference-limit handoff
+
+`InitializationCauchyUniformReferenceCalibration.lean` now exposes its
+scalar construction on an arbitrary width--rank index set, with the original
+uniform theorem retained as a corollary.  The new
+`InitializationCauchyDiagonalReferenceLimit.lean` applies that construction
+to the diagonal: convergence of the actual two-target population-reference
+matrices to a positive-determinant limit gives an eventual half-determinant
+floor, followed by one fixed Cauchy tolerance and two fixed split tolerances
+that work at every sufficiently large diagonal width.
+
+This removes the tolerance/width quantifier cycle from the analytic tail.
+It does not assert the model-specific diagonal reference convergence or
+positive limiting determinant; those remain the next genuine analytic
+obligation.  Per the requested implementation-first workflow, targeted
+Lean checking and the axiom audit for these edited files are deferred.  The
+Lean source count is now 122,039; the end-to-end estimate remains
+164,974--193,974 lines.
+
+The subsequent source audit rules out an uneconomical detour.  The existing
+uniform-block Hoeffding modules concentrate the chord profile only around its
+literal finite mean; they do not identify that mean with a limiting kernel.
+Moreover, `InitializationOuterFeatureMatrixFiberGaussianChordReferenceTailObstruction.lean`
+proves that the current reference-centred high-tail charge is already greater
+than one half at a sub-reference deviation, so refining the present mesh
+union cannot yield the needed subunit tail.  The next proof must instead
+calculate the profile mean/diagonal kernel limit and establish its strict
+two-target determinant, then feed that result into the new handoff.
+
+### Implemented next: exact uniform-block profile center
+
+`InitializationUniformFixedBlockHiddenChordProfileMean.lean` now identifies
+the Hoeffding center exactly.  Each hidden frequency/phase pair has the
+existing product normalized-interval law, so every squared sine-chord
+summand has the same two-coordinate integral and the finite center is exactly
+`n` times that integral.  This removes the finite-width normalization
+ambiguity in the proposed diagonal reference limit.
+
+The calculation does not evaluate the two-variable integral, prove convergence
+of the Gaussian product factor, or establish the limiting determinant.  As
+with the preceding handoff, its targeted source check and axiom audit are
+deferred under the requested implementation-first workflow.
+
+### Implemented next: diagonal Gaussian profile normalization
+
+`InitializationUniformFixedBlockGaussianChordProfileMean.lean` substitutes
+that exact center into the conditional Gaussian product.  At diagonal width
+`t > 0` it proves the literal identity
+`(sqrt (1 + q / (9 * t)))⁻¹ ^ t / 2`, where `q` is the fixed common
+two-uniform-coordinate squared sine-chord mean.  Thus both initialization
+variance factors are eliminated before taking the limit; the next analytic
+calculation is precisely its exponential limit and strict determinant.
+
+This module is likewise implemented but intentionally not yet source-checked
+or axiom-audited in the current batch.  The Lean source count is now 122,176;
+the end-to-end estimate remains 164,974--193,974 lines.
+
+### Implemented next: diagonal inverse-product limit
+
+`InitializationUniformFixedBlockGaussianChordProfileLimit.lean` invokes
+Mathlib's existing `Real.tendsto_one_add_div_pow_exp` to prove the exact
+inverse-product asymptotic `exp (-q / 9)`, and its covariance-normalized
+square-factor form `exp (-q / 9) / 4`.  This avoids a new logarithmic
+asymptotic proof and supplies the scalar limit needed to finish the Gaussian
+factor itself through nonnegative square roots.
+
+The source/kernel integration and strict limiting determinant remain open;
+this newest implementation is also awaiting the deferred targeted check.
+
+### Implemented next: exact diagonal profile-factor limit
+
+The same limit module now uses Mathlib's finite-product square-root theorem
+and continuity of `sqrt` to prove the full Gaussian factor converges to
+`exp (-q / 18) / 2`.  Combined with the exact finite-profile-center identity,
+this gives a checked-target-to-be diagonal asymptotic for the conditional
+Gaussian profile factor itself, with no remaining scalar normalization or
+asymptotic premise.  The remaining reference-kernel step is to transfer this
+pointwise profile-factor limit through the initialization expectation and
+the two source integrals, then prove its limiting determinant is positive.
+
+### Implemented next: deterministic reference centering
+
+`InitializationUniformFixedBlockGaussianChordReferenceCenter.lean` proves
+that the actual deterministic Gaussian-chord reference kernel lies within
+the existing Hoeffding profile radius of the Gaussian factor evaluated at its
+literal finite profile center.  This is a direct expectation consequence of
+the profile interval and monotonicity; it does not use the obstructed
+reference-centred high-tail bound.  Coupled with the preceding exact center
+and factor limit, it reduces diagonal reference-kernel convergence to making
+the already explicit profile radius vanish uniformly over the source square.
+
+### Implemented next: uniform diagonal reference-centering decay
+
+`InitializationUniformFixedBlockGaussianChordReferenceRadiusDecay.lean`
+chooses the profile tolerance `9 rho t` and upgrades the existing radius
+envelope to an eventual bound below any `rho > 0`, uniformly in both source
+variables.  It then transfers this to the actual deterministic diagonal
+reference kernel using the new centering lemma.  This closes the stochastic
+profile-centering component of diagonal kernel convergence without the
+non-subunit high-tail estimate; the remaining component is the source-space
+passage from the pointwise factor limit to the limiting reference matrix and
+its strict determinant.  All files in this implementation batch remain
+awaiting the requested deferred targeted verification.  The Lean source count
+is now 122,425; the end-to-end estimate remains 164,974--193,974 lines.
+
+### Implemented next: actual pointwise diagonal reference-kernel limit
+
+`InitializationUniformFixedBlockGaussianChordReferenceLimit.lean` combines
+the uniform deterministic centering decay with the exact Gaussian-factor
+limit.  It proves that the actual diagonal population reference kernel tends
+at every source pair to
+`exp (-uniformSineChordSqMean x y / 18) / 2`.  Thus the remaining determinant
+gap is no longer a probabilistic reference-tail issue: it is precisely the
+source-integral convergence and strict positive definiteness of this explicit
+limiting kernel.
+
+### Implemented next: explicit diagonal source-integral matrix limit
+
+`InitializationOuterFeatureMatrixFiberTargetBasisTestReferenceLimit.lean`
+defines the literal two-by-two source-integral matrix for that kernel.  It
+uses the already available bounded target representatives and Mathlib's
+dominated-convergence theorem to obtain entrywise, matrix, and determinant
+convergence of the actual diagonal population reference to this matrix.  It
+also obtains positive semidefiniteness of the limit by closedness of the
+positive-semidefinite cone, and hence records its nonnegative determinant.
+The Cauchy handoff is now instantiated directly from strict positivity of
+this one explicit determinant: no separate reference-convergence hypothesis
+remains.
+
+The remaining reference gap is genuinely strict: prove that the explicit
+limiting Gaussian-chord kernel has positive determinant on the actual
+two-target source tests.  Neither semidefiniteness nor the newly proved
+strict positivity of individual sine-chord distances implies that determinant
+without the model-specific kernel/density argument.  This and the following
+new separation module are implemented but await the requested deferred
+targeted Lean `4.34.0-rc2` checks and standard-axiom audits.
+
+### Implemented next: strict uniform sine-chord separation
+
+`InitializationUniformSineChordSeparation.lean` supplies a concrete strict
+component of the limiting-kernel argument.  For distinct source points in the
+training interval, it uses the supported interior frequency/zero-phase point
+and continuity to show that the common two-coordinate squared sine-chord
+mean is strictly positive; it also characterizes vanishing of that mean as
+exactly the diagonal condition.  This reuses the already formalized sine
+separation and product-measure support facts, instead of introducing a new
+measure calculation.
+
+This is not a shortcut to strict positive definiteness of the Gaussian kernel:
+the latter still needs the tensor/density argument that rules out a nonzero
+two-target residual.  The high-sector covariance/PL and stopped-dynamics
+globalization remain independent final analytic milestones.  The Lean source
+count is now 122,761; the end-to-end estimate remains 164,974--193,974 lines.
+
+### Implemented next: strict two-point limiting-kernel certificate
+
+`InitializationUniformSineChordLimitKernelStrict.lean` turns the strict
+sine-chord mean into the exact positive two-by-two principal minor of the
+explicit limiting Gaussian-chord kernel at any two distinct training points.
+The proof is purely scalar after separation: both diagonal entries are
+`1 / 2`, while the off-diagonal exponential is strictly less than one.  This
+is a useful finite-source certificate and uses no new kernel theorem.
+
+It deliberately stops short of the needed target-test determinant.  Positive
+minors for source point masses do not by themselves make the induced integral
+operator injective on the two-dimensional target space; the remaining
+tensor/density argument is still required.  All modules in this batch remain
+awaiting the requested deferred targeted checks and standard-axiom audits.
+The Lean source count is now 122,837; the end-to-end estimate remains
+164,974--193,974 lines.
+
+### Implemented next: exact separating `L²` sine-feature coordinate
+
+`InitializationUniformSineFeatureCoordinate.lean` replaces the prior
+point-evaluation heuristic by a literal `L²` coordinate.  It pairs the sine
+feature with the indicator of a compact positive-frequency, small-phase box
+of the exact product initialization law.  The box has a positive-measure open
+subbox, and on the full source interval every sine feature in the box is
+strictly increasing.  The resulting integral coordinate is therefore a
+strictly monotone continuous-source separator.
+
+This is the correct coordinate-level input for the tensor argument: powers
+of this coordinate correspond to genuine finite tensor directions, rather
+than inadmissible evaluation vectors in `L²`.  It still does not establish
+the kernel's strict target-test determinant; the next step is to connect the
+Gaussian expansion's vanishing moments to the algebra generated by this
+coordinate.  The current implementation batch remains intentionally
+unverified under the requested implementation-first workflow.  The Lean
+source count is now 123,042; the end-to-end estimate remains 164,974--193,974
+lines.
+
+The coordinate module now also proves a global one-Lipschitz bound, packages
+the coordinate as a continuous function on the compact interval, and applies
+the existing Mathlib Stone--Weierstrass theorem to its generated subalgebra.
+Thus the remaining task has a sharp exact form: derive annihilation of every
+polynomial in this admissible coordinate from a zero limiting-kernel quadratic
+form.  The Lean source count is now 123,148; the end-to-end estimate remains
+164,974--193,974 lines.
+
+### Implemented next: exact radial-inner kernel factorization
+
+`InitializationUniformSineFeatureHilbertIdentity.lean` introduces the exact
+uniform sine-feature norm square and inner product.  It proves the
+polarization identity for the chord mean and rewrites the limiting kernel as
+the product of two strictly positive radial weights and
+`exp (inner / 9) / 2`.  This is the precise form required by the manuscript's
+nonnegative tensor-series argument, with no remaining informal expansion of
+the squared chord.
+
+The remaining issue is not this algebraic factorization but its analytic
+consequence: a zero target-test quadratic form must force every finite tensor
+moment to vanish, after which the new compact-box coordinate algebra supplies
+density.  This module, like the rest of the implementation batch, awaits the
+requested deferred targeted Lean `4.34.0-rc2` checking and axiom audit.  The
+Lean source count is now 123,285; the end-to-end estimate remains
+164,974--193,974 lines.
+
+### Implemented next: tensor-moment algebra propagation
+
+`InitializationUniformSineFeatureMomentAlgebra.lean` proves the exact finite
+algebraic step following a tensor-series argument: a real linear functional
+that vanishes on every power of the compact-box coordinate vanishes on every
+polynomial in that coordinate, equivalently on its generated subalgebra.
+This reuses Mathlib's polynomial evaluation and singleton-adjoin theorem
+rather than reproving finite polynomial algebra.
+
+The remaining analytic argument is now split cleanly into two noninterchangeable
+steps: derive power-moment vanishing from a zero Gaussian-kernel quadratic
+form, then use continuity plus the preceding Stone--Weierstrass density to
+extend that vanishing to the needed target test.  The Lean source count is now
+123,335; the end-to-end estimate remains 164,974--193,974 lines.  Targeted
+Lean checks and axiom audits for this entire implementation-first batch remain
+deferred as requested.
+
+### Implemented next: moment-to-density functional bridge
+
+`InitializationUniformSineFeatureMomentDensity.lean` completes the
+topological half of the strict-kernel route.  A continuous linear functional
+on the compact source function space that annihilates every power of the
+compact-box coordinate now annihilates every continuous function: finite
+polynomial propagation is combined with the existing Stone--Weierstrass
+approximation and the continuous-linear-map operator-norm estimate.
+
+Consequently the limiting-kernel strictness task has one irreducible analytic
+premise left in this branch: a zero Gaussian-kernel quadratic form must imply
+vanishing of the finite tensor powers that produce those coordinate moments.
+No determinant, covariance, or training conclusion is claimed until that
+premise is proved.  The Lean source count is now 123,405; the end-to-end
+estimate remains 164,974--193,974 lines.  Targeted verification remains
+deferred under the requested implementation-first workflow.
+
+### Implemented next: literal compact-source functional
+
+`InitializationUniformSineFeatureCompactFunctional.lean` now instantiates
+the abstract moment-to-density bridge with an actual continuous source
+functional.  It transports `normalizedIntervalMeasure` to the compact
+interval subtype and constructs the bounded linear map
+`f ↦ ∫ h(x) f(x)`, for every continuous signed density `h`.  A companion
+theorem applies the preceding Stone--Weierstrass/moment result directly to
+this literal integral functional.
+
+This removes the former abstraction gap between the density theorem and the
+source integral in the limiting Gaussian-chord form.  It does **not** derive
+the required power-moment hypotheses from a zero Gaussian-kernel quadratic
+form; that series/tensor implication, and then the strict limiting
+two-target determinant, remain open.  The high-sector covariance and
+stopped-dynamics milestones are unchanged.  This implementation batch is
+still intentionally unverified under the user's implementation-first
+instruction.  The Lean source count is now 123,492; the end-to-end estimate
+remains 164,974--193,974 lines.
+
+### Implemented next: strictness endpoint under relative full support
+
+`InitializationUniformSineFeatureCompactSupport.lean` proves that the
+transported normalized source law is positive on every nonempty relative open
+subset of `[-1, 1]`: interior points are dense in the subtype, and each such
+open intersects an ambient open set in a positive-volume interior interval.
+`InitializationUniformSineFeatureStrictnessInterface.lean` then closes the
+terminal functional implication.  Annihilation of every power of the
+separating compact-box coordinate forces a continuous signed density to be
+identically zero by applying the Stone--Weierstrass functional theorem to the
+density and then using strict positivity of its squared integral.
+
+Thus the strictness route now has one explicit analytic premise rather than
+two: interchange the Gaussian exponential series with the two source
+integrals and prove that a zero limiting-kernel quadratic form supplies all
+coordinate-power moments.  No strict limiting two-target determinant is yet
+asserted.  The batch remains intentionally unverified under the
+implementation-first instruction.  The Lean source count is now 123,620; the
+end-to-end estimate remains 164,974--193,974 lines.
+
+### Implemented next: radial-weight continuity and literal target density
+
+`InitializationUniformSineFeatureWeightContinuity.lean` proves continuity of
+the limiting sine-feature norm square by dominated continuity, hence
+continuity of the positive radial Gaussian factor.  It packages the actual
+radial-weighted linear combination of the two target representatives as a
+continuous function on the compact training interval.  The strictness
+functional can therefore be applied directly once the Gaussian-series
+argument supplies its coordinate-power moments.
+
+The missing analytic premise remains the series/tensor calculation itself:
+the present module neither interchanges the exponential expansion with the
+two source integrals nor proves a moment identity or determinant lower bound.
+This implementation batch remains intentionally unverified.  The Lean source
+count is now 123,694; the end-to-end estimate remains 164,974--193,974 lines.
+
+### Implemented next: uniformly controlled Gaussian exponential series
+
+`InitializationUniformSineFeatureSeriesControl.lean` proves the sine-feature
+inner-product bound `|<phi(x), phi(y)>| <= 1` from the probability law and
+packages the radial-free exponential into its factorial series.  The terms
+are uniformly dominated by `(1 / 9)^m / m!`, so Mathlib's summable
+exponential majorant gives uniform convergence over all source-point pairs.
+
+This removes the analytic convergence side-condition from the strictness
+route.  The immediately following integration module applies this bound to
+the source square.  This implementation batch remains intentionally
+unverified.  The Lean source count is now 123,804; the
+end-to-end estimate remains 164,974--193,974 lines.
+
+### Implemented next: term-by-term limiting-matrix source integration
+
+`InitializationUniformSineFeatureSeriesInterchange.lean` proves the radial
+weight is at most one, bounds the literal weighted target integrand by the
+squared target envelope, and invokes dominated convergence for series on the
+normalized source square.  It therefore gives an exact term-by-term
+factorial-series expansion for every entry of the diagonal limiting two-target
+population-reference matrix.
+
+The remaining analytic issue is now narrower: identify each integrated term
+as a nonnegative squared tensor moment and show that simultaneous vanishing
+of those moments contradicts the compact continuous-density strictness
+endpoint.  No strict determinant or final training theorem is asserted.  The
+implementation batch remains intentionally unverified.  The Lean source count
+is now 123,978; the end-to-end estimate remains 164,974--193,974 lines.
+
+### Implemented next: finite tensorization of inner-product powers
+
+`InitializationUniformSineFeatureTensorProduct.lean` uses Mathlib's
+finite-product integral identity to rewrite the `m`-th power of the
+uniform sine-feature inner product as the product-measure integral of two
+explicit `m`-fold sine tensors.  This is the algebraic starting point for
+the squared-moment representation of every factorial-series coefficient.
+
+The remaining analytic task is the bounded Fubini interchange with the
+radial-weighted target density, yielding the square of its tensor moment.
+No such factorization, strict determinant, or final training theorem is
+asserted yet.  This implementation batch remains intentionally unverified.
+The Lean source count is now 124,032; the end-to-end estimate remains
+164,974--193,974 lines.
+
+### Implemented next: bounded tensor-moment Fubini factorization
+
+`InitializationUniformSineFeatureTensorMoment.lean` establishes the bounded
+measurable Fubini argument for an arbitrary source density.  Together with
+the finite tensorization identity, it rewrites every integrated exponential
+coefficient as `((1 / 9)^m / m!)` times the integral of a squared tensor
+moment.  Thus the nonnegative-coefficient mechanism no longer remains an
+analytic assumption.
+
+The remaining strictness work is to propagate a zero limiting quadratic form
+through these nonnegative coefficients to the compact-box coordinate moments,
+then use the already implemented Stone--Weierstrass endpoint and prove the
+radial-weighted two-target density is nonzero for every nonzero coefficient
+vector.  No strict determinant or final training theorem is asserted.  This
+implementation batch remains intentionally unverified.  The Lean source count
+is now 124,222; the end-to-end estimate remains 164,974--193,974 lines.
+
+### Implemented next: zero-form tensor and compact-coordinate propagation
+
+`InitializationUniformSineFeatureTensorMoment.lean` now proves, for a bounded
+measurable density, that a zero exponential-inner-product quadratic form makes
+every nonnegative factorial coefficient zero.  The positive factorial weight
+then makes each finite tensor-moment square integral zero; a bounded
+integrability argument upgrades this to almost-everywhere vanishing of the
+tensor moment itself.
+
+`InitializationUniformSineFeatureTensorCoordinate.lean` supplies the exact
+finite-product representation of a power of the separating compact sine
+coordinate, including its zero-one frequency/phase-box indicator.  Its bounded
+Fubini theorem carries the almost-everywhere tensor-moment conclusion back to
+every compact-coordinate power moment.  The radial-weighted target density is
+also now defined globally in
+`InitializationUniformSineFeatureWeightContinuity.lean`, with continuity and
+a finite explicit pointwise envelope, rather than only as a compact wrapper.
+
+Thus the remaining strict-determinant work is limited to two concrete bridges:
+identify the quadratic form of the actual diagonal limiting two-target matrix
+with this radial-free exponential form, and show its continuous weighted
+two-target density is nonzero for a nonzero coefficient vector of a target
+with positive centered energy.  Only then may the existing compact
+Stone--Weierstrass endpoint be used to infer strict positivity.  No strict
+determinant, finite-width calibration, high-sector covariance, stopped
+dynamics, or final training theorem is claimed here.  This implementation
+batch remains intentionally unverified under the requested implementation-first
+workflow.  The Lean source count is now 124,614; the end-to-end estimate
+remains 164,974--193,974 lines.
+
+### Implemented next: strict diagonal limiting two-target reference
+
+`InitializationUniformSineFeatureCompactMomentTransport.lean` identifies the
+global source moments obtained from the tensor argument with the compact
+functional moments used by the existing Stone--Weierstrass endpoint.
+`InitializationUniformSineFeatureTargetDensityNonzero.lean` proves that the
+compact radial-weighted target density cannot vanish for a nonzero coefficient
+vector when the centered target energy is positive.
+
+Finally,
+`InitializationUniformSineFeatureDiagonalTargetQuadratic.lean` performs the
+finite double-sum/Fubini bookkeeping for the actual diagonal limiting
+two-target reference.  Its quadratic form is exactly one half of the global
+exponential-inner-product form.  Combining the existing semidefinite limit,
+the new zero-form tensor propagation, and density nonvanishing supplies a
+source-level proof of strict positive definiteness and positive determinant
+under positive centered target energy.
+
+This is a substantial closure of the former strict-reference gap, but these
+new modules are intentionally **not yet Lean-verified** under the requested
+implementation-first workflow; this text does not certify a checked theorem.
+`InitializationCauchyDiagonalReferenceLimit.lean` now also turns positive
+centered target energy directly into eventual positive diagonal Cauchy/PL
+tolerances, so no separate strict-determinant premise remains at that
+calibration interface.  The subsequent finite-width probability closure, and
+the high-sector covariance and stopped-dynamics/globalization gaps, remain
+independent analytic milestones.  The Lean source count is now 125,075; the
+end-to-end estimate remains 164,974--193,974 lines.
+
+### Implemented next: high residual-shell ledger completion
+
+`InitializationTargetProjectionDirectTaylorHighShellProbability.lean` now
+instantiates its projected-high residual-shell ledger with the existing
+trigonometric five-row-Gram lower-shell theorem.  Thus the full-entry event,
+the trigonometric covariance small-ball estimate, and the amplitude-energy
+tail give the stated residual-shell probability without an unfinished tactic
+placeholder.
+
+This closes a local probability-ledger implementation gap only.  It does not
+provide the separate lower-tail estimate for the high direct-Taylor target
+Gram, nor the stopped moving-residual/Taylor closure required by the final
+training theorem.  This source edit is intentionally unverified under the
+implementation-first workflow.  The Lean source count is now 125,077; the
+end-to-end estimate remains 164,974--193,974 lines.
+
+### Implemented next: diagonal raw-determinant and residual-shell joint ledger
+
+`InitializationCauchyDiagonalRawJointTrigonometricProbability.lean` joins the
+now-complete trigonometric five-row-Gram residual-shell probability with the
+diagonal logarithmic-degree Cauchy determinant probability.  The resulting
+bound is a literal intersection lower bound on the initialized probability
+space and uses no independence assumption.  It also removes the auxiliary
+Taylor-degree certificate from this combined diagonal statement.
+
+The result is an initialization-only component.  A raw first-kick PL
+implication must additionally retain the Cauchy source-error good event (the
+determinant event alone does not encode that error bound).  The joint ledger
+therefore does not prove a high-sector determinant tail or the stopped
+moving-residual globalization needed for the final theorem.  This source
+addition is intentionally unverified under the implementation-first workflow.
+The Lean source count is now 125,176; the end-to-end estimate remains
+164,974--193,974 lines.
+
+### Implemented next: Cauchy first-kick PL with a concrete residual shell
+
+`InitializationCauchyRawPLHighShell.lean` replaces the abstract initial
+relative-residual premise in the Cauchy/reference raw-PL implication by the
+full-entry projected-high residual shell.  Its event retains the row-energy
+Cauchy source-error certificate and the bounded actual-reference event, so the
+raw direct-Taylor degree used in the determinant and covariance argument is
+still available when deriving the initial PL inequality.
+
+This is only the initial first-kick bridge.  A probability lower bound for the
+three-way source-error/reference/residual-shell event, and then a stopped
+moving-residual/Taylor argument, remain necessary before it can contribute to
+the final hitting theorem.  This source addition is intentionally unverified
+under the implementation-first workflow.  The Lean source count is now
+125,249; the end-to-end estimate remains 164,974--193,974 lines.
+
+### Implemented next: three-way Cauchy source, reference, and residual ledger
+
+`InitializationCauchyRowEnergyFeatureFailure.lean` gives an upper bound on
+the complement of the actual feature-level Cauchy good event.  It expands the
+event into the finite disk, hidden-bias, output-row, and outer-row tail
+charges, using the almost-sure compact fixed block only as a zero-charge
+complement.  This direction permits intersections with other good events
+without an unproved measurability conversion.
+
+`InitializationCauchySourceResidualJointProbability.lean` then joins that
+source-error complement bound, an actual-reference tail, and the
+trigonometric five-row-Gram residual shell by a literal union bound.  Finally,
+`InitializationCauchyDiagonalSourceResidualJointProbability.lean` inserts the
+calibrated diagonal relative-band reference charge.  Its conclusion is exactly
+the three-way event consumed by `InitializationCauchyRawPLHighShell.lean`.
+
+Thus the finite initialization-side probability ledger for the raw first-kick
+PL route no longer needs a separate source-event/intersection premise.  The
+remaining work is parameter compatibility with the eventual strict diagonal
+reference, then the genuinely independent stopped moving-residual/Taylor
+globalization.  These source additions are intentionally unverified under the
+implementation-first workflow.  The Lean source count is now 125,653; the
+end-to-end estimate remains 164,974--193,974 lines.
+
+### Implemented next: strict-reference and diagonal-tail compatibility
+
+`InitializationOuterFeatureMatrixFiberGaussianChordDiagonalMeshTailCalibration.lean`
+now accepts a prescribed minimum width.  Its eventual tail estimates are
+unchanged, but the selected diagonal width can be forced beyond an external
+threshold; the existing population-reference-tail consumer was updated to
+request the former baseline width.
+
+`InitializationCauchyDiagonalReferenceTailCompatibility.lean` uses this
+strengthening with the strict diagonal reference limit.  Positive centered
+target energy now selects one common diagonal width carrying the calibrated
+relative-band data and strictly positive raw determinant and raw-PL scalar
+margins.  This closes the finite parameter-selection mismatch in the raw
+first-kick route.
+
+The remaining issue is no longer a diagonal reference/tail compatibility
+problem: it is the stopped moving-residual and Taylor/descent globalization
+required to turn the initial PL event into the final hitting theorem.  These
+source additions are intentionally unverified under the implementation-first
+workflow.  The Lean source count is now 125,715; the end-to-end estimate
+remains 164,974--193,974 lines.
+
+### Implemented next: synchronized diagonal initial raw-PL probability
+
+`InitializationCauchyDiagonalReferenceTailCompatibility.lean` now exposes a
+minimum-width version of the diagonal reference/tail selector.  Consequently,
+an independently proved eventual width condition may be imposed at the same
+time as the strict reference margin and relative-band tail selection; no
+fixed-width shell condition is silently treated as uniform in the width.
+
+`InitializationCauchyRawPLHighShellProbability.lean` packages the literal
+initialized population-gradient PL inequality as a set and
+transports every lower bound for the three-way Cauchy source/reference/high
+shell event into that PL set.  It is only a set inclusion plus monotonicity of
+measure and reuses the existing Cauchy source certificate rather than
+reproving it.
+
+Finally, `InitializationCauchyDiagonalRawPLProbability.lean` combines the
+eventual-width selector, the diagonal Cauchy/reference/residual-shell ledger,
+and the logarithmic Cauchy degree.  Its width-dependent parameter interface
+returns an explicit lower probability for the initialized raw-PL event under
+positive centered target energy.  The only newly exposed scalar input is the
+eventual high-shell-to-relative-residual budget.  The finite first-kick
+probability construction is therefore now a single theorem interface rather
+than an uncomposed collection of event lemmas.  It still selects one
+admissible diagonal width beyond a prescribed minimum; upgrading that
+selection to the manuscript's statement for every sufficiently large width
+remains a separate quantifier-strengthening task.
+
+At that point the remaining route was a transported relative-residual estimate
+on the stopped trajectory; the next implementation below connects it to the
+existing full-entry transport.  The additions are intentionally unverified
+while the user has requested implementation before verification.  The Lean
+source count was 126,090; the end-to-end estimate remains 164,974--193,974
+lines.
+
+### Implemented next: Cauchy raw certificate into stopped-ball hitting
+
+`InitializationCauchyRawTaylorHighShellHitting.lean` makes the already
+available residual-local stopped-ball route usable from the Cauchy event.  On
+the three-way source/reference/high-shell event it obtains the arbitrary-degree
+source Taylor error from the Cauchy certificate, transfers the population
+reference determinant to that same raw Gram, and reads full entry plus the
+initial residual floor from the high shell.  The existing deterministic
+full-entry transport then carries the target-projection residual ratio across
+the stopped ball, and the existing canonical raw-Taylor result yields its
+finite-horizon `HitsBy` conclusion.
+
+Thus an all-ambient-residual covariance ridge is not required by this route:
+the raw Gram is used only at the current residual after the existing
+target-projection transport.  What remains is to synchronize and prove the
+displayed scalar first-kick, transport, entry, stability, and horizon budgets
+at the manuscript's logarithmic scales, and to turn the eventwise hitting
+bridge into a probability statement with those uniform budgets.  This new
+source remains intentionally unverified under the implementation-first
+instruction.  The Lean source count is now 126,233; the end-to-end estimate
+remains 164,974--193,974 lines.
+
+### Implemented next: all-large-width diagonal handoff
+
+`InitializationCauchyDiagonalReferenceTailCompatibility.lean` now has an
+eventual, rather than merely selected-width, handoff.  Given an explicitly
+stated eventual relative-band tail at fixed positive tolerances, it returns
+fixed Cauchy/reference tolerances and, for every sufficiently large diagonal
+width, compatible mesh data, a small reference failure, and positive raw
+determinant and raw-PL margins.  An external minimum-width requirement is
+included in the same eventual statement.
+
+This is deliberately a quantifier-correct interface, not a claim that the
+missing eventual relative-band tail has been proved: the prior selector only
+showed that arbitrarily large good widths can be selected.  Establishing the
+displayed eventual tail, then combining it with the width-dependent
+high-shell and scalar stopped-path budgets, is the remaining all-width
+analytic task.  The addition is intentionally unverified.  The Lean source
+count is now 126,281; the end-to-end estimate remains 164,974--193,974 lines.
+
+### Implemented next: eventual diagonal mesh/reference tail
+
+`InitializationOuterFeatureMatrixFiberGaussianChordDiagonalMeshTailEventually.lean`
+now proves the missing eventual relative-band mesh calibration directly.  It
+fixes the profile scale, rank tolerance, mesh resolution, and hidden-energy
+failure budget, and uses the existing joint-failure, energy-charge, and
+profile-decay limits to obtain the complete relative-band data at every
+sufficiently large diagonal width.  The former selected-width theorem was
+refactored to be a short corollary of this eventual statement, so the detailed
+calibration arithmetic has a single source of truth.
+
+Consequently the specialized all-width Cauchy/reference handoff no longer
+retains an analytic tail hypothesis: for fixed positive `q` and positive
+centered target energy it supplies the relative-band tail and strict raw-PL
+margins eventually on the diagonal.  The remaining all-width work is now the
+independent high-shell probability and the scalar stopped-path/horizon budget
+selection, not the reference mesh tail.  These source edits are intentionally
+unverified.  The Lean source count is now 126,358; the end-to-end estimate
+remains 164,974--193,974 lines.
+
+The remaining initialization probability tail is specifically the decay of
+the complement charge of
+`sourceTrigonometricFiveOutputAnalysisRowGramDetEvent`, together with a
+width-dependent choice of the residual floor, amplitude cap, and full-entry
+envelopes that makes the displayed five-row small-ball and Gaussian charges
+sub-polynomial.  The mesh/reference tail must not be listed as an open part of
+that ledger any longer.
+
+### Implemented next: normalized five-test reference limit
+
+`InitializationOuterFeatureMatrixFiberGaussianChordReferenceFiveTestLimit.lean`
+now carries the literal width-normalized five-test Gaussian-chord reference
+matrix through the diagonal-width limit.  It proves entrywise convergence by
+dominated convergence with the fixed bound `2`, upgrades it to matrix and
+determinant convergence, and gives the exact eventual finite-width determinant
+floor supplied by any strict lower bound on the limit determinant.
+
+This narrows the five-row analytic tail to one identifiable strictness task:
+prove positivity of the explicit limiting five-test determinant.  Once that is
+done, the existing relative-band bridge receives a uniform normalized margin;
+the separate rate bookkeeping still has to choose the mesh, covariance
+deviation, residual floor, amplitude cap, and full-entry parameters at the
+manuscript's logarithmic scales.  This addition is intentionally unverified
+under the implementation-first instruction.
+
+### Implemented next: generic strictness density for the five tests
+
+`InitializationUniformSineFeatureTrigonometricFiveDensity.lean` supplies the
+radial density associated with an arbitrary coefficient vector in the fixed
+five-test Fourier family.  Its continuity and finite envelope feed the
+existing unconditional tensor-moment/compact-functional strictness route.
+The resulting compact density vanishes when its exponential-kernel quadratic
+form vanishes, while orthonormality of the existing five tests proves that no
+nonzero coefficient vector can have zero compact density.
+
+The remaining short assembly is now finite-dimensional: identify the
+five-test limit quadratic form with this density's exponential-kernel form,
+then obtain positive definiteness and the normalized determinant floor.  As
+with the prior additions, this new source has not been compiler-verified yet.
+
+### Implemented next: five-test limit PSD closure
+
+`InitializationOuterFeatureMatrixFiberGaussianChordReferenceFiveTestLimitPSD.lean`
+rescales the existing population-reference covariance to show that each
+nonzero diagonal normalized five-test reference is positive semidefinite.
+Closedness of the finite-dimensional PSD cone transfers that fact to the
+explicit limit matrix.  Consequently positive definiteness is now equivalent
+to its determinant being nonzero, and nonnegativity of that determinant is
+available without any new analytic estimate.
+
+The only missing part of this reference-margin subproblem is therefore the
+quadratic-form identity against the newly introduced five-test density, which
+will turn density nonvanishing into strict positive definiteness.  No Lean
+compiler run has been performed for this implementation-first batch.
+
+### Implemented next: strict five-test limiting determinant
+
+`InitializationOuterFeatureMatrixFiberGaussianChordReferenceFiveTestLimitStrict.lean`
+proves the remaining quadratic-form identity using a finite double-sum
+normalization and the radial factorization of the diagonal limit kernel.  The
+five-test density strictness result now yields positive definiteness of the
+limit matrix, a strictly positive limiting determinant, and therefore a
+single positive normalized determinant floor at every sufficiently large
+diagonal width.
+
+This closes the structural five-row Gram-tail gap: the existing
+relative-band tail bridge can now receive a width-uniform normalized margin.
+What remains is quantitative calibration of that bridge at the manuscript's
+logarithmic failure scale, plus its combination with the high-shell and
+stopped-path scalar budgets.  The new source remains intentionally unverified
+until verification is reauthorized.
+
+### Implemented next: five-row entrywise Hoeffding decay
+
+`InitializationTrigonometricFiveDiagonalHoeffdingDecay.lean` proves that the
+five-test entrywise Hoeffding term tends to zero when its tolerance is the
+linear-in-width value induced by a fixed positive normalized determinant
+floor.  The proof computes the `[-1,1]` variance sum exactly and reduces the
+term to an exponential with a positive linear diagonal exponent.
+
+Together with the strict limiting determinant, this eliminates the formerly
+opaque five-row covariance concentration term.  The next composition must
+combine this decay with the existing diagonal mesh/rank/energy ledger and
+then make the resulting fixed-budget statement quantitative at the required
+logarithmic schedule.  These sources remain unverified by request.
+
+### Implemented next: eventual five-row source-Gram tail
+
+`InitializationTrigonometricFiveDiagonalTailEventually.lean` composes the
+strict normalized five-test determinant floor with the explicit-margin
+relative-band estimate.  It uses the diagonal mesh calibration at a radius
+scaled by that floor, the new linear-tolerance Hoeffding decay, and the
+calibrated rank/hidden-energy ledger to prove a fixed positive source row-Gram
+determinant threshold whose complement has probability below any prescribed
+positive budget at every sufficiently large diagonal width.
+
+The opaque complement of
+`sourceTrigonometricFiveOutputAnalysisRowGramDetEvent` is therefore no
+longer an analytic gap.  Remaining probability work is now the synchronized
+logarithmic budget selection for the high shell, amplitude/full-entry
+envelopes, residual floor, and stopped-path horizon; this source is still
+unverified under the implementation-first instruction.
+
+### Implemented next: high-shell use of the explicit five-row tail
+
+`InitializationTargetProjectionDirectTaylorHighShellFiveTailProbability.lean`
+inserts any real complement bound for the five-row source determinant event
+directly into the full-entry and projected-high-shell probability ledger.  In
+particular, the new eventual diagonal five-row tail can now replace the old
+opaque mapped-event charge without reopening the small-ball or amplitude
+arguments.
+
+The remaining initialization task is entirely scalar: choose the full-entry
+envelopes, residual floor, amplitude cap, source degree, and stopped-path
+horizon at compatible logarithmic rates, then invoke this completed event
+composition.  No Lean verification has been run for these new files.
+
+### Implemented next: nonvacuous Cauchy stopped-ball event bridge
+
+`InitializationCauchyRawTaylorHighShellHitting.lean` now routes the literal
+Cauchy source/reference/high-shell event through
+`initializationFullEntryCanonicalRawTaylorDistinctInitialHighShellHitting`.
+It fixes the direct-Taylor degree to the existing explicit logarithmic degree
+at the same positive tolerance, transfers the Cauchy actual-reference
+determinant lower bound at that degree, and keeps the source-shell error
+`initialRelativeError` distinct from the stopped-ball error `relativeError`.
+This replaces the previous same-error transport interface, which is vacuous
+at positive movement radius on the lower shell.
+
+The remaining scalar calibration is genuine.  The existing economical choice
+`initialRelativeError = relativeError / 2` needs both a `3 / 2` residual
+ceiling slack and a one-twelfth movement budget.  The present coordinatewise
+ceiling `B + n * A + coefficientSum` appears incompatible with the five-row
+small-ball ledger at the needed scales, so a sharper `L²` residual ceiling or
+a different transport normalization is still required.  Separately, the new
+five-row theorem gives eventual control at every *fixed* error budget; it
+does not yet provide the manuscript's `(log n)^(-D)` rate.  These edits are
+intentionally unverified under the implementation-first instruction.
+
+### Implemented next: sharp-ceiling stopped-ball interface
+
+`InitializationFullEntryCanonicalRawTaylorInitialRelativeHitting.lean` now
+uses the pre-existing general stopped-ball transport lemma with an explicit
+initial `L²` residual ceiling.  Its legacy high-shell callers feed the old
+full-entry ceiling into that interface unchanged, while
+`InitializationCauchyRawTaylorHighShellHitting.lean` accepts an independent
+ceiling and routes its Cauchy actual-reference determinant event directly to
+the generalized theorem.  This is the economical endpoint needed by the
+eventual probabilistic proof: it avoids duplicating the raw-Taylor/hitting
+argument and isolates exactly one new eventwise input,
+`‖residualL2 initial‖ ≤ residualCeiling`.
+
+No probabilistic sharp-ceiling bound is claimed yet.  Establishing it with a
+sub-polynomial failure charge, and making it compatible with the lower-shell,
+high-shell, movement, and logarithmic rate budgets, remains the next
+mathematical task.  These source edits have not been compiler-verified.
+
+### Implemented next: variable initial-error transport calibration
+
+`DistinctInitialRelativeTransportCalibrationCandidate.lean` now includes the
+general scalar transport lemma for a width-dependent initial relative error.
+It requires a half-budget bound
+`2 * initialRelativeError * residualCeiling ≤ relativeError * residualFloor`
+and a separate one-sixth movement bound.  This strictly contains the useful
+budget logic without requiring `initialRelativeError = relativeError / 2`, so
+an unbounded but slowly growing `L²` ceiling can be offset by a smaller source
+shell defect.  `InitializationCauchyRawTaylorHighShellHitting.lean` now
+consumes those two displayed budgets directly, rather than retaining their
+combined transport inequality as an opaque premise.  This is deterministic
+bookkeeping only; no new probability or rate assertion is being made, and it
+remains unverified.
+
+### Implemented next: inverse-logarithmic five-row analytic tail
+
+The former fixed-budget diagonal tail has now been strengthened at its actual
+rate bottleneck.  `InitializationFullEntryTailRate.lean` supplies one reusable
+comparison: a fixed polynomial times a positive exponential is eventually
+smaller than `logarithmicTailTolerance t D`.  The universal relative-band
+rank charge is bounded by an explicit positive exponential rate, so the
+quadratically sized source mesh is absorbed at the same scale.  The profile,
+centered covariance, and all-row energy charges are then assigned four equal
+budget shares in
+`InitializationOuterFeatureMatrixFiberGaussianChordDiagonalGridRelativeBandTailDecay.lean`.
+
+`InitializationOuterFeatureMatrixFiberGaussianChordDiagonalMeshTailRate.lean`
+feeds twice this common ledger into the literal Cauchy-facing mesh calibration.
+Finally, the pointwise five-row bridge separates its complement into the
+entrywise Hoeffding term plus that calibrated failure.  Consequently
+`exists_pos_eventually_sourceTrigonometricFiveRowGramDetEvent_compl_lt_logarithmicTailTolerance`
+gives one positive normalized determinant threshold with complement smaller
+than `(log t)^(-D)` at every sufficiently large diagonal width, for every
+fixed nonnegative `D`.
+
+This is a source-level implementation only: no Lean compiler or axiom audit
+has been run, as requested.  The analytic five-row tail should therefore be
+treated as an unverified candidate until the edited-file verification pass.
+The remaining unconditional work is the separate scalar calibration for the
+high shell, full-entry and initial `L²` envelopes, stopped-ball movement, and
+power-of-log horizon.  The Lean source count is now 129,622; the end-to-end
+estimate remains 164,974--193,974 lines.
+
+### Implemented next: sharp affine residual ceiling with event persistence
+
+`InitializationResidualL2AmplitudeEnergyCeiling.lean` now proves the needed
+upper ceiling using only existing results.  It bounds the deterministic
+amplitude-free offset by `B + target.coefficientSum`, uses the existing
+contractivity of the standardized source-amplitude output map, and combines
+it with the already-available Euclidean energy shell.  On full entry and that
+shell the resulting literal bound is
+
+```text
+‖residualL2 initial‖ ≤ B + target.coefficientSum + sqrt(n) * amplitudeCap.
+```
+
+This removes the old coordinatewise `n * A` term from the initial-
+residual transport budget.  The proof is deliberately split into reusable
+target-`L²`, offset, affine-contraction, and projected-high-shell corollaries;
+the stopped-ball argument itself is not duplicated.
+
+The probability route now retains, rather than discards, the energy-shell
+membership used to construct the projected-high residual event.
+`InitializationTargetProjectionDirectTaylorHighShellProbability.lean` gives
+the same lower bound for `highShell ∩ energyShell`, and
+`InitializationCauchySourceResidualJointProbability.lean` carries that event
+through the Cauchy row-energy/reference union ledger with no additional
+failure charge.  This leaves the scalar task sharply defined: select
+`amplitudeCap`, `initialRelativeError`, residual floor, and movement radius
+so the explicit half-budget and one-sixth movement inequalities hold, then
+apply the existing Cauchy stopped-ball hitting bridge on the retained event.
+
+All of these latest edits are source-only and deliberately unverified under
+the current implementation-first instruction.  In particular, they are not
+yet evidence for the unconditional theorem until the changed-file Lean pass
+and the remaining scalar-rate selection have been completed.
+
+### Implemented next: positive output-amplitude quadratic Chernoff primitive
+
+The next analytic issue is not resolved by the Euclidean amplitude shell
+alone: its contraction bound produces a `sqrt(n)` output ceiling.  The
+economical route to a slowly growing initial-output ceiling is to diagonalize
+the finite-rank conditional output covariance and apply a positive Gaussian
+quadratic tail to the resulting eigen-coordinates.
+
+`InitializationStandardizedOutputAmplitudeQuadraticLaplace.lean` now adds
+the exact positive quadratic Laplace product for arbitrary nonnegative
+standardized-output weights, together with integrability below the explicit
+coordinate variance threshold.  Its companion
+`InitializationStandardizedOutputAmplitudeQuadraticUpperChernoff.lean`
+turns that product into the corresponding upper Chernoff bound.  These are
+finite-dimensional standard Gaussian results, implemented once for later
+reuse instead of reproving coordinate tails inside the MMNN argument.
+
+`InitializationSourceOutputFiniteRankTrace.lean` supplies the matching
+finite-rank source-output representation: the standardized source output is
+Gaussian in its actual finite-dimensional range, with its explicit covariance
+identity, and the sum of squared images of the Euclidean coordinate basis is
+at most one.  This is precisely the trace bound required by a Hilbert-space
+quadratic upper-tail reduction.
+
+What remains is the substantive finite-rank spectral bridge: represent the
+conditional source-output `L²` norm in its covariance range, prove the trace
+and operator-norm bounds from the outer features, and integrate the resulting
+conditional tail over the non-amplitude environment.  Only that bridge turns
+the new scalar result into the desired polylogarithmic residual ceiling.
+No compiler check has been run for these additions.
+
+### Implemented next: dimension-free source-output second moment
+
+The trace route admits a less costly fallback than a full spectral Chernoff
+argument.  `InitializationSourceOutputSecondMoment.lean` records the
+coordinate means and product moments of the standardized amplitude block,
+expands the normalized source synthesis in the Euclidean orthonormal basis,
+and derives the candidate exact identity
+
+```text
+E ‖L₀ ξ‖² = (1 / 3) * Σ_k ‖L₀ e_k‖² ≤ 1 / 3.
+```
+
+Unlike the old Euclidean energy shell, this is independent of width.  Once
+the elementary nonnegative Markov transport is connected to the existing
+conditional-kernel ledger, it gives a direct `polylog(n)` source-output cap
+at failure `(log n)^(-D)`.  That connection is now recorded below; the cap
+is weaker than the manuscript's
+`sqrt(log log n)` Gaussian-concentration scale, but it is sufficient for the
+current exponent-ledger architecture provided the remaining scalar
+calibration spends the corresponding fixed logarithmic power.  The existing
+positive-quadratic Chernoff module remains available to recover the sharper
+scale later, rather than being a prerequisite for the first unconditional
+closure.
+
+This new identity and its trace normalization are source-only, unverified
+Lean candidates.  Their later conditional-law transport and stopped-ball use
+remain source-only as well, so none yet counts as verified theorem coverage.
+
+### Implemented next: conditional source-output Markov transport
+
+`InitializationSourceOutputConditionalTail.lean` now gives the missing
+probability transport for the fallback.  It defines the scalar frozen source
+output norm, constructs its conditional kernel given the entire
+non-amplitude environment, and uses the existing independent-input
+conditional-law theorem to identify the literal initialization law.  Under
+the explicitly displayed joint measurability premise, the uniform frozen
+second-moment tail becomes
+
+```text
+P { source-output norm >= radius } <= 1 / (3 * radius^2).
+```
+
+The residual ceiling has a corresponding width-free interface:
+full entry plus `source-output norm <= sourceOutputCap` gives
+`||residual_0|| <= B + target.coefficientSum + sourceOutputCap`.
+This is separate from the retained amplitude-energy shell.  The latter can
+still be used for older high-approximation probability ledgers, but it is no
+longer needed to establish the initial relative residual condition in the
+new direct capped route below.
+
+As with the preceding implementation, this remains source-only.  No Lean
+file has been compiled after these edits, by the active implementation-first
+instruction.
+
+### Implemented next: exact compactified score-energy shell bridge
+
+`InitializationFirstKickCompactifiedChordEnergyBridge.lean` adds the missing
+deterministic handoff from a lower energy bound for the literal compactified
+first-kick score to a lower compactified-chord energy of the post-kick hidden
+curve.  Its chart is genuinely diagonal-aware: it uses the derivative branch
+already proved for the exact compactified score, rather than an unnormalised
+off-diagonal chord difference.  The resulting root and squared-energy forms
+pay only the initialized compactified-chord norm.
+
+The same bridge now includes the matching upper transfer.  A two-sided exact
+compactified-score energy input therefore yields two-sided post-kick chord
+norm control with the same initialized-chord term; no estimate is lost by
+replacing the diagonal derivative with a mesh quotient.
+
+This is the geometric target of the manuscript's uniform point/chord score
+small-ball lemma.  It does not supply that uniform nonlinear score lower tail,
+an upper shell, phase renewal, or any probability conclusion.  The new source
+is intentionally unverified under the implementation-first instruction.
+
+### Implemented next: full-entry compactified chord envelope
+
+`InitializationFullEntryCompactifiedHiddenChordEnergy.lean` supplies the
+initialized compactified-chord envelope needed by the preceding bridge.  It
+proves a common `n H` row bound separately for the off-diagonal quotient and
+the diagonal derivative, then sums the row energies on `fullEntryEvent`.  The
+resulting full-entry theorem converts any exact compactified-score lower
+energy to a literal post-kick compactified hidden-chord lower energy with the
+displayed `sqrt(r * (n H)^2)` initialization cost.
+
+This completes the deterministic lower-geometry handoff from the manuscript's
+future uniform score lemma.  The actual score anti-concentration, matching
+upper geometry and phase renewal, covariance parametrix, and stopped dynamics
+are still separate analytic obligations.  The source remains unverified under
+the implementation-first instruction.
+
+### Implemented next: inverse-log source-output cap and shell ledger
+
+`InitializationSourceOutputMarkovTailRate.lean` spends the explicit radius
+`(log n)^(D + 1)`.  Its square dominates `(log n)^D` once `log n > 1`, so the
+new Markov bound is at most `logarithmicTailTolerance n D`.  This is an
+economical rate selection: it establishes the requested high-probability
+envelope without waiting for a spectral Chernoff diagonalization.
+
+`InitializationTargetProjectionDirectTaylorHighShellSourceOutputProbability.lean`
+then intersects that source-cap good event with the existing projected-high
+shell and its retained amplitude-energy event.  It charges exactly
+`(1 / 3) / sourceOutputCap^2`, asserts no unjustified independence, and
+exports the width-free residual ceiling on the joint event.  This remains a
+useful compatibility ledger for prior modules.  It is an *upper* source-output
+tail and must not be confused with the small off-target source event needed
+for an initial relative-residual estimate.
+
+These rate and intersection additions are also unverified source candidates;
+the next permitted verification pass must compile only these changed Lean
+files and repair any elaboration errors before they are treated as results.
+
+The same source-cap complement is now carried through the existing Cauchy
+row-energy/reference ledger in
+`InitializationCauchySourceOutputCapJointProbability.lean`.  Its failure
+budget is the previous shell, row, and reference charge plus only
+`1 / (3 * sourceOutputCap^2)`.  This gives the actual Cauchy good event that
+the older stopped-ball bridge can use, with the source-output residual ceiling
+available on that event.
+
+### Rejected as a main-theorem route: direct source-output cap
+
+A direct deterministic comparison would require
+
+```text
+sourceOutputCap <= initialRelativeError * residualFloor.
+```
+
+It cannot carry the theorem.  The Markov bound needs a growing
+polylogarithmic cap to make its failure inverse-logarithmic, whereas the
+available lower-residual estimate is a small-ball statement and supplies no
+compatible growing floor.  The experimental conditional wrappers for this
+comparison were removed rather than retained as a spurious route to the main
+theorem.
+
+The reusable second-moment/Markov and Cauchy source-cap ledger above remains
+valid only as an upper residual-ceiling interface.  It does not establish a
+likely initial relative residual condition.  All of these additions remain
+source-only under the active implementation-first instruction; none has been
+compiled, audited, committed, or credited as an unconditional theorem.
+
+The next mathematical task is the manuscript's conditional finite-rank
+Gaussian split for the low-spectral component after the first update: construct
+the adapted selector, prove the conditional independence of the remaining
+Gaussian component, establish the effective-dimension/operator bounds, and
+transport its quadratic tail through the entry shell.  This is distinct from
+another source-cap calibration and is the missing mechanism capable of making
+the relevant relative defect small with high probability.  The Lean source
+total is now **129,674** lines.  When verification is authorized, only the
+changed Lean files and roadmap will be checked.
+
+### Implemented next: amplitude-sector conditional-law fiber bridge
+
+`InitializationParametricConditionalLaw.lean` now transports independence
+through the law of a measurable input.  Applied in
+`InitializationFixedReferenceGaussianSplit.lean`, the fixed complementary
+environment high/small-null split is therefore available under the law of the
+standardized amplitude vector itself, rather than only after composing with
+the original initialization-coordinate space.
+
+`InitializationAdaptiveReferenceGaussianConditional.lean` packages the
+result in the exact disintegration form needed later: provided the joint map
+from complementary environment and amplitude to the hard threshold pair is
+measurable, the small/null pair has a conditional distribution after exposing
+both that environment and the complete high component.  Each kernel fiber is
+the corresponding pushforward Gaussian law, and its high and small/null
+coordinates are independent.  The implementation reuses the existing
+conditional-distribution and fiber-independence theorems rather than adding a
+new independence axiom.
+
+This is intentionally not credited as a closure of the adaptive-field
+proposition.  The required joint measurability of the environment-dependent
+hard projectors is still an explicit premise; the reference curve, actual
+post-first-kick feature operator, effective-dimension estimate, Gaussian
+quadratic concentration, and entry-shell transport are all still absent.
+It also does not repair the distinct quadratic hidden-score small-ball gap.
+These additions remain source-only and unverified under the
+implementation-first instruction.  The Lean source total is now **129,891**
+lines; a later verification pass must remain restricted to these changed
+files.
+
+### Implemented next: actual Hilbert-compression coordinate matrix
+
+`InitializationShiftedLegendreHilbertOrthonormalBasis.lean` now chooses the
+standard Mathlib orthonormal basis of the fixed finite shifted-Legendre Hilbert
+subspace and writes each basis vector as a fixed finite combination of the
+existing componentwise generators.  This avoids a separate orthogonality proof
+for the raw shifted-Legendre family.  Each coordinate of a normalized source
+column is thereby an explicit finite combination of the already measurable
+source-analysis coefficients.
+
+More importantly, the new measurable finite matrix is identified entrywise
+with the genuine Euclidean-domain Hilbert compression on standard coordinate
+vectors, and its row action reconstructs that compression for every Euclidean
+amplitude.  It is therefore the actual finite matrix needed by the future
+spectral-cutoff construction, not the earlier unnormalized test Gram.
+
+This does not yet prove measurability of a hard environment-dependent spectral
+projector.  The remaining economical route is to use this matrix on a spectral
+gap event and apply a continuous cutoff there; then the reference curve,
+post-kick operator/effective-dimension bound, conditional Gaussian quadratic
+tail, entry-shell transport, and the independent hidden quadratic-score gap
+remain.  This new source is intentionally unverified under the active
+implementation-first instruction.  The Lean source total is now **130,099**
+lines; any later Lean pass must inspect only the edited modules and this
+roadmap.
+
+### Implemented next: actual compression Gram representation
+
+The same orthonormal-coordinate module now forms the transpose-times-self
+Gram of the true compression matrix.  Its entries are measurable in the
+non-amplitude environment, it is positive semidefinite, and its Euclidean
+basis bilinear entries agree exactly with the pre-existing Hilbert operator
+`S₀†S₀`.  Parseval also identifies the compression norm with the Euclidean
+norm of the matrix image.  Thus the former gap between the Hilbert-space
+spectral subspaces and a measurable finite matrix is no longer an
+identification gap.
+
+The remaining issue is specifically the measurable construction of the
+threshold spectral projector from this symmetric finite Gram (for example,
+by a continuous cutoff on a spectral-gap event).  No random-projector
+measurability, conditional reference curve, tail bound, or adaptive-field
+claim is made here.  The additions remain source-only and unverified under
+the implementation-first instruction.  The Lean source total is now
+**130,191** lines; later Lean checking must remain limited to edited files.
+
+### Implemented next: actual Gram continuous-cutoff projector
+
+`InitializationActualCompressionSpectralCutoff.lean` now takes the genuine
+measurable coordinate Gram `G` and defines its threshold shift `H = G - a I`.
+Rather than select a random eigenbasis, it uses the continuous functional
+calculus identity
+`H⁺ = (H + |H|) / 2`.  Mathlib supplies continuity of the finite-matrix
+absolute-value map in its operator-norm realization (with the same finite
+matrix topology), so the cutoff matrix is a measurable function of the
+non-amplitude environment.  Applying the already verified finite
+rank-stratified Gram selector to that cutoff gives a measurable matrix whose
+Euclidean linear map is exactly the orthogonal projector onto the cutoff
+range, at every rank.  The strict-high specialization records that its range
+is literally the cutoff range, ready for the Gaussian split.
+
+The underlying coordinate theorem has also been strengthened from an
+entrywise basis-pair identity to equality of Euclidean linear maps:
+`sourceShiftedLegendreL2HilbertEuclideanGram e M` is literally the
+`toEuclideanLin` image of `G`.  Thus the cutoff algebra is now attached to
+the true `S₀† S₀` operator, not only to a coordinate surrogate.  The cutoff
+is positive semidefinite, its shift-times-cutoff product is its cutoff square,
+and its residual order difference is positive; these are the exact algebraic
+inputs for strict-high and complementary quadratic bounds.
+
+An exact equality with the pre-existing *non-strict* hard high space would
+require a gap statement that rules out an eigenvalue at the cutoff.  That is
+not economical and is unnecessary for the main theorem.  The module instead
+defines the strict-high projector at `a = τ²`, whose range is the intended
+`λ > τ²` component, and its measurable complement.  The equality eigenspace
+is retained by the complement: the high lower estimate remains strict and the
+complementary compression estimate has the valid weak bound `≤ τ`.  Thus no
+random spectral-gap probability is required.
+
+The source now proves both deterministic inequalities: the strict-high
+projection has squared compression lower bound `τ²`, while its measurable
+complement has squared compression upper bound `τ²`.  The latter is obtained
+by identifying the complement with `x - P x` and applying the orthogonal
+cutoff-range estimate.  Thus the strict split is complete without a
+spectral-gap probability argument.
+
+The old non-strict conditional split has now been replaced by the measurable
+strict pair in the dedicated module recorded below.  The conditional reference
+curve and every analytic tail remain open.  This batch is source-only and
+unverified under the active implementation-first instruction.
+
+### Implemented next: strict-cutoff split algebra
+
+The continuous-cutoff module now exports the complete two-sector algebra that
+the conditional Gaussian argument needs.  Its strict-high matrix and its
+measurable complement sum to the identity on every amplitude vector and have
+orthogonal images.  In addition to the quadratic estimates, the module
+provides the norm lower bound on the strict component, the norm contraction
+of the complementary projection, and its `≤ τ` source-compression bound.
+
+This is an economical replacement for the previous high/small/null spectral
+decomposition: it keeps the cutoff equality eigenspace in the complement,
+uses only one measurable projector, and avoids a random spectral-gap event.
+It does not itself produce a conditional distribution, a reference curve, or
+any post-first-kick analytic estimate.  The additions remain source-only and
+unverified under the implementation-first instruction.
+
+### Implemented next: diagonal five-test tail glue
+
+`InitializationDiagonalGaussianChordFiveTailGlue.lean` packages the existing
+strict diagonal reference determinant and mesh calculations as one positive
+normalized determinant floor with an unconditional eventual inverse-logarithmic
+tail for its complement.  It also conjoins that tail with arbitrary eventual
+scalar schedules and feeds it into the projected-high-shell probability
+ledger.
+
+The high-shell theorem deliberately retains the full-entry envelopes,
+small-ball inequality, positive threshold choices, and amplitude cap as
+explicit eventual hypotheses.  It closes only the row-determinant tail—not
+the remaining calibration, adaptive conditional-field, or stopped-dynamics
+work.  The additions are source-only and unverified.
+
+### Implemented next: stopped-region logarithmic horizon selector
+
+`InitializationStoppedDynamicsCalibrationLedger.lean` turns an
+`InitializedMMNNStoppedRegionCertificate` into the selected fixed logarithmic
+horizon conclusion once the displayed actual post-entry loss budget holds on
+its good event.  It handles the already-captured time-zero branch separately
+and otherwise uses the existing stopped-region capture and horizon-comparison
+lemmas.
+
+The selector does not assert a cavity estimate, adaptive hidden-substep
+control, or an entry-loss envelope.  Constructing the stopped-region
+certificate and deriving its actual-entry scalar horizon budget remain the
+decisive dynamics gaps.  This module is likewise source-only and unverified.
+
+### Implemented next: actual strict-pair conditional Gaussian law
+
+`InitializationActualCompressionStrictGaussianConditional.lean` now turns
+the measurable strict-high/complement matrices into a jointly measurable
+amplitude pair.  It gives the explicit environment-indexed kernel and its
+conditional law, identifies every frozen fiber as Gaussian, and proves
+fiberwise independence from the isotropic standardized-amplitude covariance
+and the cutoff module's projection orthogonality.  Consequently the
+complementary amplitude has its stated conditional law after exposure of the
+environment and the full strict-high component.
+
+This removes the former hard-projector joint-measurability premise.  It is
+still only the probabilistic disintegration layer: selecting the analytic
+reference functional, proving its effective-dimension and quadratic-tail
+bounds, and transporting that tail through the entry shell remain open.  That
+source batch remains unverified by instruction; later Lean verification must
+be limited to the touched modules and this roadmap.
+
+### Implemented next: selected strict-reference conditioning
+
+`InitializationActualStrictReferenceConditional.lean` defines measurable
+reference selectors from the exposed `(environment, strict-high amplitude)`
+pair. It proves the complement's conditional law for a selector exactly when
+the full-pair complement kernel factors through it, and gives the economical
+recoverable-selector corollary. Thus an information-preserving reference can
+be used immediately, while a lossy reference must carry the genuinely needed
+mixed/disintegrated kernel instead of inheriting independence by assertion.
+
+### Implemented next: literal post-kick strict-reference bridge
+
+`InitializationActualPostKickStrictSplitBridge.lean` defines the literal
+post-first-kick output-feature covariance and a finite-source reference
+covariance. It records the exact finite-basis ridge effective dimension and
+an explicit shellwise condition for a high-conditioned reference feature map:
+measurability, covariance approximation to the literal post-kick operator,
+and a uniform effective-dimension bound. No comparison or effective-dimension
+estimate is claimed without those fields.
+
+`InitializationActualPostKickStrictReferenceKernel.lean` then uses the finite
+Euclidean source basis to upgrade fixed-vector measurability to joint
+measurability in environment, high component, and complement. It constructs
+the pushforward reference-field kernel and proves the corresponding
+conditional law after exposing the complete environment/high pair. The
+remaining analytic task is now precise: construct the reference from the
+actual first-kick features and prove its shellwise covariance and effective-
+dimension bounds, then establish its quadratic tail.
+
+### Implemented next: quadratic hidden-score rank-five small-ball bridge
+
+`InitializationHiddenQuadraticSmallBallBridge.lean` writes the literal five
+hidden-kick scores as exact degree-two polynomials of the standardized
+amplitude, constructs their non-amplitude conditional kernel, and identifies
+them with the actual initialized score family. A rank-five linearization
+certificate records the exact required inputs: a fifth singular-value margin,
+an equality to a linear Gaussian map plus remainder, and an explicitly charged
+good-set remainder bound. From it Lean derives the fifth-power small-box
+bound, including the bad-environment and remainder charges.
+
+This does not replace the missing Gaussian-chaos argument by a covariance
+claim. The still-open analytic step is to construct the linearization with a
+uniform fifth-direction margin and control the quadratic remainder. Together
+with the post-kick covariance/effective-dimension estimate and the uniform
+stopped-dynamics closure, these are the remaining main-theorem mechanisms.
+
+### Implemented next: concrete frozen-high post-kick candidate
+
+`InitializationPostKickStrictReferenceCandidate.lean` reconstitutes an
+initialization from the non-amplitude environment and strict-high standardized
+amplitude with zero complement, applies the literal simultaneous gradient
+kick, and uses normalized output-feature synthesis as the finite source map.
+Its covariance equals the corresponding frozen-high one-kick covariance.
+Joint measurability, shellwise comparison to the actual covariance, and
+effective-dimension control remain explicit installation premises.
+
+### Implemented next: concrete quadratic-score rank candidate
+
+`InitializationHiddenQuadraticRankCertificateCandidate.lean` constructs the
+literal linear coefficient matrix and quadratic remainder of the five hidden
+scores. A positive determinant of the concrete five-by-five row Gram gives
+rank five, surjectivity, and pointwise positivity of its fifth singular value.
+The only remaining certificate inputs are a uniform quantitative margin and a
+charged remainder good-set tail.
+
+### Implemented next: full-entry stopped-region assembly
+
+`InitializationStoppedRegionCertificateAssembly.lean` assembles the actual
+stopped-region certificate using the full-entry event, fixed energy, and
+radius `3ρ/4`; the finite-prefix bridge supplies half descent. Entry
+probability, scalar budget, stability/margin, and uniform product-tangent PL
+on the stopped ball remain explicit analytic inputs.
+
+All additions above are source-only and unverified under the active
+implementation-first instruction. The Lean source total is now **133,417**
+lines; a later pass must verify only these edited modules and the roadmap.
+
+### Implemented next: explicit full-entry charge for the stopped certificate
+
+`InitializationStoppedRegionFullEntryProbability.lean` names the exact
+finite-coordinate Gaussian union charge already proved for `fullEntryEvent`
+and converts its real-valued bound into the native `ENNReal` probability
+inequality.  The full-entry stopped-region constructor can now install this
+charge directly, instead of accepting an abstract good-event probability
+premise.  This is deliberately only probability bookkeeping: the entry-loss
+bound, horizon budget, curvature stability, and uniform product-tangent PL
+on the stopped ball remain explicit analytic hypotheses.
+
+This addition is source-only and unverified under the implementation-first
+instruction.  The next verification pass must remain restricted to this new
+module, the changed companion modules, and this roadmap.
+
+### Implemented next: concrete quadratic-remainder amplitude-box tail
+
+`InitializationHiddenQuadraticRemainderAmplitudeTail.lean` discharges the
+formerly abstract remainder-good-set mechanism in the hidden five-score
+certificate.  It defines a standardized-amplitude coordinate box, proves
+that an entrywise quadratic-coefficient envelope gives the literal Euclidean
+remainder bound
+
+```text
+sqrt(5) * n^2 * ((sqrt(n))^(-1) * B)^2 * K,
+```
+
+and charges failure of that box by the pre-existing finite standardized
+Gaussian coordinate-union tail.  Hence the literal rank certificate now
+needs only a uniform coefficient envelope and a uniform fifth singular-value
+margin; it no longer needs a separately invented quadratic-remainder tail.
+The coefficient envelope and the quantitative fifth-direction margin remain
+genuine analytic inputs, and no covariance-only shortcut is claimed.
+The deterministic box radius can be too coarse for the manuscript's target
+polylogarithmic scale, so the degree-two Gaussian-chaos/hypercontractive
+estimate remains necessary for a sharp closure.  This is a valid fallback
+reduction, not a replacement for that analytic argument.
+
+This addition is source-only and unverified under the implementation-first
+instruction.  Later checking must be confined to this new module and the
+other edited files.
+
+### Implemented next: direct covariance-eigenfamily hidden-score route
+
+`InitializationHiddenQuadraticRowGramCovariance.lean` identifies the actual
+linear five-score covariance with one third of the literal `5 × n` row Gram,
+proves positive semidefiniteness, and turns determinant-plus-trace bounds into
+an orthonormal five-dimensional covariance eigenfamily.
+
+`InitializationHiddenQuadraticQuantitativeRankMargin.lean` makes the trace
+bound concrete: on its measurable determinant-and-linear-entry-envelope event
+the row-Gram trace is at most `5 n B^2`, hence every covariance eigenvalue is
+at least
+
+```text
+d / (3 * (5 n B^2)^4).
+```
+
+`InitializationHiddenQuadraticCovarianceCertificate.lean` uses that
+eigenfamily directly in the Gaussian fifth-power small-ball theorem and
+integrates the resulting fiberwise estimate back to the actual initialized
+five-score field.  This is economically stronger than routing through a
+fifth-singular-value interface: it removes that conversion entirely.  Its
+concrete amplitude-box constructor now needs a selected high-probability
+environment event contained in the explicit quantitative-margin event, plus
+the separate quadratic coefficient envelope.
+
+What remains is analytic, rather than finite-dimensional bookkeeping: a
+positive uniform determinant floor with manuscript-scale probability, a
+compatible linear coefficient envelope, and a sharp remainder estimate.
+The coarse amplitude-box remainder remains only a fallback.
+
+### Implemented next: spectral quadratic-Gaussian remainder tail
+
+`InitializationHiddenQuadraticGeneralGaussianTail.lean` adds the sharper
+tail route for a degree-two remainder.  It proves that a norm dominated by a
+positive-semidefinite quadratic form has the existing diagonal Gaussian
+Chernoff tail after an orthogonal spectral diagonalization and a rotation-law
+identification.  It includes both real-valued and `ENNReal` forms and applies
+the statement directly to the literal hidden remainder.
+
+This leaves three exact inputs: a uniform PSD quadratic majorant of the
+literal remainder, usable spectral bounds, and a proof that the project's
+standardized `N(0, I/3)` amplitude law is invariant under the diagonalizing
+orthogonal map.  The last is expected to follow from Mathlib's finite
+Gaussian rotation theorem once the project law is identified with it; no such
+identification has been asserted here.
+
+### Audited blocker: actual post-kick candidate measurability
+
+The strict-reference candidate cannot presently lose its joint-measurability
+premise by a superficial wrapper.  `FixedParameters` and
+`TrainableParameters` do not carry ambient measurable structures, and the
+project has no jointly measurable/continuous `Lp` lift for the post-kick
+`outerFeatureL2` family.  Existing results establish only finite scalar test
+coordinates.  The missing reusable theorem is a jointly Borel measurable,
+preferably continuous, map from frozen environment/high amplitude to the
+post-kick `Lp` feature.  That must be built from an `Lp` lift for bounded
+jointly continuous compact-support fields and finite-coordinate post-kick
+gradient measurability.
+
+All of these additions are source-only and deliberately unverified under the
+active implementation-first instruction.  The Lean source total is now
+**134,378** lines.  Later verification must be restricted to the edited
+hidden-score modules and this roadmap; it must not build the whole project.
+
+### Implemented next: spectral remainder certificate and rotation law
+
+`InitializationHiddenQuadraticSpectralRemainderCertificate.lean` turns the
+literal remainder ball
+
+```text
+{xi | norm(remainder(e, xi)) <= delta}
+```
+
+into the good set of the direct covariance certificate.  Its complement is
+charged by the proved spectral Chernoff expression, so a PSD majorant plus
+spectral data now feeds the actual initialized five-score small-ball bound
+without a separate remainder-tail interface.
+
+`InitializationStandardizedOutputAmplitudeRotationInvariance.lean` proves
+the missing project-specific Gaussian law fact: the standardized
+output-amplitude Euclidean vector is centered, has covariance `(1/3) I`, and
+has exactly the same law after every real linear isometry.  The companion
+`InitializationHiddenQuadraticSpectralRotationConstructor.lean` supplies
+the invariance field of the spectral-tail record automatically.  Thus a
+non-diagonal spectral majorant no longer needs a caller-supplied rotation-law
+hypothesis.
+
+### Implemented next: global-energy identity majorant
+
+`InitializationHiddenQuadraticIdentityMajorant.lean` proves, from the
+uniform entrywise quadratic-coefficient envelope `K`, the fixed PSD matrix
+majorant
+
+```text
+norm(remainder(e, xi)) <= sqrt(5) K norm(xi)^2
+```
+
+at positive width.  The exact all-width form retains the cancelling factor
+`(sqrt(n))^(-2) n`.  The majorant is the scalar identity, so it has a
+trivial diagonalizer and installs directly into the spectral remainder
+certificate.  This removes both the old amplitude-box tail interface and a
+separate rotation-invariance assumption from this fallback path.
+
+The resulting Chernoff product still carries all `n` eigenvalues.  It can be
+too coarse for the manuscript's desired inverse-logarithmic scale, so it is
+not presented as the final Gaussian-chaos estimate.  The remaining sharper
+tail problem is now narrow and concrete: construct a low-trace or otherwise
+scale-efficient PSD majorant for the literal quadratic remainder, then use
+the already formalized spectral route.
+
+These additions are source-only and unverified under the active
+implementation-first instruction.  The Lean source total is now
+**134,930** lines.  Later checking must remain limited to the edited files
+and this roadmap; the whole project must not be built.
+
+### Implemented next: coefficient-energy majorant and trace-effective tail
+
+`InitializationHiddenQuadraticEnergyMajorant.lean` replaces the scalar
+identity fallback by the literal environment-dependent PSD matrix
+
+```text
+Q(e) = (2 n)^(-1) [5 I + sum_j C_j(e)^T C_j(e)],
+```
+
+where `C_j` is the exact quadratic coefficient matrix of hidden score `j`.
+It proves directly that the Euclidean norm of the literal quadratic remainder
+is bounded by this matrix form and that
+
+```text
+trace Q(e) = (2 n)^(-1) [5 n + sum_(j,k,l) C_j(e,l,k)^2].
+```
+
+Thus no coefficient-envelope or amplitude-box premise is required for the
+main remainder majorant.  The old identity majorant remains a fallback.
+
+`InitializationHiddenQuadraticPSDMatrixSpectralData.lean` uses Mathlib's
+Hermitian eigenbasis to build the actual orthogonal diagonalizer for every
+real PSD finite matrix.  It proves the exact quadratic-form diagonalization
+and `sum eigenvalues = trace`, and combines this with the project-specific
+Gaussian rotation law.  There is no longer a caller-supplied spectral-data or
+rotation-invariance premise for the coefficient-energy matrix.
+
+`InitializationHiddenQuadraticSpectralChernoffTrace.lean` proves the
+half-domain product estimate
+
+```text
+product_k (sqrt(1 - c lambda_k / 3))^(-1)
+  <= exp(c * sum_k lambda_k / 3),
+```
+
+which turns the finite spectral Gaussian Chernoff product into a
+trace-effective, width-independent exponent.  The family and concrete
+certificate modules then connect this estimate to the actual five-score
+small-ball certificate without generic PSD-majorant, spectral-family, or
+eigenvalue-sum hypotheses.
+
+### Implemented next: measurable concrete hidden-tail event
+
+`InitializationHiddenQuadraticConcreteEnergyEvent.lean` defines the one
+finite non-amplitude environment event on which all hidden-tail inputs hold:
+
+```text
+row-Gram determinant >= d,
+row-Gram trace <= T,
+coefficient-energy-majorant trace <= L.
+```
+
+It proves measurability directly from the finite integral coefficients and
+its explicit square-sum trace formula.  Membership feeds the final concrete
+covariance-and-tail certificate; only scalar conditions
+`sigma^2 <= d / (3 T^4)`, `c L / 3 <= 1/2`, and the displayed exponential
+budget remain besides the probability of the event.
+
+This isolates the missing analytic tail precisely: establish a
+manuscript-scale high-probability lower determinant and upper two trace bounds
+for that explicit measurable event.  No conditional Gaussian approximation,
+unspecified spectral decomposition, or uncharged quadratic remainder remains
+in this subpath.
+
+All additions remain source-only and unverified under the active
+implementation-first instruction.  The Lean source total is now
+**136,091** lines.  Any later verification must be restricted to these
+edited hidden-tail files and this roadmap, never the entire project.
+
+### Implemented next: concrete hidden-score anti-concentration and tail ledger
+
+`InitializationHiddenQuadraticConcreteEnergyAntiConcentration.lean` now
+specializes the covariance-and-Chernoff certificate to the literal measurable
+determinant--row-trace--energy event.  It gives the exact initialized
+five-score small-box bound with only the pushforward mass of that event's
+complement, the explicit quadratic Chernoff charge, and the Gaussian
+fifth-power term.  It adds no probability premise or new abstract interface.
+
+For five point-kernel sections,
+`InitializationHiddenQuadraticInnerKernelEnergyTraceTail.lean` discharges
+one of the three event failures: the coefficient-energy trace is bounded on
+the complement of the existing outer-weight maximum event, yielding the
+already formalized finite Gaussian charge
+
+```text
+sum_(k,i) 2 exp(-W^2 / (2 outerWeightVariance(r))).
+```
+
+The event-complement ledger therefore leaves exactly two unknown charges: the
+literal hidden-score row-Gram determinant lower tail and its trace upper tail.
+The existing trigonometric output-analysis Gram tail cannot fill either gap:
+its entries are `integral outerFeature * test`, whereas the needed matrix has
+entries `n^(-1/2) integral residualOffset * hiddenResponse * test`.  No
+equality, perturbation, or probability-transfer theorem connects these two
+matrices.
+
+### Implemented next: canonical stopped-region scalar assembly
+
+`InitializationStoppedRegionCanonicalBudget.lean` removes three repeated
+full-entry premises from the stopped-region certificate.  Existing lemmas now
+supply the entry-energy cap, the actual tangent margin from the canonical
+manuscript budget plus width calibration, and the all-time curvature schedule
+from the twice-limit scalar stability bound.  The genuine remaining fields are
+the horizon/width inequalities, the first-kick capture-or-PL alternative, and
+uniform product-tangent PL on the stopped ball.
+
+These additions are source-only and unverified under the active
+implementation-first instruction.  Static hygiene (no `sorry`/`admit`,
+100-character Lean lines, and whitespace checks) passed for the three new
+modules and this roadmap.  The Lean source total is now **136,420** lines.
+The later compiler pass must verify only the changed modules and their direct
+edited dependencies; it must not build the whole project.
+
+### Implemented next: point-kernel trace closure for the concrete hidden tail
+
+`InitializationHiddenQuadraticInnerKernelRowGramTraceTail.lean` closes both
+upper-trace charges for five sections of the form
+`v_j(y) = innerKernel fixed (x_j)`.  On `fullEntryEvent`, it proves the
+linear-coefficient envelope
+
+```text
+|linearCoefficient(j,k)| <= 2 * (B + T) * W,
+```
+
+so the literal row-Gram trace is bounded by its displayed finite sum.  The
+same full-entry outer-weight bound gives the coefficient-energy trace bound
+already used by the quadratic Chernoff route.  Consequently the exact
+concrete-event failure ledger is now
+
+```text
+P(concrete event complement)
+  <= P(hidden-score row-Gram determinant event complement)
+     + fullEntryGaussianFailureBudget.
+```
+
+This is an economic reduction: the earlier separate outer-weight energy-tail
+charge is redundant and has been removed from the sharp ledger.  It does not
+prove the remaining determinant lower tail.  The existing rowwise tail
+theorems do not apply directly because their summands are for a different
+output-analysis matrix.  Here `initialResidualOffset` is only the common
+output-bias-minus-target factor, so a fresh conditional factorization over
+outer rows may still be viable; that factorization and its matrix tail have
+not yet been formalized.
+
+### Implemented next: residual-local stopped-ball certificate
+
+`InitializationStoppedRegionResidualLocalCertificate.lean` removes the
+abstract product-tangent-energy field from the full-entry stopped certificate.
+It converts the already formalized direct-Taylor determinant and the
+transported-ball relative target-projection estimate into the exact
+`ProductTangentKernelEnergyLowerOnTrainableBall` statement, then installs it
+in the explicit-tail stopped-region certificate.  The remaining genuine
+moving-feature input is therefore the uniform relative residual estimate on
+the transported ball, alongside the direct-Taylor error and determinant
+inputs; no global finite-rank covariance ridge is asserted.
+
+### Audited blocker: literal post-kick `Lp` measurability
+
+The strict-reference post-kick field cannot yet be made measurable by a
+finite-dimensional wrapper.  `FixedParameters` and `TrainableParameters`
+still lack measurable/topological instances, while `outerFeatureL2` is built
+using `MemLp.toLp`; the project has no parametric `Lp`-valued measurable
+lifting theorem.  The minimal reusable result is: a jointly measurable,
+uniformly bounded scalar field on the compact normalized source interval
+induces a measurable map into `Lp ℝ 2 normalizedIntervalMeasure`.  The
+literal first-kick field also needs scalar joint measurability through its
+Bochner gradient integrals.  Until those facts are constructed, the
+post-kick strict-reference comparison remains properly conditional.
+
+All additions remain source-only and unverified under the active
+implementation-first instruction.  Static hygiene passed for the newly
+added modules and this roadmap.  The Lean source total is now **137,007** lines.
+Any compiler pass must be restricted to the changed files and direct edited
+dependencies; it must not build the full project.
+
+### Implemented next: exact point-kernel hidden-score probability ledger
+
+`InitializationHiddenQuadraticConcreteEnergyENNRealLedger.lean` converts the
+real-valued determinant-plus-full-entry ledger into the `ENNReal` form used by
+the conditional Gaussian small-ball theorem.  For five point-kernel sections,
+the actual initialized score box now has the exact bound
+
+```text
+determinant-event complement
++ full-entry Gaussian budget
++ quadratic Chernoff remainder charge
++ five-dimensional Gaussian small-box charge.
+```
+
+No determinant probability is assumed or hidden in this statement.  Thus the
+initial hidden-tail route has a single, named nonstandard probability gap
+rather than three unrelated trace/remainder interfaces.
+
+### Implemented next: conditional complete-outer-row factorization
+
+`InitializationHiddenQuadraticPointKernelRowFactorization.lean` proves that
+the preceding determinant event has the correct conditional product structure.
+After conditioning on `outerFeatureMatrixEnvironmentTuple`, the output bias
+and inner fixed block are common, while every coefficient column is a function
+of exactly one complete outer phase/weight row.  The literal `5 x n` matrix,
+its `5 x 5` row Gram, and each Gram entry are identified with their finite
+row-factorized forms.  The module then constructs the actual conditional law
+whose fiber is the product `outerFeatureMatrixFiberRowMeasure`.
+
+This corrects the earlier overly pessimistic dependence assessment:
+`initialResidualOffset` is definitionally output bias minus target, so it is
+constant across the exposed outer rows.  Conditional matrix concentration is
+therefore a viable next layer.  It still needs two genuine analytic inputs:
+bounded/truncated row summands and a positive population five-direction
+margin for the residual-weighted cosine-response matrix.  Existing positive
+trigonometric output-analysis Grams cannot supply that margin because they
+omit the residual, hidden-response, selected-coordinate, and point-kernel
+factors.
+
+All additions remain source-only and unverified under the active
+implementation-first instruction.  Static hygiene passed for the newly
+added modules and this roadmap.  The Lean source total is now **137,554**
+lines.  Later compilation must be restricted to the changed files and their
+direct edited dependencies; the full project must not be built.
+
+### Implemented next: finite hidden-score determinant stability
+
+`InitializationHiddenQuadraticPointKernelRowGramDeterminantStability.lean`
+adds the deterministic finite-dimensional handoff for the newly factorized
+hidden-score Gram.  Given an arbitrary `5 x 5` reference matrix with positive
+determinant, the existing finite determinant-continuity lemma supplies
+strictly positive entrywise radii; any fiber row Gram in that box belongs to
+the literal half-reference-determinant event.  The module also gives the
+raw-initialization specialization through the complete-outer-row
+factorization.
+
+This is intentionally only a stability transfer.  It neither declares a
+reference determinant positive nor bounds the probability of entrywise
+closeness.  The remaining determinant-tail program is now exact: identify a
+positive fiber population/reference Gram, prove the five-by-five entrywise
+concentration on the product row fiber, and integrate that tail using the
+already constructed conditional law.  No final training conclusion follows
+until those analytic inputs are established.
+
+### Implemented next: exact hidden-score fiber population Gram
+
+`InitializationHiddenQuadraticPointKernelFiberMean.lean` defines the actual
+conditional product-row expectation of the literal five-point hidden-score
+row Gram.  It proves the entrywise integral formula, Borel measurability of
+the fiber Gram, pointwise Gram positive semidefiniteness, Hermitian symmetry
+of the mean, and positive semidefiniteness of the mean from the explicit
+entrywise integrability premise.
+
+This replaces an informal “population matrix” placeholder by its exact Lean
+object.  Semidefiniteness alone is not a rank-five margin: proving that this
+mean has strictly positive determinant on the required common-environment
+region remains an analytic theorem, not an implementation detail.
+
+### Implemented next: hidden-score truncated conditional concentration
+
+`InitializationHiddenQuadraticPointKernelRowHoeffding.lean` supplies the
+missing bounded-row layer without an uneconomical joint maximum event.  It
+truncates only the complete outer-weight rows.  Conditional on the common
+environment and a residual cap, every normalized hidden-score Gram summand is
+bounded by
+
+```text
+((sqrt n)^(-1) * 2 * R * W)^2.
+```
+
+The module proves the exact retained-row product mean, the two one-sided
+Hoeffding tails, measurability of the dynamic centered statistic, and the
+pathwise equality of the raw Gram and retained sum away from the existing
+outer-weight Gaussian failure union.
+
+`InitializationHiddenQuadraticPointKernelRowHoeffdingTail.lean` pays the
+finite `5 x 5` union once.  It gives the fixed-fiber raw-Gram entrywise tail
+around that exact truncated mean with charge
+
+```text
+outer-weight Gaussian union + 50 * Hoeffding(R, W, epsilon).
+```
+
+`InitializationHiddenQuadraticPointKernelRowGramConditionalTailTransport.lean`
+then transports any such uniform fiberwise measurable event to the original
+initialization law, adding only the complement charge of the chosen
+common-environment event.  It supports environment-dependent matrix centers,
+which is necessary for the truncated fiber mean.
+
+Consequently the hidden-score determinant lower-tail route now has all
+finite/probabilistic plumbing: factorization, exact fiber mean, bounded-row
+concentration, `25`-entry union, determinant stability, and conditional
+integration.  The single remaining nonstandard step is analytic: a usable
+strict determinant lower bound for the relevant truncated fiber mean on a
+measurable common-environment event, with a compatible residual cap and
+environment-complement rate.  No such bound has been asserted here.
+
+All files in this batch are source-only.  Static hygiene passed (no
+`sorry`/`admit`, no Lean source line over 100 characters, and clean whitespace
+checks).  The Lean source total is now **138,874** lines.  In accordance with
+the active implementation-first instruction, no Lean/Lake verification has
+run; a later check must be limited to these edited files and direct
+dependencies, never the full project.
+
+### Implemented next: determinant-tail closure conditional on the analytic margin
+
+`InitializationHiddenQuadraticPointKernelDeterminantTail.lean` composes the
+new concentration, stability, and conditional-law modules into the exact
+pushforward determinant charge consumed by the hidden-score small-box ledger.
+On a measurable common-environment event it assumes only:
+
+```text
+1. a fiber residual cap R;
+2. a uniform entrywise radius rho for which the truncated fiber mean forces
+   determinant >= d.
+```
+
+It then proves that the complement of the literal non-amplitude determinant
+event is bounded by the common-environment complement mass plus the explicit
+outer-weight union and `50`-entry Hoeffding charges.  The conclusion is on
+the correct `nonAmplitudeEnvironmentTuple` pushforward measure, so it can be
+substituted directly into the existing concrete-energy ENNReal ledger.
+
+Thus the current remaining hidden-score obligation is no longer a Lean
+probability composition gap: it is precisely the analytic construction and
+rate calibration of that measurable environment event and its positive
+truncated-mean determinant margin.
+
+The source total after this addition is **139,030** Lean lines.  This remains
+an implementation-only milestone; no compiler or whole-project verification
+has been run.
+
+### Implemented next: end-to-end conditional hidden-score small-box ledger
+
+`InitializationHiddenQuadraticPointKernelConcreteTail.lean` installs the
+new determinant tail directly into the existing concrete-energy ENNReal
+small-box ledger.  Its initialized five-score probability bound now displays
+every charge in one place:
+
+```text
+common-environment complement
++ outer-weight truncation Gaussian union
++ 50-entry Hoeffding term
++ full-entry Gaussian budget
++ quadratic Chernoff remainder
++ five-dimensional Gaussian small-box factor.
+```
+
+The determinant event is handled on the correct non-amplitude pushforward
+measure before it is inserted.  Consequently there is no remaining hidden
+score event-conversion or extended-real bookkeeping gap.  The only open
+ingredient in this branch is the explicitly named analytic environment/margin
+construction, together with a manuscript-scale calibration of the displayed
+charges.
+
+The Lean source total is now **139,150** lines.  These additions remain
+unverified by Lean at the user's current implementation-first checkpoint.
+
+### Implemented next: direct-Taylor truncated-mean reference bridge
+
+`InitializationOuterFeatureMatrixFiberDirectTaylorTruncatedReferenceBridge.lean`
+advances the more central two-target direct-Taylor branch.  On the canonical
+common-environment event, it compares every entry of the row-truncated
+direct-Taylor fiber mean with the deterministic target-test population
+reference.  The error is the explicit sum of:
+
+```text
+Taylor correlation remainder
++ discarded outer-row Gaussian charge
++ common-environment Gaussian-chord approximation error.
+```
+
+This uses the existing bounded target-test reference and truncation results,
+instead of rebuilding another covariance model.  It still does not assert a
+positive reference determinant, a tail for the Gaussian-chord approximation,
+or compatible quantitative parameters.  Those remain the real analytic
+inputs before the existing direct-Taylor determinant and stopped-path ledgers
+can close.
+
+The Lean source total is now **139,268** lines.  The module has passed static
+hygiene only; compiler verification remains deferred as requested.
+
+### Audit: economical direct-Taylor and stopped-ball boundary
+
+The new truncated-mean comparison is a valid alternate route, but it must not
+be extended into a second parallel determinant ledger.  The existing
+`InitializationDirectTaylorTargetBasisTestReferenceTransfer.lean` already
+uses the compactified Gaussian-chord mesh tail, the bounded actual target-test
+Gram, and the same deterministic population reference to reach a raw
+direct-Taylor determinant tail.  Repeating that route through the random
+truncated mean would add a fourth tail decomposition without removing an
+analytic premise.
+
+The stopped-ball issue is also now narrower than a generic moving-feature
+claim.  `InitializationFullEntryResidualL2StoppedBallRelativeTransport.lean`
+already transports an initial target-projection ratio through the full-entry
+trainable ball, with an explicit residual floor, ceiling, and movement budget.
+`InitializationFullEntryCanonicalResidualLocalHighShellHitting.lean` feeds
+the projected-high source shell and a direct-Taylor high-Gram determinant into
+the resulting finite-horizon hitting conclusion.  What remains is the
+manuscript-scale simultaneous calibration of that shell/determinant event and
+of the displayed scalar floor--movement inequality; it is not another
+abstract stopped-trajectory interface.
+
+The separate post-kick strict-reference route remains conditional for three
+different reasons: it needs joint `Lp`-valued measurability of the frozen-high
+post-kick synthesis, a shellwise comparison between the literal post-kick
+covariance and that candidate, and a usable effective-dimension estimate.
+The first is a missing parametric Bochner/outer-feature lifting theorem; the
+latter two are analytic estimates, not event bookkeeping.
+
+### Implemented next: measurable actual strict-complement compression shell
+
+`InitializationActualCompressionStrictEnergyShell.lean` makes the strict
+spectral-complement route usable as an actual initialization event.  For the
+literal environment-dependent complement matrix, it identifies the squared
+finite-Hilbert compression norm with the finite coordinate-Gram quadratic
+form
+
+```text
+< G(e) C_minus(e) xi, C_minus(e) xi >.
+```
+
+Both factors are measurable finite matrix actions.  Hence the resulting
+strict-complement compression shell is measurable under nonnegative cutoff
+and radius.  The pre-existing standardized-amplitude energy shell is included
+in it, so its complement pays only the already available coordinate Gaussian
+union charge.
+
+This removes the former `Lp`-valued measurability obstruction for this shell;
+no post-kick random-field lifting or new concentration inequality is needed.
+It does **not** supply `Lp`-valued measurability for the frozen-high post-kick
+feature synthesis, nor prove the covariance comparison or effective-dimension
+bound.  Those remain the genuine obligations of the strict-reference branch.
+
+The Lean source total is now **139,578** lines.  This is source-only progress:
+no Lean compiler, Lake build, or axiom audit has run in the current
+implementation-first batch.
+
+### Implemented next: universal finite-source ridge-dimension bound
+
+`FiniteSourceRidgeEffectiveDimension.lean` proves directly from the finite
+Gram-resolvent equation that every finite source map has ridge effective
+dimension at most its source width.  The proof is termwise: the `k`th
+contribution is `1 - mu <R e_k, e_k>`, and the same positive shifted equation
+proves the remaining quadratic form is nonnegative.
+
+`InitializationPostKickStrictReferenceCandidateDimensionWidth.lean` installs
+this result in the literal frozen-high candidate condition, so its
+effective-dimension premise is no longer needed when the (coarse) bound
+`dimensionBound = n` is acceptable.  Its candidate measurability and
+shellwise covariance-comparison premises remain explicit.
+
+This is intentionally not a manuscript-scale closure: `n` is much larger
+than the required polylogarithmic effective-dimension estimate.  It cleanly
+separates that analytic sharpening from the standard finite-dimensional fact.
+
+### Next economical route: compact-source parametric `L²` lifting
+
+The remaining candidate-measurability premise is no longer an unspecified
+Bochner obstacle.  A source audit identified a short reusable Mathlib route
+for a jointly continuous scalar field `F : P × [-1,1] -> ℝ`:
+
+```text
+P -> C([-1,1], ℝ)
+  -> [-1,1] ->ᵇ ℝ
+  -> ℝ ->ᵇ ℝ              (precompose with `projIccCM`)
+  -> Lp ℝ 2 normalizedIntervalMeasure.
+```
+
+The first arrow follows from
+`ContinuousMap.continuous_of_continuous_uncurry`; compactness turns continuous
+functions into bounded continuous functions; and
+`BoundedContinuousFunction.toLp` is continuous linear.  On the normalized
+source law, the interval-projected extension agrees almost everywhere with the
+original field by the existing `Icc` support witness and
+`ContinuousMap.IccExtendCM_of_mem`.  Hence this produces the desired
+`Lp`-valued continuity, and therefore measurability, without a new general
+Bochner theorem.
+
+For the literal frozen-high first-kick candidate, the economical proof order
+is coordinatewise: establish joint continuity of the four scalar
+`populationGradient` coordinates in `(environment, high)` using
+`continuous_parametric_integral_of_continuous`, assemble the finite updated
+parameter fields, and apply the preceding compact-source lifting to each
+outer-feature coordinate before taking the finite synthesis.  This avoids
+inventing topology on the bare `FixedParameters` and `TrainableParameters`
+records.  It is an implementation plan, not a completed measurability proof:
+the needed joint continuity of the post-kick coordinate integrands and the
+final `Lp` equality bridge remain to be formalized.
+
+### Implemented next: reusable parametric source regularity primitives
+
+The planned compact-source route is now implemented in three reusable layers.
+
+* `ParametricL2Icc.lean` constructs a continuous and measurable map into
+  `Lp ℝ 2 normalizedIntervalMeasure` from a jointly continuous field on
+  `P × [-1,1]`.  It uses exactly the compact-open curry, clamped bounded
+  continuous extension, and Mathlib `toLp` composition described above.  A
+  support-based theorem identifies its representative almost everywhere with
+  any supplied global field that agrees on the source interval.
+* `ParametricNormalizedIntervalIntegral.lean` proves the corresponding scalar
+  statement for normalized population integrals.  Thus later proofs need not
+  repeat the `Icc` restriction and support transport around each integral.
+* `InitializationDecodedJointRegularity.lean` works directly with a
+  continuous map into the finite initialization-coordinate space, avoiding
+  topology on parameter records.  It proves joint continuity of decoded
+  inner/outer/network/residual/tangent fields and then each of the four scalar
+  `populationGradient` coordinates by the new integral lemma.
+
+This removes the generic topological and compact-source integration work from
+the literal frozen-high candidate.  Still open is the final specialization:
+prove continuity of the frozen-high coordinate sample, package the four
+updated coordinates into the synthetic post-kick sample, and use the new
+`Lp` lift to identify the resulting finite outer-feature synthesis with the
+candidate feature map.  The covariance comparison and a polylogarithmic
+effective-dimension estimate remain separate analytic obligations.
+
+Static hygiene passed for these modules (no `sorry`/`admit`, no Lean source
+line over 100 characters, and clean whitespace).  The Lean source total is
+now **140,017** lines.  Consistently with the implementation-first checkpoint,
+no Lean/Lake compiler verification or axiom audit has been run; later checks
+must be confined to these edited files and their direct dependencies.
+
+### Implemented next: literal frozen-high candidate measurability
+
+`InitializationFrozenHighScalarContinuity.lean` completes the postponed
+specialization of the new compact-source route.  It proves that the literal
+frozen-high sample is continuous in its non-amplitude environment and exposed
+strict-high Euclidean amplitude; derives continuity of all four coordinates
+of the exact simultaneous population-gradient update; and obtains joint
+continuity of every fixed-source scalar representative of the frozen-high
+post-kick feature synthesis.
+
+The module then applies `ParametricL2Icc` and proves, by an almost-everywhere
+representative equality, that this lifted field is exactly
+`initializationPostFirstKickStrictReferenceCandidateFeatureMap` applied to
+the fixed complementary source vector.  Therefore the actual candidate is
+jointly continuous and Borel measurable in its conditioning pair.  No
+`Lp`-valued measurability assumption remains.
+
+`InitializationPostKickStrictReferenceCandidateDimensionWidth.lean` now
+offers `initializationPostFirstKickStrictReferenceConditionOfCandidate_of_width_of_comparison`,
+which installs both the literal measurability theorem and the generic
+finite-source bound `effectiveDimension <= n`.  In that coarse structural
+version, the **only** explicit input is the shellwise covariance comparison.
+This does not yet meet the manuscript's polylogarithmic effective-dimension
+scale, and it does not prove the covariance comparison itself; those are now
+the two clean remaining analytic estimates in the strict-reference branch.
+
+Targeted static hygiene passed for the five parametric/frozen-high modules and
+the modified wrapper (no `sorry`/`admit`, no Lean source line over 100
+characters, clean whitespace).  The Lean source total is now **140,421**
+lines.  Compiler and axiom verification remain intentionally deferred under
+the active implementation-first instruction.
+
+### Implemented next: strict frozen-high covariance reduction
+
+The post-kick comparison is now reduced to an exact scalar stability problem,
+without a remaining fixed-parameter or operator-level interface.
+
+* `InitializationPostKickStrictFrozenHighFixed.lean` proves that replacing an
+  initialization sample by the literal frozen-high sample preserves every
+  non-amplitude coordinate, its decoded fixed block, and its initial hidden
+  curve.  It also shows that the actual-minus-frozen post-kick hidden
+  coordinate is exactly `-eta` times the difference of the corresponding
+  hidden population-gradient score fields.
+* `InitializationPostKickStrictCovarianceReduction.lean` applies the existing
+  outer-feature Lipschitz and covariance perturbation theorems.  Given a
+  uniform post-kick hidden displacement `E` and a common outer-row bound
+  `sum_i |W_{ki}| <= L`, it proves the literal operator estimate
+  `||B_actual - B_frozen|| <= 2 * (L * E)`.
+
+Thus the remaining comparison input is no longer an opaque covariance claim:
+it is a shellwise bound for one explicit hidden-score difference.  The
+currently installed strict-complement energy shell is not sufficient for that
+purpose because its `tau * sqrt(n)` scale loses `sqrt(n)`.  The economical
+next analytic tail is instead a Hilbert--Schmidt estimate for the actual
+strict-complement source field, followed by conditional Gaussian
+concentration.  This is the same finite-rank/small-singular decomposition as
+the manuscript, and it avoids replacing the measurable actual projection by
+the non-measurable direct-Taylor threshold construction.
+
+Targeted static hygiene passed for both new reduction modules (no
+`sorry`/`admit`, no line over 100 characters, clean whitespace).  The Lean
+source total at this checkpoint is **140,702** lines.  No Lean/Lake compiler,
+LSP, or axiom verification has run in this implementation-first batch.
+
+### Implemented next: strict-complement Hilbert--Schmidt and score tail reductions
+
+Two independent source modules now close the deterministic part of the
+strict-reference comparison at the manuscript's correct scales.
+
+* `InitializationStrictComplementHilbertSchmidtReduction.lean` defines the
+  coordinate Hilbert--Schmidt norm for a map from the finite Euclidean
+  amplitude space.  It proves that right composition by the actual measurable
+  strict-complement projection is contractive for this norm, then proves
+  ```text
+  HS(L o Q) <= rho + tau * sqrt((r + 1) * (M + 1)).
+  ```
+  Here `L` is the literal source field, `Q` is the actual strict complement,
+  and the only remaining premise is the unprojected ambient tail
+  `HS(L - C) <= rho` for the true Legendre compression `C`.  Thus neither the
+  source width nor an unproved projection substitution appears in this step.
+* `InitializationFirstKickScoreComplementDifference.lean` expands the exact
+  nonlinear point score for `a_high + a_complement` into four literal terms.
+  Kernel multiplication followed by `L²` Cauchy--Schwarz gives
+  ```text
+  |Z(a_high + a_complement) - Z(a_high)|
+    <= 2 * E * (D + 2 * H + E).
+  ```
+  The module specializes this at the literal measurable strict-high split and
+  `etaKick`, yielding the actual-versus-frozen post-kick hidden-coordinate
+  error
+  ```text
+  sqrt(r) * |expansion| * (2 * E * (D + 2 * H + E)).
+  ```
+
+Combined with the preceding outer-row covariance reduction, these theorems
+give the explicit operator error
+```text
+2 * L * sqrt(r) * |expansion| * (2 * E * (D + 2 * H + E)).
+```
+on any shell carrying the row bound and the three source-field bounds.  The
+remaining analytic task is consequently precise: establish the ambient
+columnwise Hilbert--Schmidt Legendre tail `HS(L - C) <= rho`, and apply the
+existing conditional Gaussian framework to obtain a polylogarithmic `E` for
+the strict complement (along with compatible `D`, `H`, and outer-row shell
+bounds).  The coarse energy shell is deliberately not used because it pays
+an avoidable `sqrt(n)` factor.
+
+Static hygiene passed for all four strict-reference reduction modules (no
+`sorry`/`admit`/axiom or debug directives, no line over 100 characters, and
+clean whitespace).  The Lean source total is now **141,651** lines.  As
+requested, no Lean/Lake compiler, LSP, or axiom audit has been run; later
+verification must be confined to these changed files and direct dependencies.
+
+### Implemented next: economical strict-complement analytic and conditional tail
+
+The strict-reference route now has one canonical finite-width tail chain.
+The coarse full-entry and row-energy variants were deliberately not retained:
+the coordinatewise radius-seven mesh route has the smaller response factor
+and is the one that can plausibly meet the manuscript's logarithmic ledger.
+
+* `InitializationSourceDirectTaylorHilbertSchmidtTail.lean` removes the last
+  abstract ambient-tail premise.  It identifies the actual direct-Taylor
+  column sum exactly, transfers it through the true shifted-Legendre best
+  compression, and proves that the strict complement is bounded by the
+  literal smooth-core `H^10` Hilbert--Schmidt tail plus
+  `tau * sqrt ((r + 1) * (M + 1))`.
+* `InitializationMeshResolvedStrictComplementH10Tail.lean` feeds that result
+  through the existing coordinatewise full-hidden Cauchy event, deterministic
+  mesh-resolution certificate, and mesh-resolved degree certificate.  On the
+  literal event it yields
+  ```text
+  HS(L o Q) <= tolerance + tau * sqrt ((r + 1) * (M + 1)),
+  ```
+  where `Q` is the measurable actual strict complement.  It does not replace
+  `Q` by a nonmeasurable direct-Taylor projection.
+* `InitializationActualStrictComplementSourceFiberMarkovTail.lean` proves the
+  reusable exact identity
+  ```text
+  E ||T xi||^2 = (1/3) HS(T)^2
+  ```
+  for any deterministic finite source map and the standardized initialized
+  Gaussian amplitude.  Markov then gives the dimension-free tail
+  `(1/3) rho^2 / radius^2` from `HS(T) <= rho`.  The same bound is transported
+  to every literal `(environment, high-amplitude)` strict-complement fiber;
+  no ambient `n`-coordinate Chernoff product is paid.
+* `InitializationMeshResolvedStrictComplementFiberTail.lean` composes the
+  preceding two facts.  Thus the actual conditional complement source field
+  has the displayed Markov tail with
+  `rho = tolerance + tau * sqrt ((r + 1) * (M + 1))` on the mesh-resolved
+  Cauchy event.
+
+This closes the deterministic/conditional **form** of the missing analytic
+tail.  The remaining analytic work is quantitative and explicit: prove a
+joint width-scale calibration for the coordinatewise mesh event (its failure
+budget, mesh resolution, and phase bound), prove that its named degree is a
+power of `log n`, and choose `tolerance`, `tau`, and `radius` so the Markov
+charge is inverse-logarithmic.  The still-separate strict-reference inputs
+are polylogarithmic effective dimension and compatible high/residual/outer-row
+shell bounds before the existing entry-to-descent bridge can be applied.
+
+Targeted static hygiene passed for this source-only batch: clean whitespace
+and no placeholders, axioms, or debug directives.  Two calls retain existing
+unbreakable declaration identifiers longer than 100 columns.  The Lean source
+total is now **142,414** lines.  As requested, no Lean/Lake compiler, LSP, or
+axiom audit has run; subsequent verification is limited to these changed
+files and direct imports.
+
+### Implemented next: Hilbert--Schmidt effective-dimension reduction
+
+`FiniteSourceRidgeEffectiveDimensionHilbertSchmidt.lean` proves the finite
+source resolvent identity and the economical standard estimate
+```text
+d_eff(T, mu) <= ||T||_HS^2 / mu.
+```
+`InitializationPostKickStrictReferenceCandidateHilbertSchmidt.lean` applies
+it to the literal frozen-high post-kick candidate, and
+`InitializationPostKickStrictReferenceCertificateHilbertSchmidt.lean` feeds
+that result directly into the paired general-`delta` certificate.  Thus the
+former effective-dimension interface has been reduced to one uniform
+Hilbert--Schmidt envelope for the actual candidate feature map.
+
+That envelope is still an essential analytic estimate: the universal source
+width bound is not a substitute for it.  The strict-reference support batch
+now comprises 40 modules and **4,609** source lines.  Static hygiene only has
+run; Lean/Lake/LSP verification and any commit remain deferred until the
+requested targeted verification phase.
+
+### Implemented next: normalized candidate closes effective dimension
+
+The previous Hilbert--Schmidt interface can now be discharged rather than
+left analytic.  `InitializationPostKickStrictReferenceCandidateHilbertSchmidtBound.lean`
+uses the existing fact that every outer sine feature has normalized `L²` norm
+at most one.  Since the candidate source synthesis has the exact
+`n^{-1/2}` normalization, its coordinate Hilbert--Schmidt norm is at most
+one at every nonzero width.  Therefore its ridge effective dimension is at
+most `mu^{-1}`.  The specialization
+`InitializationPostKickStrictReferenceCertificateNormalized.lean` feeds this
+uniform estimate into the literal general-`delta` certificate, eliminating
+the former effective-dimension premise completely.
+
+The remaining strict-reference requirements are now genuinely different:
+the cutoff/rank/degree scale inequalities and the literal post-kick
+covariance comparison must still be established at the manuscript's selected
+parameters, then connected to the positive finite-width reference margin and
+stopped dynamics.  The strict-reference support batch now has 42 modules and
+**4,731** source lines.  Only static hygiene has run; no compiler, LSP, axiom
+audit, commit, or push has occurred.
+
+### Implemented next: fully split strict-reference certificate
+
+`InitializationPostKickStrictReferenceCertificateScaleSplit.lean` composes
+the normalized-candidate certificate with the existing split-scale algebra.
+It removes both the raw Hilbert--Schmidt-scale hypothesis and the
+effective-dimension hypothesis from the strict-reference certificate.  The
+strict-complement tail now asks only for the explicit Taylor-tolerance,
+cutoff, rank, and degree schedule inequalities; the separate full-entry
+threshold calibration remains intentionally visible in its failure charge.
+
+Consequently, no further conditional-Gaussian or effective-dimension
+bookkeeping is needed on this branch.  The remaining work is quantitative and
+global: prove the four schedule bounds and the full-entry failure budget at a
+common logarithmic choice, then connect the resulting certificate to the
+positive finite-width reference margin and stopped-dynamics closure.  The
+strict-reference support batch is 43 modules and **4,773** source lines.
+Static hygiene only has run; Lean verification, commits, and publication are
+still deferred by the active implementation-first instruction.
+
+### Implemented next: calibrated strict-complement fiber-tail ledger
+
+The strict-complement tail now consumes the existing finite-event ledger
+directly, instead of requiring a separate probability interface.
+
+* `InitializationTailCalibratedStrictComplementFiberMarkovTail.lean` unfolds
+  membership in the radius-seven tail-calibrated event and feeds its existing
+  mesh and degree certificates to the actual strict-complement fiber Markov
+  theorem.  Its general-`delta` specialization installs the canonical mesh
+  resolution and reuses the existing general-`delta` degree certificate.
+* `InitializationHalfProbabilityStrictComplementFiberMarkovTail.lean`
+  combines the existing half-probability event at its named logarithmic degree
+  with that fiber result.  Thus a single theorem gives the event's lower
+  probability and the conditional source-field tail on every one of its
+  environment samples.  This is a finite event-and-fiber statement, not an
+  unconditional tail probability.
+* `InitializationStrictComplementMarkovTailRate.lean` provides the scalar
+  end of the ledger.  If the explicit HS scale is bounded by
+  `(log n)^A`, then the selected radius `(log n)^(A + D + 1)` makes the
+  Markov charge at most `(log n)^(-D)`.  The HS-scale premise deliberately
+  remains explicit: this module neither claims a polylogarithmic degree nor
+  makes an unsupported width calibration.
+* `InitializationNonAmplitudeLiftMeasurable.lean` records measurability of
+  the canonical representative of a non-amplitude environment.  It is a
+  necessary primitive for placing environment-only analytic events on the
+  base of the conditional strict-complement kernel.
+
+### Implemented next: global actual strict-complement source tail
+
+The preceding structural gap is now closed.  The actual strict-complement
+source tail is a measurable initialization event, not just a fiberwise
+statement.
+
+* `InitializationSourceHilbertBasisMeasurability.lean` and
+  `InitializationSourceHilbertJointMeasurability.lean` build measurability of
+  the literal normalized source Hilbert map from compact `L²` lifts and its
+  finite Euclidean basis expansion.
+* `InitializationActualStrictComplementSourceHSEventMeasurable.lean` makes
+  the actual environment-level inequality `HS(L o Q) <= rho` measurable;
+  this uses the measurable continuous strict cutoff itself, not an abstract
+  spectral selector.
+* `InitializationActualStrictComplementSourceGlobalTail.lean` transports the
+  fiber Markov bound through the actual conditional kernel.  A raw good event
+  need only imply the environment HS condition; it need not be invariant under
+  high or complementary amplitudes.  Thus the tail is bounded by the raw
+  good-event complement plus its dimension-free Markov charge.
+* `InitializationMeshResolvedStrictComplementGlobalTail.lean` and
+  `InitializationTailCalibratedStrictComplementGlobalTail.lean` apply that
+  transport to the literal mesh event and its named calibrated version.
+  `InitializationComplexDiskLatticeFullHiddenOuterFeatureGoodEventMeasurable.lean`
+  supplies the finite-event Borel proof needed to turn the existing real lower
+  probability ledger into the corresponding ENNReal complement charge.
+* `InitializationHalfProbabilityStrictComplementGlobalTail.lean` consequently
+  proves an actual initialization-measure tail at the existing half-probability
+  logarithmic degree.  Its right side is `1/2` plus the displayed Markov
+  charge; it is an unconditional finite-width tail statement, but not yet the
+  manuscript's high-probability inverse-log regime.
+* `InitializationTailCalibratedStrictComplementGlobalTailRate.lean` lifts the
+  scalar inverse-log calculation to the global tail: from an explicit
+  logarithmic HS-scale premise it yields mesh-event failure plus
+  `(log n)^(-D)` at the selected radius.
+* `InitializationGeneralDeltaStrictComplementGlobalTail.lean` attaches the
+  existing general-`delta` mesh ledger at its named log degree, yielding the
+  actual tail charge `2 * delta` plus Markov.  Its polynomial-width
+  specialization installs `delta = n^(-q)`, while
+  `InitializationGeneralDeltaStrictComplementGlobalTailRate.lean` gives the
+  fully assembled conditional scalar form
+  `2 * delta + (log n)^(-tailD)`.
+* `InitializationGeneralDeltaStrictComplementGlobalTailScaleSplit.lean`
+  records the minimal two-budget interface for the last scale calculation:
+  if the direct-Taylor tolerance and the cutoff contribution each use at most
+  half of `(log n)^A`, their sum supplies the global
+  `2 * delta + (log n)^(-tailD)` tail.  Its exponent form further reduces the
+  cutoff bound to a log-power bound for `tau`, a log-power bound for the
+  square root of the rank-degree dimension, and one exponent comparison.
+  It also derives that square-root bound directly from separate log-power
+  rank and degree estimates.  It does not assert those scale inequalities;
+  deriving them from the manuscript rank, cutoff, and degree schedules is
+  precisely the remaining analytic-scale task.
+* `InitializationPostKickStrictReferenceConditionSourceBounds.lean` feeds
+  the literal strict-complement high and global-tail bounds directly into the
+  frozen-high candidate constructor.  It replaces the former opaque
+  shellwise covariance-comparison premise with the exact residual, high-field,
+  complement-field, and outer-row bounds, producing the deterministic error
+  `2 * L * sqrt(r) * |expansion| * 2 * E * (D + 2 * H + E)`.  The separate
+  effective-dimension input remains explicit, as it must until its
+  polylogarithmic estimate is proved.
+* `InitializationActualStrictHighSourceTail.lean` shows that the literal
+  strict-high source field needs no separate Gaussian concentration: the
+  actual cutoff splitting makes it at most the full source field plus the
+  strict-complement field.  Its tail is therefore bounded by the existing
+  full-source and strict-complement tails.  The companion
+  `InitializationPostKickStrictReferenceConditionTailBounds.lean` feeds the
+  exclusions of exactly those two tail events into the frozen-high reference
+  condition, eliminating its former independent high-field premise.
+* `InitializationGeneralDeltaStrictHighSourceTail.lean` makes this reduction
+  quantitative at the general mesh budget: at the sum of the existing source
+  and complement radii, the literal high-field tail has charge
+  `(log n)^(-sourceD) + 2 * delta + (log n)^(-tailD)`.  Its source-output
+  norm measurability is now derived from the compact `L²` source map, so this
+  global high-tail statement has no remaining measurability interface.
+* `InitializationResidualOffsetL2FullEntry.lean` identifies the score-side
+  and residual-side amplitude-free `L²` offsets, allowing the existing
+  full-entry residual estimate `B + coefficientSum` to serve the strict-score
+  comparison.  `InitializationPostKickStrictReferenceConditionFullEntryTailBounds.lean`
+  then also obtains its outer-row ℓ¹ envelope from full entry, so a shell
+  contained in full entry and outside the two literal source tails installs
+  the frozen-high covariance condition without separate residual, high-field,
+  or row assumptions.  Only the effective-dimension bound is still external.
+* `InitializationPostKickStrictReferenceGoodEvent.lean` names precisely that
+  common shell and proves its three-charge lower real-probability ledger from
+  any full-entry, full-source, and strict-complement tail bounds.  On this
+  literal event, the strict-reference covariance condition now has no
+  eventwise input beyond its effective-dimension estimate.  The remaining
+  probability task is to instantiate this generic ledger with the calibrated
+  full-entry and general-delta tail rates in one common exponent selection.
+
+The remaining analytic tail is now a scale-selection problem: choose the
+rank, cutoff, tolerance, and exponents so that
+`tolerance + tau * sqrt ((r + 1) * (M + 1))` is polylogarithmic at the
+already-named degree.  Event transport, its polynomial failure budget, and
+the inverse-log scalar conversion are no longer gaps.  The separate
+high-field, residual-offset, outer-row, effective-dimension, and
+stopped-dynamics estimates remain necessary before the certificate bridge can
+establish the manuscript theorem.
+
+No Lean/Lake compiler, LSP, or axiom audit has been run in this
+implementation-first phase.  A later checkpoint must verify only these new
+files and their direct imports before any commit.  Static source hygiene has
+been checked for the thirty-four current strict-reference modules: there are
+no placeholders, axioms, debug directives, or whitespace errors.  The only
+over-100-column source lines are six references to pre-existing declaration
+names or import paths that cannot be split.  These modules comprise **4,184** Lean source
+lines; the mixed-worktree total is intentionally not used as a progress
+metric.
+
+### Implemented next: concrete strict-reference probability ledger
+
+`InitializationPostKickStrictReferenceGoodEventRate.lean` now instantiates
+the literal three-charge shell directly.  At a general mesh failure budget it
+combines the existing full-entry Gaussian charge, ordinary source-output
+inverse-log charge, and strict-complement charge into
+```text
+1 - (fullEntryFailure + (log n)^(-sourceD)
+       + 2 delta + (log n)^(-tailD))
+```
+for `initializationPostKickStrictReferenceGoodEvent`.  The ENNReal
+strict-complement rate is converted to a real-measure charge locally, so the
+generic intersection ledger stays reusable and no independence is asserted.
+
+This eliminates the prior bookkeeping-only rate-instantiation gap.  The
+remaining strict-reference work is genuinely quantitative: derive the
+polylogarithmic cutoff/rank/degree scale, prove the effective-dimension bound,
+and connect the resulting covariance condition to the positive finite-width
+reference margin and stopped-dynamics certificate.  This new source-only
+module has 89 lines; the current strict-reference batch is 35 modules and
+**4,273** lines.  Static hygiene only has run: no Lean/Lake compiler, LSP, or
+axiom audit has been invoked, and any future checkpoint must verify these
+edited modules and their direct imports before a commit.
+
+### Implemented next: strict-reference split-scale ledger
+
+`InitializationPostKickStrictReferenceGoodEventScaleSplit.lean` removes the
+last duplicated scale premise from the common-shell probability theorem.  It
+uses the existing split-budget algebra to derive the required
+Hilbert--Schmidt scale from four visible schedule bounds: Taylor tolerance,
+cutoff, rank, and direct-Taylor degree.  The resulting good-event theorem has
+the same three-charge probability lower bound and no raw `rho` or aggregate
+scale hypothesis.
+
+This is the economical stopping point for the tail ledger: the outstanding
+work is to prove those four schedule inequalities from the manuscript's
+chosen parameters, not to add another event split.  The strict-reference
+batch is now 36 modules and **4,334** source lines.  This remains
+implementation-only work; verification is still intentionally limited to a
+future targeted pass over edited files and their direct imports.
+
+### Implemented next: paired strict-reference certificate
+
+`InitializationPostKickStrictReferenceCertificate.lean` packages the two
+outputs required by the downstream conditional-Gaussian argument: the literal
+frozen-high strict-reference condition and a lower real probability for its
+same shell.  Its general-`delta` constructor internalizes the full-entry,
+source-output, and strict-complement charges, together with every pointwise
+shell bound supplied by the event.  It deliberately leaves visible only the
+uniform effective-dimension estimate and the strict-complement scale bound;
+neither is inferred from finite-dimensionality alone.
+
+The strict-reference batch is now 37 modules and **4,429** source lines.  All
+new material remains source-only and unverified under the implementation-first
+instruction; no commit is eligible before a targeted Lean check of changed
+files and direct imports.
+
+### Implemented next: shared-quantile full-entry Gaussian calibration
+
+`InitializationFullEntryGaussianBudgetCalibration.lean` closes the finite
+coordinate-union part of the full-entry probability ledger economically.  It
+counts the exact charged scalar Gaussian tails, gives every trainable tail and
+every outer-weight tail the same `delta / count` share, and proves that the
+literal `fullEntryGaussianFailureBudget` is at most `delta`.  Consequently
+the actual `fullEntryEvent` has real probability at least `1 - delta` at the
+named square-root-log thresholds.
+
+This is deliberately only a finite Gaussian calibration.  It removes no
+deterministic envelope requirement: the selected thresholds still must be
+shown compatible with the post-kick covariance margin and stopped-dynamics
+estimates.  The subsequent zero-cutoff specialization also makes a separate
+strict cutoff/rank scale unnecessary.  The new module has 143 source lines.
+Static hygiene has passed; Lean/Lake/LSP verification, axiom auditing,
+commits, and publication remain deferred until the requested targeted
+verification phase.
+
+### Implemented next: zero-cutoff logarithmic strict-reference certificate
+
+The tail ledger no longer needs a separate rank-degree calibration.  The
+new modules make the following economical, literal specialization:
+
+* `InitializationGeneralDeltaStrictComplementGlobalTailZeroCutoff.lean`
+  observes that `tau = 0` makes the strict-complement Hilbert--Schmidt scale
+  exactly the Taylor tolerance, removing cutoff, rank, degree, and exponent
+  premises from that tail calculation.
+* `InitializationPostKickStrictReferenceCertificateZeroCutoff.lean` carries
+  the same specialization through the normalized strict-reference certificate.
+* `InitializationPostKickStrictReferenceGoodEventSharedQuantile.lean` and
+  `InitializationPostKickStrictReferenceCertificateSharedQuantile.lean`
+  replace the expanded full-entry union charge by the named shared quantile.
+* `InitializationPostKickStrictReferenceCertificateLogarithmic.lean` chooses
+  all finite tail budgets as the same inverse logarithmic quantity and the
+  Taylor tolerance as an inverse log power.  Thus the final strict-reference
+  certificate has no rank, degree, cutoff, raw HS-scale, or
+  effective-dimension premise.
+
+This is a structural simplification, not a proof of the paper theorem.  A
+zero cutoff remains valid in the existing finite-split interface, but it does
+not establish the essential target-aligned positive reference covariance
+margin.  That margin must control the actual post-kick residual, and the
+resulting entry PL field must then be propagated through a stopped path.
+
+### Implemented next: target-local post-kick covariance-to-PL bridge
+
+`InitializationPostKickStrictReferenceCovarianceMargin.lean` defines the
+literal sample-level finite-source reference covariance selected by a
+strict-reference certificate.  It applies the existing operator-norm
+perturbation lemma at one vector and then the output-covariance PL bridge.
+Consequently, on the certificate shell, a lower reference quadratic margin
+only at the exact post-kick residual yields the concrete first-kick
+population-gradient PL inequality with coefficient
+`2 * (margin - covarianceError)`.
+
+This avoids the incorrect stronger demand for coercivity over all ambient
+`L²`; a finite-rank reference cannot provide that.  The remaining analytic
+obligation is now explicit: construct a positive, high-probability,
+target-aligned reference margin for this literal frozen-high candidate, and
+then establish a ballwise/stopped-path version for later iterates.  The seven
+new modules in this extension comprise **574** source lines; relative to the
+43-module, 4,773-line strict-reference batch, the support now totals **50
+modules and 5,347 source lines**.  Static hygiene only has run.  Lean/Lake
+verification, axiom auditing, commits, and pushes remain intentionally
+deferred until the requested targeted verification phase.
+
+### Implemented next: literal post-kick ridge transfer
+
+The preceding covariance-margin route is not the manuscript's target-control
+mechanism.  The manuscript instead bounds a target ridge resolvent and then
+uses it in its low-residual filter estimate.  Two source-only modules now
+expose the exact finite-rank part of that route at the literal post-first-kick
+network:
+
+* `InitializationPostKickActualFeatureMap.lean` gives the actual post-kick
+  output covariance its normalized Euclidean source map, proves the exact
+  covariance identity, and reuses the standard positive-ridge inverse and
+  Woodbury formulas.
+* `InitializationPostKickStrictReferenceRidgeTransfer.lean` uses the existing
+  real-Hilbert inverse-order theorem to transfer the half-ridge resolvent of
+  the selected frozen-high reference map to the actual post-kick covariance
+  whenever the certificate's covariance error is at most `mu / 2`.  A literal
+  reconstruction `v = C_ref h + remainder` then gives the concrete actual
+  ridge-energy bound by the existing finite-rank parametrix lemma.
+
+This closes only deterministic operator plumbing; it does not introduce a
+new analytic assumption.  The genuine next theorem is a uniform frozen-high
+post-kick target parametrix/reconstruction on `span {1, g}`, together with
+the shell geometry and empirical-to-population covariance comparison that
+prove its hypotheses.  The manuscript's compact low-spectral filter has not
+yet been formalized; an economical rational-ridge-filter alternative is being
+examined separately and must still be shown compatible with stopped dynamics.
+These two modules add **246** Lean source lines.  Static hygiene only has
+run: Lean/Lake/LSP verification, axiom auditing, commits, and pushes remain
+deferred until the requested targeted verification phase.
+
+### Implemented next: rational ridge filter and compactified post-kick chord
+
+Two economical deterministic bridges now replace two former structural
+interfaces without treating either as an analytic conclusion.
+
+* `PositiveRidgeLowFilter.lean` proves, for every positive self-adjoint
+  operator, that the rational low filter `mu * (K + mu I)^(-1)` has norm
+  controlled by its ridge quadratic form and that its complement has a
+  `mu`-scale energy lower bound.  A relative low-filter bound consequently
+  gives a relative high-pass energy bound.
+* `PositiveRidgeFiniteRankBridge.lean` identifies this filter with the exact
+  finite-source covariance resolvent already used by the literal post-kick
+  network.  Hence the preceding abstract inequalities apply without an
+  infinite-dimensional eigenbasis or a new functional-calculus assumption.
+* `InitializationPostKickStrictReferenceRationalFilter.lean` composes the
+  strict-reference reconstruction transfer with that finite-rank filter.  It
+  yields a literal first-kick output-covariance PL inequality from a relative
+  rational-low-filter estimate at the actual post-kick residual.
+* `InitializationCompactifiedPostKickHiddenCurve.lean` supplies the missing
+  exact compactified identity
+  `Delta Theta_post = Delta Theta_initial + Delta D`, including the diagonal
+  derivative branch, and then rewrites `Delta D` by the existing score chart.
+
+The rational filter is an economical alternative to the manuscript's compact
+spectral selector, not a silent replacement of its stopped-path argument:
+its propagation and compatibility with the later trajectory still require a
+proof.  Likewise, the compactified identity is only the prerequisite for the
+actual frozen-high `H10/C8` comparison and the uniform compactified score
+lower bound needed to establish the shell.  The six source-only modules in
+this ridge/compactified extension total **902** lines.  Static hygiene has
+passed; Lean/Lake/LSP verification, axiom auditing, commits, and pushes remain
+deferred until the requested targeted verification phase.
+
+### Implemented next: compactified score-to-hidden-chord energy bridge
+
+`InitializationPostKickCompactifiedScoreEnergy.lean` now makes the exact
+first-kick geometry usable at the finite-row norm level.  It packages the
+compactified hidden chord as a Euclidean vector and proves, for the literal
+simultaneous update,
+\[
+ \Delta\Theta_1=\Delta\Theta_0-\sqrt r\,\Lambda Z_q.
+\]
+It also proves the exact norm identity for the chord displacement and the
+triangle-inequality lower transfer from the compactified score norm to the
+post-kick chord norm, paying only the initialized-chord norm.  This closes
+the deterministic score-to-shell-geometric bridge for the `C^0` compactified
+chord; it neither supplies the required uniform score lower bound nor the
+`H^{10}/C^8` control needed for the full shell.
+
+The new source-only module is **124** Lean lines.  It is deliberately separate
+from the analytic frozen-high comparison: that remaining comparison must
+control the actual-minus-reference compactified score in derivatives through
+order eight, not merely restate a pointwise covariance condition.  Static
+hygiene only has run; Lean/Lake/LSP verification, axiom auditing, commits, and
+pushes remain deferred until the requested targeted verification phase.
+
+The adjacent source-only module
+`InitializationCompactifiedScoreComplementBridge.lean` adds **94** lines of
+the exact actual-versus-frozen-high score algebra.  For a literal amplitude
+split `a_high + a_complement`, it identifies their compactified-score
+difference with the complement's compactified source-linear response plus the
+difference of the two displayed quadratic remainders.  Its Euclidean-row form
+composes directly with the score-to-hidden-chord bridge.  Hence the next
+quantitative theorem has a sharply delimited target: an `H^{10}` bound for
+those two terms after the strict projection.  The existing strict-complement
+Hilbert--Schmidt tail is relevant to its linear term but does not by itself
+bound this nonlinear compactified score expression.
+
+`InitializationCompactifiedNonlinearScoreDecomposition.lean` adds a further
+**188** lines that identify the compactified quadratic remainder with the
+genuine divided-difference chart of the point quadratic remainder, including
+the diagonal derivative-kernel branch.  Thus the full physical point-score
+divided difference is now exactly a compactified source-linear term plus that
+literal nonlinear chart.  This rules out an invalid off-diagonal-only shortcut
+at the diagonal, but it does not supply the uniform derivative estimates.
+
+Together, this compactified score/chord extension is **406** source lines
+after the preceding 902-line ridge/compactified batch.  All of it remains
+source-only pending the requested targeted verification phase.
+
+`InitializationCompactifiedQuadraticRemainderDifferenceBound.lean` adds
+**137** source lines of complement-sensitive nonlinear control.  It expands
+the quadratic remainder difference into its three exact bilinear terms and
+bounds each by an unweighted first-block `ell¹` norm times a weighted
+second-block `ell¹` norm.  In particular, this error now vanishes exactly
+when the strict complement vanishes; the older whole-remainder estimate did
+not record that fact.  This is the required `C^0` nonlinear input to the
+frozen-high comparison.  The genuinely remaining analytic work is its
+uniform derivative-through-order-eight analogue (or an economically stronger
+`H^{10}` estimate) compatible with the strict-complement source tail.
+
+The compactified-score/chord work introduced in this pass totals **543**
+source lines.  It is still source-only: no Lean/Lake/LSP check, axiom audit,
+commit, or push has been performed under the implementation-first instruction.
+
+### Implemented next: literal smooth representative for the finite compression
+
+`InitializationShiftedLegendreSmoothRepresentative.lean` resolves a precise
+typing obstruction in the genuine `H^10/C^8` route.  The literal
+shifted-Legendre compression was an orthogonal projection into a finite
+normalized-`L^2` Hilbert subspace.  An arbitrary `L^2` element has no
+pointwise value or derivative, so a later Sobolev or derivative comparison
+could not legitimately be stated directly for that projected field.
+
+The new module defines the normalized `L^2` representative selected by a
+componentwise `C^{10}` function, proves that the concrete shifted-Legendre
+generators have precisely their existing polynomial representatives, and
+shows closure under Hilbert-field addition and scalar multiplication.  A
+literal `Submodule.span_induction` then proves that **every** element of the
+existing finite shifted-Legendre Hilbert subspace has a componentwise
+`C^{10}` representative.  In particular, the actual
+`initialShiftedLegendreL2HilbertCompression` and its standardized Euclidean
+form used by the literal singular-value split now have such representatives;
+this is not a replacement projection and introduces no analytic hypothesis.
+
+This makes the next estimate well-posed: bound the finite projection's
+representative in `H^{10}` (or directly in derivatives through order eight)
+from its finite coefficients, then combine it with the already explicit
+strict-complement Taylor tail.  It does **not** prove the required finite
+coefficient estimate, an `H^{10} -> C^8` embedding, a covariance margin, or
+the stopped-path transport.
+
+the active implementation-first instruction no Lean/Lake/LSP check, axiom
+audit, commit, or push has been performed.
+
+### Implemented next: scale-stable compactified quadratic complement bound
+
+The preceding `ell¹` expansion was exact but not economical: its coefficient
+envelope can lose a width factor even when the actual source fields are small
+in `L²`.  `InitializationCompactifiedQuadraticRemainderL2Bound.lean` now
+uses the existing output/hidden-response `L²` source components directly.
+It represents the compactified quadratic remainder as their kernel-weighted
+product, expands the high-plus-complement difference into its three exact
+products, and applies the unit compactified-kernel bound and Cauchy--Schwarz.
+
+Consequently a high-field bound `H` and strict-complement bound `E` give the
+sharp deterministic nonlinear estimate `E * (2 * H + E)`.  Together with the
+already proved source-linear estimate `D * E`, the full **pointwise**
+compactified-score difference is bounded by
+`E * (D + 2 * H + E)`, with no coefficient `ell¹` premise.  The two reusable
+component estimates in `InitializationFirstKickScoreComplementDifference.lean`
+are now public, avoiding a duplicate source-field argument.
+
+This closes the artificial `C⁰` nonlinear-tail obstruction only.  It does
+not give derivative-through-order-eight control, a finite chart margin, a
+target-aligned post-kick covariance lower bound, a failure budget, or the
+stopped-GD transport required by the main theorem.  The new module has
+**357** source lines and remains unverified by design: only static hygiene
+has run under the active implementation-first instruction.
+The new module adds **162** source lines.  Static hygiene only has run; under
+the active implementation-first instruction no Lean/Lake/LSP check, axiom
+audit, commit, or push has been performed.
+
+### Implemented next: smooth-core `H^10` additive algebra
+
+`BoundedIntervalSobolev10Algebra.lean` supplies the exact missing algebra for
+the project’s finite smooth-core jet: the `H^10` jet of a sum is the sum of
+the two jets, and the corresponding `H^10` norm satisfies its literal
+triangle inequality.  The proof reuses Mathlib’s iterated-derivative
+additivity and `Lp` addition rather than treating the norm as an opaque
+functional.
+
+This is the coefficient-assembly step required after selecting the new smooth
+representative of the finite Legendre projection: a finite polynomial
+representative can now be estimated by adding its coefficientwise jets.  It
+does not yet prove a numerical coefficient-to-`H^10` bound or the one-
+dimensional `H^{10} -> C^8` inequality.  The latter remains a real, small
+analytic lemma: choose an anchor inside the normalized interval, use FTC and
+Hölder to control variation by the next derivative, and use the two adjacent
+jet coordinates.  It is not available as a directly reusable Mathlib result.
+
+The new module adds **86** source lines.  It is source-only and has only
+static hygiene under the active implementation-first instruction; no
+Lean/Lake/LSP check, axiom audit, commit, or push has been performed.
+
+### Implemented next: literal finite coefficient synthesis for the actual compression
+
+The `C^10` representative result alone was insufficient for a genuine finite
+compression estimate: it established that a representative exists, but did
+not expose the coefficient vector from which its `H^10` norm can be bounded.
+The new source-only pair closes that finite-dimensional identification.
+
+* `InitializationShiftedLegendreH10Synthesis.lean` defines the scalar
+  shifted-Legendre synthesis and proves its exact `H^10` bound by the weighted
+  coefficient `l^1` sum of the individual polynomial-test norms.  It reuses
+  the new jet triangle inequality and the existing constant-multiple theorem.
+* `InitializationShiftedLegendreCoordinateSynthesis.lean` proves, by literal
+  span induction, that every component of the finite Hilbert subspace has
+  explicit shifted-Legendre coefficients.  In particular, the actual
+  standardized Euclidean compression has these coefficients, and each
+  component satisfies the preceding exact coefficientwise `H^10` bound.
+
+This is not an inverse-Legendre estimate: no bound yet relates the selected
+coefficient `l^1` norm to the compression's `L^2` norm, the strict-complement
+tail, or a source envelope.  Thus it makes the analytic target precise rather
+than silently replacing it.  The two modules add **257** source lines; with
+the smooth-core additive algebra, this is a **343**-line finite-jet/coefficient
+assembly batch.  Static hygiene only has run under the active
+implementation-first instruction; Lean/Lake/LSP verification, axiom audit,
+commit, and push remain deferred.
+
+### Parallel prerequisite work: exact compactified scores and conditional rows
+
+`InitializationCompactifiedNonlinearScoreDecomposition.lean` identifies the
+literal compactified point-score divided difference—including its derivative
+value on the diagonal—with its source-linear term plus the exact quadratic
+remainder chart.  This removes a representation mismatch in the point-score
+route; it provides neither an `H10` bound nor a probability estimate.
+
+`InitializationHiddenQuadraticPointKernelRowGramConditionalTailTransport.lean`
+transports a uniform fiberwise row-Gram event through the exact conditional
+law of the exposed outer-feature environment, including environment-dependent
+events.  It is now consumed by the existing literal point-score determinant
+tail.  The needed uniform fiber margin and the environment-complement charge
+remain explicit, so this does not yet furnish the strict-reference determinant
+charge used by the four-charge closure.
+
+These parallel modules have **188** and **167** source lines.  They passed
+scoped static hygiene only; Lean/Lake/LSP verification, axiom audit, commit,
+and push remain deferred.
+
+### Implemented next: `L²` compactified source-complement score bound
+
+`InitializationCompactifiedScoreComplementL2Bound.lean` replaces one part of
+the prospective `H^10/C^8` route with a smaller exact estimate.  On the
+unit-frequency event, a compactified kernel section has absolute value at most
+one.  Therefore its residual-weighted normalized-`L²` section has norm at
+most the amplitude-free residual norm, and the source-linear response to the
+actual strict complement is at most `D * E`, where `D` bounds that residual
+and `E` bounds the literal complementary source field.
+
+Combining this with the existing exact three-bilinear expansion yields a
+uniform pointwise compactified-score comparison: the only remaining nonlinear
+terms are the displayed high/complement and complement/complement weighted
+coefficient `ell¹` products.  Thus an eventual complement estimate need not
+first construct an inverse Legendre or generic Sobolev embedding just to
+control the linear score error.  It must still control those nonlinear
+coefficient products (or prove a genuinely stronger source norm bound), and
+must then supply the target-aligned covariance margin and stopped-path
+transport.
+
+The new module adds **114** source lines.  Static hygiene only has run under
+the active implementation-first instruction; Lean/Lake/LSP verification,
+axiom audit, commit, and push remain deferred.
+
+### Implemented next: smooth-core `H^10`-to-`C^8` embedding
+
+`BoundedIntervalSobolev10Embedding.lean` formalizes the elementary analytic
+sublemma on the smooth core: for every globally `C^10` scalar source field,
+each derivative of order `0, …, 8` is bounded pointwise on `[-1,1]` by three
+times its normalized bounded-interval `H^10` norm.  The proof uses a
+probability-space `L¹ ≤ L²` estimate to choose a low-norm anchor point, then
+the interval fundamental theorem of calculus and the successor derivative's
+normalized `L²` norm to control variation.  This avoids a weak-Sobolev
+completion construction and keeps the numerical constant explicit.
+
+This removes a genuine smooth-core regularity sublemma, but it does **not**
+turn the actual strict-complement source `L²` tail into an `H^10` field, nor
+does it differentiate the actual compactified score through order eight.
+Those remain the strict-tail analytic gap before this embedding can feed the
+frozen-high covariance comparison.  The module adds **153** source lines.
+Static hygiene only has run under the active implementation-first instruction;
+Lean/Lake/LSP verification, axiom audit, commit, and push remain deferred.
+the active implementation-first instruction no Lean/Lake/LSP check, axiom
+audit, commit, or push has been performed.
+
+### Implemented next: direct-Taylor `H^10` operator route
+
+`InitializationDirectTaylorH10Operator.lean` begins an economical alternate
+route around the unformalized quantitative inverse-Legendre inequality.  It
+defines the actual standardized direct Taylor map directly into the finite
+Hilbert sum of smooth-core `H^10` jets, together with the literal
+actual-minus-direct-Taylor remainder map in the same space.  At derivative
+order zero, the latter is proved to be exactly the already-used source-minus-
+direct-Taylor normalized-`L²` field operator, component by component.
+
+Most importantly, the new operator's Hilbert--Schmidt quantity is identified
+exactly with the existing direct-Taylor remainder `H^10` jet sum.  Thus the
+existing Cauchy/Taylor certificate is now genuinely an `H^10` operator-tail
+certificate rather than only a collection of scalar columns.  A future
+strict high/small/null cutoff can therefore be formed for this direct Taylor
+operator in its native `H^10` geometry; its small side has the required
+Sobolev control without lifting an `L²` Legendre projection through an inverse
+inequality.
+
+This does not yet replace the current measurable cutoff: the direct-Taylor
+operator still needs its finite-rank factorization, measurable Gram/cutoff,
+conditional Gaussian split, and connection to the frozen-high covariance
+comparison.  It removes the prior structural reason that those steps had to
+wait for a quantitative inverse-Legendre estimate.  The new module adds
+**247** source lines.  Static hygiene only has run under the active
+implementation-first instruction; Lean/Lake/LSP verification, axiom audit,
+commit, and push remain deferred.
+
+### Implemented next: direct-Taylor `H^10` finite-rank factorization
+
+`InitializationDirectTaylorH10FiniteRank.lean` now supplies the exact finite
+rank factorization that the direct `H^10` operator route needed.  It sends an
+affinely evaluated polynomial to its literal smooth-core jet, transports the
+existing shifted-Legendre degree-span theorem through that map, and injects
+the resulting scalar finite spaces into every output and hidden-response
+component.  The direct Taylor field column is then identified exactly with
+the sum of those component injections.
+
+Consequently the existing standardized direct-Taylor `H^10` source map now
+has a finite-subspace-valued version whose range has the explicit rank bound
+`(r + 1) * (M + 1)`.  This is the same dimension budget used by the old
+Legendre cutoff, but it is obtained in the native smooth-core geometry, so it
+does not require an inverse-Legendre inequality to interpret the small side
+in `H^10` or `C^8`.
+
+The factorization is only deterministic algebra.  The next required bridge is
+a measurable finite-coordinate Gram and spectral cutoff for this new
+subspace, followed by the conditional Gaussian split and a covariance/margin
+comparison with the frozen high field.  It does not itself prove a strict
+tail event, a probability bound, or stopped-GD transport.  The module adds
+**276** source lines and is deliberately source-only: static hygiene passed,
+while Lean/Lake/LSP verification, axiom audit, commit, and push remain
+deferred under the active implementation-first instruction.
+
+### Implemented next: direct-Taylor `H^10` Euclidean Gram
+
+`InitializationDirectTaylorH10EuclideanGram.lean` transports the newly
+finite-codomain direct `H^10` compression to the standard Euclidean amplitude
+domain and forms its literal `T†T` Gram operator.  The new Gram is symmetric
+and positive, has the same kernel as the smooth-core compression, and its
+quadratic form is exactly the squared smooth-core `H^10` norm.  Its range
+retains the explicit `(r + 1) * (M + 1)` budget.
+
+This is the precise finite Euclidean object on which the existing continuous
+positive-part/finite-matrix-selector cutoff machinery can be reused.  The
+remaining obstacle is now isolated to a measurable matrix representation of
+this `H^10` Gram from the environment-dependent Taylor coefficients.  The
+module now also records its exact standard-Euclidean matrix representation,
+including Hermitian positivity and the rank budget after conversion back to a
+matrix action.  Thus the continuous positive-part and finite-matrix-selector
+cutoff API has a literal input object once that entrywise measurability bridge
+is supplied.  No measurability claim, strict-cutoff event, conditional
+Gaussian law, covariance margin, or dynamics transport is asserted.  It adds
+**203** source lines and remains source-only: static hygiene passed;
+Lean/Lake/LSP verification, axiom audit, commit, and push remain deferred.
+
+### Implemented next: measurable direct-Taylor `H^10` Gram coordinates
+
+`InitializationDirectTaylorH10GramMeasurability.lean` supplies the previously
+missing finite-coordinate bridge.  It expands the smooth-core jet of every
+Taylor polynomial into its monomial jets, and expands each scalar direct-column
+Gram entry into a finite real sum of products of boundary Taylor coefficients
+and fixed monomial-jet inner products.  The project already proves those
+boundary coefficients measurable in the non-amplitude environment.
+
+The module then identifies the standard-basis matrix entry of the literal
+`H^10` `T†T` Gram with the finite sum over output/hidden components of those
+scalar entries.  It therefore gives an entrywise and matrix-valued
+measurability theorem for the actual direct-Taylor `H^10` Euclidean Gram.  No
+measurable structure is imposed on the infinite ambient jet field; only its
+fixed finite monomial inner products occur in the measurable formula.
+
+This removes the finite-coordinate measurability obstacle to applying the
+existing continuous positive-part and finite-matrix-selector cutoff machinery
+to the native `H^10` Gram.  Still absent are that specialized cutoff's
+deterministic estimates, its conditional Gaussian split, the comparison with
+the frozen-high covariance margin, and stopped-GD transport.  The module adds
+**261** source lines.  It is source-only: static hygiene passed, while
+Lean/Lake/LSP verification, axiom audit, commit, and push remain deferred.
+
+### Implemented next: measurable native-`H^10` strict cutoff
+
+`InitializationDirectTaylorH10SpectralCutoff.lean` applies the existing
+continuous positive-part construction to the now-measurable direct-Taylor
+`H^10` Gram matrix.  It uses the matrix hinge
+`(G - a I + |G - a I|) / 2` and the project's finite Gram selector, producing
+a measurable Euclidean orthogonal projection onto its range at every rank.
+
+At threshold `tau^2`, the module defines measurable strict-high and
+complement matrices.  Their images sum to the amplitude and are orthogonal;
+the equality eigenspace is deliberately retained in the complement.  Thus no
+measurable eigenspace basis and no random spectral-gap event are required for
+the Gaussian split to be formulated.
+
+The module now also transfers the positive-part order identities into the
+literal direct `H^10` compression: the strict-high image has the threshold
+lower bound and the complementary image has the weak `≤ tau` upper bound.
+For nonnegative `tau`, the latter is also exposed as an ordinary norm
+contraction, so downstream tail estimates need not repeatedly convert squared
+bounds. These are the deterministic estimates needed to use the same split in
+the smooth-core tail route. Its conditional Gaussian interface is now recorded
+below; the next substantive gap is the frozen-high covariance comparison. The
+module adds **388** source lines and is intentionally source-only: static
+hygiene passed, while Lean/Lake/LSP verification, axiom audit, commit, and
+push remain deferred.
+
+### Implemented next: native-`H^10` strict-split conditional complement law
+
+`InitializationDirectTaylorH10StrictGaussianConditional.lean` gives the
+conditional-probability interface for the measurable direct-Taylor `H^10`
+strict cutoff.  Conditional on the non-amplitude environment, it constructs
+the joint strict-high/complement Gaussian pair kernel.  Each fiber is exactly
+the pushforward of the standardized-amplitude law by the corresponding fixed
+orthogonal pair, and the two fiber coordinates are independent.
+
+Consequently, the module derives the complement's `HasCondDistrib` given the
+non-amplitude environment together with the strict-high amplitude.  This is
+the filtration needed by a later conditional tail estimate; it does not assert
+that tail bound, a post-kick covariance margin, a width/failure ledger, or any
+stopped-GD transport.  It adds **342** source lines and is source-only: static
+hygiene passed, while Lean/Lake/LSP verification, axiom audit, commit, and
+push remain deferred.
+
+### Implemented next: pointwise `C^8` direct-Taylor remainder envelope
+
+`InitializationDirectTaylorH10PointwiseTail.lean` connects the existing
+native smooth-core Taylor-remainder certificate to the already formalized
+local `H^10 -> C^8` embedding. For each standardized output or hidden-response
+column, every derivative of order `0, ..., 8` at a point of the source
+interval is at most three times its `H^10` remainder-jet norm. The same
+estimate is then assembled over all component/column pairs into a finite
+Hilbert--Schmidt pointwise derivative envelope. A Cauchy--Schwarz step also
+controls each amplitude-weighted remainder synthesis by the exact amplitude
+energy times that envelope.
+
+This is a genuine pointwise consequence of the direct analytic tail, but it
+is deliberately before the native strict-complement projection is applied.
+It therefore does not prove an actual complement `C^8` tail, derivative
+bounds for the compactified score, the frozen-high covariance margin, or
+stopped-GD transport. It adds **203**
+source lines and is source-only: static hygiene passed, while Lean/Lake/LSP
+verification, axiom audit, commit, and push remain deferred.
+
+### Implemented next: pointwise native-`H^10` strict-complement contraction
+
+`InitializationDirectTaylorH10PointwiseCompression.lean` identifies the
+literal finite Taylor synthesis in every output/response component with the
+corresponding coordinate of the native jet-valued direct-Taylor map. It uses
+finite-sum jet algebra, not an inverse-Legendre estimate. Applying the
+smooth-core embedding and the native cutoff contraction then gives a pointwise
+derivative-through-order-eight bound of
+`3 * tau * ||strictComplement xi||` for the direct Taylor part.
+
+Together with the preceding direct-Taylor remainder envelope, this supplies
+the two exact analytic pieces needed for a later triangle inequality on the
+actual source complement. It does not yet make that triangle identification,
+control the projected Gaussian norm at the required probability level, or
+prove the compactified-score derivative/covariance/stopped-dynamics claims.
+It adds **135** source lines and is source-only: static hygiene passed, while
+Lean/Lake/LSP verification, axiom audit, commit, and push remain deferred.
+
+### Implemented next: literal actual-source strict-complement `C^8` split
+
+`InitializationDirectTaylorH10ActualComplementC8.lean` defines the literal
+standardized actual source synthesis and identifies it exactly as the sum of
+the direct Taylor synthesis and its Taylor remainder.  On the native strict
+complement, the preceding smooth-core contraction and remainder envelope now
+give the resulting pointwise derivatives through order eight the explicit
+bound
+`(3 * tau + 3 * remainderH10HS) * ||Q xi||`.
+
+This removes any ambiguity about which function is controlled: it is the
+actual source field, not an auxiliary polynomial reconstruction.  The bound
+is intentionally not yet a probability estimate, because its ambient
+Euclidean `||Q xi||` factor is not rank-effective.  The next module replaces
+that factor by a finite-rank Hilbert--Schmidt estimate before applying the
+already constructed conditional complement law.  The module adds **127**
+source lines and is source-only: static hygiene passed, while Lean/Lake/LSP
+verification, axiom audit, commit, and push remain deferred.
+
+### Implemented next: rank-effective direct-Taylor strict-complement mass
+
+`InitializationDirectTaylorH10StrictComplementHilbertSchmidt.lean` applies
+the existing generic finite-dimensional Hilbert--Schmidt reduction directly
+to the native `H^10` cutoff contraction.  It proves that the strict-complement
+direct-Taylor map has Hilbert--Schmidt norm at most
+`tau * sqrt ((r + 1) * (M + 1))`, using the literal polynomial-jet output
+rank rather than an ambient amplitude dimension.
+
+This is the economic bridge from the deterministic strict cutoff to a
+conditional Gaussian tail: the conditional-law module can now consume a
+rank-effective operator norm certificate.  It does not yet combine the
+Taylor-remainder operator with this direct part, establish a fiber-tail
+probability, or prove the frozen-high covariance/margin and stopped-GD
+claims.  The module adds **37** source lines and remains source-only: static
+hygiene passed, while Lean/Lake/LSP verification, axiom audit, commit, and
+push remain deferred.
+
+### Implemented next: full direct-plus-remainder `H^10` complement mass
+
+`InitializationDirectTaylorH10ActualComplementHilbertSchmidt.lean` puts the
+direct polynomial and literal Taylor-remainder operators into one ambient
+`H^10` jet field with the Euclidean amplitude domain. The remainder's
+coordinate Hilbert--Schmidt norm is identified exactly with the existing
+Taylor-remainder column sum. Because the strict complement is an orthogonal
+contraction, the remainder mass cannot grow under complementing.
+
+The resulting full-source estimate is
+`tau * sqrt ((r + 1) * (M + 1)) + remainderH10HS`. It is the economic
+replacement for a tail that would otherwise pay for the full amplitude
+dimension. It remains deterministic; it does not itself convert the norm
+bound into probability or prove a post-kick covariance margin. The module
+adds **144** source lines and is source-only: targeted static hygiene passed,
+while Lean/Lake/LSP verification, axiom audit, commit, and push remain
+deferred.
+
+### Implemented next: rank-effective conditional native-`H^10` tail
+
+`InitializationDirectTaylorH10StrictComplementFiberMarkovTail.lean` packages
+the direct-Taylor environment/high complement kernel and reuses the project's
+existing Gaussian second-moment Markov theorem. Each environment/high fiber
+now has the explicit conditional tail
+`P(||sourceComplement|| >= radius) <= (1/3) *
+(tau * sqrt ((r + 1) * (M + 1)) + remainderH10HS)^2 / radius^2`.
+
+This is a genuine fiberwise probability bound whose scale is governed by the
+finite polynomial rank plus the analytic remainder, rather than the ambient
+amplitude norm. It has not yet been translated from its `H^10` field norm to
+the exact compactified-score derivative event, calibrated against a frozen
+high-field covariance margin, or transported through stopped gradient
+dynamics. The module adds **168** source lines and is source-only: targeted
+static hygiene passed, while Lean/Lake/LSP verification, axiom audit, commit,
+and push remain deferred.
+
+### Implemented next: exact actual-source `H^10` to `C^8` realization
+
+`InitializationDirectTaylorH10ActualPointwiseTail.lean` proves that the full
+direct-plus-remainder `H^10` operator is the literal `H^10` jet of each
+actual source component. Consequently the local Sobolev embedding bounds any
+derivative through order eight by three times the norm of that very field.
+The statement is also specialized to the native strict complement, matching
+the operator occurring in the conditional Markov estimate exactly.
+
+This is the missing identification between the probabilistic `H^10` tail and
+the actual source functions used by the score. It does not yet control the
+nonlinear compactified-score map, furnish a covariance margin, or handle
+stopped gradient dynamics. The module adds **117** source lines and is
+source-only: targeted static hygiene passed, while Lean/Lake/LSP verification,
+axiom audit, commit, and push remain deferred.
+
+### Implemented next: actual-source conditional `C^8` fiber tail
+
+`InitializationDirectTaylorH10ActualC8FiberTail.lean` applies the preceding
+derivative-to-field inequality as an event inclusion. For every exposed
+environment/high fiber, component, source point, and derivative order through
+eight, it derives the explicit rank-effective Markov tail at field threshold
+`radius / 3`.
+
+This is the direct conditional analytic tail for the literal source field;
+its remaining use requires a deterministic compactified-score perturbation
+bound and a calibrated conversion into the frozen-high covariance/margin
+event. The module adds **71** source lines and is source-only: targeted static
+hygiene passed, while Lean/Lake/LSP verification, axiom audit, commit, and
+push remain deferred.
+
+### Implemented next: native-`H^10` compactified score-complement bridge
+
+`InitializationDirectTaylorH10L2Bridge.lean` identifies the zeroth jet of
+the full direct-plus-remainder native `H^10` field with the literal normalized
+`L²` source field used by the compactified score. Rather than proving an
+unneeded global comparison of the two field norms, it applies that identity
+only at the postcomposition coordinate. The residual-weighted compactified
+section is already bounded by the amplitude-free residual norm, so the
+source-linear compactified score error is at most
+`D * ||fullH10Complement||`.
+
+Combining this with the pre-existing exact score expansion gives an immediate
+full compactified-score comparison for a direct-Taylor complement: the linear
+term is governed by the rank-effective conditional `H^10` tail, and the only
+remaining terms are the three literal finite `ell¹` quadratic products. This
+is the narrowest valid connection between the analytic tail and the true
+nonlinear score; it neither claims that those quadratic terms are small nor
+supplies the frozen-high covariance margin, a common failure ledger, or
+stopped-GD transport.
+
+The module additionally proves that extracting order zero from the finite
+jet field is contractive for the full output/hidden-response Hilbert sum.
+Thus the literal joint source `L²` norm is bounded by the same full native
+`H^10` norm, with no component-count or width loss. The module now has
+**249** source lines. Static hygiene only has run under the active
+implementation-first instruction; Lean/Lake/LSP verification, axiom audit,
+commit, and push remain deferred.
+
+### Implemented next: conditional compactified-score tail at the source scale
+
+`InitializationDirectTaylorH10SourceL2ScoreTail.lean` turns the new
+order-zero contraction into a rank-effective conditional tail for the entire
+literal source `L²` field. It then reuses the already present compactified
+quadratic `L²` estimate, rather than paying the earlier coefficient `ell¹`
+bound. For a frozen high Euclidean block whose literal source field has radius
+`H`, every complement fiber obeys
+`P(scoreError > E * (D + 2 * H + E)) <=
+ (1/3) * (tau * sqrt((r+1)(M+1)) + remainderH10HS)^2 / E^2`.
+
+This is a genuine conditional, nonlinear compactified-score perturbation
+tail, not just an interface for a future comparison. Its scope is deliberately
+limited: it is pointwise in the compactified chart and still presumes the
+frozen-high source radius. Establishing that high event uniformly, turning
+score control into a finite covariance margin, scheduling failures across
+width and time, and transporting it along stopped GD remain open.
+
+The new module has **156** source lines. Static hygiene only has run under the
+active implementation-first instruction; Lean/Lake/LSP verification, axiom
+audit, commit, and push remain deferred.
+
+### Implemented next: measurable literal compactified-score pair event
+
+`InitializationCompactifiedScoreMeasurability.lean` proves joint
+measurability of the actual compactified first-kick score in the exposed
+non-amplitude environment and physical amplitude. It uses the existing finite
+linear-plus-quadratic coefficient expansion, whose coefficients were already
+proved measurable, rather than attempting measurability directly through the
+integral definition. The module also provides the measurable score functions
+obtained after splitting a standardized Euclidean amplitude into a high and a
+complementary physical block.
+
+This is the precise measure-theoretic prerequisite for globalizing the
+nonlinear fiber tail. It does not provide a high-probability event or any
+covariance lower bound. The new module has **111** source lines and is
+source-only: static hygiene passed, while Lean/Lake/LSP verification, axiom
+audit, commit, and push remain deferred.
+
+### Implemented next: global direct-Taylor compactified-score tail interface
+
+`InitializationDirectTaylorH10CompactifiedScoreGlobalTail.lean` combines the
+measurable literal score event with the direct-Taylor high/complement
+conditional law. Given a measurable exposed condition that supplies both a
+high-source radius `H` and residual radius `D`, plus a uniform bound for the
+analytic Taylor remainder charge, it transports the nonlinear fiber tail to
+the initialization law. The conclusion is exactly the condition-event
+complement charge plus the rank-effective Markov charge.
+
+The hypotheses are intentional: proving a common condition event with those
+two radii and a uniform remainder bound is the remaining analytic calibration,
+not something that follows from the tail transport alone. A frozen-high
+covariance margin, a common width/failure schedule, and stopped-GD transport
+still remain. The new module has **148** source lines and is source-only:
+static hygiene passed; Lean/Lake/LSP verification, axiom audit, commit, and
+push remain deferred.
+
+### Implemented next: Cauchy calibration on the conditional environment
+
+`InitializationDirectTaylorH10CauchyEnvelope.lean` pulls the existing
+radius-seven full-hidden Cauchy event back along the canonical
+zero-amplitude lift. This places the analytic certificate on exactly the
+non-amplitude environment exposed by the direct-Taylor strict conditional
+kernel. On that measurable event, it bounds the native remainder
+Hilbert--Schmidt norm by the pre-existing finite Cauchy envelope and then by
+its geometric-times-polynomial explicit form. It additionally promotes this
+to a uniform conditional Markov charge.
+
+`InitializationDirectTaylorH10CompactifiedScoreGlobalTail.lean` now consumes
+that certificate directly: any measurable environment/high condition contained
+in the pulled-back Cauchy event receives the nonlinear compactified-score
+global tail with an explicit, environment-independent Cauchy charge. This
+closes the remainder-envelope part of the analytic calibration without
+inventing a new Cauchy argument. It does *not* bound the condition-event
+failure probability, the strict-high source radius, or the residual radius;
+those remain the genuine common-event and covariance/dynamics gaps.
+
+The new Cauchy module has **150** source lines, and the global-tail module is
+now **415** lines. These changes are source-only under the active
+implementation-first instruction: static hygiene is pending after this update;
+Lean/Lake/LSP verification, axiom audit, commit, and push remain deferred.
+
+### Implemented next: measurable residual and concrete common condition
+
+`InitializationResidualOffsetL2Measurable.lean` writes the amplitude-free
+initial residual as `outputBias * 1 - target` in normalized `L²`, for any
+continuous target, and proves that its norm is measurable in the
+non-amplitude environment. This is a small but essential measure-theoretic
+step: it avoids assuming measurability of an arbitrary ambient `Lp` field.
+
+The global compactified-score module now packages three constraints into a
+single measurable exposed event: the pulled-back Cauchy certificate, the
+literal strict-high source radius, and the literal residual-offset radius.
+The tail theorem specializes directly to this event and leaves exactly its
+complement measure plus the explicit Cauchy Markov charge. Thus the analytic
+remainder and measurability portions of the common-condition interface are
+complete at source level. Bounding that named complement measure uniformly,
+converting the resulting score control into frozen covariance/margin control,
+and the adaptive stopped-GD argument remain open.
+
+`InitializationResidualOffsetL2Measurable.lean` now adds **109** source lines.
+Static hygiene is pending after this update; Lean/Lake/LSP verification,
+axiom audit, commit, and push remain deferred by the implementation-first
+instruction.
+
+### Implemented next: the residual ledger is a standard Gaussian tail
+
+The residual-offset module now proves the economical deterministic cap
+`||offset|| <= |outputBias| + ||target||_L2`. Consequently the complement of
+the exposed residual-radius event at
+`D = B + ||target||_L2` is bounded by the existing raw output-bias Gaussian
+tail. This discharges the third of the three common-condition charges using a
+pre-existing theorem, with no new concentration proof.
+
+The two still-unquantified terms are therefore sharply isolated: the
+pulled-back Cauchy-environment failure and the direct-Taylor strict-high source
+radius failure. The latter needs a direct-high/source-tail comparison; the
+former needs transfer of the calibrated raw Cauchy event to its environment
+representative. Neither has been claimed here.
+
+The edited modules have no `sorry`/`admit` markers and clean scoped whitespace;
+the appended roadmap section is within the line-width convention. The Cauchy
+adapter retains three unavoidable over-width references to pre-existing,
+exceptionally long declaration names. Lean/Lake/LSP verification, axiom audit,
+commit, and push remain deferred by the active implementation-first
+instruction.
+
+### Implemented next: explicit three-charge common-event ledger
+
+The concrete common condition is now split by a finite union bound into three
+separate named failure measures on the exposed environment/high law:
+
+- the Cauchy-environment certificate fails;
+- the strict-high literal source radius exceeds `H`;
+- the amplitude-free residual-offset radius exceeds `D`.
+
+The resulting global compactified-score tail is the sum of precisely those
+three charges plus the explicit rank-effective conditional Cauchy charge. The
+union ledger is intentionally qualitative at this stage: it avoids hiding the
+remaining quantitative work behind an opaque common-event complement. The
+next analytic milestone is to bound these three terms under one width/failure
+schedule, then convert the literal compactified-score tolerance into the
+frozen covariance margin required by the dynamics theorem.
+
+This adds **97** source lines to the global-tail interface. Static hygiene is
+pending after this documentation update; Lean/Lake/LSP verification, axiom
+audit, commit, and push remain deferred by the implementation-first
+instruction.
+
+### Implemented next: calibrated direct strict-high source ledger
+
+The direct-Taylor high-source failure now consumes the raw Cauchy calibration
+directly. At a split source radius it is bounded by the ordinary full-source
+tail, the raw radius-seven Cauchy-good-event failure, and the explicit
+rank-effective complement Markov charge. This removes the last exposed
+environment probability term from that high-source ledger.
+
+The result is still a first-kick source-tail statement, not a covariance
+margin: the existing deterministic covariance installation applies once a
+compatible strict-reference shell and effective-dimension input are supplied.
+The score-global-tail module has **639** source lines. Static hygiene only;
+Lean/Lake/LSP verification, axiom audit, commit, and push remain deferred.
+
+### Implemented next: direct-Taylor strict-complement source globalization
+
+`InitializationDirectTaylorH10StrictComplementSourceGlobalTail.lean` now
+globalizes the literal direct-Taylor strict-complement source `L²` tail on the
+same exposed environment/high conditional law used by the compactified score.
+It reuses the generic pair-event conditional-distribution transport and the
+already formalized Cauchy remainder envelope. Its precise conclusion is
+
+`P(complement source > R) <= P_map(Cauchy environment fails) + CauchyMarkov(R)`.
+
+No new Gaussian moment or analytic Cauchy estimate is introduced. The module
+then combines this with the exact high-plus-complement source decomposition.
+Thus, at `H = H_full + H_complement`, the direct strict-high source failure is
+bounded by three visible terms: the existing full-source tail, the pulled-back
+Cauchy-environment failure, and the direct-complement Cauchy Markov charge.
+
+The compactified-score tail interface consumes that corollary directly. The
+high-source component of its common-condition complement is no longer a bare
+unquantified strict-cutoff event. What remains genuinely open is transfer of
+the calibrated *raw* Cauchy event to the canonical zero-amplitude environment
+representative, selection of the shared width/failure schedule, conversion of
+the score tolerance to the frozen covariance margin, and adaptive stopped-GD
+transport. The new globalization module has **168** source lines and the
+score-global-tail module now has **523** lines. Only static hygiene has run:
+these two files have no `sorry`/`admit`, no over-width lines, and a clean scoped
+whitespace diff. Lean/Lake/LSP verification, axiom audit, commit, and push
+remain deferred by the active implementation-first instruction.
+
+### Implemented next: raw Cauchy calibration to the conditional environment
+
+`InitializationCauchyEnvironmentInvariance.lean` proves the missing
+amplitude-invariance chain for the radius-seven raw Cauchy event.  It descends
+through the finite hidden mesh event, hidden-bias and row-energy tails,
+outer-row lattice tails, outer-weight cap, and uniform fixed support.  Each
+component uses only non-amplitude coordinates.  Therefore a raw Cauchy-good
+sample remains good after canonical zero-amplitude lifting of its exposed
+environment.
+
+The compactified-score global-tail module now turns that deterministic fact
+into the exact probability bridge
+
+`P_map(Cauchy environment fails) <= P(raw Cauchy good event fails)`.
+
+It also converts any existing real lower bound `1 - b <= P(raw good)` into
+the ENNReal charge `P_map(Cauchy environment fails) <= ofReal b`.  The
+pre-existing explicit Cauchy lower-bound ledger can therefore feed the
+conditional score and source-tail interfaces without an additional
+independence or concentration argument.
+
+This closes the raw-to-environment calibration gap at source level.  The
+remaining main gaps are now the frozen covariance/margin conversion, a
+compatible common width/failure schedule, and adaptive stopped-GD transport;
+all remain separate from the finite first-kick tail ledger.  The invariance
+module has **277** source lines and the score-global-tail module now has
+**588** lines. Scoped static checks found no `sorry`/`admit`, no new
+over-width lines, and no whitespace errors. Lean/Lake/LSP verification, axiom
+audit, commit, and push remain deferred by the implementation-first
+instruction.
+
+### Implemented next: calibrated direct-Taylor conditional Cauchy charge
+
+`InitializationDirectTaylorH10CauchyEnvironmentTailCalibration.lean` now
+instantiates the generic raw-to-environment transport with the existing
+radius-seven finite Cauchy ledger.  Under its already named finite mesh,
+hidden-energy, bias, output-row, and outer-weight budget inequalities, the
+exposed direct-Taylor Cauchy condition fails with the concrete charge
+`ofReal (2 * delta)`.
+
+The same module first discharges the literal direct-Taylor strict-complement
+source tail with `ofReal (2 * delta)` plus the explicit Cauchy Markov term.
+The strict-high statement is then only the pre-existing deterministic
+high-plus-complement split: at a split radius it is bounded by the ordinary
+source-output tail, `ofReal (2 * delta)`, and that Markov term.  This removes
+the opaque raw-event and exposed-environment failure terms without repeating
+their transport proof.
+
+This is an economical finite-probability assembly, not the missing analytic
+tail theorem: a common width/failure schedule must still make the displayed
+Markov term small, and the resulting compactified-score tolerance still
+needs conversion into the frozen covariance/target margin.  The new module
+has **239** source lines.  Scoped static checks found no `sorry`/`admit`, no
+trailing whitespace, and a clean diff; one line exceeds 100 characters only
+because the imported, pre-existing calibrated Cauchy theorem's identifier is
+itself 110 characters.  Lean/Lake/LSP verification, axiom audit, commit, and
+push remain deferred by the implementation-first instruction.
+
+### Implemented next: common-event first-kick PL handoff
+
+`InitializationPostKickStrictReferenceDeterminantTargetResidual.lean` turns
+the common-event actual covariance margin into the literal first-kick
+population-gradient PL inequality.  The proof uses only the target-space
+margin, contraction/self-adjointness of the post-kick output covariance, and
+the exact nearby-vector estimate.  Its explicit coefficient is the common
+margin multiplied by `(1 - epsilon)^2`, minus `2 * epsilon` for a relative
+target-projection defect `epsilon` at the post-kick residual.
+
+This closes the deterministic first-kick PL handoff for the strict-reference
+route.  It deliberately retains the relative post-kick target-projection
+bound as an input: proving that bound, transporting it over the stopped
+trajectory, calibrating the margin and all failure charges on one width
+schedule, and assembling the horizon remain required for the unconditional
+main theorem.  The module has **176** source lines and has only undergone
+scoped static hygiene; Lean/Lake/LSP verification, axiom audit, commit, and
+push remain deferred by the implementation-first instruction.
+
+### Implemented next: literal frozen-high target determinant certificate
+
+`InitializationPostKickStrictReferenceCandidateTargetGram.lean` now gives the
+strict frozen-high candidate its concrete two-coordinate target Gram: the
+Gram of the candidate feature-map adjoint on the centered basis of
+`span {1, g}`.  Its quadratic form is proved equal to the literal frozen-high
+post-kick covariance form.  The existing normalized-output-feature contraction
+then discharges the Gram trace bound by
+`1 + ||g - mean(g)||_L2^2`, so a single supplied lower bound for this Gram
+determinant yields an explicit target-subspace covariance margin.
+
+Finally, the already formalized actual-versus-frozen-high covariance
+comparison transfers that margin to the literal post-kick covariance, losing
+only its displayed operator-norm error.  Thus the target-side strict-reference
+gap is no longer an unspecified parametrix: it is one uniform lower-tail
+estimate for this named finite determinant (or an equivalent reconstruction).
+The determinant lower tail itself, target-relative residual control, the
+shared width/failure schedule, and stopped-GD transport remain open.  The new
+module has **253** source lines and passes source-only static hygiene (no
+`sorry`/`admit`, no trailing whitespace or over-width lines, clean scoped
+diff).  Lean/Lake/LSP verification, axiom audit, commit, and push remain
+deferred by the active implementation-first instruction.
+
+### Implemented next: Borel frozen-high target-margin event
+
+`InitializationPostKickStrictReferenceCandidateTargetGramMeasurability.lean`
+uses the already proved `L²` continuity of every fixed-source candidate field
+to prove continuity of its finite Euclidean adjoint coordinates.  Therefore
+the complete frozen-high candidate target Gram and its determinant are Borel
+in the full exposed pair `(environment, strict-high amplitude)`.  The module
+defines both this determinant lower event and its literal pullback to the
+initialization coordinates; both are measurable.
+
+This makes the target-margin condition eligible for the same finite
+probability intersection as the strict-reference source tails.  It does not
+estimate the event's probability or establish a positive uniform determinant
+threshold.  The new module has **130** source lines; scoped static hygiene
+passes with no `sorry`/`admit`, trailing whitespace, or over-width lines.
+Lean/Lake/LSP verification, axiom audit, commit, and push remain deferred by
+the active implementation-first instruction.
+
+### Implemented next: candidate-determinant target-residual PL handoff
+
+`InitializationPostKickStrictReferenceCandidateTargetResidual.lean` extends
+the literal candidate-determinant margin from `span {1, g}` to an arbitrary
+post-kick residual with a relative target-projection defect.  The exact loss
+is the deterministic factor
+```text
+(candidateMargin) * (1 - epsilon)^2 - 2 * epsilon.
+```
+It then feeds this covariance energy lower bound into the existing normalized
+covariance-to-gradient calculation, producing a literal first-kick
+population-gradient PL inequality.  This is the missing deterministic handoff
+between the new frozen-high determinant certificate and the descent layer.
+
+It deliberately does not prove that the post-kick residual has the required
+relative target projection, nor that this condition persists under stopped
+GD.  Those adaptive residual and moving-covariance estimates, together with
+the determinant lower-tail probability and common scale schedule, remain the
+substantive open portions.  The module has **182** source lines and passes
+source-only static hygiene with no `sorry`/`admit`, trailing whitespace, or
+over-width lines.  Lean/Lake/LSP verification, axiom audit, commit, and push
+remain deferred by the active implementation-first instruction.
+
+### Implemented next: eventual diagonal Cauchy raw-PL probability ledger
+
+`InitializationCauchyDiagonalRawPLProbabilityEventually.lean` preserves the
+all-sufficiently-large-width quantifier already available in the diagonal
+relative-band mesh selector.  Positive centered target energy now chooses one
+fixed triple of Cauchy/reference tolerances and, for every sufficiently large
+diagonal width, supplies the literal initialized raw-PL event with the exact
+lower bound assembled from the full-entry, trigonometric residual-shell,
+amplitude, Cauchy row-energy, and relative-band reference charges.
+
+Previously the corresponding source theorem selected one arbitrarily large
+width, even though its input data were eventual.  This removes that quantifier
+loss.  It does **not** prove that the displayed combined charge is
+inverse-logarithmic under the manuscript hyperparameters, and it does not
+transport the initial PL event along the stopped trajectory.  Those remain
+the essential schedule and dynamics gaps before the unconditional main
+theorem.
+
+The new module has **141** source lines.  Only scoped static hygiene has run:
+there are no `sorry`/`admit` occurrences, no trailing whitespace, and a clean
+scoped diff.  Four long lines are unavoidable project declaration names or
+their applications.  Lean/Lake/LSP verification, axiom audit, commit, and
+push remain deferred by the active implementation-first instruction.
+
+### Implemented next: zero-step anchor for the strict frozen-high target Gram
+
+`InitializationPostKickStrictReferenceCandidateZeroStep.lean` removes a
+spurious conditional determinant problem at the base of the strict-reference
+route.  It first extends the candidate target-Gram/covariance identity from
+the diagonal to every matrix entry.  At learning rate zero, it then proves the
+entire frozen-high candidate covariance equals the initialized output-source
+covariance of the exposed non-amplitude environment.  Consequently the
+candidate's `2 x 2` target Gram equals the pre-existing literal initialized
+target Gram at that environment's canonical zero-amplitude lift, independently
+of the exposed high amplitude.
+
+This is the economical correct anchor for a determinant lower tail: existing
+initialized target-Gram concentration can now be reused at zero step rather
+than reproved conditionally on the high field.  It is not yet a first-kick
+lower-tail theorem: a quantitative perturbation from this zero-step anchor to
+the nonzero manuscript kick, synchronized with the strict high/complement
+event, remains necessary.  The new module has **127** source lines.  Only
+scoped static hygiene has run; Lean/Lake/LSP verification, axiom audit,
+commit, and push remain deferred by the implementation-first instruction.
+
+### Implemented next: zero-step to first-kick frozen-high margin transport
+
+`InitializationPostKickStrictReferenceCandidateKickTransport.lean` now
+eliminates the need for a separate determinant lower tail for the nonzero
+frozen-high candidate.  Its zero-amplitude score identity and the existing
+four-term source-score bound show that a strict-high source radius `H` moves
+each frozen-high hidden coordinate by at most
+`sqrt(r) * |expansion| * 2 H (D + H)`, with `D` the existing residual-offset
+radius.  This uses no coordinatewise amplitude cap.
+
+The generic covariance perturbation then transports a determinant bound for
+the initialized zero-step target Gram to a target-subspace lower covariance
+form after the actual first kick, losing twice that explicit movement radius.
+Thus the available initialized target-Gram concentration and strict-high
+source tail now meet at a deterministic first-kick margin.  The remaining
+strict-reference work is to synchronize their events and rates, combine this
+frozen margin with the already available actual-versus-frozen comparison, and
+establish the relative residual/stopped-GD part of the main theorem.  The new
+module has **195** source lines.  Only scoped static hygiene has run; no
+Lean/Lake/LSP verification, axiom audit, commit, or push has been performed.
+
+### Implemented next: initialized determinant invariance and actual covariance assembly
+
+`InitializationActualTargetGramNonAmplitudeInvariance.lean` proves that the
+literal initialized target Gram factors through the non-amplitude environment.
+Thus membership in the existing raw target-Gram determinant event is exactly
+the determinant lower bound at the canonical lift needed by the zero-step
+first-kick transport.  This closes a representation mismatch; it adds no new
+concentration estimate.
+
+`InitializationPostKickStrictActualCovarianceTransport.lean` combines that
+transported determinant with the source-radius frozen-high margin and the
+existing actual-versus-frozen covariance estimate.  On the stated determinant,
+residual-offset, strict-high, strict-complement, and outer-row inputs, it
+gives a lower form for the *actual* post-kick covariance on the target
+subspace.  The loss is exactly the sum of the frozen-high motion and
+actual/frozen comparison charges.
+
+### Implemented next: one common strict-reference/determinant event
+
+`InitializationPostKickStrictReferenceDeterminantGoodEvent.lean` packages the
+existing strict source shell with the initialized target-Gram determinant
+event.  On this event, full entry supplies the residual and outer-row bounds,
+the existing high/complement decomposition supplies the strict-high source
+radius, and the assembled theorem yields the literal actual first-kick
+target-subspace covariance margin.  Its probability lower bound is the direct
+two-event union bound: strict-shell failure plus determinant-event failure;
+no independence or new analytic tail is assumed.
+
+These three modules add **238** Lean source lines (58, 72, and 108).  They
+remove the formerly separate frozen-candidate determinant-tail and
+actual/frozen synchronization tasks at the deterministic and finite-union
+levels.  Still required for the unconditional main theorem are a common
+quantitative width/rate choice that makes this margin positive, a relative
+target-projection estimate at the post-kick residual and its stopped-GD
+transport, and the final trajectory/horizon assembly.  Only static hygiene
+has run on these files; Lean/Lake/LSP verification, axiom audit, commit, and
+push remain deferred by the implementation-first instruction.
+
+### Implemented next: concrete common-event determinant probability
+
+`InitializationPostKickStrictReferenceDeterminantProbability.lean` specializes
+the common strict-shell/determinant union bound to the existing relative
+Gaussian-chord determinant tail.  Positive centered target energy invokes the
+already formalized near-identity two-row witness, so the deterministic
+population-reference determinant is positive at every width `2 + m` and rank
+`1 + s`; no new positivity or Fourier witness hypothesis remains.  The
+resulting common-event failure charge is exactly the strict-shell charge plus
+the explicit four-entry Hoeffding and Gaussian-chord reference charges.
+
+This synchronizes the determinant probability with the strict-reference shell
+at the finite-union level.  It does not show that the resulting determinant
+floor, after its entrywise loss and first-kick motion losses, is positive on a
+single inverse-logarithmic schedule; nor does it establish the post-entry
+adaptive trajectory tail.  The new module has **80** source lines and has
+only undergone scoped static hygiene.  Lean/Lake/LSP verification, axiom
+audit, commit, and push remain deferred by the implementation-first
+instruction.
+
+### Implemented next: literal first-kick entry translation
+
+`InitializationPostKickStrictReferenceDeterminantEntry.lean` names the exact
+common-event covariance margin and the literal post-kick residual projection
+condition.  It translates the assembled deterministic first-kick PL inequality
+to time zero of `initializedMMNNPostEntryLoss` and
+`initializedMMNNPostEntryGradientSq`.  In particular, any positive `nmu` no
+larger than twice this margin times the width supplies the non-capture branch
+of the actual initialized entry alternative, with no informal reindexing from
+the first update to the post-entry run.  Its specialization chooses the
+natural width-times-margin PL constant as soon as the margin is strictly
+positive.
+
+The file is intentionally a bridge, not a claim that its premises have been
+established: positivity of the common-event margin and the relative residual
+projection condition remain the quantitative first-kick gaps.  The strictly
+later adaptive PL/descent tail is also still independent work.  The new module
+has **128** source lines and has only undergone scoped static hygiene; Lean,
+Lake, LSP, axiom audit, commit, and push remain deferred.
+
+### Implemented next: synchronized event to the actual entry-tail endpoint
+
+`InitializationPostKickStrictReferenceDeterminantEntryCertificate.lean`
+packages the common strict-reference/determinant event, its probability lower
+bound, the positive first-kick margin, and the literal residual condition as
+an `InitializedMMNNEntryTailCertificate`.  Its conclusion is the exact
+paper-horizon first-hitting probability theorem for the initialized run with
+the width-scaled first-kick margin as `nmu`.
+
+This is endpoint wiring only: its remaining `ScheduledTrajectoryTailConditions`
+argument is deliberately quantified for every sample on the common event, so
+the adaptive stopped-GD tail has not been replaced by an interface claim.  The
+module has **102** source lines and has only undergone scoped static hygiene;
+Lean, Lake, LSP, axiom audit, commit, and push remain deferred.
+
+### Implemented next: lower-shell transport to the literal first-kick residual
+
+`InitializationPostKickRelativeTargetResidualTransport.lean` derives the
+relative target-projection condition used by the strict-reference first-kick
+certificate from an initial lower-shell projection condition.  It applies the
+existing full-entry residual movement estimate at the actual post-entry time
+zero, so the `simultaneousStep` residual and the initialized-run residual are
+identified exactly rather than by an informal first-step argument.
+
+The required initial lower shell, initial projection ratio, and scalar
+movement/floor comparison remain explicit hypotheses.  This is therefore a
+deterministic transport of the residual premise, not its missing probabilistic
+or adaptive proof.  The module has **61** source lines and has only undergone
+scoped static hygiene; Lean, Lake, LSP, axiom audit, commit, and push remain
+deferred.
+
+### Implemented next: direct-Taylor high shell discharges the first-kick residual premise
+
+`InitializationPostKickDirectTaylorHighResidual.lean` composes the existing
+projected direct-Taylor high-shell implication with the new lower-shell
+first-kick transport.  On that concrete high shell, the initial off-target
+source estimate yields the initial relative residual condition, and the
+explicit full-entry displacement then yields the literal post-kick condition
+required by the strict-reference determinant entry theorem.
+
+The same module now composes that event with the strict-reference determinant
+event itself: whenever the common covariance margin is positive, it yields
+the exact initialized post-entry time-zero PL inequality with no separate
+relative-residual premise.
+
+The deterministic high-shell budget and the subsequent residual movement
+comparison remain visible scalar hypotheses.  Their joint probability with
+the strict-reference/determinant event, a compatible quantitative schedule,
+and the later adaptive stopped-GD tail are not supplied.  The module has
+**100** source lines and has only undergone scoped static hygiene; Lean, Lake,
+LSP, axiom audit, commit, and push remain deferred.
+
+### Implemented next: candidate-ball scheduled tail
+
+`InitializationFullEntryPostEntryBallBridge.lean` now has exact, rather than
+only one-half, Taylor descent for a full-entry candidate segment and for the
+actual initialized post-entry step.  It reuses the quadratic curvature
+envelope already formalized in the project and converts the forward candidate
+parameterization to the true negative-time Taylor segment exactly.
+
+`InitializationPostKickStrictReferenceDeterminantHighShellTail.lean` combines
+that descent with the four-charge high-shell ballwise PL result.  It defines
+the displayed ballwise curvature and PL constants and produces
+`ScheduledTrajectoryTailConditions` for the literal initialized run from one
+remaining dynamic premise: every post-entry candidate segment stays in the
+declared radius-`rho` ball.  Thus the entry-tail certificate's former opaque
+descent and positive-time-PL fields have been reduced to concrete deterministic
+consequences of candidate containment.
+
+The final tail gap is consequently a finite stopping/energy closure: prove
+candidate-ball containment on the paper horizon under the same scalar budget,
+and verify that the resulting ballwise PL constant is positive.  This is not
+a claim of global-in-time cavity stability, and no leave-one-out inference has
+been used.  The new tail module has **131** source lines; the expanded
+post-entry bridge has **308**.  All edits have only scoped static hygiene;
+Lean, Lake, LSP, axiom audit, commit, and push remain deferred.
+
+### Implemented next: one four-charge first-kick good event
+
+`InitializationPostKickStrictReferenceDeterminantHighShellGoodEvent.lean`
+defines a single event containing the direct-Taylor projected-high residual
+shell, the ordinary source-output tail complement, the strict-complement tail
+complement, and the initialized target-basis determinant event.  On it, the
+new direct-Taylor residual bridge and strict-reference determinant certificate
+give the exact post-entry time-zero PL inequality at the natural
+width-scaled margin.
+
+Its probability theorem starts from the projected-high shell and successively
+subtracts the two source-tail charges and the determinant-event complement.
+Thus it produces the precise four-charge union bound without assuming
+independence or requiring measurability of the full intersection.  Remaining
+work is quantitative: make the margin and the two residual scalar budgets
+positive on one common schedule, calibrate the four charges, and prove the
+later adaptive stopped-GD tail.  The module has **133** source lines and has
+only undergone scoped static hygiene; Lean, Lake, LSP, axiom audit, commit,
+and push remain deferred.
+
+### Implemented next: economical half-initial-error calibration
+
+The existing general theorem
+`halfInitialRelativeError_transport_of_ceiling_and_movement` is now reused by
+`InitializationPostKickDirectTaylorHighResidual.lean`; it is not reproved.
+The strict-reference first-kick PL route therefore no longer takes the opaque
+relative-residual transport inequality as an input.  It requires only the
+following three displayed scalar obligations: the direct-Taylor high-shell
+error is at most `beta / 2` times the residual floor, the initial residual
+ceiling is at most `3 / 2` times that floor, and twelve times the explicit
+first-kick movement cap is at most `beta` times the floor.  The standard
+half-error theorem derives the needed moving-residual inequality exactly.
+
+`InitializationPostKickStrictReferenceDeterminantHighShellGoodEvent.lean`
+exposes the same calibrated result directly on the four-charge common event.
+Consequently, a future common schedule need only prove these three numerical
+inequalities, positivity of the covariance margin, and the four probability
+charges before it reaches the literal first-kick PL condition.  This does not
+solve any of those schedule estimates, and it does not address the separate
+adaptive stopped-GD tail.  The two edited modules now have **144** and
+**169** source lines, respectively; both have only undergone scoped static
+hygiene.  Lean, Lake, LSP, axiom audit, commit, and push remain deferred.
+
+### Implemented next: exact stopped-ball Taylor descent
+
+`InitializationFullEntryStoppedBallQuadraticDescent.lean` now exposes
+`fullEntryEvent_populationGradientStep_le_of_stoppedBallQuadraticEnvelope`.
+It reuses the existing uniform negative-time Taylor estimate and its existing
+quadratic curvature majorant to prove the exact descent coefficient required
+by `ScheduledTrajectoryTailConditions`, rather than only the older coarser
+one-half decrease.  Thus a later trajectory argument needs to establish that
+each actual candidate segment remains in the declared full-entry ball; the
+deterministic descent inequality itself is no longer an independent analytic
+tail premise.
+
+This narrows, but does not remove, the later-time gap.  Uniform candidate-ball
+control and the target-aligned PL inequality at every positive time are still
+required on the same adaptive trajectory.  In particular, this result does
+not validate a leave-one-out argument without a cavity-stability proof.  The
+edited descent module has **155** source lines and has only undergone scoped
+static hygiene; Lean, Lake, LSP, axiom audit, commit, and push remain deferred.
+
+### Implemented next: target-local covariance transport on a stopped ball
+
+`OuterCovarianceTargetResidualStoppedBallPL.lean` supplies the missing
+deterministic moving-covariance mechanism.  A covariance lower form on the
+two-dimensional target subspace at a ball center, together with a relative
+target-residual bound at a later parameter, is first converted to a local
+covariance lower form.  The existing outer-feature `L²` perturbation theorem
+then transports it to that later parameter.  On full entry, the feature loss
+is explicitly `2 * r * W * (n + 1) * radius`; no independence,
+leave-one-out, or unproved covariance continuity is used.
+
+`InitializationPostKickStrictReferenceDeterminantStoppedBallPL.lean`
+specializes this to the actual strict-reference determinant margin at the
+literal first-kick iterate.  Finally,
+`InitializationPostKickStrictReferenceDeterminantHighShellStoppedBallPL.lean`
+uses the direct-Taylor high shell to transport its initial relative-residual
+ratio through the sum of the kick radius and the stopped-ball radius.  Hence
+the four-charge event now gives a ballwise PL coefficient with exactly three
+visible losses: target-residual error, outer-feature drift, and the two
+first-kick covariance transport errors already contained in the margin.
+
+This resolves the *form* of the analytic tail without asserting its global
+closure.  Remaining obligations are to make the ballwise coefficient and the
+common scalar schedule positive, prove the finite stopping/energy budget that
+keeps all candidate segments in the ball, and then use the resulting PL field
+in the first-hitting induction.  The new modules have **170**, **66**, and
+**117** source lines; all work has only scoped static hygiene.  Lean, Lake,
+LSP, axiom audit, commit, and push remain deferred.
+
+### Implemented next: finite four-charge stopping closure
+
+`InitializationPostKickStrictReferenceDeterminantHighShellHitting.lean`
+feeds the four-charge direct-Taylor/strict-reference event into the existing
+finite manuscript-prefix induction.  The local PL field at time zero and at
+each accepted positive-time endpoint is supplied by the newly formalized
+ballwise covariance transport, while the prefix supplies candidate containment
+and half-descent.  It therefore gives the literal `HitsBy` conclusion at the
+paper horizon; it no longer assumes an infinite or global candidate tail.
+
+`InitializationPaperStoppedRadiusBudget.lean` proves the reusable scalar
+bridge: if the entry loss is still above the target, the exact `paperHorizon`
+is monotone in its energy argument.  Consequently an energy cap `E`, the
+existing manuscript stopped radius, and its scalar step/log tests give the
+required finite candidate-path budget for the actual run.
+
+`InitializationPostKickStrictReferenceDeterminantHighShellCanonicalHitting.lean`
+specializes the closure to the full-entry energy cap and this stopped radius.
+It uses the existing first-kick energy theorem and tangent-envelope margin, and
+splits off the already-captured case at time zero.  Thus the eventwise theorem
+no longer assumes either a post-entry energy bound or a sample-dependent
+horizon budget.  In the non-captured branch, positivity of the energy cap is
+derived rather than assumed; the remaining inputs are uniform scalar schedule
+tests.
+
+`InitializationPostKickStrictReferenceDeterminantHighShellHittingProbability.lean`
+then transports the existing real-valued four-charge event lower bound to the
+literal initialized paper-first-hitting event by set inclusion.  It makes no
+independence or additional concentration assertion; any future charge
+calibration can be plugged into this final probability bridge directly.
+
+The remaining quantitative work is now sharply delimited: choose one schedule
+that proves the strict determinant and ballwise PL scales are positive,
+establish the residual, candidate-step, stability, and horizon scalar tests,
+and calibrate the four probability charges.  No leave-one-out or global
+adaptive concentration claim has been introduced.  The new closure modules
+have **140**, **69**, **128**, and **56** source lines.  These are source-level
+changes only;
+scoped static hygiene has run, while Lean/Lake/LSP verification, axiom audit,
+commit, and push remain deferred.
+
+### Implemented next: ridge-parametrix entry budget
+
+`InitializationPostKickStrictReferenceRationalFilterEntry.lean` names the
+literal residual after the first simultaneous population-gradient update and
+packages the precise frozen-high parametrix datum needed by the economical
+rational-filter route.  The new theorem converts a reconstruction
+`v = C_ref h + remainder` and the displayed scalar cost bound
+
+`2 mu ||h|| (||v|| + ||remainder||) + 4 ||remainder||^2 <= delta^2 ||v||^2`
+
+into the concrete first-kick population-gradient PL inequality.  Its proof
+reuses the existing ridge-resolvent transfer and rational-low-filter algebra;
+it does not use the dimension-losing full standardized-amplitude norm shell.
+
+The same module now feeds that first-kick inequality directly into the
+existing initialized entry-tail certificate and paper-horizon probability
+bridge.  Consequently a future analytic proof need provide only one
+measurable good-event probability bound for this reconstruction budget and
+the already explicit later stopped-trajectory conditions; there is no
+additional reindexing or certificate-wiring gap on the rational-filter route.
+
+Its scalar helper further reduces that budget to four named analytic bounds:
+an upper reference-coefficient bound, an upper remainder bound, an upper
+post-kick residual bound, and a nonnegative residual floor.  One displayed
+scalar comparison then discharges the composite budget exactly.  This is the
+intended schedule interface for the missing parametrix tail.
+
+This sharply identifies the remaining analytic first-kick task: construct
+that reconstruction for the literal residual and prove its cost bound on a
+measurable high-probability event.  It is not a proof of the reconstruction,
+a probability estimate, or an adaptive stopped-GD transport theorem.  The new
+237-line module passes scoped static hygiene; Lean/Lake/LSP verification and
+the standard-axiom audit remain deferred under the active implementation-first
+instruction, as do commit and push.
+
+### Implemented next: finite-rank covariance/Gram ridge bridge
+
+`FiniteSourceRidgeEffectiveDimensionHilbertSchmidt.lean` now also contains
+the exact finite-dimensional algebra behind the economical conditional-
+Gaussian route.  For every finite source map `T`, its existing pointwise
+intertwining identity is extended to the map-level relation
+
+`(T T† + mu I)^(-1) (T x) = T (T† T + mu I)^(-1) x`.
+
+The associated covariance-resolvent quadratic energy is therefore exactly the
+source-Gram form
+
+`⟨(T† T + mu I)^(-1) x, T† T x⟩`.
+
+This avoids an ambient Hilbert-space inverse when expressing the frozen-high
+complement field as a finite Gaussian quadratic form.  It is a deterministic
+bridge only: it does not yet build the source quadratic matrix for the actual
+strict complement, compare its trace to effective dimension, establish a
+conditional concentration bound, or prove the parametrix reconstruction.
+The two additional lemmas use 25 source lines and are source-only.  Scoped static hygiene has
+run; Lean/Lake/LSP verification and the axiom audit remain intentionally
+deferred, as do commit and push.
+
+### Implemented next: concrete finite-source ridge quadratic
+
+`FiniteSourceRidgeQuadraticSpectral.lean` builds the finite real matrix for
+the exact covariance-resolvent energy of any frozen source field `S` against
+a reference feature map `T`.  Its quadratic form is literally
+
+`⟨(T T† + mu I)^(-1) (S xi), S xi⟩`.
+
+The matrix is proved positive semidefinite and is supplied directly to the
+existing concrete Hermitian spectral-diagonalization construction.  Thus the
+conditional Gaussian route no longer needs an unspecified quadratic matrix,
+its positivity proof, or an abstract diagonalizer: after a frozen-high field
+has been supplied as `S`, the standard Chernoff engine has a concrete source
+matrix to consume.
+
+When `S = T`, the matrix trace and its spectral eigenvalue sum are now proved
+equal to the existing finite-source ridge effective dimension exactly.  This
+is the trace budget used by the reference condition, with no infinite-
+dimensional trace argument.
+
+More importantly for the strict complement, the trace is now bounded by the
+coordinate Hilbert--Schmidt mass of `S` divided by `mu`.  Since the literal
+strict-complement projector is norm-contractive, the projected source
+`S = T P_complement` has no larger such budget than `T`.  This replaces the
+formerly planned projection trace-contraction theorem by the existing,
+shorter Hilbert--Schmidt route.
+
+For fixed `T` and `S`, the same concrete data now feed the existing
+standardized-amplitude Chernoff theorem and give its exact energy tail.  This
+is a genuine finite-source Gaussian concentration theorem.  The literal
+strict-complement conditional kernel now inherits the same bound on each
+fixed environment/high fiber, with `S = T` postcomposed by the strict
+complement projector.  No informal Gaussian-conditioning step remains in
+this fiber reduction.
+
+The scalar trace half-domain now controls every eigenvalue and the entire
+Chernoff product, so the literal strict-complement conditional kernel receives
+the width-independent bound
+
+`exp (-(c * threshold / 2) + c * traceBound / 3)`.
+
+For the literal frozen-high candidate, the already-proved Hilbert--Schmidt
+bound is at most one.  The projected quadratic trace is therefore at most
+`mu⁻¹`; taking `c = mu` gives the actual conditional-fiber tail
+
+`exp (-(mu * threshold / 2) + 1 / 3)`.
+
+This removes the adaptive Gaussian-concentration gap for the candidate
+reference field at the fiber level, without invoking a leave-one-out claim.
+
+The global conditional-kernel integration step is now also implemented in a
+generic form.  It requires only measurability of the exposed-pair ridge energy
+and a uniform projected-trace budget.  That formerly open candidate premise is
+now discharged source-level: `FiniteSourceRidgeQuadraticMeasurability.lean`
+represents the intrinsic finite-source Gram resolvent by the total inverse of
+its Euclidean Gram-shift matrix.  Matrix inversion is Borel by the existing
+adjugate/determinant theorem, and the candidate's fixed source columns are
+already continuous in the exposed environment/high pair.  Hence
+`InitializationPostKickStrictReferenceCandidateProjectedEnergyGlobalTail.lean`
+instantiates the generic integration theorem for the literal candidate and
+proves its global energy-tail statement with exponent
+`-(mu * threshold / 2) + mu * mu⁻¹ / 3`.
+
+This closes the conditional Gaussian tail for the literal frozen-high
+candidate itself: its Hilbert--Schmidt bound, scalar half-domain, pair-energy
+measurability, and global kernel integration are all now represented.  It is
+not a global solution of the manuscript theorem because that tail has not yet
+been converted into a literal residual reconstruction or joined to one common
+quantitative schedule.  The direct determinant/high-shell branch already has
+the corresponding eventwise hitting and finite-union probability bridges; its
+remaining substantive gap is the simultaneous calibration of its full-entry,
+source-tail, determinant, stopping-radius, and horizon charges.  The
+alternative rational-filter branch still needs the literal first-kick
+parametrix reconstruction and its probability bound.  No actual theorem-scale
+probability rate or stopped-path closure is claimed here.  The generic
+quadratic module has 519 source lines, the candidate fiber specialization has
+92, the generic global transport module 112, the finite measurability bridge
+177, and the candidate global instantiation 73.  All are source-only.  Scoped
+static hygiene has passed; Lean/Lake/LSP verification and axiom audit remain
+deferred, as do commit and push.
+
+The strict-reference condition constructor has also been specialized to this
+literal candidate with `dimensionBound = mu⁻¹`.  Its effective-dimension
+premise is discharged by the existing candidate Hilbert--Schmidt theorem, so
+on a full-entry shell only the two actual source-tail exclusions remain before
+the deterministic covariance-comparison input.  This does not estimate either
+tail or establish that comparison.  The specialization adds 46 source lines
+and is likewise source-only.  The same inverse-ridge specialization is now
+available directly on `initializationPostKickStrictReferenceGoodEvent`, adding
+39 source lines and removing the effective-dimension premise from that common
+shell constructor as well.
+
+### Implemented next: exact candidate energy-tail rate calibration
+
+`InitializationPostKickStrictReferenceCandidateProjectedEnergyTailRate.lean`
+now chooses the candidate's energy threshold explicitly as
+
+`(2 / mu) * (D * log (log n) + 1 / 3)`.
+
+The already-proved global Chernoff charge then satisfies the exact scalar
+identity
+
+`exp (-(mu * threshold / 2) + mu * mu⁻¹ / 3) = (log n)^(-D)`.
+
+Consequently the literal frozen-high candidate's global strict-complement
+covariance-resolvent energy event has the requested inverse-logarithmic
+probability charge.  The 68-line module reuses the candidate global-tail
+theorem and `Real.rpow_def_of_pos`; no new concentration theorem or
+infinite-dimensional measurable-inverse argument is introduced.
+
+This calibrates one candidate-only probability ledger entry.  It does not
+prove that the candidate reconstructs the actual first kick, bound the
+resulting residual, establish the common full-entry/determinant/stopping/
+horizon schedule, or close the adaptive stopped-GD transport.  It therefore
+does not imply the manuscript theorem or a theorem-scale probability rate.
+Scoped static hygiene has passed.  Lean/Lake/LSP verification and the
+standard-axiom audit remain deferred under the current implementation-first
+instruction, as do commit and push.
+
+### Implemented next: direct-Taylor Cauchy Markov rate calibration
+
+`InitializationDirectTaylorH10CauchyEnvironmentTailRate.lean` reuses the
+existing `strictComplementMarkovRadius` scalar lemma for the actual
+direct-Taylor strict-complement source tail.  If the explicit Cauchy scale
+
+`tau * sqrt ((r + 1) * (M + 1)) + remainderEnvelope`
+
+is bounded by `(log n)^A`, choosing the existing radius
+`(log n)^(A + D + 1)` turns its Markov contribution into exactly
+`(log n)^(-D)`.  The separate calibrated raw-Cauchy charge `2 * delta`
+remains explicit, so a later common schedule must still allocate it.
+
+This 94-line module uses only the already-proved conditional Cauchy tail and
+the generic scalar Markov-rate theorem.  It neither proves the logarithmic
+scale bound, selects the Cauchy mesh/cutoff schedule, converts score control
+to a frozen covariance margin, nor establishes adaptive stopped-GD control.
+It is source-only: scoped static hygiene has passed, while Lean/Lake/LSP
+verification, axiom audit, commit, and push remain deferred under the active
+implementation-first instruction.
+
+### Implemented next: direct-Taylor split covariance transport
+
+`InitializationFirstKickScoreComplementDifference.lean` now first proves the
+nonlinear first-kick score comparison for an arbitrary exact split of the
+standardized output amplitude.  The prior measurable strict-compression
+version is a short specialization.  This removes a duplicate four-term
+calculation and makes any source-space high/complement decomposition eligible
+for the literal first-kick comparison.
+
+`InitializationDirectTaylorH10CovarianceTransport.lean` instantiates that
+generic bridge with the native direct-Taylor `H^10` strict high/complement
+split.  Source `L^2` bounds `H` and `E`, the initial residual radius `D`, and
+an outer-row `ell^1` envelope `L` now give the deterministic estimate
+
+`||actualCovariance - frozenHighCovariance|| <=
+  2 * L * sqrt(r) * |etaKick| * 2 * E * (D + 2 * H + E)`.
+
+Thus the existing direct-Taylor high and strict-complement tail modules can
+feed the *actual* first-kick covariance comparison, rather than only a
+reference-source proxy.  This is a deterministic handoff, not a probability
+closure: it does not yet provide a common scale schedule, a frozen covariance
+margin, a residual reconstruction, or adaptive stopped-GD transport.  The
+refactor and its 66-line transport module are source-only.  Scoped static
+hygiene has passed; Lean/Lake/LSP verification, axiom audit, commit, and push
+remain deferred under the active implementation-first instruction.
+
+### Implemented next: direct-Taylor actual target-margin assembly
+
+`InitializationDirectTaylorH10ActualCovarianceTransport.lean` combines the
+existing raw target-Gram determinant event, the zero-step-to-frozen-high
+first-kick transport, and the new native direct-Taylor covariance comparison.
+On the direct-Taylor source-radius and row-envelope hypotheses it gives a
+literal target-subspace lower form for the actual post-kick covariance.  Its
+margin is the determinant margin less two explicit charges: frozen-high
+first-kick movement and actual-versus-frozen high/complement transport.
+
+This is the economical direct-Taylor version of an existing strict-compression
+assembly theorem: it reuses the determinant event rather than building a new
+conditional determinant law.  The new module has 73 source lines and is
+source-only.  It still requires a common probability schedule that supplies
+the determinant, source-radius, row-envelope, and residual premises with a
+positive remaining margin; it also does not establish residual reconstruction
+or adaptive stopped-GD transport.  Scoped static hygiene has passed while
+Lean/Lake/LSP verification, axiom audit, commit, and push remain deferred.
+
+### Implemented next: direct-Taylor four-charge covariance event
+
+`InitializationDirectTaylorH10ActualCovarianceGoodEvent.lean` defines the
+literal direct-Taylor first-kick event as the intersection of full entry, the
+direct-Taylor high-source tail complement, the direct-Taylor strict-complement
+tail complement, and the initialized target-Gram determinant event.  On this
+single event, the actual covariance now has the explicit target-subspace lower
+form from the preceding direct-Taylor assembly.
+
+The module also gives the exact four-charge lower probability ledger by three
+applications of the existing intersection-with-a-tail-complement lemma.  It
+uses no independence and introduces no new concentration estimate.  This
+removes the event-packaging gap: the remaining initial-margin task is to give
+all four charges one compatible quantitative schedule that leaves a positive
+margin.  The 144-line module is source-only; scoped static hygiene passed,
+while Lean/Lake/LSP verification, axiom audit, commit, and push remain
+deferred under the active implementation-first instruction.
+
+### Implemented next: direct-Taylor logarithmic first-kick ledger
+
+`InitializationDirectTaylorH10ActualCovarianceGoodEventRate.lean` specializes
+the four-event union bound to radii
+`sourceOutputMarkovRadius + strictComplementMarkovRadius` and
+`strictComplementMarkovRadius`.  It combines the existing full-entry rate,
+ordinary source Markov rate, and calibrated direct-Taylor Cauchy rate.  The
+high event pays ordinary source and complement; the complement event pays the
+latter once more.  Two raw-Cauchy charges remain visible, with no independence
+assertion, and the determinant failure stays a supplied charge.
+
+`InitializationDirectTaylorH10ActualCovarianceStoppedBallPL.lean` transports
+the actual covariance margin to the generic full-entry stopped-ball PL theorem.
+The 117-line rate ledger and 78-line transport are source-only.  A common
+schedule still must make the margin positive and supply the residual alignment;
+Lean/Lake/LSP verification, axiom audit, commit, and push remain deferred.
+
+### Implemented next: direct-Taylor covariance plus residual-shell closure
+
+`InitializationDirectTaylorH10ActualCovarianceHighShellStoppedBallPL.lean`
+intersects the four-charge covariance event with the projected-high residual
+shell.  It transports initial target alignment through the first kick and an
+arbitrary declared post-entry ball, then applies the actual covariance margin
+to obtain PL.  It also reduces the common-event probability to covariance
+failure plus the residual-shell complement failure.
+
+The remaining literal shell task is a compatible lower probability bound for
+`fullEntryDirectTaylorHighResidualShellEvent`; no independence or adaptive
+concentration assertion is used.  This 206-line source-only module leaves
+Lean/Lake/LSP verification, axiom audit, commit, and push deferred.
+
+### Implemented next: projected-high analytic tail enters the common ledger
+
+`InitializationDirectTaylorH10ActualCovarianceHighShellTail.lean` combines the
+direct covariance logarithmic ledger with the existing trigonometric-five
+projected-high shell estimate.  All charges are visible: entry, direct source,
+raw Cauchy, determinant, five-row residual tail, finite small-ball, and
+standardized-amplitude tails.  The repeated entry charge is retained honestly
+because the composition only invokes a union bound between packaged events.
+
+The sole technical premise is Borel measurability of the literal projected-high
+shell, required to turn its lower probability into a complement charge.  The
+substantive residual input is the existing five-row determinant tail.  This
+97-line source-only module still needs compatible scalar choices, the ultimate
+five-row rate, and Lean verification.
+
+### Implemented next: direct-Taylor scheduled-tail reduction
+
+`InitializationDirectTaylorH10ActualCovarianceHighShellScheduledTail.lean`
+defines the direct-Taylor curvature and PL constants and derives
+`ScheduledTrajectoryTailConditions` on the common covariance/residual event.
+It reuses full-entry Taylor descent and the new ballwise PL theorem at every
+positive endpoint.  At this general interface, literal candidate containment
+is the only dynamic premise.
+
+The 136-line source-only module separates that dynamic premise from all static
+initialization work.  It does not claim a global adaptive concentration bound;
+verification, axiom audit, commit, and push remain deferred.
+
+### Implemented next: finite stopped-prefix closure for actual covariance
+
+`InitializationDirectTaylorH10ActualCovarianceHighShellHitting.lean` removes
+the stronger all-times containment premise at the theorem-relevant finite
+paper horizon.  It reuses the existing manuscript stopped-prefix induction to
+prove candidate containment from the entry-energy, radius, step-margin, and
+curvature scalar budgets, then feeds the actual direct-Taylor covariance PL
+field into the existing generic first-hitting theorem.
+
+Its canonical wrapper supplies the project’s standard entry-energy cap and
+paper stopped radius.  Thus the dynamic finite-horizon gap is now reduced to
+explicit scalar schedule inequalities, not an unproved adaptive concentration
+claim.  The new 249-line module is source-only; targeted Lean verification,
+then parameter selection and probability-rate discharge, remain before a
+commit.
+
+### Implemented next: common-event probability reaches paper hitting
+
+`InitializationDirectTaylorH10ActualCovarianceHighShellHittingProbability.lean`
+adds the economical final monotonicity bridge: any lower probability for the
+literal direct-Taylor common event transfers to the exact initialized
+paper-horizon first-hitting event after eventwise stopped-prefix closure.
+It reuses `measureReal_mono` and adds no concentration, parameter selection,
+or adaptive dynamics assertion.
+
+The 56-line source-only bridge makes the remaining quantitative work precise:
+select one positive-margin scalar schedule and discharge the listed
+determinant, projected-high-shell measurability, and five-row tail inputs.
+Targeted Lean verification, axiom audit, commit, and push remain deferred.
+
+### Implemented next: fixed logarithmic-horizon bridge
+
+`InitializationDirectTaylorH10ActualCovarianceHighShellLogarithmicHitting.lean`
+transfers the same direct-Taylor common event to the literal fixed
+`logarithmicHorizon n M_T` conclusion of the main theorem.  It consumes the
+already-isolated eventwise paper-horizon comparison and reuses the existing
+`HitsBy` witness; it adds no new trajectory or probability estimate.
+
+This 62-line source-only endpoint leaves one explicit scalar condition:
+bound the paper horizon on the common event by the selected logarithmic
+horizon.  The existing ceiling lemma reduces that to the displayed positive
+rate and logarithmic budget.  The remaining main gaps are still parameter
+selection, determinant and five-row tail rates, projected-shell
+measurability, and targeted Lean verification.
+
+### Implemented next: shell-first covariance ledger
+
+`InitializationDirectTaylorH10ActualCovarianceHighShellProbability.lean`
+starts the finite union ledger with the projected-high residual shell itself.
+That shell already contains full entry, so successive intersections with the
+high-source tail complement, strict-complement tail complement, and target
+Gram event need only their upper-tail bounds.  In particular, the proof never
+turns the old direct-Taylor high shell's lower probability into its complement
+probability and therefore does not assume a Borel theorem for its
+noncontinuous spectral selector.
+
+`InitializationDirectTaylorH10ActualCovarianceHighShellTail.lean` now gives
+the corresponding trigonometric-five logarithmic bound with no residual-shell
+measurability premise and only one full-entry failure charge.  This removes a
+technical probability-composition gap; it does not supply the outstanding
+determinant or five-row rates, the common positive scalar schedule, or Lean
+verification.  The new 97-line ledger and 152 added tail lines are
+source-only; scoped static hygiene passed under the implementation-first
+instruction.
+
+### Implemented next: relative-reference determinant charge enters the shell-first route
+
+`InitializationDirectTaylorH10ActualCovarianceHighShellReferenceDetTail.lean`
+instantiates the shell-first covariance ledger with the existing finite
+two-target relative-reference determinant tail.  A positive deterministic
+reference determinant and the explicit relative-band mesh assumptions now
+supply the literal target-Gram threshold and its Hoeffding, mesh-rank, and
+Gaussian-chord charges directly; the direct route no longer has an abstract
+determinant-failure argument at this interface.
+
+This 132-line source-only transport reuses the standard determinant theorem.
+It does not select the relative-reference parameters or prove that their
+three displayed charges meet an inverse-log budget.  The all-width schedule,
+the compatible five-row residual rate, positivity of the resulting covariance
+margin, and targeted Lean verification remain open.
+
+### Implemented next: general-width five-row tail enters the H10 ledger
+
+`InitializationDirectTaylorH10ActualCovarianceHighShellRelativeBandTail.lean`
+eliminates the final opaque five-row tail premise from the shell-first H10
+route.  At arbitrary positive widths it invokes the implemented relative-band
+five-Gram estimate, using a quantitative source population determinant floor
+and the explicit mesh slack, then inserts its Hoeffding, rank-mesh, and
+all-hidden-row-energy charges into the literal common-event ledger.
+
+This is a structural all-width transport, not an unsupported rate claim.  The
+manuscript uses `r = ceil((log n)^R)`, whereas the prior eventual five-row
+rate was diagonal only.  What remains is therefore sharply defined: prove a
+polylogarithmic determinant floor and choose the relative-band mesh, energy,
+and row parameters so the displayed charges meet the requested
+inverse-logarithmic tolerance.  Targeted Lean verification remains deferred
+under the implementation-first instruction.
+
+### Implemented next: cofinal five-test determinant floor
+
+`InitializationOuterFeatureMatrixFiberGaussianChordReferenceFiveTestCofinalLimit.lean`
+removes the artificial diagonal restriction from the deterministic five-row
+reference floor.  It proves that, along any width and rank sequences tending
+to infinity, the normalized reference five-test matrix and its determinant
+converge to the already-positive Gaussian-chord limit.  Hence every such
+schedule eventually has a fixed positive normalized determinant floor.
+
+The key economical observation is exact: at the finite profile mean, the
+variance-normalized Gaussian factor depends on rank but not width; the
+reference-centering error vanishes as width grows uniformly over positive
+ranks.  This makes the manuscript's polylogarithmic rank regime compatible
+with the source determinant mechanism once its elementary rank schedule is
+shown cofinal.  It does not yet select the relative-band mesh or show its
+tail charges meet the inverse-log target.  The new 293-line module is
+source-only; targeted Lean verification remains deferred.
+
+### Implemented next: cofinal target-reference determinant floor
+
+`InitializationOuterFeatureMatrixFiberTargetBasisTestCofinalReferenceLimit.lean`
+uses the cofinal Gaussian-chord kernel limit to transport the actual
+two-target population reference through dominated convergence.  For every
+width/rank schedule tending to infinity, its determinant tends to the already
+formalized diagonal target-reference limit.  Positive centered target energy
+therefore supplies an eventual fixed target determinant floor on the
+polylogarithmic-width regime as well as on the old diagonal regime.
+
+This removes the second structural diagonal-only obstacle from the
+relative-reference determinant tail.  It does not calibrate that tail's mesh,
+row-energy, or Hoeffding charges, and it does not cover the separate constant
+target mode where centered energy vanishes.  The new 172-line module is
+source-only; targeted Lean verification remains deferred.
+
+### Implemented next: manuscript logarithmic-rank specialization
+
+`LogarithmicHiddenRank.lean` defines the manuscript schedule
+`ceil((log n)^R)` and proves its cofinality for every positive `R` using the
+standard logarithm, positive-real-power, and natural-ceiling limit theorems.
+`InitializationLogarithmicRankReferenceFloors.lean` applies the two cofinal
+reference limits to this literal schedule.  Thus the source five-test floor,
+and (for positive centered target energy) the target-reference determinant
+floor, are now available eventually at the manuscript's polylogarithmic
+second-layer width.
+
+This closes the reference-floor mismatch with the stated width regime.  The
+remaining analytic tail work is quantitative: choose a mesh and row-energy
+budget with an explicit mesh-cardinality bound, then show its rank and
+Hoeffding charges are below the requested inverse-logarithmic failure budget.
+`LogarithmicHiddenRank.lean` also records the eventual square-log rank lower
+bound when `R >= 2`; the new modules contain 45 and 49 source lines
+respectively and remain
+unverified under the implementation-first instruction.
+
+### Implemented next: polylogarithmic rank charges beat the mesh
+
+`LogarithmicHiddenRankTailRate.lean` proves the scalar estimate needed for
+the all-width relative-band route: for `R >= 2`, a fixed exponential charge
+in `ceil((log n)^R)` beats any fixed polynomial factor in `n` and every
+inverse-logarithmic tolerance.  The proof first reduces to square-log decay,
+then uses the existing real-power times exponential-decay theorem rather than
+rebuilding an asymptotic comparison.
+
+This removes the rank-Chernoff part of the rate gap even after the explicit
+mesh has polynomial cardinality.  It remains to make the mesh choice itself
+quantitative, calibrate its row-energy failure, and combine the resulting
+rank and profile charges in the literal five-row and target-determinant
+ledgers.  The module now has 256 source lines and is source-only pending
+targeted Lean verification.
+
+### Implemented next: all-width mesh cardinality at logarithmic rank
+
+`InitializationLogarithmicRankMeshCardinality.lean` extracts the invariant
+behind the old diagonal mesh calculation.  With cutoff equal to the width,
+the explicit compactified-mesh resolution is quadratically bounded in width,
+independently of any nonzero hidden rank.  The module then applies the
+existing logarithmic-rank Chernoff estimate to show that the squared mesh
+cardinality times the universal relative-band charge meets every fixed
+inverse-logarithmic failure budget when `R >= 2`.
+
+The same module now transfers every fixed width-exponential charge through
+the squared mesh factor, and specializes this to the global profile Hoeffding
+term with `eta = 9 rho n`.  It still does not assemble the source and target
+determinant ledgers.  The 238-line module and its small scalar-prefactor
+extension remain source-only pending the requested targeted Lean verification.
+
+### Implemented next: width-cutoff all-hidden-row energy decay
+
+`LogarithmicHiddenRankTailRate.lean` now records an eventual linear upper
+bound for `ceil((log n)^R)`, using mathlib's implemented
+`(log x)^R = o(x)` comparison.  It converts the all-hidden-row energy charge
+at cutoff `tau = n` into a fixed quadratic-polynomial times
+`exp(-3 n / 2)`, and therefore into every fixed inverse-logarithmic failure
+budget.
+
+Together with the mesh-cardinality result, the explicitly chosen width cutoff
+now has both its unweighted energy charge and its rank-mesh charge controlled.
+The remaining source-tail issue is ledger assembly with the explicit mesh;
+the target-reference ledger has a separate quantitative calibration, and the
+constant-target branch remains open.  These additions are source-only pending
+targeted Lean verification.
+
+### Implemented next: source five-row profile-slack selection
+
+`InitializationLogarithmicRankSourceProfileSlack.lean` makes the source
+determinant scaling quantitative.  A normalized lower bound `d` yields the
+actual floor `n^5 d`, whose explicit entry radius is exactly `n d / 6250`.
+The width factor in the five-row profile budget cancels against this radius.
+The module selects fixed positive `delta, rho`, proves eventual rank
+admissibility at `ceil((log n)^R)`, and supplies the required profile slack
+with `eta = 9 rho n`.  It reserves half the entry radius for the compactified
+mesh excess.
+
+This closes source-side parameter existence for the explicit five-row tail.
+It does not yet calibrate the target determinant tail or cover constant
+targets.  The new 128-line module is source-only pending targeted Lean
+verification.
+
+### Implemented next: explicit source mesh and combined reference rate
+
+`InitializationLogarithmicRankSourceFiveExplicitMesh.lean` combines the
+cofinal source floor, the half-radius profile slack, and cutoff `tau = n`.
+With the explicit mesh resolution at budget `d / 100000`, the combined
+profile-plus-mesh budget is eventually strictly inside the source entry
+radius.  The all-hidden-row energy convergence used here is now recorded in
+`LogarithmicHiddenRankTailRate.lean`.
+
+`InitializationLogarithmicRankMeshCardinality.lean` also combines the mesh
+rank-Chernoff and profile-Hoeffding terms: four times their literal
+relative-band reference charge meets every fixed inverse-logarithmic budget.
+The proof uses one extra inverse-log power to absorb the finite ledger
+prefactor, rather than hiding a "sufficiently small" choice.
+
+This gives the source five-row tail all of its explicit deterministic mesh,
+slack, and rate ingredients.  Remaining work is the final probability-ledger
+assembly with these choices, the independent target-reference calibration,
+the scheduled dynamics tail, and the constant-target branch.  The new
+explicit-mesh module has 120 source lines; all additions remain source-only
+pending targeted Lean verification.
+
+### Implemented next: positive-energy target-reference calibration
+
+`InitializationLogarithmicRankTargetExplicitMesh.lean` gives the target
+relative-reference tail an explicit width-cutoff mesh calibration.  It selects
+fixed relative-band parameters under the squared target-envelope budget,
+combines them with the cofinal positive target determinant floor, and proves
+the literal target determinant-event complement has every fixed inverse-log
+failure rate when the centered target energy is positive.
+
+The target ledger now includes its centered four-entry Hoeffding term,
+mesh-weighted relative-band charge, and all-hidden-row energy term in one
+rate theorem.  What remains is compatibility of its lower determinant
+threshold with the later H10 covariance-margin choices, the final common
+probability ledger, scheduled dynamics, and the distinct zero-centered-energy
+(constant-target) branch.  The new module has 332 source lines and remains
+unverified under the implementation-first instruction.
+
+### Implemented next: explicit polylogarithmic source five-row tail
+
+`InitializationLogarithmicRankSourceFiveExplicitTail.lean` closes the
+remaining source-side rate gap without using the older existential
+mesh/failure-budget wrapper.  It fixes the already selected cutoff `tau = n`,
+chooses the literal five-row Hoeffding tolerance `n*d/12500`, and proves the
+resulting determinant threshold is the width-independent `(d/2500)^5`.
+The direct finite tail is the sum of exactly three charges: the five-entry
+Hoeffding term, squared explicit-mesh relative-band term, and all-hidden-row
+energy term.
+
+The module combines the existing exponential width, logarithmic-rank mesh,
+and cutoff-energy estimates to put that complete source five-row complement
+below every fixed inverse-logarithmic tolerance at
+`r = ceil((log n)^R)` for `R >= 2`.  Thus the direct H10 route no longer has
+an unproved source five-row *rate*; it still needs the common H10 parameter
+schedule, target-threshold/margin compatibility, the remaining residual-shell
+probability input, the constant-target branch, and targeted Lean verification.
+This new 185-line module is source-only pending that verification.
+
+### Implemented next: positive target threshold at logarithmic rank
+
+`InitializationLogarithmicRankTargetThreshold.lean` removes the remaining
+ambiguity in the positive-energy target tail.  The existing uniform reference
+entry envelope bounds the finite `2 x 2` determinant loss by
+`4 H q + 2 q^2`.  From any positive cofinal determinant floor `d`, the module
+chooses a fixed `q > 0` with this loss strictly below `d`, uniformly in width
+and rank.  Splitting `q` evenly between the target Hoeffding tolerance and
+mesh budget yields the literal retained determinant threshold `d - loss > 0`.
+
+It also exports a supplied-floor form of the explicit target-tail proof, so
+the selected tolerance and the determinant floor are necessarily compatible
+rather than independently existential.  Thus, for positive centered target
+energy, both source and target determinant events now have explicit
+inverse-logarithmic lower tails at the manuscript rank and the target
+threshold is positive.  What remains is the common H10 scalar schedule
+(including a positive covariance margin), the projected residual-shell
+probability estimate, the constant-target branch, and targeted Lean
+verification.  This new 221-line module is source-only pending that
+verification.
+
+### Implemented next: common determinant-tail data for direct H10
+
+`InitializationLogarithmicRankDirectTaylorH10DeterminantTails.lean` places
+the source five-row and positive-energy target determinant tails in one
+eventual package at the identical literal rank
+`r = ceil((log n)^R)`.  It records the width-independent source threshold,
+the positive retained target threshold, and an inverse-logarithmic complement
+bound for each event under one requested failure exponent.
+
+This is the maximal honest common-event assembly available from the two
+implemented determinant mechanisms.  It does not conflate the distinct
+source and target relative-band parameters, nor invent the still-open
+residual-shell probability or a covariance-margin schedule.  The new module
+has 63 source lines and is source-only pending targeted Lean verification.
+
+### Implemented next: constant-mode covariance tail at logarithmic rank
+
+`InitializationLogarithmicRankConstantModeCovarianceTail.lean` now treats the
+previously separate zero-centered-energy branch through the scalar constant
+covariance coordinate.  It selects the direct Gaussian-chord threshold
+`16 r`, whose lower level is the rank-independent
+`exp(-8/3) / 2`, and uses the explicit cutoff `tau = n` mesh to retain a
+fixed positive covariance floor.  The centered-entry allowance is then a
+fixed positive fraction of that floor times `n`.
+
+The exact direct lower-tail ledger has three charges: the compactified-grid
+Gaussian factor, the all-hidden-row energy factor, and one centered Hoeffding
+factor.  The new module proves the grid factor is at most `exp(-3 r)` after a
+coarse but sufficient product estimate, and uses the width-cutoff mesh-rate
+lemmas to absorb both grid-weighted exponential charges.  Therefore the
+literal constant covariance lower-tail event has every fixed inverse-log
+failure rate at `r = ceil((log n)^R)`, `R >= 2`.
+
+The shared mesh-cardinality file adds two economical generic rate lemmas for
+`mesh^2 * exp(-c r)` and for polynomial-width times exponential-width
+charges, preventing duplicated cardinality algebra in later ledgers.  This
+closes only the constant *covariance* rate.  The constant-mode source-output
+projection tail and its scheduled-trajectory tail remain independent open
+analytic interfaces, and all 290 new constant-tail lines plus the mesh-rate
+extensions remain source-only pending targeted Lean verification.
+
+### Implemented next: constant raw-covariance interface reduction
+
+`InitializationLogarithmicRankConstantModeRawTail.lean` uses the new scalar
+constant-covariance rate to reduce the full constant-mode raw covariance bad
+event to one exact remaining initialization interface: the standardized
+source-output target-projection relative event.  The reduction is by the
+already proved deterministic union, so it neither assumes independence nor
+changes the residual event.
+
+More precisely, it selects the positive covariance level above and proves
+that an inverse-log bound for the named source-output complement at one extra
+logarithmic power yields the same rate for the literal raw covariance event.
+Thus the zero-centered-energy branch no longer has a hidden covariance-rate
+gap; its remaining probability obstruction is a single, explicit source
+projection tail, followed separately by the scheduled-trajectory condition.
+The 85-line bridge is source-only pending targeted Lean verification.
+
+### Implemented next: exact compactified nonlinear-score decomposition
+
+`InitializationCompactifiedNonlinearScoreDecomposition.lean` identifies the
+literal compactified divided difference of the first-kick point score with
+the already available compactified source-linear functional plus the exact
+quadratic divided-difference remainder.  Crucially, the diagonal is the
+genuine derivative-kernel value and the off-diagonal chart is the literal
+point-score quotient, so no artificial singular quotient or replacement
+score is introduced.
+
+This 188-line algebraic bridge makes the nonlinear compactified score the
+correct input for a future (H^{10})-jet or small-ball estimate.  It supplies
+neither such an estimate nor a covariance margin, and remains source-only
+pending targeted Lean verification.
+
+### Implemented next: conditional point-score row-Gram tail transport
+
+`InitializationHiddenQuadraticPointKernelRowGramConditionalTailTransport.lean`
+adds the probability transport needed after an exposed-environment argument.
+For any Borel pair event and a measurable good environment set, a uniform
+fiberwise row-Gram bound now transports through the exact conditional law,
+paying only the environment-complement charge.  A fixed-event specialization
+applies directly to determinant and reference-neighborhood events.
+
+The 167-line module is deliberately conditional: it does not invent the
+missing population determinant floor, fiber concentration estimate, or
+analytic score lower-tail.  It removes only the kernel-integration wiring
+once those genuine estimates are supplied.  It is source-only pending
+targeted Lean verification.
+
+### Audit checkpoint: pointwise (H^{10}) control is available but not yet decisive
+
+The reusable smooth-core bounded-interval `(H^{10} -> C^8)` embedding is now
+available in `BoundedIntervalSobolev10Embedding.lean`, and
+`InitializationDirectTaylorH10PointwiseTail.lean` already applies it to the
+native direct-Taylor remainder.  No additional generic Sobolev lemma is
+needed.  The remaining issue is model-specific: the literal compactified
+nonlinear score still lacks the needed compatible `(H^{10})`-jet/covariance
+estimate, so the existing embedding cannot by itself supply the missing
+analytic tail.
+
+### Implemented next: direct-H10 source relative-band scalar calibration
+
+`InitializationLogarithmicRankSourceFiveRelativeBandCalibration.lean` turns
+the existing cofinal source floor and profile-slack data into the literal
+parameters consumed by the direct-Taylor H10 relative-band shell ledger.  At
+width `n`, it takes the source floor to be `n^5 d`, the entry tolerance to be
+`n d / 12500`, and a fixed positive Gaussian small-ball scale.  The retained
+quadratic margin is then exactly `n d / 2500`; its fifth-power threshold,
+after normalization by `n^5`, is the width-independent `(d / 2500)^5`.
+
+The calibration also carries rank admissibility, nonnegative profile scale
+`eta = 9 rho n`, and strict profile slack into the exact explicit-margin
+interface.  Consequently, the positive-energy H10 route no longer has an
+unselected source-side margin or small-ball scalar.  It still lacks the
+source-output/H10 Cauchy calibration, the actual residual-shell tail,
+target-side common margin compatibility, and stopped-dynamics transport.  The
+new source-only module awaits the requested targeted Lean verification.
+
+### Implemented next: common direct-H10 source-shell calibration
+
+`InitializationLogarithmicRankDirectTaylorH10SourceShellCalibration.lean`
+now joins the source five-row inverse-log tail to the *same* relative-band
+margin and Gaussian small-ball parameters required by the direct-Taylor H10
+high-shell ledger.  It selects `n^5 d` as the population floor and
+`n d / 12500` as the entry tolerance, leaving margin `n d / 2500` and the
+width-independent determinant threshold `(d / 2500)^5`.  A fixed positive
+Gaussian scale has square at most that threshold divided by `1875`.
+
+The source tail, rank condition, profile slack, margin, and small-ball scale
+therefore coexist eventually at one literal rank
+`ceil((log n)^R)`, for every `R >= 2`.  This removes a real compatibility
+gap: downstream H10 high-shell work no longer needs to reconcile separately
+chosen source-tail and small-ball constants.  It does not establish the
+continuous residual small-ball probability, the Cauchy/H10 scale, target
+determinant margin compatibility, or stopped-dynamics transport.  All new
+source remains unverified under the implementation-first instruction.
+
+To avoid duplicating the mesh algebra, the existing explicit-source-mesh
+module now exports an `of_data` form: any supplied cofinal source floor and
+half-radius profile slack can be extended by the fixed cutoff mesh.  The old
+existential theorem is a direct one-line use of this reusable result.
+
+### Implemented next: common positive-energy H10 shell data
+
+`InitializationLogarithmicRankDirectTaylorH10CommonShellData.lean` packages
+the newly synchronized source-shell calibration and the positive-energy
+two-target reference-determinant tail under one inverse-logarithmic exponent.
+It retains the literal positive target threshold after its finite `2 x 2`
+loss and the exact source row-detector, covariance-margin, and Gaussian
+small-ball inputs.  Thus both finite determinant mechanisms now use the
+identical rank `ceil((log n)^R)` and one failure schedule.
+
+This is a finite-probability interface only.  It intentionally does not
+claim a common Cauchy/H10 scale, the continuous residual small-ball estimate,
+or a stopped-dynamics probability bound; those are the next genuine analytic
+obligations.  The new source remains unverified under the requested
+implementation-first workflow.
+
+### Implemented next: zero-cutoff direct-H10 Cauchy scale
+
+`InitializationDirectTaylorH10CauchyZeroCutoffMeshResolvedLogDegree.lean`
+connects the existing mesh-resolved Cauchy logarithmic degree directly to the
+older direct-H10 strict-complement ledger.  At strict cutoff `0`, the latter's
+Markov scale has no spectral-cutoff contribution; the explicit mesh-resolved
+degree therefore bounds its literal H10 remainder envelope by the chosen
+positive tolerance.  A tolerance already below `(log n)^A` consequently
+discharges the direct ledger's separate Cauchy-scale premise, while retaining
+the calibrated `2 delta` event charge and inverse-log Markov charge.
+
+This is not a claim that the two pre-existing spectral decompositions are the
+same: the generic full-hidden Cauchy event and the direct-H10 split were
+checked to have distinct definitions.  The zero-cutoff specialization is a
+valid direct route because it uses the direct-H10 ledger itself.  It still
+requires a compatible mesh resolution and finite event budgets, and it does
+not give the residual-shell small-ball estimate, a positive target covariance
+margin, the constant source-output projection tail, or stopped-dynamics
+transport.  The new source is intentionally unverified under the
+implementation-first instruction.
+
+The same file also exports the canonical general-`delta` version.  It obtains
+the raw radius-seven event lower bound from the existing general-`delta`
+certificate and transports it through the direct-H10 exposed environment,
+so its caller need not reproduce the five elementary Cauchy union budgets.
+Thus a canonical Cauchy mesh, positive tolerance below `(log n)^A`, and
+zero cutoff give the strict-complement inverse-log tail directly.  This is
+the closest available reusable Cauchy/H10 input to the common high-shell
+ledger; it remains source-only pending targeted Lean verification.
+
+### Implemented next: canonical zero-cutoff covariance ledger
+
+`InitializationDirectTaylorH10ActualCovarianceZeroCutoffLogDegree.lean`
+threads the canonical general-`delta`, mesh-resolved Cauchy degree through the
+literal four-charge actual-covariance event.  It reuses the existing source
+tail, strict-high tail, full-entry probability, and target-determinant ledger;
+the only new step is to use the already established zero-cutoff complement
+tail in place of the older five-budget Cauchy input.  Thus a caller now needs
+only `delta`, a positive mesh tolerance below `(log n)^A`, and the target
+determinant charge to obtain the full covariance-event probability ledger.
+
+The same module exports the real-valued strict-complement and strict-high
+tail charges as reusable lemmas, then applies them to the existing
+trigonometric-five projected-high residual shell.  This gives the literal
+combined covariance/high-shell event with the canonical zero-cutoff degree;
+the row-determinant tail, residual small-ball factor, and amplitude-energy
+tail stay explicit.
+
+This is a probability-wiring improvement, not a margin or dynamics result.
+The target determinant floor must still dominate the first-kick transport
+losses on one schedule; the continuous residual small-ball, constant
+source-output projection tail, and adaptive stopped-GD transport remain open.
+The new source is intentionally unverified under the implementation-first
+instruction.
+
+### Implemented next: two-sided full-entry compactified chord transfer
+
+`InitializationFirstKickCompactifiedChordEnergyBridge.lean` now has matching
+lower and upper deterministic transfers from exact compactified score energy
+to the literal post-first-kick hidden chord.  The upper half follows directly
+from the exact vector identity and the norm triangle inequality, with no new
+probabilistic assumption.  `InitializationFullEntryCompactifiedHiddenChordEnergy.lean`
+then combines it with the common full-entry initial-row envelope to give an
+upper squared compactified-chord energy shell.  A future uniform nonlinear
+score tail can therefore bound both collapse and explosion in its genuine
+diagonal-aware point/chord chart through one deterministic interface.
+
+This closes only the deterministic two-sided transfer.  It does not establish
+the continuous nonlinear-score small-ball estimate, a useful sharp initial
+envelope at the final schedule, covariance-margin compatibility, or adaptive
+stopped-GD transport.  The source remains deliberately unverified under the
+implementation-first instruction.
+
+### Implemented next: nonlinear compactified finite-net small-ball transport
+
+`InitializationCompactifiedChordRemainderAmplitudeBound.lean` separates the
+compactified quadratic score remainder from the raw full-entry sample.  It
+works for a frozen full-entry environment and **any** amplitude vector outside
+the common output-amplitude tail, which is the form needed after conditioning.
+`InitializationCompactifiedExactScoreSmallBallBridge.lean` then proves the
+correct direction for small balls: an exact nonlinear score of radius `u`
+forces its source-linear score into radius
+`u + sqrt(r * (n^2 A^2 W)^2)`.
+
+`InitializationSourceAmplitudeFiveMinorRestrictedFiniteNetOnGood.lean` adds
+the good-set form of the existing finite-net lemma.  Consequently,
+`InitializationFullEntryCompactifiedExactFiniteNetTail.lean` combines the
+nonlinear reduction with the compactified endpoint mesh while charging the
+output-amplitude tail only once.  It gives a literal uniform compactified
+endpoint small-ball bound conditional on the existing explicit finite
+five-minor covariance certificate.
+
+This is a substantial tail-transport closure, not a proof of the missing
+analytic certificate: the positive uniform five-minor floor itself remains
+unproved, as do its quantitative inverse-log calibration, compatibility with
+the target covariance margin, constant-mode projection tail, and stopped-GD
+transport.  All four modules remain source-only under the implementation-first
+instruction.
+
+The older roadmap audit still applies: this source-linear finite-net route
+cannot be the unconditional provider because its five-minor may vanish when,
+for example, the target and output bias vanish.  It is retained only as a
+correct conditional transport.  The main-theorem route must instead use the
+amplitude-dependent frozen hidden-Taylor candidate and its independent normal
+component.
+
+### Implemented next: selected five-row score-energy anti-concentration
+
+`InitializationSelectedScoreEnergyAntiConcentration.lean` supplies the
+missing detector between the existing frozen-candidate five-score box tail
+and a true full hidden-score energy shell.  If the sum of squares of all
+hidden score coordinates is at most `t^2`, any selected five coordinates lie
+in the radius-`t` box.  The new theorem composes this elementary fact with the
+existing factor-certificate anti-concentration result, without rebuilding its
+conditional Gaussian proof or its factorial-tail ledger.
+
+It also specializes to the genuine diagonal-aware compactified chord score:
+a factor certificate for five selected rows of one fixed compactified kernel
+section gives the explicit fifth-power tail for that score's complete row
+energy.  This feeds the first-kick chord-energy transfer directly once the
+score is conditioned at that fixed block.
+
+The remaining obstacle is not a bookkeeping lemma: the compactified kernel
+section depends on the frozen fixed block.  The candidate conditional law and
+five-factor margin must be extended to that environment-dependent section,
+then supplied with a uniform positive covariance certificate and a chart
+cover.  Those analytic steps, target-margin compatibility, constant-mode
+projection tail, and stopped-GD transport remain open.  The new source is
+unverified under the implementation-first instruction.
+
+### Implemented next: environment-selected compactified frozen candidate
+
+`InitializationEnvironmentDependentFrozenHiddenTaylorConditionalLaw.lean`
+extends the existing phase/normal Gaussian split to a finite source-section
+family selected measurably by the exposed outer-weight environment.  It gives
+the exact candidate conditional law, the corresponding fiber covariance
+formula, and the same fifth-power small-box estimate under an explicit
+uniform factor certificate.  Thus the law-and-transport mechanism now permits
+the section to move with the frozen fixed block; it does not replace the
+factor certificate by an assumption hidden inside a fixed-section theorem.
+
+The same conditional transport now has its correct eventwise form: a factor
+certificate may hold only on a measurable exposed environment/phase event,
+and its mapped complement is charged explicitly.  A compact-chart argument
+therefore need not assert a false uniform statement over every frozen fiber.
+
+`InitializationEnvironmentDependentCompactifiedChordSection.lean` instantiates
+that selector with the literal diagonal-aware compactified chord.  It proves
+the raw-sample identity with the decoded inner kernel, fiberwise continuity,
+joint environment/source measurability, and the equality of the selected
+exact score with the manuscript compactified score.  The generic frozen
+candidate therefore has the correct data dependence for this chart.
+
+The remaining analytic tail is now precise: construct a positive general
+five-dimensional covariance eigenfamily (or determinant) certificate for
+these environment-selected sections on a measurable finite compactified
+chart-good event, then calibrate its margin with the Taylor comparison, target
+determinant, and common inverse-log failure schedule.  The factor certificate
+implemented here is only the diagonal-covariance special case; it should not
+be forced when the normal projection produces nonzero off-diagonal covariance.
+The constant source-output projection tail and the stopped-GD transport remain
+separate unresolved requirements.  The 592-line conditional law module and
+182-line compactified-section module are source-only; scoped static hygiene
+passed, while Lean/Lake/LSP verification, axiom audit, commit, and push remain
+deliberately deferred.
+
+### Implemented next: dynamic candidate-to-exact compactified-score transfer
+
+`InitializationEnvironmentDependentActualScoreAntiConcentration.lean` joins
+the dynamic candidate small-box law to the exact nonlinear hidden score on
+the factorial hidden-good event.  Its generic theorem pays the explicit
+Taylor comparison envelope and the already calibrated factorial-event
+complement.  Its compactified specialization proves that the selected
+environment-dependent exact family is exactly the manuscript's literal
+diagonal-aware compactified chord score; compact fixed-block support supplies
+the unit section bound without a new failure charge.
+
+Thus an eventwise dynamic diagonal-factor certificate now gives a fifth-power
+tail for the actual compactified scores themselves, rather than only for a
+frozen surrogate.  Its selected-five detector also turns that box tail into a
+full hidden compactified-score energy small-ball bound.  What remains is
+genuinely analytic and quantitative: replace the diagonal special case by a
+positive covariance-eigenfamily/determinant margin on a finite chart-good
+event, choose one compatible inverse-log schedule, then combine the energy
+tail with target/constant-mode control and stopped-GD transport.  This
+349-line module is source-only; scoped static hygiene passed and Lean/Lake/LSP
+verification remains deferred by instruction.
+
+### Implemented next: general dynamic covariance-eigenfamily bridge
+
+`InitializationEnvironmentDependentFrozenHiddenTaylorConditionalLaw.lean`
+now factors every full environment-selected frozen-score fiber as a
+translation of its normal-response Gaussian kernel, and records Gaussianity
+of that full fiber.  This is the law-level bridge required for a covariance
+argument with nonzero off-diagonal entries; it introduces no coordinatewise
+independence assumption.
+
+`InitializationEnvironmentDependentFrozenHiddenTaylorEigenfamilySmallBall.lean`
+packages the selected five scores in `EuclideanSpace R (Fin 5)`, reuses the
+implemented Hilbert Gaussian eigenfamily small-ball theorem, and integrates
+an eventwise covariance-eigenfamily certificate through the exact conditional
+law.  Its certificate asks only for the genuine remaining analytic data: a
+covariance representation, orthonormal five-eigenfamily, and common positive
+eigenvalue floor on a measurable chart-good event.  The resulting
+fifth-power box tail charges the chart complement explicitly.
+
+The exact nonlinear transfer is now wired as well:
+`measure_initializationEnvironmentDependentActualScore_finFive_abs_le_of_covariance_on`
+combines that general candidate tail with the factorial Taylor comparison.
+It charges precisely the factorial hidden-good complement, the selected
+chart-good complement, and the Gaussian fifth-power term.  The next analytic
+work is consequently to construct the compactified chord covariance
+eigenfamily/determinant margin and calibrate it with the target margin and a
+common inverse-log schedule.  The constant source-output projection tail
+remains separate.  These additions are source-only; scoped static hygiene
+passed, while Lean/Lake/LSP verification, axiom audit, commit, and push remain
+deferred under the implementation-first instruction.
+
+The eigenfamily route now also exposes its literal matrix.  The dynamic law
+module proves that translation by the tangential response leaves every full
+frozen-score covariance equal to the normal-response covariance.  The new
+`initializationEnvironmentDependentFrozenCandidateCovarianceMatrix` records
+those entries as the product of outer variance, selected coefficient-row Gram,
+and projected-covector Gram.  Thus the chart-good analytic task is concretely
+a positive determinant/eigenvalue margin for this displayed `5 x 5` matrix;
+there is no remaining unspecified covariance normalization.  This additional
+matrix identification is source-only and has only the scoped static checks.
+
+The same module now applies the existing finite-five determinant/trace
+eigenvalue theorem directly to that matrix.  Given a determinant lower bound
+`d` and trace upper bound `T`, it produces the literal Euclidean orthonormal
+eigenfamily with floor `d / T^4`; positive semidefiniteness is now derived
+from the already-proved Gaussian covariance representation rather than passed
+as another chart hypothesis.  The finite Euclidean covariance-bilinear
+expansion likewise derives the required linear-combination representation
+from the proved coordinate formula.  The remaining chart analysis is only a
+measurable determinant/trace margin and its inverse-log probability ledger.
+No such rate, positivity of the determinant, or measurability claim for the
+chart event has been added.
+
+The covariance matrix's determinant and trace are now measurably represented
+using the finite normal-projection Gram selector; the canonical event
+`d ≤ det` and `trace ≤ T` is therefore Borel without treating the
+environment-dependent Taylor subspace itself as a measurable-valued object.
+On that event the Gaussian covariance representation automatically supplies
+positive semidefiniteness and the concrete eigenfamily certificate.  The
+remaining analytic tail is narrowed to a quantitative positive determinant
+floor and a trace ceiling with their common inverse-log complement bound;
+chart measurability and PSD are no longer separate inputs.  This remains
+source-only pending the deferred targeted Lean checks.
+
+The trace side is also now exact rather than spectral: it is the sum of the
+five displayed normal-response variances.  A common per-row bound `T / 5`
+immediately supplies the trace ceiling `T`.  Thus the remaining chart
+estimate can be formulated entirely through the literal coefficient energies
+and normal projected covectors, plus one determinant floor.
+
+The normal projection has now been eliminated from that upper-tail input.
+Orthogonal-projection contraction turns the trace ceiling into five bounds
+on the literal coefficient energies times the fixed selected covector norms;
+the random environment-dependent Taylor subspace therefore appears only in
+the determinant lower-bound problem.  This is the economical split: the
+trace tail can use row-energy estimates already available for the coefficients,
+whereas only nondegeneracy needs new analytic work.  It remains source-only
+until the requested deferred targeted Lean verification.
+
+The general candidate small-ball theorem is now specialized to this canonical
+determinant/trace event.  Consequently the exact-score transfer can consume a
+single Borel event and its complement probability, together with
+`sigma^2 <= d / T^4`; it no longer needs separately assembled covariance,
+PSD, eigenfamily, or trace certificates.  The remaining analytic deliverable
+is therefore sharply stated: prove an inverse-log upper bound for the
+complement of that displayed event, with a positive determinant floor and the
+coefficient-energy trace ceiling above.
+
+The trace condition has subsequently been removed from even that chart event:
+`initializationEnvironmentDependentFrozenCandidateDetEnergyEvent` consists of
+the literal determinant floor and the five unprojected coefficient-energy
+ceilings.  It is Borel, implies the covariance trace ceiling by orthogonal
+projection contraction, and feeds the Gaussian five-score small-ball theorem
+directly.  The analytic tail is now exactly a common probability bound for
+this determinant-plus-five-energy event; no random-subspace upper-tail or
+additional PSD/chart argument remains.  As before, this new source is awaiting
+only the explicitly deferred targeted Lean verification.
+
+For the actual selected hidden-output coordinates the covectors have exact
+unit Euclidean energy.  The five ceilings in that event consequently simplify
+to `outerWeightVariance * sum_k coefficient(i,k)^2 <= T / 5`; this is the
+literal row-energy quantity an analytic tail must control, with no hidden
+norm factor.
+
+`InitializationEnvironmentDependentFrozenHiddenTaylorEnergyUpper.lean` now
+discharges the deterministic part of those five ceilings.  Under a standardized
+output-amplitude cap, each selected coefficient energy is at most the cap
+squared times the exact frozen residual-section `L²` energy.  The determinant
+energy event therefore follows from one determinant floor, that amplitude cap,
+and five residual-section bounds.  This leaves only their common probability
+estimate (and, independently, the determinant floor); it does not mistake the
+deterministic reduction for that missing analytic tail.  Both new modules have
+only the permitted static hygiene so far.
+
+### Implemented next: eliminate the residual-section tail from the covariance ledger
+
+The standardized amplitude cap has now been pulled back exactly to the
+all-outer-free environment.  Its existing finite Gaussian union bound can
+therefore be charged directly after the projected outer-matrix selector,
+rather than being hidden in a conditional hypothesis.  The selector itself
+now has a named measurability theorem, which permits literal pushforward-event
+calculations.
+
+More importantly, `InitializationFrozenHiddenTaylorResidualSectionBound.lean`
+proves the economical deterministic bound
+`||residual * section||_L2 <= (biasCap + targetCap + n * amplitudeCap) *
+sectionCap`.  It uses only the sine bound, normalized source mass one, and
+ordinary physical output caps.  Thus no independence or adaptive
+concentration assertion is used for the residual section.
+
+`initializationEnvironmentDependentFrozenCandidateRawDetOutputCapEvent` now
+packages exactly one covariance determinant floor with those output-bias and
+output-amplitude caps.  On deterministic target/section envelopes and an
+explicit trace calibration, its raw preimage maps into the Borel
+determinant-energy covariance chart.  The corresponding map-complement
+bound reduces the candidate small-ball failure to the complement of this raw
+event.  Hence, after the already available coordinate Gaussian tails are
+charged, the unresolved analytic probability statement is only a positive
+determinant lower tail for the dynamic frozen covariance on the capped raw
+chart.  This is source-only implementation progress; targeted Lean checks,
+axiom audit, commit, and push remain deferred by the implementation-first
+instruction.
+
+For the manuscript's compactified chord sections, this reduction is now
+connected to the existing full-entry event rather than assumed uniformly:
+`mem_initializationEnvironmentDependentCompactifiedDetEnergyEvent_of_fullEntry`
+uses its output caps and unit-frequency support to supply the bias, amplitude,
+target, and section envelopes.  Thus full entry plus one displayed dynamic
+determinant lower bound gives the determinant-energy chart directly.  The
+remaining tail must bound failure of that determinant on full entry; the
+full-entry/factorial failure is already budgeted separately and must not be
+treated as independent of the determinant.
+
+The corresponding pushforward complement inequality is also now present:
+the compactified covariance-chart failure is at most the full-entry failure
+plus the literal event that the displayed dynamic covariance determinant is
+below its threshold.  Consequently there is no remaining uncharged trace,
+residual-section, amplitude, bias, or frequency-tail term in this route.
+
+### Implemented next: localize the covariance chart to avoid a duplicate entry charge
+
+The conditional Gaussian small-ball transport now has a localized form: if a
+raw comparison-good event lies in the covariance chart except on an explicit
+bad event, the candidate small ball on that good event costs only the bad
+event plus the Gaussian box term.  The perturbative five-coordinate transfer
+was likewise sharpened to retain the candidate box on the factorial good
+event.  These are general reusable measure-theoretic lemmas, not an
+independence claim about the adaptive phase.
+
+Their compactified specialization gives one source-level inequality for the
+literal exact five selected chord scores.  Its right side is exactly the
+already-calibrated factorial-good-event failure, the literal dynamic
+covariance determinant lower tail, and the explicit five-dimensional
+Gaussian box factor.  In particular, full-entry failure is no longer charged
+both through the Taylor-comparison good-event complement and again through a
+covariance-chart pushforward.  The unresolved analytic theorem remains the
+same adaptive determinant lower-tail bound on that displayed covariance; no
+such concentration, compatibility, or inverse-log calibration has been
+asserted.  All of this remains source-only until the deferred targeted Lean
+verification is authorized.
+
+### Implemented next: four-charge strict-reference probability assembly
+
+The strict-reference/direct-Taylor branch now has a single final
+probability-to-hitting wrapper.  It composes the existing lower bound for the
+intersection of its projected-high shell, initial-amplitude cap, strict
+complement tail, and reference-determinant event with the already formalized
+eventwise paper-horizon capture.  Thus a caller supplies the four literal tail
+bounds and the deterministic capture hypotheses once, and obtains the exact
+initialized paper-horizon hitting probability with their sum as failure.
+This only removes duplicate final bookkeeping: the high-shell, strict
+complement, determinant, scalar-calibration, and stopped-candidate inputs are
+still explicit obligations.  It is source-only, with only static hygiene run
+under the implementation-first instruction.
+
+### Implemented next: derive the direct H10 logarithmic horizon from entry energy
+
+The direct-Taylor `H^10` route no longer requires a separate pointwise
+paper-horizon-to-logarithmic-horizon hypothesis.  Its common high-shell event
+already contains full entry.  On the nontrivial branch where post-entry loss
+exceeds the target tolerance, the existing full-entry energy cap monotonically
+controls the actual paper horizon, and the standard ceiling comparison turns
+one deterministic scalar budget at that cap into the fixed logarithmic
+horizon.  On the time-zero capture branch, the new theorem stops immediately
+without charging or comparing a paper horizon.  This is only a bookkeeping
+reduction: the eventwise H10 hitting proof, its determinant and shell tails,
+and the one displayed scalar horizon inequality all remain explicit.  The
+addition is source-only pending the deferred targeted Lean checks.
+
+### Implemented next: export prefix geometry with the hitting conclusion
+
+`StoppedTrajectoryPrefix.lean` and `StoppedTrajectoryRegion.lean` now export
+the exponential decay bound of their already proved finite contraction
+certificates.  Any route which supplies local half descent or stopped-region
+half descent, local PL, and the finite stopped-radius budget can obtain the
+manuscript's post-entry geometric estimate through that same prefix; it no
+longer needs a parallel scalar induction merely to state the decay conclusion.
+The results are deliberately prefix-scoped and do not claim decay after the
+first-hitting horizon.  They are source-only pending the deferred targeted
+Lean verification.
+
+At the initialized interface, the nontrivial `E > epsilon` branch now
+exports this same exponential bound directly from the first-kick
+capture-or-PL alternative and strictly-positive-time stopped-region PL field.
+Thus the time-zero capture branch and the geometric-decay branch are separated
+exactly as in the manuscript, without requiring the latter to manufacture a
+PL estimate when the target has already been reached.
+
+Finally, `InitializedMMNNStoppedRegionCertificate` exports that decay on its
+own good event.  The conditional main-theorem bridge can now state both the
+paper-horizon hit and the post-entry geometric estimate on one literal event;
+only construction and probability control of that event remain external to
+the deterministic certificate layer.
+
+The literal event is now named
+`initializedMMNNPostEntryPaperGeometricEvent`, and the stopped-region
+certificate maps its existing good event into its intersection with
+`initializedMMNNPaperFirstHittingEvent`.  Its one probability bound therefore
+controls both manuscript conclusions on the same samples, not merely two
+separately high-probability statements.  This closes deterministic final-event
+bookkeeping only; the adaptive covariance tail, scalar calibration, and
+construction of a quantitative stopped-region certificate remain open.
+
+`InitializationStoppedDynamicsCalibrationLedger.lean` now carries that same
+event through the fixed logarithmic-horizon selector.  Its joint theorem gives
+the manuscript-shaped pair: hitting by the selected power-log horizon and,
+when the entry loss exceeds the tolerance, geometric decay on every paper-prefix
+time.  The scalar logarithmic budget is still a displayed hypothesis and the
+probability is still exactly that of the stopped-region certificate's good
+event; no tail comparison or trajectory property has been inferred from it.
+
+### Analytic-tail audit: the remaining covariance margin is not a library lemma
+
+The installed Lean `4.34.0-rc2` Mathlib contains no Carbery--Wright or other
+multivariate polynomial anti-concentration theorem applicable to the adaptive
+determinant.  The existing point-kernel row-Hoeffding modules already do the
+legitimate finite-row work: they concentrate a truncated row Gram around its
+fiber mean and, given a fiberwise determinant margin, transport the resulting
+determinant tail through the conditional row law.  That Gram is an auxiliary
+source-initialization object, however, not the literal compactified
+environment-dependent frozen covariance used by the current five-score route.
+
+Accordingly, the economical next analytic lemma is not another Hoeffding
+union or a generic polynomial-small-ball placeholder.  It must define a
+measurable environment event on which the displayed frozen covariance has a
+uniform positive determinant margin, prove an inverse-log bound for that
+event's complement by a model-specific comparison, and then use the existing
+localized conditional Gaussian small-ball transport.  This preserves the
+dependence between the selected candidate and its outer-weight environment;
+neither leave-one-out nor unconditional row independence is valid here.
+
+### Implemented next: Schur-product determinant reduction for the literal adaptive covariance
+
+`InitializationEnvironmentDependentFrozenHiddenTaylorSchurMargin.lean` now
+uses Mathlib's standard `Matrix.PosSemidef.hadamard` theorem to expose a
+strictly weaker and more economical deterministic route to the missing
+adaptive determinant margin. The literal five-score covariance is written
+exactly as the outer-weight variance times the Hadamard product of (i) its
+five-by-five coefficient-row Gram and (ii) the Gram of its five
+environment-selected normal-projected covectors.
+
+The new theorem
+`initializationEnvironmentDependentFrozenCandidateCovarianceMatrix_det_lower_of_schur_margin`
+requires only a coefficient-Gram spectral floor
+`A - a I >= 0` and five diagonal normal floors `||q_i||^2 >= b`. It then
+derives the concrete determinant floor
+`((outerWeightVariance r) * a * b)^5` by decomposing
+`A ⊙ B = a * diagonal(B) + (A - a I) ⊙ B`, applying the Schur product theorem
+to the positive-semidefinite remainder, and invoking the existing finite
+five-dimensional quadratic-margin-to-determinant lemma. In particular, no
+pairwise orthogonality of coefficient rows or moving normal projections is
+assumed.
+
+The same source composes this determinant bound with the existing
+coefficient-energy trace bound and conditional Gaussian eigenfamily
+constructor. Thus, on any selected event carrying those two Schur margins and
+the already standard row-energy ceilings,
+`hasEnvironmentDependentFrozenCandidateFiveCovarianceCertificateOn_of_schur_margin`
+directly provides the five-score small-ball certificate. No extra covariance
+or random-subspace upper-tail condition is introduced at this join.
+
+The coefficient spectral premise is not a new analytic object either:
+`initializationEnvironmentDependentFrozenCandidateCoefficientGram_shift_posSemidef`
+derives it from the standard finite five-by-five determinant/trace margin
+already used throughout the repository. Consequently
+`initializationEnvironmentDependentFrozenCandidateCovariance_det_lower_of_coeff_det_trace`
+reduces the literal covariance determinant to a coefficient determinant,
+coefficient trace, and the five normal diagonal floors. This is the smallest
+valid certificate decomposition presently available.
+
+This does **not** prove either lower-tail estimate. The remaining analytic
+task is now more sharply split: establish an inverse-log common event for the
+coefficient spectral floor and the five literal normal-projection diagonal
+floors, while retaining their common adaptive environment. This source-only
+addition has not been Lean-checked under the active implementation-first
+instruction.
+
+### Implemented next: direct H10 geometry on the logarithmic hitting event
+
+The direct-Taylor actual-covariance high-shell route now exports its finite
+stopped-prefix exponential loss bound, first with the literal energy and
+radius inputs and then with the canonical full-entry energy and paper radius.
+The latter derives the radius budget only on the branch `E > epsilon`, which
+is exactly the branch where the manuscript requests geometric decay.
+
+The fixed logarithmic-horizon probability bridge now transports both results
+at once: on the same high-shell samples it gives the selected logarithmic
+first hit and the paper-prefix exponential estimate.  The high-shell lower
+tail, scalar budget, and all covariance-margin hypotheses remain explicit;
+this is deterministic/probabilistic event wiring, not a claim that the
+adaptive determinant tail has been proved.
+
+The implementation now has a direct canonical endpoint:
+`measureReal_directTaylorH10HighShell_sourceHitting_and_geometric_canonical`.
+It consumes precisely the existing high-shell lower probability (so the
+relative-band tail can be used without a second failure allocation), the
+canonical stopped-prefix scalars, and the energy-cap horizon inequality with
+one unit for the ceiling and one for the first-kick index shift.  Its
+conclusion is one measure lower bound for the intersection of a
+manuscript-indexed fixed-log hit,
+`initializedMMNNSourcePaperGeometricEvent`, and
+`initializedMMNNSourceEnergyCapEvent` at the full-entry energy cap.  These
+are exact reindexings through `m = t + 1`, so the stated decay exponent is
+the manuscript's `m - 1`, not an off-by-one post-entry surrogate.  The
+time-zero captured case remains separate inside the inclusion, so no
+artificial bound on its paper horizon or use of a union bound is introduced.
+This closes the source-level route from any literal relative-band high-shell
+estimate to all three manuscript conclusions; proving a feasible common
+parameter choice and target-checking these edited Lean files are still
+outstanding.
+
+### Implemented next: common logarithmic H10 determinant data enters the actual shell ledger
+
+`InitializationLogarithmicRankDirectTaylorH10CommonShellProbability.lean`
+now instantiates the literal direct-Taylor actual-covariance high-shell
+probability ledger with the existing common logarithmic-rank source and target
+determinant-tail package.  The new theorem
+`measureReal_directTaylorH10ActualCovarianceHighShell_logarithmic_of_commonShellData`
+uses the standard algebraic calibration
+`directTaylorH10SourceShell_smallBallThreshold_eq` to identify the source
+five-row determinant threshold with its conditional Gaussian small-ball
+threshold.  It then supplies the ledger's source row-tail and target-reference
+determinant-tail charges directly by their two inverse-logarithmic bounds.
+
+Consequently, the direct H10 probability conclusion no longer carries an
+abstract source-row failure or target-determinant failure parameter at a
+manuscript logarithmic rank.  Its only determinant-side inputs are the named
+`directTaylorH10SourceShellCalibrationData` and
+`directTaylorH10TargetDeterminantTailData`, which are already jointly
+eventually available whenever the target has positive centered energy.
+
+This is deliberately a substitution bridge rather than a spurious tail proof.
+The continuous residual-shell small-ball charge, the Cauchy/H10 scale bounds,
+the full-entry budget, and the feasibility of one positive remaining failure
+margin are still displayed hypotheses.  In particular, it does not address
+the adaptive environment-dependent covariance-margin tail or stopped-GD
+transport.  The 145-line source addition has only undergone scoped static
+hygiene; Lean/Lake/LSP verification remains deferred under the active
+implementation-first instruction.
+
+### Implemented next: deterministic normal-coordinate mass for the adaptive phase space
+
+`InitializationOuterWeightNormalProjectionCoordinateTrace.lean` now removes a
+dimension-counting ambiguity from the adaptive covariance tail.  The literal
+hidden-Taylor phase space is the range of an `(M + 1)`-column matrix, hence has
+dimension at most `M + 1`.  Using the existing orthogonal-complement and trace
+theorems from Mathlib, the module proves that the squared normal-projection
+norms of the standard `r` coordinate covectors sum exactly to the dimension of
+the normal complement, and therefore are at least `r - (M + 1)` in total.
+
+At the concrete width condition `2 * (M + 3) < r`, the same source now uses a
+single reusable finite-sum pigeonhole lemma to select five *distinct*
+coordinate covectors with squared normal-projection norm strictly above
+`1 / 2`.  Consequently the five normal diagonal floors required by the Schur
+certificate are no longer an analytic lower-tail problem: they are a
+deterministic consequence of the phase rank bound.
+
+The selection is intentionally only pointwise.  The later probability
+argument must keep it valid by partitioning the environment into the finitely
+many fixed coordinate charts and integrating there; it must not treat the
+selected coordinate map as independent of its environment.  Thus this module
+does not claim that finite-atlas transport, a coefficient spectral margin, an
+adaptive determinant tail, or a small-ball result.  It supplies the exact
+standard rank/trace and five-coordinate prerequisite, source-only and awaiting
+the explicitly deferred targeted Lean verification.
+
+### Implemented next: finite measurable atlas for the normal-coordinate floors
+
+`InitializationOuterWeightNormalProjectionCoordinateCharts.lean` converts the
+pointwise five-coordinate witness into a finite measurable atlas.  The
+normal-projector diagonal is first identified exactly with the squared norm of
+the corresponding normal projected coordinate.  Thus each fixed map
+`a : Fin 5 -> Fin r` defines a Borel chart on which all five specified normal
+diagonal masses exceed `1 / 2`.
+
+The rank condition `2 * (M + 3) < r` gives a cover of the entire exposed
+environment space by the union of those charts.  The indexing type is finite,
+so downstream conditional Gaussian estimates can first work on a *fixed*
+tuple and then sum the resulting charges across the atlas.  This removes the
+invalid step of treating a coordinate tuple selected from the environment as
+though it had been fixed before conditioning.
+
+The atlas only resolves the normal diagonal part of the Schur certificate.  A
+future transport lemma must combine a fixed-chart covariance estimate with the
+finite union without discarding the common environment; coefficient spectral
+control, the compactified-score analytic estimate, and the final small-ball
+and dynamics steps remain open.  This implementation is source-only pending
+the requested targeted Lean verification.
+
+### Implemented next: fixed-chart Schur certificate with deterministic normal floors
+
+`InitializationOuterWeightNormalProjectionCoordinateChartSchurMargin.lean`
+defines the five coordinate covectors attached to a fixed chart and proves
+that their literal adaptive normal covectors are exactly the corresponding
+normal-projected Euclidean basis vectors.  Consequently a chart membership
+discharges all five `1 / 2` normal-square lower floors of the existing Schur
+covariance certificate automatically.
+
+The module also lifts the finite atlas to the full environment-and-exposed-
+phase conditioning space and proves that it still covers that space.  Its
+certificate adapter leaves only two genuine chart-local hypotheses: the
+coefficient Gram spectral floor and the already standard coefficient-energy
+ceiling.  This is the economical form needed for a later finite-union
+conditional-tail transport; no coordinate is selected after conditioning.
+
+The remaining work is still substantial: establish one coefficient spectral
+event compatible with the full conditioning environment, prove its
+inverse-logarithmic charge on all fixed charts, integrate those charges over
+the finite atlas, and supply the compactified-score analytic lower estimate.
+As throughout this current implementation-first pass, the additions have not
+been Lean/Lake/LSP verified.
+
+### Implemented next: disjoint measurable normal-chart partition
+
+`InitializationOuterWeightNormalProjectionCoordinateChartPartition.lean`
+enumerates the finite five-coordinate charts and refines them using the
+standard Mathlib `disjointed` construction.  The resulting natural-indexed
+strata are measurable, pairwise disjoint, remain inside their associated
+fixed chart, cover the whole environment under the same rank condition, and
+are empty beyond the finite chart count.
+
+This refinement is essential for an economical tail argument.  A direct union
+bound over all ordered tuples would spend a factor of `r^5`; on disjoint
+strata, a uniform conditional small-ball bound can instead be integrated with
+the stratum masses and paid once.  The next transport module must retain that
+measure factor rather than applying the older complement-charge interface
+separately to every chart.
+
+This is still only the chart geometry and measurable partition.  It does not
+yet prove the coefficient spectral event, a weighted conditional small-ball
+integration, or the compactified-score lower bound, and is source-only under
+the deferred-verification instruction.
+
+### Implemented next: chart-mass weighted conditional small-ball transport
+
+`InitializationEnvironmentDependentFrozenHiddenTaylorWeightedSmallBall.lean`
+adds the missing measure-theoretic form of the existing covariance
+small-ball estimate.  On a measurable chart it bounds the Euclidean
+five-score ball, and then the coordinatewise five-score box, by the usual
+Gaussian small-ball factor *times the pushed-forward mass of that chart*.
+It reuses Mathlib's `HasCondDistrib.measure_inter_preimage_le_mul`; no new
+Gaussian inequality is introduced.
+
+The same module packages the elementary disjoint-cover summation lemma: if
+the local charge is at most `c * mass(stratum)` on pairwise disjoint
+measurable strata, then their union costs only `c`.  Together with the new
+partition this removes the otherwise fatal `r^5` chart-union loss.  The
+stratum-specific Schur adapter in
+`InitializationOuterWeightNormalProjectionCoordinateChartStratumSchurMargin.lean`
+supplies the required covariance certificate on each fixed stratum, with its
+normal floors again discharged deterministically.
+
+What remains is now narrow and explicit: a uniform coefficient Gram spectral
+floor and coefficient-energy ceiling on the disjoint strata, followed by one
+application of this weighted transport to the actual compactified score
+sections.  The analytic compactified-score comparison and GD propagation are
+still separate open obligations.  These source additions are not yet Lean
+verified under the requested implementation-first policy.
+
+### Implemented next: coefficient interface reduced to determinant and trace
+
+The stratum Schur adapter now has a second entry point,
+`hasEnvFrozenCandidateCert_normalChartStratum_of_coeff_det_trace`.  It uses
+the existing Mathlib-backed finite five-by-five spectral theorem to turn a
+coefficient Gram determinant lower bound and trace upper bound into the PSD
+coefficient floor required by the Schur argument.  Thus no new spectral-tail
+or eigenvalue argument is required.
+
+For a genuinely non-replicated five-section family, the unresolved
+coefficient task is to prove, on the common exposed environment, a determinant
+floor and trace ceiling for the literal coefficient Gram.  There is currently
+no implemented theorem in this repository that yields that adaptive tail, so
+it remains an explicit analytic obligation rather than an unsupported
+completion claim.  The normal floors, finite chart selection, and measure
+transport no longer contribute an additional lower-tail requirement on that
+generic branch.  The source-specific replicated-section obstruction is
+recorded below.
+
+### Implemented next: actual-score transfer over the disjoint normal atlas
+
+`InitializationEnvironmentDependentActualNormalCoordinateAtlasSmallBall.lean`
+now transfers the disjoint normal-coordinate candidate atlas to the literal
+environment-dependent hidden-kick score.  On each stratum it identifies the
+standard coordinate covector with the covector used by the conditional frozen
+candidate, applies the already proved pointwise factorial-Cauchy Taylor
+comparison, and enlarges the selected five-score box by its explicit error
+envelope.
+
+The resulting probability bound pays exactly the factorial-good-event
+complement plus the single weighted five-dimensional Gaussian box charge.
+It does not sum fixed-chart bounds and therefore does not restore the
+otherwise fatal `r^5` factor.  It is still conditional on the literal
+coefficient-Gram determinant/trace and energy inputs on every disjoint
+stratum.  It also reuses the standard finite selected-row energy detector in
+its stratum-adaptive form and specializes the resulting full-energy event to
+the literal compactified chord score.  Establishing the adaptive inputs,
+specializing them to the compactified source score with a useful common rate,
+and closing the stopped GD transport remain open.  This 219-line source-only
+module has had scoped static hygiene only; targeted Lean verification remains
+deferred by the active implementation-first instruction.
+
+### Correction: replicated compactified sections make the coefficient Gram singular
+
+`InitializationEnvironmentDependentFrozenHiddenTaylorCommonSectionRankOne.lean`
+now proves the relevant structural obstruction.  If the five selected source
+sections agree, the coefficient-Gram rows agree and its five-by-five
+determinant is zero.  The literal compactified chord family is exactly such a
+replicated family, so its coefficient-Gram determinant is identically zero at
+every exposed environment and phase.
+
+Consequently the generic coefficient-determinant/trace atlas cannot be
+specialized to the compactified source score, despite being a valid conditional
+result for distinct section families.  The economic replacement must lower
+bound the determinant of the **normal-coordinate Gram** itself (using a
+five-dimensional volume/principal-minor selection from the high-dimensional
+normal projection), together with one scalar coefficient-energy floor.  A
+mere collection of five normal diagonal floors is insufficient.  This is a
+genuine route correction, not a completed analytic tail; the new 61-line
+obstruction module has only scoped static hygiene under the active
+implementation-first instruction.
+
+### Implemented next: exact replicated-section covariance factorization
+
+`InitializationEnvironmentDependentFrozenHiddenTaylorCommonSectionNormalGram.lean`
+now supplies the replacement algebra.  For any replicated five-section
+family, it identifies every coefficient-Gram entry with one scalar squared
+coefficient energy and proves that the literal adaptive covariance equals
+the outer variance times that energy times the normal-coordinate Gram.  Its
+determinant is therefore exactly
+
+\[
+  (\mathsf{var}_{\rm out}\,E_{\rm coeff})^5
+  \det\operatorname{Gram}(q_1,\ldots,q_5).
+\]
+
+Thus a normal-Gram determinant floor immediately yields the corresponding
+literal covariance determinant floor; this is the valid source-specific
+interface for the compactified chord family.  The remaining analytic work is
+now sharply divided into: a scalar frozen coefficient-energy floor, a finite
+measurable normal-coordinate **volume** atlas with a positive Gram-determinant
+floor, and their common probability calibration.  The 119-line source-only
+module has passed scoped static hygiene only; no Lean/Lake/LSP verification
+has run under the active implementation-first instruction.
+
+### Implemented next: measurable fixed normal-coordinate volume charts
+
+`InitializationOuterWeightNormalProjectionCoordinateVolumeCharts.lean` now
+defines, for every fixed five-coordinate tuple, the Gram matrix of its normal
+projections and the chart on which its determinant exceeds a prescribed
+threshold.  It proves the normal projections, Gram matrix, determinant, and
+each threshold chart measurable by reusing the existing measurable normal
+projection matrix.
+
+Most importantly, it identifies this determinant with the normal Gram in the
+conditional frozen-candidate covariance.  Thus the normal-volume event needed
+by the replicated-section factorization is literally a finite measurable
+coordinate-chart event; no subspace-valued measurability assertion is hidden.
+The remaining geometric proof is the quantitative finite-cover statement: at
+the required normal dimension, one fixed tuple must have a determinant bounded
+below by an explicit positive width-dependent constant.  The new 134-line
+module has scoped static hygiene only; Lean/Lake/LSP verification remains
+deferred by the implementation-first instruction.
+
+### Implemented next: qualitative positive-volume normal atlas
+
+`InitializationOuterWeightNormalProjectionCoordinatePositiveVolume.lean`
+now discharges the missing *qualitative* part of that finite-cover statement.
+It first proves a reusable finite-dimensional selector: any finite family
+whose span has rank at least five contains five distinct linearly independent
+members.  Applied to the normal projections of the Euclidean coordinate
+basis, the standard identity
+`range(starProjection) = normalSubspace` shows that a hidden-Taylor normal
+space of dimension at least five has an injective coordinate tuple with a
+strictly positive five-by-five normal Gram determinant.  Mathlib's
+`Matrix.posDef_gram_of_linearIndependent` gives positivity directly, avoiding
+a bespoke Cauchy--Binet development.
+
+At `2 * (M + 3) < r`, the existing phase-dimension bound supplies the needed
+normal dimension, so the new source proves that the finite union of strict
+positive-volume coordinate charts covers every exposed environment.  Each
+chart is Borel.  This is deliberately only a qualitative atlas: it proves
+that the replicated compactified-section covariance is not structurally
+singular in the normal directions, but it does **not** provide the uniform
+determinant floor or inverse-logarithmic tail rate needed by the Gaussian
+small-ball and final theorem.  The 136-line source addition has only static
+hygiene checks; Lean verification remains deferred by instruction.
+
+### Implemented next: canonical zero-cutoff common-shell ledger
+
+`InitializationLogarithmicRankDirectTaylorH10ZeroCutoffCommonShellProbability.lean`
+specializes the direct-Taylor `H^10` covariance high-shell probability ledger
+at the manuscript logarithmic rank.  It combines the existing common source
+five-row and target-reference determinant tails with the canonical
+mesh-resolved Cauchy degree at strict cutoff zero.  Consequently the old free
+Cauchy-envelope scale inequality and its elementary raw Cauchy-budget
+premises are no longer assumptions of this probability interface.
+
+The theorem still displays the independent mesh tolerance, inverse-log tail
+exponents, residual small-ball radius, and all first-kick/dynamical scalar
+conditions.  It does not address the distinct compactified replicated-section
+normal-volume tail above, so it is an analytic-tail simplification rather than
+a claim that the unconditional main theorem is complete.  The new 131-line
+source-only module has scoped static hygiene only; Lean/Lake verification
+remains deferred under the implementation-first instruction.
+
+### Implemented next: common-section normal-volume covariance certificate
+
+`InitializationEnvironmentDependentFrozenHiddenTaylorCommonSectionCertificate.lean`
+connects the replicated-section covariance factorization to the established
+conditional Gaussian five-score certificate.  On any fixed conditioning event,
+a scalar coefficient-energy lower floor and a normal-coordinate Gram
+determinant floor give the literal covariance determinant lower bound; together
+with a trace ceiling they produce the standard covariance eigenfamily
+certificate.  Its coordinate-volume specialization uses precisely the Borel
+normal charts already constructed above, and a final specialization supplies
+the exact replicated compactified-chord family with its existing continuity
+and joint measurability facts.
+
+This closes an interface gap in the compactified branch without concealing the
+hard estimates: a quantitative normal-volume threshold, compatible scalar
+coefficient-energy lower and upper tails, and their common inverse-logarithmic
+calibration are still needed.  The new 166-line source-only module has scoped
+static hygiene only; Lean/Lake verification remains deferred by instruction.
+
+### Implemented next: projector determinant core for the volume route
+
+`InitializationOuterWeightNormalProjectionPrincipalMinors.lean` now packages
+the algebraic identity behind the intended quantitative normal-volume bound.
+For any finite-dimensional real projection onto a subspace `p`, it proves
+
+\[
+  \det(I+tP)=(1+t)^{\dim p}
+\]
+
+by reusing Mathlib's exact decomposition of a projection as a conjugate of
+`prodMap id 0`, followed by determinant invariance under conjugation and the
+product-map determinant formula.  This is the economic replacement for a new
+spectral-theorem development.
+
+The same module now lifts the identity to `det (I + X P)` by equality on the
+infinite scalar evaluation set and applies Mathlib's existing principal-minor
+coefficient theorem at degree five.  Thus the degree-five principal minors of
+a finite projection already sum to `choose (finrank p) 5`; a finite
+largest-term argument now extracts one principal minor whose value is at least
+that total divided by `choose r 5`.  What remains is the normal-projection
+specialization identifying these minors with coordinate Gram determinants,
+followed by the explicit `1 / 32` rank-threshold arithmetic and the scalar
+coefficient-energy tails.  The new 131-line source-only module has scoped
+static hygiene only; Lean/Lake/LSP verification remains deferred under the
+implementation-first instruction.

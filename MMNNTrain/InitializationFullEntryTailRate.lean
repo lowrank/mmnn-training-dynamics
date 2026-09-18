@@ -1,4 +1,5 @@
 import MMNNTrain.InitializationFullEntryExplicitTailLogDegree
+import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
 /-!
 The full-entry direct-Taylor tail at the manuscript's loss threshold.
@@ -23,6 +24,50 @@ theorem logarithmicTailTolerance_pos {n : ℕ} (hn : 1 < n) (zeta : ℝ) :
   unfold logarithmicTailTolerance
   apply Real.rpow_pos_of_pos
   exact Real.log_pos (by exact_mod_cast hn)
+
+/-- A fixed polynomial times a positive exponential decay beats every inverse
+logarithmic tolerance along the width parameter. -/
+theorem eventually_natCast_pow_mul_exp_neg_mul_lt_logarithmicTailTolerance
+    (K c D : ℝ) (k : ℕ) (hK : 0 ≤ K) (hc : 0 < c) (hD : 0 ≤ D) :
+    ∀ᶠ t : ℕ in atTop,
+      K * ((t : ℝ) ^ k * Real.exp (-c * (t : ℝ))) < logarithmicTailTolerance t D := by
+  have hdecay : Tendsto (fun x : ℝ ↦
+      K * (x ^ (D + (k : ℝ)) * Real.exp (-c * x))) atTop (𝓝 0) := by
+    simpa only [mul_zero] using
+      (tendsto_const_nhds.mul
+        (tendsto_rpow_mul_exp_neg_mul_atTop_nhds_zero (D + (k : ℝ)) c hc) :
+        Tendsto (fun x : ℝ ↦
+          K * (x ^ (D + (k : ℝ)) * Real.exp (-c * x))) atTop (𝓝 (K * 0)))
+  have hdecayNat : Tendsto (fun t : ℕ ↦
+      K * ((t : ℝ) ^ (D + (k : ℝ)) * Real.exp (-c * (t : ℝ)))) atTop (𝓝 0) :=
+    hdecay.comp tendsto_natCast_atTop_atTop
+  have hsmall : ∀ᶠ t : ℕ in atTop,
+      K * ((t : ℝ) ^ (D + (k : ℝ)) * Real.exp (-c * (t : ℝ))) < 1 :=
+    hdecayNat.eventually (Iio_mem_nhds zero_lt_one)
+  filter_upwards [eventually_gt_atTop 1, hsmall] with t ht hsmall
+  have htReal : 1 < (t : ℝ) := by exact_mod_cast ht
+  have htNonneg : 0 ≤ (t : ℝ) := le_of_lt (lt_trans zero_lt_one htReal)
+  have hlogPos : 0 < Real.log (t : ℝ) := Real.log_pos htReal
+  have hlogPow : (Real.log (t : ℝ)) ^ D ≤ (t : ℝ) ^ D :=
+    Real.rpow_le_rpow hlogPos.le (Real.log_le_self htNonneg) hD
+  have hproduct :
+      (K * ((t : ℝ) ^ k * Real.exp (-c * (t : ℝ)))) * (Real.log (t : ℝ)) ^ D < 1 := by
+    calc
+      (K * ((t : ℝ) ^ k * Real.exp (-c * (t : ℝ)))) * (Real.log (t : ℝ)) ^ D =
+          K * (((Real.log (t : ℝ)) ^ D * (t : ℝ) ^ k) * Real.exp (-c * (t : ℝ))) := by
+            ring
+      _ ≤ K * (((t : ℝ) ^ D * (t : ℝ) ^ k) * Real.exp (-c * (t : ℝ))) := by
+            exact mul_le_mul_of_nonneg_left
+              (mul_le_mul_of_nonneg_right
+                (mul_le_mul_of_nonneg_right hlogPow (pow_nonneg htNonneg _))
+                (Real.exp_pos _).le) hK
+      _ = K * ((t : ℝ) ^ (D + (k : ℝ)) * Real.exp (-c * (t : ℝ))) := by
+            rw [Real.rpow_add htNonneg, Real.rpow_natCast]
+      _ < 1 := hsmall
+  unfold logarithmicTailTolerance
+  rw [Real.rpow_neg hlogPos.le, ← one_div]
+  exact (lt_div_iff₀ (Real.rpow_pos_of_pos hlogPos D)).2 (by
+    simpa only [mul_assoc] using hproduct)
 
 /-- The explicit tail degree at the manuscript-scale loss tolerance. -/
 noncomputable def fullEntryDirectTaylorExplicitTailMainThresholdDegree

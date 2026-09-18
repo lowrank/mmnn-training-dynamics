@@ -114,6 +114,81 @@ theorem tendsto_uniformFixedBlockGaussianChordRelativeBandUniversalCharge_zero
   simpa using (tendsto_pow_atTop_nhds_zero_of_lt_one hplus_nonneg hplus_lt_one).add
     (tendsto_pow_atTop_nhds_zero_of_lt_one hminus_nonneg hminus_lt_one)
 
+/-- At fixed positive relative tolerance, the variance-free rank charge is
+bounded by a positive exponential rate. -/
+theorem exists_pos_uniformFixedBlockGaussianChordRelativeBandUniversalCharge_exp_bound
+    (delta : ℝ) (hdelta : 0 < delta) (hdelta_lt_one : delta < 1) :
+    ∃ c : ℝ, 0 < c ∧ ∀ r : ℕ,
+      uniformFixedBlockGaussianChordRelativeBandUniversalCharge r delta ≤
+        2 * Real.exp (-(c * (r : ℝ))) := by
+  let plus : ℝ := Real.exp (-delta / 2) * Real.sqrt (1 + delta)
+  let minus : ℝ := Real.exp (delta / 2) * Real.sqrt (1 - delta)
+  have hplus_pos : 0 < plus := by
+    dsimp only [plus]
+    positivity
+  have hminus_pos : 0 < minus := by
+    dsimp only [minus]
+    positivity
+  have hsqrt_plus : Real.sqrt (1 + delta) < Real.exp (delta / 2) := by
+    rw [Real.exp_half]
+    exact Real.sqrt_lt_sqrt (by linarith) (by
+      simpa [add_comm] using Real.add_one_lt_exp (ne_of_gt hdelta))
+  have hsqrt_minus : Real.sqrt (1 - delta) < Real.exp (-delta / 2) := by
+    rw [Real.exp_half]
+    apply Real.sqrt_lt_sqrt (by linarith)
+    have h := Real.add_one_lt_exp (neg_ne_zero.mpr (ne_of_gt hdelta))
+    nlinarith
+  have hplus_lt_one : plus < 1 := by
+    calc
+      plus < Real.exp (-delta / 2) * Real.exp (delta / 2) := by
+        dsimp only [plus]
+        gcongr
+      _ = 1 := by rw [← Real.exp_add]; ring_nf; simp
+  have hminus_lt_one : minus < 1 := by
+    calc
+      minus < Real.exp (delta / 2) * Real.exp (-delta / 2) := by
+        dsimp only [minus]
+        gcongr
+      _ = 1 := by rw [← Real.exp_add]; ring_nf; simp
+  have hformula : ∀ r : ℕ,
+      uniformFixedBlockGaussianChordRelativeBandUniversalCharge r delta = plus ^ r + minus ^ r := by
+    intro r
+    unfold uniformFixedBlockGaussianChordRelativeBandUniversalCharge
+    dsimp only [plus, minus]
+    rw [show -(delta * (r : ℝ) / 2) = (r : ℝ) * (-delta / 2) by ring]
+    rw [Real.exp_nat_mul]
+    rw [show delta * (r : ℝ) / 2 = (r : ℝ) * (delta / 2) by ring]
+    rw [Real.exp_nat_mul]
+    simp only [Finset.prod_const, Finset.card_univ, Fintype.card_fin]
+    rw [show 1 / (1 + delta) = (1 + delta)⁻¹ by field_simp]
+    rw [show 1 / (1 - delta) = (1 - delta)⁻¹ by field_simp]
+    simp only [Real.sqrt_inv, inv_inv]
+    rw [mul_pow, mul_pow]
+  let c : ℝ := min (-Real.log plus) (-Real.log minus)
+  have hc : 0 < c := by
+    dsimp only [c]
+    exact lt_min (neg_pos.mpr (Real.log_neg hplus_pos hplus_lt_one))
+      (neg_pos.mpr (Real.log_neg hminus_pos hminus_lt_one))
+  refine ⟨c, hc, ?_⟩
+  intro r
+  rw [hformula]
+  have hplusRate : plus ^ r ≤ Real.exp (-(c * (r : ℝ))) := by
+    rw [← Real.exp_log hplus_pos, ← Real.exp_nat_mul]
+    apply Real.exp_le_exp.mpr
+    have hrate : c ≤ -Real.log plus := min_le_left _ _
+    have hmul := mul_le_mul_of_nonneg_right hrate (Nat.cast_nonneg r)
+    nlinarith
+  have hminusRate : minus ^ r ≤ Real.exp (-(c * (r : ℝ))) := by
+    rw [← Real.exp_log hminus_pos, ← Real.exp_nat_mul]
+    apply Real.exp_le_exp.mpr
+    have hrate : c ≤ -Real.log minus := min_le_right _ _
+    have hmul := mul_le_mul_of_nonneg_right hrate (Nat.cast_nonneg r)
+    nlinarith
+  calc
+    plus ^ r + minus ^ r ≤ Real.exp (-(c * (r : ℝ))) + Real.exp (-(c * (r : ℝ))) :=
+      add_le_add hplusRate hminusRate
+    _ = 2 * Real.exp (-(c * (r : ℝ))) := by ring
+
 /-- A sufficiently large hidden rank both meets the relative-band admissibility
 threshold and makes its variance-free Chernoff charge arbitrarily small. -/
 theorem exists_uniformFixedBlockGaussianChordRelativeBand_rank_calibration

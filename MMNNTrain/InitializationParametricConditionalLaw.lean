@@ -114,6 +114,23 @@ theorem IndepFun.hasCondDistrib_parametric_map
       rw [Measure.map_map (by fun_prop) (by fun_prop)]
       rfl
 
+/-- Independence of two measurable functions of an input transfers to the law
+of that input.  This is the fiberwise transport used when a fixed environment
+selects two independent Gaussian spectral components. -/
+theorem indepFun_map_of_indepFun_comp
+    {Ω A X Y : Type*} [MeasurableSpace Ω] [MeasurableSpace A]
+    [MeasurableSpace X] [MeasurableSpace Y] {P : Measure Ω} [IsFiniteMeasure P]
+    {input : Ω → A} {f : A → X} {g : A → Y}
+    (hinput : Measurable input) (hf : Measurable f) (hg : Measurable g)
+    (h : IndepFun (f ∘ input) (g ∘ input) P) :
+    IndepFun f g (P.map input) := by
+  rw [indepFun_iff_map_prod_eq_prod_map_map hf.aemeasurable hg.aemeasurable]
+  rw [Measure.map_map (hf.prodMk hg) hinput, Measure.map_map hf hinput,
+    Measure.map_map hg hinput]
+  simpa only [Function.comp_def] using
+    h.map_prod_eq_prod_map_map (hf.comp hinput).aemeasurable
+      (hg.comp hinput).aemeasurable
+
 end
 
 end MMNNTrain

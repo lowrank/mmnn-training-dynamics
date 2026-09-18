@@ -29,6 +29,13 @@ def outerWeightMatrixEnvironmentTuple (n r : ℕ)
       Finset (InitializationCoordinate n r)) → ℝ) :=
   fun q => z q
 
+/-- The all-outer-weight-free environment is a finite coordinate projection. -/
+theorem measurable_outerWeightMatrixEnvironmentTuple (n r : ℕ) :
+    Measurable (outerWeightMatrixEnvironmentTuple n r) := by
+  unfold outerWeightMatrixEnvironmentTuple
+  exact measurable_pi_lambda _
+    (fun q => measurable_pi_apply (q : InitializationCoordinate n r))
+
 theorem initialization_outerWeightMatrix_indepFun_environment
     (n r : ℕ) :
     IndepFun (initializationOuterWeightMatrix n r)

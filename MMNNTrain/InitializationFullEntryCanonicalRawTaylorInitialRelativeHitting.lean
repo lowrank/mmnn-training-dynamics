@@ -60,13 +60,16 @@ theorem initializationFullEntryCanonicalRawTaylorInitialRelativeHitting
     (initialRelativeError : ℝ) (hinitialRelativeError_nonneg : 0 ≤ initialRelativeError)
     (hinitialRelative :
       ‖residualL2 (decodeInitialization z).1 (decodeInitialization z).2 target.continuous_eval -
-          target.targetL2StarProjection
-            (residualL2 (decodeInitialization z).1 (decodeInitialization z).2
-              target.continuous_eval)‖ ≤
+        target.targetL2StarProjection
+          (residualL2 (decodeInitialization z).1 (decodeInitialization z).2
+            target.continuous_eval)‖ ≤
         initialRelativeError * ‖residualL2 (decodeInitialization z).1 (decodeInitialization z).2
           target.continuous_eval‖)
+    (residualCeiling : ℝ)
+    (hceiling : ‖residualL2 (decodeInitialization z).1 (decodeInitialization z).2
+      target.continuous_eval‖ ≤ residualCeiling)
     (htransport :
-      initialRelativeError * (B + (n : ℝ) * A + target.coefficientSum) +
+      initialRelativeError * residualCeiling +
           2 * fullEntryResidualL2StoppedBallMovementCap n r A W
             (etaKick * Real.sqrt (fullEntryGradientNormSqCap target n r B A W) + 3 * rho / 4) ≤
         relativeError *
@@ -100,11 +103,11 @@ theorem initializationFullEntryCanonicalRawTaylorInitialRelativeHitting
       relativeError hrelativeError_nonneg hrelativeError hcoefficient hqTail ?_ qEntry entryRadius
       hqEntry hentryRadius hentryMargin hentryScale hfloor
   intro parameters hball
-  exact initializationLowerShell_relativeTargetProjectionResidual_of_fullEntryCap
+  exact initializationFullEntryResidualL2LowerShellEvent_relativeTargetProjectionResidual
     target B A W H residualFloor
       (etaKick * Real.sqrt (fullEntryGradientNormSqCap target n r B A W) + 3 * rho / 4)
-      initialRelativeError relativeError hB hA hW hinitialRelativeError_nonneg hrelativeError_nonneg
-      z hz hinitialRelative htransport parameters hball
+      residualCeiling initialRelativeError relativeError hW hinitialRelativeError_nonneg
+      hrelativeError_nonneg z hz hceiling hinitialRelative htransport parameters hball
 
 end RealTrigPolynomial
 

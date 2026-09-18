@@ -100,6 +100,20 @@ def initializationOuterWeightMatrixEnvironmentHiddenTaylorProjectionPairFunction
     (outerWeightMatrixEnvironmentHiddenTaylorNormalProjectionMatrix n r M)
     (outerWeightMatrixEnvironmentTuple n r z, initializationOuterWeightMatrix n r z)
 
+/-- The environment-selected tangential/normal outer-matrix pair is measurable. -/
+theorem measurable_initializationOuterWeightMatrixEnvironmentHiddenTaylorProjectionPairFunctional
+    (n r M : ℕ) :
+    Measurable (initializationOuterWeightMatrixEnvironmentHiddenTaylorProjectionPairFunctional
+      n r M) := by
+  unfold initializationOuterWeightMatrixEnvironmentHiddenTaylorProjectionPairFunctional
+  apply (measurable_outerWeightMatrixParametricMatrixPairFunctional n r
+    (outerWeightMatrixEnvironmentHiddenTaylorProjectionMatrix n r M)
+    (outerWeightMatrixEnvironmentHiddenTaylorNormalProjectionMatrix n r M)
+    (measurable_outerWeightMatrixEnvironmentHiddenTaylorProjectionMatrix n r M)
+    (measurable_outerWeightMatrixEnvironmentHiddenTaylorNormalProjectionMatrix n r M)).comp
+  exact (measurable_outerWeightMatrixEnvironmentTuple n r).prodMk
+    (measurable_initializationOuterWeightMatrix n r)
+
 /-- Conditional kernel for the selected hidden-Taylor tangential/normal matrix pair. -/
 def initializationOuterWeightMatrixEnvironmentHiddenTaylorProjectionConditionalKernel (n r M : ℕ) :
     Kernel (OuterWeightMatrixEnvironment n r)

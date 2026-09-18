@@ -209,6 +209,33 @@ theorem ScheduledMMNNRun.postEntryPrefixOneStepDescent_of_local_halfDescent_pl
       sub_le_sub_left hdecrease _
     _ = (1 - run.etaInfinity * nmu / 2) * run.postEntryLossTrace t := by ring
 
+/-- The finite stopped-prefix hypotheses give the manuscript's exponential
+post-entry decay through that same prefix.  This reuses the exact contraction
+certificate, so route-specific arguments need not repeat the scalar descent
+calculation when exporting the geometric conclusion. -/
+theorem ScheduledMMNNRun.postEntry_exponential_bound_of_local_halfDescent_pl
+    {n r : ℕ} (run : ScheduledMMNNRun n r) (N : ℕ) (E rho nmu : ℝ)
+    (hrho : 0 ≤ rho) (hInfinity : 0 < run.etaInfinity)
+    (hKick : run.etaInfinity < run.etaKick) (hnmu : 0 ≤ nmu)
+    (hrate : run.etaInfinity * nmu / 2 ≤ 1)
+    (hentry : run.postEntryLossTrace 0 ≤ E)
+    (hbudget : 4 * E * run.etaInfinity * N ≤ rho ^ 2)
+    (hdescent : ∀ t < N,
+      trainableEuclideanDistance (run.postEntryTrajectory 0) (run.postEntryTrajectory t) ≤ rho →
+      run.postEntryLossTrace (t + 1) ≤ run.postEntryLossTrace t -
+        learningRate run.etaKick run.etaInfinity (t + 1) / 2 *
+          trainableNormSq (run.parameterGradient (run.postEntryTrajectory t)))
+    (hpl : ∀ t < N,
+      trainableEuclideanDistance (run.postEntryTrajectory 0) (run.postEntryTrajectory t) ≤ rho →
+      nmu * run.postEntryLossTrace t ≤
+        trainableNormSq (run.parameterGradient (run.postEntryTrajectory t)))
+    {t : ℕ} (ht : t ≤ N) :
+    run.postEntryLossTrace t ≤
+      Real.exp (-(run.etaInfinity * nmu / 2) * (t : ℝ)) * run.postEntryLossTrace 0 := by
+  exact
+    (run.postEntryPrefixOneStepDescent_of_local_halfDescent_pl N E rho nmu hrho hInfinity
+      hKick hnmu hrate hentry hbudget hdescent hpl).exponential_bound ht
+
 /-- The local stopped-ball hypotheses through the paper horizon imply the
 post-entry hitting conclusion; estimates after that first horizon are unused. -/
 theorem ScheduledMMNNRun.postEntry_captureBy_paperHorizon_of_local_halfDescent_pl

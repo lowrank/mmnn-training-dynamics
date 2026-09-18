@@ -19,6 +19,15 @@ namespace MMNNTrain
 noncomputable def logarithmicHorizon (n : ℕ) (timeExponent : ℝ) : ℕ :=
   ⌊(Real.log (n : ℝ)) ^ timeExponent⌋₊
 
+/-- A real lower bound by one gives the corresponding nontrivial natural
+logarithmic horizon. -/
+theorem one_le_logarithmicHorizon {n : ℕ} {timeExponent : ℝ}
+    (horizonNontrivial : 1 ≤ (Real.log (n : ℝ)) ^ timeExponent) :
+    1 ≤ logarithmicHorizon n timeExponent := by
+  unfold logarithmicHorizon
+  apply Nat.le_floor
+  simpa using horizonNontrivial
+
 /-- A scalar envelope with one extra unit absorbs the ceiling in
 `paperHorizon`.  The natural `offset` also accounts for the manuscript's
 post-entry index shift: use `offset = 1` to bound the source iterate `N + 1`.

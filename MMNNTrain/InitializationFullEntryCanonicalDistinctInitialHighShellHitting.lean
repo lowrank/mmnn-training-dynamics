@@ -94,11 +94,15 @@ theorem initializationFullEntryCanonicalRawTaylorDistinctInitialHighShellHitting
         epsilon z) := by
   have hz : z ∈ initializationFullEntryResidualL2LowerShellEvent target B A W H residualFloor :=
     ⟨hshell.1, hshell.2.2.2⟩
+  have hceiling : ‖residualL2 (decodeInitialization z).1 (decodeInitialization z).2
+      target.continuous_eval‖ ≤ B + (n : ℝ) * A + target.coefficientSum :=
+    fullEntryEvent_norm_decodedInitialization_residualL2_le B A W H hB hA z hz.1 target
   refine initializationFullEntryCanonicalRawTaylorInitialRelativeHitting
     target B A W H residualFloor etaKick etaInfinity rho qTail epsilon delta hB hA hW hH hInfinity
       hKick hn hfirstKick hnmu hrate hepsilon hdelta z hz hrho hbudget hmargin hstable d hd hdet
       relativeError hrelativeError_nonneg hrelativeError hcoefficient hqTail initialRelativeError
-      hinitialRelativeError_nonneg ?_ htransport qEntry entryRadius hqEntry hentryRadius
+      hinitialRelativeError_nonneg ?_ (B + (n : ℝ) * A + target.coefficientSum) hceiling htransport
+      qEntry entryRadius hqEntry hentryRadius
       hentryMargin
       hentryScale hfloor
   exact

@@ -132,6 +132,54 @@ theorem fullEntryEvent_populationGradientStep_le_half_of_stoppedBallQuadraticSch
       _ ≤ radius := hcandidate s ⟨hsZero, hsOne⟩
   · exact hstable
 
+/-- A decoded-entry candidate ball gives the exact quadratic Taylor descent
+coefficient, without first weakening it to one-half descent. -/
+theorem fullEntryEvent_populationGradientStep_le_of_stoppedBallQuadraticEnvelope_of_candidate
+    (target : RealTrigPolynomial) {n r : ℕ} (B A W H eta radius : ℝ) (hB : 0 ≤ B)
+    (hA : 0 ≤ A) (hW : 0 ≤ W) (heta : 0 < eta)
+    (z : InitializationCoordinate n r → ℝ) (hz : z ∈ fullEntryEvent n r B A W H)
+    (parameters : TrainableParameters n r)
+    (hcandidate : ∀ s ∈ Icc 0 1,
+      trainableEuclideanDistance (decodeInitialization z).2
+        (trainableCandidateSegment parameters
+          (populationGradient (decodeInitialization z).1 parameters target.eval) eta s) ≤ radius) :
+    populationLoss (decodeInitialization z).1
+        (simultaneousStep parameters
+          (populationGradient (decodeInitialization z).1 parameters target.eval) eta)
+        target.eval ≤
+      populationLoss (decodeInitialization z).1 parameters target.eval -
+        eta *
+          (1 - populationLossLineUniformCurvatureQuadraticConstant n
+            (B + radius + (n : ℝ) * (A + radius) + target.coefficientSum)
+            (A + radius) ((r : ℝ) * W ^ 2) * eta / 2) *
+          trainableNormSq
+            (populationGradient (decodeInitialization z).1 parameters target.eval) := by
+  have hradius : 0 ≤ radius := by
+    exact (dist_nonneg.trans (hcandidate 0 ⟨le_rfl, zero_le_one⟩))
+  apply fullEntryEvent_populationGradientStep_le_of_stoppedBallQuadraticEnvelope
+    target B A W H eta radius hB hA hW hradius z hz parameters heta.le
+  intro u hu
+  let s : ℝ := -u / eta
+  have hsZero : 0 ≤ s := by
+    dsimp only [s]
+    exact div_nonneg (neg_nonneg.mpr hu.2) heta.le
+  have hsOne : s ≤ 1 := by
+    dsimp only [s]
+    apply (div_le_iff₀ heta).2
+    linarith [hu.1]
+  have htime : -(s * eta) = u := by
+    dsimp only [s]
+    field_simp [ne_of_gt heta]
+  calc
+    trainableEuclideanDistance (decodeInitialization z).2
+        (parameterPerturb parameters
+          (populationGradient (decodeInitialization z).1 parameters target.eval) u) =
+        trainableEuclideanDistance (decodeInitialization z).2
+          (trainableCandidateSegment parameters
+            (populationGradient (decodeInitialization z).1 parameters target.eval) eta s) := by
+          rw [trainableCandidateSegment_eq_parameterPerturb, htime]
+    _ ≤ radius := hcandidate s ⟨hsZero, hsOne⟩
+
 /-- A post-entry candidate ball for the actual initialized run gives a certified quadratic
 descent step in the decoded-entry ball, with the explicit first-kick radius added once. -/
 theorem fullEntryEvent_initializedPopulationGradientRun_postEntry_step_le_half_of_stoppedBall
@@ -190,6 +238,69 @@ theorem fullEntryEvent_initializedPopulationGradientRun_postEntry_step_le_half_o
     populationLoss (decodeInitialization z).1 (run.postEntryTrajectory t) target.eval - eta / 2 *
       trainableNormSq (populationGradient (decodeInitialization z).1
         (run.postEntryTrajectory t) target.eval)
+  rw [run.postEntry_step_eq t]
+  exact hdescent
+
+/-- The actual initialized post-entry candidate ball gives its exact
+quadratic Taylor-descent coefficient in the decoded-entry ball. -/
+theorem fullEntryEvent_initializedPopulationGradientRun_postEntry_step_le_of_stoppedBall
+    (target : RealTrigPolynomial) {n r : ℕ} (B A W H etaKick etaInfinity rho : ℝ)
+    (hB : 0 ≤ B) (hA : 0 ≤ A) (hW : 0 ≤ W)
+    (hInfinity : 0 < etaInfinity) (hKick : etaInfinity < etaKick)
+    (z : InitializationCoordinate n r → ℝ) (hz : z ∈ fullEntryEvent n r B A W H)
+    (t : ℕ)
+    (hpost : ∀ s ∈ Icc 0 1,
+      trainableEuclideanDistance
+        ((initializedPopulationGradientRun target etaKick etaInfinity z).postEntryTrajectory 0)
+        ((initializedPopulationGradientRun target etaKick etaInfinity z).postEntryCandidateSegment
+          t s) ≤ rho) :
+    populationLoss (decodeInitialization z).1
+        ((initializedPopulationGradientRun target etaKick etaInfinity z).postEntryTrajectory
+          (t + 1)) target.eval ≤
+      populationLoss (decodeInitialization z).1
+          ((initializedPopulationGradientRun target etaKick etaInfinity z).postEntryTrajectory t)
+          target.eval -
+        learningRate etaKick etaInfinity (t + 1) *
+          (1 - populationLossLineUniformCurvatureQuadraticConstant n
+            (B + (etaKick * Real.sqrt (fullEntryGradientNormSqCap target n r B A W) + rho) +
+              (n : ℝ) *
+                (A + (etaKick * Real.sqrt (fullEntryGradientNormSqCap target n r B A W) + rho)) +
+              target.coefficientSum)
+            (A + (etaKick * Real.sqrt (fullEntryGradientNormSqCap target n r B A W) + rho))
+            ((r : ℝ) * W ^ 2) * learningRate etaKick etaInfinity (t + 1) / 2) *
+          trainableNormSq (populationGradient (decodeInitialization z).1
+            ((initializedPopulationGradientRun target etaKick etaInfinity z).postEntryTrajectory t)
+            target.eval) := by
+  let run := initializedPopulationGradientRun target etaKick etaInfinity z
+  let eta := learningRate etaKick etaInfinity (t + 1)
+  let parameters := run.postEntryTrajectory t
+  let radius := etaKick * Real.sqrt (fullEntryGradientNormSqCap target n r B A W) + rho
+  have hetaKick : 0 ≤ etaKick := hInfinity.le.trans hKick.le
+  have heta : 0 < eta := by
+    dsimp only [eta]
+    exact hInfinity.trans (etaInfinity_lt_learningRate hInfinity hKick)
+  have hcandidate : ∀ s ∈ Icc 0 1,
+      trainableEuclideanDistance (decodeInitialization z).2
+        (trainableCandidateSegment parameters
+          (populationGradient (decodeInitialization z).1 parameters target.eval) eta s) ≤
+        radius := by
+    intro s hs
+    change trainableEuclideanDistance (decodeInitialization z).2
+      (run.postEntryCandidateSegment t s) ≤ radius
+    simpa only [radius] using
+      fullEntryEvent_trainableEuclideanDistance_initial_to_postEntryCandidateSegment_le
+        target B A W H etaKick etaInfinity rho hB hA hW hetaKick z hz t s (hpost s hs)
+  have hdescent :=
+    fullEntryEvent_populationGradientStep_le_of_stoppedBallQuadraticEnvelope_of_candidate
+      target B A W H eta radius hB hA hW heta z hz parameters hcandidate
+  change populationLoss (decodeInitialization z).1
+      (run.postEntryTrajectory (t + 1)) target.eval ≤
+    populationLoss (decodeInitialization z).1 (run.postEntryTrajectory t) target.eval - eta *
+      (1 - populationLossLineUniformCurvatureQuadraticConstant n
+        (B + radius + (n : ℝ) * (A + radius) + target.coefficientSum)
+        (A + radius) ((r : ℝ) * W ^ 2) * eta / 2) *
+      trainableNormSq
+        (populationGradient (decodeInitialization z).1 (run.postEntryTrajectory t) target.eval)
   rw [run.postEntry_step_eq t]
   exact hdescent
 

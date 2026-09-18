@@ -1,4 +1,4 @@
-import MMNNTrain.InitializationOuterFeatureMatrixFiberGaussianChordDiagonalActualTailCalibration
+import MMNNTrain.InitializationOuterFeatureMatrixFiberGaussianChordDiagonalMeshTailEventually
 
 /-!
 One diagonal selection simultaneously supplies the deterministic mesh budget
@@ -13,12 +13,12 @@ noncomputable section
 
 namespace RealTrigPolynomial
 
-/-- The compactified relative-band mesh budget and its exact target-test
-hidden-energy failure can be calibrated at one common width and rank. -/
+/-- The eventual diagonal mesh calibration may be selected beyond any
+prescribed width. -/
 theorem exists_diagonalGaussianChord_mesh_actualRelativeBandCalibration
-    (target : RealTrigPolynomial) {rho epsilon q : ℝ} (hrho : 0 < rho)
+    (target : RealTrigPolynomial) (minWidth : ℕ) {rho epsilon q : ℝ} (hrho : 0 < rho)
     (hepsilon : 0 < epsilon) (hq : 0 < q) :
-    ∃ t N : ℕ, ∃ delta eta failureBudget : ℝ, 5 ≤ t ∧ 0 < N ∧
+    ∃ t N : ℕ, ∃ delta eta failureBudget : ℝ, 5 ≤ t ∧ minWidth ≤ t ∧ 0 < N ∧
       0 < delta ∧ delta < 1 ∧ 2 / (9 * (t : ℝ) + 2) ≤ delta ∧ 0 ≤ eta ∧
       0 < failureBudget ∧ failureBudget ≤ 4 * (t : ℝ) * (t : ℝ) ∧
       initializationAllHiddenWeightRowEnergyThreshold t t failureBudget = (t : ℝ) ∧
@@ -29,193 +29,14 @@ theorem exists_diagonalGaussianChord_mesh_actualRelativeBandCalibration
           (initializationAllHiddenWeightRowEnergyThreshold t t failureBudget)) ≤ rho ∧
       target.targetBasisTestPopulationReferenceRelativeBandHiddenEnergyFailure
         t t N delta eta epsilon failureBudget < q := by
-  let C := target.centeredTargetL2BasisRepresentativeEnvelope
-  have hC : 0 < C := by
-    dsimp only [C]
-    exact target.centeredTargetL2BasisRepresentativeEnvelope_pos
-  have hC2 : 0 < C ^ 2 := sq_pos_of_pos hC
-  let a : ℝ := rho / (4 * C ^ 2)
-  have ha : 0 < a := by
-    dsimp only [a]
-    positivity
-  let delta : ℝ := min (1 / 2) (9 * rho / (64 * C ^ 2))
-  have hdelta : 0 < delta := by
-    dsimp only [delta]
-    exact lt_min (by norm_num) (by positivity)
-  have hdelta_lt_one : delta < 1 := by
-    dsimp only [delta]
-    exact lt_of_le_of_lt (min_le_left _ _) (by norm_num)
-  let sigma : ℝ := rho / (8 * C ^ 2)
-  have hsigma : 0 < sigma := by
-    dsimp only [sigma]
-    positivity
-  let c : ℝ := 81 * sigma ^ 2 / 8
-  have hc : 0 < c := by
-    dsimp only [c]
-    positivity
-  obtain ⟨M, hM⟩ : ∃ M : ℕ, 2 / (9 * delta) ≤ (M : ℝ) := exists_nat_ge _
-  have hrank : ∀ t : ℕ, M ≤ t → 2 / (9 * (t : ℝ) + 2) ≤ delta := by
-    intro t ht
-    have hden : 0 < 9 * (t : ℝ) + 2 := by positivity
-    apply (div_le_iff₀ hden).mpr
-    have hmul := mul_le_mul_of_nonneg_left hM (by positivity : 0 ≤ 9 * delta)
-    have hdelta_ne : delta ≠ 0 := ne_of_gt hdelta
-    field_simp [hdelta_ne] at hmul
-    have hMt : (M : ℝ) ≤ (t : ℝ) := by exact_mod_cast ht
-    have hscale : 9 * delta * (M : ℝ) ≤ 9 * delta * (t : ℝ) := by gcongr
-    nlinarith
-  have hrankEvent : ∀ᶠ t : ℕ in atTop,
-      2 / (9 * (t : ℝ) + 2) ≤ delta :=
-    eventually_atTop.2 ⟨M, fun t ht ↦ hrank t ht⟩
-  have hledgerEvent : ∀ᶠ t : ℕ in atTop,
-      ((initializationOuterFeatureMatrixFiberGaussianChordReferenceMeshResolutionChoice
-        t t (t : ℝ) a + 1 : ℕ) : ℝ) ^ 2 *
-          (initializationOuterFeatureMatrixFiberGaussianChordRelativeBandReferenceTailRankCharge
-            t t delta (9 * sigma * (t : ℝ)) +
-          8 * Real.exp (-epsilon ^ 2 /
-            (2 * (target.centeredTargetL2BasisRepresentativeEnvelope ^ 4 / (t : ℝ))))) +
-        2 * (t : ℝ) * (t : ℝ) * Real.exp (-(3 * (t : ℝ) / 2)) < q :=
-    (tendsto_diagonalGaussianChord_jointFailureCharge_zero target ha hdelta hdelta_lt_one
-      hsigma hepsilon).eventually (Iio_mem_nhds hq)
-  have henergyEvent : ∀ᶠ t : ℕ in atTop,
-      2 * (t : ℝ) * (t : ℝ) * Real.exp (-(3 * (t : ℝ) / 2)) < a / 2 :=
-    tendsto_diagonalGaussianChord_energyCharge_zero.eventually (Iio_mem_nhds (half_pos ha))
-  have hprofileLim : Tendsto (fun t : ℕ ↦ Real.exp (-(c * (t : ℝ)))) atTop (𝓝 0) :=
-    Real.tendsto_exp_neg_atTop_nhds_zero.comp
-      (tendsto_natCast_atTop_atTop.const_mul_atTop hc)
-  have hprofileEvent : ∀ᶠ t : ℕ in atTop,
-      Real.exp (-(c * (t : ℝ))) < rho / (32 * C ^ 2) :=
-    hprofileLim.eventually (Iio_mem_nhds (by positivity))
-  obtain ⟨t, ⟨⟨⟨⟨ht, htRank⟩, hledger⟩, henergy⟩, hprofileExp⟩⟩ :=
-    ((((eventually_ge_atTop 5).and hrankEvent).and hledgerEvent).and henergyEvent).and
-      hprofileEvent |>.exists
-  have htpos : 0 < t := lt_of_lt_of_le (by norm_num) ht
-  have htne : t ≠ 0 := Nat.ne_of_gt htpos
-  let eta : ℝ := 9 * sigma * (t : ℝ)
-  have heta : 0 ≤ eta := by
-    dsimp only [eta]
-    positivity
-  let N := initializationOuterFeatureMatrixFiberGaussianChordReferenceMeshResolutionChoice
-    t t (t : ℝ) a
-  have hN : 0 < N := by
-    dsimp only [N]
-    exact initializationOuterFeatureMatrixFiberGaussianChordReferenceMeshResolutionChoice_pos
-      t t (t : ℝ) a
-  let failureBudget : ℝ :=
-    4 * (t : ℝ) * (t : ℝ) * Real.exp (-(3 * (t : ℝ) / 2))
-  have hfailureBudget : 0 < failureBudget := by
-    dsimp only [failureBudget]
-    positivity
-  have hfailureBudget_le : failureBudget ≤ 4 * (t : ℝ) * (t : ℝ) := by
-    have hexp : Real.exp (-(3 * (t : ℝ) / 2)) ≤ 1 := by
-      rw [← Real.exp_zero]
-      apply Real.exp_le_exp.mpr
-      have htNonneg : 0 ≤ (t : ℝ) := Nat.cast_nonneg t
-      nlinarith
-    calc
-      failureBudget ≤ 4 * (t : ℝ) * (t : ℝ) * 1 := by
-        dsimp only [failureBudget]
-        gcongr
-      _ = 4 * (t : ℝ) * (t : ℝ) := by ring
-  have hthreshold : initializationAllHiddenWeightRowEnergyThreshold t t failureBudget =
-      (t : ℝ) := by
-    dsimp only [failureBudget]
-    exact initializationAllHiddenWeightRowEnergyThreshold_eq_of_charge t t htne htne (t : ℝ)
-  have hmesh : initializationOuterFeatureMatrixFiberGaussianChordReferenceAbsTailMeshExcess
-      t t N (t : ℝ) < a := by
-    dsimp only [N]
-    exact initializationOuterFeatureMatrixFiberGaussianChordReferenceAbsTailMeshExcess_lt_of_choice
-      htpos htpos (Nat.cast_nonneg _) ha henergy
-  have hsum : (∑ _j ∈ (Finset.univ : Finset (Fin t)),
-      boundedIntervalSubgaussianVariance 0 4) = (4 : NNReal) * (t : NNReal) := by
-    norm_num [boundedIntervalSubgaussianVariance, Finset.sum_const, nsmul_eq_mul]
-    ring
-  have hlinear : eta / (18 * (t : ℝ)) = sigma / 2 := by
-    dsimp only [eta]
-    have htReal : (t : ℝ) ≠ 0 := by exact_mod_cast htne
-    field_simp
-    ring
-  have hquadratic : eta ^ 2 /
-      (2 * (↑(∑ _j ∈ (Finset.univ : Finset (Fin t)),
-        boundedIntervalSubgaussianVariance 0 4) : ℝ)) = c * (t : ℝ) := by
-    rw [hsum]
-    dsimp only [eta, c]
-    push_cast
-    have htReal : (t : ℝ) ≠ 0 := by exact_mod_cast htne
-    field_simp
-    ring
-  have hquadratic_neg : -eta ^ 2 /
-      (2 * (↑(∑ _j ∈ (Finset.univ : Finset (Fin t)),
-        boundedIntervalSubgaussianVariance 0 4) : ℝ)) = -(c * (t : ℝ)) := by
-    rw [show -eta ^ 2 /
-        (2 * (↑(∑ _j ∈ (Finset.univ : Finset (Fin t)),
-          boundedIntervalSubgaussianVariance 0 4) : ℝ)) =
-        -(eta ^ 2 / (2 * (↑(∑ _j ∈ (Finset.univ : Finset (Fin t)),
-          boundedIntervalSubgaussianVariance 0 4) : ℝ))) by ring]
-    rw [hquadratic]
-  have hdeltaSmall : 2 * delta / 9 ≤ rho / (32 * C ^ 2) := by
-    have hbound : delta ≤ 9 * rho / (64 * C ^ 2) := by
-      dsimp only [delta]
-      exact min_le_right _ _
-    calc
-      2 * delta / 9 ≤ 2 * (9 * rho / (64 * C ^ 2)) / 9 := by gcongr
-      _ = rho / (32 * C ^ 2) := by ring
-  have hsigmaHalf : sigma / 2 = rho / (16 * C ^ 2) := by
-    dsimp only [sigma]
-    ring
-  have hprofileDeviation :
-      initializationOuterFeatureMatrixFiberGaussianChordRelativeBandProfileMeshDeviation
-        t delta eta < rho / (8 * C ^ 2) := by
-    unfold initializationOuterFeatureMatrixFiberGaussianChordRelativeBandProfileMeshDeviation
-    rw [hlinear, hquadratic_neg, hsigmaHalf]
-    have hsixteenth : rho / (16 * C ^ 2) = 2 * (rho / (32 * C ^ 2)) := by ring
-    have heighth : rho / (8 * C ^ 2) = 4 * (rho / (32 * C ^ 2)) := by ring
-    rw [hsixteenth, heighth]
-    nlinarith
-  have hcombined :
-      initializationOuterFeatureMatrixFiberGaussianChordRelativeBandProfileMeshDeviation
-          t delta eta +
-        initializationOuterFeatureMatrixFiberGaussianChordReferenceAbsTailMeshExcess t t N
-          (initializationAllHiddenWeightRowEnergyThreshold t t failureBudget) < rho / C ^ 2 := by
-    rw [hthreshold]
-    calc
-      initializationOuterFeatureMatrixFiberGaussianChordRelativeBandProfileMeshDeviation
-          t delta eta +
-        initializationOuterFeatureMatrixFiberGaussianChordReferenceAbsTailMeshExcess t t N (t : ℝ) <
-          rho / (8 * C ^ 2) + rho / (4 * C ^ 2) := by gcongr
-      _ = 3 * rho / (8 * C ^ 2) := by ring
-      _ < rho / C ^ 2 := by
-        rw [show 3 * rho / (8 * C ^ 2) = (3 * rho / 8) / C ^ 2 by ring]
-        apply (div_lt_div_iff_of_pos_right hC2).mpr
-        nlinarith
-  have hbudget : C ^ 2 *
-      (initializationOuterFeatureMatrixFiberGaussianChordRelativeBandProfileMeshDeviation
-          t delta eta +
-        initializationOuterFeatureMatrixFiberGaussianChordReferenceAbsTailMeshExcess t t N
-          (initializationAllHiddenWeightRowEnergyThreshold t t failureBudget)) ≤ rho := by
-    apply le_of_lt
-    calc
-      C ^ 2 *
-          (initializationOuterFeatureMatrixFiberGaussianChordRelativeBandProfileMeshDeviation
-              t delta eta +
-            initializationOuterFeatureMatrixFiberGaussianChordReferenceAbsTailMeshExcess t t N
-              (initializationAllHiddenWeightRowEnergyThreshold t t failureBudget)) <
-          C ^ 2 * (rho / C ^ 2) := mul_lt_mul_of_pos_left hcombined hC2
-      _ = rho := by field_simp [hC.ne']
-  have hledgerN :
-      ((N + 1 : ℕ) : ℝ) ^ 2 *
-          (initializationOuterFeatureMatrixFiberGaussianChordRelativeBandReferenceTailRankCharge
-            t t delta (9 * sigma * (t : ℝ)) +
-          8 * Real.exp (-epsilon ^ 2 /
-            (2 * (target.centeredTargetL2BasisRepresentativeEnvelope ^ 4 / (t : ℝ))))) +
-        2 * (t : ℝ) * (t : ℝ) * Real.exp (-(3 * (t : ℝ) / 2)) < q := by
-    simpa only [N] using hledger
-  have hfailure := diagonalGaussianChord_actualRelativeBandFailure_lt_of_ledger
-    target htne (show failureBudget =
-      4 * (t : ℝ) * (t : ℝ) * Real.exp (-(3 * (t : ℝ) / 2)) by rfl) hledgerN
-  refine ⟨t, N, delta, eta, failureBudget, ht, hN, hdelta, hdelta_lt_one, htRank,
-    heta, hfailureBudget, hfailureBudget_le, hthreshold, ?_, hfailure⟩
-  simpa only [C] using hbudget
+  obtain ⟨t, htmin, N, delta, eta, failureBudget, ht, hN, hdelta, hdelta_lt_one,
+    hdelta_rank, heta, hfailureBudget, hfailureBudget_le, hthreshold, hbudget, hfailure⟩ :=
+    ((eventually_ge_atTop (max 5 minWidth)).and
+      (eventually_diagonalGaussianChord_mesh_actualRelativeBandCalibration
+        target hrho hepsilon hq)).exists
+  exact ⟨t, N, delta, eta, failureBudget, (Nat.le_max_left _ _).trans htmin,
+    (Nat.le_max_right _ _).trans htmin, hN, hdelta, hdelta_lt_one, hdelta_rank, heta,
+    hfailureBudget, hfailureBudget_le, hthreshold, hbudget, hfailure⟩
 
 end RealTrigPolynomial
 

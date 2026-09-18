@@ -119,14 +119,15 @@ theorem directTaylorActualReferenceRawPLCoefficient_mono_baseline
   exact (div_le_div_iff_of_pos_right hdenominator).mpr
     (directTaylorActualReferenceDeterminantThreshold_mono_baseline target n r hbaseline)
 
-/-- A positive determinant lower bound that is uniform in width and rank
-selects one positive Cauchy tolerance and one positive split reference
-tolerance.  The result is deliberately conditional on the uniform lower
-bound: proving that analytic lower bound is the remaining substantive task. -/
-theorem exists_pos_uniform_directTaylorActualReferenceRawPL_tailTolerances_of_det_lower
-    (target : RealTrigPolynomial) {d : ℝ} (hd : 0 < d) :
+/-- On any prescribed width--rank index set, a positive lower bound for the
+reference determinant selects one positive Cauchy tolerance and one positive
+split reference tolerance.  The index set makes the scalar argument reusable
+for an eventual diagonal lower bound without duplicating its estimates. -/
+theorem exists_pos_directTaylorActualReferenceRawPL_tailTolerances_of_det_lower_on
+    (target : RealTrigPolynomial) (index : ℕ → ℕ → Prop) {d : ℝ} (hd : 0 < d) :
     ∃ tolerance epsilon rho : ℝ, 0 < tolerance ∧ 0 < epsilon ∧ 0 < rho ∧
       ∀ n r : ℕ,
+        index n r →
         d ≤ (initializationOuterFeatureMatrixFiberTargetBasisTestPopulationReference
           target n r).det →
         0 < target.directTaylorActualReferenceDeterminantThreshold n r
@@ -355,7 +356,7 @@ theorem exists_pos_uniform_directTaylorActualReferenceRawPL_tailTolerances_of_de
   have hsplit : q / 2 + q / 2 = q := by ring
   refine ⟨q, q / 2, q / 2, hqpos, div_pos hqpos (by norm_num),
     div_pos hqpos (by norm_num), ?_⟩
-  intro n r hreference
+  intro n r _ hreference
   have hbaseline : b ≤
       (initializationOuterFeatureMatrixFiberTargetBasisTestPopulationReference target n r).det / 2 := by
     dsimp only [b]
@@ -386,6 +387,29 @@ theorem exists_pos_uniform_directTaylorActualReferenceRawPL_tailTolerances_of_de
       (directTaylorActualReferenceDeterminantThreshold_mono_baseline target n r hbaseline)
   · simpa only [hsplit] using hcoefficient_b.trans_le
       (directTaylorActualReferenceRawPLCoefficient_mono_baseline target n r hqnonneg hbaseline)
+
+/-- A positive determinant lower bound that is uniform in width and rank
+selects one positive Cauchy tolerance and one positive split reference
+tolerance.  The result is deliberately conditional on the uniform lower
+bound: proving that analytic lower bound is the remaining substantive task. -/
+theorem exists_pos_uniform_directTaylorActualReferenceRawPL_tailTolerances_of_det_lower
+    (target : RealTrigPolynomial) {d : ℝ} (hd : 0 < d) :
+    ∃ tolerance epsilon rho : ℝ, 0 < tolerance ∧ 0 < epsilon ∧ 0 < rho ∧
+      ∀ n r : ℕ,
+        d ≤ (initializationOuterFeatureMatrixFiberTargetBasisTestPopulationReference
+          target n r).det →
+        0 < target.directTaylorActualReferenceDeterminantThreshold n r
+          ((initializationOuterFeatureMatrixFiberTargetBasisTestPopulationReference
+            target n r).det / 2) tolerance (epsilon + rho) ∧
+        0 < target.directTaylorActualReferenceRawPLCoefficient n r
+          ((initializationOuterFeatureMatrixFiberTargetBasisTestPopulationReference
+            target n r).det / 2) tolerance (epsilon + rho) := by
+  obtain ⟨tolerance, epsilon, rho, htolerance, hepsilon, hrho, hpositive⟩ :=
+    target.exists_pos_directTaylorActualReferenceRawPL_tailTolerances_of_det_lower_on
+      (fun _ _ ↦ True) hd
+  refine ⟨tolerance, epsilon, rho, htolerance, hepsilon, hrho, ?_⟩
+  intro n r hdet
+  exact hpositive n r True.intro hdet
 
 end RealTrigPolynomial
 

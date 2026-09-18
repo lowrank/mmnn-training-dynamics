@@ -31,9 +31,9 @@ theorem exists_diagonalGaussianChord_targetBasisTestPopulationReferenceBadEvent_
       (initializationProbabilitySpace t t : Measure (InitializationCoordinate t t → ℝ)).real
         (initializationOuterFeatureMatrixFiberTargetBasisTestPopulationReferenceBadEvent
           target t t (epsilon + rho)) < q := by
-  obtain ⟨t, N, delta, eta, failureBudget, ht, hN, hdelta, hdelta_lt_one, hdelta_rank,
+  obtain ⟨t, N, delta, eta, failureBudget, ht, _hminWidth, hN, hdelta, hdelta_lt_one, hdelta_rank,
     heta, hfailureBudget, hfailureBudget_le, hthreshold, hbudget, hfailure⟩ :=
-    exists_diagonalGaussianChord_mesh_actualRelativeBandCalibration target hrho hepsilon hq
+    exists_diagonalGaussianChord_mesh_actualRelativeBandCalibration target 5 hrho hepsilon hq
   have htpos : 0 < t := lt_of_lt_of_le (by norm_num) ht
   have htne : t ≠ 0 := Nat.ne_of_gt htpos
   let k : Fin t := ⟨0, htpos⟩

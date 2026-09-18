@@ -100,6 +100,33 @@ theorem ScheduledMMNNRun.postEntryPrefixOneStepDescent_of_local_stoppedRegion
       (fun t ht _ => hpl t ht (hregion t (Nat.le_of_lt ht)).1
         (hregion t (Nat.le_of_lt ht)).2)
 
+/-- The stopped-region hypotheses also export the manuscript's exponential
+post-entry decay through the certified finite prefix. -/
+theorem ScheduledMMNNRun.postEntry_exponential_bound_of_local_stoppedRegion
+    {n r : ℕ} (run : ScheduledMMNNRun n r) (N : ℕ) (E rho nmu : ℝ)
+    (hrho : 0 ≤ rho) (hInfinity : 0 < run.etaInfinity)
+    (hKick : run.etaInfinity < run.etaKick) (hnmu : 0 ≤ nmu)
+    (hrate : run.etaInfinity * nmu / 2 ≤ 1)
+    (hentry : run.postEntryLossTrace 0 ≤ E)
+    (hbudget : 4 * E * run.etaInfinity * N ≤ rho ^ 2)
+    (hdescent : ∀ t < N,
+      trainableEuclideanDistance (run.postEntryTrajectory 0) (run.postEntryTrajectory t) ≤ rho →
+      run.postEntryLossTrace t ≤ E →
+      run.postEntryLossTrace (t + 1) ≤ run.postEntryLossTrace t -
+        learningRate run.etaKick run.etaInfinity (t + 1) / 2 *
+          trainableNormSq (run.parameterGradient (run.postEntryTrajectory t)))
+    (hpl : ∀ t < N,
+      trainableEuclideanDistance (run.postEntryTrajectory 0) (run.postEntryTrajectory t) ≤ rho →
+      run.postEntryLossTrace t ≤ E →
+      nmu * run.postEntryLossTrace t ≤
+        trainableNormSq (run.parameterGradient (run.postEntryTrajectory t)))
+    {t : ℕ} (ht : t ≤ N) :
+    run.postEntryLossTrace t ≤
+      Real.exp (-(run.etaInfinity * nmu / 2) * (t : ℝ)) * run.postEntryLossTrace 0 := by
+  exact
+    (run.postEntryPrefixOneStepDescent_of_local_stoppedRegion N E rho nmu hrho hInfinity hKick
+      hnmu hrate hentry hbudget hdescent hpl).exponential_bound ht
+
 /-- The exact paper-horizon conclusion needs the local estimates only while
 the trajectory remains in the declared stopped region. -/
 theorem ScheduledMMNNRun.postEntry_captureBy_paperHorizon_of_local_stoppedRegion

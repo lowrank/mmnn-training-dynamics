@@ -1,4 +1,5 @@
 import MMNNTrain.InitializationAmplitudeProjectedGaussian
+import MMNNTrain.InitializationParametricConditionalLaw
 
 /-!
 The fixed-environment conditional-Gaussian split.  Once a non-amplitude
@@ -68,6 +69,39 @@ theorem initialization_sourceHighSelection_indepFun_sourceSmallNullProjectedAmpl
   have h := initialization_sourceHighProjectedAmplitude_indepFun_sourceSmallNullProjectedAmplitude
     hn e M τ hτ
   simpa only [Function.comp_def, id_eq] using h.comp hselection measurable_id
+
+/-- At a fixed complementary environment, the high spectral amplitude and the
+small/null pair are independent under the law of the standardized amplitude
+itself.  This is the fiber statement needed by a later conditional kernel; it
+does not provide the missing joint measurability of the environment-dependent
+hard spectral projectors. -/
+theorem initialization_sourceHighProjectedAmplitude_indepFun_sourceSmallNullProjectedAmplitude_law
+    {n r : ℕ} (hn : n ≠ 0) (e : NonAmplitudeEnvironment n r) (M : ℕ)
+    (τ : ℝ) (hτ : 0 < τ) :
+    IndepFun
+      (fun xi ↦ sourceThresholdSingularProjection e M τ 0 xi)
+      (fun xi ↦
+        (sourceThresholdSingularProjection e M τ 1 xi,
+         sourceThresholdSingularProjection e M τ 2 xi))
+      ((initializationProbabilitySpace n r :
+        Measure (InitializationCoordinate n r → ℝ)).map
+        (initializationStandardizedOutputAmplitudeEuclideanVector n r)) := by
+  have hphysical : Measurable (initializationOutputAmplitudeVector n r) := by
+    change Measurable (fun z : InitializationCoordinate n r → ℝ ↦
+      fun k ↦ z (.outputAmplitude k))
+    exact measurable_pi_lambda _ fun k ↦ measurable_pi_apply _
+  have hstandardized : Measurable (initializationStandardizedOutputAmplitudeVector n r) :=
+    (initialAmplitudeStandardizationContinuousLinearMap n).continuous.measurable.comp hphysical
+  have hinput : Measurable (initializationStandardizedOutputAmplitudeEuclideanVector n r) :=
+    (EuclideanSpace.equiv (Fin n) ℝ).symm.toContinuousLinearMap.continuous.measurable.comp
+      hstandardized
+  apply indepFun_map_of_indepFun_comp hinput
+  · exact (sourceThresholdSingularProjection e M τ 0).continuous.measurable
+  · exact ((sourceThresholdSingularProjection e M τ 1).continuous.measurable).prodMk
+      (sourceThresholdSingularProjection e M τ 2).continuous.measurable
+  · simpa only [Function.comp_def] using
+      initialization_sourceHighProjectedAmplitude_indepFun_sourceSmallNullProjectedAmplitude
+        hn e M τ hτ
 
 end
 

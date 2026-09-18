@@ -26,6 +26,28 @@ theorem halfInitialRelativeError_transport_of_ceiling_and_movement
     nlinarith [mul_nonneg hmovement_nonneg (show 0 ≤ 1 - relativeError by linarith)]
   nlinarith
 
+/-- An independently scaled initial relative defect transports to the moving
+defect when its ceiling charge and the stopped-ball movement charge consume
+separate halves of the moving residual budget.  This is the flexible version
+needed when the initial `L²` ceiling grows with width. -/
+theorem initialRelativeError_transport_of_ceiling_and_movement
+    (relativeError initialRelativeError residualCeiling residualFloor movement : ℝ)
+    (hrelativeError_nonneg : 0 ≤ relativeError) (hrelativeError_le_one : relativeError ≤ 1)
+    (hmovement_nonneg : 0 ≤ movement)
+    (hceilingBudget : 2 * initialRelativeError * residualCeiling ≤ relativeError * residualFloor)
+    (hmovementBudget : 6 * movement ≤ relativeError * residualFloor) :
+    initialRelativeError * residualCeiling + 2 * movement ≤
+      relativeError * (residualFloor - movement) := by
+  have hrelativeMovement : relativeError * movement ≤ movement := by
+    nlinarith [mul_nonneg hmovement_nonneg (show 0 ≤ 1 - relativeError by linarith)]
+  have hceilingHalf : initialRelativeError * residualCeiling ≤
+      relativeError * residualFloor / 2 := by
+    nlinarith
+  have hmovementHalf : 2 * movement + relativeError * movement ≤
+      relativeError * residualFloor / 2 := by
+    nlinarith
+  nlinarith
+
 namespace RealTrigPolynomial
 
 /-- The preceding calibration in the exact full-entry stopped-ball variables.
