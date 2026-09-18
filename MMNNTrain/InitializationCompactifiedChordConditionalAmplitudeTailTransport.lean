@@ -1,6 +1,7 @@
 import MMNNTrain.ConditionalKernelTailIntegrationOnEvent
 import MMNNTrain.InitializationCompactifiedChordConditionalAmplitudeNormalForm
 import MMNNTrain.InitializationCompactifiedScoreMeasurability
+import MMNNTrain.InitializationFrozenHiddenTaylorConditionalCovarianceEnergyBridge
 
 /-!
 Conditional-law transport for the compactified-chord common coefficient energy.
@@ -44,6 +45,32 @@ def compactifiedChordConditionalCoefficientEnergy (n r M : ℕ)
   frozenHiddenTaylorConditionalCoefficientEnergy n r M e
     (physicalInitialAmplitudeOfEuclidean xi) target.eval
     (nonAmplitudeEnvironmentCompactifiedChordSection n r x y e)
+
+/-- The compactified conditional energy is the manuscript's exact
+`⟪R_ξ f_ξ, f_ξ⟫` quadratic form.  In particular, an operator lower bound may
+be established before it is evaluated at the amplitude-dependent residual. -/
+theorem compactifiedChordConditionalCoefficientEnergy_eq_conditionalCosineCovariance
+    {n r M : ℕ} (hn : n ≠ 0) (target : RealTrigPolynomial) (x y : ℝ)
+    (e : NonAmplitudeEnvironment n r) (xi : InitialAmplitudeEuclideanSpace n) :
+    compactifiedChordConditionalCoefficientEnergy n r M target x y e xi =
+      inner ℝ (frozenHiddenTaylorConditionalStandardizedCosineCovariance n r M e xi
+        (frozenHiddenTaylorConditionalResidualSectionL2 n r M e xi target.eval
+          (nonAmplitudeEnvironmentCompactifiedChordSection n r x y e) target.continuous_eval
+          (by
+            unfold nonAmplitudeEnvironmentCompactifiedChordSection
+            exact continuous_outerWeightMatrixEnvironmentCompactifiedChordSection n r x y
+              (outerWeightMatrixEnvironmentTuple n r
+                (nonAmplitudeEnvironmentLift n r e)))))
+        (frozenHiddenTaylorConditionalResidualSectionL2 n r M e xi target.eval
+          (nonAmplitudeEnvironmentCompactifiedChordSection n r x y e) target.continuous_eval
+          (by
+            unfold nonAmplitudeEnvironmentCompactifiedChordSection
+            exact continuous_outerWeightMatrixEnvironmentCompactifiedChordSection n r x y
+              (outerWeightMatrixEnvironmentTuple n r
+                (nonAmplitudeEnvironmentLift n r e)))) := by
+  unfold compactifiedChordConditionalCoefficientEnergy
+  apply frozenHiddenTaylorConditionalCoefficientEnergy_eq_conditionalCosineCovariance
+  exact hn
 
 /-- The literal common energy at initialization is the conditional energy at
 the standardized output amplitude. -/
@@ -198,7 +225,14 @@ theorem initialization_compactifiedChordConditionalCoefficientEnergy_hasCondDist
   have hindep : IndepFun (initializationStandardizedOutputAmplitudeEuclideanVector n r)
       (nonAmplitudeEnvironmentTuple n r)
       (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)) := by
-    exact?
+    let L : (Fin n → ℝ) →L[ℝ] InitialAmplitudeEuclideanSpace n :=
+      (EuclideanSpace.equiv (Fin n) ℝ).symm.toContinuousLinearMap.comp
+        (initialAmplitudeStandardizationContinuousLinearMap n)
+    have h := (initialization_outputAmplitudeVector_indepFun_nonAmplitudeEnvironmentTuple n r).comp
+      L.continuous.measurable measurable_id
+    refine h.congr (Filter.Eventually.of_forall ?_) (Filter.Eventually.of_forall fun _ => rfl)
+    intro z
+    rfl
   simpa only [initializationCompactifiedChordConditionalCoefficientEnergyKernel] using
     IndepFun.hasCondDistrib_parametric_map hindep
       henvironment hamp

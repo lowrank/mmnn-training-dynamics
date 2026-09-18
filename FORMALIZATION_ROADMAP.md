@@ -13914,3 +13914,19 @@ fiberwise lower-tail cost, and the upper-tail cost.  This is the exact event
 form consumed by the existing normal-volume atlas ledger.  It deliberately
 does not manufacture either tail estimate; the lower-tail input remains the
 unresolved degree-four Gaussian small-ball problem.
+
+### Implemented next: weighted-covariance form of the conditional energy
+
+`InitializationFrozenHiddenTaylorConditionalCovarianceEnergyBridge.lean`
+recasts the same conditional coefficient energy in the manuscript's useful
+form (E_\xi=\langle R_\xi f_\xi,f_\xi\rangle).  Here `R_ξ` is the
+standardized finite-rank frozen cosine covariance and `f_ξ` is the literal
+residual-times-section.  The bridge follows from the existing weighted-cosine
+energy identity after the physical/standardized normalization is made
+explicit.  Its corollary carries any lower quadratic-form estimate directly
+to the conditional coefficient energy.
+
+This is the non-circular interface required by the manuscript route: a
+uniform operator event for `R_ξ` can be proved before evaluating it at the
+amplitude-dependent residual.  It does not assert that operator event, the
+five-dimensional residual covariance margin, or a lower-tail probability.
