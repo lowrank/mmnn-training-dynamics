@@ -14414,3 +14414,181 @@ scale.  The remaining analytic tail is now exactly the rowwise-truncated
 Hilbert--Schmidt Bernstein theorem on the non-amplitude fibre, together with
 the independent fifth-direction small-ball base event.  This batch remains
 source-only: no Lean, Lake, LSP, or axiom verification has run.
+
+### Implemented next: conditional finite-rank Markov common-energy reduction
+
+The preceding paragraph needs one qualification.  The finite-rank Markov
+bound cannot reproduce the manuscript's *auxiliary* Bernstein charge
+`n^{-D-8}` at the Bernstein radius.  It is nevertheless sufficient for the
+stated final inverse-logarithmic theorem.  If
+
+\[
+  K=D/3+\delta_{\rm exp}/2,
+  \qquad \rho_n=(\log n)^{-(2K+\delta_{\rm exp})},
+\]
+
+then its charge is
+
+\[
+  \frac{2}{9n\rho_n^2}
+  =\frac{2}{9n}(\log n)^{4K+2\delta_{\rm exp}}
+  =o((\log n)^{-D}),
+\]
+
+while the deterministic error is
+`rho_n * ||f_xi||^2 = o((log n)^(-2K))` on the manuscript's
+`O(log log n)` residual envelope.  Thus no new Hilbert-space Bernstein
+development is economically necessary to reach the theorem's final
+inverse-log probability ledger; it would only recover a stronger intermediate
+charge.
+
+`InitializationFrozenHiddenTaylorConditionalCovarianceMarkov.lean` now makes
+this usable in the actual frozen fibre.  It defines the measurable Euclidean
+coordinate-energy good event, identifies its pullback with the literal raw
+finite-coordinate energy, transports the Markov bound through the
+standardized-amplitude law, and proves its memberwise ambient operator bound.
+It then composes the event with the actual same-amplitude covariance bridge.
+After an arbitrary residual envelope `||f_xi|| <= L`, the resulting three-term
+bound is exactly
+
+\[
+  \Pr\{E_\xi\le u\}
+  \le \frac{2}{9n\rho^2}
+     +\Pr\{L<\lVert f_\xi\rVert\}
+     +\Pr\{\langle R_0f_\xi,f_\xi\rangle
+              \le u+\rho L^2\}.
+\]
+
+No residual/covariance independence or false global `L²` coercivity is used.
+The remaining real analytic input is therefore narrower: on a measurable base
+environment event, establish the five-direction lower margin and Gaussian
+small ball for the *fixed reference energy* `⟨R₀ f_xi, f_xi⟩`, together with a
+residual envelope, and charge the base-event complement in the existing
+common-energy atlas.  Connecting that initialized score-tail result to the
+stopped-GD/first-hitting certificate is still separate.  This addition is
+source-only; it has not been checked by Lean, Lake, LSP, or an axiom audit.
+
+### Implemented next: reference-cosine finite-test small-ball reduction
+
+`InitializationFrozenHiddenTaylorConditionalReferenceCosineSmallBall.lean`
+now carries the correct fixed-fibre route from the exact reference covariance
+to a finite-dimensional Gaussian small ball.  For a finite test family `T`,
+the only geometric premise is the explicit domination
+
+\[
+  \lVert T f\rVert^2\leq 3\langle R_0f,f\rangle .
+\]
+
+It is deliberately **not** a global lower form for `R₀`: the reference
+covariance is finite rank and has a large kernel.  Under this domination and
+the existing fifth singular-value margin for the amplitude-linear residual
+section, the module proves
+
+\[
+ \Pr\!\left\{\langle R_0f_\xi,f_\xi\rangle\leq u^2/3\right\}
+ \leq
+ \left(\frac{2u}{\sqrt{2\pi}\,\sigma}\right)^5.
+\]
+
+It then combines this actual reference-energy tail with the previous
+finite-rank covariance Markov bound and an arbitrary residual envelope:
+
+\[
+ \Pr\{E_\xi\leq q\}
+ \leq \frac{2}{9n\rho^2}
+      +\Pr\{L<\lVert f_\xi\rVert\}
+      +\left(\frac{2u}{\sqrt{2\pi}\,\sigma}\right)^5,
+ \qquad q+\rho L^2\leq u^2/3.
+\]
+
+Finally this fibre theorem is transported through the exact compactified
+conditional-energy kernel over an arbitrary measurable environment event.
+This is the correct endgame interface for the common-energy atlas: no
+normal-weight eigenfamily theorem is reused, since those results condition on
+the wrong randomness and would be circular here.
+
+The remaining analytic work is now localized to constructing a cosine-adapted
+five-test family (equivalently a contractive five-row combination of frozen
+cosine rows), proving the displayed domination and fifth-margin on a common
+environment event, giving the residual-envelope and environment-complement
+charges, and then calibrating the existing score/dynamics ledger.  This is
+source-only progress; no Lean, Lake, LSP, or axiom verification has run.
+
+### Implemented next: literal cosine-row finite-test construction
+
+The same reference-cosine module now replaces the abstract domination premise
+by a concrete finite-row construction.  Given a matrix
+`P : Matrix (Fin m) (Fin n) ℝ`, it defines the tests
+
+\[
+ \tau_i=n^{-1/2}\sum_k P_{ik}c_k .
+\]
+
+It proves their exact analysis identity
+
+\[
+ \langle\tau_i,f\rangle
+ =n^{-1/2}\sum_kP_{ik}\langle c_k,f\rangle,
+\]
+
+and derives the required reference-cosine domination from the explicit
+row-contraction certificate
+
+\[
+ \sum_i\!\left(\sum_kP_{ik}a_k\right)^2\leq\sum_ka_k^2.
+\]
+
+Thus the intended `m = 5` tests are no longer an opaque operator premise:
+they are literal normalized combinations of the frozen cosine rows, and only
+the choice of a contractive five-row matrix plus the fifth singular-margin
+event remains analytic.  The exact construction, its deterministic
+sum-of-squares reduction, the Markov covariance charge, and the conditional
+kernel transport are all now present at source level.  Lean/Lake/LSP and axiom
+verification remain intentionally deferred.
+
+### Implemented next: finite-rank residual-envelope tail
+
+`InitializationFrozenHiddenTaylorConditionalResidualEnvelope.lean` proves
+the upper-tail ingredient that the covariance comparison needs.  The exact
+affine amplitude-linear part of a frozen residual section has Hilbert--Schmidt
+mass at most `sectionCap²` whenever the section is bounded by `sectionCap`.
+Its standardized-amplitude second moment is consequently at most
+`sectionCap² / 3`, and Markov yields
+
+\[
+ \Pr\!\left\{C+s\leq\lVert f_\xi\rVert\right\}
+ \leq \frac{\mathrm{sectionCap}^2}{3s^2},
+\]
+
+provided the deterministic zero-amplitude offset is at most `C`.  This is a
+literal frozen-fibre result, not a coordinatewise-amplitude truncation.  The
+reference-cosine small-ball module now composes it with covariance Markov and
+the finite-test fifth-small-ball estimate, producing the three explicit
+charges needed for coefficient energy.
+
+What remains is the deterministic offset bound and the cosine five-row
+margin on a common measurable environment event, plus calibration of their
+charges.  The new results are source-only; Lean/Lake/LSP and axiom
+verification remain deferred.
+
+### Implemented next: zero-amplitude offset from base envelopes
+
+The residual-envelope module now proves the previously named offset bound
+directly.  At zero output amplitude, the frozen residual section is bounded
+by
+
+\[
+ \bigl(\mathrm{biasCap}+\mathrm{targetCap}\bigr)\,\mathrm{sectionCap},
+\]
+
+from a non-amplitude output-bias bound, a deterministic target cap on
+`[-1, 1]`, and the section's pointwise cap.  The result specializes the
+explicit coefficient tail accordingly, so a caller no longer needs to
+provide a separate
+zero-amplitude residual hypothesis.
+
+Consequently the remaining initialization input for this economical route is
+precise: one measurable base event must select a contractive five-row cosine
+combination and prove its fifth singular-value margin, while carrying the
+displayed bias/section bounds and a charge for its complement.  No Lean/Lake/
+LSP or axiom verification has run.
