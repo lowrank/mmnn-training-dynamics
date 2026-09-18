@@ -14319,3 +14319,98 @@ row span and transport the result back to the literal `L²` covariance; the
 stronger rowwise-truncated Hilbert--Schmidt Bernstein theorem remains the
 route required for the stated theorem.  No operator tail has been claimed
 prematurely.
+
+### Implemented next: literal reference covariance and centered fluctuation
+
+`InitializationFrozenWeightedCosineCenteredCovariance.lean` now introduces
+the actual frozen operators from the manuscript, rather than another abstract
+tail record:
+\[
+  R_\xi=\frac1n\sum_k\xi_k^2c_k\otimes c_k,
+  \qquad
+  R_0=\frac1{3n}\sum_kc_k\otimes c_k,
+  \qquad
+  \Delta_\xi=R_\xi-R_0.
+\]
+For every fixed normalized-`L²` test direction \(f\), it proves the exact
+identity
+\[
+  \langle\Delta_\xi f,f\rangle
+   =\frac1n\sum_k\left(\xi_k^2-\frac13\right)
+       \langle c_k,f\rangle^2,
+\]
+and hence the literal scalar second moment
+\[
+  \mathbb E\,\langle\Delta_\xi f,f\rangle^2
+   =\frac29\sum_k
+      \left(\frac{\langle c_k,f\rangle^2}{n}\right)^2.
+\]
+It also specializes the existing deterministic perturbation lemma to these
+actual operators: any bound on \(\lVert\Delta_\xi\rVert_{\rm op}\) gives
+the exact reference-minus-error lower form for every residual direction.
+
+This closes the semantic gap between the new scalar cancellation calculation
+and the covariance comparison used by the conditional common-energy bridge.
+It does not turn a fixed-direction variance identity into a simultaneous
+operator-norm theorem: doing that still requires the finite-rank
+Hilbert--Schmidt identification and, at the manuscript failure probability,
+the stronger rowwise-truncated Bernstein argument.  The source has only
+static hygiene so far; Lean, Lake, LSP, and axiom checks remain deferred.
+
+### Implemented next: actual finite-span coordinate transport
+
+The previously generic finite-coordinate calculation is now attached to the
+literal frozen cosine features.  `InitializationFrozenCosineFeatureSpan.lean`
+defines their finite normalized-`L²` span and proves that (R_\xi), (R_0),
+and (Delta_\xi) all take values in it.  The new coordinate module chooses
+its standard orthonormal basis and proves Parseval row by row:
+\[
+  \sum_i c_{ki}^2=\lVert c_k\rVert_2^2\le1.
+\]
+Thus the exact finite matrix second-moment/Markov theorem now applies to the
+coordinates of the actual frozen cosine rows, with the width-decaying bound
+\[
+  \Pr\{\text{coordinate energy}\ge\rho^2\}
+  \le \frac{2}{9n\rho^2}.
+\]
+It also proves entrywise that this matrix is the representation of
+(Delta_\xi) between the selected frozen-span basis vectors, and rewrites
+its energy as the sum of their squared ambient covariance entries.
+
+The remaining deterministic step is no longer a coordinate-choice issue:
+prove that the ambient operator norm of (Delta_\xi) is bounded by this
+finite Hilbert--Schmidt energy, including the fact that the operator vanishes
+on the orthogonal complement of its frozen row span.  Even after that
+finite-rank transfer, the Markov tail is only a weak fallback; the manuscript
+needs the rowwise-truncated Bernstein upgrade for its stated probability.
+
+### Implemented next: finite-rank covariance operator transfer
+
+\`InitializationFrozenCosineFeatureHilbertSchmidt.lean\` completes the
+deterministic finite-rank step that the preceding coordinate transport left
+open.  The centered covariance factors through the orthogonal projection onto
+the frozen row span and vanishes on its orthogonal complement.  Parseval and
+finite Cauchy--Schwarz then give, for its literal coordinate energy \(H_\xi\),
+
+\[
+  \lVert\Delta_\xi f\rVert_2^2
+  \le H_\xi\lVert f\rVert_2^2,
+  \qquad
+  \lVert\Delta_\xi\rVert_{\rm op}\le\sqrt{H_\xi}.
+\]
+
+Combining this exact deterministic inequality with the already formalized
+fourth-moment matrix estimate yields the concrete fallback
+
+\[
+  \Pr\{\lVert R_\xi-R_0\rVert_{\rm op}\ge\rho\}
+  \le\frac{2}{9n\rho^2}.
+\]
+
+This is deliberately recorded as a weak Markov fallback.  It removes the
+finite-rank and ambient-operator gaps, but it is too weak to provide the
+manuscript's inverse-polynomial failure charge at its required covariance
+scale.  The remaining analytic tail is now exactly the rowwise-truncated
+Hilbert--Schmidt Bernstein theorem on the non-amplitude fibre, together with
+the independent fifth-direction small-ball base event.  This batch remains
+source-only: no Lean, Lake, LSP, or axiom verification has run.
