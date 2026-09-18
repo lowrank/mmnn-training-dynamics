@@ -14196,3 +14196,126 @@ does not appear.  This is a wiring reduction only: proving the displayed
 conditional fourth-order common-energy lower tail remains the genuine missing
 analytic estimate.  As requested, this is source-only progress; no Lean,
 Lake, LSP, or axiom check has been run.
+
+### Implemented next: manuscript-aligned weighted-covariance comparison
+
+The common-energy endpoint is now accompanied by the exact conditional
+polynomial and covariance comparison needed by the manuscript's actual
+analytic tail.  On a fixed non-amplitude fibre,
+`compactifiedChordConditionalCoefficientEnergy_eq_sum_sq_normalForm` writes
+the literal scalar energy as
+
+\[
+  \sum_k\left[a_k\left(O_k+\sum_l a_l I_{lk}\right)\right]^2,
+  \qquad a_k=n^{-1/2}\xi_k.
+\]
+
+This confirms that a direct off-the-shelf Gaussian small-ball theorem does
+not apply: the energy is a degree-four chaos, not an affine Gaussian image.
+The economical manuscript route instead compares its exact representation
+\(\langle R_\xi f_\xi,f_\xi\rangle\) to a fixed reference covariance.
+The new generic deterministic lemma proves
+
+\[
+  \langle R_\xi f_\xi,f_\xi\rangle
+  \ge \langle R_0 f_\xi,f_\xi\rangle
+       -\varepsilon\lVert f_\xi\rVert^2
+  \quad\hbox{when}\quad \lVert R_0-R_\xi\rVert_{\rm op}\le\varepsilon.
+\]
+
+`InitializationFrozenHiddenTaylorConditionalCovarianceEnergyBridge.lean`
+then turns an amplitude covariance-good event into the exact two-charge
+fibre-tail reduction: its complement plus the sublevel event of the displayed
+reference-minus-error comparison.  This is strictly weaker, and correctly
+aligned with the source proof, than the earlier global
+\(\kappa\lVert f_\xi\rVert^2\) lower-form interface.
+
+The remaining analytic theorem is now sharply identified.  On a measurable
+base environment event, prove the uniform fifth-direction Gaussian small ball
+for the fixed reference field and the rowwise-truncated Hilbert--Schmidt
+Bernstein bound \(\lVert R_\xi-R_0\rVert_{\rm op}\le\varepsilon_n\).
+That base event has a nonzero failure charge; frequency support alone cannot
+supply it.  Thus the existing frequency-unit common-energy specialization is
+valid as a strong conditional corollary but cannot by itself discharge the
+manuscript tail.  No unsupported Carbery--Wright or leave-one-out assertion
+has been added.  This checkpoint remains source-only and unverified by Lean,
+Lake, LSP, or axiom audit.
+
+### Implemented next: exact fourth standardized-amplitude moment
+
+`InitializationStandardizedOutputAmplitudeFourthMoment.lean` establishes the
+previously missing diagonal input for a covariance second-moment argument:
+for every standardized output coordinate ξₖ,
+
+\[
+  \mathbb E\,\xi_k^2=\frac13,
+  \qquad
+  \mathbb E\,\xi_k^4=3\left(\frac13\right)^2=\frac13.
+\]
+
+The fourth identity is derived from the existing real Gaussian MGF theorem
+and its fourth derivative at zero, rather than assumed as a new probability
+interface.  Consequently the centered square has the exact diagonal second
+moment
+
+\[
+  \mathbb E\!\left(\xi_k^2-\frac13\right)^2=\frac29,
+\]
+
+after one routine integral expansion.  Distinct centered squares are also
+proved to have zero product moment from the existing coordinate independence.
+Together these are the cancellation mechanism for the proposed
+Hilbert--Schmidt/Markov estimate of
+\(n^{-1}\sum_k(\xi_k^2-1/3)c_k\otimes c_k\).  It does not yet establish
+that operator estimate: the remaining work is the finite-rank trace/Gram
+calculation turning the scalar diagonal identity into an operator-norm tail.
+The module also packages the exact scalar identity
+\[
+  \mathbb E\!\left[\sum_k w_k\left(\xi_k^2-\frac13\right)\right]^2
+   =\frac29\sum_k w_k^2,
+\]
+which is the form consumed entrywise by that Gram calculation.
+This new source module, like the current checkpoint as a whole, has received
+static hygiene only; Lean, Lake, LSP, and axiom verification remain deferred.
+
+### Implemented next: finite centered-covariance entry calculation
+
+`InitializationCenteredCovarianceMatrixSecondMoment.lean` begins the
+finite-rank part of the weighted covariance proof.  Given any frozen row
+family written in a finite orthonormal coordinate system as
+`row k i`, it defines the literal centered covariance matrix
+\[
+  \Delta_{ij}=\frac1n\sum_k
+  \left(\xi_k^2-\frac13\right)c_{ki}c_{kj}
+\]
+and proves the exact entrywise identity
+\[
+  \mathbb E\,\Delta_{ij}^2
+  =\frac29\sum_k\left(\frac{c_{ki}c_{kj}}{n}\right)^2.
+\]
+
+It also sums these identities exactly into the finite-coordinate
+Hilbert--Schmidt trace
+\[
+  \sum_{i,j}\mathbb E\,\Delta_{ij}^2
+   =\frac29\sum_k\frac1{n^2}
+       \left(\sum_i c_{ki}^2\right)^2.
+\]
+
+The module packages that sum as literal finite Frobenius energy and applies
+Markov's inequality: under the unit row-mass assumption,
+\[
+  \Pr\{\text{finite Frobenius energy}\ge \rho^2\}
+  \le \frac{2}{9n\rho^2}.
+\]
+This is not a new concentration assumption: it directly instantiates the
+weighted centered-square identity above.  It is only a finite-coordinate
+Frobenius-energy tail, not an operator-norm tail and not the manuscript's
+high-probability Bernstein bound.  In particular, it may be useful as a
+diagnostic or weak fallback but cannot be charged as the required
+inverse-polynomial failure event at the manuscript scale.  The remaining
+finite-rank work is to dominate the operator norm by this trace on the frozen
+row span and transport the result back to the literal `L²` covariance; the
+stronger rowwise-truncated Hilbert--Schmidt Bernstein theorem remains the
+route required for the stated theorem.  No operator tail has been claimed
+prematurely.

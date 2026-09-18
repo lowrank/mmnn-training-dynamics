@@ -1,5 +1,6 @@
 import MMNNTrain.InitializationFrozenHiddenTaylorConditionalAmplitudeFactorization
 import MMNNTrain.InitializationFrozenWeightedCosineCovariance
+import MMNNTrain.OuterCovarianceLowerPerturbation
 
 /-!
 The exact weighted-covariance representation of conditional frozen coefficient
@@ -260,6 +261,62 @@ theorem measure_frozenHiddenTaylorConditionalCoefficientEnergy_le_of_quadratic_l
   rw [frozenHiddenTaylorConditionalCoefficientEnergy_eq_conditionalCosineCovariance
     hn e xi target v htarget hv]
   exact hlower xi hxi
+
+/-- The manuscript's weighted-covariance comparison at the literal shared
+amplitude residual.  It preserves the reference quadratic form instead of
+replacing it by a generally unavailable global `L²` coercivity constant. -/
+theorem frozenHiddenTaylorConditionalCoefficientEnergy_reference_sub_opNorm_le
+    {n r M : ℕ} (hn : n ≠ 0) (e : NonAmplitudeEnvironment n r)
+    (xi : InitialAmplitudeEuclideanSpace n) (target v : ℝ → ℝ)
+    (htarget : Continuous target) (hv : Continuous v)
+    (reference : Lp ℝ 2 normalizedIntervalMeasure →L[ℝ] Lp ℝ 2 normalizedIntervalMeasure)
+    (ε : ℝ)
+    (hperturb : ‖reference -
+      frozenHiddenTaylorConditionalStandardizedCosineCovariance n r M e xi‖ ≤ ε) :
+    inner ℝ (reference
+      (frozenHiddenTaylorConditionalResidualSectionL2 n r M e xi target v htarget hv))
+      (frozenHiddenTaylorConditionalResidualSectionL2 n r M e xi target v htarget hv) -
+        ε * ‖frozenHiddenTaylorConditionalResidualSectionL2 n r M e xi target v htarget hv‖ ^ 2 ≤
+      frozenHiddenTaylorConditionalCoefficientEnergy n r M e
+        (physicalInitialAmplitudeOfEuclidean xi) target v := by
+  rw [frozenHiddenTaylorConditionalCoefficientEnergy_eq_conditionalCosineCovariance
+    hn e xi target v htarget hv]
+  exact quadratic_reference_sub_opNorm_le reference
+    (frozenHiddenTaylorConditionalStandardizedCosineCovariance n r M e xi) ε
+    (frozenHiddenTaylorConditionalResidualSectionL2 n r M e xi target v htarget hv) hperturb
+
+/-- On an amplitude event where the weighted covariance is close to a fixed
+reference, the energy lower tail reduces to the exact reference-minus-error
+comparison tail.  This is the deterministic reduction used before the
+manuscript's Gaussian-field small ball and rowwise Bernstein estimates. -/
+theorem measure_frozenHiddenTaylorConditionalCoefficientEnergy_le_of_reference_sub_opNorm_on
+    {n r M : ℕ} (hn : n ≠ 0) (e : NonAmplitudeEnvironment n r)
+    (target v : ℝ → ℝ) (htarget : Continuous target) (hv : Continuous v)
+    (μ : Measure (InitialAmplitudeEuclideanSpace n)) (G : Set (InitialAmplitudeEuclideanSpace n))
+    (reference : Lp ℝ 2 normalizedIntervalMeasure →L[ℝ] Lp ℝ 2 normalizedIntervalMeasure)
+    (ε : ℝ) {u : ℝ}
+    (hperturb : ∀ xi ∈ G, ‖reference -
+      frozenHiddenTaylorConditionalStandardizedCosineCovariance n r M e xi‖ ≤ ε) :
+    μ {xi | frozenHiddenTaylorConditionalCoefficientEnergy n r M e
+        (physicalInitialAmplitudeOfEuclidean xi) target v ≤ u} ≤
+      μ Gᶜ + μ {xi |
+        inner ℝ (reference
+          (frozenHiddenTaylorConditionalResidualSectionL2 n r M e xi target v htarget hv))
+          (frozenHiddenTaylorConditionalResidualSectionL2 n r M e xi target v htarget hv) -
+            ε *
+              ‖frozenHiddenTaylorConditionalResidualSectionL2 n r M e xi target v htarget hv‖ ^ 2 ≤
+          u} := by
+  apply measure_frozenHiddenTaylorConditionalCoefficientEnergy_le_of_quadratic_lower_on
+    hn e target v htarget hv μ G
+    (fun xi ↦
+      inner ℝ (reference
+        (frozenHiddenTaylorConditionalResidualSectionL2 n r M e xi target v htarget hv))
+        (frozenHiddenTaylorConditionalResidualSectionL2 n r M e xi target v htarget hv) -
+          ε *
+            ‖frozenHiddenTaylorConditionalResidualSectionL2 n r M e xi target v htarget hv‖ ^ 2)
+  intro xi hxi
+  exact frozenHiddenTaylorConditionalCoefficientEnergy_reference_sub_opNorm_le
+    hn e xi target v htarget hv reference ε (hperturb xi hxi)
 
 /-- The covariance-good-event reduction in the form needed for the manuscript:
 a uniform `κ ‖f_ξ‖²` lower form leaves only the residual-norm small-ball event.
