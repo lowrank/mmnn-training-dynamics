@@ -182,5 +182,6 @@ import MMNNTrain.TangentAlgebra
 import MMNNTrain.Trajectory
 import MMNNTrain.VariationRegularity
 import MMNNTrain.MainTheorem
+import MMNNTrain.InitializationReferenceCosineCommonEnergyScoreTail
 import MMNNTrain.NetworkBounds
 import MMNNTrain.NetworkChordBounds
