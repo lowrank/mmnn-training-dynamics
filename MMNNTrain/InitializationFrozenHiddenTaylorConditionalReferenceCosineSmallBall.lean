@@ -58,6 +58,15 @@ def frozenHiddenTaylorConditionalReferenceCosineRowCombinationTests
       (outerWeightMatrixEnvironmentTuple n r (nonAmplitudeEnvironmentLift n r e))
       (initializationOuterWeightMatrix n r (nonAmplitudeEnvironmentLift n r e)) k
 
+/-- The full normalized frozen cosine family is the identity row combination.
+It eliminates any separate test-row selection from the reference-energy
+domination step. -/
+def frozenHiddenTaylorConditionalReferenceCosineAllTests
+    {n r M : ℕ} (e : NonAmplitudeEnvironment n r) :
+    Fin n → Lp ℝ 2 normalizedIntervalMeasure :=
+  frozenHiddenTaylorConditionalReferenceCosineRowCombinationTests n r M e (1 :
+    Matrix (Fin n) (Fin n) ℝ)
+
 /-- One row-combination test has the expected normalized cosine-analysis
 formula. -/
 theorem sourceInitialAmplitudeOutputFiniteTestPostcompose_referenceCosineRowCombination_apply
@@ -119,6 +128,22 @@ theorem frozenHiddenTaylorConditionalReferenceCosineFiniteTestDomination_of_rowC
       rw [inner_frozenHiddenTaylorConditionalReferenceCosineCovariance_apply]
       dsimp only [a]
       ring
+
+/-- The identity matrix contracts the finite Euclidean row energy exactly. -/
+theorem frozenHiddenTaylorConditionalReferenceCosine_identity_rowContraction
+    {n : ℕ} (a : Fin n → ℝ) :
+    ∑ i, (∑ k, (1 : Matrix (Fin n) (Fin n) ℝ) i k * a k) ^ 2 ≤ ∑ k, a k ^ 2 := by
+  simp [Matrix.one_apply]
+
+/-- All normalized frozen cosine rows are reference-cosine dominated with no
+analytic row-selection premise. -/
+theorem frozenHiddenTaylorConditionalReferenceCosineAllTests_domination
+    {n r M : ℕ} (e : NonAmplitudeEnvironment n r) :
+    frozenHiddenTaylorConditionalReferenceCosineFiniteTestDomination n r M e
+      (frozenHiddenTaylorConditionalReferenceCosineAllTests n r M e) := by
+  exact frozenHiddenTaylorConditionalReferenceCosineFiniteTestDomination_of_rowContraction
+    e (1 : Matrix (Fin n) (Fin n) ℝ)
+    frozenHiddenTaylorConditionalReferenceCosine_identity_rowContraction
 
 /-- The literal finite-test field is continuous in the Euclidean standardized
 amplitude on a frozen fibre. -/

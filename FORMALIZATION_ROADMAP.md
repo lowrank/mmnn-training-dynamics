@@ -14592,3 +14592,111 @@ precise: one measurable base event must select a contractive five-row cosine
 combination and prove its fifth singular-value margin, while carrying the
 displayed bias/section bounds and a charge for its complement.  No Lean/Lake/
 LSP or axiom verification has run.
+
+### Implemented next: common-event reference-cosine wrapper
+
+`InitializationFrozenHiddenTaylorConditionalReferenceCosineCommonEvent.lean`
+now packages the preceding fibre calculation over one measurable
+non-amplitude environment event.  Its literal hypotheses are an
+environment-indexed contractive finite row combination of the frozen cosine
+rows, its fifth singular-value margin, and an output-bias cap.  The target
+cap and compactified-chord section cap are then discharged automatically on
+the almost-sure unit-inner-frequency support, yielding the exact four-charge
+bound
+
+\[
+ \Pr\{E\le q\}\leq \Pr\{E_0^c\}
+ +\frac{2}{9n\rho^2}+\frac{1}{3s^2}
+ +\left(\frac{2u}{\sqrt{2\pi}\,\sigma}\right)^5.
+\]
+
+Thus no residual tail, global target bound, or section bound remains hidden
+in the common-event interface.  What is still analytic is exactly the
+construction of the row combinations and their uniform fifth margin while
+charging the complement of that same event.  This addition is source-only;
+Lean/Lake/LSP and axiom verification remain deferred.
+
+The row construction can in fact be eliminated completely: the same module
+now uses the full normalized frozen cosine family, corresponding to the
+identity row matrix.  Its finite row energy is preserved exactly, so its
+reference-cosine domination is automatic.  The only spectral input left in
+this more economical interface is a uniform lower bound on the fifth singular
+value of the resulting full cosine-analysis residual map; no arbitrary
+five-row selector need be constructed or shown measurable.
+
+### Implemented next: literal all-cosine analysis matrix
+
+The full cosine residual analysis map is now identified with its finite
+`n × n` matrix of normalized inner products between frozen cosine rows and
+frozen sine rows times the compactified section.  The common-event tail can
+therefore take its fifth singular-value hypothesis directly on that literal
+matrix map.  This makes the remaining analytic statement finite-dimensional:
+prove a fifth-margin event for this displayed matrix and bound the complement.
+No claim of matrix-event measurability, continuity, or a margin tail is made
+without that analytic proof.  This addition remains source-only.
+
+### Implemented next: fixed five-row minor reduction
+
+`InitializationFrozenHiddenTaylorConditionalReferenceCosineFiveRowMinor.lean`
+also records a complementary finite-dimensional route.  A fixed injection
+
+\[
+  s:\{1,\ldots,5\}\hookrightarrow\{1,\ldots,n\}
+\]
+
+selects five literal rows of the all-cosine matrix.  Its selection matrix is
+proved contractive for the reference-cosine energy, so it feeds the same
+common-event coefficient-energy tail with no random or environment-dependent
+choice of rows.  The module identifies the resulting `5 × n` analysis map,
+its `5 × 5` row Gram, and proves the deterministic chain
+
+\[
+ \det(AA^{\mathsf T})>0
+ \Longrightarrow \operatorname{rank}(A)=5
+ \Longrightarrow \sigma_5(A)>0.
+\]
+
+On a compact environment set, a supplied continuity statement upgrades this
+pointwise positivity to one uniform fifth-singular-value margin.  Thus the
+remaining selected-minor analytic statement is exact: find one fixed minor
+whose row-Gram determinant is positive on a compact good event, prove the
+required continuity, and charge that event's complement.  This is an
+alternative to the full-matrix margin route, not a claim that either analytic
+determinant event or its probability estimate is proved.  It is source-only;
+Lean/Lake/LSP and axiom verification remain intentionally deferred.
+
+### Implemented next: measurable selected-minor event
+
+`InitializationFrozenHiddenTaylorConditionalReferenceCosineFiveRowMinorMeasurability.lean`
+expands each compactified all-cosine matrix entry into its literal normalized
+source integral: frozen cosine times frozen sine times the chord section.  It
+then proves measurability of that coefficient, the selected `5 × n` minor,
+its row-Gram entries, and the selected `5 × 5` determinant.  Consequently,
+for every fixed five-row injection and real threshold, the determinant event
+
+\[
+ \left\{e:\det(A_eA_e^{\mathsf T})\geq \delta\right\}
+\]
+
+is now a genuine measurable non-amplitude environment event.  This closes
+the event-packaging part of the fixed-minor route.  It does not supply a
+positive determinant threshold, compactness/continuity data, or a bound on
+the complement of that event; those remain the actual analytic tail.
+As throughout this implementation-first checkpoint, the new source has only
+received static hygiene checks, not Lean/Lake/LSP or axiom verification.
+
+### Analytic-tail audit: a fixed minor is not the high-probability margin
+
+The fixed-five-row construction above is retained as a local rank certificate,
+but it is not by itself an economical route to the manuscript probability
+scale.  A fixed finite set of rows does not average over the width, whereas
+the manuscript's actual fifth-margin argument first proves concentration of
+the empirical sine and cosine covariance operators and then transfers the
+limiting operator margin uniformly over the compactified chord chart.
+
+Accordingly, the next genuine analytic deliverable is not another selected
+minor: it is the finite-rank implementation of that covariance convergence,
+its operator-norm perturbation through square roots and multiplication by the
+chord section, and the resulting common-event complement estimate.  The
+measurable determinant event remains useful for local certificates, but it
+must not be advertised as proving the required high-probability tail.
