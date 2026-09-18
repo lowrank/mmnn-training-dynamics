@@ -13530,3 +13530,182 @@ followed by the explicit `1 / 32` rank-threshold arithmetic and the scalar
 coefficient-energy tails.  The new 131-line source-only module has scoped
 static hygiene only; Lean/Lake/LSP verification remains deferred under the
 implementation-first instruction.
+
+### Implemented next: normal-projection specialization of the minor identity
+
+`InitializationOuterWeightNormalProjectionPrincipalMinors.lean` now carries
+the generic projector calculation through the concrete normal coordinate
+matrix.  Since that matrix is definitionally the `toMatrix'` of the Euclidean
+conjugate of the star projection onto `Vᗮ`, `Matrix.toLin'_toMatrix'` gives its
+projection structure onto the coordinate image of `Vᗮ`.  The Euclidean linear
+equivalence preserves that image's finrank, so the source now proves the exact
+identity
+
+\[
+  \sum_{|S|=5}\det(P_{S,S})=\binom{\dim V^\perp}{5}
+\]
+
+for the actual normal projection matrix, without introducing a spectral
+decomposition or a new rank theory.
+
+The remaining finite step is now isolated: identify each principal submatrix
+with the corresponding normal-coordinate Gram matrix, reindex a cardinality-
+five finite set by `Fin 5`, and prove the elementary `1 / 32` binomial-ratio
+bound from the manuscript rank hypothesis.  The scalar common-section energy
+tails and the nonlinear stopped-GD closure remain separate analytic gaps.  The
+current 179-line module has undergone source-only static hygiene; Lean/Lake/LSP
+checking and axiom auditing remain intentionally deferred under the active
+implementation-first instruction.
+
+### Implemented next: fixed `Fin 5` normal-volume selector
+
+The same principal-minor module now identifies every normal principal
+submatrix with the Gram matrix of its projected coordinate family.  Mathlib's
+`Finset.orderIsoOfFin` reindexes the selected cardinality-five set by `Fin 5`,
+and `Matrix.det_reindex_self` preserves its determinant.  Consequently the
+source provides an injective tuple `a : Fin 5 → Fin r` satisfying
+
+\[
+  \binom{\dim V^\perp}{5}
+  \leq \binom r5\,
+    \det\operatorname{Gram}(P e_{a(1)},\ldots,P e_{a(5)}).
+\]
+
+This is the exact fixed-coordinate quantitative selector required by the
+compactified common-section covariance certificate.  It avoids both a new
+spectral decomposition and a measurable adaptive coordinate selection.
+
+The remaining geometric arithmetic is now only the explicit natural-number
+estimate `choose r 5 ≤ 32 * choose (dim Vᗮ) 5` under the manuscript rank
+hypothesis; combining it with the displayed selector gives the intended
+`1 / 32` normal-Gram floor.  The independent scalar coefficient-energy tail,
+its common inverse-log calibration, and the nonlinear stopped-GD closure are
+still open.  The module is currently 276 source lines; static hygiene only has
+run, with Lean/Lake/LSP checking and axiom auditing intentionally deferred.
+
+### Implemented next: explicit `1 / 32` normal-volume atlas
+
+The principal-minor route now includes the elementary natural-number estimate
+used by the manuscript threshold.  It expands two descending factorials of
+order five, bounds each numerator factor by twice its counterpart, and cancels
+`5!`; hence `choose (2d - 5) 5 ≤ 32 * choose d 5`.  The phase-rank bound and
+`2 * (M + 3) < r` imply `r + 5 ≤ 2 * dim(Vᗮ)`, so the fixed selector now gives
+a coordinate tuple whose normal Gram determinant is at least `1 / 32`.
+
+Finally, this lower bound is expressed using the pre-existing Borel
+normal-coordinate volume charts, proving that their finite union at threshold
+`1 / 32` covers every exposed environment.  This completes the planned
+finite-dimensional geometric component of the replicated common-section
+route.  It does not supply the missing scalar coefficient-energy tail,
+probability calibration, nonlinear compactified comparison, or final
+stopped-GD closure.  The principal-minor module is now 390 source lines and
+has only source-level static hygiene; Lean/Lake/LSP checking and axiom auditing
+remain deferred under the active implementation-first instruction.
+
+### Implemented next: disjoint quantitative normal-volume partition
+
+`InitializationOuterWeightNormalProjectionCoordinateVolumePartition.lean`
+now refines the overlapping finite family of fixed normal-volume charts by
+`disjointed`.  It reuses the existing finite enumeration of ordered
+five-coordinate tuples, proves every resulting stratum and its
+environment-and-phase lift measurable, and proves pairwise disjointness.
+Each stratum stays inside its assigned volume chart.
+
+At the already established threshold `1 / 32`, the lifted finite strata cover
+the entire conditioning space under `2 * (M + 3) < r`.  This is the exact
+measure-theoretic form needed by chart-mass-weighted conditional integration:
+finite coordinates are selected before the conditional Gaussian draw, so the
+eventual small-ball charge is not multiplied by the number of coordinate
+tuples.  The new module is 222 source lines and has only scoped static hygiene;
+no Lean/Lake/LSP check or axiom audit has run.
+
+### Implemented next: common-section volume-atlas small-ball interface
+
+`InitializationEnvironmentDependentFrozenHiddenTaylorCommonSectionVolumeAtlasSmallBall.lean`
+connects the replicated-section covariance factorization to that disjoint
+volume partition.  On any measurable conditioning event with a scalar common
+coefficient-energy floor and a selected-coordinate covariance trace ceiling,
+each `1 / 32` volume stratum receives the existing conditional Gaussian
+certificate.  The chart-mass-weighted transport then sums the strata into one
+five-score small-ball charge, with no `r^5` factor.  A final specialization is
+provided for the literal compactified-chord family.
+
+This leaves the actual analytic bottleneck explicit rather than hidden in a
+certificate premise.  The closest existing cosine-Chernoff result is only for
+a fixed environment, phase, and test section; the realized compactified
+residual section depends on the same output amplitudes, so substituting it is
+circular.  A residual `L²` lower shell alone is likewise insufficient because
+it does not lower bound the amplitude-weighted cosine covariance.  The
+economical remaining proof path is therefore to condition on the
+non-amplitude variables, establish operator concentration for the weighted
+covariance on a finite-rank compressed source class, and then combine that
+with the manuscript's uniform five-singular margin and two-dimensional chord
+mesh.  A naive net over the raw amplitude-dependent residual class has
+prohibitive entropy and is not a valid replacement.  The new module is 220
+source lines and has only scoped static hygiene; Lean/Lake/LSP checking and
+axiom auditing remain deferred by the implementation-first instruction.
+
+### Implemented next: measurable common coefficient-energy band
+
+`InitializationEnvironmentDependentFrozenHiddenTaylorCommonSectionEnergyEvent.lean`
+now proves measurability of the literal scalar coefficient energy and defines
+the Borel event on which it lies between explicit lower and upper thresholds.
+The event exposes its floor and ceiling by direct membership lemmas, matching
+the conditioning-event interface consumed by the common-section volume atlas.
+This is intentionally not an anti-concentration claim: it makes the exact
+random quantity and the required eventual failure probability auditable.  The
+new module is 91 source lines and has only scoped static hygiene; Lean/Lake/LSP
+checking and axiom auditing remain deferred.
+
+### Implemented next: actual-score common-section volume-atlas handoff
+
+`InitializationEnvironmentDependentActualCommonSectionVolumeAtlasSmallBall.lean`
+transports the conditional frozen common-section atlas through the existing
+factorial Taylor comparison.  The adaptive actual five-score box remains
+restricted to the supplied energy event `G`; its measure is bounded by the
+factorial-good-event complement plus the same single fifth-power Gaussian box
+charge.  Thus no coordinate-atlas cardinality factor is reintroduced during
+the nonlinear transfer.
+
+The accompanying detector says that a full hidden-row-energy small ball,
+intersected with the preimage of `G`, forces that actual atlas box.  Its
+compactified-chord specialization gives the precise endpoint to which the
+missing analytic tail must connect.  The only unaccounted probability mass in
+this route is now the scalar conditioning complement `P(X notin G)`, together
+with the already separate factorial comparison complement.  Proving the first
+term requires the conditional finite-rank weighted-covariance concentration
+argument described above; the interface does not claim it.  The new module is
+215 source lines and has only source-level static hygiene.  Lean/Lake/LSP
+checking and axiom auditing remain intentionally deferred.
+
+### Corrected and tightened: scalar common-energy endpoint
+
+The generic common-section volume atlas now carries its necessary replicated-
+section hypothesis explicitly.  Equality of the five sections is no longer
+silently discharged by reflexivity except in the literal compactified-chord
+specialization, where it is definitionally true.  This prevents the generic
+statement from claiming a rank-one covariance factorization for unrelated
+five-section families.
+
+The scalar energy ceiling also supplies the covariance trace ceiling
+automatically: for unit coordinate covectors, projection contraction bounds
+the trace by five times the outer-weight variance times the common energy.
+Consequently the actual atlas consumes only a two-sided common-energy event,
+not a separate trace event.  Finally, the selected-row detector has an
+unconditional form which charges the preimage complement of that event
+exactly once.  The compactified-chord endpoint is therefore
+
+\[
+ \Pr\{\text{full score energy}\le t^2\}
+ \le \Pr\{X\notin G\}
+   +\Pr\{\text{factorial comparison fails}\}
+   +\text{one five-dimensional Gaussian box charge}.
+\]
+
+This is a reduction, not the missing tail proof: the remaining first term is
+the conditional finite-rank weighted-covariance concentration theorem for
+the amplitude-dependent residual section.  The actual-score module is now
+293 source lines, the scalar-normal-Gram module 146, and the frozen
+volume-atlas module 363.  Scoped static hygiene only has run; Lean/Lake/LSP
+checking and axiom auditing remain deferred under the implementation-first
+instruction.

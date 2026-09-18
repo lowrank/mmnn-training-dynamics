@@ -114,6 +114,34 @@ theorem envFrozenCandidateCovariance_det_lower_of_commonEnergy
     (initializationEnvironmentDependentFrozenCommonSectionCoefficientEnergy_nonneg
       n r M target v ep)
 
+/-- For a replicated five-section family, unit-norm unprojected covectors
+turn the scalar common-energy ceiling into the covariance trace ceiling. -/
+theorem envFrozenCandidateCovariance_trace_le_five_mul_commonEnergy_of_unit_covectors
+    (n r M : ℕ) (target : ℝ → ℝ)
+    (v : OuterWeightMatrixEnvironment n r → Fin 5 → ℝ → ℝ)
+    (u : Fin 5 → Fin r → ℝ) (hsections : ∀ e i j, v e i = v e j)
+    (ep : OuterWeightMatrixEnvironment n r × (Fin n → Fin r → ℝ))
+    (hnorm : ∀ i, ‖(EuclideanSpace.equiv (Fin r) ℝ).symm (u i)‖ ^ 2 = 1) :
+    (initializationEnvironmentDependentFrozenCandidateCovarianceMatrix
+      n r M target v u ep).trace ≤
+      5 * (outerWeightVariance r : ℝ) *
+        initializationEnvironmentDependentFrozenCommonSectionCoefficientEnergy
+          n r M target v ep := by
+  apply initializationEnvironmentDependentFrozenCandidateCovariance_trace_le_of_energy
+  intro i
+  have henergy :
+      (∑ k, outerWeightMatrixEnvironmentDependentFrozenHiddenTaylorCoefficient n r M 5 ep.1
+        ep.2 target v i k ^ 2) =
+        initializationEnvironmentDependentFrozenCommonSectionCoefficientEnergy
+          n r M target v ep := by
+    unfold initializationEnvironmentDependentFrozenCommonSectionCoefficientEnergy
+    apply Finset.sum_congr rfl
+    intro k _
+    simp only [outerWeightMatrixEnvironmentDependentFrozenHiddenTaylorCoefficient]
+    rw [hsections ep.1 i 0]
+  rw [henergy, hnorm]
+  ring
+
 end
 
 end MMNNTrain

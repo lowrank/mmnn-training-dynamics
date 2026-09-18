@@ -126,6 +126,265 @@ theorem exists_five_principal_minor_mul_choose_ge_of_projection
   rw [hleft, hright] at hstrict
   exact lt_irrefl _ hstrict
 
+/-- The elementary five-factor estimate behind the normal-volume constant.
+Writing `d = 5 + k`, compare every factor of `(2 * d - 5).descFactorial 5`
+with twice the matching factor of `d.descFactorial 5` and cancel `5!`. -/
+theorem Nat.choose_two_mul_sub_five_le_32_choose (d : ℕ) (hd : 5 ≤ d) :
+    Nat.choose (2 * d - 5) 5 ≤ 32 * Nat.choose d 5 := by
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hd
+  have hleft₁ : 2 * k + 5 - 4 = 2 * k + 1 := by omega
+  have hleft₂ : 2 * k + 5 - 3 = 2 * k + 2 := by omega
+  have hleft₃ : 2 * k + 5 - 2 = 2 * k + 3 := by omega
+  have hleft₄ : 2 * k + 5 - 1 = 2 * k + 4 := by omega
+  have hright₁ : k + 5 - 4 = k + 1 := by omega
+  have hright₂ : k + 5 - 3 = k + 2 := by omega
+  have hright₃ : k + 5 - 2 = k + 3 := by omega
+  have hright₄ : k + 5 - 1 = k + 4 := by omega
+  have hproduct :
+      (2 * k + 1) * (2 * k + 2) * (2 * k + 3) * (2 * k + 4) * (2 * k + 5) ≤
+        (2 * (k + 1)) * (2 * (k + 2)) * (2 * (k + 3)) * (2 * (k + 4)) *
+          (2 * (k + 5)) := by
+    gcongr <;> omega
+  have hdesc : (2 * k + 5).descFactorial 5 ≤ 32 * (k + 5).descFactorial 5 := by
+    calc
+      (2 * k + 5).descFactorial 5 =
+          (2 * k + 1) * (2 * k + 2) * (2 * k + 3) * (2 * k + 4) * (2 * k + 5) := by
+            simp [Nat.descFactorial, hleft₁, hleft₂, hleft₃, hleft₄]
+      _ ≤ (2 * (k + 1)) * (2 * (k + 2)) * (2 * (k + 3)) * (2 * (k + 4)) *
+          (2 * (k + 5)) := hproduct
+      _ = 32 * (k + 5).descFactorial 5 := by
+        simp [Nat.descFactorial, hright₁, hright₂, hright₃, hright₄]
+        ring
+  have hindex : 2 * (5 + k) - 5 = 2 * k + 5 := by omega
+  rw [hindex]
+  refine Nat.le_of_mul_le_mul_left ?_ (Nat.factorial_pos 5)
+  calc
+    5 ! * Nat.choose (2 * k + 5) 5 = (2 * k + 5).descFactorial 5 :=
+      (Nat.descFactorial_eq_factorial_mul_choose _ _).symm
+    _ ≤ 32 * (k + 5).descFactorial 5 := hdesc
+    _ = 5 ! * (32 * Nat.choose (k + 5) 5) := by
+      rw [Nat.descFactorial_eq_factorial_mul_choose]
+      ring
+
+/-- If the ambient dimension is at most twice a five-margin normal rank, the
+five-subset count loses at most the factor `32`. -/
+theorem Nat.choose_le_32_choose_of_add_five_le_two_mul
+    (r d : ℕ) (hr : 5 ≤ r) (hmargin : r + 5 ≤ 2 * d) :
+    Nat.choose r 5 ≤ 32 * Nat.choose d 5 := by
+  have hd : 5 ≤ d := by omega
+  have hupper : r ≤ 2 * d - 5 := by omega
+  calc
+    Nat.choose r 5 ≤ Nat.choose (2 * d - 5) 5 := Nat.choose_le_choose 5 hupper
+    _ ≤ 32 * Nat.choose d 5 := Nat.choose_two_mul_sub_five_le_32_choose d hd
+
+/-- In standard Euclidean coordinates, the normal matrix is a projection onto
+the coordinate image of `Vᗮ`. This is the bridge from the generic
+principal-minor identity to the hidden-Taylor normal complement. -/
+theorem outerWeightNormalProjectionMatrix_isProj
+    (r : ℕ) (V : Submodule ℝ (OuterWeightRowEuclideanSpace r)) :
+    LinearMap.IsProj ((Vᗮ).map (EuclideanSpace.equiv (Fin r) ℝ).toLinearMap)
+      (outerWeightNormalProjectionMatrix r V).toLin' := by
+  let _ : CompleteSpace (Vᗮ) := FiniteDimensional.complete ℝ (Vᗮ)
+  change LinearMap.IsProj ((Vᗮ).map (EuclideanSpace.equiv (Fin r) ℝ).toLinearMap)
+    (LinearMap.toMatrix'
+      ((EuclideanSpace.equiv (Fin r) ℝ).toLinearMap.comp
+        ((outerWeightNormalProjection r V).toLinearMap.comp
+          (EuclideanSpace.equiv (Fin r) ℝ).symm.toLinearMap))).toLin'
+  rw [Matrix.toLin'_toMatrix']
+  constructor
+  · intro x
+    refine ⟨outerWeightNormalProjection r V
+      ((EuclideanSpace.equiv (Fin r) ℝ).symm x), ?_, rfl⟩
+    change (Vᗮ).starProjection _ ∈ Vᗮ
+    exact Submodule.starProjection_apply_mem _ _
+  · rintro _ ⟨x, hx, rfl⟩
+    change (EuclideanSpace.equiv (Fin r) ℝ)
+      ((Vᗮ).starProjection x) = (EuclideanSpace.equiv (Fin r) ℝ) x
+    rw [Submodule.starProjection_eq_self_iff.mpr hx]
+
+/-- The coordinate image of the normal complement has the same finite rank
+as the normal complement itself. -/
+theorem finrank_outerWeightNormalProjectionCoordinateRange
+    (r : ℕ) (V : Submodule ℝ (OuterWeightRowEuclideanSpace r)) :
+    Module.finrank ℝ ((Vᗮ).map (EuclideanSpace.equiv (Fin r) ℝ).toLinearMap) =
+      Module.finrank ℝ Vᗮ := by
+  exact LinearEquiv.finrank_map_eq (EuclideanSpace.equiv (Fin r) ℝ) Vᗮ
+
+/-- An entry of the normal coordinate matrix is the corresponding entry of
+the Gram matrix of the projected Euclidean coordinate vectors. -/
+theorem outerWeightNormalProjectionMatrix_apply_eq_normalCoordinateGram
+    (r : ℕ) (V : Submodule ℝ (OuterWeightRowEuclideanSpace r)) (i j : Fin r) :
+    outerWeightNormalProjectionMatrix r V i j =
+      inner ℝ
+        (outerWeightNormalProjection r V (EuclideanSpace.basisFun (Fin r) ℝ i))
+        (outerWeightNormalProjection r V (EuclideanSpace.basisFun (Fin r) ℝ j)) := by
+  let _ : CompleteSpace (Vᗮ) := FiniteDimensional.complete ℝ (Vᗮ)
+  let b : Fin r → OuterWeightRowEuclideanSpace r := EuclideanSpace.basisFun (Fin r) ℝ
+  have hcoordinate : (EuclideanSpace.equiv (Fin r) ℝ) (b j) = Pi.single j 1 := by
+    rw [EuclideanSpace.basisFun_apply]
+    rfl
+  have hcolumn := outerWeightNormalProjectionMatrix_mulVec r V (Pi.single j 1)
+  rw [← hcoordinate, Equiv.symm_apply_apply, Matrix.mulVec_single_one] at hcolumn
+  have hentry : outerWeightNormalProjectionMatrix r V i j =
+      inner ℝ (b i) (outerWeightNormalProjection r V (b j)) := by
+    calc
+      outerWeightNormalProjectionMatrix r V i j =
+          ((EuclideanSpace.equiv (Fin r) ℝ)
+            (outerWeightNormalProjection r V (b j))) i := congrFun hcolumn i
+      _ = inner ℝ (b i) (outerWeightNormalProjection r V (b j)) := by
+        rw [EuclideanSpace.basisFun_inner]
+        rfl
+  have hfixed : (Vᗮ).starProjection ((Vᗮ).starProjection (b j)) =
+      (Vᗮ).starProjection (b j) := by
+    rw [Submodule.starProjection_eq_self_iff]
+    exact Submodule.starProjection_apply_mem _ _
+  have hselfAdjoint := Submodule.inner_starProjection_left_eq_right (Vᗮ)
+    (b i) ((Vᗮ).starProjection (b j))
+  change outerWeightNormalProjectionMatrix r V i j =
+    inner ℝ ((Vᗮ).starProjection (b i)) ((Vᗮ).starProjection (b j))
+  rw [hentry]
+  simpa only [hfixed] using hselfAdjoint.symm
+
+/-- Every principal submatrix of the normal coordinate matrix is the Gram
+matrix of the corresponding family of projected coordinate vectors. -/
+theorem outerWeightNormalProjectionMatrix_submatrix_eq_normalCoordinateGram
+    (r : ℕ) (V : Submodule ℝ (OuterWeightRowEuclideanSpace r))
+    (s : Finset (Fin r)) :
+    (outerWeightNormalProjectionMatrix r V).submatrix
+      (Subtype.val : s → Fin r) (Subtype.val : s → Fin r) =
+      Matrix.gram ℝ (fun i : s ↦ outerWeightNormalProjection r V
+        (EuclideanSpace.basisFun (Fin r) ℝ i)) := by
+  ext i j
+  simp only [Matrix.submatrix_apply, Matrix.gram]
+  exact outerWeightNormalProjectionMatrix_apply_eq_normalCoordinateGram r V i j
+
+/-- Reindexing a five-element principal coordinate set by `Fin 5` turns its
+principal minor into the determinant of the corresponding normal Gram. -/
+theorem outerWeightNormalCoordinateGram_det_eq_principalMinor
+    (r : ℕ) (V : Submodule ℝ (OuterWeightRowEuclideanSpace r))
+    (s : Finset (Fin r)) (hs : s.card = 5) :
+    (Matrix.gram ℝ (fun i : Fin 5 ↦ outerWeightNormalProjection r V
+      (EuclideanSpace.basisFun (Fin r) ℝ (s.orderEmbOfFin hs i)))).det =
+      ((outerWeightNormalProjectionMatrix r V).submatrix
+        (Subtype.val : s → Fin r) (Subtype.val : s → Fin r)).det := by
+  let e : Fin 5 ≃ s := (s.orderIsoOfFin hs).toEquiv
+  have he (i : Fin 5) : (↑(e i) : Fin r) = s.orderEmbOfFin hs i := by
+    rfl
+  calc
+    (Matrix.gram ℝ (fun i : Fin 5 ↦ outerWeightNormalProjection r V
+      (EuclideanSpace.basisFun (Fin r) ℝ (s.orderEmbOfFin hs i)))).det =
+        (Matrix.reindex e e ((outerWeightNormalProjectionMatrix r V).submatrix
+          (Subtype.val : s → Fin r) (Subtype.val : s → Fin r))).det := by
+            congr 1
+            ext i j
+            change inner ℝ
+              (outerWeightNormalProjection r V
+                (EuclideanSpace.basisFun (Fin r) ℝ (s.orderEmbOfFin hs i)))
+              (outerWeightNormalProjection r V
+                (EuclideanSpace.basisFun (Fin r) ℝ (s.orderEmbOfFin hs j))) =
+                outerWeightNormalProjectionMatrix r V (↑(e i) : Fin r) (↑(e j) : Fin r)
+            rw [← he i, ← he j]
+            exact (outerWeightNormalProjectionMatrix_apply_eq_normalCoordinateGram r V
+              (↑(e i) : Fin r) (↑(e j) : Fin r)).symm
+    _ = ((outerWeightNormalProjectionMatrix r V).submatrix
+      (Subtype.val : s → Fin r) (Subtype.val : s → Fin r)).det :=
+        Matrix.det_reindex_self e _
+
+/-- The five-coordinate principal minors of the normal projection matrix
+have total mass `choose (finrank Vᗮ) 5`. This is the exact finite identity
+behind a uniform normal-coordinate volume floor. -/
+theorem sum_five_principal_minors_outerWeightNormalProjectionMatrix
+    (r : ℕ) (V : Submodule ℝ (OuterWeightRowEuclideanSpace r)) :
+    ∑ s ∈ Finset.univ.powersetCard 5,
+      ((outerWeightNormalProjectionMatrix r V).submatrix
+        (Subtype.val : s → Fin r) (Subtype.val : s → Fin r)).det =
+        (Nat.choose (Module.finrank ℝ Vᗮ) 5 : ℝ) := by
+  rw [sum_five_principal_minors_of_projection
+    (outerWeightNormalProjectionMatrix r V)
+    ((Vᗮ).map (EuclideanSpace.equiv (Fin r) ℝ).toLinearMap)
+    (outerWeightNormalProjectionMatrix_isProj r V),
+    finrank_outerWeightNormalProjectionCoordinateRange]
+
+/-- Above the ambient five-coordinate threshold, an injective coordinate
+tuple captures at least the exact principal-minor average normal volume. -/
+theorem exists_injective_outerWeightNormalCoordinates_mul_choose_ge
+    (r : ℕ) (V : Submodule ℝ (OuterWeightRowEuclideanSpace r)) (hr : 5 ≤ r) :
+    ∃ a : Fin 5 → Fin r, Function.Injective a ∧
+      (Nat.choose (Module.finrank ℝ Vᗮ) 5 : ℝ) ≤ (Nat.choose r 5 : ℝ) *
+        (Matrix.gram ℝ (fun i ↦ outerWeightNormalProjection r V
+          (EuclideanSpace.basisFun (Fin r) ℝ (a i)))).det := by
+  obtain ⟨s, hs, hminor⟩ := exists_five_principal_minor_mul_choose_ge_of_projection
+    (outerWeightNormalProjectionMatrix r V)
+    ((Vᗮ).map (EuclideanSpace.equiv (Fin r) ℝ).toLinearMap)
+    (outerWeightNormalProjectionMatrix_isProj r V) hr
+  have hcard : s.card = 5 := (Finset.mem_powersetCard.mp hs).2
+  refine ⟨s.orderEmbOfFin hcard, (s.orderEmbOfFin hcard).injective, ?_⟩
+  rw [outerWeightNormalCoordinateGram_det_eq_principalMinor r V s hcard]
+  simpa only [finrank_outerWeightNormalProjectionCoordinateRange] using hminor
+
+/-- The exact average selector and the five-factor binomial estimate give a
+fixed normal-coordinate Gram determinant floor of `1 / 32`. -/
+theorem exists_injective_outerWeightNormalCoordinates_one_div_32_le
+    (r : ℕ) (V : Submodule ℝ (OuterWeightRowEuclideanSpace r)) (hr : 5 ≤ r)
+    (hmargin : r + 5 ≤ 2 * Module.finrank ℝ Vᗮ) :
+    ∃ a : Fin 5 → Fin r, Function.Injective a ∧ (1 / 32 : ℝ) ≤
+      (Matrix.gram ℝ (fun i ↦ outerWeightNormalProjection r V
+        (EuclideanSpace.basisFun (Fin r) ℝ (a i)))).det := by
+  obtain ⟨a, ha, haverage⟩ :=
+    exists_injective_outerWeightNormalCoordinates_mul_choose_ge r V hr
+  refine ⟨a, ha, ?_⟩
+  have hchooseNat : Nat.choose r 5 ≤ 32 * Nat.choose (Module.finrank ℝ Vᗮ) 5 :=
+    Nat.choose_le_32_choose_of_add_five_le_two_mul r (Module.finrank ℝ Vᗮ) hr hmargin
+  have hchoose : (Nat.choose r 5 : ℝ) ≤ 32 * (Nat.choose (Module.finrank ℝ Vᗮ) 5 : ℝ) := by
+    exact_mod_cast hchooseNat
+  have hdenom : 0 < (Nat.choose r 5 : ℝ) := by
+    exact_mod_cast Nat.choose_pos hr
+  have hratio : (1 / 32 : ℝ) ≤
+      (Nat.choose (Module.finrank ℝ Vᗮ) 5 : ℝ) / (Nat.choose r 5 : ℝ) := by
+    apply (le_div_iff₀ hdenom).2
+    nlinarith
+  have haverage' : (Nat.choose (Module.finrank ℝ Vᗮ) 5 : ℝ) /
+      (Nat.choose r 5 : ℝ) ≤
+        (Matrix.gram ℝ (fun i ↦ outerWeightNormalProjection r V
+          (EuclideanSpace.basisFun (Fin r) ℝ (a i)))).det := by
+    apply (div_le_iff₀ hdenom).2
+    simpa only [mul_comm] using haverage
+  exact hratio.trans haverage'
+
+/-- At the manuscript rank threshold, the hidden-Taylor normal complement has
+a fixed five-coordinate Gram determinant at least `1 / 32`. -/
+theorem exists_injective_outerWeightMatrixEnvironmentHiddenTaylorNormalCoordinates_one_div_32_le
+    (n r M : ℕ) (e : OuterWeightMatrixEnvironment n r) (hrank : 2 * (M + 3) < r) :
+    ∃ a : Fin 5 → Fin r, Function.Injective a ∧ (1 / 32 : ℝ) ≤
+      (outerWeightMatrixEnvironmentHiddenTaylorNormalCoordinateGram n r M e a).det := by
+  let V := outerWeightMatrixEnvironmentHiddenTaylorSubspace n r M e
+  have hphase : Module.finrank ℝ V ≤ M + 1 := by
+    simpa only [V] using finrank_outerWeightMatrixEnvironmentHiddenTaylorSubspace_le n r M e
+  have hnormal : r - (M + 1) ≤ Module.finrank ℝ Vᗮ :=
+    finrank_orthogonal_ge_sub_of_finrank_le r (M + 1) V hphase
+  have hr : 5 ≤ r := by omega
+  have hmargin : r + 5 ≤ 2 * Module.finrank ℝ Vᗮ := by omega
+  obtain ⟨a, ha, hdet⟩ :=
+    exists_injective_outerWeightNormalCoordinates_one_div_32_le r V hr hmargin
+  refine ⟨a, ha, ?_⟩
+  simpa only [outerWeightMatrixEnvironmentHiddenTaylorNormalCoordinateGram, V] using hdet
+
+/-- The existing measurable normal-volume charts cover every exposed
+environment at the explicit threshold `1 / 32`. -/
+theorem
+    univ_subset_iUnion_hiddenTaylorNormalVolumeChart_one_div_32
+    (n r M : ℕ) (hrank : 2 * (M + 3) < r) :
+    (Set.univ : Set (OuterWeightMatrixEnvironment n r)) ⊆
+      ⋃ a : Fin 5 → Fin r,
+        outerWeightMatrixEnvironmentHiddenTaylorNormalCoordinateVolumeChart n r M a (1 / 32) := by
+  intro e _
+  obtain ⟨a, _ha, hdet⟩ :=
+    exists_injective_outerWeightMatrixEnvironmentHiddenTaylorNormalCoordinates_one_div_32_le
+      n r M e hrank
+  apply Set.mem_iUnion.2
+  refine ⟨a, ?_⟩
+  exact hdet
+
 end
 
 end MMNNTrain
