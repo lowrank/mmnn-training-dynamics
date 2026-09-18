@@ -13709,3 +13709,72 @@ the amplitude-dependent residual section.  The actual-score module is now
 volume-atlas module 363.  Scoped static hygiene only has run; Lean/Lake/LSP
 checking and axiom auditing remain deferred under the implementation-first
 instruction.
+
+### Implemented next: exact compactified energy-band probability ledger
+
+`measure_initialHiddenKickCompactifiedChordScore_sum_sq_le_of_commonEnergyBand`
+is an unverified source-level specialization of the actual common-section
+volume atlas to the literal Borel band
+
+\[
+ G=\{E_{\rm common}\in[\texttt{energyFloor},\texttt{energyCeiling}]\}.
+\]
+
+For a fixed compactified chord its declared conclusion is the exact
+three-charge reduction
+
+\[
+ \Pr\{\text{score energy}\le t^2\}
+ \le \Pr\{X\notin G\}
+   +\Pr\{\text{factorial comparison fails}\}
+   +Q_5(t+\varepsilon),
+\]
+
+where the second term is discharged by the existing calibrated factorial
+bound and `Q_5` is the one five-dimensional Gaussian-box charge.  Thus the
+only new probabilistic premise needed at this exact endpoint is a tail for
+the *literal preimage* `X ⁻¹' G`; neither a coordinate-atlas cardinality nor
+an extra conditioning complement is present.  The argument keeps the needed
+assumption `0 ≤ t` explicit: nonnegativity of the Taylor-inflated radius does
+not imply it.
+
+The subsequent source audit tightens the analytic boundary.  In the current
+frozen definitions the exposed outer-weight environment retains the output
+amplitudes, and the common coefficient is an amplitude times an integral
+against a residual containing the same full amplitude sum.  Therefore the
+literal band energy is a coupled Gaussian-chaos quantity.  The existing
+fixed-direction weighted-square Chernoff and finite-net bounds cannot be
+applied rowwise to it, and a bare Hilbert--Schmidt Bernstein invocation is
+not yet licensed by the current conditioning interface.  A valid economic
+route must first factor the cosine-feature/operator data through the complete
+non-amplitude environment (or prove an equivalent deterministic-weight
+comparison), then establish a uniform operator/chaos bound before choosing
+the residual section.  This is the missing non-circular analytic theorem;
+the new ledger does not claim it.
+
+The fixed-pair endpoint is also not the main theorem: it still needs the
+two-dimensional compactified chord mesh and continuity transfer, a bridge
+from lower score energy to a stopped-ball covariance/PL margin, and the
+actual initialized stopped-GD certificate.  The new source is unverified:
+only static hygiene has been run under the implementation-first instruction.
+
+### Implemented next: non-amplitude factorization of frozen features
+
+`InitializationFrozenHiddenTaylorCosineNonAmplitudeInvariance.lean` is an
+unverified source-level factorization module.  It proves only that the frozen
+hidden-Taylor phase and its sine and cosine features at a raw sample agree
+with their values at the canonical lift of that sample's complete
+non-amplitude environment.  The proof uses exact equality of the fixed,
+hidden-bias, and hidden-weight decoded blocks, and does not alter the exposed
+outer matrix.  It also proves that reinserting an arbitrary amplitude vector
+leaves the phase and cosine row equal to the canonical representative, which
+is the exact factorization needed before conditioning on that Gaussian block.
+The same equality is lifted to the normalized `L²` cosine row, matching the
+input type of the existing finite-rank covariance operator.
+
+This is the first structural prerequisite for a non-circular operator tail:
+the cosine features can be selected before sampling output amplitudes.  The
+module deliberately does **not** state such an invariance for the frozen
+residual or common coefficient energy, since both contain the output-amplitude
+block.  A future tail theorem must combine this feature factorization with a
+separate Gaussian-chaos or deterministic-weight comparison for that residual.

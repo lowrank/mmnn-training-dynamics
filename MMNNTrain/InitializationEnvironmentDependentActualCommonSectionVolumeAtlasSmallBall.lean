@@ -289,6 +289,162 @@ theorem
   · exact ht
   · exact hbox
 
+/-- The common-energy band turns the adaptive volume atlas into one explicit
+compactified-score lower-tail reduction.  Its first term is exactly the
+common-energy-band preimage-complement tail still required from the analytic proof. -/
+theorem measure_initialHiddenKickCompactifiedChordScore_sum_sq_le_of_commonEnergyBand
+    {n r : ℕ} (B A W H : ℝ) (M : ℕ) (target : RealTrigPolynomial) (x y : ℝ)
+    {energyFloor energyCeiling sigma t : ℝ}
+    (hn : n ≠ 0) (hcenter : 1 ≤ ((n : ℝ) + 1) * H)
+    (hB : 0 ≤ B) (hA : 0 ≤ A) (hW : 0 ≤ W) (hH : 0 ≤ H)
+    (hrank : 2 * (M + 3) < r) (henergyFloor : 0 ≤ energyFloor)
+    (hT : 0 < 5 * (outerWeightVariance r : ℝ) * energyCeiling)
+    (hsigmaSq : sigma ^ 2 ≤
+      ((outerWeightVariance r : ℝ) * energyFloor) ^ 5 * (1 / 32 : ℝ) /
+        (5 * (outerWeightVariance r : ℝ) * energyCeiling) ^ 4)
+    (ht : 0 ≤ t)
+    (hthreshold : 0 ≤
+      t + initializationFullEntryHiddenTaylorScoreComparisonEnvelope n r M A W H
+        (B + target.coefficientSum) 1)
+    (hsigma : 0 < sigma) :
+    (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+      {z | ∑ i, (initialHiddenKickCompactifiedChordScore
+        (nonAmplitudeEnvironmentTuple n r z) target.eval
+        (initializationOutputAmplitudeVector n r z) (decodeInitialization z).1 x y i) ^ 2 ≤
+          t ^ 2} ≤
+      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+        ((fun z ↦
+          (outerWeightMatrixEnvironmentTuple n r z,
+            (initializationOuterWeightMatrixEnvironmentHiddenTaylorProjectionPairFunctional
+              n r M z).fst)) ⁻¹'
+          (initializationEnvironmentDependentFrozenCommonSectionEnergyBandEvent
+            n r M target.eval
+            (outerWeightMatrixEnvironmentCompactifiedChordSectionFamily n r 5 x y)
+            energyFloor energyCeiling))ᶜ +
+      ENNReal.ofReal (fullEntryGaussianFailureBudget n r B A W H +
+        (∑' p : Fin r × {m : ℕ // 0 < m}, factorialCauchyThresholdTail p.2).toReal) +
+      (ENNReal.ofReal ((√(2 * Real.pi) * sigma)⁻¹) *
+        ENNReal.ofReal (2 * (Real.sqrt (5 : ℝ) *
+          (t + initializationFullEntryHiddenTaylorScoreComparisonEnvelope n r M A W H
+            (B + target.coefficientSum) 1)))) ^ 5 := by
+  let μ : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
+  let good := initializationFullEntryFactorialCauchyHiddenGoodEvent n r B A W H
+  let G := initializationEnvironmentDependentFrozenCommonSectionEnergyBandEvent
+    n r M target.eval
+    (outerWeightMatrixEnvironmentCompactifiedChordSectionFamily n r 5 x y)
+    energyFloor energyCeiling
+  let c : ℝ≥0∞ :=
+    (ENNReal.ofReal ((√(2 * Real.pi) * sigma)⁻¹) *
+      ENNReal.ofReal (2 * (Real.sqrt (5 : ℝ) *
+        (t + initializationFullEntryHiddenTaylorScoreComparisonEnvelope n r M A W H
+          (B + target.coefficientSum) 1)))) ^ 5
+  have hsection : ∀ z ∈ good, ∀ j : Fin 5, ∀ u ∈ Icc (-1 : ℝ) 1,
+      |outerWeightMatrixEnvironmentCompactifiedChordSectionFamily n r 5 x y
+        (outerWeightMatrixEnvironmentTuple n r z) j u| ≤ 1 := by
+    intro z hz j u _
+    have hfrequency : ∀ k, |(decodeInitialization z).1.innerFrequency k| ≤ 1 := by
+      apply decodeInitialization_innerFrequency_abs_le_one_of_mem_allInnerFrequencyUnitEvent z
+      apply basicEntryUniformSupportEvent_mem_allInnerFrequencyUnitEvent B A W z
+      exact fullEntryEvent_mem_basicEntryUniformSupportEvent B A W H z hz.1
+    simp only [outerWeightMatrixEnvironmentCompactifiedChordSectionFamily]
+    rw [outerWeightMatrixEnvironmentCompactifiedChordSection_apply x y z]
+    exact abs_innerKernelCompactifiedChord_le_one (decodeInitialization z).1
+      (Nat.pos_of_ne_zero hn) hfrequency x y u
+  have hG : MeasurableSet G := by
+    dsimp only [G]
+    exact measurableSet_initializationEnvironmentDependentFrozenCommonSectionEnergyBandEvent
+      n r M (outerWeightMatrixEnvironmentCompactifiedChordSectionFamily n r 5 x y)
+      target.continuous_eval
+      (fun j ↦ measurable_outerWeightMatrixEnvironmentCompactifiedChordSectionFamily n r 5 x y j)
+      energyFloor energyCeiling
+  have hbox : μ
+      (initializationEnvironmentDependentActualCommonSectionVolumeAtlasSmallBoxEvent
+        n r M target.eval
+        (outerWeightMatrixEnvironmentCompactifiedChordSectionFamily n r 5 x y) G t) ≤
+      μ goodᶜ + c := by
+    simpa only [μ, good, c] using
+      (measure_envActual_commonSectionVolumeAtlasBox_le_of_energy_bounds
+        B A W H (B + target.coefficientSum) 1 M
+        (outerWeightMatrixEnvironmentCompactifiedChordSectionFamily n r 5 x y)
+        target.continuous_eval
+        (fun e j ↦ continuous_outerWeightMatrixEnvironmentCompactifiedChordSectionFamily
+          n r 5 x y e j)
+        (fun j ↦ measurable_outerWeightMatrixEnvironmentCompactifiedChordSectionFamily
+          n r 5 x y j)
+        (by intro e i j; rfl)
+        hcenter hA hW hH (add_nonneg hB target.coefficientSum_nonneg) (by norm_num)
+        (fun z hz u _ ↦
+          fullEntryEvent_abs_initialResidualOffset_le_target_envelope B A W H z hz.1 target
+            (fun s ↦ by
+              simpa only [Real.norm_eq_abs, RealTrigPolynomial.coefficientSum] using
+                target.norm_eval_le_coefficient_sum s) u)
+        hsection hrank G hG henergyFloor
+        (fun ep hep ↦ commonSectionEnergyFloor_of_mem_energyBand
+          n r M target.eval
+          (outerWeightMatrixEnvironmentCompactifiedChordSectionFamily n r 5 x y)
+          energyFloor energyCeiling ep hep)
+        (fun ep hep ↦ commonSectionEnergyCeiling_of_mem_energyBand
+          n r M target.eval
+          (outerWeightMatrixEnvironmentCompactifiedChordSectionFamily n r 5 x y)
+          energyFloor energyCeiling ep hep)
+        hT hsigmaSq hthreshold hsigma)
+  have hdetector : μ
+      {z | ∑ i, (initialHiddenKickCompactifiedChordScore
+        (nonAmplitudeEnvironmentTuple n r z) target.eval
+        (initializationOutputAmplitudeVector n r z) (decodeInitialization z).1 x y i) ^ 2 ≤
+          t ^ 2} ≤
+      μ ((fun z ↦
+        (outerWeightMatrixEnvironmentTuple n r z,
+          (initializationOuterWeightMatrixEnvironmentHiddenTaylorProjectionPairFunctional
+            n r M z).fst)) ⁻¹' G)ᶜ + (μ goodᶜ + c) := by
+    simpa only [μ, good] using
+      (measure_initialHiddenKickCompactifiedChordScore_sum_sq_le_add_preimage_compl_of_volumeAtlas
+        target.eval x y G ht hbox)
+  have hgood : μ goodᶜ ≤ ENNReal.ofReal (fullEntryGaussianFailureBudget n r B A W H +
+      (∑' p : Fin r × {m : ℕ // 0 < m}, factorialCauchyThresholdTail p.2).toReal) := by
+    simpa only [μ, good] using
+      (initialization_fullEntryFactorialCauchyHiddenGoodEvent_compl_measure_le_calibrated
+        n r B A W H hn hB hA hW hH)
+  calc
+    μ {z | ∑ i, (initialHiddenKickCompactifiedChordScore
+        (nonAmplitudeEnvironmentTuple n r z) target.eval
+        (initializationOutputAmplitudeVector n r z) (decodeInitialization z).1 x y i) ^ 2 ≤
+          t ^ 2} ≤
+        μ ((fun z ↦
+          (outerWeightMatrixEnvironmentTuple n r z,
+            (initializationOuterWeightMatrixEnvironmentHiddenTaylorProjectionPairFunctional
+              n r M z).fst)) ⁻¹' G)ᶜ + (μ goodᶜ + c) := hdetector
+    _ ≤ μ ((fun z ↦
+          (outerWeightMatrixEnvironmentTuple n r z,
+            (initializationOuterWeightMatrixEnvironmentHiddenTaylorProjectionPairFunctional
+              n r M z).fst)) ⁻¹' G)ᶜ +
+        (ENNReal.ofReal (fullEntryGaussianFailureBudget n r B A W H +
+          (∑' p : Fin r × {m : ℕ // 0 < m}, factorialCauchyThresholdTail p.2).toReal) + c) :=
+      add_le_add_left (add_le_add_right hgood c) _
+    _ = μ ((fun z ↦
+          (outerWeightMatrixEnvironmentTuple n r z,
+            (initializationOuterWeightMatrixEnvironmentHiddenTaylorProjectionPairFunctional
+              n r M z).fst)) ⁻¹' G)ᶜ +
+        ENNReal.ofReal (fullEntryGaussianFailureBudget n r B A W H +
+          (∑' p : Fin r × {m : ℕ // 0 < m}, factorialCauchyThresholdTail p.2).toReal) + c := by
+      rw [add_assoc]
+    _ = (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+          ((fun z ↦
+            (outerWeightMatrixEnvironmentTuple n r z,
+              (initializationOuterWeightMatrixEnvironmentHiddenTaylorProjectionPairFunctional
+                n r M z).fst)) ⁻¹'
+            (initializationEnvironmentDependentFrozenCommonSectionEnergyBandEvent
+              n r M target.eval
+              (outerWeightMatrixEnvironmentCompactifiedChordSectionFamily n r 5 x y)
+              energyFloor energyCeiling))ᶜ +
+        ENNReal.ofReal (fullEntryGaussianFailureBudget n r B A W H +
+          (∑' p : Fin r × {m : ℕ // 0 < m}, factorialCauchyThresholdTail p.2).toReal) +
+        (ENNReal.ofReal ((√(2 * Real.pi) * sigma)⁻¹) *
+          ENNReal.ofReal (2 * (Real.sqrt (5 : ℝ) *
+            (t + initializationFullEntryHiddenTaylorScoreComparisonEnvelope n r M A W H
+              (B + target.coefficientSum) 1)))) ^ 5 := by
+      rfl
+
 end
 
 end MMNNTrain
