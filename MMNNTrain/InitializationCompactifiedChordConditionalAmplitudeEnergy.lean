@@ -48,6 +48,15 @@ def nonAmplitudeEnvironmentCompactifiedChordSection (n r : ℕ) (x y : ℝ)
   outerWeightMatrixEnvironmentCompactifiedChordSection n r x y
     (outerWeightMatrixEnvironmentTuple n r (nonAmplitudeEnvironmentLift n r e))
 
+/-- The compactified chord section selected by a complete non-amplitude
+environment is continuous. -/
+theorem continuous_nonAmplitudeEnvironmentCompactifiedChordSection
+    (n r : ℕ) (x y : ℝ) (e : NonAmplitudeEnvironment n r) :
+    Continuous (nonAmplitudeEnvironmentCompactifiedChordSection n r x y e) := by
+  unfold nonAmplitudeEnvironmentCompactifiedChordSection
+  exact continuous_outerWeightMatrixEnvironmentCompactifiedChordSection n r x y
+    (outerWeightMatrixEnvironmentTuple n r (nonAmplitudeEnvironmentLift n r e))
+
 /-- The coefficient using the exposed tangential outer matrix is the same as
 the coefficient using the raw outer matrix at a compactified chord section. -/
 theorem initializationEnvironmentDependentFrozenCompactifiedChordCoefficient_eq_raw

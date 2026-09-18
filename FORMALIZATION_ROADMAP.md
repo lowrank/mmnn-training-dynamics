@@ -13967,3 +13967,158 @@ a frozen approximable class has been certified.  The final fibrewise theorem
 now composes this lower form with the covariance-good-event set inclusion,
 leaving a sum of the net-event failure probability and the literal residual
 section's small-ball probability.
+
+### Implemented next: literal frozen residual-section Gaussian bridge
+
+`InitializationFrozenHiddenTaylorConditionalResidualSectionGaussian.lean`
+adds the missing *non-circular affine interface* for the second term in that
+last reduction.  For a fixed non-amplitude environment and fixed continuous
+section (v), it defines the normalized `L²` rows
+
+\[
+  s_{e,k}(x)v(x)
+\]
+
+and the explicit deterministic map
+
+\[
+  L_{e,v}\xi=\frac1{\sqrt n}\sum_k\xi_k s_{e,k}v.
+\]
+
+Its central exact identity is
+
+\[
+  f_{e,\xi}=f_{e,0}+L_{e,v}\xi,
+\]
+
+for the *literal* frozen residual-times-section field.  The coordinate map
+uses `EuclideanSpace.equiv` directly, so its coefficients are the same
+physical-amplitude coordinates that occur in the residual; there is no
+informal restandardization or independent-copy substitution.  Composing with
+an arbitrary finite `L²` test family produces an affine Euclidean Gaussian
+field with covariance exactly the Gram of
+`sqrt(1/3) • A.comp L_{e,v}`.  Therefore the existing fifth-small-ball theorem
+now gives the explicit fifth-power bound for the literal finite-test field,
+and contractive (in particular orthonormal) tests transfer it back to the
+full `L²` residual section.
+
+This removes the previous false dichotomy between a direct fourth-order
+Carbery--Wright result and an unjustified adaptive covariance net.  The next
+analytic obligation is precise: select five deterministic finite tests for
+each frozen environment/section and prove a positive lower bound on the
+fifth singular value of this displayed map, then supply the frozen covariance
+good event from the preceding finite-net transport.  It does **not** prove
+that margin, a tail for that covariance event on a compact chord mesh, or the
+stopped-GD closure.  This new source is implementation-first and has only
+static hygiene at this checkpoint; Lean/Lake/LSP and axiom checks remain
+intentionally deferred.
+
+The module also composes the two existing deterministic reductions at the
+actual initialized standardized amplitude.  If an amplitude event (G)
+satisfies the literal covariance lower form
+
+\[
+ \kappa\lVert f_{e,\xi}\rVert_2^2
+ \le \langle R_\xi f_{e,\xi},f_{e,\xi}\rangle,
+\]
+
+then, for (kappa>0) and (u\ge0), it derives the exact two-charge bound
+
+\[
+ \Pr\{E_\xi\le\kappa u^2\}
+ \le \Pr\{\xi\notin G\}
+   +\left[\frac{2u}{\sqrt{2\pi}\,\sigma}\right]^5.
+\]
+
+The first charge is the literal preimage of (G^c), not an independence
+approximation; the second is the affine finite-test small ball.  This is the
+economical fibrewise endpoint needed by the tail transport.  The only
+remaining inputs to make it useful are precisely the frozen covariance event
+and the fifth-margin certificate, rather than any new Gaussian-chaos theorem.
+
+### Implemented next: five-test Gram certificate for the literal section
+
+`InitializationFrozenHiddenTaylorConditionalResidualSectionFiveGram.lean`
+replaces the opaque fifth-singular-value premise of the preceding bridge by
+the manuscript's more economical finite certificate.  For the fixed
+trigonometric tests it defines the literal `5 × n` analysis matrix
+
+\[
+  A_{jk}=T_j\bigl(L_{e,v}\,\mathrm{basis}_k\bigr), \qquad G=A A^{\mathsf T}.
+\]
+
+The file proves exactly that the finite-test amplitude map is
+`A.toEuclideanLin`, that its covariance is `(1 / 3) • G`, and that the
+Hermitian eigenbasis of `G` diagonalizes this covariance.  Consequently the
+already-formalized finite-five determinant/trace lemma yields the explicit
+conditional interface
+
+\[
+  \det G\ge\delta,\quad \operatorname{tr}G\le T
+  \quad\Longrightarrow\quad
+  \lambda_i\bigl(\operatorname{Cov}\bigr)\ge
+     \frac{1}{3}\frac{\delta}{T^4}.
+\]
+
+Thus any `sigma` with
+`sigma^2 ≤ (1 / 3) * (delta / T^4)` supplies the existing fifth-power small
+ball bound.  The module transports that estimate both to the literal full
+`L²` residual section and to the standardized-amplitude push-forward law,
+then composes it with the prior covariance lower-form reduction to obtain the
+same exact two-charge coefficient-energy tail.
+
+This is only a conditional analytic interface: it does **not** establish a
+positive determinant floor, its uniformity on the compact chord/section
+family, or a probability bound for the covariance-good event.  Those are now
+the explicit remaining analytic-tail inputs; no amplitude independence or
+post-conditioning test selection has been assumed.  As requested, this
+checkpoint is source-only: static whitespace, placeholder, and line-width
+audits passed, while Lean/Lake/LSP and axiom verification remain deferred.
+
+### Implemented next: compactified-chord five-Gram tail specialization
+
+`InitializationCompactifiedChordConditionalAmplitudeFiveGramTail.lean`
+connects the new certificate to the literal compactified-chord conditional
+energy used by the initialization tail transport.  On an environment event
+`E`, it accepts only three explicit fibrewise inputs: the five-Gram
+determinant/trace bounds for the fixed common section, a covariance-good
+event `G e` with a uniform complement charge, and the covariance lower form
+on `G e`.  It produces
+
+\[
+ \Pr\{\mathcal E_{x,y}\le\kappa u^2\}
+ \le \Pr\{e\notin E\} + d
+ + \left[\frac{2u}{\sqrt{2\pi}\,\sigma}\right]^5.
+\]
+
+The first summand is supplied by the existing conditional-kernel transport;
+the latter two arise from the exact same-amplitude covariance/small-ball
+split.  Thus the new finite Gram certificate now reaches the actual
+compactified chord energy rather than stopping at an auxiliary residual
+field.  The determinant floor, trace control, covariance-good-event rate,
+and their uniformity over the finite compactified mesh are still unproved
+analytic inputs.  This leaf also has static hygiene only; no Lean/Lake/LSP or
+axiom check has been run.
+
+### Implemented next: deterministic five-Gram trace ceiling
+
+The same five-Gram module now formalizes the inexpensive upper side of the
+spectral certificate.  A section satisfying
+`|v(x)| ≤ 1` on `[-1,1]` gives each normalized frozen sine-section column an
+`L²` norm at most one.  Orthonormality of the five trigonometric tests then
+gives the entry cap `|A_{jk}| ≤ 1 / sqrt(n)`, hence
+
+\[
+  G_{jj}\le 1,\qquad \operatorname{tr}G\le5.
+\]
+
+Accordingly, the unit-section energy-tail theorem needs only a determinant
+floor and accepts the concrete covariance margin
+`sigma^2 ≤ (1 / 3) * (delta / 5^4) = delta / 1875`.  The compactified-chord
+specialization has the corresponding unit-section form, so a chart event
+that controls the inner-kernel chord section by one no longer needs to prove
+a separate trace estimate.  Such a section bound is already the natural
+compactified-support estimate; the remaining genuine analytic inputs are the
+determinant floor, the covariance-good-event probability, and their uniform
+finite-chart selection.  This addition remains source-only with the same
+static-hygiene-only status.
