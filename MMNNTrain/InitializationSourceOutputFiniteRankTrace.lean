@@ -12,7 +12,7 @@ input for the planned conditional Gaussian norm tail.
 
 namespace MMNNTrain
 
-open MeasureTheory
+open MeasureTheory ProbabilityTheory
 
 noncomputable section
 
@@ -43,11 +43,14 @@ theorem sum_norm_sq_sourceInitialAmplitudeOutput_basisFun_le_one
     _ ≤ ∑ _k : Fin n, (n : ℝ)⁻¹ * 1 := by
       apply Finset.sum_le_sum
       intro k _
+      have hsq : ‖outerFeatureL2 fixed parameters k‖ ^ 2 ≤ 1 := by
+        simpa using
+          ((sq_le_sq₀ (norm_nonneg _) zero_le_one).mpr
+            (norm_outerFeatureL2_le_one fixed parameters k))
       exact mul_le_mul_of_nonneg_left
-        ((sq_le_sq₀ (norm_nonneg _) zero_le_one).mpr
-          (norm_outerFeatureL2_le_one fixed parameters k)) (by positivity)
+        hsq (by positivity)
     _ = 1 := by
-      simp only [mul_one, Finset.sum_const, nsmul_eq_mul]
+      simp only [mul_one, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
       field_simp
 
 /-- After the exact output-amplitude variance scaling, the source-output
@@ -106,11 +109,21 @@ theorem trace_sourceInitialAmplitudeOutputRange_gram_eq_sum_norm_sq_basisFun
         inner ℝ (EuclideanSpace.basisFun (Fin n) ℝ k)
           ((ContinuousLinearMap.adjoint T.rangeRestrict)
             (T.rangeRestrict (EuclideanSpace.basisFun (Fin n) ℝ k))) := by
-      rw [LinearMap.trace_eq_sum_inner _ (EuclideanSpace.basisFun (Fin n) ℝ)]
+      change LinearMap.trace ℝ (InitialAmplitudeEuclideanSpace n)
+          ((ContinuousLinearMap.adjoint T.rangeRestrict).toLinearMap ∘ₗ
+            T.rangeRestrict.toLinearMap) =
+        ∑ k : Fin n, inner ℝ (EuclideanSpace.basisFun (Fin n) ℝ k)
+          ((ContinuousLinearMap.adjoint T.rangeRestrict).toLinearMap
+            (T.rangeRestrict.toLinearMap (EuclideanSpace.basisFun (Fin n) ℝ k)))
+      simpa only [LinearMap.comp_apply] using
+        (LinearMap.trace_eq_sum_inner
+          ((ContinuousLinearMap.adjoint T.rangeRestrict).toLinearMap ∘ₗ
+            T.rangeRestrict.toLinearMap)
+          (EuclideanSpace.basisFun (Fin n) ℝ))
     _ = ∑ k : Fin n, ‖T (EuclideanSpace.basisFun (Fin n) ℝ k)‖ ^ 2 := by
       apply Finset.sum_congr rfl
       intro k _
-      rw [← ContinuousLinearMap.adjoint_inner_right, real_inner_self_eq_norm_sq]
+      rw [ContinuousLinearMap.adjoint_inner_right, real_inner_self_eq_norm_sq]
       rfl
 
 /-- The exact covariance scaling turns the finite-range source-output Gram
@@ -156,13 +169,27 @@ theorem trace_scaled_sourceInitialAmplitudeOutputRange_gram_le_one_third
             ((Real.sqrt (1 / 3 : ℝ) • T.rangeRestrict).adjoint
               ((Real.sqrt (1 / 3 : ℝ) • T.rangeRestrict)
                 (EuclideanSpace.basisFun (Fin n) ℝ k))) := by
-        rw [LinearMap.trace_eq_sum_inner _ (EuclideanSpace.basisFun (Fin n) ℝ)]
+        change LinearMap.trace ℝ (InitialAmplitudeEuclideanSpace n)
+            ((ContinuousLinearMap.adjoint
+              (Real.sqrt (1 / 3 : ℝ) • T.rangeRestrict)).toLinearMap ∘ₗ
+                (Real.sqrt (1 / 3 : ℝ) • T.rangeRestrict).toLinearMap) =
+          ∑ k : Fin n, inner ℝ (EuclideanSpace.basisFun (Fin n) ℝ k)
+            ((ContinuousLinearMap.adjoint
+              (Real.sqrt (1 / 3 : ℝ) • T.rangeRestrict)).toLinearMap
+              ((Real.sqrt (1 / 3 : ℝ) • T.rangeRestrict).toLinearMap
+                (EuclideanSpace.basisFun (Fin n) ℝ k)))
+        simpa only [LinearMap.comp_apply] using
+          (LinearMap.trace_eq_sum_inner
+            ((ContinuousLinearMap.adjoint
+              (Real.sqrt (1 / 3 : ℝ) • T.rangeRestrict)).toLinearMap ∘ₗ
+                (Real.sqrt (1 / 3 : ℝ) • T.rangeRestrict).toLinearMap)
+            (EuclideanSpace.basisFun (Fin n) ℝ))
       _ = ∑ k : Fin n,
           ‖Real.sqrt (1 / 3 : ℝ) • T
             (EuclideanSpace.basisFun (Fin n) ℝ k)‖ ^ 2 := by
         apply Finset.sum_congr rfl
         intro k _
-        rw [← ContinuousLinearMap.adjoint_inner_right, real_inner_self_eq_norm_sq]
+        rw [ContinuousLinearMap.adjoint_inner_right, real_inner_self_eq_norm_sq]
         rfl
   rw [hscaled]
   exact hsum

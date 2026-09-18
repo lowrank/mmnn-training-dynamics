@@ -15,6 +15,8 @@ does not select coordinates as a function of the random environment.
 
 namespace MMNNTrain
 
+open ContinuousLinearMap
+
 noncomputable section
 
 /-- The hidden-Taylor phase space is the range of an `(M + 1)`-column map, so
@@ -35,7 +37,8 @@ theorem norm_sq_outerWeightNormalProjection_basisFun_eq_inner
       inner ℝ ((Vᗮ).starProjection (EuclideanSpace.basisFun (Fin r) ℝ i))
         (EuclideanSpace.basisFun (Fin r) ℝ i) := by
   let _ : CompleteSpace (Vᗮ) := FiniteDimensional.complete ℝ (Vᗮ)
-  simpa only [outerWeightNormalProjection, RCLike.re_to_real] using
+  change ‖(Vᗮ).orthogonalProjectionOnto (EuclideanSpace.basisFun (Fin r) ℝ i)‖ ^ 2 = _
+  simpa only [RCLike.re_to_real] using
     (Submodule.re_inner_starProjection_eq_normSq (Vᗮ)
       (EuclideanSpace.basisFun (Fin r) ℝ i)).symm
 
@@ -50,8 +53,20 @@ theorem sum_norm_sq_outerWeightNormalProjection_basisFun_eq_finrank_orthogonal
   have htrace :
       LinearMap.trace ℝ (OuterWeightRowEuclideanSpace r) ((Vᗮ).starProjection.toLinearMap) =
         (Module.finrank ℝ Vᗮ : ℝ) := by
-    simpa only [Submodule.range_starProjection] using
-      ((Vᗮ).isIdempotentElem_starProjection.toLinearMap.isProj_range.trace)
+    have hidempotent : IsIdempotentElem (Vᗮ).starProjection.toLinearMap :=
+      ContinuousLinearMap.IsIdempotentElem.toLinearMap
+        (Vᗮ).isIdempotentElem_starProjection
+    have hprojection : LinearMap.IsProj
+        (LinearMap.range (Vᗮ).starProjection.toLinearMap)
+        (Vᗮ).starProjection.toLinearMap :=
+      LinearMap.IsIdempotentElem.isProj_range (Vᗮ).starProjection.toLinearMap hidempotent
+    have hrange : LinearMap.range (Vᗮ).starProjection.toLinearMap = Vᗮ :=
+      Submodule.range_starProjection (Vᗮ)
+    calc
+      LinearMap.trace ℝ (OuterWeightRowEuclideanSpace r) ((Vᗮ).starProjection.toLinearMap) =
+          (Module.finrank ℝ (LinearMap.range (Vᗮ).starProjection.toLinearMap) : ℝ) :=
+        hprojection.trace
+      _ = (Module.finrank ℝ Vᗮ : ℝ) := by rw [hrange]
   calc
     ∑ i : Fin r, ‖outerWeightNormalProjection r V
         (EuclideanSpace.basisFun (Fin r) ℝ i)‖ ^ 2 =
@@ -69,6 +84,10 @@ theorem sum_norm_sq_outerWeightNormalProjection_basisFun_eq_finrank_orthogonal
     _ = LinearMap.trace ℝ (OuterWeightRowEuclideanSpace r)
         ((Vᗮ).starProjection.toLinearMap) := by
           symm
+          change LinearMap.trace ℝ (OuterWeightRowEuclideanSpace r)
+              ((Vᗮ).starProjection.toLinearMap) =
+            ∑ i, inner ℝ (EuclideanSpace.basisFun (Fin r) ℝ i)
+              ((Vᗮ).starProjection.toLinearMap (EuclideanSpace.basisFun (Fin r) ℝ i))
           rw [LinearMap.trace_eq_sum_inner _ (EuclideanSpace.basisFun (Fin r) ℝ)]
     _ = (Module.finrank ℝ Vᗮ : ℝ) := htrace
 
@@ -154,9 +173,13 @@ theorem norm_sq_outerWeightNormalProjection_basisFun_le_one
     (r : ℕ) (V : Submodule ℝ (OuterWeightRowEuclideanSpace r)) (i : Fin r) :
     ‖outerWeightNormalProjection r V (EuclideanSpace.basisFun (Fin r) ℝ i)‖ ^ 2 ≤ 1 := by
   let _ : CompleteSpace (Vᗮ) := FiniteDimensional.complete ℝ (Vᗮ)
-  apply (sq_le_sq₀ (norm_nonneg _) zero_le_one).mpr
-  simpa only [outerWeightNormalProjection, OrthonormalBasis.norm_eq_one] using
-    (Vᗮ).norm_starProjection_apply_le (EuclideanSpace.basisFun (Fin r) ℝ i)
+  have hnorm : ‖EuclideanSpace.basisFun (Fin r) ℝ i‖ = 1 :=
+    (EuclideanSpace.basisFun (Fin r) ℝ).norm_eq_one i
+  have hcontract := (Vᗮ).norm_starProjection_apply_le
+    (EuclideanSpace.basisFun (Fin r) ℝ i)
+  rw [hnorm] at hcontract
+  change ‖(Vᗮ).starProjection (EuclideanSpace.basisFun (Fin r) ℝ i)‖ ^ 2 ≤ 1
+  simpa using ((sq_le_sq₀ (norm_nonneg _) zero_le_one).mpr hcontract)
 
 /-- When the width exceeds twice the phase dimension plus the five-chart
 reserve, five distinct coordinate covectors have a uniform normal floor.

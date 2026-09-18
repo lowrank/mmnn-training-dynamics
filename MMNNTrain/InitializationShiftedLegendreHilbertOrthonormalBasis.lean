@@ -1,7 +1,9 @@
 import MMNNTrain.InitializationShiftedLegendreHilbertProjection
 import MMNNTrain.InitializationSourceCoordinateGramRidge
 import MMNNTrain.InitializationAmplitudeSourceGram
+import MMNNTrain.InitializationCompressedSourceGramMeasurability
 import MMNNTrain.FiniteMatrixGramProjector
+import Mathlib.Analysis.CStarAlgebra.Module.Defs
 
 /-!
 An orthonormal coordinate system for the fixed finite shifted-Legendre
@@ -12,6 +14,8 @@ therefore reduce its coordinates to the existing measurable test integrals.
 -/
 
 namespace MMNNTrain
+
+open MeasureTheory
 
 noncomputable section
 
@@ -70,7 +74,7 @@ theorem inner_shiftedLegendreHilbertGenerator_sourceColumn_eq_analysisCoefficien
     rw [htest, hcolumn, Real.inner_apply]
     ring
   · intro q' _ hq'
-    rw [PiLp.single_eq_of_ne hq', inner_zero_left]
+    rw [PiLp.single_eq_of_ne 2 hq' _, inner_zero_left]
   · simp
 
 /-- The coordinate of a normalized source column along one deterministic
@@ -93,7 +97,7 @@ theorem sourceShiftedLegendreHilbertOrthonormalCoordinate_eq_sum_analysis
         sourceShiftedLegendreAnalysisCoefficient e q.1 q.2 k := by
   unfold sourceShiftedLegendreHilbertOrthonormalCoordinate
   rw [← shiftedLegendreHilbertOrthonormalBasisCoefficient_sum r M i]
-  rw [inner_sum_left]
+  rw [sum_inner]
   simp only [inner_smul_left, starRingEnd_apply, star_trivial]
   apply Finset.sum_congr rfl
   intro q _
@@ -106,7 +110,13 @@ theorem measurable_sourceShiftedLegendreHilbertOrthonormalCoordinate
     (i : Fin (Module.finrank ℝ (shiftedLegendreL2HilbertSubspace r M))) (k : Fin n) :
     Measurable (fun e : NonAmplitudeEnvironment n r ↦
       sourceShiftedLegendreHilbertOrthonormalCoordinate e M i k) := by
-  rw [sourceShiftedLegendreHilbertOrthonormalCoordinate_eq_sum_analysis]
+  have hformula : (fun e : NonAmplitudeEnvironment n r ↦
+      sourceShiftedLegendreHilbertOrthonormalCoordinate e M i k) =
+      fun e ↦ ∑ q, shiftedLegendreHilbertOrthonormalBasisCoefficient r M i q *
+        sourceShiftedLegendreAnalysisCoefficient e q.1 q.2 k := by
+    funext e
+    exact sourceShiftedLegendreHilbertOrthonormalCoordinate_eq_sum_analysis e M i k
+  rw [hformula]
   apply Finset.measurable_sum
   intro q _
   exact measurable_const.mul
@@ -150,11 +160,25 @@ theorem sourceShiftedLegendreHilbertOrthonormalCoordinateMatrix_apply_eq_compres
       inner ℝ (shiftedLegendreHilbertOrthonormalBasis r M i)
         (sourceShiftedLegendreL2HilbertEuclideanCompression e M
           (EuclideanSpace.basisFun (Fin n) ℝ k)) := by
+  let _ : FiniteDimensional ℝ (shiftedLegendreL2HilbertSubspace r M) :=
+    finiteDimensional_shiftedLegendreL2HilbertSubspace r M
+  let _ : CompleteSpace (shiftedLegendreL2HilbertSubspace r M) :=
+    FiniteDimensional.complete ℝ (shiftedLegendreL2HilbertSubspace r M)
   unfold sourceShiftedLegendreHilbertOrthonormalCoordinateMatrix
-  rw [sourceShiftedLegendreL2HilbertEuclideanCompression_apply,
-    Submodule.inner_orthogonalProjectionOnto_eq_of_mem_left,
-    sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap_basisFun_eq_column]
-  rfl
+    sourceShiftedLegendreHilbertOrthonormalCoordinate
+  rw [← sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap_basisFun_eq_column,
+    sourceShiftedLegendreL2HilbertEuclideanCompression_apply]
+  change inner ℝ (shiftedLegendreHilbertOrthonormalBasis r M i :
+      InitialAmplitudeL2HilbertField r)
+      (sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap e
+        (EuclideanSpace.basisFun (Fin n) ℝ k)) =
+    inner ℝ (shiftedLegendreHilbertOrthonormalBasis r M i :
+      InitialAmplitudeL2HilbertField r)
+      ((shiftedLegendreL2HilbertSubspace r M).orthogonalProjectionOnto
+        (sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap e
+          (EuclideanSpace.basisFun (Fin n) ℝ k)))
+  exact ((shiftedLegendreL2HilbertSubspace r M).inner_orthogonalProjectionOnto_eq_of_mem_left
+    (shiftedLegendreHilbertOrthonormalBasis r M i) _).symm
 
 /-- Before projecting, a matrix entry is the corresponding deterministic
 orthonormal coordinate of the Euclidean source field. -/
@@ -181,8 +205,9 @@ theorem inner_shiftedLegendreHilbertOrthonormalBasis_source_apply_eq_sum_coordin
       (sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap e ξ) =
       ∑ k, sourceShiftedLegendreHilbertOrthonormalCoordinateMatrix (M := M) e i k * ξ k := by
   nth_rw 1 [← (EuclideanSpace.basisFun (Fin n) ℝ).sum_repr ξ]
-  simp only [map_sum, map_smul, inner_sum_right, inner_smul_right,
-    starRingEnd_apply, star_trivial, EuclideanSpace.basisFun_repr]
+  simp only [map_sum, map_smul, EuclideanSpace.basisFun_repr]
+  rw [inner_sum]
+  simp only [inner_smul_right]
   apply Finset.sum_congr rfl
   intro k _
   rw [← sourceShiftedLegendreHilbertOrthonormalCoordinateMatrix_apply_eq_source_basisFun]
@@ -199,8 +224,14 @@ theorem sourceShiftedLegendreL2HilbertEuclideanCompression_eq_sum_coordinateMatr
       ∑ i, (∑ k,
         sourceShiftedLegendreHilbertOrthonormalCoordinateMatrix (M := M) e i k * ξ k) •
           shiftedLegendreHilbertOrthonormalBasis r M i := by
-  rw [sourceShiftedLegendreL2HilbertEuclideanCompression_apply,
-    (shiftedLegendreHilbertOrthonormalBasis r M).orthogonalProjectionOnto_apply_eq_sum]
+  let _ : FiniteDimensional ℝ (shiftedLegendreL2HilbertSubspace r M) :=
+    finiteDimensional_shiftedLegendreL2HilbertSubspace r M
+  let _ : CompleteSpace (shiftedLegendreL2HilbertSubspace r M) :=
+    FiniteDimensional.complete ℝ (shiftedLegendreL2HilbertSubspace r M)
+  rw [sourceShiftedLegendreL2HilbertEuclideanCompression_apply]
+  change (shiftedLegendreL2HilbertSubspace r M).orthogonalProjectionOnto
+      (sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap e ξ) = _
+  rw [(shiftedLegendreHilbertOrthonormalBasis r M).orthogonalProjectionOnto_apply_eq_sum]
   apply Finset.sum_congr rfl
   intro i _
   rw [inner_shiftedLegendreHilbertOrthonormalBasis_source_apply_eq_sum_coordinateMatrix]
@@ -293,10 +324,13 @@ theorem sourceShiftedLegendreL2HilbertEuclideanGram_eq_coordinateGram_toEuclidea
     (sourceShiftedLegendreL2HilbertEuclideanGram e M)]
   congr 1
   ext k l
-  simpa only [LinearMap.toMatrix_apply, EuclideanSpace.basisFun_repr,
-    EuclideanSpace.basisFun_inner] using
-    inner_basisFun_sourceShiftedLegendreL2HilbertEuclideanGram_basisFun_eq_coordinateGram
-      e k l
+  rw [LinearMap.toMatrix_apply]
+  change (EuclideanSpace.basisFun (Fin n) ℝ).repr
+    (sourceShiftedLegendreL2HilbertEuclideanGram e M
+      ((EuclideanSpace.basisFun (Fin n) ℝ) l)) k = _
+  rw [EuclideanSpace.basisFun_repr]
+  simpa only [EuclideanSpace.basisFun_inner] using
+    inner_basisFun_sourceShiftedLegendreL2HilbertEuclideanGram_basisFun_eq_coordinateGram e k l
 
 /-- Parseval identifies the norm of the genuine Hilbert compression with the
 Euclidean norm of the measurable coordinate-matrix image. -/
@@ -306,13 +340,18 @@ theorem sq_norm_sourceShiftedLegendreL2HilbertEuclideanCompression_eq_sum_sq_coo
     ‖sourceShiftedLegendreL2HilbertEuclideanCompression e M ξ‖ ^ 2 =
       ∑ i,
         ‖(sourceShiftedLegendreHilbertOrthonormalCoordinateMatrix (M := M) e).mulVec ξ i‖ ^ 2 := by
+  let _ : FiniteDimensional ℝ (shiftedLegendreL2HilbertSubspace r M) :=
+    finiteDimensional_shiftedLegendreL2HilbertSubspace r M
+  let _ : CompleteSpace (shiftedLegendreL2HilbertSubspace r M) :=
+    FiniteDimensional.complete ℝ (shiftedLegendreL2HilbertSubspace r M)
   rw [← (shiftedLegendreHilbertOrthonormalBasis r M).sum_sq_norm_inner_right]
   apply Finset.sum_congr rfl
   intro i _
+  rw [sourceShiftedLegendreL2HilbertEuclideanCompression_apply]
   change ‖inner ℝ (shiftedLegendreHilbertOrthonormalBasis r M i)
-    (sourceShiftedLegendreL2HilbertEuclideanCompression e M ξ)‖ ^ 2 = _
-  rw [sourceShiftedLegendreL2HilbertEuclideanCompression_apply,
-    Submodule.inner_orthogonalProjectionOnto_eq_of_mem_left,
+      ((shiftedLegendreL2HilbertSubspace r M).orthogonalProjectionOnto
+        (sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap e ξ))‖ ^ 2 = _
+  rw [Submodule.inner_orthogonalProjectionOnto_eq_of_mem_left,
     inner_shiftedLegendreHilbertOrthonormalBasis_source_apply_eq_sum_coordinateMatrix]
   rfl
 

@@ -14789,3 +14789,41 @@ remaining work is genuinely different: prove a non-amplitude fifth singular
 margin with an environment-complement bound, an upper common-energy tail, and
 then the adaptive stopped-GD closure.  The audit and cleanup received only
 scoped static hygiene; Lean/Lake/LSP and axiom verification remain deferred.
+
+### Lean 4.34rc2 stabilization of finite Gaussian and compression interfaces
+
+Five previously failing finite interfaces have now been repaired without a
+new axiom or an analytic premise.  `InitializationSourceOutputFiniteRankTrace`
+opens the probability namespace needed for `HasGaussianLaw` and uses the
+finite-dimensional trace formula with explicit linear-map coercions.
+`InitializationStandardizedOutputAmplitudeFourthMoment` now proves the exact
+fourth Gaussian moment and centered weighted-square identity using the
+existing MGF and finite-sum APIs; its quadratic-Laplace consumer likewise
+uses the existing Gaussian transform instead of a new concentration theorem.
+
+`InitializationShiftedLegendreHilbertOrthonormalBasis` imports the existing
+measurable shifted-Legendre analysis coefficients and Mathlib's finite
+orthogonal-projection identities.  It therefore supplies the actual finite
+Hilbert-compression coordinate matrix without re-proving a spectral theorem.
+`InitializationOuterWeightNormalProjectionCoordinateTrace` now obtains its
+normal-coordinate mass from Mathlib's idempotent-projection trace result.
+Each edited module passed an individual Lean `4.34.0-rc2` check before a
+subsequent interrupted dependency rebuild removed unrelated cached objects.
+
+These are supporting finite-dimensional results, not a resolution of the
+main theorem.  In particular they do not provide the missing quantitative
+non-amplitude fifth singular margin, common-energy upper tail, or adaptive
+stopped-GD transport.  The reference-cosine common-energy route remains the
+economical active path.
+
+### Follow-up Lean 4.34rc2 conditional-kernel repairs
+
+The conditional-event integration helper now uses the current binary
+monotonicity combinator, avoiding the obsolete one-sided addition inference.
+The environment-dependent score comparison imports the existing integrability
+interface rather than re-establishing it.  Finally, the frozen weighted cosine
+covariance identities use current finite-sum application and rank-one
+operator APIs.  These three edited files also passed individual local Lean
+checks.  They only stabilize already-planned conditional interfaces: the
+dynamic kernel identification and the analytic fifth-margin/upper-tail work
+remain open.

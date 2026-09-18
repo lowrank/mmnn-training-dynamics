@@ -48,6 +48,7 @@ theorem inner_outerWeightMatrixEnvironmentFrozenHiddenTaylorReferenceCosineCovar
   rw [smul_apply, inner_smul_left, smul_apply, inner_smul_left,
     inner_finiteRankL2EnergyOperator_apply]
   simp only [starRingEnd_apply, star_trivial]
+  ring
 
 /-- The centered covariance acts by the literal sum of centered amplitude
 square coefficients times the frozen cosine rank-one rows. -/
@@ -69,8 +70,7 @@ theorem outerWeightMatrixEnvironmentFrozenHiddenTaylorCenteredCosineCovariance_a
     intro k _
     rw [InnerProductSpace.rankOne_apply, inner_smul_left, starRingEnd_apply,
       star_trivial, smul_smul]
-    congr 1
-    ring
+    module
   have hreference :
       (1 / 3 : ℝ) • (n : ℝ)⁻¹ • ∑ k,
           InnerProductSpace.rankOne ℝ (phi k) (phi k) f =
@@ -88,15 +88,21 @@ theorem outerWeightMatrixEnvironmentFrozenHiddenTaylorCenteredCosineCovariance_a
           apply Finset.sum_congr rfl
           intro k _
           rw [InnerProductSpace.rankOne_apply, smul_smul]
-          congr 1
-          ring
+          module
       _ = (n : ℝ)⁻¹ • ∑ k, ((1 / 3 : ℝ) * inner ℝ (phi k) f) • phi k := by
           rw [Finset.smul_sum]
   unfold outerWeightMatrixEnvironmentFrozenHiddenTaylorCenteredCosineCovariance
     outerWeightMatrixEnvironmentFrozenHiddenTaylorStandardizedCosineCovariance
     outerWeightMatrixEnvironmentFrozenHiddenTaylorReferenceCosineCovariance
     finiteRankL2EnergyOperator
-  rw [sub_apply, smul_apply, hstandard, hreference]
+  simp only [sub_apply, smul_apply, sum_apply]
+  change ((n : ℝ)⁻¹ •
+      ∑ k, InnerProductSpace.rankOne ℝ (xi k • phi k) (xi k • phi k) f) -
+      (1 / 3 : ℝ) • (n : ℝ)⁻¹ •
+        ∑ k, InnerProductSpace.rankOne ℝ (phi k) (phi k) f =
+    (n : ℝ)⁻¹ • ∑ k,
+      ((xi k ^ 2 - 1 / 3) * inner ℝ (phi k) f) • phi k
+  rw [hstandard, hreference]
   calc
     (n : ℝ)⁻¹ • ∑ k, (xi k ^ 2 * inner ℝ (phi k) f) • phi k -
         (n : ℝ)⁻¹ • ∑ k, ((1 / 3 : ℝ) * inner ℝ (phi k) f) • phi k =
@@ -170,7 +176,11 @@ theorem inner_outerWeightMatrixEnvironmentFrozenHiddenTaylorCenteredCosineCovari
       _ = (n : ℝ)⁻¹ * ∑ k, (1 / 3 : ℝ) *
           (inner ℝ
             (outerWeightMatrixEnvironmentFrozenHiddenTaylorCosineFeatureL2 n r M e A k) f) ^ 2 :=
-          Finset.mul_sum.symm
+          by
+            rw [Finset.mul_sum]
+            apply Finset.sum_congr rfl
+            intro k _
+            ring
   calc
     (n : ℝ)⁻¹ * ∑ k, xi k ^ 2 *
         (inner ℝ
@@ -240,6 +250,7 @@ theorem integral_sq_inner_outerWeightMatrixEnvironmentFrozenHiddenTaylorCentered
             rw [inner_outerWeightMatrixEnvironmentFrozenHiddenTaylorCenteredCosineCovariance_apply]
             simp only [weight]
             rw [Finset.mul_sum]
+            congr 1
             apply Finset.sum_congr rfl
             intro k _
             ring

@@ -30,7 +30,7 @@ theorem initialization_standardizedOutputAmplitude_integral_sq
     fun z ↦ initializationStandardizedOutputAmplitudeVector n r z k
   have hmean : ∫ z, X z ∂μ = 0 := by
     rw [(initialization_standardizedOutputAmplitude_hasLaw n r hn k).integral_eq]
-    simp [X, μ]
+    simp
   have hvariance : Var[X; μ] = ∫ z, X z ^ 2 ∂μ :=
     variance_of_integral_eq_zero
       (initialization_standardizedOutputAmplitude_hasLaw n r hn k).aemeasurable hmean
@@ -73,8 +73,8 @@ theorem initialization_standardizedOutputAmplitude_integral_pow_four
           fun t ↦ (t / 3) * Real.exp (t ^ 2 / 6) := by
         ext t
         rw [_root_.deriv_exp (by fun_prop)]
-        simp only [deriv_div_const, differentiableAt_fun_id, Nat.cast_ofNat,
-          DifferentiableAt.fun_pow, deriv_fun_pow, Nat.add_one_sub_one, pow_one,
+        simp only [deriv_div_const, differentiableAt_fun_id, Nat.cast_ofNat, deriv_fun_pow,
+          Nat.add_one_sub_one, pow_one,
           deriv_id'', mul_one]
         ring
       have hsecond : deriv (fun t : ℝ ↦ (t / 3) * Real.exp (t ^ 2 / 6)) =
@@ -86,19 +86,19 @@ theorem initialization_standardizedOutputAmplitude_integral_pow_four
           fun t ↦ (t / 3 + t ^ 3 / 27) * Real.exp (t ^ 2 / 6) := by
         ext t
         rw [deriv_fun_mul (by fun_prop) (by fun_prop),
-          deriv_fun_add (by fun_prop) (by fun_prop), deriv_div_const, deriv_const',
-          deriv_fun_pow, hfirst]
-        simp only [Nat.cast_ofNat, differentiableAt_fun_id, Nat.add_one_sub_one, pow_one,
-          deriv_id'', mul_one]
+          deriv_fun_add (by fun_prop) (by fun_prop)]
+        simp only [deriv_const', deriv_div_const, differentiableAt_fun_id, deriv_fun_pow,
+          Nat.cast_ofNat, Nat.add_one_sub_one, pow_one, deriv_id'', mul_one]
+        rw [hfirst]
         ring
       have hfourth : deriv (fun t : ℝ ↦ (t / 3 + t ^ 3 / 27) * Real.exp (t ^ 2 / 6)) =
           fun t ↦ (1 / 3 + 2 * t ^ 2 / 9 + t ^ 4 / 81) * Real.exp (t ^ 2 / 6) := by
         ext t
         rw [deriv_fun_mul (by fun_prop) (by fun_prop),
-          deriv_fun_add (by fun_prop) (by fun_prop), deriv_div_const, deriv_id'',
-          deriv_fun_pow, hfirst]
-        simp only [Nat.cast_ofNat, differentiableAt_fun_id, Nat.add_one_sub_one, pow_one,
-          mul_one]
+          deriv_fun_add (by fun_prop) (by fun_prop)]
+        simp only [deriv_div_const, differentiableAt_fun_id, deriv_fun_pow,
+          Nat.cast_ofNat, Nat.add_one_sub_one, deriv_id'', mul_one]
+        rw [hfirst]
         ring
       rw [hmgf, iteratedDeriv_succ, iteratedDeriv_succ, iteratedDeriv_succ,
         iteratedDeriv_succ, iteratedDeriv_zero, hfirst, hsecond, hthird, hfourth]
@@ -138,7 +138,8 @@ theorem initialization_standardizedOutputAmplitude_integral_centered_sq_sq
           filter_upwards with z
           exact hrewrite z
     _ = (∫ z, X z ^ 4 ∂μ) - (2 / 3 : ℝ) * (∫ z, X z ^ 2 ∂μ) + 1 / 9 := by
-      rw [integral_add (hXfour.sub (hXsq.const_mul _)) integrable_const,
+      rw [integral_add (f := fun z ↦ X z ^ 4 - (2 / 3 : ℝ) * X z ^ 2)
+        (g := fun _ ↦ (1 / 9 : ℝ)) (hXfour.sub (hXsq.const_mul _)) (integrable_const _),
         integral_sub hXfour (hXsq.const_mul _), integral_const_mul, integral_const]
       simp
     _ = (2 / 9 : ℝ) := by
@@ -171,7 +172,7 @@ theorem initialization_standardizedOutputAmplitude_integral_centered_sq_mul_eq_z
   have hcenter (i : Fin n) : ∫ z, X i z ^ 2 - 1 / 3 ∂μ = 0 := by
     have hsq : Integrable (fun z ↦ X i z ^ 2) μ :=
       (hlaw i).hasGaussianLaw.memLp_two.integrable_sq
-    rw [integral_sub hsq integrable_const, integral_const]
+    rw [integral_sub hsq (integrable_const _), integral_const]
     rw [show (∫ z, X i z ^ 2 ∂μ) = (1 / 3 : ℝ) by
       simpa only [X, μ] using initialization_standardizedOutputAmplitude_integral_sq n r hn i]
     norm_num
@@ -183,7 +184,7 @@ theorem initialization_standardizedOutputAmplitude_integral_centered_sq_mul_eq_z
   calc
     ∫ z, (X k z ^ 2 - 1 / 3) * (X l z ^ 2 - 1 / 3) ∂μ =
         (∫ z, X k z ^ 2 - 1 / 3 ∂μ) * (∫ z, X l z ^ 2 - 1 / 3 ∂μ) := by
-          simpa only [Function.comp_apply] using hindep.integral_comp_mul_comp
+          simpa only [Function.comp_apply, Pi.mul_apply] using hindep.integral_comp_mul_comp
             (hlaw k).aemeasurable (hlaw l).aemeasurable
             htransform.aestronglyMeasurable htransform.aestronglyMeasurable
     _ = 0 := by rw [hcenter k, hcenter l, zero_mul]
@@ -199,10 +200,10 @@ theorem initialization_standardizedOutputAmplitude_integral_centered_sq_mul
         Measure (InitializationCoordinate n r → ℝ)) = if k = l then (2 / 9 : ℝ) else 0 := by
   by_cases hkl : k = l
   · subst l
-    rw [if_pos rfl]
-    simpa only [mul_self] using
+    rw [ite_eq_left rfl]
+    simpa only [pow_two] using
       initialization_standardizedOutputAmplitude_integral_centered_sq_sq n r hn k
-  · rw [if_neg hkl]
+  · rw [ite_eq_right hkl]
     exact initialization_standardizedOutputAmplitude_integral_centered_sq_mul_eq_zero n r hn hkl
 
 /-- A finite deterministic weighted sum of centered amplitude squares has
@@ -226,8 +227,8 @@ theorem integrable_initializationStandardizedOutputAmplitude_sum_centered_sq_sq
       initialAmplitudeStandardizationContinuousLinearMap, initializationOutputAmplitudeVector] using
       (continuous_const_mul (Real.sqrt (n : ℝ))).measurable.comp
         (measurable_pi_apply (.outputAmplitude i : InitializationCoordinate n r))
-  have hdelta_meas (i : Fin n) : Measurable (δ i) :=
-    ((hXmeas i).pow 2).sub measurable_const
+  have hdelta_meas (i : Fin n) : Measurable (δ i) := by
+    fun_prop
   have hdelta_sq_integrable (i : Fin n) : Integrable (fun z ↦ δ i z ^ 2) μ := by
     have hXsq : Integrable (fun z ↦ X i z ^ 2) μ :=
       (hlaw i).hasGaussianLaw.memLp_two.integrable_sq
@@ -240,7 +241,7 @@ theorem integrable_initializationStandardizedOutputAmplitude_sum_centered_sq_sq
         δ i z ^ 2 = X i z ^ 4 - (2 / 3 : ℝ) * X i z ^ 2 + 1 / 9 := by
       dsimp only [δ]
       ring
-    exact ((hXfour.sub (hXsq.const_mul _)).add integrable_const).congr
+    exact ((hXfour.sub (hXsq.const_mul _)).add (integrable_const _)).congr
       (Filter.Eventually.of_forall fun z ↦ (hrewrite z).symm)
   have hdelta_lp (i : Fin n) : MemLp (δ i) 2 μ :=
     (memLp_two_iff_integrable_sq (hdelta_meas i).aestronglyMeasurable).mpr
@@ -250,9 +251,9 @@ theorem integrable_initializationStandardizedOutputAmplitude_sum_centered_sq_sq
     ((hdelta_lp i).integrable_mul (hdelta_lp j)).const_mul _
   have hsum : Integrable (fun z ↦ ∑ i, ∑ j,
       (weight i * weight j) * (δ i z * δ j z)) μ := by
-    apply Integrable.finset_sum
+    apply integrable_finsetSum Finset.univ
     intro i _
-    exact Integrable.finset_sum fun j _ ↦ hterm i j
+    exact integrable_finsetSum Finset.univ fun j _ ↦ hterm i j
   have hrewrite (z : InitializationCoordinate n r → ℝ) :
       (∑ k, weight k * δ k z) ^ 2 = ∑ i, ∑ j,
         (weight i * weight j) * (δ i z * δ j z) := by
@@ -291,7 +292,7 @@ theorem initialization_standardizedOutputAmplitude_integral_sum_centered_sq_sq
       (continuous_const_mul (Real.sqrt (n : ℝ))).measurable.comp
         (measurable_pi_apply (.outputAmplitude i : InitializationCoordinate n r))
   have hdelta_meas (i : Fin n) : Measurable (δ i) := by
-    exact ((hXmeas i).pow 2).sub measurable_const
+    fun_prop
   have hdelta_sq_integrable (i : Fin n) : Integrable (fun z ↦ δ i z ^ 2) μ := by
     have hXsq : Integrable (fun z ↦ X i z ^ 2) μ :=
       (hlaw i).hasGaussianLaw.memLp_two.integrable_sq
@@ -304,7 +305,7 @@ theorem initialization_standardizedOutputAmplitude_integral_sum_centered_sq_sq
         δ i z ^ 2 = X i z ^ 4 - (2 / 3 : ℝ) * X i z ^ 2 + 1 / 9 := by
       dsimp only [δ]
       ring
-    exact ((hXfour.sub (hXsq.const_mul _)).add integrable_const).congr
+    exact ((hXfour.sub (hXsq.const_mul _)).add (integrable_const _)).congr
       (Filter.Eventually.of_forall fun z ↦ (hrewrite z).symm)
   have hdelta_lp (i : Fin n) : MemLp (δ i) 2 μ :=
     (memLp_two_iff_integrable_sq (hdelta_meas i).aestronglyMeasurable).mpr
@@ -342,15 +343,15 @@ theorem initialization_standardizedOutputAmplitude_integral_sum_centered_sq_sq
         · intro l _
           exact hterm k l
       · intro k _
-        exact Integrable.finset_sum fun l _ ↦ hterm k l
+        exact integrable_finsetSum Finset.univ fun l _ ↦ hterm k l
     _ = ∑ k, weight k ^ 2 * (2 / 9 : ℝ) := by
       apply Finset.sum_congr rfl
       intro k _
       rw [Finset.sum_eq_single k]
-      · rw [hpair k k, if_pos rfl]
+      · rw [hpair k k, ite_eq_left rfl]
         ring
       · intro l _ hne
-        rw [hpair k l, if_neg hne]
+        rw [hpair k l, ite_eq_right (Ne.symm hne)]
         ring
       · simp
     _ = (2 / 9 : ℝ) * ∑ k, weight k ^ 2 := by

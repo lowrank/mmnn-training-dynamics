@@ -44,7 +44,7 @@ theorem HasCondDistrib.measure_preimage_le_measure_map_compl_add_of_forall_on
       rfl
     _ = P.map X Aᶜ + P {ω | X ω ∈ A ∧ Y ω ∈ B} := by
       rw [Measure.map_apply_of_aemeasurable h.aemeasurable_fst hA.compl]
-    _ ≤ P.map X Aᶜ + c := add_le_add_right hinter _
+    _ ≤ P.map X Aᶜ + c := add_le_add (le_refl _) hinter
 
 /-- A conditional bound on `A` can be combined with any raw good event whose
 points outside a displayed bad set land in `A`.  This localized form avoids
@@ -76,7 +76,7 @@ theorem HasCondDistrib.measure_preimage_inter_le_measure_add_of_cover_on
       · exact Or.inl hbad
       · exact Or.inr ⟨hAω, hω.1⟩
     _ ≤ P bad + P {ω | X ω ∈ A ∧ Y ω ∈ B} := measure_union_le _ _
-    _ ≤ P bad + c := add_le_add_left hinter _
+    _ ≤ P bad + c := add_le_add (le_refl _) hinter
 
 end
 

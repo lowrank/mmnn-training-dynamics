@@ -133,7 +133,8 @@ theorem initialization_standardizedOutputAmplitude_integral_exp_weighted_sq_sum_
               have h := hcv k
               norm_num at h ⊢
               exact h)
-        _ = (Real.sqrt (1 - c * weight k * (1 / 3 : ℝ)))⁻¹ := by ring
+        _ = (Real.sqrt (1 - c * weight k * (1 / 3 : ℝ)))⁻¹ := by
+          norm_num
 
 /-- The positive quadratic Laplace integrand of standardized output
 amplitudes is integrable under the same coordinatewise threshold. -/
@@ -175,7 +176,11 @@ theorem initialization_standardizedOutputAmplitude_integrable_exp_weighted_sq_su
     have hcomp := (integrable_map_measure hGaussianIntegral.aestronglyMeasurable
       hlaw.aemeasurable).mp hGaussianIntegral
     change Integrable (fun z ↦ Real.exp (c * weight k * (X k z) ^ 2 / 2)) μ at hcomp
-    convert hcomp using 1 <;> ring
+    apply hcomp.congr
+    filter_upwards with z
+    dsimp only [Q]
+    congr 1
+    ring
   have hsum := hQ.integrable_exp_mul_sum hQmeas (s := Finset.univ)
     (fun k _ ↦ hcoordinate k)
   change Integrable (fun z ↦ Real.exp (c * ∑ k, Q k z)) μ

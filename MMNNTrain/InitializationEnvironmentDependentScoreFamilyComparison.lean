@@ -1,4 +1,5 @@
 import MMNNTrain.InitializationFrozenHiddenTaylorCandidateScoreFamilyComparison
+import MMNNTrain.InitializationFrozenHiddenTaylorCandidateScoreFamilyIntegrable
 
 /-!
 Exact-to-frozen comparison for source sections selected by the exposed
