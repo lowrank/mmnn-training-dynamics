@@ -13847,3 +13847,70 @@ remainder scheme.  Neither route is implemented here: Mathlib has no
 Carbery--Wright theorem, and the alternative still needs a deterministic
 linearization margin and a controlled quadratic remainder.  Static hygiene
 only has run; Lean/Lake/LSP verification remains intentionally deferred.
+
+### Implemented next: offset--interaction normal form for the conditional tail
+
+`InitializationFrozenHiddenTaylorConditionalCoefficientNormalForm.lean` now
+splits the conditional coefficient, for each frozen non-amplitude environment,
+as
+
+\[
+ c_k(a)=a_k\left(b_k+\sum_{\ell}a_\ell S_{\ell k}\right),
+\]
+
+where `b_k` is the target--bias/cosine integral and `S_{\ell k}` is the
+sine--cosine interaction integral.  The source theorem uses only the existing
+continuity-to-integrability facts and finite integral-sum rules.  Its energy
+corollary is the literal identity
+
+\[
+ E(a)=\sum_k\left[a_k\left(b_k+\sum_{\ell}a_\ell S_{\ell k}\right)\right]^2.
+\]
+
+Together with the compactified-chord bridge, this pins down the missing tail
+as a uniform small-ball estimate for this exact degree-four polynomial under
+the conditional standard Gaussian amplitude law.  A Carbery--Wright route
+would additionally need a formal uniform lower bound for its conditional
+expectation.  The existing rank-five route would instead need a certified
+five-coordinate offset margin and a bound for the interaction remainder on
+an amplitude box.  Neither additional hypothesis nor either probability
+estimate is asserted by this module.  Its current check is static only; Lean,
+Lake, LSP, and axiom verification remain deferred by the implementation-first
+instruction.
+
+`InitializationCompactifiedChordConditionalAmplitudeNormalForm.lean` then
+splices the normal form into the raw compactified-chord common-energy event.
+Its energy is literally the displayed sum of squares after substituting
+\(a=\xi/\sqrt n\), with no remaining projection, reconstruction, or
+selected-section rewrite.  This is still a deterministic normal form, not a
+lower-tail theorem.
+
+### Implemented next: conditional-amplitude tail transport
+
+InitializationCompactifiedChordConditionalAmplitudeTailTransport.lean defines
+the compactified conditional energy as the exact polynomial at a
+non-amplitude environment and its standardized amplitude vector.  It proves
+its joint Borel measurability by pulling it back to the already measurable raw
+common energy through the amplitude-lift map.  It then reuses the existing
+independence and conditional-kernel integration theorem: on any measurable
+environment set E, a fiberwise bound
+
+    P_xi(E_e(xi) <= u) <= c
+
+implies the literal raw common-energy estimate
+
+    P(E_raw <= u) <= P(env notin E) + c.
+
+This closes all conditioning, measurability, normalization, and event-identity
+bookkeeping for the lower tail.  The displayed fiberwise bound remains the
+single unresolved analytic statement; no probability rate is claimed here.
+As with the preceding modules, verification is currently scoped static
+hygiene only under the implementation-first instruction.
+
+The same transport file now also combines that lower-tail interface with an
+arbitrary literal upper-tail estimate: the complement of the compactified
+common-energy band is bounded by the environment-exception cost, the
+fiberwise lower-tail cost, and the upper-tail cost.  This is the exact event
+form consumed by the existing normal-volume atlas ledger.  It deliberately
+does not manufacture either tail estimate; the lower-tail input remains the
+unresolved degree-four Gaussian small-ball problem.
