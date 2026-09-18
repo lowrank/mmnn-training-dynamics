@@ -14122,3 +14122,77 @@ compactified-support estimate; the remaining genuine analytic inputs are the
 determinant floor, the covariance-good-event probability, and their uniform
 finite-chart selection.  This addition remains source-only with the same
 static-hygiene-only status.
+
+### Implemented next: almost-sure non-amplitude frequency chart
+
+`InitializationNonAmplitudeFrequencySupport.lean` factors the simultaneous
+unit inner-frequency support through the complete non-amplitude environment.
+Its event is the pullback of the raw unit-support event through the canonical
+non-amplitude lift, so it is Borel and its complement has exactly zero mass
+under the pushed-forward non-amplitude law.  The proof uses only the existing
+almost-sure coordinate support and the exact agreement of the canonical lift
+with a raw sample away from the output-amplitude block.
+
+On this event the compactified chord section satisfies
+
+\[
+  |v_{e,x,y}(s)|\le1\qquad(s\in\mathbb R),
+\]
+
+by the existing compactified inner-kernel bound.  The five-Gram tail now has
+a frequency-unit specialization that consumes this event automatically and
+removes its environmental complement term exactly.  It still requires the
+same determinant floor, covariance-good-event charge, and covariance lower
+form on the support event.  In particular, this does not claim the missing
+fifth-margin or adaptive covariance concentration.  This is source-only
+progress; Lean/Lake/LSP and axiom verification remain deferred.
+
+### Implemented next: exact frozen residual subspace for covariance nets
+
+`InitializationFrozenHiddenTaylorConditionalResidualSectionFiniteSubspace.lean`
+identifies the literal residual section, after freezing the non-amplitude
+environment and chord section, with a fixed finite-generator subspace:
+
+\[
+  \operatorname{span}\!\left\{f_{e,0},\;s_{e,k}v:1\le k\le n\right\}.
+\]
+
+The affine residual identity makes membership exact for every standardized
+amplitude, and hence for its normalized copy.  The finite generator is now
+certified as a finite-dimensional real Hilbert subspace, so the existing
+compactness theorem supplies a finite unit net at every positive radius.  The
+frozen covariance-net theorem can therefore be specialized with this
+subspace as both its controlled space and approximable class, with
+approximation error zero.  Its resulting lower form is valid at the literal
+shared-amplitude residual on the complement of the same finite-net/
+coordinate-cap event.
+
+This removes the adaptivity and net-existence interfaces but does not give
+the cosine-row mass certificate, its Chernoff probability bound, or a
+positive post-net lower constant.  Indeed the covariance has rank at most
+`n`, while this affine residual span may include the independent offset in
+addition to `n` amplitude columns; a positive lower form on the entire span
+therefore requires an explicit overlap/injectivity condition.  That is the
+remaining covariance half of the analytic tail, independently of the
+still-missing five-Gram determinant floor.  This module is source-only and
+has not received Lean/Lake/LSP or axiom verification.
+
+### Implemented next: common-energy atlas tail on the almost-sure frequency chart
+
+The compactified chord repeats one source section across the five selected
+normal coordinates.  Its coefficient Gram is consequently rank one, so the
+economical analytic route is the existing normal-volume atlas, not a positive
+five-by-five coefficient-Gram claim.  The new
+`InitializationCompactifiedChordCommonEnergyFrequencyUnitTail.lean` composes
+that atlas endpoint with the Borel non-amplitude unit-frequency chart.
+
+Concretely, a fibrewise lower tail for the literal common coefficient energy
+on the unit-frequency chart and any raw upper tail now give the actual
+compactified kick-score tail with exactly four terms: the fibre lower-tail
+charge, the upper-tail charge, the already-calibrated factorial/full-entry
+charge, and the five-dimensional normal-atlas Gaussian small-ball charge.
+The chart complement has zero pushed-forward environment mass and therefore
+does not appear.  This is a wiring reduction only: proving the displayed
+conditional fourth-order common-energy lower tail remains the genuine missing
+analytic estimate.  As requested, this is source-only progress; no Lean,
+Lake, LSP, or axiom check has been run.

@@ -1,5 +1,6 @@
 import MMNNTrain.InitializationCompactifiedChordConditionalAmplitudeTailTransport
 import MMNNTrain.InitializationFrozenHiddenTaylorConditionalResidualSectionFiveGram
+import MMNNTrain.InitializationNonAmplitudeFrequencySupport
 
 /-!
 The five-test Gram specialization of compactified-chord amplitude-tail transport.
@@ -120,6 +121,50 @@ theorem measure_compactifiedChordEnergy_le_of_frozenResidualFiveGram_unitSection
       hn e _ (continuous_nonAmplitudeEnvironmentCompactifiedChordSection n r x y e)
       (hsection e he))
     hsigma_lower hgood hlower
+
+/-- The initialization law is already supported on the environment-only
+unit-frequency event.  Thus that event supplies the unit section envelope
+without adding an environmental failure charge to the five-Gram tail. -/
+theorem measure_compactifiedChordEnergy_le_of_frozenResidualFiveGram_frequencyUnit
+    {n r M : ℕ} (hn : n ≠ 0) (target : RealTrigPolynomial) (x y : ℝ)
+    (G : NonAmplitudeEnvironment n r → Set (InitialAmplitudeEuclideanSpace n))
+    {kappa u delta sigma : ℝ} {d : ℝ≥0∞}
+    (hkappa : 0 < kappa) (hu : 0 ≤ u) (hsigma : 0 < sigma)
+    (hdet : ∀ e ∈ nonAmplitudeEnvironmentInnerFrequencyUnitEvent n r, delta ≤
+      frozenResidualFiveRowGram e (nonAmplitudeEnvironmentCompactifiedChordSection n r x y e)
+        (continuous_nonAmplitudeEnvironmentCompactifiedChordSection n r x y e)).det)
+    (hsigma_lower : sigma ^ 2 ≤ (1 / 3 : ℝ) * (delta / (5 : ℝ) ^ 4))
+    (hgood : ∀ e ∈ nonAmplitudeEnvironmentInnerFrequencyUnitEvent n r,
+      ((initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).map
+        (initializationStandardizedOutputAmplitudeEuclideanVector n r)) (G e)ᶜ ≤ d)
+    (hlower : ∀ e ∈ nonAmplitudeEnvironmentInnerFrequencyUnitEvent n r, ∀ xi ∈ G e,
+      kappa * ‖frozenHiddenTaylorConditionalResidualSectionL2 n r M e xi target.eval
+        (nonAmplitudeEnvironmentCompactifiedChordSection n r x y e) target.continuous_eval
+        (continuous_nonAmplitudeEnvironmentCompactifiedChordSection n r x y e)‖ ^ 2 ≤
+        compactifiedChordConditionalCoefficientEnergy n r M target x y e xi) :
+    (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+      {z | compactifiedChordConditionalCoefficientEnergy n r M target x y
+        (nonAmplitudeEnvironmentTuple n r z)
+        (initializationStandardizedOutputAmplitudeEuclideanVector n r z) ≤ kappa * u ^ 2} ≤
+      d + (ENNReal.ofReal ((√(2 * Real.pi) * sigma)⁻¹) * ENNReal.ofReal (2 * u)) ^ 5 := by
+  calc
+    (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+        {z | compactifiedChordConditionalCoefficientEnergy n r M target x y
+          (nonAmplitudeEnvironmentTuple n r z)
+          (initializationStandardizedOutputAmplitudeEuclideanVector n r z) ≤ kappa * u ^ 2} ≤
+      ((initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).map
+        (nonAmplitudeEnvironmentTuple n r))
+          (nonAmplitudeEnvironmentInnerFrequencyUnitEvent n r)ᶜ +
+        (d + (ENNReal.ofReal ((√(2 * Real.pi) * sigma)⁻¹) * ENNReal.ofReal (2 * u)) ^ 5) := by
+        exact measure_compactifiedChordEnergy_le_of_frozenResidualFiveGram_unitSection
+          hn target x y (nonAmplitudeEnvironmentInnerFrequencyUnitEvent n r)
+          (measurableSet_nonAmplitudeEnvironmentInnerFrequencyUnitEvent n r) G hkappa hu hsigma
+          (fun e he s _ ↦
+            abs_nonAmplitudeEnvironmentCompactifiedChordSection_le_one_of_mem hn e he x y s)
+          hdet hsigma_lower hgood hlower
+    _ = d + (ENNReal.ofReal ((√(2 * Real.pi) * sigma)⁻¹) * ENNReal.ofReal (2 * u)) ^ 5 := by
+      rw [measure_map_nonAmplitudeEnvironmentInnerFrequencyUnitEvent_compl_eq_zero]
+      exact zero_add _
 
 end
 
