@@ -1,5 +1,5 @@
 import MMNNTrain.InitializationFrozenHiddenTaylorResidual
-import MMNNTrain.InitializationFrozenHiddenTaylorWeightedCosineEnergy
+import MMNNTrain.InitializationFrozenWeightedCosineCovariance
 import MMNNTrain.InitializationNonAmplitudeAmplitudeReconstruction
 import MMNNTrain.InitializationNonAmplitudeLift
 
@@ -179,7 +179,7 @@ theorem
 /-- The normalized `L²` frozen cosine row is already determined before the
 output-amplitude vector is sampled. -/
 theorem
-    outerWeightMatrixEnvironmentFrozenHiddenTaylorCosineFeatureL2_amplitudeLift_eq_nonAmplitudeLift
+    frozenCosineFeatureL2_amplitudeLift_eq_nonAmplitudeLift
     {n r : ℕ} (e : NonAmplitudeEnvironment n r) (a : Fin n → ℝ)
     (M : ℕ) (k : Fin n) :
     outerWeightMatrixEnvironmentFrozenHiddenTaylorCosineFeatureL2 n r M
@@ -207,6 +207,50 @@ theorem
   exact
     outerWeightMatrixEnvironmentFrozenHiddenTaylorCosineFeature_amplitudeLift_eq_nonAmplitudeLift
       e a M k x
+
+/-- The standardized cosine covariance itself is fixed after conditioning on
+the complete non-amplitude environment; the standardized coefficients remain
+explicit inputs. -/
+theorem
+    frozenStandardizedCosineCovariance_amplitudeLift_eq_nonAmplitudeLift
+    {n r : ℕ} (e : NonAmplitudeEnvironment n r) (a ξ : Fin n → ℝ) (M : ℕ) :
+    outerWeightMatrixEnvironmentFrozenHiddenTaylorStandardizedCosineCovariance n r M
+        (outerWeightMatrixEnvironmentTuple n r
+          (nonAmplitudeEnvironmentAmplitudeLift n r e a))
+        (initializationOuterWeightMatrix n r
+          (nonAmplitudeEnvironmentAmplitudeLift n r e a)) ξ =
+      outerWeightMatrixEnvironmentFrozenHiddenTaylorStandardizedCosineCovariance n r M
+        (outerWeightMatrixEnvironmentTuple n r (nonAmplitudeEnvironmentLift n r e))
+        (initializationOuterWeightMatrix n r (nonAmplitudeEnvironmentLift n r e)) ξ := by
+  have hrows :
+      (fun k ↦ ξ k • outerWeightMatrixEnvironmentFrozenHiddenTaylorCosineFeatureL2 n r M
+        (outerWeightMatrixEnvironmentTuple n r
+          (nonAmplitudeEnvironmentAmplitudeLift n r e a))
+        (initializationOuterWeightMatrix n r
+          (nonAmplitudeEnvironmentAmplitudeLift n r e a)) k) =
+        (fun k ↦ ξ k • outerWeightMatrixEnvironmentFrozenHiddenTaylorCosineFeatureL2 n r M
+          (outerWeightMatrixEnvironmentTuple n r (nonAmplitudeEnvironmentLift n r e))
+          (initializationOuterWeightMatrix n r (nonAmplitudeEnvironmentLift n r e)) k) := by
+    funext k
+    rw [frozenCosineFeatureL2_amplitudeLift_eq_nonAmplitudeLift]
+  unfold outerWeightMatrixEnvironmentFrozenHiddenTaylorStandardizedCosineCovariance
+  rw [hrows]
+
+/-- At a raw initialization sample, the standardized cosine covariance can be
+written using the canonical representative of its non-amplitude environment. -/
+theorem
+    frozenStandardizedCosineCovariance_eq_nonAmplitudeEnvironmentLift
+    {n r : ℕ} (z : InitializationCoordinate n r → ℝ) (M : ℕ) (ξ : Fin n → ℝ) :
+    outerWeightMatrixEnvironmentFrozenHiddenTaylorStandardizedCosineCovariance n r M
+        (outerWeightMatrixEnvironmentTuple n r z) (initializationOuterWeightMatrix n r z) ξ =
+      outerWeightMatrixEnvironmentFrozenHiddenTaylorStandardizedCosineCovariance n r M
+        (outerWeightMatrixEnvironmentTuple n r
+          (nonAmplitudeEnvironmentLift n r (nonAmplitudeEnvironmentTuple n r z)))
+        (initializationOuterWeightMatrix n r
+          (nonAmplitudeEnvironmentLift n r (nonAmplitudeEnvironmentTuple n r z))) ξ := by
+  simpa only [nonAmplitudeEnvironmentAmplitudeLift_reconstruct] using
+    (frozenStandardizedCosineCovariance_amplitudeLift_eq_nonAmplitudeLift
+      (nonAmplitudeEnvironmentTuple n r z) (initializationOutputAmplitudeVector n r z) ξ M)
 
 end
 

@@ -13778,3 +13778,72 @@ module deliberately does **not** state such an invariance for the frozen
 residual or common coefficient energy, since both contain the output-amplitude
 block.  A future tail theorem must combine this feature factorization with a
 separate Gaussian-chaos or deterministic-weight comparison for that residual.
+
+The same module now lifts the row equality through the literal finite-rank
+definition of
+`outerWeightMatrixEnvironmentFrozenHiddenTaylorStandardizedCosineCovariance`.
+It gives both an arbitrary-amplitude-reinsertion identity and a raw-sample
+corollary replacing its covariance by the covariance at the canonical
+non-amplitude lift, while retaining the standardized vector `ξ` as an
+explicit input.  This is the exact conditioning rewrite required by the
+existing fixed-direction Chernoff interfaces.  It does not make `ξ` and the
+residual independent, so it neither estimates the common-energy band nor
+discharges the coupled Gaussian-chaos tail.
+
+### Implemented next: conditional-amplitude coefficient factorization
+
+`InitializationFrozenHiddenTaylorConditionalAmplitudeFactorization.lean`
+uses the preceding feature factorization to write the literal frozen residual
+after fixing a `NonAmplitudeEnvironment` as
+
+\[
+ b_e-t(x)+\sum_k a_k\sin\phi_{e,k}(x).
+\]
+
+It then identifies every original frozen coefficient at the corresponding
+amplitude lift with the explicit expression
+
+\[
+ a_k\int \Bigl(b_e-t(x)+\sum_j a_j\sin\phi_{e,j}(x)\Bigr)
+       v(x)\cos\phi_{e,k}(x)\,d\mu(x),
+\]
+
+and identifies the sum of their squares with the associated conditional
+coefficient energy.  This is an exact deterministic rewrite: the coefficient
+map is quadratic and its energy is fourth-order in the independent Gaussian
+amplitude block.  It is the economically smallest honest endpoint for the
+remaining analytic tail, because it neither introduces an artificial net nor
+assumes that a residual-selected test section is independent of the amplitudes.
+
+The module does not assert a lower tail for this fourth-order chaos, a uniform
+chord bound, or a stopped-GD consequence.  It is source-level only: static
+hygiene has run, while Lean/Lake/LSP checking and axiom auditing remain
+deferred under the implementation-first instruction.
+
+The same factorization rewrites the raw coefficient and its energy at every
+positive-width initialization sample in the project’s standardized amplitude
+coordinate.  Therefore the missing tail is the literal lower-tail problem for
+`frozenHiddenTaylorStandardizedConditionalCoefficientEnergy` under an already
+formalized conditional Gaussian law, rather than an informal normalization
+claim.  This removes reconstruction bookkeeping from the eventual analytic
+proof; it does not supply the fourth-order-chaos estimate.
+
+### Implemented next: identify the literal compactified common energy
+
+`InitializationCompactifiedChordConditionalAmplitudeEnergy.lean` links the
+new conditional polynomial to the exact scalar energy used by the
+compactified-chord normal-volume atlas.  It first shows that the chord section
+itself depends only on the complete non-amplitude environment.  It then uses
+the existing tangential-invariance theorem to replace the projected outer
+matrix in the common coefficient by the raw outer matrix, and finally applies
+the standardized conditional factorization term by term.
+
+Consequently the exact common energy at any raw compactified chord is
+`frozenHiddenTaylorStandardizedConditionalCoefficientEnergy` applied to that
+chord's canonical non-amplitude section and the standardized Gaussian
+amplitude.  This is the promised non-circular target for a fiberwise
+Carbery--Wright theorem or for the existing rank-five-linearization plus
+remainder scheme.  Neither route is implemented here: Mathlib has no
+Carbery--Wright theorem, and the alternative still needs a deterministic
+linearization margin and a controlled quadratic remainder.  Static hygiene
+only has run; Lean/Lake/LSP verification remains intentionally deferred.
