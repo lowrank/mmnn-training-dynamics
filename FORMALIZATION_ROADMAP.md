@@ -14759,3 +14759,33 @@ The new bridge and its root import have received only scoped static hygiene
 checks under the active implementation-first instruction.  Lean/Lake/LSP and
 axiom verification remain deferred; no unconditional main-theorem claim is
 made.
+
+### Direct-Taylor high-shell audit: the canonical Markov radii cannot close
+
+The attempted direct-Taylor composition was deliberately not retained.  Its
+only missing covariance-margin premise is structurally incompatible with the
+manuscript schedule.  The branch chooses
+`sourceOutputMarkovRadius n D = (log n)^(D+1)` with `D ≥ 0` and a similarly
+growing strict-complement radius.  Meanwhile the manuscript fixes a growing
+kick expansion `Λ = (log n)^λ` and logarithmic hidden rank.  In the literal
+definition of `initializationDirectTaylorH10ActualCovarianceMargin`, already
+the first transport loss contains the product
+
+\[
+ \sqrt r\,\Lambda\,\mathrm{highRadius}
+ (B+\|g\|_{\ell^1}+\mathrm{highRadius}),
+\]
+
+which diverges at those choices.  The retained target determinant floor is a
+fixed target-dependent positive constant.  Therefore no eventual scalar
+proof can establish the required nonnegative margin for this high-shell
+route; adding further Cauchy, determinant, or hitting wrappers would not move
+the main theorem forward.
+
+This is a useful negative result, not an unconditional formal theorem.  The
+direct-Taylor modules remain as conditional local certificates, but the active
+global route is the reference-cosine common-energy score tail above.  Its
+remaining work is genuinely different: prove a non-amplitude fifth singular
+margin with an environment-complement bound, an upper common-energy tail, and
+then the adaptive stopped-GD closure.  The audit and cleanup received only
+scoped static hygiene; Lean/Lake/LSP and axiom verification remain deferred.
