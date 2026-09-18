@@ -177,15 +177,14 @@ theorem euclideanAmplitude_eq_sqrt_physicalInitialAmplitudeOfEuclidean
   rw [← mul_assoc, mul_inv_cancel₀ hsqrt, one_mul]
 
 /-- The conditional standardized cosine covariance, with the non-amplitude
-environment fixed and the physical amplitude recovered from `xi`. -/
+environment fixed and the standardized amplitude supplied explicitly.  Its
+cosine rows are already determined before the amplitude is sampled. -/
 noncomputable def frozenHiddenTaylorConditionalStandardizedCosineCovariance
     (n r M : ℕ) (e : NonAmplitudeEnvironment n r) (xi : InitialAmplitudeEuclideanSpace n) :
     Lp ℝ 2 normalizedIntervalMeasure →L[ℝ] Lp ℝ 2 normalizedIntervalMeasure :=
   outerWeightMatrixEnvironmentFrozenHiddenTaylorStandardizedCosineCovariance n r M
-    (outerWeightMatrixEnvironmentTuple n r
-      (nonAmplitudeEnvironmentAmplitudeLift n r e (physicalInitialAmplitudeOfEuclidean xi)))
-    (initializationOuterWeightMatrix n r
-      (nonAmplitudeEnvironmentAmplitudeLift n r e (physicalInitialAmplitudeOfEuclidean xi)))
+    (outerWeightMatrixEnvironmentTuple n r (nonAmplitudeEnvironmentLift n r e))
+    (initializationOuterWeightMatrix n r (nonAmplitudeEnvironmentLift n r e))
     (EuclideanSpace.equiv (Fin n) ℝ xi)
 
 /-- The conditional residual-times-section test represented in normalized
@@ -214,9 +213,78 @@ theorem frozenHiddenTaylorConditionalCoefficientEnergy_eq_conditionalCosineCovar
         (frozenHiddenTaylorConditionalResidualSectionL2 n r M e xi target v htarget hv) := by
   unfold frozenHiddenTaylorConditionalStandardizedCosineCovariance
     frozenHiddenTaylorConditionalResidualSectionL2
+  rw [← frozenStandardizedCosineCovariance_amplitudeLift_eq_nonAmplitudeLift e
+    (physicalInitialAmplitudeOfEuclidean xi) (EuclideanSpace.equiv (Fin n) ℝ xi) M]
   exact frozenHiddenTaylorConditionalCoefficientEnergy_eq_standardizedCosineCovariance
     hn e (physicalInitialAmplitudeOfEuclidean xi) (EuclideanSpace.equiv (Fin n) ℝ xi)
     target v htarget hv (euclideanAmplitude_eq_sqrt_physicalInitialAmplitudeOfEuclidean hn xi)
+
+/-- A deterministic lower comparison on `G` splits a sublevel event into the
+complement of `G` and the corresponding comparison sublevel event.  No
+independence between the comparison and the energy is used here. -/
+theorem measure_sublevel_le_measure_compl_add_sublevel_of_le_on
+    {α : Type*} [MeasurableSpace α] (μ : Measure α) (energy comparison : α → ℝ)
+    (G : Set α) {u : ℝ} (hlower : ∀ a ∈ G, comparison a ≤ energy a) :
+    μ {a | energy a ≤ u} ≤ μ Gᶜ + μ {a | comparison a ≤ u} := by
+  have hsubset : {a | energy a ≤ u} ⊆ Gᶜ ∪ {a | comparison a ≤ u} := by
+    intro a ha
+    by_cases haG : a ∈ G
+    · right
+      exact (hlower a haG).trans ha
+    · left
+      exact haG
+  calc
+    μ {a | energy a ≤ u} ≤ μ (Gᶜ ∪ {a | comparison a ≤ u}) := measure_mono hsubset
+    _ ≤ μ Gᶜ + μ {a | comparison a ≤ u} := measure_union_le _ _
+
+/-- On a covariance-good amplitude event, the conditional coefficient-energy
+lower tail reduces to the lower tail of any deterministic quadratic-form
+comparison.  The comparison may depend on the amplitude, which is essential
+for the literal residual section. -/
+theorem measure_frozenHiddenTaylorConditionalCoefficientEnergy_le_of_quadratic_lower_on
+    {n r M : ℕ} (hn : n ≠ 0) (e : NonAmplitudeEnvironment n r)
+    (target v : ℝ → ℝ) (htarget : Continuous target) (hv : Continuous v)
+    (μ : Measure (InitialAmplitudeEuclideanSpace n)) (G : Set (InitialAmplitudeEuclideanSpace n))
+    (comparison : InitialAmplitudeEuclideanSpace n → ℝ) {u : ℝ}
+    (hlower : ∀ xi ∈ G, comparison xi ≤
+      inner ℝ (frozenHiddenTaylorConditionalStandardizedCosineCovariance n r M e xi
+        (frozenHiddenTaylorConditionalResidualSectionL2 n r M e xi target v htarget hv))
+        (frozenHiddenTaylorConditionalResidualSectionL2 n r M e xi target v htarget hv)) :
+    μ {xi | frozenHiddenTaylorConditionalCoefficientEnergy n r M e
+        (physicalInitialAmplitudeOfEuclidean xi) target v ≤ u} ≤
+      μ Gᶜ + μ {xi | comparison xi ≤ u} := by
+  apply measure_sublevel_le_measure_compl_add_sublevel_of_le_on μ
+    (fun xi ↦ frozenHiddenTaylorConditionalCoefficientEnergy n r M e
+      (physicalInitialAmplitudeOfEuclidean xi) target v) comparison G
+  intro xi hxi
+  rw [frozenHiddenTaylorConditionalCoefficientEnergy_eq_conditionalCosineCovariance
+    hn e xi target v htarget hv]
+  exact hlower xi hxi
+
+/-- The covariance-good-event reduction in the form needed for the manuscript:
+a uniform `κ ‖f_ξ‖²` lower form leaves only the residual-norm small-ball event.
+The residual remains amplitude-dependent throughout. -/
+theorem measure_frozenHiddenTaylorConditionalCoefficientEnergy_le_of_residual_norm_sq_lower_on
+    {n r M : ℕ} (hn : n ≠ 0) (e : NonAmplitudeEnvironment n r)
+    (target v : ℝ → ℝ) (htarget : Continuous target) (hv : Continuous v)
+    (μ : Measure (InitialAmplitudeEuclideanSpace n)) (G : Set (InitialAmplitudeEuclideanSpace n))
+    (κ : ℝ) {u : ℝ}
+    (hlower : ∀ xi ∈ G,
+      κ * ‖frozenHiddenTaylorConditionalResidualSectionL2 n r M e xi target v htarget hv‖ ^ 2 ≤
+        inner ℝ (frozenHiddenTaylorConditionalStandardizedCosineCovariance n r M e xi
+          (frozenHiddenTaylorConditionalResidualSectionL2 n r M e xi target v htarget hv))
+          (frozenHiddenTaylorConditionalResidualSectionL2 n r M e xi target v htarget hv)) :
+    μ {xi | frozenHiddenTaylorConditionalCoefficientEnergy n r M e
+        (physicalInitialAmplitudeOfEuclidean xi) target v ≤ u} ≤
+      μ Gᶜ + μ {xi |
+        κ * ‖frozenHiddenTaylorConditionalResidualSectionL2 n r M e xi target v htarget hv‖ ^ 2 ≤
+          u} := by
+  apply measure_frozenHiddenTaylorConditionalCoefficientEnergy_le_of_quadratic_lower_on
+    hn e target v htarget hv μ G
+    (fun xi ↦ κ * ‖frozenHiddenTaylorConditionalResidualSectionL2 n r M e xi
+      target v htarget hv‖ ^ 2)
+  intro xi hxi
+  exact hlower xi hxi
 
 end
 

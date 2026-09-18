@@ -13924,9 +13924,46 @@ standardized finite-rank frozen cosine covariance and `f_ξ` is the literal
 residual-times-section.  The bridge follows from the existing weighted-cosine
 energy identity after the physical/standardized normalization is made
 explicit.  Its corollary carries any lower quadratic-form estimate directly
-to the conditional coefficient energy.
+to the conditional coefficient energy.  The covariance is now written using
+the canonical non-amplitude lift, reusing the existing cosine-row invariance
+lemma; hence its row geometry is visibly fixed before the amplitude sample.
 
 This is the non-circular interface required by the manuscript route: a
 uniform operator event for `R_ξ` can be proved before evaluating it at the
 amplitude-dependent residual.  It does not assert that operator event, the
 five-dimensional residual covariance margin, or a lower-tail probability.
+
+### Implemented next: covariance-good-event lower-tail reduction
+
+The same bridge module now records the deterministic probability reduction
+used after a covariance lower bound is supplied.  On an amplitude event `G`,
+any pointwise comparison
+`q(ξ) ≤ ⟪R_ξ f_ξ, f_ξ⟫` gives
+`P(E_ξ ≤ u) ≤ P(Gᶜ) + P(q(ξ) ≤ u)`.  This set inclusion is deliberately
+valid when both `q` and the residual `f_ξ` depend on the same amplitude:
+there is no frozen-weight Chernoff step or independence claim.  Taking
+`q(ξ) = κ ‖f_ξ‖²` will combine a uniform covariance event with the separate
+finite-test Gaussian small-ball theorem once the fifth-margin certificate is
+formalized.
+
+### Implemented next: frozen finite-net covariance transport
+
+`InitializationFrozenHiddenTaylorConditionalCovarianceFiniteNetTransport.lean`
+reindexes the existing fixed-direction finite-net Chernoff ledger in each
+non-amplitude fibre.  The new event is literally the old raw event pulled
+back through the standardized Euclidean amplitude coordinate, with the rows
+evaluated at the canonical non-amplitude lift.  It therefore supplies the
+same product and overlap-compressed Chernoff charges without treating the
+adaptive residual section as independent of the amplitudes.  What remains is
+the substantive analytic selection: a frozen finite net with a uniform row
+mass certificate, an approximation of the residual-section family by its
+controlled subspace, and the separate fifth-margin/small-ball input.  The
+joint covariance-net/coordinate-cap event and the existing deterministic
+unit-net lower form are also transported pointwise to the fibre, so this
+remaining selection can be stated directly against the conditional energy.
+The controlled-subspace approximation version is transported as well; this
+is the admissible place to insert the amplitude-dependent residual only after
+a frozen approximable class has been certified.  The final fibrewise theorem
+now composes this lower form with the covariance-good-event set inclusion,
+leaving a sum of the net-event failure probability and the literal residual
+section's small-ball probability.
