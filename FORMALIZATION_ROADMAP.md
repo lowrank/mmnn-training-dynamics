@@ -14827,3 +14827,44 @@ operator APIs.  These three edited files also passed individual local Lean
 checks.  They only stabilize already-planned conditional interfaces: the
 dynamic kernel identification and the analytic fifth-margin/upper-tail work
 remain open.
+
+### Complementary adaptive-error three-way ledger
+
+`InitializationAdaptiveComplementErrorThreeWaySplit.lean` now applies the
+adaptive split to the **literal strict-complement error** used by the
+half-ridge ledger.  Given an exact decomposition of that complement as a
+small vector plus a negligible vector, it yields three terms: the
+high-plus-small/reference map on the small vector, the same map on the
+negligible vector, and the actual/high-plus-small map on the complement.
+This is sharper than applying the earlier split to the full amplitude, because
+it does not multiply the first term by the high-sector norm.
+
+The two deterministic terms now consume the existing coordinate
+Hilbert--Schmidt estimate with exactly their own source norms: `||small||`
+for the high-plus-small/reference term and `||strictComplement||` for the
+actual/high-plus-small term.  The middle negligible term remains the intended
+conditionally Gaussian field.  Thus no new operator-norm estimate is needed
+when the missing cutoff-compatible decomposition becomes available.
+
+The source now provides the exact continuous-cutoff factory that discharges
+that algebraic hypothesis.  At a lower cutoff `a`, it takes
+`small = P_a xi - P_tau xi` and `negligible = (I - P_a) xi`; these sum
+definitionally to the literal strict complement, and `P_tau xi + small =
+P_a xi`.  This retains equality-threshold directions on the complementary
+side without a spectral-gap event or an unsupported equality with the former
+hard high/small/null convention.
+
+At `a = sigma^2`, the lower-cutoff complement is definitionally the existing
+strict complement at threshold `sigma`; its established conditional Gaussian
+kernel is therefore reused directly after exposing the environment and the
+lower-cutoff amplitude.  No second conditional-law construction is needed.
+
+This is not yet the analytic tail.  Before applying that kernel to the
+middle field, a continuous-functional-calculus nesting theorem must show that
+the strict-high component is determined by the lower-cutoff amplitude when
+`sigma <= tau`; otherwise conditioning on the latter need not expose the
+former.  The remaining work is then a quantitative source bound for the
+cutoff band, a tail for the resulting lower-complement field under the
+existing kernel, and the later common event/ridge ledger closure.  The new
+exact adapter has static source hygiene only; Lean/Lake verification remains
+intentionally deferred under the active implementation-first instruction.

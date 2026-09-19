@@ -1,6 +1,7 @@
 import MMNNTrain.InitializationSourceOutputContraction
 import MMNNTrain.InitializationSourceAmplitudeGaussianCovariance
 import Mathlib.Analysis.InnerProductSpace.Trace
+import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Independence
 
 /-!
 Finite-rank trace bookkeeping for the standardized source-output map.

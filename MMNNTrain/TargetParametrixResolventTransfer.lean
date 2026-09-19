@@ -12,6 +12,42 @@ namespace MMNNTrain
 
 noncomputable section
 
+/-- A positive self-adjoint resolvent has the elementary two-term quadratic
+sum bound used to reassemble independent and deterministic residual pieces. -/
+theorem resolvent_quadratic_add_le
+    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
+    (R : E →L[ℝ] E) (hself : IsSelfAdjoint R)
+    (hpositive : ∀ u : E, 0 ≤ inner ℝ (R u) u) (u w : E) :
+    inner ℝ (R (u + w)) (u + w) ≤
+      2 * inner ℝ (R u) u + 2 * inner ℝ (R w) w := by
+  have hcross (a b : E) : inner ℝ (R a) b = inner ℝ (R b) a := by
+    calc
+      inner ℝ (R a) b = inner ℝ a (ContinuousLinearMap.adjoint R b) :=
+        (ContinuousLinearMap.adjoint_inner_right R a b).symm
+      _ = inner ℝ a (R b) := by rw [hself.adjoint_eq]
+      _ = inner ℝ (R b) a := real_inner_comm _ _
+  have hdiff :
+      inner ℝ (R (u - w)) (u - w) =
+        inner ℝ (R u) u - 2 * inner ℝ (R u) w + inner ℝ (R w) w := by
+    simp only [map_sub, inner_sub_left, inner_sub_right]
+    rw [hcross w u]
+    ring
+  have hnonneg :
+      0 ≤ inner ℝ (R u) u - 2 * inner ℝ (R u) w + inner ℝ (R w) w := by
+    rw [← hdiff]
+    exact hpositive (u - w)
+  have hcross_upper : 2 * inner ℝ (R u) w ≤
+      inner ℝ (R u) u + inner ℝ (R w) w := by
+    linarith
+  have hsum :
+      inner ℝ (R (u + w)) (u + w) =
+        inner ℝ (R u) u + 2 * inner ℝ (R u) w + inner ℝ (R w) w := by
+    simp only [map_add, inner_add_left, inner_add_right]
+    rw [hcross w u]
+    ring
+  rw [hsum]
+  linarith
+
 /-- An approximate reconstruction `v = C h + r` bounds a positive resolvent
 quadratic form once the two required resolvent energy inequalities are known.
 For the manuscript's comparison `R = (C + (mu / 2) I)⁻¹`, the hypotheses are
@@ -26,37 +62,7 @@ theorem resolvent_quadratic_le_of_parametrix
     (v h remainder : E) (hreconstruct : v = C h + remainder) :
     mu * inner ℝ (R v) v ≤
       2 * mu * inner ℝ (C h) h + 4 * ‖remainder‖ ^ 2 := by
-  have hcross (u w : E) : inner ℝ (R u) w = inner ℝ (R w) u := by
-    calc
-      inner ℝ (R u) w = inner ℝ u (ContinuousLinearMap.adjoint R w) :=
-        (ContinuousLinearMap.adjoint_inner_right R u w).symm
-      _ = inner ℝ u (R w) := by rw [hself.adjoint_eq]
-      _ = inner ℝ (R w) u := real_inner_comm _ _
-  have hquadratic (u w : E) :
-      inner ℝ (R (u + w)) (u + w) ≤
-        2 * inner ℝ (R u) u + 2 * inner ℝ (R w) w := by
-    have hdiff :
-        inner ℝ (R (u - w)) (u - w) =
-          inner ℝ (R u) u - 2 * inner ℝ (R u) w + inner ℝ (R w) w := by
-      simp only [map_sub, inner_sub_left, inner_sub_right]
-      rw [hcross w u]
-      ring
-    have hnonneg :
-        0 ≤ inner ℝ (R u) u - 2 * inner ℝ (R u) w + inner ℝ (R w) w := by
-      rw [← hdiff]
-      exact hpositive (u - w)
-    have hcross_upper : 2 * inner ℝ (R u) w ≤
-        inner ℝ (R u) u + inner ℝ (R w) w := by
-      linarith
-    have hsum :
-        inner ℝ (R (u + w)) (u + w) =
-          inner ℝ (R u) u + 2 * inner ℝ (R u) w + inner ℝ (R w) w := by
-      simp only [map_add, inner_add_left, inner_add_right]
-      rw [hcross w u]
-      ring
-    rw [hsum]
-    linarith
-  have hsplit := hquadratic (C h) remainder
+  have hsplit := resolvent_quadratic_add_le R hself hpositive (C h) remainder
   have hscaled :
       mu * inner ℝ (R (C h + remainder)) (C h + remainder) ≤
         mu * (2 * inner ℝ (R (C h)) (C h) +

@@ -45,6 +45,47 @@ theorem euclideanBasisHilbertSchmidtNorm_add_le {n : ℕ} {E : Type*}
       (PiLp.toLp 2 (fun k : Fin n ↦ S (EuclideanSpace.basisFun (Fin n) ℝ k)))
       (PiLp.toLp 2 (fun k : Fin n ↦ T (EuclideanSpace.basisFun (Fin n) ℝ k))))
 
+/-- A coordinate Hilbert--Schmidt bound controls the value of a source map
+on every Euclidean input.  This is the finite Cauchy--Schwarz step used to
+turn a width-normalized map comparison into a field comparison. -/
+theorem norm_apply_le_norm_mul_euclideanBasisHilbertSchmidtNorm
+    {n : ℕ} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (T : InitialAmplitudeEuclideanSpace n →L[ℝ] E)
+    (xi : InitialAmplitudeEuclideanSpace n) :
+    ‖T xi‖ ≤ ‖xi‖ * euclideanBasisHilbertSchmidtNorm T := by
+  have hrepresentation :
+      T xi = ∑ k, xi k • T (EuclideanSpace.basisFun (Fin n) ℝ k) := by
+    nth_rw 1 [← (EuclideanSpace.basisFun (Fin n) ℝ).sum_repr xi]
+    simp only [map_sum, map_smul, EuclideanSpace.basisFun_repr]
+  have hxi : ∑ k : Fin n, |xi k| ^ 2 = ‖xi‖ ^ 2 := by
+    rw [show (∑ k : Fin n, |xi k| ^ 2) = ∑ k : Fin n, xi k ^ 2 by
+      apply Finset.sum_congr rfl
+      intro k _
+      rw [sq_abs]]
+    rw [EuclideanSpace.real_norm_sq_eq]
+    rfl
+  have hhs_nonneg : 0 ≤ euclideanBasisHilbertSchmidtNorm T := by
+    unfold euclideanBasisHilbertSchmidtNorm
+    exact norm_nonneg _
+  rw [hrepresentation]
+  calc
+    ‖∑ k, xi k • T (EuclideanSpace.basisFun (Fin n) ℝ k)‖ ≤
+        ∑ k, ‖xi k • T (EuclideanSpace.basisFun (Fin n) ℝ k)‖ :=
+      norm_sum_le _ _
+    _ = ∑ k, |xi k| * ‖T (EuclideanSpace.basisFun (Fin n) ℝ k)‖ := by
+      apply Finset.sum_congr rfl
+      intro k _
+      rw [norm_smul, Real.norm_eq_abs]
+    _ ≤ √(∑ k, |xi k| ^ 2) *
+        √(∑ k, ‖T (EuclideanSpace.basisFun (Fin n) ℝ k)‖ ^ 2) := by
+      exact Real.sum_mul_le_sqrt_mul_sqrt Finset.univ
+        (fun k ↦ |xi k|)
+        (fun k ↦ ‖T (EuclideanSpace.basisFun (Fin n) ℝ k)‖)
+    _ = ‖xi‖ * euclideanBasisHilbertSchmidtNorm T := by
+      rw [hxi, ← euclideanBasisHilbertSchmidtNorm_sq,
+        Real.sqrt_sq_eq_abs, abs_of_nonneg (norm_nonneg _),
+        Real.sqrt_sq_eq_abs, abs_of_nonneg hhs_nonneg]
+
 /-- Inclusion of a subspace into its ambient normed space preserves the
 coordinate Hilbert--Schmidt norm. -/
 theorem euclideanBasisHilbertSchmidtNorm_subtypeL_comp_eq
