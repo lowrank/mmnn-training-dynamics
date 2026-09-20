@@ -1,4 +1,6 @@
 import MMNNTrain.InitializationActualPostKickStrictSplitBridge
+import MMNNTrain.InitializationSourceOutputContraction
+import Mathlib.MeasureTheory.Function.LpSpace.ContinuousFunctions
 
 /-!
 The universal finite-source ridge effective-dimension bound.
@@ -9,6 +11,8 @@ provide the sharper manuscript-scale bound required by the strict reference.
 -/
 
 namespace MMNNTrain
+
+open MeasureTheory
 
 noncomputable section
 
