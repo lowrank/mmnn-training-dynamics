@@ -62,17 +62,41 @@ theorem measurable_sourceActualCompressionStrictProjectedAmplitudePair
   have hhigh : Measurable (fun ex : NonAmplitudeEnvironment n r ×
       InitialAmplitudeEuclideanSpace n ↦
       Matrix.toEuclideanCLM (n := Fin n) (𝕜 := ℝ)
-        (sourceActualCompressionStrictHighProjectionMatrix (M := M) ex.1 tau) ex.2) :=
-    Matrix.continuous_uncurry_toEuclideanCLM.measurable.comp
+        (sourceActualCompressionStrictHighProjectionMatrix (M := M) ex.1 tau) ex.2) := by
+    let g : Matrix (Fin n) (Fin n) ℝ × EuclideanSpace ℝ (Fin n) →
+        EuclideanSpace ℝ (Fin n) := fun p ↦
+      Matrix.toEuclideanCLM (n := Fin n) (𝕜 := ℝ) p.1 p.2
+    have hg : Continuous g := by
+      dsimp [g]
+      exact Matrix.continuous_uncurry_toEuclideanCLM
+    have hinput : Measurable (fun ex : NonAmplitudeEnvironment n r ×
+        InitialAmplitudeEuclideanSpace n ↦
+        (sourceActualCompressionStrictHighProjectionMatrix (M := M) ex.1 tau, ex.2)) :=
       ((measurable_sourceActualCompressionStrictHighProjectionMatrix
         (n := n) (r := r) (M := M) tau).comp measurable_fst).prodMk measurable_snd
+    change Measurable (g ∘ fun ex : NonAmplitudeEnvironment n r ×
+      InitialAmplitudeEuclideanSpace n ↦
+      (sourceActualCompressionStrictHighProjectionMatrix (M := M) ex.1 tau, ex.2))
+    exact hg.measurable.comp hinput
   have hcomplement : Measurable (fun ex : NonAmplitudeEnvironment n r ×
       InitialAmplitudeEuclideanSpace n ↦
       Matrix.toEuclideanCLM (n := Fin n) (𝕜 := ℝ)
-        (sourceActualCompressionStrictHighComplementMatrix (M := M) ex.1 tau) ex.2) :=
-    Matrix.continuous_uncurry_toEuclideanCLM.measurable.comp
+        (sourceActualCompressionStrictHighComplementMatrix (M := M) ex.1 tau) ex.2) := by
+    let g : Matrix (Fin n) (Fin n) ℝ × EuclideanSpace ℝ (Fin n) →
+        EuclideanSpace ℝ (Fin n) := fun p ↦
+      Matrix.toEuclideanCLM (n := Fin n) (𝕜 := ℝ) p.1 p.2
+    have hg : Continuous g := by
+      dsimp [g]
+      exact Matrix.continuous_uncurry_toEuclideanCLM
+    have hinput : Measurable (fun ex : NonAmplitudeEnvironment n r ×
+        InitialAmplitudeEuclideanSpace n ↦
+        (sourceActualCompressionStrictHighComplementMatrix (M := M) ex.1 tau, ex.2)) :=
       ((measurable_sourceActualCompressionStrictHighComplementMatrix
         (n := n) (r := r) (M := M) tau).comp measurable_fst).prodMk measurable_snd
+    change Measurable (g ∘ fun ex : NonAmplitudeEnvironment n r ×
+      InitialAmplitudeEuclideanSpace n ↦
+      (sourceActualCompressionStrictHighComplementMatrix (M := M) ex.1 tau, ex.2))
+    exact hg.measurable.comp hinput
   exact hhigh.prodMk hcomplement
 
 /-- The two strict-cutoff matrix images are jointly Gaussian at each frozen
@@ -121,9 +145,12 @@ theorem covariance_initialization_sourceActualCompressionStrictProjectedAmplitud
         (M := M) e tau).toEuclideanLin y) =
         inner ℝ ((sourceActualCompressionStrictHighComplementMatrix
           (M := M) e tau).toEuclideanLin x) y := by
-    rw [sourceActualCompressionStrictHighComplementMatrix, map_sub,
-      Matrix.toLpLin_one, LinearMap.id_apply, inner_sub_right, inner_sub_left,
-      hhigh_inner]
+    rw [sourceActualCompressionStrictHighComplementMatrix, map_sub, Matrix.toLpLin_one]
+    change inner ℝ x (y -
+      (sourceActualCompressionStrictHighProjectionMatrix (M := M) e tau).toEuclideanLin y) =
+        inner ℝ (x -
+          (sourceActualCompressionStrictHighProjectionMatrix (M := M) e tau).toEuclideanLin x) y
+    rw [inner_sub_right, inner_sub_left, hhigh_inner]
   calc
     cov[fun z ↦ inner ℝ u
         ((sourceActualCompressionStrictHighProjectionMatrix
@@ -166,7 +193,8 @@ theorem covariance_initialization_sourceActualCompressionStrictProjectedAmplitud
           (M := M) e tau).toEuclideanLin u)
         ((sourceActualCompressionStrictHighComplementMatrix
           (M := M) e tau).toEuclideanLin v) := by
-        simpa using covariance_initializationStandardizedOutputAmplitudeEuclidean_inner_comp hn
+        simpa only [ContinuousLinearMap.adjoint_id, ContinuousLinearMap.id_apply] using
+          covariance_initializationStandardizedOutputAmplitudeEuclidean_inner_comp (r := r) hn
           (ContinuousLinearMap.id ℝ (InitialAmplitudeEuclideanSpace n))
           ((sourceActualCompressionStrictHighProjectionMatrix
             (M := M) e tau).toEuclideanLin u)
@@ -191,7 +219,14 @@ theorem initialization_strictProjectedAmplitudePair_indepFun
   refine (initialization_sourceActualCompressionStrictProjectedAmplitudePair_hasGaussianLaw
     e M tau).indepFun_of_covariance_inner ?_
   intro u v
-  simpa only [sourceActualCompressionStrictProjectedAmplitudePair_eq_toEuclideanLin] using
+  change cov[fun z ↦ inner ℝ u
+      ((sourceActualCompressionStrictHighProjectionMatrix (M := M) e tau).toEuclideanLin
+        (initializationStandardizedOutputAmplitudeEuclideanVector n r z)),
+    fun z ↦ inner ℝ v
+      ((sourceActualCompressionStrictHighComplementMatrix (M := M) e tau).toEuclideanLin
+        (initializationStandardizedOutputAmplitudeEuclideanVector n r z));
+    initializationProbabilitySpace n r] = 0
+  exact
     covariance_initialization_sourceActualCompressionStrictProjectedAmplitudePair_inner
       hn e M tau u v
 
@@ -243,9 +278,21 @@ theorem initialization_sourceActualCompressionStrictProjectedAmplitudePair_hasCo
     using IndepFun.hasCondDistrib_parametric_map
       hindependent
       henvironment (measurable_initializationStandardizedOutputAmplitudeEuclideanVector n r)
-      (fun ex : NonAmplitudeEnvironment n r × InitialAmplitudeEuclideanSpace n ↦
+    (fun ex : NonAmplitudeEnvironment n r × InitialAmplitudeEuclideanSpace n ↦
         sourceActualCompressionStrictProjectedAmplitudePair ex.1 M tau ex.2)
       (measurable_sourceActualCompressionStrictProjectedAmplitudePair n r M tau)
+
+private theorem measurable_sourceActualCompressionStrictProjectedAmplitudePair_fixed
+    {n r : ℕ} (e : NonAmplitudeEnvironment n r) (M : ℕ) (tau : ℝ) :
+    Measurable (sourceActualCompressionStrictProjectedAmplitudePair e M tau) := by
+  unfold sourceActualCompressionStrictProjectedAmplitudePair
+  exact
+    (
+      (Matrix.toEuclideanCLM (n := Fin n) (𝕜 := ℝ)
+        (sourceActualCompressionStrictHighProjectionMatrix (M := M) e tau)).continuous.measurable
+    ).prodMk
+      ((Matrix.toEuclideanCLM (n := Fin n) (𝕜 := ℝ)
+        (sourceActualCompressionStrictHighComplementMatrix (M := M) e tau)).continuous.measurable)
 
 /-- Every fiber of the strict-cutoff conditional kernel is exactly the
 pushforward of the standardized amplitude law by the corresponding fixed
@@ -264,10 +311,13 @@ theorem initializationSourceActualCompressionStrictProjectedAmplitudePairConditi
       (measurable_sourceActualCompressionStrictProjectedAmplitudePair n r M tau) e hs,
     Kernel.id_prod_apply' _ e
       ((measurable_sourceActualCompressionStrictProjectedAmplitudePair n r M tau) hs),
-    Kernel.const_apply,
-    Measure.map_apply
-      ((measurable_sourceActualCompressionStrictProjectedAmplitudePair n r M tau).comp
-        (measurable_const.prodMk measurable_id)) hs]
+    Kernel.const_apply]
+  change ((initializationProbabilitySpace n r :
+    Measure (InitializationCoordinate n r → ℝ)).map
+      (initializationStandardizedOutputAmplitudeEuclideanVector n r))
+      ((sourceActualCompressionStrictProjectedAmplitudePair e M tau) ⁻¹' s) = _
+  have hpair := measurable_sourceActualCompressionStrictProjectedAmplitudePair_fixed e M tau
+  exact (Measure.map_apply hpair hs).symm
 
 private theorem indepFun_fst_snd_map_pair {Ω A B : Type*}
     [MeasurableSpace Ω] [MeasurableSpace A] [MeasurableSpace B]
@@ -342,10 +392,8 @@ theorem
     n r M tau e]
   refine ⟨?_⟩
   rw [Measure.map_id]
-  have hpair : Measurable (sourceActualCompressionStrictProjectedAmplitudePair e M tau) :=
-    (measurable_sourceActualCompressionStrictProjectedAmplitudePair n r M tau).comp
-      (measurable_const.prodMk measurable_id)
-  rw [← Measure.map_map hpair
+  have hpair := measurable_sourceActualCompressionStrictProjectedAmplitudePair_fixed e M tau
+  rw [Measure.map_map hpair
     (measurable_initializationStandardizedOutputAmplitudeEuclideanVector n r)]
   simpa only [Function.comp_def] using
     (initialization_sourceActualCompressionStrictProjectedAmplitudePair_hasGaussianLaw
@@ -388,7 +436,8 @@ theorem
     Measure.isProbabilityMeasure_map
       (measurable_initializationStandardizedOutputAmplitudeEuclideanVector n r).aemeasurable
   let _ : IsMarkovKernel kappa := by
-    rw [kappa, initializationSourceActualCompressionStrictProjectedAmplitudePairConditionalKernel]
+    dsimp only [kappa,
+      initializationSourceActualCompressionStrictProjectedAmplitudePairConditionalKernel]
     exact Kernel.IsMarkovKernel.map _
       (measurable_sourceActualCompressionStrictProjectedAmplitudePair n r M tau)
   have hconditional : HasCondDistrib pair environment kappa mu := by

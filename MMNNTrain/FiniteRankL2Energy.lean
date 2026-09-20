@@ -36,6 +36,36 @@ theorem inner_finiteRankL2EnergyOperator_apply (μ : Measure X) (φ : ι → Lp 
   rw [InnerProductSpace.inner_left_rankOne_apply, real_inner_comm]
   ring
 
+/-- The bilinear form of a finite sum of self rank-one `L²` operators is the
+sum of the corresponding feature correlations. -/
+theorem inner_finiteRankL2EnergyOperator_apply_bilinear (μ : Measure X)
+    (φ : ι → Lp ℝ 2 μ) (f g : Lp ℝ 2 μ) :
+    inner ℝ (finiteRankL2EnergyOperator μ φ f) g =
+      ∑ i, inner ℝ (φ i) f * inner ℝ (φ i) g := by
+  classical
+  unfold finiteRankL2EnergyOperator
+  rw [sum_apply, sum_inner]
+  apply Finset.sum_congr rfl
+  intro i _
+  rw [InnerProductSpace.inner_left_rankOne_apply, real_inner_comm f (φ i)]
+
+/-- A finite sum of self rank-one operators is symmetric. -/
+theorem finiteRankL2EnergyOperator_isSymmetric (μ : Measure X) (φ : ι → Lp ℝ 2 μ) :
+    (finiteRankL2EnergyOperator μ φ).toLinearMap.IsSymmetric := by
+  change (∑ i, InnerProductSpace.rankOne ℝ (φ i) (φ i)).toLinearMap.IsSymmetric
+  rw [ContinuousLinearMap.toLinearMap_sum]
+  apply LinearMap.isSymmetric_sum
+  intro i _
+  exact InnerProductSpace.isSymmetric_rankOne_self _
+
+/-- The real polarization formula for the finite-rank energy operator. -/
+theorem inner_finiteRankL2EnergyOperator_apply_polarization (μ : Measure X)
+    (φ : ι → Lp ℝ 2 μ) (f g : Lp ℝ 2 μ) :
+    inner ℝ (finiteRankL2EnergyOperator μ φ f) g =
+      (inner ℝ (finiteRankL2EnergyOperator μ φ (f + g)) (f + g) -
+        inner ℝ (finiteRankL2EnergyOperator μ φ (f - g)) (f - g)) / 4 := by
+  simpa using (finiteRankL2EnergyOperator_isSymmetric μ φ).inner_map_polarization f g
+
 /-- In particular, the finite-rank `L²` energy operator has nonnegative
 quadratic form. -/
 theorem finiteRankL2EnergyOperator_quadratic_nonneg (μ : Measure X)
@@ -43,6 +73,119 @@ theorem finiteRankL2EnergyOperator_quadratic_nonneg (μ : Measure X)
     0 ≤ inner ℝ (finiteRankL2EnergyOperator μ φ f) f := by
   rw [inner_finiteRankL2EnergyOperator_apply]
   exact Finset.sum_nonneg fun _ _ => sq_nonneg _
+
+/-- The operator norm of a finite-rank energy is bounded by the sum of the
+squared row norms.  This is the dimension-free deterministic half of the
+empirical covariance contraction used by the sine--cosine comparison. -/
+theorem norm_finiteRankL2EnergyOperator_le_sum_norm_sq (μ : Measure X)
+    (φ : ι → Lp ℝ 2 μ) :
+    ‖finiteRankL2EnergyOperator μ φ‖ ≤ ∑ i, ‖φ i‖ ^ 2 := by
+  unfold finiteRankL2EnergyOperator
+  calc
+    ‖∑ i, InnerProductSpace.rankOne ℝ (φ i) (φ i)‖ ≤
+        ∑ i, ‖InnerProductSpace.rankOne ℝ (φ i) (φ i)‖ := norm_sum_le _ _
+    _ = ∑ i, ‖φ i‖ ^ 2 := by
+      apply Finset.sum_congr rfl
+      intro i _
+      rw [InnerProductSpace.norm_rankOne]
+      ring
+
+/-- A width-normalized finite-rank energy has norm at most `B²` whenever every
+row has norm at most `B`. -/
+theorem norm_normalized_finiteRankL2EnergyOperator_le_sq_of_norm_le {n : ℕ}
+    (hn : n ≠ 0) (μ : Measure X) (φ : Fin n → Lp ℝ 2 μ) (B : ℝ) (hB : 0 ≤ B)
+    (hφ : ∀ i, ‖φ i‖ ≤ B) :
+    ‖(n : ℝ)⁻¹ • finiteRankL2EnergyOperator μ φ‖ ≤ B ^ 2 := by
+  have hsum : ‖finiteRankL2EnergyOperator μ φ‖ ≤ (n : ℝ) * B ^ 2 := by
+    calc
+      ‖finiteRankL2EnergyOperator μ φ‖ ≤ ∑ i, ‖φ i‖ ^ 2 :=
+        norm_finiteRankL2EnergyOperator_le_sum_norm_sq μ φ
+      _ ≤ ∑ _i : Fin n, B ^ 2 := by
+        apply Finset.sum_le_sum
+        intro i _
+        calc
+          ‖φ i‖ ^ 2 = ‖φ i‖ * ‖φ i‖ := by ring
+          _ ≤ B * ‖φ i‖ :=
+            mul_le_mul_of_nonneg_right (hφ i) (norm_nonneg _)
+          _ ≤ B * B := mul_le_mul_of_nonneg_left (hφ i) hB
+          _ = B ^ 2 := by ring
+      _ = (n : ℝ) * B ^ 2 := by
+        rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+  have hn_real : (n : ℝ) ≠ 0 := by
+    exact_mod_cast hn
+  rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg (by positivity)]
+  calc
+    (n : ℝ)⁻¹ * ‖finiteRankL2EnergyOperator μ φ‖ ≤
+        (n : ℝ)⁻¹ * ((n : ℝ) * B ^ 2) :=
+      mul_le_mul_of_nonneg_left hsum (by positivity)
+    _ = B ^ 2 := by rw [← mul_assoc, inv_mul_cancel₀ hn_real, one_mul]
+
+/-- A width-normalized finite-rank energy is a contraction whenever every
+row has norm at most one. -/
+theorem norm_normalized_finiteRankL2EnergyOperator_le_one {n : ℕ} (hn : n ≠ 0)
+    (μ : Measure X) (φ : Fin n → Lp ℝ 2 μ) (hφ : ∀ i, ‖φ i‖ ≤ 1) :
+    ‖(n : ℝ)⁻¹ • finiteRankL2EnergyOperator μ φ‖ ≤ 1 := by
+  simpa only [one_pow] using
+    norm_normalized_finiteRankL2EnergyOperator_le_sq_of_norm_le hn μ φ 1 (by norm_num) hφ
+
+/-- Width normalization preserves self-adjointness of a finite-rank energy.
+This packages the exact operator structure required before applying a
+positive-operator square-root construction. -/
+theorem isSelfAdjoint_normalized_finiteRankL2EnergyOperator {n : ℕ}
+    (μ : Measure X) (φ : Fin n → Lp ℝ 2 μ) :
+    IsSelfAdjoint ((n : ℝ)⁻¹ • finiteRankL2EnergyOperator μ φ) := by
+  apply LinearMap.IsSymmetric.isSelfAdjoint
+  change ((n : ℝ)⁻¹ • ∑ i, InnerProductSpace.rankOne ℝ (φ i) (φ i)).toLinearMap.IsSymmetric
+  apply LinearMap.IsSymmetric.smul
+  · simp
+  rw [ContinuousLinearMap.toLinearMap_sum]
+  apply LinearMap.isSymmetric_sum
+  intro i _
+  exact InnerProductSpace.isSymmetric_rankOne_self _
+
+/-- The difference of two finite-rank self-energy operators is the sum of
+two mixed rank-one errors per feature.  This is the economical deterministic
+form used to transfer a rowwise feature approximation to covariance control. -/
+theorem finiteRankL2EnergyOperator_sub_eq_mixedRankOneSum (μ : Measure X)
+    (φ ψ : ι → Lp ℝ 2 μ) :
+    finiteRankL2EnergyOperator μ φ - finiteRankL2EnergyOperator μ ψ =
+      ∑ i, (InnerProductSpace.rankOne ℝ (φ i) (φ i - ψ i) +
+        InnerProductSpace.rankOne ℝ (φ i - ψ i) (ψ i)) := by
+  classical
+  unfold finiteRankL2EnergyOperator
+  rw [← Finset.sum_sub_distrib]
+  apply Finset.sum_congr rfl
+  intro i _
+  apply ContinuousLinearMap.ext
+  intro f
+  simp only [sub_apply, add_apply, InnerProductSpace.rankOne_apply, inner_sub_left,
+    sub_smul, smul_sub]
+  module
+
+/-- Rowwise `L²` approximation controls the operator-norm difference of the
+two associated finite-rank covariances.  No dimension factor is introduced
+before the displayed finite sum, which is essential for the covariance tail. -/
+theorem norm_finiteRankL2EnergyOperator_sub_le (μ : Measure X)
+    (φ ψ : ι → Lp ℝ 2 μ) :
+    ‖finiteRankL2EnergyOperator μ φ - finiteRankL2EnergyOperator μ ψ‖ ≤
+      ∑ i, (‖φ i‖ + ‖ψ i‖) * ‖φ i - ψ i‖ := by
+  rw [finiteRankL2EnergyOperator_sub_eq_mixedRankOneSum]
+  calc
+    ‖∑ i, (InnerProductSpace.rankOne ℝ (φ i) (φ i - ψ i) +
+        InnerProductSpace.rankOne ℝ (φ i - ψ i) (ψ i))‖ ≤
+        ∑ i, ‖InnerProductSpace.rankOne ℝ (φ i) (φ i - ψ i) +
+          InnerProductSpace.rankOne ℝ (φ i - ψ i) (ψ i)‖ := norm_sum_le _ _
+    _ ≤ ∑ i, (‖φ i‖ + ‖ψ i‖) * ‖φ i - ψ i‖ := by
+      apply Finset.sum_le_sum
+      intro i _
+      calc
+        ‖InnerProductSpace.rankOne ℝ (φ i) (φ i - ψ i) +
+            InnerProductSpace.rankOne ℝ (φ i - ψ i) (ψ i)‖ ≤
+            ‖InnerProductSpace.rankOne ℝ (φ i) (φ i - ψ i)‖ +
+              ‖InnerProductSpace.rankOne ℝ (φ i - ψ i) (ψ i)‖ := norm_add_le _ _
+        _ = (‖φ i‖ + ‖ψ i‖) * ‖φ i - ψ i‖ := by
+          rw [InnerProductSpace.norm_rankOne, InnerProductSpace.norm_rankOne]
+          ring
 
 end
 

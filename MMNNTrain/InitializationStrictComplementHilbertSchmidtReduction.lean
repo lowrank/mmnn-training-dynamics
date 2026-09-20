@@ -23,27 +23,33 @@ noncomputable section
 /-- The Hilbert--Schmidt norm of a map out of the Euclidean amplitude space,
 written using its canonical coordinate orthonormal basis. -/
 noncomputable def euclideanBasisHilbertSchmidtNorm {n : ℕ} {E : Type*}
-    [NormedAddCommGroup E] (T : InitialAmplitudeEuclideanSpace n →L[ℝ] E) : ℝ :=
-  ‖PiLp.toLp 2 (fun k : Fin n ↦
+    [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (T : InitialAmplitudeEuclideanSpace n →L[ℝ] E) : ℝ :=
+  ‖WithLp.toLp 2 (fun k : Fin n ↦
     T (EuclideanSpace.basisFun (Fin n) ℝ k))‖
 
 /-- The squared coordinate Hilbert--Schmidt norm is the literal finite sum
 of squared basis images. -/
 theorem euclideanBasisHilbertSchmidtNorm_sq {n : ℕ} {E : Type*}
-    [NormedAddCommGroup E] (T : InitialAmplitudeEuclideanSpace n →L[ℝ] E) :
+    [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (T : InitialAmplitudeEuclideanSpace n →L[ℝ] E) :
     euclideanBasisHilbertSchmidtNorm T ^ 2 =
       ∑ k : Fin n, ‖T (EuclideanSpace.basisFun (Fin n) ℝ k)‖ ^ 2 := by
-  simp only [euclideanBasisHilbertSchmidtNorm, PiLp.norm_sq_eq_of_L2, PiLp.toLp_apply]
+  simp only [euclideanBasisHilbertSchmidtNorm, PiLp.norm_sq_eq_of_L2]
 
 /-- Coordinate Hilbert--Schmidt norm obeys the triangle inequality. -/
 theorem euclideanBasisHilbertSchmidtNorm_add_le {n : ℕ} {E : Type*}
-    [NormedAddCommGroup E] (S T : InitialAmplitudeEuclideanSpace n →L[ℝ] E) :
+    [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (S T : InitialAmplitudeEuclideanSpace n →L[ℝ] E) :
     euclideanBasisHilbertSchmidtNorm (S + T) ≤
       euclideanBasisHilbertSchmidtNorm S + euclideanBasisHilbertSchmidtNorm T := by
-  simpa only [euclideanBasisHilbertSchmidtNorm, add_apply, ← WithLp.toLp_add] using
-    (norm_add_le
-      (PiLp.toLp 2 (fun k : Fin n ↦ S (EuclideanSpace.basisFun (Fin n) ℝ k)))
-      (PiLp.toLp 2 (fun k : Fin n ↦ T (EuclideanSpace.basisFun (Fin n) ℝ k))))
+  change ‖WithLp.toLp 2 (fun k : Fin n ↦
+    (S + T) (EuclideanSpace.basisFun (Fin n) ℝ k))‖ ≤ _
+  rw [show (fun k : Fin n ↦ (S + T) (EuclideanSpace.basisFun (Fin n) ℝ k)) =
+      (fun k ↦ S (EuclideanSpace.basisFun (Fin n) ℝ k)) +
+        fun k ↦ T (EuclideanSpace.basisFun (Fin n) ℝ k) by rfl,
+    WithLp.toLp_add]
+  exact norm_add_le _ _
 
 /-- A coordinate Hilbert--Schmidt bound controls the value of a source map
 on every Euclidean input.  This is the finite Cauchy--Schwarz step used to
@@ -63,9 +69,7 @@ theorem norm_apply_le_norm_mul_euclideanBasisHilbertSchmidtNorm
       intro k _
       rw [sq_abs]]
     rw [EuclideanSpace.real_norm_sq_eq]
-    rfl
   have hhs_nonneg : 0 ≤ euclideanBasisHilbertSchmidtNorm T := by
-    unfold euclideanBasisHilbertSchmidtNorm
     exact norm_nonneg _
   rw [hrepresentation]
   calc
@@ -115,7 +119,7 @@ theorem euclideanBasisHilbertSchmidtNorm_sq_eq_sum_adjoint_apply
     {n : ℕ} {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [FiniteDimensional ℝ E] (T : InitialAmplitudeEuclideanSpace n →L[ℝ] E) :
     euclideanBasisHilbertSchmidtNorm T ^ 2 =
-      ∑ j : Fin (Module.finrank ℝ E), ‖T† (stdOrthonormalBasis ℝ E j)‖ ^ 2 := by
+      ∑ j : Fin (Module.finrank ℝ E), ‖(T†) (stdOrthonormalBasis ℝ E j)‖ ^ 2 := by
   calc
     euclideanBasisHilbertSchmidtNorm T ^ 2 =
         LinearMap.trace ℝ (InitialAmplitudeEuclideanSpace n)
@@ -125,14 +129,26 @@ theorem euclideanBasisHilbertSchmidtNorm_sq_eq_sum_adjoint_apply
             rw [LinearMap.trace_eq_sum_inner _ (EuclideanSpace.basisFun (Fin n) ℝ)]
             apply Finset.sum_congr rfl
             intro k _
-            rw [← ContinuousLinearMap.adjoint_inner_right, real_inner_self_eq_norm_sq]
+            simp only [LinearMap.comp_apply]
+            change inner ℝ (EuclideanSpace.basisFun (Fin n) ℝ k)
+              ((T†) (T (EuclideanSpace.basisFun (Fin n) ℝ k))) = _
+            simpa only [real_inner_self_eq_norm_sq] using
+              (ContinuousLinearMap.adjoint_inner_right T
+                (EuclideanSpace.basisFun (Fin n) ℝ k)
+                (T (EuclideanSpace.basisFun (Fin n) ℝ k)))
     _ = LinearMap.trace ℝ E (T.toLinearMap ∘ₗ (T†).toLinearMap) :=
       LinearMap.trace_comp_comm' T.toLinearMap (T†).toLinearMap
-    _ = ∑ j : Fin (Module.finrank ℝ E), ‖T† (stdOrthonormalBasis ℝ E j)‖ ^ 2 := by
+    _ = ∑ j : Fin (Module.finrank ℝ E), ‖(T†) (stdOrthonormalBasis ℝ E j)‖ ^ 2 := by
       rw [LinearMap.trace_eq_sum_inner _ (stdOrthonormalBasis ℝ E)]
       apply Finset.sum_congr rfl
       intro j _
-      rw [← ContinuousLinearMap.adjoint_inner_left, real_inner_self_eq_norm_sq]
+      simp only [LinearMap.comp_apply]
+      change inner ℝ (stdOrthonormalBasis ℝ E j)
+        (T ((T†) (stdOrthonormalBasis ℝ E j))) = _
+      simpa only [ContinuousLinearMap.adjoint_adjoint, real_inner_self_eq_norm_sq] using
+        (ContinuousLinearMap.adjoint_inner_right (T†)
+          (stdOrthonormalBasis ℝ E j)
+          ((T†) (stdOrthonormalBasis ℝ E j)))
 
 /-- Right composition by a pointwise norm contraction cannot increase the
 coordinate Hilbert--Schmidt norm.  Its proof moves to the finite range of
@@ -157,9 +173,9 @@ theorem euclideanBasisHilbertSchmidtNorm_comp_le_of_forall_norm_le
     simpa only [one_mul] using hQ x
   have hadjointNorm : ‖Q†‖ ≤ 1 := by
     simpa only [LinearIsometryEquiv.norm_map] using hnormQ
-  have hQadjoint (x : InitialAmplitudeEuclideanSpace n) : ‖Q† x‖ ≤ ‖x‖ := by
+  have hQadjoint (x : InitialAmplitudeEuclideanSpace n) : ‖(Q†) x‖ ≤ ‖x‖ := by
     calc
-      ‖Q† x‖ ≤ ‖Q†‖ * ‖x‖ := (Q†).le_opNorm _
+      ‖(Q†) x‖ ≤ ‖Q†‖ * ‖x‖ := (Q†).le_opNorm _
       _ ≤ 1 * ‖x‖ := mul_le_mul_of_nonneg_right hadjointNorm (norm_nonneg _)
       _ = ‖x‖ := one_mul _
   have hB : euclideanBasisHilbertSchmidtNorm (B.comp Q) ≤
@@ -169,14 +185,14 @@ theorem euclideanBasisHilbertSchmidtNorm_comp_le_of_forall_norm_le
         euclideanBasisHilbertSchmidtNorm_sq_eq_sum_adjoint_apply]
       calc
         ∑ j : Fin (Module.finrank ℝ A.range),
-            ‖(B.comp Q)† (stdOrthonormalBasis ℝ A.range j)‖ ^ 2 =
+            ‖((B.comp Q)†) (stdOrthonormalBasis ℝ A.range j)‖ ^ 2 =
             ∑ j : Fin (Module.finrank ℝ A.range),
-              ‖Q† (B† (stdOrthonormalBasis ℝ A.range j))‖ ^ 2 := by
+              ‖(Q†) ((B†) (stdOrthonormalBasis ℝ A.range j))‖ ^ 2 := by
                 apply Finset.sum_congr rfl
                 intro j _
-                rw [ContinuousLinearMap.adjoint_comp]
+                simp only [ContinuousLinearMap.adjoint_comp, ContinuousLinearMap.comp_apply]
         _ ≤ ∑ j : Fin (Module.finrank ℝ A.range),
-            ‖B† (stdOrthonormalBasis ℝ A.range j)‖ ^ 2 := by
+            ‖(B†) (stdOrthonormalBasis ℝ A.range j)‖ ^ 2 := by
               apply Finset.sum_le_sum
               intro j _
               exact (sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)).mpr (hQadjoint _)
@@ -205,9 +221,9 @@ theorem euclideanBasisHilbertSchmidtNorm_le_mul_sqrt_finrank_of_forall_norm_le
   have hadjointNorm : ‖T†‖ ≤ tau := by
     simpa only [LinearIsometryEquiv.norm_map] using hnorm
   have hpoint (j : Fin (Module.finrank ℝ E)) :
-      ‖T† (stdOrthonormalBasis ℝ E j)‖ ≤ tau := by
+      ‖(T†) (stdOrthonormalBasis ℝ E j)‖ ≤ tau := by
     calc
-      ‖T† (stdOrthonormalBasis ℝ E j)‖ ≤
+      ‖(T†) (stdOrthonormalBasis ℝ E j)‖ ≤
           ‖T†‖ * ‖stdOrthonormalBasis ℝ E j‖ := (T†).le_opNorm _
       _ = ‖T†‖ := by rw [(stdOrthonormalBasis ℝ E).norm_eq_one, mul_one]
       _ ≤ tau := hadjointNorm
@@ -215,13 +231,13 @@ theorem euclideanBasisHilbertSchmidtNorm_le_mul_sqrt_finrank_of_forall_norm_le
       (Module.finrank ℝ E : ℝ) * tau ^ 2 := by
     rw [euclideanBasisHilbertSchmidtNorm_sq_eq_sum_adjoint_apply]
     calc
-      ∑ j : Fin (Module.finrank ℝ E), ‖T† (stdOrthonormalBasis ℝ E j)‖ ^ 2 ≤
+      ∑ j : Fin (Module.finrank ℝ E), ‖(T†) (stdOrthonormalBasis ℝ E j)‖ ^ 2 ≤
           ∑ _j : Fin (Module.finrank ℝ E), tau ^ 2 := by
             apply Finset.sum_le_sum
             intro j _
             exact (sq_le_sq₀ (norm_nonneg _) htau).mpr (hpoint j)
       _ = (Module.finrank ℝ E : ℝ) * tau ^ 2 := by
-        simp only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
+        simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
   have htarget : (tau * Real.sqrt (Module.finrank ℝ E)) ^ 2 =
       (Module.finrank ℝ E : ℝ) * tau ^ 2 := by
     rw [mul_pow, Real.sq_sqrt (Nat.cast_nonneg _)]
@@ -254,16 +270,18 @@ theorem euclideanBasisHilbertSchmidtNorm_sourceCompression_comp_strictHighComple
     {n r M : ℕ} (e : NonAmplitudeEnvironment n r) (tau : ℝ) (htau : 0 ≤ tau) :
     euclideanBasisHilbertSchmidtNorm
       ((sourceShiftedLegendreL2HilbertEuclideanCompression e M).comp
-        (Matrix.toEuclideanCLM (sourceActualCompressionStrictHighComplementMatrix
+        (Matrix.toEuclideanCLM (n := Fin n) (𝕜 := ℝ)
+          (sourceActualCompressionStrictHighComplementMatrix
           (M := M) e tau))) ≤
       tau * Real.sqrt (((r + 1) * (M + 1) : ℕ) : ℝ) := by
   let _ : FiniteDimensional ℝ (shiftedLegendreL2HilbertSubspace r M) :=
     finiteDimensional_shiftedLegendreL2HilbertSubspace r M
   apply euclideanBasisHilbertSchmidtNorm_le_mul_sqrt_of_forall_norm_le _ htau
   · intro x
-    simpa only [ContinuousLinearMap.comp_apply,
-      Matrix.coe_toEuclideanCLM_eq_toEuclideanLin] using
-      (norm_sourceCompression_strictHighComplement_apply_le e tau htau x)
+    change ‖sourceShiftedLegendreL2HilbertEuclideanCompression e M
+      ((sourceActualCompressionStrictHighComplementMatrix (M := M) e tau).toEuclideanLin x)‖ ≤
+        tau * ‖x‖
+    exact norm_sourceCompression_strictHighComplement_apply_le e tau htau x
   · exact finrank_shiftedLegendreL2HilbertSubspace_le r M
 
 /-- An ambient compression tail plus the strict-complement spectral bound
@@ -276,10 +294,11 @@ theorem euclideanBasisHilbertSchmidtNorm_sourceInitialAmplitude_comp_strictHighC
         sourceShiftedLegendreL2HilbertEuclideanCompressionAmbient e M) ≤ rho) :
     euclideanBasisHilbertSchmidtNorm
       ((sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap e).comp
-        (Matrix.toEuclideanCLM (sourceActualCompressionStrictHighComplementMatrix
+        (Matrix.toEuclideanCLM (n := Fin n) (𝕜 := ℝ)
+          (sourceActualCompressionStrictHighComplementMatrix
           (M := M) e tau))) ≤
       rho + tau * Real.sqrt (((r + 1) * (M + 1) : ℕ) : ℝ) := by
-  let Q := Matrix.toEuclideanCLM
+  let Q := Matrix.toEuclideanCLM (n := Fin n) (𝕜 := ℝ)
     (sourceActualCompressionStrictHighComplementMatrix (M := M) e tau)
   let L := sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap e
   let C := sourceShiftedLegendreL2HilbertEuclideanCompression e M
@@ -289,8 +308,9 @@ theorem euclideanBasisHilbertSchmidtNorm_sourceInitialAmplitude_comp_strictHighC
     apply (euclideanBasisHilbertSchmidtNorm_comp_le_of_forall_norm_le
       (L - sourceShiftedLegendreL2HilbertEuclideanCompressionAmbient e M) Q _).trans hTail
     intro x
-    simpa only [Q, Matrix.coe_toEuclideanCLM_eq_toEuclideanLin] using
-      (norm_sourceActualCompressionStrictHighComplement_apply_le e tau x)
+    change ‖(sourceActualCompressionStrictHighComplementMatrix
+      (M := M) e tau).toEuclideanLin x‖ ≤ ‖x‖
+    exact norm_sourceActualCompressionStrictHighComplement_apply_le e tau x
   have hcompression :
       euclideanBasisHilbertSchmidtNorm
         ((sourceShiftedLegendreL2HilbertEuclideanCompressionAmbient e M).comp Q) ≤
@@ -303,7 +323,8 @@ theorem euclideanBasisHilbertSchmidtNorm_sourceInitialAmplitude_comp_strictHighC
   have hsplit : L.comp Q =
       (L - sourceShiftedLegendreL2HilbertEuclideanCompressionAmbient e M).comp Q +
         (sourceShiftedLegendreL2HilbertEuclideanCompressionAmbient e M).comp Q := by
-    ext x
+    apply ContinuousLinearMap.ext
+    intro x
     simp only [ContinuousLinearMap.comp_apply, sub_apply, add_apply]
     abel
   calc

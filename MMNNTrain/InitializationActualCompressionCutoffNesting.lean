@@ -254,6 +254,20 @@ theorem sourceActualCompressionCutoffBand_apply_eq_strictHighComplement_lowerCut
     LinearMap.sub_apply, LinearMap.id_apply,
     sourceActualCompressionStrictHighProjection_apply_lowerCutoffProjection_eq (M := M) e h]
 
+/-- The finite shifted-Legendre compression of the cutoff band costs at most
+the strict threshold times the exposed lower-cutoff amplitude. -/
+theorem norm_sourceCompression_cutoffBand_apply_le_tau_mul_lowerCutoff
+    {n r M : ℕ} (e : NonAmplitudeEnvironment n r) {a tau : ℝ} (htau : 0 ≤ tau)
+    (h : a ≤ tau ^ 2) (x : InitialAmplitudeEuclideanSpace n) :
+    ‖sourceShiftedLegendreL2HilbertEuclideanCompression e M
+        ((sourceShiftedLegendreHilbertOrthonormalCoordinateGramPositiveCutoffProjectionMatrix
+          (M := M) e a).toEuclideanLin x -
+          (sourceActualCompressionStrictHighProjectionMatrix (M := M) e tau).toEuclideanLin x)‖ ≤
+      tau * ‖(sourceShiftedLegendreHilbertOrthonormalCoordinateGramPositiveCutoffProjectionMatrix
+        (M := M) e a).toEuclideanLin x‖ := by
+  rw [sourceActualCompressionCutoffBand_apply_eq_strictHighComplement_lowerCutoff (M := M) e h]
+  exact norm_sourceCompression_strictHighComplement_apply_le e tau htau _
+
 /-- The lower-cutoff band costs no more source norm than the lower-cutoff
 amplitude itself. -/
 theorem norm_sourceActualCompressionCutoffBand_apply_le_lowerCutoff
