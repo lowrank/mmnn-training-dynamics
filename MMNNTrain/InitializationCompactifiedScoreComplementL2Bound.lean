@@ -32,7 +32,7 @@ theorem norm_initialHiddenKickResidualWeightedCompactifiedChordSectionL2_le_offs
   rw [hsection, hoffset]
   simpa only [Real.norm_eq_abs, abs_mul] using
     mul_le_of_le_one_right (abs_nonneg _)
-      (abs_innerKernelCompactifiedChord_le_one fixed hn x y z hfrequency)
+      (abs_innerKernelCompactifiedChord_le_one fixed hn hfrequency x y z)
 
 /-- The compactified source-linear response of a field is controlled by its
 source norm and the amplitude-free residual norm. -/
@@ -107,7 +107,8 @@ theorem abs_initialHiddenKickCompactifiedChordScore_add_sub_le_of_sourceL2_and_l
             (aHigh + aComplement) -
             initialHiddenKickCompactifiedChordQuadraticRemainder e fixed x y i aHigh| :=
       abs_add_le _ _
-    _ ≤ _ := add_le_add hlinear hquadratic
+    _ ≤ _ := by
+      simpa only [add_assoc] using add_le_add hlinear hquadratic
 
 end
 
