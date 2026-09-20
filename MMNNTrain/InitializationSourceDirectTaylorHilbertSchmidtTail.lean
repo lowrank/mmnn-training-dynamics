@@ -21,8 +21,8 @@ exactly one standardized concrete remainder column in every field component. -/
 theorem norm_sq_sourceInitialAmplitudeL2HilbertEuclidean_sub_directTaylorCompression_basisFun
     {n r : ℕ} (e : NonAmplitudeEnvironment n r) (M : ℕ) (k : Fin n) :
     ‖(sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap e -
-        (sourceInitialAmplitudeDirectTaylorL2HilbertEuclideanCompressionAmbient e M).
-          toContinuousLinearMap)
+        (sourceInitialAmplitudeDirectTaylorL2HilbertEuclideanCompressionAmbient
+          e M).toContinuousLinearMap)
         (EuclideanSpace.basisFun (Fin n) ℝ k)‖ ^ 2 =
       ∑ q, (|(Real.sqrt (n : ℝ))⁻¹| *
         ‖initialAmplitudeDirectTaylorRemainderL2 e q k M‖) ^ 2 := by
@@ -32,37 +32,22 @@ theorem norm_sq_sourceInitialAmplitudeL2HilbertEuclidean_sub_directTaylorCompres
     rfl
   have hfield :
       (sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap e -
-          (sourceInitialAmplitudeDirectTaylorL2HilbertEuclideanCompressionAmbient e M).
-            toContinuousLinearMap)
+          (sourceInitialAmplitudeDirectTaylorL2HilbertEuclideanCompressionAmbient
+            e M).toContinuousLinearMap)
           (EuclideanSpace.basisFun (Fin n) ℝ k) =
         WithLp.toLp 2 (fun q ↦ (Real.sqrt (n : ℝ))⁻¹ •
           initialAmplitudeDirectTaylorRemainderL2 e q k M) := by
-    rw [sub_apply,
-      sourceInitialAmplitudeL2HilbertEuclidean_sub_directTaylorCompression_eq_sum e M,
-      hcoordinate]
     apply PiLp.ext
     intro q
-    change (PiLp.projₗ (𝕜 := ℝ)
-      (β := fun _ : Option (Fin r) ↦ Lp ℝ 2 normalizedIntervalMeasure) 2 q)
-        (∑ q', shiftedLegendreHilbertSingleLinearMap q'
-          (∑ k', ((Real.sqrt (n : ℝ))⁻¹ * Pi.single k 1 k') •
-            initialAmplitudeDirectTaylorRemainderL2 e q' k' M)) = _
-    rw [map_sum, Finset.sum_eq_single q]
-    · rw [shiftedLegendreHilbertSingleLinearMap_apply]
-      change PiLp.single
-        (β := fun _ : Option (Fin r) ↦ Lp ℝ 2 normalizedIntervalMeasure) 2 q
-          (∑ k', ((Real.sqrt (n : ℝ))⁻¹ * Pi.single k 1 k') •
-            initialAmplitudeDirectTaylorRemainderL2 e q k' M) q = _
-      rw [PiLp.single_eq_same]
-      simp [Pi.single_apply]
-    · intro q' _ hq'
-      rw [shiftedLegendreHilbertSingleLinearMap_apply]
-      change PiLp.single
-        (β := fun _ : Option (Fin r) ↦ Lp ℝ 2 normalizedIntervalMeasure) 2 q'
-          (∑ k', ((Real.sqrt (n : ℝ))⁻¹ * Pi.single k 1 k') •
-            initialAmplitudeDirectTaylorRemainderL2 e q' k' M) q = 0
-      rw [PiLp.single_eq_of_ne 2 (Ne.symm hq')]
-    · simp
+    change (sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap e
+        (EuclideanSpace.basisFun (Fin n) ℝ k) -
+        sourceInitialAmplitudeDirectTaylorL2HilbertEuclideanCompressionAmbient e M
+          (EuclideanSpace.basisFun (Fin n) ℝ k)) q = _
+    rw [sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap_apply,
+      sourceInitialAmplitudeDirectTaylorL2HilbertEuclideanCompressionAmbient_apply,
+      sourceInitialAmplitudeDirectTaylorL2HilbertEuclideanCompression_apply, hcoordinate]
+    simpa [Pi.single_apply] using
+      sourceInitialAmplitudeL2Hilbert_sub_directTaylorCompression_apply e M (Pi.single k 1) q
   rw [hfield, PiLp.norm_sq_eq_of_L2]
   apply Finset.sum_congr rfl
   intro q _
@@ -74,15 +59,15 @@ theorem euclideanBasisHilbertSchmidtNorm_sourceInitialAmplitude_sub_directTaylor
     {n r : ℕ} (e : NonAmplitudeEnvironment n r) (M : ℕ) :
     euclideanBasisHilbertSchmidtNorm
       (sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap e -
-        (sourceInitialAmplitudeDirectTaylorL2HilbertEuclideanCompressionAmbient e M).
-          toContinuousLinearMap) ≤
+        (sourceInitialAmplitudeDirectTaylorL2HilbertEuclideanCompressionAmbient
+          e M).toContinuousLinearMap) ≤
       Real.sqrt (∑ q, ∑ k,
         (|(Real.sqrt (n : ℝ))⁻¹| *
           ‖initialAmplitudeDirectTaylorRemainderL2 e q k M‖) ^ 2) := by
   have hsq : euclideanBasisHilbertSchmidtNorm
       (sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap e -
-        (sourceInitialAmplitudeDirectTaylorL2HilbertEuclideanCompressionAmbient e M).
-          toContinuousLinearMap) ^ 2 =
+          (sourceInitialAmplitudeDirectTaylorL2HilbertEuclideanCompressionAmbient
+            e M).toContinuousLinearMap) ^ 2 =
       ∑ q, ∑ k,
         (|(Real.sqrt (n : ℝ))⁻¹| *
           ‖initialAmplitudeDirectTaylorRemainderL2 e q k M‖) ^ 2 := by
@@ -90,8 +75,8 @@ theorem euclideanBasisHilbertSchmidtNorm_sourceInitialAmplitude_sub_directTaylor
     calc
       ∑ k : Fin n,
           ‖(sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap e -
-              (sourceInitialAmplitudeDirectTaylorL2HilbertEuclideanCompressionAmbient e M).
-                toContinuousLinearMap)
+              (sourceInitialAmplitudeDirectTaylorL2HilbertEuclideanCompressionAmbient
+                e M).toContinuousLinearMap)
               (EuclideanSpace.basisFun (Fin n) ℝ k)‖ ^ 2 =
           ∑ k : Fin n, ∑ q,
             (|(Real.sqrt (n : ℝ))⁻¹| *
@@ -107,7 +92,7 @@ theorem euclideanBasisHilbertSchmidtNorm_sourceInitialAmplitude_sub_directTaylor
   apply le_of_sq_le_sq
   · rw [Real.sq_sqrt]
     · exact le_of_eq hsq
-    · exact Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
+    · exact Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
   · exact Real.sqrt_nonneg _
 
 /-- The shifted-Legendre compression is no worse in coordinate
@@ -119,8 +104,8 @@ theorem euclideanBasisHilbertSchmidtNorm_sourceInitialAmplitude_sub_compression_
         sourceShiftedLegendreL2HilbertEuclideanCompressionAmbient e M) ≤
       euclideanBasisHilbertSchmidtNorm
         (sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap e -
-          (sourceInitialAmplitudeDirectTaylorL2HilbertEuclideanCompressionAmbient e M).
-            toContinuousLinearMap) := by
+          (sourceInitialAmplitudeDirectTaylorL2HilbertEuclideanCompressionAmbient
+            e M).toContinuousLinearMap) := by
   apply le_of_sq_le_sq
   · rw [euclideanBasisHilbertSchmidtNorm_sq, euclideanBasisHilbertSchmidtNorm_sq]
     apply Finset.sum_le_sum
@@ -130,8 +115,8 @@ theorem euclideanBasisHilbertSchmidtNorm_sourceInitialAmplitude_sub_compression_
             sourceShiftedLegendreL2HilbertEuclideanCompressionAmbient e M)
             (EuclideanSpace.basisFun (Fin n) ℝ k)‖ ≤
           ‖(sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap e -
-              (sourceInitialAmplitudeDirectTaylorL2HilbertEuclideanCompressionAmbient e M).
-                toContinuousLinearMap)
+              (sourceInitialAmplitudeDirectTaylorL2HilbertEuclideanCompressionAmbient
+                e M).toContinuousLinearMap)
               (EuclideanSpace.basisFun (Fin n) ℝ k)‖ := by
       change ‖sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap e
           (EuclideanSpace.basisFun (Fin n) ℝ k) -
@@ -227,8 +212,8 @@ theorem euclideanBasisHilbertSchmidtNorm_sourceInitialAmplitude_sub_compression_
   exact
     (euclideanBasisHilbertSchmidtNorm_sourceInitialAmplitude_sub_compression_le_directTaylor
       e M).trans
-      ((euclideanBasisHilbertSchmidtNorm_sourceInitialAmplitude_sub_directTaylorCompression_le e M).
-        trans hroot)
+      ((euclideanBasisHilbertSchmidtNorm_sourceInitialAmplitude_sub_directTaylorCompression_le
+        e M).trans hroot)
 
 /-- The literal direct-Taylor remainder sum supplies the ambient tail needed
 by the strict actual-complement Hilbert--Schmidt reduction. -/
@@ -236,7 +221,8 @@ theorem sourceInitialAmplitude_comp_strictHighComplement_directTaylorRemainder_h
     {n r M : ℕ} (e : NonAmplitudeEnvironment n r) (tau : ℝ) (htau : 0 ≤ tau) :
     euclideanBasisHilbertSchmidtNorm
       ((sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap e).comp
-        (Matrix.toEuclideanCLM (sourceActualCompressionStrictHighComplementMatrix
+        (Matrix.toEuclideanCLM (n := Fin n) (𝕜 := ℝ)
+          (sourceActualCompressionStrictHighComplementMatrix
           (M := M) e tau))) ≤
       Real.sqrt (∑ q, ∑ k,
         (|(Real.sqrt (n : ℝ))⁻¹| *
@@ -256,7 +242,8 @@ theorem sourceInitialAmplitude_comp_strictHighComplement_H10Jet_hs_le
     (hM : 10 ≤ M) :
     euclideanBasisHilbertSchmidtNorm
       ((sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap e).comp
-        (Matrix.toEuclideanCLM (sourceActualCompressionStrictHighComplementMatrix
+        (Matrix.toEuclideanCLM (n := Fin n) (𝕜 := ℝ)
+          (sourceActualCompressionStrictHighComplementMatrix
           (M := M) e tau))) ≤
       sourceInitialAmplitudeDirectTaylorRemainderH10JetHSNorm
         (decodeInitialization (nonAmplitudeEnvironmentLift n r e)).1

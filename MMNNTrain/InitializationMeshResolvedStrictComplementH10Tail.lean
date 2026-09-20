@@ -27,7 +27,8 @@ theorem meshResolvedFeatureGoodEvent_strictHighComplement_hs_le
     euclideanBasisHilbertSchmidtNorm
       ((sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap
         (nonAmplitudeEnvironmentTuple n r z)).comp
-        (Matrix.toEuclideanCLM (sourceActualCompressionStrictHighComplementMatrix
+        (Matrix.toEuclideanCLM (n := Fin n) (𝕜 := ℝ)
+          (sourceActualCompressionStrictHighComplementMatrix
           (M := M) (nonAmplitudeEnvironmentTuple n r z) tau))) ≤
       ((2 : ℝ)⁻¹) ^ (M + 1) *
         (√(11 : ℝ) * Real.exp (Real.pi + meshError + D) *
@@ -41,7 +42,7 @@ theorem meshResolvedFeatureGoodEvent_strictHighComplement_hs_le
     initializationComplexDiskLatticeFullHiddenOuterFeatureGoodEvent_sourceInitialAmplitudeDirectTaylorRemainderH10JetHSNorm_le_of_complex
       N nodeBound energyBound biasBound meshError W z hN hz M hM
   exact hstrict.trans
-    (add_le_add_right
+    (add_le_add_left
       (hfield.trans
         (initializationComplexDiskLatticeFullHiddenOuterFeatureCauchySourceInitialAmplitudeDirectTaylorRemainderH10EnvelopeHSNorm_le_explicit_of_meshResolution
           n r N energyBound meshError W D M hn hM hW hresolution)) _)
@@ -62,12 +63,13 @@ theorem meshResolvedFeatureGoodEvent_strictHighComplement_hs_le_of_degreeCertifi
     euclideanBasisHilbertSchmidtNorm
       ((sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap
         (nonAmplitudeEnvironmentTuple n r z)).comp
-        (Matrix.toEuclideanCLM (sourceActualCompressionStrictHighComplementMatrix
+        (Matrix.toEuclideanCLM (n := Fin n) (𝕜 := ℝ)
+          (sourceActualCompressionStrictHighComplementMatrix
           (M := M) (nonAmplitudeEnvironmentTuple n r z) tau))) ≤
       tolerance + tau * Real.sqrt (((r + 1) * (M + 1) : ℕ) : ℝ) :=
   (meshResolvedFeatureGoodEvent_strictHighComplement_hs_le
     N nodeBound energyBound biasBound meshError W D tau z hN hz hn hW htau hcertificate.1
-    hresolution).trans (add_le_add_right hcertificate.2 _)
+    hresolution).trans (add_le_add_left hcertificate.2 _)
 
 end
 

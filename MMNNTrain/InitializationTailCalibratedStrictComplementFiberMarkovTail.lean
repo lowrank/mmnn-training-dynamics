@@ -97,13 +97,13 @@ theorem
     D tau tolerance z high
     (initializationComplexDiskLatticeFullHiddenOuterFeatureMeshResolutionChoice_pos n r
       (complexDiskLatticeEnergyThreshold n r (δ / 2))
-      (initializationComplexDiskLatticeFullHiddenOuterFeatureOuterWeightTailThreshold n r δ))
+      (initializationComplexDiskLatticeFullHiddenOuterFeatureOuterWeightTailThreshold n r δ) D)
     hz hn htau
   · exact initializationComplexDiskLatticeFullHiddenOuterFeatureMeshResolution_of_choice
       n r
       (complexDiskLatticeEnergyThreshold n r (δ / 2))
       (initializationComplexDiskLatticeFullHiddenOuterFeatureOuterWeightTailThreshold n r δ)
-      (Real.sqrt_nonneg _) hD
+      D (Real.sqrt_nonneg _) hD
   · exact hcertificate
   · exact hradius
 
