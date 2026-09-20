@@ -3,6 +3,7 @@ import MMNNTrain.InitializationSourceHilbertJointMeasurability
 import MMNNTrain.InitializationSourceOutputConditionalTail
 import MMNNTrain.InitializationParametricConditionalLaw
 import MMNNTrain.ConditionalKernelTailIntegrationOnEvent
+import Mathlib.Analysis.Normed.Lp.PiLp
 
 /-!
 The strict-high source tail from the full source and strict-complement tails.
@@ -19,6 +20,25 @@ open MeasureTheory ProbabilityTheory Set
 open scoped ENNReal
 
 noncomputable section
+
+private instance : IsFiniteMeasure normalizedIntervalMeasure := ⟨by
+  rw [normalizedIntervalMeasure_univ]
+  norm_num⟩
+
+private instance : Fact (1 ≤ (2 : ℝ≥0∞)) := ⟨by norm_num⟩
+
+private instance : Fact ((2 : ℝ≥0∞) ≠ ∞) := ⟨by norm_num⟩
+
+private instance : MeasurableSpace (Lp ℝ 2 normalizedIntervalMeasure) :=
+  borel (Lp ℝ 2 normalizedIntervalMeasure)
+
+private instance : BorelSpace (Lp ℝ 2 normalizedIntervalMeasure) := ⟨rfl⟩
+
+private instance : SecondCountableTopology (Lp ℝ 2 normalizedIntervalMeasure) := by
+  infer_instance
+
+private instance {r : ℕ} : SecondCountableTopology (InitialAmplitudeL2HilbertField r) := by
+  infer_instance
 
 /-- The literal strict-high source-field upper-tail event. -/
 def initializationActualStrictHighSourceTailEvent
@@ -57,6 +77,13 @@ def initializationSourceInitialAmplitudeL2HilbertTailEvent
     (nonAmplitudeEnvironmentTuple n r z)
     (initializationStandardizedOutputAmplitudeEuclideanVector n r z)‖}
 
+/-- The environment event on which the full source map has controlled
+coordinate Hilbert--Schmidt mass. -/
+def initializationSourceInitialAmplitudeL2HilbertHSEvent
+    (n r : ℕ) (rho : ℝ) : Set (NonAmplitudeEnvironment n r) :=
+  {e | euclideanBasisHilbertSchmidtNorm
+    (sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap e) ≤ rho}
+
 private theorem measurable_nonAmplitudeEnvironmentTuple_sourceHilbertTail
     (n r : ℕ) :
     Measurable (nonAmplitudeEnvironmentTuple n r) := by
@@ -74,6 +101,28 @@ private theorem measurable_standardizedAmplitudeEuclidean_sourceHilbertTail
     (initialAmplitudeStandardizationContinuousLinearMap n).continuous.measurable.comp hphysical
   exact (EuclideanSpace.equiv (Fin n) ℝ).symm.toContinuousLinearMap.continuous.measurable.comp
     hstandardized
+
+private theorem measurable_euclideanBasisHilbertSchmidtNorm_sourceInitialAmplitude
+    {n r : ℕ} :
+    Measurable (fun e : NonAmplitudeEnvironment n r ↦
+      euclideanBasisHilbertSchmidtNorm
+        (sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap e)) := by
+  unfold euclideanBasisHilbertSchmidtNorm
+  apply continuous_norm.measurable.comp
+  apply (PiLp.continuous_toLp (2 : ℝ≥0∞)
+    (fun _ : Fin n ↦ InitialAmplitudeL2HilbertField r)).measurable.comp
+  refine measurable_pi_lambda _ ?_
+  intro k
+  exact measurable_sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap_basisFun k
+
+/-- The full source Hilbert--Schmidt environment event is measurable. -/
+theorem measurableSet_initializationSourceInitialAmplitudeL2HilbertHSEvent
+    (n r : ℕ) (rho : ℝ) :
+    MeasurableSet (initializationSourceInitialAmplitudeL2HilbertHSEvent n r rho) := by
+  unfold initializationSourceInitialAmplitudeL2HilbertHSEvent
+  exact measurableSet_le
+    (measurable_euclideanBasisHilbertSchmidtNorm_sourceInitialAmplitude (n := n) (r := r))
+    measurable_const
 
 /-- The full source-field upper-tail event is measurable. -/
 theorem measurableSet_initializationSourceInitialAmplitudeL2HilbertTailEvent
@@ -161,6 +210,22 @@ theorem measure_initializationSourceInitialAmplitudeL2HilbertTailEvent_le_of_hsE
     HasCondDistrib.measure_preimage_le_measure_map_compl_add_of_forall_on hconditional hE hB hkernel
   change μ (Y ⁻¹' B) ≤ μ.map X Eᶜ + c
   exact hmeasure
+
+/-- The full source-field tail is controlled by the complement of its
+canonical Hilbert--Schmidt environment event and the fiber Markov charge. -/
+theorem measure_initializationSourceInitialAmplitudeL2HilbertTailEvent_le_of_HSEvent
+    {n r : ℕ} (hn : n ≠ 0) (rho : ℝ) {radius : ℝ} (hradius : 0 < radius) :
+    (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+      (initializationSourceInitialAmplitudeL2HilbertTailEvent n r radius) ≤
+      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).map
+        (nonAmplitudeEnvironmentTuple n r)
+        (initializationSourceInitialAmplitudeL2HilbertHSEvent n r rho)ᶜ +
+        ENNReal.ofReal ((1 / 3 : ℝ) * rho ^ 2 / radius ^ 2) := by
+  apply measure_initializationSourceInitialAmplitudeL2HilbertTailEvent_le_of_hsEvent
+    hn rho hradius (initializationSourceInitialAmplitudeL2HilbertHSEvent n r rho)
+  · exact measurableSet_initializationSourceInitialAmplitudeL2HilbertHSEvent n r rho
+  · intro e he
+    exact he
 
 /-- The actual strict-high source field is at most the sum of the full source
 field and the strict-complement source field. -/
