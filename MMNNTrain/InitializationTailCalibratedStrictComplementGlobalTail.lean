@@ -86,14 +86,14 @@ theorem initializationComplexDiskLatticeFullHiddenOuterFeature_generalDelta_glob
     D tau tolerance
   · exact initializationComplexDiskLatticeFullHiddenOuterFeatureMeshResolutionChoice_pos n r
       (complexDiskLatticeEnergyThreshold n r (δ / 2))
-      (initializationComplexDiskLatticeFullHiddenOuterFeatureOuterWeightTailThreshold n r δ)
+      (initializationComplexDiskLatticeFullHiddenOuterFeatureOuterWeightTailThreshold n r δ) D
   · exact hn
   · exact htau
   · exact initializationComplexDiskLatticeFullHiddenOuterFeatureMeshResolution_of_choice
       n r
       (complexDiskLatticeEnergyThreshold n r (δ / 2))
       (initializationComplexDiskLatticeFullHiddenOuterFeatureOuterWeightTailThreshold n r δ)
-      (Real.sqrt_nonneg _) hD
+      D (Real.sqrt_nonneg _) hD
   · exact hcertificate
   · exact hradius
 
@@ -121,7 +121,7 @@ theorem measure_initializationActualStrictComplementSourceTailEvent_le_of_tailCa
           (initializationComplexDiskLatticeFullHiddenOuterFeatureTailCalibratedEvent n r N δ)ᶜ +
           charge := htail
     _ ≤ ENNReal.ofReal b + charge :=
-      add_le_add_right
+      add_le_add_left
         (measure_compl_le_of_measureReal_lower
           (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
           (initializationComplexDiskLatticeFullHiddenOuterFeatureTailCalibratedEvent n r N δ)
