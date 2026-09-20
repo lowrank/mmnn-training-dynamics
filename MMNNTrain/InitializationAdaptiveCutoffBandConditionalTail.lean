@@ -1,5 +1,6 @@
 import MMNNTrain.ConditionalKernelTailIntegrationOnEvent
 import MMNNTrain.InitializationAdaptiveCutoffBandConditionalLaw
+import MMNNTrain.InitializationStrictComplementHilbertSchmidtReduction
 
 /-!
 Good-event transport for the continuous cutoff-band reference field.
@@ -15,6 +16,30 @@ open MeasureTheory ProbabilityTheory
 open scoped ENNReal
 
 noncomputable section
+
+/-- The linear cutoff-band reference map on a fixed lower-cutoff fiber. -/
+noncomputable def initializationAdaptiveCutoffBandCoreLinearMap
+    {n r M : ℕ} {target : RealTrigPolynomial} {eta tau mu : ℝ} {hmu : 0 < mu}
+    {shell : Set (InitializationCoordinate n r → ℝ)} {dimensionBound covarianceError : ℝ}
+    (condition : InitializationPostFirstKickStrictReferenceCondition
+      (n := n) (r := r) target eta M tau mu hmu shell dimensionBound covarianceError)
+    (x : NonAmplitudeEnvironment n r × InitialAmplitudeEuclideanSpace n) :
+    InitialAmplitudeEuclideanSpace n →L[ℝ] Lp ℝ 2 normalizedIntervalMeasure :=
+  condition.referenceFeatureMap x.1 x.2 -
+    condition.referenceFeatureMap x.1
+      ((sourceActualCompressionStrictHighProjectionMatrix (M := M) x.1 tau).toEuclideanLin x.2)
+
+/-- The HS good event sufficient for a cutoff-band conditional Markov tail. -/
+def initializationAdaptiveCutoffBandCoreHSEvent
+    {n r M : ℕ} {target : RealTrigPolynomial} {eta tau mu : ℝ} {hmu : 0 < mu}
+    {shell : Set (InitializationCoordinate n r → ℝ)} {dimensionBound covarianceError : ℝ}
+    (condition : InitializationPostFirstKickStrictReferenceCondition
+      (n := n) (r := r) target eta M tau mu hmu shell dimensionBound covarianceError)
+    (sigma rho : ℝ) : Set (NonAmplitudeEnvironment n r × InitialAmplitudeEuclideanSpace n) :=
+  {x | euclideanBasisHilbertSchmidtNorm
+    ((initializationAdaptiveCutoffBandCoreLinearMap condition x).comp
+      (Matrix.toEuclideanCLM (n := Fin n) (𝕜 := ℝ)
+        (sourceActualCompressionStrictHighComplementMatrix (M := M) x.1 sigma))) ≤ rho}
 
 /-- A fiberwise cutoff-band tail on a measurable lower-cutoff good event
 transports to the literal initialization law. -/
