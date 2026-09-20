@@ -1,6 +1,7 @@
 import MMNNTrain.InitializationHiddenQuadraticRankCertificateCandidate
 import MMNNTrain.InitializationOuterFeatureMatrixFiberFiveCentered
 import MMNNTrain.InitializationParametricConditionalLaw
+import MMNNTrain.FiniteMatrixGramProjector
 import Mathlib.Analysis.Matrix.MeasurableSpace
 
 /-!
@@ -304,6 +305,20 @@ def outerFeatureMatrixFiberInitialHiddenKickPointScoreLinearizationRowGramUncurr
   fun p ↦ outerFeatureMatrixFiberInitialHiddenKickPointScoreLinearizationRowGram
     p.1 target fixed x a p.2
 
+/-- The uncurried row Gram is the matrix product of the coefficient matrix
+and its transpose. -/
+theorem outerFeatureMatrixFiberInitialHiddenKickPointScoreLinearizationRowGramUncurry_eq
+    {n r : ℕ} (target : ℝ → ℝ) (fixed : FixedParameters n r) (x : Fin 5 → ℝ)
+    (a : Fin 5 → Fin r) :
+    outerFeatureMatrixFiberInitialHiddenKickPointScoreLinearizationRowGramUncurry
+        (n := n) (r := r) target fixed x a =
+      fun p ↦
+        outerFeatureMatrixFiberInitialHiddenKickPointScoreLinearizationMatrix
+          p.1 target fixed x a p.2 *
+          (outerFeatureMatrixFiberInitialHiddenKickPointScoreLinearizationMatrix
+            p.1 target fixed x a p.2).transpose := by
+  rfl
+
 /-- The complete-row point-kernel row Gram is jointly measurable. -/
 theorem measurable_outerFeatureMatrixFiberInitialHiddenKickPointScoreLinearizationRowGramUncurry
     {n r : ℕ}
@@ -320,15 +335,8 @@ theorem measurable_outerFeatureMatrixFiberInitialHiddenKickPointScoreLinearizati
       M p.1 target fixed x a p.2) :=
     measurable_uncurry_outerFeatureMatrixFiberInitialHiddenKickPointScoreLinearizationMatrix
       target fixed x a htarget
-  unfold outerFeatureMatrixFiberInitialHiddenKickPointScoreLinearizationRowGramUncurry
-    outerFeatureMatrixFiberInitialHiddenKickPointScoreLinearizationRowGram
-  refine measurable_pi_lambda _ fun i ↦ measurable_pi_lambda _ fun j ↦ ?_
-  change Measurable (fun p ↦ ∑ k, M p.1 target fixed x a p.2 i k *
-    M p.1 target fixed x a p.2 j k)
-  apply Finset.measurable_sum
-  intro k _
-  exact (((measurable_pi_apply k).comp ((measurable_pi_apply i).comp hM)).mul
-    ((measurable_pi_apply k).comp ((measurable_pi_apply j).comp hM)))
+  rw [outerFeatureMatrixFiberInitialHiddenKickPointScoreLinearizationRowGramUncurry_eq]
+  exact Measurable.matrix_mul _ _ hM (Measurable.matrix_transpose _ hM)
 
 /-- The exact complete-row product conditional kernel of the literal
 point-kernel hidden-score row Gram. -/
