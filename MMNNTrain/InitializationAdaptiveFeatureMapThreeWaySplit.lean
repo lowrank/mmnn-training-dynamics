@@ -16,6 +16,8 @@ conditional-Gaussian estimates separately.
 
 namespace MMNNTrain
 
+open MeasureTheory
+
 noncomputable section
 
 /-- Freezing both the high and small source components gives the intermediate
@@ -79,9 +81,9 @@ theorem initializationPostFirstKickStrictFrozenHighSample_eq_self
   have hsqrt : Real.sqrt (n : ℝ) ≠ 0 := ne_of_gt (Real.sqrt_pos.2 hpos)
   have hphysical : (Real.sqrt (n : ℝ))⁻¹ • EuclideanSpace.equiv (Fin n) ℝ xi = a := by
     dsimp only [xi, a]
-    rw [initializationStandardizedOutputAmplitudeEuclideanVector,
-      (EuclideanSpace.equiv (Fin n) ℝ).apply_symm_apply]
-    simp [initialAmplitudeStandardizationContinuousLinearMap, smul_smul, hsqrt]
+    rw [initializationStandardizedOutputAmplitudeEuclideanVector_eq_sqrt_smul,
+      (EuclideanSpace.equiv (Fin n) ℝ).apply_symm_apply, smul_smul,
+      inv_mul_cancel₀ hsqrt, one_smul]
   have hreconstruct : nonAmplitudeEnvironmentAmplitudeLift n r e a = z := by
     simpa only [e, a] using nonAmplitudeEnvironmentAmplitudeLift_reconstruct z
   change nonAmplitudeEnvironmentAmplitudeLift n r e
@@ -153,7 +155,12 @@ theorem norm_featureMap_sub_reference_apply_threeWay_split_le
     _ ≤ (‖(intermediate - reference) (high + small)‖ +
           ‖(intermediate - reference) negligible‖) +
           ‖(actual - intermediate) amplitude‖ :=
-      add_le_add_right (norm_add_le _ _) _
+      by
+        have hnorm : ‖(intermediate - reference) (high + small) +
+            (intermediate - reference) negligible‖ ≤
+            ‖(intermediate - reference) (high + small)‖ +
+              ‖(intermediate - reference) negligible‖ := norm_add_le _ _
+        linarith
     _ = _ := by ring
 
 /-- The literal post-kick feature-map discrepancy has the manuscript's
@@ -272,6 +279,9 @@ theorem postKickHighSmallFeatureMapHS_sub_candidate_le
           (etaKick n r expansion) e high) ≤
       L * (Real.sqrt (r : ℝ) * |expansion| * (2 * E * (D + 2 * H + E))) := by
   let z := initializationPostFirstKickStrictFrozenHighSample e (high + small)
+  have henv : nonAmplitudeEnvironmentTuple n r z = e := by
+    dsimp only [z]
+    exact nonAmplitudeEnvironmentTuple_postFirstKickStrictFrozenHighSample e (high + small)
   have hsplit : high + small =
       initializationStandardizedOutputAmplitudeEuclideanVector n r z := by
     dsimp only [z]
@@ -288,12 +298,18 @@ theorem postKickHighSmallFeatureMapHS_sub_candidate_le
         nonAmplitudeEnvironmentTuple_postFirstKickStrictFrozenHighSample] using hE)
       hL
       (by simpa only [z] using hrow)
-  rw [initializationPostFirstKickOutputFeatureEuclideanSynthesis_eq_fullFrozenCandidate
-    target hn (etaKick n r expansion) z] at hgeneric
-  simpa only [z, initializationPostFirstKickHighSmallFeatureMap,
-    nonAmplitudeEnvironmentTuple_postFirstKickStrictFrozenHighSample,
-    initializationStandardizedOutputAmplitudeEuclideanVector_postFirstKickStrictFrozenHighSample]
-    using hgeneric
+  have hactual : initializationPostFirstKickOutputFeatureEuclideanSynthesis target
+      (etaKick n r expansion) z =
+      initializationPostFirstKickStrictReferenceCandidateFeatureMap target
+        (etaKick n r expansion) e (high + small) := by
+    rw [initializationPostFirstKickOutputFeatureEuclideanSynthesis_eq_fullFrozenCandidate
+      target hn (etaKick n r expansion) z, henv, ← hsplit]
+  change euclideanBasisHilbertSchmidtNorm
+      (initializationPostFirstKickStrictReferenceCandidateFeatureMap target
+        (etaKick n r expansion) e (high + small) -
+        initializationPostFirstKickStrictReferenceCandidateFeatureMap target
+          (etaKick n r expansion) e high) ≤ _
+  rwa [hactual, henv] at hgeneric
 
 /-- Hilbert--Schmidt control of the high-plus-small/reference map difference
 immediately controls the first adaptive field. -/
@@ -405,7 +421,7 @@ theorem initializationStandardizedOutputAmplitude_sourceThreshold_threeWay_split
         (initializationStandardizedOutputAmplitudeEuclideanVector n r z) +
       sourceSmallSingularProjection (nonAmplitudeEnvironmentTuple n r z) M tau
         (initializationStandardizedOutputAmplitudeEuclideanVector n r z) +
-        sourceNullSingularProjection (nonAmplitudeEnvironmentTuple n r z)
+        sourceNullSingularProjection (nonAmplitudeEnvironmentTuple n r z) M
           (initializationStandardizedOutputAmplitudeEuclideanVector n r z) =
       initializationStandardizedOutputAmplitudeEuclideanVector n r z := by
   have hsum := congrArg (fun T : InitialAmplitudeEuclideanSpace n →L[ℝ]
@@ -470,7 +486,7 @@ theorem initializationPostFirstKickOutputFeature_sub_sourceHigh_apply_sourceThre
       (initializationStandardizedOutputAmplitudeEuclideanVector n r z))
     (sourceNullSingularProjection (nonAmplitudeEnvironmentTuple n r z) M
       (initializationStandardizedOutputAmplitudeEuclideanVector n r z))
-    (initializationStandardizedOutputAmplitude_sourceThreshold_threeWay_split M tau z htau)
+    (initializationStandardizedOutputAmplitude_sourceThreshold_threeWay_split M tau z htau).symm
 
 end
 
