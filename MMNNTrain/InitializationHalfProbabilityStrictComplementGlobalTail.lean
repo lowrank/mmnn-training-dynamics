@@ -45,6 +45,7 @@ theorem halfProbability_logDegree_strictComplement_globalMarkovTail
           simpa only [
             InitializationComplexDiskLatticeFullHiddenOuterFeatureGeneralDeltaDegreeCertificate,
             halfProbabilityStrictTailDegree,
+            initializationComplexDiskLatticeFullHiddenOuterFeatureHalfProbabilityLogDegree,
             N
           ]
             using
