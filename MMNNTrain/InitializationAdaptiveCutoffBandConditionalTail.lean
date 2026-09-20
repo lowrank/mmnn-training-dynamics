@@ -41,6 +41,19 @@ def initializationAdaptiveCutoffBandCoreHSEvent
       (Matrix.toEuclideanCLM (n := Fin n) (𝕜 := ℝ)
         (sourceActualCompressionStrictHighComplementMatrix (M := M) x.1 sigma))) ≤ rho}
 
+/-- The same HS condition in finite squared-column form.  This presentation
+is the economical route for event measurability: it needs only finitely many
+real-valued core-field norms. -/
+def initializationAdaptiveCutoffBandCoreHSSquaredEvent
+    {n r M : ℕ} {target : RealTrigPolynomial} {eta tau mu : ℝ} {hmu : 0 < mu}
+    {shell : Set (InitializationCoordinate n r → ℝ)} {dimensionBound covarianceError : ℝ}
+    (condition : InitializationPostFirstKickStrictReferenceCondition
+      (n := n) (r := r) target eta M tau mu hmu shell dimensionBound covarianceError)
+    (sigma rho : ℝ) : Set (NonAmplitudeEnvironment n r × InitialAmplitudeEuclideanSpace n) :=
+  {x | ∑ k : Fin n, ‖initializationAdaptiveCutoffBandCoreMap condition
+    (x, (sourceActualCompressionStrictHighComplementMatrix (M := M) x.1 sigma).toEuclideanLin
+      (EuclideanSpace.basisFun (Fin n) ℝ k))‖ ^ 2 ≤ rho ^ 2}
+
 /-- A fiberwise cutoff-band tail on a measurable lower-cutoff good event
 transports to the literal initialization law. -/
 theorem measure_initializationAdaptiveCutoffBandCoreField_norm_ge_le_of_kernel_on
