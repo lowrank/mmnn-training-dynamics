@@ -68,6 +68,7 @@ theorem
           simpa only [
             InitializationComplexDiskLatticeFullHiddenOuterFeatureGeneralDeltaDegreeCertificate,
             halfProbabilityStrictTailDegree,
+            initializationComplexDiskLatticeFullHiddenOuterFeatureHalfProbabilityLogDegree,
             N
           ]
             using
