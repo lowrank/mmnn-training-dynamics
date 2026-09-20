@@ -20,7 +20,7 @@ noncomputable section
 /-- A fixed continuous real target as an element of normalized `L²`. -/
 def continuousTargetL2 (target : ℝ → ℝ) (htarget : Continuous target) :
     Lp ℝ 2 normalizedIntervalMeasure :=
-  (by
+  (show MemLp target 2 normalizedIntervalMeasure by
     rw [memLp_two_iff_integrable_sq htarget.aestronglyMeasurable]
     rw [normalizedIntervalMeasure]
     exact (htarget.pow 2).integrableOn_Icc.smul_measure (by norm_num)).toLp target
@@ -29,7 +29,7 @@ def continuousTargetL2 (target : ℝ → ℝ) (htarget : Continuous target) :
 an almost-everywhere representative. -/
 theorem continuousTargetL2_coeFn_ae (target : ℝ → ℝ) (htarget : Continuous target) :
     continuousTargetL2 target htarget =ᵐ[normalizedIntervalMeasure] target :=
-  (by
+  (show MemLp target 2 normalizedIntervalMeasure by
     rw [memLp_two_iff_integrable_sq htarget.aestronglyMeasurable]
     rw [normalizedIntervalMeasure]
     exact (htarget.pow 2).integrableOn_Icc.smul_measure (by norm_num)).coeFn_toLp
@@ -50,9 +50,29 @@ theorem initialResidualOffsetL2_eq_bias_smul_sub_continuousTargetL2
     Lp.coeFn_sub (initialOutputBiasFromEnvironment e • RealTrigPolynomial.oneL2)
       (continuousTargetL2 target htarget),
     Lp.coeFn_smul (initialOutputBiasFromEnvironment e) RealTrigPolynomial.oneL2, hone,
-    continuousTargetL2_coeFn_ae target htarget] with x hleft hsub hsmul hone htarget
-  rw [hleft, hsub, hsmul, hone, htarget]
-  rfl
+    continuousTargetL2_coeFn_ae target htarget] with x hleft hsub hsmul hone htargetx
+  calc
+    initialResidualOffsetL2 e target htarget x = initialResidualOffset e target x := hleft
+    _ = initialOutputBiasFromEnvironment e - target x := rfl
+    _ = (initialOutputBiasFromEnvironment e •
+        (RealTrigPolynomial.oneL2 : ℝ → ℝ)) x -
+        (continuousTargetL2 target htarget : ℝ → ℝ) x := by
+      rw [htargetx]
+      change initialOutputBiasFromEnvironment e - target x =
+        initialOutputBiasFromEnvironment e *
+          (RealTrigPolynomial.oneL2 : ℝ → ℝ) x - target x
+      rw [hone]
+      ring
+    _ = ((initialOutputBiasFromEnvironment e • RealTrigPolynomial.oneL2 :
+        Lp ℝ 2 normalizedIntervalMeasure) - continuousTargetL2 target htarget) x := by
+      rw [hsub]
+      change (initialOutputBiasFromEnvironment e •
+          (RealTrigPolynomial.oneL2 : ℝ → ℝ)) x -
+          (continuousTargetL2 target htarget : ℝ → ℝ) x =
+        (initialOutputBiasFromEnvironment e • RealTrigPolynomial.oneL2 :
+          Lp ℝ 2 normalizedIntervalMeasure) x -
+          (continuousTargetL2 target htarget : ℝ → ℝ) x
+      rw [hsmul]
 
 /-- The norm of the amplitude-free initial residual offset is measurable in
 the non-amplitude environment. -/
@@ -67,8 +87,8 @@ theorem measurable_initialResidualOffsetL2_norm
     funext e
     rw [initialResidualOffsetL2_eq_bias_smul_sub_continuousTargetL2]]
   exact
-    ((measurable_initialOutputBiasFromEnvironment.smul_const RealTrigPolynomial.oneL2).sub
-      measurable_const).norm
+    (((continuous_id.smul continuous_const).sub continuous_const).norm.measurable.comp
+      measurable_initialOutputBiasFromEnvironment)
 
 /-- The affine residual offset is controlled by the absolute output bias and
 the fixed target's normalized `L²` norm. -/
@@ -88,9 +108,9 @@ theorem norm_initialResidualOffsetL2_le_abs_bias_add_target
       rw [norm_smul, Real.norm_eq_abs]
     _ ≤ |initialOutputBiasFromEnvironment e| * 1 +
         ‖continuousTargetL2 target htarget‖ :=
-      add_le_add_right
+      add_le_add
         (mul_le_mul_of_nonneg_left RealTrigPolynomial.norm_oneL2_le_one
-          (abs_nonneg _)) _
+          (abs_nonneg _)) le_rfl
     _ = |initialOutputBiasFromEnvironment e| + ‖continuousTargetL2 target htarget‖ := by
       ring
 
@@ -102,7 +122,7 @@ theorem norm_initialResidualOffsetL2_le_of_abs_bias_le
     ‖initialResidualOffsetL2 e target htarget‖ ≤
       B + ‖continuousTargetL2 target htarget‖ :=
   (norm_initialResidualOffsetL2_le_abs_bias_add_target e target htarget).trans
-    (add_le_add_right hB _)
+    (add_le_add hB le_rfl)
 
 end
 

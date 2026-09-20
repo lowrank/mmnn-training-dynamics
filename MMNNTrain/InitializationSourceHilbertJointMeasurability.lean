@@ -1,4 +1,5 @@
 import MMNNTrain.InitializationSourceHilbertBasisMeasurability
+import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
 
 /-!
 Joint measurability of the actual normalized source Hilbert map in its
@@ -9,8 +10,28 @@ Euclidean basis reduces this to the already measurable source columns.
 namespace MMNNTrain
 
 open MeasureTheory ProbabilityTheory
+open scoped ENNReal
 
 noncomputable section
+
+private instance : IsFiniteMeasure normalizedIntervalMeasure := ⟨by
+  rw [normalizedIntervalMeasure_univ]
+  norm_num⟩
+
+private instance : Fact (1 ≤ (2 : ℝ≥0∞)) := ⟨by norm_num⟩
+
+private instance : Fact ((2 : ℝ≥0∞) ≠ ∞) := ⟨by norm_num⟩
+
+private instance : MeasurableSpace (Lp ℝ 2 normalizedIntervalMeasure) :=
+  borel (Lp ℝ 2 normalizedIntervalMeasure)
+
+private instance : BorelSpace (Lp ℝ 2 normalizedIntervalMeasure) := ⟨rfl⟩
+
+private instance : SecondCountableTopology (Lp ℝ 2 normalizedIntervalMeasure) := by
+  infer_instance
+
+private instance {r : ℕ} : SecondCountableTopology (InitialAmplitudeL2HilbertField r) := by
+  infer_instance
 
 /-- The actual normalized source Hilbert map is jointly measurable in the
 non-amplitude environment and its Euclidean amplitude input. -/
@@ -28,7 +49,7 @@ theorem measurable_uncurry_sourceInitialAmplitudeL2HilbertEuclideanContinuousLin
         simp only [map_sum, map_smul, EuclideanSpace.basisFun_repr]]
   apply Finset.measurable_sum
   intro k hk
-  exact (((measurable_pi_apply k).comp measurable_snd).smul
+  exact (((EuclideanSpace.proj (𝕜 := ℝ) k).continuous.measurable.comp measurable_snd).smul
     ((measurable_sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap_basisFun k).comp
       measurable_fst))
 
