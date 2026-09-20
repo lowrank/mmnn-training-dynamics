@@ -1,6 +1,8 @@
 import MMNNTrain.InitializationActualStrictComplementSourceFiberMarkovTail
 import MMNNTrain.InitializationSourceHilbertJointMeasurability
 import MMNNTrain.InitializationSourceOutputConditionalTail
+import MMNNTrain.InitializationParametricConditionalLaw
+import MMNNTrain.ConditionalKernelTailIntegrationOnEvent
 
 /-!
 The strict-high source tail from the full source and strict-complement tails.
@@ -13,7 +15,8 @@ strict-complement field.
 
 namespace MMNNTrain
 
-open MeasureTheory Set
+open MeasureTheory ProbabilityTheory Set
+open scoped ENNReal
 
 noncomputable section
 
@@ -53,6 +56,90 @@ def initializationSourceInitialAmplitudeL2HilbertTailEvent
   {z | radius ≤ ‖sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap
     (nonAmplitudeEnvironmentTuple n r z)
     (initializationStandardizedOutputAmplitudeEuclideanVector n r z)‖}
+
+/-- A uniform Hilbert--Schmidt bound on a measurable environment event gives
+the full source-field tail, charging only the complement of that event. -/
+theorem measure_initializationSourceInitialAmplitudeL2HilbertTailEvent_le_of_hsEvent
+    {n r : ℕ} (hn : n ≠ 0) (rho : ℝ) {radius : ℝ} (hradius : 0 < radius)
+    (E : Set (NonAmplitudeEnvironment n r)) (hE : MeasurableSet E)
+    (hhs : ∀ e ∈ E,
+      euclideanBasisHilbertSchmidtNorm
+        (sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap e) ≤ rho) :
+    (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+      (initializationSourceInitialAmplitudeL2HilbertTailEvent n r radius) ≤
+      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).map
+        (nonAmplitudeEnvironmentTuple n r) Eᶜ +
+        ENNReal.ofReal ((1 / 3 : ℝ) * rho ^ 2 / radius ^ 2) := by
+  let μ : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
+  let X := nonAmplitudeEnvironmentTuple n r
+  let A := initializationStandardizedOutputAmplitudeEuclideanVector n r
+  let Y := fun z ↦ ‖sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap (X z) (A z)‖
+  let κ : Kernel (NonAmplitudeEnvironment n r) ℝ :=
+    ((Kernel.id ×ₖ Kernel.const (NonAmplitudeEnvironment n r) (μ.map A)).map
+      (fun ea ↦ ‖sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap ea.1 ea.2‖))
+  let B : Set ℝ := Set.Ici radius
+  let c : ℝ≥0∞ := ENNReal.ofReal ((1 / 3 : ℝ) * rho ^ 2 / radius ^ 2)
+  have hκdef : κ =
+      ((Kernel.id ×ₖ Kernel.const (NonAmplitudeEnvironment n r) (μ.map A)).map
+        (fun ea ↦ ‖sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap ea.1 ea.2‖)) := rfl
+  have hEnvironment : Measurable X := by
+    dsimp only [X, nonAmplitudeEnvironmentTuple]
+    exact measurable_pi_lambda _ fun j ↦ measurable_pi_apply (j : InitializationCoordinate n r)
+  have hAmplitude : Measurable A := by
+    have hphysical : Measurable (initializationOutputAmplitudeVector n r) := by
+      change Measurable (fun z : InitializationCoordinate n r → ℝ ↦
+        fun k ↦ z (.outputAmplitude k))
+      exact measurable_pi_lambda _ fun k ↦ measurable_pi_apply _
+    have hstandardized : Measurable (initializationStandardizedOutputAmplitudeVector n r) :=
+      (initialAmplitudeStandardizationContinuousLinearMap n).continuous.measurable.comp hphysical
+    exact (EuclideanSpace.equiv (Fin n) ℝ).symm.toContinuousLinearMap.continuous.measurable.comp
+      hstandardized
+  have hsource : Measurable (fun ea :
+      NonAmplitudeEnvironment n r × InitialAmplitudeEuclideanSpace n ↦
+      ‖sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap ea.1 ea.2‖) :=
+    measurable_uncurry_sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap.norm
+  have hindependent :=
+    initialization_standardizedOutputAmplitudeEuclideanVector_indepFun_nonAmplitudeEnvironmentTuple
+      n r
+  let _ : IsProbabilityMeasure μ := by
+    dsimp only [μ]
+    infer_instance
+  let _ : IsProbabilityMeasure (μ.map A) :=
+    Measure.isProbabilityMeasure_map hAmplitude.aemeasurable
+  let _ : IsMarkovKernel κ := by
+    dsimp only [κ]
+    exact Kernel.IsMarkovKernel.map _ hsource
+  let _ : IsSFiniteKernel κ := by infer_instance
+  have hconditional : HasCondDistrib Y X κ μ := by
+    simpa only [μ, X, A, Y, κ] using
+      IndepFun.hasCondDistrib_parametric_map
+        hindependent
+        hEnvironment hAmplitude
+        (fun ea ↦ ‖sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap ea.1 ea.2‖)
+        hsource
+  have hB : MeasurableSet B := measurableSet_Ici
+  have hkernel : ∀ e ∈ E, κ e B ≤ c := by
+    intro e he
+    have hfixed : Measurable (fun a : InitialAmplitudeEuclideanSpace n ↦
+        ‖sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap e a‖) :=
+      (continuous_norm.comp
+        (sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap e).continuous).measurable
+    change κ e B ≤ c
+    rw [hκdef, Kernel.map_apply' _ hsource e hB,
+      Kernel.id_prod_apply' _ e (hsource hB), Kernel.const_apply]
+    change (μ.map A) ((fun a ↦
+      ‖sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap e a‖) ⁻¹' Set.Ici radius) ≤ c
+    rw [Measure.map_apply hAmplitude (hfixed measurableSet_Ici)]
+    change μ {z | radius ≤
+      ‖sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap e (A z)‖} ≤ c
+    rw [← MeasureTheory.ofReal_measureReal]
+    exact ENNReal.ofReal_le_ofReal
+      (measureReal_norm_apply_initializationStandardizedOutputAmplitude_ge_le_markov_of_hs
+        hn (sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap e) rho hradius (hhs e he))
+  have hmeasure :=
+    HasCondDistrib.measure_preimage_le_measure_map_compl_add_of_forall_on hconditional hE hB hkernel
+  change μ (Y ⁻¹' B) ≤ μ.map X Eᶜ + c
+  exact hmeasure
 
 /-- The actual strict-high source field is at most the sum of the full source
 field and the strict-complement source field. -/
