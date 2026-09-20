@@ -14868,3 +14868,26 @@ cutoff band, a tail for the resulting lower-complement field under the
 existing kernel, and the later common event/ridge ledger closure.  The new
 exact adapter has static source hygiene only; Lean/Lake verification remains
 intentionally deferred under the active implementation-first instruction.
+
+### Verified continuous-cutoff nesting
+
+`InitializationActualCompressionCutoffNesting.lean` now proves the missing
+deterministic compatibility of the continuous cutoffs.  It expresses each
+positive cutoff as the hinge of the *same* coordinate Gram in Mathlib's
+continuous functional calculus.  A bounded continuous ramp factors through a
+lower hinge and is identically one on the higher hinge, giving range nesting
+for every `a <= tau^2` without an eigenbasis choice or a spectral-gap event.
+
+Consequently the strict-high orthogonal projector composed with the lower
+cutoff projector is itself.  In the manuscript parameter form,
+`0 <= sigma <= tau` makes the strict-high amplitude a deterministic function
+of the amplitude exposed at cutoff `sigma^2`.  This discharges the
+conditioning compatibility required by the three-way ledger.
+
+The same nesting identifies the cutoff band as the strict-high complement of
+the lower-cutoff amplitude, and therefore bounds its norm by the lower-cutoff
+amplitude norm.  The newly added module passed a direct Lean 4.34rc2 check;
+no project-wide build was run.  This is still not the analytic tail: a
+quantitative event for the lower-cutoff amplitude/band, a conditional tail for
+the middle feature field, and the common ridge/stopped-dynamics closure remain
+open.
