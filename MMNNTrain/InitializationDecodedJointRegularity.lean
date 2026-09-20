@@ -1,4 +1,5 @@
 import MMNNTrain.ParametricNormalizedIntervalIntegral
+import MMNNTrain.Initialization
 
 /-!
 Joint source/parameter regularity for decoded finite initialization samples.

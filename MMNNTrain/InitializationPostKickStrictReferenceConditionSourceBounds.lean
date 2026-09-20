@@ -1,5 +1,6 @@
 import MMNNTrain.InitializationPostKickStrictReferenceCandidate
 import MMNNTrain.InitializationPostKickStrictScoreCovariance
+import MMNNTrain.InitializationFrozenHighScalarContinuity
 
 /-!
 The source-field installation of the frozen-high strict reference condition.

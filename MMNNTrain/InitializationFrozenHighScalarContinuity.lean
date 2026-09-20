@@ -49,8 +49,11 @@ theorem continuous_nonAmplitudeEnvironmentAmplitudeLift_uncurry (n r : ℕ) :
 private theorem continuous_frozenHighPhysicalAmplitude {n r : ℕ} :
     Continuous (fun eh : NonAmplitudeEnvironment n r × InitialAmplitudeEuclideanSpace n ↦
       (Real.sqrt (n : ℝ))⁻¹ • EuclideanSpace.equiv (Fin n) ℝ eh.2) := by
-  exact continuous_const.smul
-    ((EuclideanSpace.equiv (Fin n) ℝ).continuous.comp continuous_snd)
+  have hequivalence : Continuous (fun eh : NonAmplitudeEnvironment n r ×
+      InitialAmplitudeEuclideanSpace n ↦ EuclideanSpace.equiv (Fin n) ℝ eh.2) :=
+    (EuclideanSpace.equiv (Fin n) ℝ).continuous.comp continuous_snd
+  exact (continuous_const : Continuous (fun _ : NonAmplitudeEnvironment n r ×
+    InitialAmplitudeEuclideanSpace n ↦ (Real.sqrt (n : ℝ))⁻¹)).smul hequivalence
 
 /-- The literal frozen-high sample is continuous in the non-amplitude
 environment and exposed high Euclidean amplitude. -/
@@ -266,7 +269,8 @@ noncomputable def initializationPostFirstKickStrictReferenceCandidatePointwise
 theorem continuous_uncurry_initializationPostFirstKickStrictReferenceCandidatePointwise
     (target : RealTrigPolynomial) {n r : ℕ} (eta : ℝ)
     (u : InitialAmplitudeEuclideanSpace n) :
-    Continuous (initializationPostFirstKickStrictReferenceCandidatePointwise target eta u) := by
+    Continuous (initializationPostFirstKickStrictReferenceCandidatePointwise
+      target (n := n) (r := r) eta u) := by
   unfold initializationPostFirstKickStrictReferenceCandidatePointwise
   apply continuous_const.mul
   apply continuous_finsetSum
@@ -279,7 +283,8 @@ private theorem initializationPostFirstKickStrictReferenceCandidateFeatureMap_ap
     (e : NonAmplitudeEnvironment n r) (high u : InitialAmplitudeEuclideanSpace n) :
     initializationPostFirstKickStrictReferenceCandidateFeatureMap target eta e high u =ᵐ[
       normalizedIntervalMeasure]
-      fun x ↦ initializationPostFirstKickStrictReferenceCandidatePointwise target eta u
+      fun x ↦ initializationPostFirstKickStrictReferenceCandidatePointwise
+        target (n := n) (r := r) eta u
         ((e, high), x) := by
   rw [initializationPostFirstKickStrictReferenceCandidateFeatureMap_apply]
   filter_upwards [Lp.coeFn_smul (Real.sqrt (n : ℝ))⁻¹
@@ -291,8 +296,9 @@ private theorem initializationPostFirstKickStrictReferenceCandidateFeatureMap_ap
       (decodeInitialization (initializationPostFirstKickStrictFrozenHighSample e high)).1
       (initializationPostFirstKickStrictFrozenHighParameters target eta e high)
       (EuclideanSpace.equiv (Fin n) ℝ u)] with x hsmul hsynthesis
-  rw [hsmul, hsynthesis]
+  rw [hsmul]
   simp only [Pi.smul_apply, smul_eq_mul]
+  rw [hsynthesis]
   rfl
 
 private theorem initializationPostFirstKickStrictReferenceCandidatePointwise_on_sourceIcc
@@ -301,10 +307,12 @@ private theorem initializationPostFirstKickStrictReferenceCandidatePointwise_on_
     Continuous (fun ehx :
       (NonAmplitudeEnvironment n r × InitialAmplitudeEuclideanSpace n) ×
         Set.Icc (-1 : ℝ) 1 ↦
-      initializationPostFirstKickStrictReferenceCandidatePointwise target eta u
+      initializationPostFirstKickStrictReferenceCandidatePointwise
+        target (n := n) (r := r) eta u
         (ehx.1, ehx.2)) :=
   (continuous_uncurry_initializationPostFirstKickStrictReferenceCandidatePointwise
-    target eta u).comp (continuous_fst.prodMk (continuous_subtype_val.comp continuous_snd))
+    target (n := n) (r := r) eta u).comp
+      (continuous_fst.prodMk (continuous_subtype_val.comp continuous_snd))
 
 private theorem initializationPostFirstKickStrictReferenceCandidateFeatureMap_apply_eq_lift
     (target : RealTrigPolynomial) {n r : ℕ} (eta : ℝ)
@@ -315,22 +323,26 @@ private theorem initializationPostFirstKickStrictReferenceCandidateFeatureMap_ap
         (fun ehx :
           (NonAmplitudeEnvironment n r × InitialAmplitudeEuclideanSpace n) ×
             Set.Icc (-1 : ℝ) 1 ↦
-          initializationPostFirstKickStrictReferenceCandidatePointwise target eta u
+          initializationPostFirstKickStrictReferenceCandidatePointwise
+            target (n := n) (r := r) eta u
             (ehx.1, ehx.2))
         (initializationPostFirstKickStrictReferenceCandidatePointwise_on_sourceIcc
-          target eta u) eh := by
+          target (n := n) (r := r) eta u) eh := by
   rw [Lp.ext_iff]
   filter_upwards [
     initializationPostFirstKickStrictReferenceCandidateFeatureMap_apply_coeFn_ae
-      target eta eh.1 eh.2 u,
+      target (n := n) (r := r) eta eh.1 eh.2 u,
     parametricL2Icc_coeFn_ae_eq_of_eq_on_sourceIcc
       (fun ehx :
         (NonAmplitudeEnvironment n r × InitialAmplitudeEuclideanSpace n) ×
           Set.Icc (-1 : ℝ) 1 ↦
-        initializationPostFirstKickStrictReferenceCandidatePointwise target eta u
+        initializationPostFirstKickStrictReferenceCandidatePointwise
+          target (n := n) (r := r) eta u
           (ehx.1, ehx.2))
-      (initializationPostFirstKickStrictReferenceCandidatePointwise_on_sourceIcc target eta u)
-      (initializationPostFirstKickStrictReferenceCandidatePointwise target eta u)
+      (initializationPostFirstKickStrictReferenceCandidatePointwise_on_sourceIcc
+        target (n := n) (r := r) eta u)
+      (fun ehx x ↦ initializationPostFirstKickStrictReferenceCandidatePointwise
+        target (n := n) (r := r) eta u (ehx, x))
       (by
         intro p x hx
         rfl) eh] with x hcandidate hlift
@@ -350,16 +362,18 @@ theorem continuous_initializationPostFirstKickStrictReferenceCandidateFeatureMap
         (fun ehx :
           (NonAmplitudeEnvironment n r × InitialAmplitudeEuclideanSpace n) ×
             Set.Icc (-1 : ℝ) 1 ↦
-          initializationPostFirstKickStrictReferenceCandidatePointwise target eta u
+          initializationPostFirstKickStrictReferenceCandidatePointwise
+            target (n := n) (r := r) eta u
             (ehx.1, ehx.2))
         (initializationPostFirstKickStrictReferenceCandidatePointwise_on_sourceIcc
-          target eta u) := by
+          target (n := n) (r := r) eta u) := by
     funext eh
     exact initializationPostFirstKickStrictReferenceCandidateFeatureMap_apply_eq_lift
       target eta u eh
   rw [heq]
   exact continuous_parametricL2Icc _
-    (initializationPostFirstKickStrictReferenceCandidatePointwise_on_sourceIcc target eta u)
+    (initializationPostFirstKickStrictReferenceCandidatePointwise_on_sourceIcc
+      target (n := n) (r := r) eta u)
 
 /-- The literal frozen-high candidate supplies the measurability premise of
 the strict-reference interface without an additional `Lp` random-field axiom. -/
@@ -368,8 +382,8 @@ theorem measurable_initializationPostFirstKickStrictReferenceCandidateFeatureMap
     (u : InitialAmplitudeEuclideanSpace n) :
     Measurable (fun eh : NonAmplitudeEnvironment n r × InitialAmplitudeEuclideanSpace n ↦
       initializationPostFirstKickStrictReferenceCandidateFeatureMap target eta eh.1 eh.2 u) :=
-  (continuous_initializationPostFirstKickStrictReferenceCandidateFeatureMap_apply target eta u)
-    .measurable
+  (continuous_initializationPostFirstKickStrictReferenceCandidateFeatureMap_apply
+    target (n := n) (r := r) eta u).measurable
 
 end
 
