@@ -64,7 +64,7 @@ theorem sourceInitialHiddenKickQuadraticScoreFamily_apply_eq_linear_add_quadrati
         ((Real.sqrt (n : ℝ))⁻¹ * (EuclideanSpace.equiv (Fin n) ℝ xi) k) *
           ((Real.sqrt (n : ℝ))⁻¹ * (EuclideanSpace.equiv (Fin n) ℝ xi) l) *
             initialHiddenKickScoreQuadraticCoefficient e (v j) (a j) k l := by
-  simpa only [sourceInitialHiddenKickQuadraticScoreFamily, Pi.smul_apply] using
+  simpa only [sourceInitialHiddenKickQuadraticScoreFamily, Pi.smul_apply, smul_eq_mul] using
     initialHiddenKickScore_eq_amplitude_linear_add_quadratic_of_continuous e target
       ((Real.sqrt (n : ℝ))⁻¹ • (EuclideanSpace.equiv (Fin n) ℝ xi)) (v j) (a j)
       htarget (hv j)
@@ -164,8 +164,11 @@ theorem initializationSourceInitialHiddenKickQuadraticScoreFamilyConditionalKern
   ext s hs
   rw [initializationSourceInitialHiddenKickQuadraticScoreFamilyConditionalKernel,
     Kernel.map_apply' _ hscoreMeasurable e hs,
-    Kernel.id_prod_apply' _ e (hscoreMeasurable hs), Kernel.const_apply,
-    Measure.map_apply (hscoreMeasurable.comp (measurable_const.prodMk measurable_id)) hs]
+    Kernel.id_prod_apply' _ e (hscoreMeasurable hs), Kernel.const_apply]
+  have hfixed : Measurable (sourceInitialHiddenKickQuadraticScoreFamily target v a e) :=
+    hscoreMeasurable.comp (measurable_const.prodMk measurable_id)
+  rw [Measure.map_apply hfixed hs]
+  congr 1
 
 /-- A rank-five linearization certificate for the literal quadratic five-score
 field on an exposed-environment event.  The `linear` component has the usual
@@ -173,7 +176,7 @@ Gaussian covariance, while `remainder` contains every genuinely quadratic
 term.  Its smallness is charged through `good` instead of assumed away. -/
 structure HasSourceInitialHiddenKickQuadraticFiveRankCertificateOn
     (n r : ℕ) (target : ℝ → ℝ) (v : Fin 5 → ℝ → ℝ) (a : Fin 5 → Fin r)
-    (E : Set (NonAmplitudeEnvironment n r)) (sigma delta eta : ℝ) : Prop where
+    (E : Set (NonAmplitudeEnvironment n r)) (sigma delta eta : ℝ) : Type where
   linear : NonAmplitudeEnvironment n r →
     InitialAmplitudeEuclideanSpace n →L[ℝ] EuclideanSpace ℝ (Fin 5)
   remainder : NonAmplitudeEnvironment n r →
@@ -200,10 +203,10 @@ private theorem covariance_scaled_sourceInitialHiddenKickQuadratic_linearization
       fun z ↦ inner ℝ w
           (L (initializationStandardizedOutputAmplitudeEuclideanVector n r z));
       initializationProbabilitySpace n r] =
-      inner ℝ u ((((Real.sqrt (1 / 3 : ℝ) • L).toLinearMap ∘ₗ
-        (Real.sqrt (1 / 3 : ℝ) • L).toLinearMap.adjoint) w) := by
+      inner ℝ u (((Real.sqrt (1 / 3 : ℝ) • L).toLinearMap ∘ₗ
+        ((Real.sqrt (1 / 3 : ℝ) • L).toLinearMap).adjoint) w) := by
   rw [covariance_initializationStandardizedOutputAmplitudeEuclidean_inner_comp hn L]
-  have hadjoint : (Real.sqrt (1 / 3 : ℝ) • L).toLinearMap.adjoint =
+  have hadjoint : ((Real.sqrt (1 / 3 : ℝ) • L).toLinearMap).adjoint =
       (Real.sqrt (1 / 3 : ℝ) • ContinuousLinearMap.adjoint L).toLinearMap := by
     rw [ContinuousLinearMap.adjoint_toLinearMap]
     simp
@@ -258,15 +261,15 @@ theorem measure_sourceInitialHiddenKickQuadraticScoreFamilyEuclidean_norm_le_of_
     · right
       have hsplit := certificate.split e he (xi z)
       have hremainder := certificate.remainder_bound e he (xi z) hzG
-      change ‖Y z‖ ≤ u + delta
-      rw [show Y z = X z - R (xi z) by
+      change ‖L (xi z)‖ ≤ u + delta
+      rw [show L (xi z) = X z - R (xi z) by
         rw [show X z = L (xi z) + R (xi z) by exact hsplit]
         simp]
       exact (norm_sub_le _ _).trans (add_le_add hz hremainder)
     · exact Or.inl hzG
   have htail : P Gᶜ ≤ ENNReal.ofReal eta := by
-    simpa only [P, G, xi, Set.mem_compl_iff, Set.mem_setOf_eq] using
-      certificate.good_compl_measure_le e he
+    change P {z | xi z ∉ certificate.good e} ≤ ENNReal.ofReal eta
+    simpa only [P, xi, Set.mem_compl_iff] using certificate.good_compl_measure_le e he
   calc
     P {z | ‖X z‖ ≤ u} ≤ P (Gᶜ ∪ {z | ‖Y z‖ ≤ u + delta}) := measure_mono hsubset
     _ ≤ P Gᶜ + P {z | ‖Y z‖ ≤ u + delta} := measure_union_le _ _
@@ -377,8 +380,14 @@ theorem measure_initializationActualHiddenKickScoreFamily_finFive_abs_le_of_rank
     simpa only [Y, X, kappa, P] using
       initialization_sourceInitialHiddenKickQuadraticScoreFamily_hasCondDistrib
         n r target v a hscoreMeasurable
+  let _ : IsProbabilityMeasure
+      ((initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).map
+        (initializationStandardizedOutputAmplitudeEuclideanVector n r)) := by
+    apply Measure.isProbabilityMeasure_map
+    have hxi := measurable_initializationStandardizedOutputAmplitudeEuclideanVector_quadratic n r
+    exact hxi.aemeasurable
   let _ : IsMarkovKernel kappa := by
-    rw [kappa, initializationSourceInitialHiddenKickQuadraticScoreFamilyConditionalKernel]
+    dsimp only [kappa, initializationSourceInitialHiddenKickQuadraticScoreFamilyConditionalKernel]
     exact Kernel.IsMarkovKernel.map _ hscoreMeasurable
   let _ : IsSFiniteKernel kappa := by infer_instance
   have hB : MeasurableSet B := by
@@ -397,9 +406,11 @@ theorem measure_initializationActualHiddenKickScoreFamily_finFive_abs_le_of_rank
         (fun xi : InitialAmplitudeEuclideanSpace n ↦
           sourceInitialHiddenKickQuadraticScoreFamily target v a e xi) :=
       hscoreMeasurable.comp (measurable_const.prodMk measurable_id)
-    rw [kappa,
-      initializationSourceInitialHiddenKickQuadraticScoreFamilyConditionalKernel_apply
+    change initializationSourceInitialHiddenKickQuadraticScoreFamilyConditionalKernel
+      n r target v a e B ≤ c
+    rw [initializationSourceInitialHiddenKickQuadraticScoreFamilyConditionalKernel_apply
         n r target v a hscoreMeasurable e,
+      Measure.map_apply hfixedMeasurable hB,
       Measure.map_apply
         (measurable_initializationStandardizedOutputAmplitudeEuclideanVector_quadratic n r)
         (hfixedMeasurable hB)]
@@ -414,7 +425,10 @@ theorem measure_initializationActualHiddenKickScoreFamily_finFive_abs_le_of_rank
   have hY_actual : Y = initializationActualHiddenKickScoreFamily n r 5 target v a := by
     funext z
     exact sourceInitialHiddenKickQuadraticScoreFamily_initialized_eq_actual target v a hn z
-  simpa only [P, X, c, B, finiteFiveAbsBoxEvent, hY_actual] using hmeasure
+  rw [hY_actual] at hmeasure
+  change P (finiteFiveAbsBoxEvent (initializationActualHiddenKickScoreFamily n r 5 target v a) t) ≤
+    P.map X Eᶜ + c at hmeasure
+  simpa only [P, X, c] using hmeasure
 
 end
 
