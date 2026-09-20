@@ -36,6 +36,28 @@ theorem integral_sin_add_mul_sin_add_fullPeriodUniformMeasure (a b : ℝ) :
   rw [integral_fullPeriodUniformMeasure_eq_intervalIntegral]
   exact normalized_integral_sin_add_mul_sin_add_neg_pi_pi a b
 
+/-- The corresponding full-period cosine correlation has the same Gaussian
+kernel factor as the sine correlation. -/
+theorem integral_cos_add_mul_cos_add_fullPeriodUniformMeasure (a b : ℝ) :
+    (∫ φ, Real.cos (a + φ) * Real.cos (b + φ) ∂fullPeriodUniformMeasure) =
+      Real.cos (a - b) / 2 := by
+  calc
+    (∫ φ, Real.cos (a + φ) * Real.cos (b + φ) ∂fullPeriodUniformMeasure) =
+        ∫ φ, Real.sin ((a + φ) + Real.pi / 2) *
+          Real.sin ((b + φ) + Real.pi / 2) ∂fullPeriodUniformMeasure := by
+          apply integral_congr_ae
+          filter_upwards with φ
+          rw [Real.sin_add_pi_div_two, Real.sin_add_pi_div_two]
+    _ = Real.cos ((a + Real.pi / 2) - (b + Real.pi / 2)) / 2 := by
+      convert integral_sin_add_mul_sin_add_fullPeriodUniformMeasure
+        (a + Real.pi / 2) (b + Real.pi / 2) using 1
+      · apply integral_congr_ae
+        filter_upwards with φ
+        congr 2 <;> ring
+    _ = Real.cos (a - b) / 2 := by
+      congr 2
+      ring
+
 /-- Every single sine feature has mean zero under the concrete outer-phase
 initialization marginal. -/
 theorem integral_sin_add_fullPeriodUniformMeasure (a : ℝ) :
