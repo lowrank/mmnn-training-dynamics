@@ -47,7 +47,8 @@ theorem sourceInitialHiddenKickQuadraticLiteralLinearization_apply
     (e : NonAmplitudeEnvironment n r) (xi : InitialAmplitudeEuclideanSpace n) (j : Fin 5) :
     sourceInitialHiddenKickQuadraticLiteralLinearization target v a e xi j =
       ∑ l, (Real.sqrt (n : ℝ))⁻¹ *
-        initialHiddenKickScoreLinearCoefficient e target (v j) (a j) l * xi l := by
+        initialHiddenKickScoreLinearCoefficient e target (v j) (a j) l *
+          (EuclideanSpace.equiv (Fin n) ℝ xi) l := by
   change (Matrix.toLin'
     (sourceInitialHiddenKickQuadraticLiteralLinearizationMatrix target v a e)
     ((EuclideanSpace.equiv (Fin n) ℝ) xi)) j = _
@@ -88,8 +89,10 @@ theorem sourceInitialHiddenKickQuadraticScoreFamilyEuclidean_eq_literalLineariza
       sourceInitialHiddenKickQuadraticLiteralLinearization target v a e xi +
         sourceInitialHiddenKickQuadraticLiteralRemainder target v a e xi := by
   ext j
-  rw [sourceInitialHiddenKickQuadraticScoreFamilyEuclidean_apply,
-    sourceInitialHiddenKickQuadraticLiteralLinearization_apply,
+  change sourceInitialHiddenKickQuadraticScoreFamily target v a e xi j =
+    sourceInitialHiddenKickQuadraticLiteralLinearization target v a e xi j +
+      sourceInitialHiddenKickQuadraticLiteralRemainder target v a e xi j
+  rw [sourceInitialHiddenKickQuadraticLiteralLinearization_apply,
     sourceInitialHiddenKickQuadraticLiteralRemainder_apply,
     sourceInitialHiddenKickQuadraticScoreFamily_apply_eq_linear_add_quadratic_of_continuous
       target v a e xi j htarget hv]
@@ -208,9 +211,9 @@ theorem measurable_uncurry_sourceInitialHiddenKickQuadraticScoreFamily
     Measurable (fun ex : NonAmplitudeEnvironment n r × InitialAmplitudeEuclideanSpace n ↦
       sourceInitialHiddenKickQuadraticScoreFamily target v a ex.1 ex.2) := by
   have hlinear := measurable_uncurry_sourceInitialHiddenKickQuadraticLiteralLinearization
-    target v a htarget.measurable fun j ↦ (hv j).measurable
+    (n := n) (r := r) target v a htarget.measurable fun j ↦ (hv j).measurable
   have hremainder := measurable_uncurry_sourceInitialHiddenKickQuadraticLiteralRemainder
-    target v a fun j ↦ (hv j).measurable
+    (n := n) (r := r) target v a fun j ↦ (hv j).measurable
   have hsplit : (fun ex : NonAmplitudeEnvironment n r × InitialAmplitudeEuclideanSpace n ↦
       sourceInitialHiddenKickQuadraticScoreFamilyEuclidean target v a ex.1 ex.2) =
       fun ex ↦ sourceInitialHiddenKickQuadraticLiteralLinearization target v a ex.1 ex.2 +
@@ -225,8 +228,17 @@ theorem measurable_uncurry_sourceInitialHiddenKickQuadraticScoreFamily
     exact hlinear.add hremainder
   have hcoordinates :=
     (EuclideanSpace.equiv (Fin 5) ℝ).toContinuousLinearMap.continuous.measurable.comp hEuclidean
-  simpa only [Function.comp_apply, sourceInitialHiddenKickQuadraticScoreFamilyEuclidean,
-    LinearEquiv.apply_symm_apply] using hcoordinates
+  rw [show (fun ex : NonAmplitudeEnvironment n r × InitialAmplitudeEuclideanSpace n ↦
+      sourceInitialHiddenKickQuadraticScoreFamily target v a ex.1 ex.2) =
+      fun ex ↦ (EuclideanSpace.equiv (Fin 5) ℝ)
+        (sourceInitialHiddenKickQuadraticScoreFamilyEuclidean target v a ex.1 ex.2) by
+    funext ex
+    exact (EuclideanSpace.equiv (Fin 5) ℝ).apply_symm_apply
+      (sourceInitialHiddenKickQuadraticScoreFamily target v a ex.1 ex.2)]
+  change Measurable ((EuclideanSpace.equiv (Fin 5) ℝ) ∘
+    fun ex : NonAmplitudeEnvironment n r × InitialAmplitudeEuclideanSpace n ↦
+      sourceInitialHiddenKickQuadraticScoreFamilyEuclidean target v a ex.1 ex.2)
+  exact hcoordinates
 
 /-- The finite row Gram of the literal coefficient matrix. -/
 def sourceInitialHiddenKickQuadraticLiteralLinearizationRowGram
@@ -361,7 +373,8 @@ theorem measurableSet_sourceInitialHiddenKickQuadraticLiteralLinearizationRowGra
     {n r : ℕ} (target : ℝ → ℝ) (v : Fin 5 → ℝ → ℝ) (a : Fin 5 → Fin r) (delta : ℝ)
     (htarget : Measurable target) (hv : ∀ j, Measurable (v j)) :
     MeasurableSet
-      (sourceInitialHiddenKickQuadraticLiteralLinearizationRowGramDetEvent target v a delta) := by
+      (sourceInitialHiddenKickQuadraticLiteralLinearizationRowGramDetEvent
+        (n := n) (r := r) target v a delta) := by
   unfold sourceInitialHiddenKickQuadraticLiteralLinearizationRowGramDetEvent
   exact measurableSet_le measurable_const
     (measurable_sourceInitialHiddenKickQuadraticLiteralLinearizationRowGram_det
@@ -370,7 +383,7 @@ theorem measurableSet_sourceInitialHiddenKickQuadraticLiteralLinearizationRowGra
 /-- The literal coefficient map instantiates the structural part of the
 rank-five certificate as soon as separate analytic estimates supply a
 uniform fifth singular-value margin and a quadratic-remainder tail. -/
-theorem hasSourceInitialHiddenKickQuadraticFiveRankCertificateOn_of_literalLinearization
+noncomputable def hasSourceInitialHiddenKickQuadraticFiveRankCertificateOn_of_literalLinearization
     {n r : ℕ} (target : ℝ → ℝ) (v : Fin 5 → ℝ → ℝ) (a : Fin 5 → Fin r)
     (E : Set (NonAmplitudeEnvironment n r)) (sigma delta eta : ℝ)
     (htarget : Continuous target) (hv : ∀ j, Continuous (v j))
