@@ -37,6 +37,30 @@ def initializationActualStrictComplementSourceFiberTailEvent
     Set (InitialAmplitudeEuclideanSpace n) :=
   {u | radius ≤ ‖sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap e u‖}
 
+/-- The strict-complement source tail on an exposed environment/high pair
+and a complementary amplitude. -/
+def initializationActualStrictComplementSourceTailPairEvent
+    (n r : ℕ) (radius : ℝ) :
+    Set ((NonAmplitudeEnvironment n r × InitialAmplitudeEuclideanSpace n) ×
+      InitialAmplitudeEuclideanSpace n) :=
+  {p | radius ≤ ‖sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap p.1.1 p.2‖}
+
+/-- The literal initialization event corresponding to the strict-complement
+source tail. -/
+def initializationActualStrictComplementSourceTailEvent
+    (n r M : ℕ) (tau radius : ℝ) : Set (InitializationCoordinate n r → ℝ) :=
+  {z | radius ≤ ‖sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap
+    (nonAmplitudeEnvironmentTuple n r z)
+    (initializationActualStrictComplement (n := n) (r := r) M tau z)‖}
+
+/-- The literal tail is the preimage of its exposed high/complementary pair event. -/
+theorem initializationActualStrictComplementSourceTailEvent_eq_preimage_pairEvent
+    (n r M : ℕ) (tau radius : ℝ) :
+    initializationActualStrictComplementSourceTailEvent n r M tau radius =
+      (fun z ↦ (initializationActualStrictEnvironmentHigh (n := n) (r := r) M tau z,
+        initializationActualStrictComplement (n := n) (r := r) M tau z)) ⁻¹'
+        initializationActualStrictComplementSourceTailPairEvent n r radius := rfl
+
 /-- The product moment of two standardized output-amplitude coordinates,
 repeated locally so the generic Hilbert--Schmidt second-moment computation can
 be stated for an arbitrary deterministic continuous linear map. -/
