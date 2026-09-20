@@ -9,6 +9,7 @@ the coarse full-entry amplitude still gives no `O(log n)` degree-rate claim.
 
 namespace MMNNTrain
 
+open Filter Topology
 open MeasureTheory Set
 
 noncomputable section
@@ -46,6 +47,7 @@ theorem eventually_natCast_pow_mul_exp_neg_mul_lt_logarithmicTailTolerance
     hdecayNat.eventually (Iio_mem_nhds zero_lt_one)
   filter_upwards [eventually_gt_atTop 1, hsmall] with t ht hsmall
   have htReal : 1 < (t : ℝ) := by exact_mod_cast ht
+  have htPos : 0 < (t : ℝ) := lt_trans zero_lt_one htReal
   have htNonneg : 0 ≤ (t : ℝ) := le_of_lt (lt_trans zero_lt_one htReal)
   have hlogPos : 0 < Real.log (t : ℝ) := Real.log_pos htReal
   have hlogPow : (Real.log (t : ℝ)) ^ D ≤ (t : ℝ) ^ D :=
@@ -62,7 +64,7 @@ theorem eventually_natCast_pow_mul_exp_neg_mul_lt_logarithmicTailTolerance
                 (mul_le_mul_of_nonneg_right hlogPow (pow_nonneg htNonneg _))
                 (Real.exp_pos _).le) hK
       _ = K * ((t : ℝ) ^ (D + (k : ℝ)) * Real.exp (-c * (t : ℝ))) := by
-            rw [Real.rpow_add htNonneg, Real.rpow_natCast]
+            rw [Real.rpow_add htPos, Real.rpow_natCast]
       _ < 1 := hsmall
   unfold logarithmicTailTolerance
   rw [Real.rpow_neg hlogPos.le, ← one_div]

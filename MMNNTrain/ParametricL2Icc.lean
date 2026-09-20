@@ -16,10 +16,15 @@ measurability argument.
 namespace MMNNTrain
 
 open MeasureTheory
+open scoped BoundedContinuousFunction
 
 noncomputable section
 
 private theorem sourceIcc_le : (-1 : ℝ) ≤ 1 := by norm_num
+
+private instance : IsFiniteMeasure normalizedIntervalMeasure := ⟨by
+  rw [normalizedIntervalMeasure_univ]
+  norm_num⟩
 
 private theorem ae_mem_sourceIcc_normalizedIntervalMeasure :
     ∀ᵐ x ∂normalizedIntervalMeasure, x ∈ Set.Icc (-1 : ℝ) 1 := by
@@ -45,7 +50,7 @@ theorem continuous_sourceIccContinuousMap {P : Type*} [TopologicalSpace P]
     (F : P × Set.Icc (-1 : ℝ) 1 → ℝ) (hF : Continuous F) :
     Continuous (sourceIccContinuousMap F hF) := by
   apply ContinuousMap.continuous_of_continuous_uncurry
-  simpa only [Function.uncurry_apply, sourceIccContinuousMap_apply] using hF
+  exact hF
 
 private theorem sourceIccExtend_bound (f : C(Set.Icc (-1 : ℝ) 1, ℝ)) (x : ℝ) :
     ‖Set.IccExtend sourceIcc_le f x‖ ≤ ‖f‖ := by
@@ -98,6 +103,8 @@ theorem continuous_parametricL2Icc {P : Type*} [TopologicalSpace P]
 measurable as an `L²`-valued random field. -/
 theorem measurable_parametricL2Icc {P : Type*} [TopologicalSpace P]
     [MeasurableSpace P] [BorelSpace P]
+    [MeasurableSpace (Lp ℝ 2 normalizedIntervalMeasure)]
+    [BorelSpace (Lp ℝ 2 normalizedIntervalMeasure)]
     (F : P × Set.Icc (-1 : ℝ) 1 → ℝ) (hF : Continuous F) :
     Measurable (parametricL2Icc F hF) :=
   (continuous_parametricL2Icc F hF).measurable

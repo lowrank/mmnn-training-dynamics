@@ -31,6 +31,21 @@ theorem HasCondDistrib.measure_inter_preimage_eq_setLIntegral
     _ = ∫⁻ x, κ x B ∂(P.map X).restrict A :=
       Measure.compProd_apply_prod hA hB
 
+/-- A conditional distribution also integrates a measurable event whose fiber in the target
+space is allowed to depend on the conditioning variable.  This is the transport form needed for
+literal covariance and determinant events, whose threshold or defining matrix depends on the
+frozen environment. -/
+theorem HasCondDistrib.measure_preimage_pair_eq_lintegral
+    {Ω 𝓧 𝓨 : Type*} [MeasurableSpace Ω] [MeasurableSpace 𝓧]
+    [MeasurableSpace 𝓨] {P : Measure Ω} [SFinite P]
+    {X : Ω → 𝓧} {Y : Ω → 𝓨} {κ : Kernel 𝓧 𝓨} [IsSFiniteKernel κ]
+    (h : HasCondDistrib Y X κ P) {E : Set (𝓧 × 𝓨)} (hE : MeasurableSet E) :
+    P {ω | (X ω, Y ω) ∈ E} =
+      ∫⁻ x, κ x (Prod.mk x ⁻¹' E) ∂P.map X := by
+  calc
+    P {ω | (X ω, Y ω) ∈ E} = ((P.map X) ⊗ₘ κ) E := h.measure_eq hE
+    _ = ∫⁻ x, κ x (Prod.mk x ⁻¹' E) ∂P.map X := Measure.compProd_apply hE
+
 /-- A uniform conditional-kernel bound on the conditioning set transports to
 the corresponding simultaneous event. -/
 theorem HasCondDistrib.measure_inter_preimage_le_mul

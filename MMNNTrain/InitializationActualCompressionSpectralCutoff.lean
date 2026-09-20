@@ -77,9 +77,13 @@ theorem sourceShiftedLegendreHilbertOrthonormalCoordinateGramPositiveCutoff_eq_p
     sourceShiftedLegendreHilbertOrthonormalCoordinateGramPositiveCutoff (M := M) e a =
       (sourceShiftedLegendreHilbertOrthonormalCoordinateGramShift (M := M) e a)⁺ := by
   unfold sourceShiftedLegendreHilbertOrthonormalCoordinateGramPositiveCutoff
-  rw [add_comm, CFC.abs_add_self
-    (sourceShiftedLegendreHilbertOrthonormalCoordinateGramShift_isHermitian (M := M) e a)]
-  simp [smul_smul]
+  rw [add_comm
+    (sourceShiftedLegendreHilbertOrthonormalCoordinateGramShift (M := M) e a)
+    (CFC.abs (sourceShiftedLegendreHilbertOrthonormalCoordinateGramShift (M := M) e a)),
+    CFC.abs_add_self
+      (sourceShiftedLegendreHilbertOrthonormalCoordinateGramShift (M := M) e a)
+      (sourceShiftedLegendreHilbertOrthonormalCoordinateGramShift_isHermitian (M := M) e a)]
+  module
 
 /-- The actual continuous cutoff is positive semidefinite. -/
 theorem sourceShiftedLegendreHilbertOrthonormalCoordinateGramPositiveCutoff_posSemidef
@@ -87,7 +91,8 @@ theorem sourceShiftedLegendreHilbertOrthonormalCoordinateGramPositiveCutoff_posS
     Matrix.PosSemidef
       (sourceShiftedLegendreHilbertOrthonormalCoordinateGramPositiveCutoff (M := M) e a) := by
   rw [sourceShiftedLegendreHilbertOrthonormalCoordinateGramPositiveCutoff_eq_posPart]
-  exact (CFC.posPart_nonneg _).posSemidef
+  exact Matrix.nonneg_iff_posSemidef.mp <|
+    CFC.posPart_nonneg (sourceShiftedLegendreHilbertOrthonormalCoordinateGramShift (M := M) e a)
 
 /-- The Hermitian shift is bounded above in Loewner order by its continuous
 positive cutoff.  On the kernel of the cutoff, this will give the weak
@@ -110,11 +115,11 @@ theorem sourceShiftedLegendreHilbertOrthonormalCoordinateGramShift_mul_positiveC
       sourceShiftedLegendreHilbertOrthonormalCoordinateGramPositiveCutoff (M := M) e a =
       sourceShiftedLegendreHilbertOrthonormalCoordinateGramPositiveCutoff (M := M) e a *
         sourceShiftedLegendreHilbertOrthonormalCoordinateGramPositiveCutoff (M := M) e a := by
-  rw [sourceShiftedLegendreHilbertOrthonormalCoordinateGramPositiveCutoff_eq_posPart,
-    ← CFC.posPart_sub_negPart
-      (sourceShiftedLegendreHilbertOrthonormalCoordinateGramShift (M := M) e a)
-      (sourceShiftedLegendreHilbertOrthonormalCoordinateGramShift_isHermitian (M := M) e a)]
-  simp [sub_mul]
+  rw [sourceShiftedLegendreHilbertOrthonormalCoordinateGramPositiveCutoff_eq_posPart]
+  nth_rw 1 [← CFC.posPart_sub_negPart
+    (sourceShiftedLegendreHilbertOrthonormalCoordinateGramShift (M := M) e a)
+    (sourceShiftedLegendreHilbertOrthonormalCoordinateGramShift_isHermitian (M := M) e a)]
+  simp only [sub_mul, CFC.negPart_mul_posPart, sub_zero]
 
 /-- The continuous cutoff is a positive Euclidean linear operator. -/
 theorem sourceHilbertCoordinateGramPositiveCutoff_toEuclideanLin_isPositive
@@ -146,9 +151,9 @@ the order statement that controls the strict-high complement once it is
 shown to lie in the cutoff kernel. -/
 theorem sourceHilbertCoordinateGramPositiveCutoff_subShift_toEuclideanLin_isPositive
     {n r M : ℕ} (e : NonAmplitudeEnvironment n r) (a : ℝ) :
-    ((sourceShiftedLegendreHilbertOrthonormalCoordinateGramPositiveCutoff (M := M) e a -
-      sourceShiftedLegendreHilbertOrthonormalCoordinateGramShift (M := M) e a).toEuclideanLin)
-        .IsPositive :=
+    LinearMap.IsPositive
+      ((sourceShiftedLegendreHilbertOrthonormalCoordinateGramPositiveCutoff (M := M) e a -
+        sourceShiftedLegendreHilbertOrthonormalCoordinateGramShift (M := M) e a).toEuclideanLin) :=
   Matrix.isPositive_toEuclideanLin_iff.mpr <|
     Matrix.le_iff.mp
       (sourceShiftedLegendreHilbertOrthonormalCoordinateGramShift_le_positiveCutoff
@@ -166,10 +171,13 @@ theorem sourceHilbertCoordinateGram_apply_eq_shift_add
         sourceShiftedLegendreHilbertOrthonormalCoordinateGramShift (M := M) e a +
           a • 1 := by
     unfold sourceShiftedLegendreHilbertOrthonormalCoordinateGramShift
-    exact sub_add_cancel _ _
+    exact (sub_add_cancel
+      (sourceShiftedLegendreHilbertOrthonormalCoordinateGram (M := M) e)
+      (a • (1 : Matrix (Fin n) (Fin n) ℝ))).symm
   rw [sourceShiftedLegendreL2HilbertEuclideanGram_eq_coordinateGram_toEuclideanLin]
   have hlinear := congrArg (Matrix.toEuclideanLin (m := Fin n) (n := Fin n) (𝕜 := ℝ)) hmatrix
-  simpa only [map_add, map_smul, Matrix.toLpLin_one, LinearMap.id_apply, one_smul] using
+  simpa only [map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply,
+    Matrix.toLpLin_one, LinearMap.id_apply, one_smul] using
     congrArg (fun T : Module.End ℝ (InitialAmplitudeEuclideanSpace n) => T x) hlinear
 
 /-- Every vector in the continuous-cutoff range satisfies the exact
@@ -197,9 +205,9 @@ theorem sourceHilbertCoordinateGram_quadratic_lower_onPositiveCutoffRange
   have hpositive : 0 ≤ inner ℝ
       ((sourceShiftedLegendreHilbertOrthonormalCoordinateGramPositiveCutoff
         (M := M) e a).toEuclideanLin x) x := by
-    simpa using
+    simpa only [RCLike.re_to_real] using
       (sourceHilbertCoordinateGramPositiveCutoff_toEuclideanLin_isPositive
-        (M := M) e a).re_inner_nonneg_right x
+        (M := M) e a).re_inner_nonneg_left x
   rw [sourceHilbertCoordinateGram_apply_eq_shift_add e a x, hshift_cutoff, inner_add_left,
     real_inner_smul_left,
     real_inner_self_eq_norm_sq]
@@ -232,9 +240,9 @@ theorem sq_norm_sourceCompression_le_onPositiveCutoffRange_orthogonal
       ((sourceShiftedLegendreHilbertOrthonormalCoordinateGramPositiveCutoff (M := M) e a -
         sourceShiftedLegendreHilbertOrthonormalCoordinateGramShift
           (M := M) e a).toEuclideanLin x) x := by
-    simpa using
+    simpa only [RCLike.re_to_real] using
       (sourceHilbertCoordinateGramPositiveCutoff_subShift_toEuclideanLin_isPositive
-        (M := M) e a).re_inner_nonneg_right x
+        (M := M) e a).re_inner_nonneg_left x
   have hshift_nonpos : inner ℝ
       ((sourceShiftedLegendreHilbertOrthonormalCoordinateGramShift
         (M := M) e a).toEuclideanLin x) x ≤ 0 := by
@@ -261,7 +269,9 @@ theorem measurable_sourceShiftedLegendreHilbertOrthonormalCoordinateGramPositive
   have hH : Measurable H :=
     measurable_sourceShiftedLegendreHilbertOrthonormalCoordinateGramShift
       (n := n) (r := r) (M := M) a
-  exact measurable_const.smul (hH.add (CFC.continuous_abs.measurable.comp hH))
+  exact
+    (measurable_const : Measurable (fun _ : NonAmplitudeEnvironment n r ↦ (1 / 2 : ℝ))).smul
+      (hH.add (CFC.continuous_abs.measurable.comp hH))
 
 /-- A measurable matrix representative of the orthogonal projector onto the
 range of the continuous cutoff.  The finite Gram selector works at every
@@ -398,7 +408,7 @@ theorem sourceActualCompressionStrictHighProjection_add_complement_apply
     (sourceActualCompressionStrictHighProjectionMatrix (M := M) e tau).toEuclideanLin x +
       (sourceActualCompressionStrictHighComplementMatrix (M := M) e tau).toEuclideanLin x = x := by
   rw [sourceActualCompressionStrictHighComplementMatrix, map_sub, Matrix.toLpLin_one,
-    LinearMap.id_apply]
+    LinearMap.sub_apply, LinearMap.id_apply]
   abel
 
 /-- The strict-high and complementary images are orthogonal. -/
@@ -446,9 +456,10 @@ theorem sq_norm_sourceCompression_strictHighComplement_upper
       (sourceActualCompressionStrictHighProjectionMatrix_toEuclideanLin_eq (M := M) e tau)
   change (sourceActualCompressionStrictHighComplementMatrix
     (M := M) e tau).toEuclideanLin x ∈ Kᗮ
-  simpa only [sourceActualCompressionStrictHighComplementMatrix, map_sub,
-    Matrix.toLpLin_one, LinearMap.id_apply, hprojection] using
-    (Submodule.sub_starProjection_mem_orthogonal (K := K) x)
+  rw [sourceActualCompressionStrictHighComplementMatrix, map_sub, Matrix.toLpLin_one,
+    LinearMap.sub_apply, LinearMap.id_apply, hprojection]
+  change x - K.starProjection x ∈ Kᗮ
+  exact Submodule.sub_starProjection_mem_orthogonal (K := K) x
 
 /-- The norm form of the strict-high lower bound. -/
 theorem norm_sourceCompression_strictHighProjection_lower
@@ -460,7 +471,8 @@ theorem norm_sourceCompression_strictHighProjection_lower
         ((sourceActualCompressionStrictHighProjectionMatrix
           (M := M) e tau).toEuclideanLin x)‖ := by
   apply le_of_sq_le_sq
-  · convert sq_norm_sourceCompression_strictHighProjection_lower e tau x using 1 <;> ring
+  · simpa only [mul_pow] using
+      (sq_norm_sourceCompression_strictHighProjection_lower e tau x)
   · exact norm_nonneg _
 
 /-- The strict-high complement is norm-contractive as an orthogonal
@@ -479,8 +491,11 @@ theorem norm_sourceActualCompressionStrictHighComplement_apply_le
         K.starProjection := by
     simpa only [K] using
       (sourceActualCompressionStrictHighProjectionMatrix_toEuclideanLin_eq (M := M) e tau)
-  simpa only [sourceActualCompressionStrictHighComplementMatrix, map_sub,
-    Matrix.toLpLin_one, LinearMap.id_apply, hprojection] using norm_sub_starProjection_le K x
+  rw [sourceActualCompressionStrictHighComplementMatrix, map_sub, Matrix.toLpLin_one,
+    LinearMap.sub_apply, LinearMap.id_apply, hprojection]
+  change ‖x - K.starProjection x‖ ≤ ‖x‖
+  simpa only [Submodule.starProjection_orthogonal, sub_apply,
+    ContinuousLinearMap.id_apply] using Kᗮ.norm_starProjection_apply_le x
 
 /-- The norm form of the weak complementary compression bound. -/
 theorem norm_sourceCompression_strictHighComplement_apply_le
@@ -496,7 +511,8 @@ theorem norm_sourceCompression_strictHighComplement_apply_le
         tau * ‖(sourceActualCompressionStrictHighComplementMatrix
           (M := M) e tau).toEuclideanLin x‖ := by
     apply le_of_sq_le_sq
-    · convert sq_norm_sourceCompression_strictHighComplement_upper e tau x using 1 <;> ring
+    · simpa only [mul_pow] using
+        (sq_norm_sourceCompression_strictHighComplement_upper e tau x)
     · exact mul_nonneg htau (norm_nonneg _)
   calc
     ‖sourceShiftedLegendreL2HilbertEuclideanCompression e M

@@ -43,18 +43,30 @@ private theorem initialization_standardizedOutputAmplitude_integral_mul
     (initialization_standardizedOutputAmplitude_hasLaw n r hn i).hasGaussianLaw.memLp_two
   by_cases hkl : k = l
   · subst l
-    rw [if_pos rfl, ← variance_of_integral_eq_zero
-      (initialization_standardizedOutputAmplitude_hasLaw n r hn k).aemeasurable]
-    · rw [(initialization_standardizedOutputAmplitude_hasLaw n r hn k).variance_eq,
-        variance_id_gaussianReal]
-      norm_num
-    · simpa only [X, μ] using initialization_standardizedOutputAmplitude_mean n r hn k
-  · rw [if_neg hkl]
+    rw [ite_eq_left rfl]
+    have hvariance : ∫ z, initializationStandardizedOutputAmplitudeVector n r z k ^ 2
+        ∂(initializationProbabilitySpace n r :
+          Measure (InitializationCoordinate n r → ℝ)) = (1 / 3 : ℝ) := by
+      rw [← variance_of_integral_eq_zero
+        (initialization_standardizedOutputAmplitude_hasLaw n r hn k).aemeasurable]
+      · rw [(initialization_standardizedOutputAmplitude_hasLaw n r hn k).variance_eq,
+          variance_id_gaussianReal]
+        norm_num
+      · simpa only [X, μ] using initialization_standardizedOutputAmplitude_mean n r hn k
+    simpa only [pow_two] using hvariance
+  · rw [ite_eq_right hkl]
     have hcov : cov[X k, X l; μ] = 0 :=
       (initialization_standardizedOutputAmplitude_iIndepFun n r).indepFun hkl |>.covariance_eq_zero
         (hX k) (hX l)
     rw [covariance_eq_sub (hX k) (hX l)] at hcov
-    simpa only [X, μ, initialization_standardizedOutputAmplitude_mean] using hcov
+    have hmean_k : ∫ z, X k z ∂μ = 0 := by
+      simpa only [X, μ] using initialization_standardizedOutputAmplitude_mean n r hn k
+    have hmean_l : ∫ z, X l z ∂μ = 0 := by
+      simpa only [X, μ] using initialization_standardizedOutputAmplitude_mean n r hn l
+    rw [hmean_k, hmean_l] at hcov
+    have hproduct : ∫ z, X k z * X l z ∂μ = 0 := by
+      simpa only [Pi.mul_apply, zero_mul, sub_zero] using hcov
+    simpa only [X, μ] using hproduct
 
 /-- The squared source-output norm has exactly one-third times the
 Hilbert--Schmidt mass of the deterministic normalized synthesis map. -/
@@ -81,16 +93,19 @@ theorem integral_norm_sq_sourceInitialAmplitudeOutput_eq
       T (ξ z) = ∑ k : Fin n, X k z • f k := by
     rw [← (EuclideanSpace.basisFun (Fin n) ℝ).sum_repr (ξ z)]
     simp only [map_sum, map_smul, EuclideanSpace.basisFun_repr, X, ξ, f]
+    rfl
   have hnormsq (z : InitializationCoordinate n r → ℝ) :
       ‖T (ξ z)‖ ^ 2 = ∑ k : Fin n, ∑ l : Fin n,
         (X k z * X l z) * inner ℝ (f k) (f l) := by
     rw [hrepresentation, ← real_inner_self_eq_norm_sq]
-    simp only [inner_sum_left, inner_sum_right, inner_smul_left, inner_smul_right,
+    simp only [sum_inner, inner_sum, inner_smul_left, inner_smul_right,
       starRingEnd_apply, star_trivial]
     apply Finset.sum_congr rfl
     intro k _
+    rw [Finset.mul_sum]
     apply Finset.sum_congr rfl
     intro l _
+    rw [real_inner_comm]
     ring
   calc
     ∫ z, ‖T (ξ z)‖ ^ 2 ∂μ =
@@ -111,7 +126,7 @@ theorem integral_norm_sq_sourceInitialAmplitudeOutput_eq
             · intro l _
               exact (hX k).integrable_mul (hX l) |>.mul_const _
           · intro k _
-            exact Integrable.finset_sum fun l _ ↦
+            exact integrable_finsetSum Finset.univ fun l _ ↦
               (hX k).integrable_mul (hX l) |>.mul_const _
     _ = ∑ k : Fin n, (1 / 3 : ℝ) * inner ℝ (f k) (f k) := by
           apply Finset.sum_congr rfl
@@ -121,7 +136,7 @@ theorem integral_norm_sq_sourceInitialAmplitudeOutput_eq
             simp
           · intro l _ hne
             rw [initialization_standardizedOutputAmplitude_integral_mul n r hn k l,
-              if_neg hne]
+              ite_eq_right (Ne.symm hne)]
             ring
           · simp
     _ = (1 / 3 : ℝ) * ∑ k : Fin n, ‖f k‖ ^ 2 := by
@@ -163,10 +178,10 @@ theorem integrable_norm_sq_sourceInitialAmplitudeOutput
   let T := sourceInitialAmplitudeOutputL2HilbertEuclideanContinuousLinearMap e
   let ξ : (InitializationCoordinate n r → ℝ) → InitialAmplitudeEuclideanSpace n :=
     initializationStandardizedOutputAmplitudeEuclideanVector n r
-  have hGaussian : HasGaussianLaw (fun z ↦ T (ξ z)) μ :=
-    (initialization_standardizedOutputAmplitudeEuclideanVector_hasGaussianLaw n r).map_fun T
-  have hmem : MemLp (fun z ↦ T (ξ z)) 2 μ := hGaussian.memLp_two
-  exact (memLp_two_iff_integrable_sq_norm hGaussian.aemeasurable).mp hmem
+  have hinput : MemLp ξ 2 μ :=
+    (initialization_standardizedOutputAmplitudeEuclideanVector_hasGaussianLaw n r).memLp_two
+  have hmem : MemLp (fun z ↦ T (ξ z)) 2 μ := hinput.continuousLinearMap_comp T
+  exact (memLp_two_iff_integrable_sq_norm hmem.aestronglyMeasurable).mp hmem
 
 /-- A width-free Markov tail for the frozen initialized source output.  The
 rate is deliberately only quadratic in the displayed radius; it is already
