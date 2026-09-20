@@ -1,5 +1,6 @@
 import MMNNTrain.NormalizedL2TangentOperator
 import Mathlib.Analysis.InnerProductSpace.Adjoint
+import Mathlib.Analysis.InnerProductSpace.Positive
 
 /-!
 The rational low filter associated to a positive ridge.
@@ -117,6 +118,7 @@ theorem sq_norm_positiveRidgeLowFilter_le_resolvent_quadratic
     _ = mu * mu * inner ℝ (R f) (R f) := by
       change inner ℝ (mu • R f) (mu • R f) = mu * mu * inner ℝ (R f) (R f)
       rw [real_inner_smul_left, real_inner_smul_right]
+      ring_nf
     _ ≤ mu * inner ℝ (R f) f := by
       rw [hinner]
       nlinarith
@@ -170,7 +172,7 @@ theorem positiveRidgeLowFilter_complement_coercive
       _ = inner ℝ (K (K (R f))) (K (R f)) +
           2 * mu * inner ℝ (K (R f)) (K (R f)) +
             mu ^ 2 * inner ℝ (K (R f)) (R f) := by
-        rw [map_add, map_smul, inner_add_left, inner_add_right,
+        simp_rw [map_add, map_smul, inner_add_left, inner_add_right,
           real_inner_smul_left, real_inner_smul_right, hcross (K (R f)) (R f)]
         ring
   have hfirst : 0 ≤ inner ℝ (K (K (R f))) (K (R f)) := hpositive (K (R f))
