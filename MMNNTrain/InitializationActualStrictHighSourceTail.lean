@@ -57,6 +57,34 @@ def initializationSourceInitialAmplitudeL2HilbertTailEvent
     (nonAmplitudeEnvironmentTuple n r z)
     (initializationStandardizedOutputAmplitudeEuclideanVector n r z)‖}
 
+private theorem measurable_nonAmplitudeEnvironmentTuple_sourceHilbertTail
+    (n r : ℕ) :
+    Measurable (nonAmplitudeEnvironmentTuple n r) := by
+  unfold nonAmplitudeEnvironmentTuple
+  exact measurable_pi_lambda _ fun j ↦ measurable_pi_apply (j : InitializationCoordinate n r)
+
+private theorem measurable_standardizedAmplitudeEuclidean_sourceHilbertTail
+    (n r : ℕ) :
+    Measurable (initializationStandardizedOutputAmplitudeEuclideanVector n r) := by
+  have hphysical : Measurable (initializationOutputAmplitudeVector n r) := by
+    change Measurable (fun z : InitializationCoordinate n r → ℝ ↦
+      fun k ↦ z (.outputAmplitude k))
+    exact measurable_pi_lambda _ fun k ↦ measurable_pi_apply _
+  have hstandardized : Measurable (initializationStandardizedOutputAmplitudeVector n r) :=
+    (initialAmplitudeStandardizationContinuousLinearMap n).continuous.measurable.comp hphysical
+  exact (EuclideanSpace.equiv (Fin n) ℝ).symm.toContinuousLinearMap.continuous.measurable.comp
+    hstandardized
+
+/-- The full source-field upper-tail event is measurable. -/
+theorem measurableSet_initializationSourceInitialAmplitudeL2HilbertTailEvent
+    (n r : ℕ) (radius : ℝ) :
+    MeasurableSet (initializationSourceInitialAmplitudeL2HilbertTailEvent n r radius) := by
+  unfold initializationSourceInitialAmplitudeL2HilbertTailEvent
+  exact (measurable_uncurry_sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap.norm.comp
+    ((measurable_nonAmplitudeEnvironmentTuple_sourceHilbertTail n r).prodMk
+      (measurable_standardizedAmplitudeEuclidean_sourceHilbertTail n r)))
+    measurableSet_Ici
+
 /-- A uniform Hilbert--Schmidt bound on a measurable environment event gives
 the full source-field tail, charging only the complement of that event. -/
 theorem measure_initializationSourceInitialAmplitudeL2HilbertTailEvent_le_of_hsEvent
@@ -83,17 +111,10 @@ theorem measure_initializationSourceInitialAmplitudeL2HilbertTailEvent_le_of_hsE
       ((Kernel.id ×ₖ Kernel.const (NonAmplitudeEnvironment n r) (μ.map A)).map
         (fun ea ↦ ‖sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap ea.1 ea.2‖)) := rfl
   have hEnvironment : Measurable X := by
-    dsimp only [X, nonAmplitudeEnvironmentTuple]
-    exact measurable_pi_lambda _ fun j ↦ measurable_pi_apply (j : InitializationCoordinate n r)
+    simpa only [X] using measurable_nonAmplitudeEnvironmentTuple_sourceHilbertTail n r
   have hAmplitude : Measurable A := by
-    have hphysical : Measurable (initializationOutputAmplitudeVector n r) := by
-      change Measurable (fun z : InitializationCoordinate n r → ℝ ↦
-        fun k ↦ z (.outputAmplitude k))
-      exact measurable_pi_lambda _ fun k ↦ measurable_pi_apply _
-    have hstandardized : Measurable (initializationStandardizedOutputAmplitudeVector n r) :=
-      (initialAmplitudeStandardizationContinuousLinearMap n).continuous.measurable.comp hphysical
-    exact (EuclideanSpace.equiv (Fin n) ℝ).symm.toContinuousLinearMap.continuous.measurable.comp
-      hstandardized
+    simpa only [A] using
+      measurable_standardizedAmplitudeEuclidean_sourceHilbertTail n r
   have hsource : Measurable (fun ea :
       NonAmplitudeEnvironment n r × InitialAmplitudeEuclideanSpace n ↦
       ‖sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap ea.1 ea.2‖) :=
