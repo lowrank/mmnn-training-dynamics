@@ -1,0 +1,80 @@
+import MMNNTrain.ConditionalKernelTailIntegrationOnEvent
+import MMNNTrain.InitializationAdaptiveCutoffBandConditionalLaw
+
+/-!
+Good-event transport for the continuous cutoff-band reference field.
+
+The only quantitative input is a fiberwise kernel tail on a measurable set of
+the exposed environment and lower-cutoff amplitude.  Its construction remains
+the analytic tail obligation.
+-/
+
+namespace MMNNTrain
+
+open MeasureTheory ProbabilityTheory
+open scoped ENNReal
+
+noncomputable section
+
+/-- A fiberwise cutoff-band tail on a measurable lower-cutoff good event
+transports to the literal initialization law. -/
+theorem measure_initializationAdaptiveCutoffBandCoreField_norm_ge_le_of_kernel_on
+    {n r M : ℕ} {target : RealTrigPolynomial} {eta tau mu : ℝ} {hmu : 0 < mu}
+    {shell : Set (InitializationCoordinate n r → ℝ)} {dimensionBound covarianceError : ℝ}
+    (condition : InitializationPostFirstKickStrictReferenceCondition
+      (n := n) (r := r) target eta M tau mu hmu shell dimensionBound covarianceError)
+    (hn : n ≠ 0) (sigma radius : ℝ)
+    (A : Set (NonAmplitudeEnvironment n r × InitialAmplitudeEuclideanSpace n))
+    (hA : MeasurableSet A) (c : ℝ≥0∞)
+    (hkernel : ∀ x ∈ A,
+      (initializationAdaptiveCutoffBandCoreConditionalKernel condition sigma) x
+        {f | radius ≤ ‖f‖} ≤ c) :
+    (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+      {z | radius ≤ ‖initializationAdaptiveCutoffBandCoreField condition sigma z‖} ≤
+      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).map
+        (fun z : InitializationCoordinate n r → ℝ ↦
+          (nonAmplitudeEnvironmentTuple n r z,
+            (sourceShiftedLegendreHilbertOrthonormalCoordinateGramPositiveCutoffProjectionMatrix
+              (M := M) (nonAmplitudeEnvironmentTuple n r z) (sigma ^ 2)).toEuclideanLin
+                (initializationStandardizedOutputAmplitudeEuclideanVector n r z))) Aᶜ + c := by
+  let μ : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
+  let X : (InitializationCoordinate n r → ℝ) →
+      NonAmplitudeEnvironment n r × InitialAmplitudeEuclideanSpace n :=
+    fun z ↦ (nonAmplitudeEnvironmentTuple n r z,
+      (sourceShiftedLegendreHilbertOrthonormalCoordinateGramPositiveCutoffProjectionMatrix
+        (M := M) (nonAmplitudeEnvironmentTuple n r z) (sigma ^ 2)).toEuclideanLin
+          (initializationStandardizedOutputAmplitudeEuclideanVector n r z))
+  let Y := initializationAdaptiveCutoffBandCoreField condition sigma
+  let κ := initializationAdaptiveCutoffBandCoreConditionalKernel condition sigma
+  let _ : IsProbabilityMeasure μ := by
+    dsimp [μ]
+    infer_instance
+  let _ : IsProbabilityMeasure
+      (μ.map (initializationStandardizedOutputAmplitudeEuclideanVector n r)) :=
+    Measure.isProbabilityMeasure_map
+      (initialization_standardizedOutputAmplitudeEuclideanVector_hasGaussianLaw n r).aemeasurable
+  let _ : IsMarkovKernel
+      (initializationSourceActualCompressionStrictProjectedAmplitudePairConditionalKernel
+        n r M sigma) := by
+    unfold initializationSourceActualCompressionStrictProjectedAmplitudePairConditionalKernel
+    apply Kernel.IsMarkovKernel.map
+    exact measurable_sourceActualCompressionStrictProjectedAmplitudePair n r M sigma
+  let _ : IsSFiniteKernel
+      (Kernel.prodMkRight (InitialAmplitudeEuclideanSpace n)
+        (initializationSourceActualCompressionStrictProjectedAmplitudePairConditionalKernel
+          n r M sigma).snd) := by
+    infer_instance
+  let _ : IsSFiniteKernel κ := by
+    unfold κ initializationAdaptiveCutoffBandCoreConditionalKernel
+    infer_instance
+  have hB : MeasurableSet {f : Lp ℝ 2 normalizedIntervalMeasure | radius ≤ ‖f‖} :=
+    measurableSet_le measurable_const continuous_norm.measurable
+  have hcond : HasCondDistrib Y X κ μ := by
+    simpa only [Y, X, κ, μ] using
+      initialization_adaptiveCutoffBandCoreField_hasCondDistrib condition hn sigma
+  simpa only [Y, X, κ, μ, Set.preimage_ofPred_eq] using
+    HasCondDistrib.measure_preimage_le_measure_map_compl_add_of_forall_on hcond hA hB hkernel
+
+end
+
+end MMNNTrain

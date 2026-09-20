@@ -1,3 +1,4 @@
+import MMNNTrain.InitializationFirstKickResidualL2Split
 import MMNNTrain.InitializationPostKickStrictReferenceRationalFilter
 import MMNNTrain.InitializedEntryTailMainTheorem
 
@@ -17,19 +18,6 @@ namespace MMNNTrain
 open MeasureTheory Set
 
 noncomputable section
-
-/-- The literal residual after the first population-gradient simultaneous
-update.  Naming it avoids an ambiguous transition from the analytic
-parametrix to the concrete initialized experiment. -/
-noncomputable def initializationPostFirstKickOutputResidual
-    (target : RealTrigPolynomial) {n r : ℕ} (eta : ℝ)
-    (z : InitializationCoordinate n r → ℝ) :
-    Lp ℝ 2 normalizedIntervalMeasure :=
-  residualL2 (decodeInitialization z).1
-    (simultaneousStep (decodeInitialization z).2
-      (populationGradient (decodeInitialization z).1 (decodeInitialization z).2 target.eval)
-      eta)
-    target.continuous_eval
 
 /-- The exact frozen-reference parametrix budget sufficient for the literal
 post-kick rational-low-filter estimate.  Its two witnesses are a reference

@@ -94,8 +94,14 @@ theorem initializationPostFirstKickOutputInitialAmplitudeField_eq_synthesis
   unfold initializationPostFirstKickOutputInitialAmplitudeField
   rw [initializationPostFirstKickOutputFeatureEuclideanSynthesis_apply,
     initializationStandardizedOutputAmplitudeEuclideanVector_eq_sqrt_smul,
-    (EuclideanSpace.equiv (Fin n) ℝ).apply_symm_apply, map_smul, smul_smul,
-    inv_mul_cancel₀ hsqrt, one_smul]
+    (EuclideanSpace.equiv (Fin n) ℝ).apply_symm_apply]
+  unfold outerFeatureSynthesis
+  rw [Finset.smul_sum]
+  simp only [Pi.smul_apply, initializationOutputAmplitudeVector,
+    decodeInitialization_outputAmplitude]
+  apply Finset.sum_congr rfl
+  intro k _
+  rw [smul_smul, smul_eq_mul, ← mul_assoc, inv_mul_cancel₀ hsqrt, one_mul]
 
 /-- The literal initialized output field is the sum of its actual strict-high
 and strict-complement source parts. -/

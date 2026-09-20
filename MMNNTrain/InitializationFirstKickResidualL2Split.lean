@@ -1,4 +1,5 @@
 import MMNNTrain.InitializationFirstKickResidualSplit
+import MMNNTrain.Initialization
 import MMNNTrain.ResidualL2OutputDecomposition
 
 /-!
@@ -97,6 +98,20 @@ theorem residualL2_populationGradientStep_outputBlock_split_expanded
   rw [residual_populationGradientStep_outputBlock_split_expanded]
   simp only [biasCorrection, amplitudeCorrection]
   ring
+
+/-- The literal residual after the first population-gradient simultaneous
+update.  This belongs with the exact first-kick residual identity so both the
+strict-source ledger and the rational-filter entry route can use it without a
+dependency between those two packages. -/
+noncomputable def initializationPostFirstKickOutputResidual
+    (target : RealTrigPolynomial) {n r : ℕ} (eta : ℝ)
+    (z : InitializationCoordinate n r → ℝ) :
+    Lp ℝ 2 normalizedIntervalMeasure :=
+  residualL2 (decodeInitialization z).1
+    (simultaneousStep (decodeInitialization z).2
+      (populationGradient (decodeInitialization z).1 (decodeInitialization z).2 target.eval)
+      eta)
+    target.continuous_eval
 
 end
 
