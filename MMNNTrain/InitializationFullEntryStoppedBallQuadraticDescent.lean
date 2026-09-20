@@ -84,14 +84,14 @@ theorem fullEntryEvent_populationGradientStep_le_of_stoppedBallQuadraticEnvelope
         mul_le_mul_of_nonneg_left hquadratic (by positivity)
       _ = eta ^ 2 * (curvature * trainableNormSq direction) / 2 := by ring
   calc
-    populationLoss fixed (simultaneousStep parameters direction eta) target.continuous_eval ≤
-        populationLoss fixed parameters target.continuous_eval - eta * trainableNormSq direction +
+    populationLoss fixed (simultaneousStep parameters direction eta) target.eval ≤
+        populationLoss fixed parameters target.eval - eta * trainableNormSq direction +
           eta ^ 2 * populationLossLineUniformCurvatureEnvelope fixed direction residualCap
             (fun _ ↦ outputAmplitudeCap) / 2 := hstep
-    _ ≤ populationLoss fixed parameters target.continuous_eval - eta * trainableNormSq direction +
+    _ ≤ populationLoss fixed parameters target.eval - eta * trainableNormSq direction +
           eta ^ 2 * (curvature * trainableNormSq direction) / 2 :=
-      add_le_add_left hcurvature_term _
-    _ = populationLoss fixed parameters target.continuous_eval - eta *
+      add_le_add_right hcurvature_term _
+    _ = populationLoss fixed parameters target.eval - eta *
           (1 - curvature * eta / 2) * trainableNormSq direction := by ring
     _ = populationLoss (decodeInitialization z).1 parameters target.eval - eta *
           (1 - populationLossLineUniformCurvatureQuadraticConstant n
