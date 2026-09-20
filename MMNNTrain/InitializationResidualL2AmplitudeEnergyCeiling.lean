@@ -3,6 +3,7 @@ import MMNNTrain.InitializationSourceOutputContraction
 import MMNNTrain.InitializationStandardizedAmplitudeEnergyShell
 import MMNNTrain.InitializationSourceOutputConditionalTail
 import MMNNTrain.InitializationFullEntryBounds
+import MMNNTrain.InitializationTargetProjectionDirectTaylorHighShellBridge
 import MMNNTrain.TargetPopulationBounds
 
 /-!
@@ -94,7 +95,7 @@ theorem norm_residualL2_le_offset_add_sqrt_mul_amplitudeCap_of_mem_energyShell
         hn (nonAmplitudeEnvironmentTuple n r z)
           (initializationStandardizedOutputAmplitudeEuclideanVector n r z)
     _ ≤ offsetCeiling + Real.sqrt (n : ℝ) * amplitudeCap := by
-      exact add_le_add_left henergy _
+      exact add_le_add_right henergy _
 
 /-- Combining full entry with the preserved standard amplitude-energy shell
 replaces the old `n * A` residual cap by the sharper `sqrt n` amplitude
