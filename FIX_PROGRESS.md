@@ -34,6 +34,21 @@ the common ridge comparison, or the final stopped-dynamics theorem.  Those
 interfaces remain explicit rather than being promoted to an unconditional
 main theorem.
 
+## Frozen-covariance Hoeffding timeout fix
+
+- Reworked `measurable_outerFeatureMatrixFiberFrozenHiddenTaylorCosineFeatureL2`
+  in `MMNNTrain/InitializationFrozenHiddenTaylorFiberCovarianceHoeffding.lean`
+  to expose the continuous composition explicitly, avoiding the previous
+  proof-shape conversion that timed out in `whnf`/`isDefEq`.
+- Scoped `maxHeartbeats 800000` to this single theorem because its existing
+  finite-dimensional `L²` continuity dependency is expensive to elaborate.
+- Verified the complete edited module with:
+
+  `lake env lean MMNNTrain/InitializationFrozenHiddenTaylorFiberCovarianceHoeffding.lean`
+
+  under Lean 4.34.0-rc2; it completed successfully.  No project-wide build
+  was run, and no unrelated worktree files were staged.
+
 ## Verification policy
 
 Only the changed/dependency slices above were built.  No project-wide build
