@@ -267,3 +267,15 @@ milestone should be staged.
   jobs).  These modules close only the deterministic half of the analytic
   tail; the fibrewise conditional Gaussian bound, integration charge, and
   stopped-dynamics ledger are still required.
+
+## Conditional cutoff-band tail layer
+
+- Verified the conditional cutoff-band law and conditional tail, the core
+  fibre/global tails, the measurable squared-Hilbert--Schmidt event and its
+  global tail, and the initial-bounds global tail.
+- Verified the HSEvent bound, its Cauchy refinement, and the source-bound
+  adapter.  The targeted Lean 4.34.0-rc2 slices completed successfully,
+  including builds ranging from 3919 to 4148 jobs.
+- These results provide the conditional Gaussian and finite-net charges for
+  the cutoff band.  They still do not prove the common event needed to join
+  the adaptive error, target-energy, ridge ledger, and stopped-GD conclusions.
