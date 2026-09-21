@@ -230,3 +230,28 @@ milestone should be staged.
   toolchain and Mathlib cache are preserved.
 - Reclaimed the local generated `.lake/build` cache with `lake clean`; source
   files, dependency packages, and the shared 4.35 toolchain were retained.
+
+## Mixed reference-cosine witness
+
+- Added the explicit width-five mixed sine/cosine witness in
+  `InitializationReferenceCosineMixedWitness`, including its centered hidden
+  curve, degree-one Taylor identity, coefficient factorization, finite
+  determinant witness, and positive-measure support interfaces.
+- Added the padded `5 + m` by `1 + s` witness in
+  `InitializationReferenceCosineMixedWidthWitness`, with active-row
+  reassembly, zero padded columns, anchor-column transport, and the compact
+  common-energy-band interface.
+- Repaired the centered-curve algebra, derivative composition, Taylor
+  simplification, matrix scalar application, support interval proofs, and
+  compactified-chord argument shapes.  The padded energy-band statement now
+  retains the covariance, envelope, and small-scale charges supplied by the
+  underlying theorem; it does not claim a width-uniform tail.
+- Verified only the changed witness slices with:
+
+  `lake build MMNNTrain.InitializationReferenceCosineMixedWitness`
+
+  `lake build MMNNTrain.InitializationReferenceCosineMixedWidthWitness`
+
+  under Lean 4.34.0-rc2; both completed successfully (4132 and 4158 jobs).
+  The final analytic globalization and uniform probability estimate remain
+  open interfaces rather than being hidden behind an unconditional claim.
