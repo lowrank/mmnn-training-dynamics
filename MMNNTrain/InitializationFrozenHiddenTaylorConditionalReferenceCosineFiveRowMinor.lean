@@ -38,7 +38,7 @@ theorem frozenHiddenTaylorConditionalReferenceCosineFiveRowSelection_rowContract
           apply Finset.sum_congr rfl
           intro i _
           simp [frozenHiddenTaylorConditionalReferenceCosineFiveRowSelectionMatrix]
-    _ = ∑ k in Finset.univ.image s, a k ^ 2 := by
+    _ = ∑ k ∈ Finset.univ.image s, a k ^ 2 := by
       symm
       exact Finset.sum_image hs.injOn
     _ ≤ ∑ k, a k ^ 2 := by
@@ -50,25 +50,30 @@ submatrix of the literal all-cosine analysis matrix. -/
 def frozenHiddenTaylorConditionalReferenceCosineFiveRowMinorMatrix
     {n r M : ℕ} (e : NonAmplitudeEnvironment n r) (v : ℝ → ℝ) (hv : Continuous v)
     (s : Fin 5 → Fin n) : Matrix (Fin 5) (Fin n) ℝ :=
-  (frozenHiddenTaylorConditionalAllCosineResidualAnalysisMatrix n r M e v hv).submatrix s id
+  (frozenHiddenTaylorConditionalAllCosineResidualAnalysisMatrix
+    (n := n) (r := r) (M := M) e v hv).submatrix s id
 
 /-- Euclidean realization of the selected reference-cosine analysis minor. -/
 noncomputable def frozenHiddenTaylorConditionalReferenceCosineFiveRowMinorMap
     {n r M : ℕ} (e : NonAmplitudeEnvironment n r) (v : ℝ → ℝ) (hv : Continuous v)
     (s : Fin 5 → Fin n) :
     InitialAmplitudeEuclideanSpace n →ₗ[ℝ] EuclideanSpace ℝ (Fin 5) :=
-  (frozenHiddenTaylorConditionalReferenceCosineFiveRowMinorMatrix n r M e v hv s).toEuclideanLin
+  (frozenHiddenTaylorConditionalReferenceCosineFiveRowMinorMatrix
+    (n := n) (r := r) (M := M) e v hv s).toEuclideanLin
 
 /-- Coordinate formula for the selected five-row analysis minor. -/
 theorem frozenHiddenTaylorConditionalReferenceCosineFiveRowMinorMap_apply
     {n r M : ℕ} (e : NonAmplitudeEnvironment n r) (v : ℝ → ℝ) (hv : Continuous v)
     (s : Fin 5 → Fin n) (xi : InitialAmplitudeEuclideanSpace n) (i : Fin 5) :
-    frozenHiddenTaylorConditionalReferenceCosineFiveRowMinorMap n r M e v hv s xi i =
+    frozenHiddenTaylorConditionalReferenceCosineFiveRowMinorMap
+      (n := n) (r := r) (M := M) e v hv s xi i =
       ∑ k,
-        frozenHiddenTaylorConditionalReferenceCosineFiveRowMinorMatrix n r M e v hv s i k *
+        frozenHiddenTaylorConditionalReferenceCosineFiveRowMinorMatrix
+          (n := n) (r := r) (M := M) e v hv s i k *
           xi k := by
   change (Matrix.toLin'
-    (frozenHiddenTaylorConditionalReferenceCosineFiveRowMinorMatrix n r M e v hv s)
+    (frozenHiddenTaylorConditionalReferenceCosineFiveRowMinorMatrix
+      (n := n) (r := r) (M := M) e v hv s)
     ((EuclideanSpace.equiv (Fin n) ℝ) xi)) i = _
   rw [Matrix.toLin'_apply]
   simp only [Matrix.mulVec]
@@ -81,51 +86,65 @@ the corresponding five coordinate cosine rows. -/
 theorem frozenHiddenTaylorConditionalReferenceCosineFiveRowMinorMap_eq_exact
     {n r M : ℕ} (e : NonAmplitudeEnvironment n r) (v : ℝ → ℝ) (hv : Continuous v)
     (s : Fin 5 → Fin n) :
-    frozenHiddenTaylorConditionalReferenceCosineFiveRowMinorMap n r M e v hv s =
-      ((Real.sqrt (1 / 3 : ℝ) •
+    frozenHiddenTaylorConditionalReferenceCosineFiveRowMinorMap
+      (n := n) (r := r) (M := M) e v hv s =
+      (Real.sqrt (1 / 3 : ℝ) •
         (RealTrigPolynomial.sourceInitialAmplitudeOutputFiniteTestPostcompose
-          (frozenHiddenTaylorConditionalReferenceCosineRowCombinationTests n r M e
-            (frozenHiddenTaylorConditionalReferenceCosineFiveRowSelectionMatrix s))).comp
-          (frozenHiddenTaylorConditionalResidualSectionAmplitudeLinearMap n r M e v hv))
-          .toLinearMap := by
+          (frozenHiddenTaylorConditionalReferenceCosineRowCombinationTests
+            (n := n) (r := r) (M := M) e
+              (frozenHiddenTaylorConditionalReferenceCosineFiveRowSelectionMatrix s))).comp
+          (frozenHiddenTaylorConditionalResidualSectionAmplitudeLinearMap
+            n r M e v hv)).toLinearMap := by
   apply LinearMap.ext
   intro xi
   ext i
   rw [frozenHiddenTaylorConditionalReferenceCosineFiveRowMinorMap_apply]
+  symm
   change Real.sqrt (1 / 3 : ℝ) *
       RealTrigPolynomial.sourceInitialAmplitudeOutputFiniteTestPostcompose
-        (frozenHiddenTaylorConditionalReferenceCosineRowCombinationTests n r M e
-          (frozenHiddenTaylorConditionalReferenceCosineFiveRowSelectionMatrix s))
+        (frozenHiddenTaylorConditionalReferenceCosineRowCombinationTests
+          (n := n) (r := r) (M := M) e
+            (frozenHiddenTaylorConditionalReferenceCosineFiveRowSelectionMatrix s))
         (frozenHiddenTaylorConditionalResidualSectionAmplitudeLinearMap n r M e v hv xi) i = _
-  rw [sourceInitialAmplitudeOutputFiniteTestPostcompose_referenceCosineRowCombination_apply,
-    inner_frozenHiddenTaylorConditionalCosineFeature_amplitudeLinearMap_apply]
+  rw [sourceInitialAmplitudeOutputFiniteTestPostcompose_referenceCosineRowCombination_apply
+    (m := 5) (n := n) (r := r) (M := M)]
   simp only [frozenHiddenTaylorConditionalReferenceCosineFiveRowSelectionMatrix,
-    ite_mul, Finset.sum_ite_eq', Finset.mem_univ, if_true]
+    ite_mul, one_mul, zero_mul, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
+  rw [inner_frozenHiddenTaylorConditionalCosineFeature_amplitudeLinearMap_apply
+    (n := n) (r := r) (M := M) e v hv xi (s i)]
   unfold frozenHiddenTaylorConditionalReferenceCosineFiveRowMinorMatrix
-    frozenHiddenTaylorConditionalAllCosineResidualAnalysisMatrix
-  rw [Finset.mul_sum]
+  simp only [Matrix.submatrix_apply, id_eq]
+  unfold frozenHiddenTaylorConditionalAllCosineResidualAnalysisMatrix
+  rw [Finset.mul_sum, Finset.mul_sum, Finset.mul_sum]
   apply Finset.sum_congr rfl
   intro k _
-  rfl
+  change _ = _ * (EuclideanSpace.equiv (Fin n) ℝ xi k)
+  ring
 
 /-- The literal five-row Gram of the selected reference-cosine minor. -/
 def frozenHiddenTaylorConditionalReferenceCosineFiveRowMinorGram
     {n r M : ℕ} (e : NonAmplitudeEnvironment n r) (v : ℝ → ℝ) (hv : Continuous v)
     (s : Fin 5 → Fin n) : Matrix (Fin 5) (Fin 5) ℝ :=
-  frozenHiddenTaylorConditionalReferenceCosineFiveRowMinorMatrix n r M e v hv s *
-    (frozenHiddenTaylorConditionalReferenceCosineFiveRowMinorMatrix n r M e v hv s).transpose
+  frozenHiddenTaylorConditionalReferenceCosineFiveRowMinorMatrix
+    (n := n) (r := r) (M := M) e v hv s *
+    (frozenHiddenTaylorConditionalReferenceCosineFiveRowMinorMatrix
+      (n := n) (r := r) (M := M) e v hv s).transpose
 
 /-- A positive selected row-Gram determinant gives maximal row rank. -/
 theorem frozenHiddenTaylorConditionalReferenceCosineFiveRowMinorMatrix_rank_eq_five_of_det_pos
     {n r M : ℕ} (e : NonAmplitudeEnvironment n r) (v : ℝ → ℝ) (hv : Continuous v)
     (s : Fin 5 → Fin n)
-    (hdet : 0 < (frozenHiddenTaylorConditionalReferenceCosineFiveRowMinorGram n r M e v hv s).det) :
-    (frozenHiddenTaylorConditionalReferenceCosineFiveRowMinorMatrix n r M e v hv s).rank = 5 := by
+    (hdet : 0 < (frozenHiddenTaylorConditionalReferenceCosineFiveRowMinorGram
+      (n := n) (r := r) (M := M) e v hv s).det) :
+    (frozenHiddenTaylorConditionalReferenceCosineFiveRowMinorMatrix
+      (n := n) (r := r) (M := M) e v hv s).rank = 5 := by
   have hne :
-      (frozenHiddenTaylorConditionalReferenceCosineFiveRowMinorGram n r M e v hv s).det ≠ 0 :=
+      (frozenHiddenTaylorConditionalReferenceCosineFiveRowMinorGram
+        (n := n) (r := r) (M := M) e v hv s).det ≠ 0 :=
     ne_of_gt hdet
   have hgramrank :
-      (frozenHiddenTaylorConditionalReferenceCosineFiveRowMinorGram n r M e v hv s).rank = 5 := by
+      (frozenHiddenTaylorConditionalReferenceCosineFiveRowMinorGram
+        (n := n) (r := r) (M := M) e v hv s).rank = 5 := by
     simpa using Matrix.rank_of_det_ne_zero hne
   rw [frozenHiddenTaylorConditionalReferenceCosineFiveRowMinorGram,
     Matrix.rank_self_mul_transpose] at hgramrank
@@ -135,11 +154,14 @@ theorem frozenHiddenTaylorConditionalReferenceCosineFiveRowMinorMatrix_rank_eq_f
 theorem surjective_frozenHiddenTaylorConditionalReferenceCosineFiveRowMinorMap_of_det_pos
     {n r M : ℕ} (e : NonAmplitudeEnvironment n r) (v : ℝ → ℝ) (hv : Continuous v)
     (s : Fin 5 → Fin n)
-    (hdet : 0 < (frozenHiddenTaylorConditionalReferenceCosineFiveRowMinorGram n r M e v hv s).det) :
+    (hdet : 0 < (frozenHiddenTaylorConditionalReferenceCosineFiveRowMinorGram
+      (n := n) (r := r) (M := M) e v hv s).det) :
     Function.Surjective
-      (frozenHiddenTaylorConditionalReferenceCosineFiveRowMinorMap n r M e v hv s) := by
+      (frozenHiddenTaylorConditionalReferenceCosineFiveRowMinorMap
+        (n := n) (r := r) (M := M) e v hv s) := by
   let C : Matrix (Fin 5) (Fin n) ℝ :=
-    frozenHiddenTaylorConditionalReferenceCosineFiveRowMinorMatrix n r M e v hv s
+    frozenHiddenTaylorConditionalReferenceCosineFiveRowMinorMatrix
+      (n := n) (r := r) (M := M) e v hv s
   have hrank : C.rank = 5 := by
     simpa only [C] using
       frozenHiddenTaylorConditionalReferenceCosineFiveRowMinorMatrix_rank_eq_five_of_det_pos
@@ -162,9 +184,11 @@ theorem
     frozenHiddenTaylorConditionalReferenceCosineFiveRowMinorMap_singularValue_four_pos_of_det_pos
     {n r M : ℕ} (e : NonAmplitudeEnvironment n r) (v : ℝ → ℝ) (hv : Continuous v)
     (s : Fin 5 → Fin n)
-    (hdet : 0 < (frozenHiddenTaylorConditionalReferenceCosineFiveRowMinorGram n r M e v hv s).det) :
+    (hdet : 0 < (frozenHiddenTaylorConditionalReferenceCosineFiveRowMinorGram
+      (n := n) (r := r) (M := M) e v hv s).det) :
     0 < LinearMap.singularValues
-      (frozenHiddenTaylorConditionalReferenceCosineFiveRowMinorMap n r M e v hv s) 4 := by
+      (frozenHiddenTaylorConditionalReferenceCosineFiveRowMinorMap
+        (n := n) (r := r) (M := M) e v hv s) 4 := by
   rw [LinearMap.singularValues_pos_iff_lt_finrank_range]
   rw [LinearMap.range_eq_top.mpr
     (surjective_frozenHiddenTaylorConditionalReferenceCosineFiveRowMinorMap_of_det_pos
@@ -179,13 +203,18 @@ theorem
     (v : ℝ → ℝ) (hv : Continuous v) (s : Fin 5 → Fin n)
     (hcontinuous : ContinuousOn
       (fun e ↦ LinearMap.singularValues
-        (frozenHiddenTaylorConditionalReferenceCosineFiveRowMinorMap n r M e v hv s) 4) K)
+        (frozenHiddenTaylorConditionalReferenceCosineFiveRowMinorMap
+          (n := n) (r := r) (M := M) e v hv s) 4) K)
     (hdet : ∀ e ∈ K,
-      0 < (frozenHiddenTaylorConditionalReferenceCosineFiveRowMinorGram n r M e v hv s).det) :
+      0 < (frozenHiddenTaylorConditionalReferenceCosineFiveRowMinorGram
+        (n := n) (r := r) (M := M) e v hv s).det) :
     ∃ sigma > 0, ∀ e ∈ K,
       sigma ≤ LinearMap.singularValues
-        (frozenHiddenTaylorConditionalReferenceCosineFiveRowMinorMap n r M e v hv s) 4 := by
-  apply exists_pos_uniform_fifth_singularValue_lower_bound_of_isCompact K hK hKne hcontinuous
+        (frozenHiddenTaylorConditionalReferenceCosineFiveRowMinorMap
+          (n := n) (r := r) (M := M) e v hv s) 4 := by
+  apply exists_pos_uniform_fifth_singularValue_lower_bound_of_isCompact K hK hKne
+    (fun e ↦ frozenHiddenTaylorConditionalReferenceCosineFiveRowMinorMap
+      (n := n) (r := r) (M := M) e v hv s) hcontinuous
   intro e he
   exact
     frozenHiddenTaylorConditionalReferenceCosineFiveRowMinorMap_singularValue_four_pos_of_det_pos
@@ -207,7 +236,8 @@ theorem
     (hbudget : q + covarianceRadius *
       (biasCap + target.coefficientSum + envelopeRadius) ^ 2 ≤ u ^ 2 / 3)
     (hsingular : ∀ e ∈ E, sigma ≤ LinearMap.singularValues
-      (frozenHiddenTaylorConditionalReferenceCosineFiveRowMinorMap n r M e
+      (frozenHiddenTaylorConditionalReferenceCosineFiveRowMinorMap
+        (n := n) (r := r) (M := M) e
         (nonAmplitudeEnvironmentCompactifiedChordSection n r x y e)
         (continuous_nonAmplitudeEnvironmentCompactifiedChordSection n r x y e) s) 4) :
     (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
@@ -227,7 +257,8 @@ theorem
       frozenHiddenTaylorConditionalReferenceCosineFiveRowSelection_rowContraction s hs a)
     hbias henvelopeRadius hu hsigma hbudget
   intro e he
-  rw [← frozenHiddenTaylorConditionalReferenceCosineFiveRowMinorMap_eq_exact]
+  rw [← frozenHiddenTaylorConditionalReferenceCosineFiveRowMinorMap_eq_exact
+    (n := n) (r := r) (M := M)]
   exact hsingular e he
 
 end

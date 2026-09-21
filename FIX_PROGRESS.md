@@ -98,6 +98,24 @@ main theorem.
 
   Both completed successfully under Lean 4.34.0-rc2.
 
+## Compact five-row reference margin
+
+- Repaired the literal selected five-row reference-cosine minor's explicit
+  finite-coordinate APIs and its exact row-map identity in
+  `InitializationFrozenHiddenTaylorConditionalReferenceCosineFiveRowMinor`.
+- Added continuity of the compactified minor and its Gram determinant, plus
+  the determinant-to-fifth-singular-value quantitative bridge.
+- Added the compactness splice
+  `exists_pos_uniform_frozenHiddenTaylorConditionalReferenceCosineFiveRowMinorMargin`:
+  a compact environment set with a pointwise positive selected determinant now
+  yields one uniform positive fifth-singular-value floor.
+- Verified the chain with:
+
+  `lake build MMNNTrain.InitializationFrozenHiddenTaylorConditionalReferenceCosineFiveRowMinorCompactMargin`
+
+  under Lean 4.34.0-rc2.  The compact witness and its probability charge are
+  still explicit hypotheses; this is not an unconditional determinant tail.
+
 ## Verification policy
 
 Only the changed/dependency slices above were built.  No project-wide build
