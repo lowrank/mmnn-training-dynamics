@@ -2,7 +2,9 @@ import MMNNTrain.InitializationOutputCovarianceNorm
 import MMNNTrain.InitializationPostKickStrictReferenceCandidateHilbertSchmidtBound
 import MMNNTrain.OuterCovarianceLowerPerturbation
 import MMNNTrain.TargetCenteredCoordinateCoercivity
+import MMNNTrain.TargetCenteredFiniteRank
 import MMNNTrain.TwoByTwoGramLowerBound
+import Mathlib.Analysis.Matrix.PosDef
 
 /-!
 The literal finite target-margin certificate for the frozen-high reference.
@@ -65,7 +67,8 @@ theorem initializationPostFirstKickStrictReferenceCandidateTargetGram_quadratic_
         (map_sum (ContinuousLinearMap.adjoint T)
           (fun i => a i • target.centeredTargetL2Basis i) Finset.univ).symm
       _ = ContinuousLinearMap.adjoint T f := by
-        rw [target.sum_smul_centeredTargetL2Basis]
+        rw [Fin.sum_univ_two]
+        simp [f, centeredTargetL2Basis, centeredTargetL2Synthesis, map_add, map_smul]
   calc
     dotProduct a
         (Matrix.mulVec
@@ -90,8 +93,8 @@ theorem initializationPostFirstKickStrictReferenceCandidateTargetGram_quadratic_
 theorem initializationPostFirstKickStrictReferenceCandidateTargetGram_posSemidef
     (target : RealTrigPolynomial) {n r : ℕ} (eta : ℝ)
     (e : NonAmplitudeEnvironment n r) (high : InitialAmplitudeEuclideanSpace n) :
-    (target.initializationPostFirstKickStrictReferenceCandidateTargetGram eta e high)
-      .PosSemidef := by
+    Matrix.PosSemidef
+      (target.initializationPostFirstKickStrictReferenceCandidateTargetGram eta e high) := by
   rw [initializationPostFirstKickStrictReferenceCandidateTargetGram]
   exact Matrix.posSemidef_gram ℝ _
 
@@ -105,8 +108,8 @@ theorem initializationPostFirstKickStrictReferenceCandidateTargetGram_det_pos_of
     0 < (target.initializationPostFirstKickStrictReferenceCandidateTargetGram eta e high).det := by
   have hposDef :
       (target.initializationPostFirstKickStrictReferenceCandidateTargetGram eta e high).PosDef :=
-    (target.initializationPostFirstKickStrictReferenceCandidateTargetGram_posSemidef eta e high)
-      .posDef_iff_det_ne_zero.mpr hdet
+    (initializationPostFirstKickStrictReferenceCandidateTargetGram_posSemidef target eta e high)
+      |>.posDef_iff_det_ne_zero.mpr hdet
   exact hposDef.det_pos
 
 private theorem initializationPostFirstKickStrictReferenceCandidateTargetGram_diagonal_eq_covariance
@@ -190,7 +193,7 @@ theorem initializationPostFirstKickStrictFrozenHighCovariance_lower_on_target_of
       inner ℝ
         (initializationPostFirstKickStrictFrozenHighOutputFeatureCovariance target eta e high f)
         f := by
-  obtain ⟨a, b, hab⟩ := target.exists_centeredTargetL2Synthesis_eq_of_mem hf
+  obtain ⟨a, b, hab⟩ := RealTrigPolynomial.exists_centeredTargetL2Synthesis_eq_of_mem target hf
   let c : Fin 2 → ℝ := ![a, b]
   have hmatrix :
       (d / ((1 + target.centeredTargetL2Energy) * max 1 target.centeredTargetL2Energy)) *
@@ -201,10 +204,10 @@ theorem initializationPostFirstKickStrictFrozenHighCovariance_lower_on_target_of
             c) := by
     exact Matrix.quadratic_lower_fin_two_weighted_of_posSemidef_det_lower_trace_upper
       (target.initializationPostFirstKickStrictReferenceCandidateTargetGram eta e high)
-      (target.initializationPostFirstKickStrictReferenceCandidateTargetGram_posSemidef eta e high)
+      (initializationPostFirstKickStrictReferenceCandidateTargetGram_posSemidef target eta e high)
       hd hdet
       (target.initializationPostFirstKickStrictReferenceCandidateTargetGram_trace_le hn eta e high)
-      (by positivity) c
+      (by nlinarith [target.centeredTargetL2Energy_nonneg]) c
   rw [target.initializationPostFirstKickStrictReferenceCandidateTargetGram_quadratic_eq_covariance
     hn eta e high c] at hmatrix
   change
