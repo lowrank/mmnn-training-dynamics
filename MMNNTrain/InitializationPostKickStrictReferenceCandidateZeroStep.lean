@@ -117,8 +117,10 @@ theorem initializationPostFirstKickStrictReferenceCandidateTargetGram_zero_eq_ac
         hn e high]
     _ = target.initializationOuterFeatureMatrixFiberTargetBasisTestActualGramMatrix n r
         (nonAmplitudeEnvironmentLift n r e) i j :=
-      (target.actualTargetGram_apply_eq_sourceOutputCovariance
-        (nonAmplitudeEnvironmentLift n r e) i j).symm
+      by
+        have hactual := target.actualTargetGram_apply_eq_sourceOutputCovariance
+          (z := nonAmplitudeEnvironmentLift n r e) i j
+        simpa only [nonAmplitudeEnvironmentTuple_nonAmplitudeEnvironmentLift] using hactual.symm
 
 end RealTrigPolynomial
 

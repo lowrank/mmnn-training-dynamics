@@ -1,6 +1,7 @@
 import MMNNTrain.InitializationDirectTaylorH10FiniteRank
 import Mathlib.Analysis.Matrix.Hermitian
 import Mathlib.Analysis.InnerProductSpace.SingularValues
+import Mathlib.Analysis.InnerProductSpace.Positive
 
 /-!
 The Euclidean `T†T` Gram operator for the finite direct-Taylor `H^10` map.
@@ -14,6 +15,8 @@ this Gram as a measurable finite matrix in the non-amplitude environment.
 namespace MMNNTrain
 
 noncomputable section
+
+set_option maxHeartbeats 2000000
 
 /-- The source-normalized direct-Taylor smooth-core compression on the
 Euclidean amplitude domain. -/
@@ -67,6 +70,18 @@ theorem finrank_range_sourceInitialAmplitudeDirectTaylorH10JetEuclideanCompressi
         Submodule.finrank_le _
     _ ≤ (r + 1) * (M + 1) := finrank_directTaylorH10HilbertSubspace_le r M
 
+/-- The Hilbert adjoint of the finite smooth-core compression.  Keeping this
+as a named map avoids re-elaborating the large `PiLp` inner-product
+instances at every Gram lemma below. -/
+noncomputable def sourceInitialAmplitudeDirectTaylorH10JetEuclideanCompressionAdjoint
+    {n r : ℕ} (e : NonAmplitudeEnvironment n r) (M : ℕ) :
+    directTaylorH10HilbertSubspace r M →ₗ[ℝ] InitialAmplitudeEuclideanSpace n := by
+  letI : FiniteDimensional ℝ (directTaylorH10HilbertSubspace r M) :=
+    finiteDimensional_directTaylorH10HilbertSubspace r M
+  exact @LinearMap.adjoint ℝ (InitialAmplitudeEuclideanSpace n)
+    (directTaylorH10HilbertSubspace r M) _ _ _ _ _ _ _
+    (sourceInitialAmplitudeDirectTaylorH10JetEuclideanCompression e M)
+
 /-- The Euclidean `T†T` Gram operator of the direct-Taylor smooth-core
 compression. -/
 noncomputable def sourceInitialAmplitudeDirectTaylorH10JetEuclideanGram
@@ -74,8 +89,7 @@ noncomputable def sourceInitialAmplitudeDirectTaylorH10JetEuclideanGram
     InitialAmplitudeEuclideanSpace n →ₗ[ℝ] InitialAmplitudeEuclideanSpace n := by
   letI : FiniteDimensional ℝ (directTaylorH10HilbertSubspace r M) :=
     finiteDimensional_directTaylorH10HilbertSubspace r M
-  exact LinearMap.adjoint
-    (sourceInitialAmplitudeDirectTaylorH10JetEuclideanCompression e M) ∘ₗ
+  exact sourceInitialAmplitudeDirectTaylorH10JetEuclideanCompressionAdjoint e M ∘ₗ
       (sourceInitialAmplitudeDirectTaylorH10JetEuclideanCompression e M)
 
 /-- The direct-Taylor smooth-core Euclidean Gram is symmetric. -/
@@ -84,6 +98,8 @@ theorem sourceInitialAmplitudeDirectTaylorH10JetEuclideanGram_isSymmetric
     (sourceInitialAmplitudeDirectTaylorH10JetEuclideanGram e M).IsSymmetric := by
   let _ : FiniteDimensional ℝ (directTaylorH10HilbertSubspace r M) :=
     finiteDimensional_directTaylorH10HilbertSubspace r M
+  rw [sourceInitialAmplitudeDirectTaylorH10JetEuclideanGram]
+  rw [sourceInitialAmplitudeDirectTaylorH10JetEuclideanCompressionAdjoint]
   exact LinearMap.isSymmetric_adjoint_comp_self _
 
 /-- The direct-Taylor smooth-core Euclidean Gram is positive. -/
@@ -92,9 +108,9 @@ theorem sourceInitialAmplitudeDirectTaylorH10JetEuclideanGram_isPositive
     (sourceInitialAmplitudeDirectTaylorH10JetEuclideanGram e M).IsPositive := by
   let _ : FiniteDimensional ℝ (directTaylorH10HilbertSubspace r M) :=
     finiteDimensional_directTaylorH10HilbertSubspace r M
-  change (LinearMap.adjoint
-    (sourceInitialAmplitudeDirectTaylorH10JetEuclideanCompression e M) ∘ₗ
-      (sourceInitialAmplitudeDirectTaylorH10JetEuclideanCompression e M)).IsPositive
+  change (sourceInitialAmplitudeDirectTaylorH10JetEuclideanCompressionAdjoint e M ∘ₗ
+      sourceInitialAmplitudeDirectTaylorH10JetEuclideanCompression e M).IsPositive
+  rw [sourceInitialAmplitudeDirectTaylorH10JetEuclideanCompressionAdjoint]
   exact LinearMap.isPositive_adjoint_comp_self _
 
 /-- The smooth-core Gram quadratic form is exactly the squared norm of the
@@ -107,9 +123,9 @@ theorem inner_sourceInitialAmplitudeDirectTaylorH10JetEuclideanGram_self
   let _ : FiniteDimensional ℝ (directTaylorH10HilbertSubspace r M) :=
     finiteDimensional_directTaylorH10HilbertSubspace r M
   change inner ℝ
-    ((LinearMap.adjoint
-      (sourceInitialAmplitudeDirectTaylorH10JetEuclideanCompression e M) ∘ₗ
-        (sourceInitialAmplitudeDirectTaylorH10JetEuclideanCompression e M)) xi) xi = _
+    ((sourceInitialAmplitudeDirectTaylorH10JetEuclideanCompressionAdjoint e M ∘ₗ
+      (sourceInitialAmplitudeDirectTaylorH10JetEuclideanCompression e M)) xi) xi = _
+  rw [sourceInitialAmplitudeDirectTaylorH10JetEuclideanCompressionAdjoint]
   simp only [LinearMap.comp_apply]
   rw [LinearMap.adjoint_inner_left, real_inner_self_eq_norm_sq]
 
@@ -121,6 +137,8 @@ theorem ker_sourceInitialAmplitudeDirectTaylorH10JetEuclideanGram
       (sourceInitialAmplitudeDirectTaylorH10JetEuclideanCompression e M).ker := by
   let _ : FiniteDimensional ℝ (directTaylorH10HilbertSubspace r M) :=
     finiteDimensional_directTaylorH10HilbertSubspace r M
+  rw [sourceInitialAmplitudeDirectTaylorH10JetEuclideanGram]
+  rw [sourceInitialAmplitudeDirectTaylorH10JetEuclideanCompressionAdjoint]
   exact LinearMap.ker_adjoint_comp_self _
 
 /-- The direct-Taylor smooth-core Gram has the degree-count rank budget. -/
@@ -131,17 +149,22 @@ theorem finrank_range_sourceInitialAmplitudeDirectTaylorH10JetEuclideanGram
       (r + 1) * (M + 1) := by
   let _ : FiniteDimensional ℝ (directTaylorH10HilbertSubspace r M) :=
     finiteDimensional_directTaylorH10HilbertSubspace r M
+  change Module.finrank ℝ
+      (sourceInitialAmplitudeDirectTaylorH10JetEuclideanCompressionAdjoint e M ∘ₗ
+          (sourceInitialAmplitudeDirectTaylorH10JetEuclideanCompression e M)).range ≤
+    (r + 1) * (M + 1)
   calc
     Module.finrank ℝ
-        (sourceInitialAmplitudeDirectTaylorH10JetEuclideanGram e M).range =
+        (sourceInitialAmplitudeDirectTaylorH10JetEuclideanCompressionAdjoint e M ∘ₗ
+            (sourceInitialAmplitudeDirectTaylorH10JetEuclideanCompression e M)).range =
       Module.finrank ℝ
-        (LinearMap.adjoint
-          (sourceInitialAmplitudeDirectTaylorH10JetEuclideanCompression e M)).range := by
-        rw [sourceInitialAmplitudeDirectTaylorH10JetEuclideanGram,
-          LinearMap.range_adjoint_comp_self]
+        (sourceInitialAmplitudeDirectTaylorH10JetEuclideanCompressionAdjoint e M).range := by
+          rw [sourceInitialAmplitudeDirectTaylorH10JetEuclideanCompressionAdjoint]
+          rw [LinearMap.range_adjoint_comp_self]
     _ = Module.finrank ℝ
-        (sourceInitialAmplitudeDirectTaylorH10JetEuclideanCompression e M).range :=
-      LinearMap.finrank_range_adjoint _
+        (sourceInitialAmplitudeDirectTaylorH10JetEuclideanCompression e M).range := by
+          rw [sourceInitialAmplitudeDirectTaylorH10JetEuclideanCompressionAdjoint]
+          exact LinearMap.finrank_range_adjoint _
     _ ≤ (r + 1) * (M + 1) :=
       finrank_range_sourceInitialAmplitudeDirectTaylorH10JetEuclideanCompression e M
 
@@ -185,7 +208,7 @@ theorem sourceInitialAmplitudeDirectTaylorH10JetEuclideanGramMatrix_posSemidef
     {n r : ℕ} (e : NonAmplitudeEnvironment n r) (M : ℕ) :
     Matrix.PosSemidef (sourceInitialAmplitudeDirectTaylorH10JetEuclideanGramMatrix e M) := by
   unfold sourceInitialAmplitudeDirectTaylorH10JetEuclideanGramMatrix
-  exact (posSemidef_toMatrix_iff (EuclideanSpace.basisFun (Fin n) ℝ)).mpr
+  exact (LinearMap.posSemidef_toMatrix_iff (EuclideanSpace.basisFun (Fin n) ℝ)).mpr
     (sourceInitialAmplitudeDirectTaylorH10JetEuclideanGram_isPositive e M)
 
 /-- The matrix form of the smooth-core Gram retains the exact finite-rank

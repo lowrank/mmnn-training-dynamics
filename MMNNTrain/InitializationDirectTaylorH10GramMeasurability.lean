@@ -1,5 +1,7 @@
 import MMNNTrain.InitializationDirectTaylorH10EuclideanGram
 import MMNNTrain.InitializationParametricTaylorMeasurability
+import MMNNTrain.InitializationTaylorSeriesMajorant
+import Mathlib.Algebra.Polynomial.Coeff
 
 /-!
 Finite Taylor-coefficient formulas for the direct `H^10` Gram matrix.
@@ -16,10 +18,25 @@ open MeasureTheory
 
 noncomputable section
 
+private def matrixToPi {n : ℕ} : Matrix (Fin n) (Fin n) ℝ → Fin n → Fin n → ℝ :=
+  fun A k l ↦ A k l
+
+local instance matrixMeasurableSpace (n : ℕ) :
+    MeasurableSpace (Matrix (Fin n) (Fin n) ℝ) :=
+  MeasurableSpace.comap matrixToPi inferInstance
+
+private theorem normalizedIntervalH10JetOfContDiff_congr {f g : ℝ → ℝ}
+    (hfg : f = g) (hf : ContDiff ℝ 10 f) (hg : ContDiff ℝ 10 g) :
+    normalizedIntervalH10JetOfContDiff f hf =
+      normalizedIntervalH10JetOfContDiff g hg := by
+  subst g
+  rfl
+
 /-- The smooth-core polynomial-jet map preserves finite polynomial sums. -/
 theorem sourcePolynomialH10Jet_sum {ι : Type*} (s : Finset ι)
     (p : ι → Polynomial ℝ) :
     sourcePolynomialH10Jet (∑ i ∈ s, p i) = ∑ i ∈ s, sourcePolynomialH10Jet (p i) := by
+  classical
   induction s using Finset.induction_on with
   | empty => simpa using sourcePolynomialH10Jet_zero
   | insert i s his ih =>
@@ -82,14 +99,28 @@ theorem sourceInitialAmplitudeDirectTaylorColumnH10Jet_eq_scaledTaylorJet
     sourceInitialAmplitudeDirectTaylorColumnH10Jet e q k M =
       (Real.sqrt (n : ℝ))⁻¹ • sourcePolynomialH10Jet
         (sourceTaylorPolynomial (initialAmplitudeDirectTaylorColumnSourceFunction e q k) M) := by
-  simpa [sourceInitialAmplitudeDirectTaylorColumnH10Jet,
-    sourceInitialAmplitudeDirectTaylorColumnFunction, sourcePolynomialH10Jet,
-    initialAmplitudeDirectTaylorColumnPolynomial_eq_sourceTaylorPolynomial] using
-    (normalizedIntervalH10JetOfContDiff_const_mul (Real.sqrt (n : ℝ))⁻¹
-      (sourcePolynomialTest
-        (sourceTaylorPolynomial (initialAmplitudeDirectTaylorColumnSourceFunction e q k) M))
-      (contDiff_sourcePolynomialTest
-        (sourceTaylorPolynomial (initialAmplitudeDirectTaylorColumnSourceFunction e q k) M) 10))
+  have hfun : sourceInitialAmplitudeDirectTaylorColumnFunction e q k M =
+      (fun x ↦ (Real.sqrt (n : ℝ))⁻¹ *
+        sourcePolynomialTest
+          (sourceTaylorPolynomial (initialAmplitudeDirectTaylorColumnSourceFunction e q k) M) x) := by
+    funext x
+    simp [sourceInitialAmplitudeDirectTaylorColumnFunction,
+      initialAmplitudeDirectTaylorColumnPolynomial_eq_sourceTaylorPolynomial]
+  unfold sourceInitialAmplitudeDirectTaylorColumnH10Jet sourcePolynomialH10Jet
+  calc
+    normalizedIntervalH10JetOfContDiff
+        (sourceInitialAmplitudeDirectTaylorColumnFunction e q k M)
+        (sourceInitialAmplitudeDirectTaylorColumnContDiff e q k M) =
+      normalizedIntervalH10JetOfContDiff
+        (fun x ↦ (Real.sqrt (n : ℝ))⁻¹ *
+          sourcePolynomialTest
+            (sourceTaylorPolynomial (initialAmplitudeDirectTaylorColumnSourceFunction e q k) M) x)
+        ((contDiff_const.mul
+          (contDiff_sourcePolynomialTest
+            (sourceTaylorPolynomial (initialAmplitudeDirectTaylorColumnSourceFunction e q k) M) 10))) :=
+      normalizedIntervalH10JetOfContDiff_congr hfun
+        (sourceInitialAmplitudeDirectTaylorColumnContDiff e q k M) _
+    _ = _ := normalizedIntervalH10JetOfContDiff_const_mul _ _ _
 
 /-- The standardized direct-Taylor smooth-core column has an exact finite
 monomial-jet coefficient synthesis. -/
@@ -132,6 +163,11 @@ theorem sourceInitialAmplitudeDirectTaylorColumnH10JetGramEntry_eq_sum
     sourceInitialAmplitudeDirectTaylorColumnH10Jet_eq_sum, sum_inner]
   simp_rw [inner_sum]
   simp only [real_inner_smul_left, real_inner_smul_right]
+  apply Finset.sum_congr rfl
+  intro m hm
+  apply Finset.sum_congr rfl
+  intro j hj
+  ring
 
 /-- Each scalar direct-Taylor smooth-core Gram entry is measurable in the
 frozen non-amplitude environment. -/
@@ -147,7 +183,7 @@ theorem measurable_sourceInitialAmplitudeDirectTaylorColumnH10JetGramEntry
           (((Real.sqrt (n : ℝ))⁻¹ *
             sourceTaylorCoefficient (initialAmplitudeDirectTaylorColumnSourceFunction e q l) j) *
             inner ℝ (sourcePolynomialH10Jet (Polynomial.X ^ m))
-              (sourcePolynomialH10Jet (Polynomial.X ^ j)) by
+              (sourcePolynomialH10Jet (Polynomial.X ^ j))) by
         funext e
         exact sourceInitialAmplitudeDirectTaylorColumnH10JetGramEntry_eq_sum e q k l M]
   apply Finset.measurable_sum
@@ -195,13 +231,16 @@ theorem sourceInitialAmplitudeDirectTaylorH10JetEuclideanGramMatrix_apply_eq_inn
     sourceInitialAmplitudeDirectTaylorH10JetEuclideanGramMatrix e M k l =
       inner ℝ (sourceInitialAmplitudeDirectTaylorH10JetFieldColumn e M k)
         (sourceInitialAmplitudeDirectTaylorH10JetFieldColumn e M l) := by
+  letI : FiniteDimensional ℝ (directTaylorH10HilbertSubspace r M) :=
+    finiteDimensional_directTaylorH10HilbertSubspace r M
   have hgram : inner ℝ (EuclideanSpace.basisFun (Fin n) ℝ k)
       (sourceInitialAmplitudeDirectTaylorH10JetEuclideanGram e M
         (EuclideanSpace.basisFun (Fin n) ℝ l)) =
       inner ℝ (sourceInitialAmplitudeDirectTaylorH10JetFieldColumn e M k)
         (sourceInitialAmplitudeDirectTaylorH10JetFieldColumn e M l) := by
-    rw [sourceInitialAmplitudeDirectTaylorH10JetEuclideanGram, LinearMap.comp_apply,
-      LinearMap.adjoint_inner_right]
+    rw [sourceInitialAmplitudeDirectTaylorH10JetEuclideanGram,
+      sourceInitialAmplitudeDirectTaylorH10JetEuclideanCompressionAdjoint,
+      LinearMap.comp_apply, LinearMap.adjoint_inner_right]
     change inner ℝ
       (sourceInitialAmplitudeDirectTaylorH10JetEuclideanCompressionAmbient e M
         (EuclideanSpace.basisFun (Fin n) ℝ k))
@@ -210,8 +249,10 @@ theorem sourceInitialAmplitudeDirectTaylorH10JetEuclideanGramMatrix_apply_eq_inn
     rw [sourceInitialAmplitudeDirectTaylorH10JetEuclideanCompressionAmbient_basisFun,
       sourceInitialAmplitudeDirectTaylorH10JetEuclideanCompressionAmbient_basisFun]
   unfold sourceInitialAmplitudeDirectTaylorH10JetEuclideanGramMatrix
-  simpa only [LinearMap.toMatrix_apply, EuclideanSpace.basisFun_repr,
-    EuclideanSpace.basisFun_inner] using hgram
+  rw [LinearMap.toMatrix_apply, OrthonormalBasis.coe_toBasis,
+    OrthonormalBasis.coe_toBasis_repr_apply, EuclideanSpace.basisFun_repr]
+  rw [← EuclideanSpace.basisFun_inner]
+  exact hgram
 
 /-- Every entry of the direct `H^10` Gram matrix is an explicit finite sum of
 measurable source Taylor coefficients. -/
@@ -235,23 +276,22 @@ theorem sourceInitialAmplitudeDirectTaylorH10JetEuclideanGramMatrix_apply_eq_sum
 non-amplitude environment. -/
 theorem measurable_sourceInitialAmplitudeDirectTaylorH10JetEuclideanGramMatrix
     {n r : ℕ} (M : ℕ) :
-    Measurable (fun e : NonAmplitudeEnvironment n r ↦
+      Measurable (fun e : NonAmplitudeEnvironment n r ↦
       sourceInitialAmplitudeDirectTaylorH10JetEuclideanGramMatrix e M) := by
+  rw [measurable_comap_iff]
+  change Measurable (fun e : NonAmplitudeEnvironment n r ↦
+    fun k : Fin n ↦ fun l : Fin n ↦
+      sourceInitialAmplitudeDirectTaylorH10JetEuclideanGramMatrix e M k l)
   apply measurable_pi_lambda
   intro k
   apply measurable_pi_lambda
   intro l
   rw [show (fun e : NonAmplitudeEnvironment n r ↦
       sourceInitialAmplitudeDirectTaylorH10JetEuclideanGramMatrix e M k l) =
-      fun e ↦ ∑ q, ∑ m ∈ Finset.range (M + 1), ∑ j ∈ Finset.range (M + 1),
-        ((Real.sqrt (n : ℝ))⁻¹ *
-          sourceTaylorCoefficient (initialAmplitudeDirectTaylorColumnSourceFunction e q k) m) *
-          (((Real.sqrt (n : ℝ))⁻¹ *
-            sourceTaylorCoefficient (initialAmplitudeDirectTaylorColumnSourceFunction e q l) j) *
-            inner ℝ (sourcePolynomialH10Jet (Polynomial.X ^ m))
-              (sourcePolynomialH10Jet (Polynomial.X ^ j)) by
+      fun e ↦ ∑ q, sourceInitialAmplitudeDirectTaylorColumnH10JetGramEntry e q k l M by
         funext e
-        exact sourceInitialAmplitudeDirectTaylorH10JetEuclideanGramMatrix_apply_eq_sum e M k l]
+        rw [sourceInitialAmplitudeDirectTaylorH10JetEuclideanGramMatrix_apply_eq_inner,
+          inner_sourceInitialAmplitudeDirectTaylorH10JetFieldColumn_eq_sum]]
   apply Finset.measurable_sum
   intro q hq
   exact measurable_sourceInitialAmplitudeDirectTaylorColumnH10JetGramEntry q k l M
