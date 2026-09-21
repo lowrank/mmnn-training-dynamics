@@ -46,12 +46,15 @@ theorem initialization_directTaylorH10StrictComplement_actualC8_fiber_markov_tai
           (EuclideanSpace.equiv (Fin n) ℝ u) q) x‖ ≤
         3 *
           ‖sourceInitialAmplitudeDirectTaylorFullH10JetEuclideanContinuousLinearMap e M hM u‖ := by
-      simpa only [LinearEquiv.symm_apply_apply] using
+      simpa using
         (norm_iteratedDeriv_sourceInitialAmplitudeActualSynthesis_le_three_mul_fullH10
           e M hM (EuclideanSpace.equiv (Fin n) ℝ u) q j hx)
     change radius / 3 ≤
       ‖sourceInitialAmplitudeDirectTaylorFullH10JetEuclideanContinuousLinearMap e M hM u‖
     rw [div_le_iff₀ (by norm_num : (0 : ℝ) < 3)]
+    change radius ≤ ‖iteratedDeriv j.1
+      (sourceInitialAmplitudeActualSynthesis e
+        (EuclideanSpace.equiv (Fin n) ℝ u) q) x‖ at hu
     nlinarith [hu, hderiv]
   change
     initializationDirectTaylorH10StrictEnvironmentHighComplementKernel n r M tau (e, high) A ≤ _

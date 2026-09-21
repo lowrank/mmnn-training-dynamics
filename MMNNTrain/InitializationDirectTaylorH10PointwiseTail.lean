@@ -57,44 +57,65 @@ theorem sourceInitialAmplitudeDirectTaylorRemainderC8HSNorm_le_three_mul
       3 * sourceInitialAmplitudeDirectTaylorRemainderH10JetOperatorHSNorm e M hM := by
   unfold sourceInitialAmplitudeDirectTaylorRemainderC8HSNorm
     sourceInitialAmplitudeDirectTaylorRemainderH10JetOperatorHSNorm
-  apply Real.sqrt_le_sqrt
+  have hsq :
+      (∑ qk : Option (Fin r) × Fin n,
+        ‖iteratedDeriv j.1
+          (sourceInitialAmplitudeDirectTaylorRemainderFunction
+            (decodeInitialization (nonAmplitudeEnvironmentLift n r e)).1
+            (decodeInitialization (nonAmplitudeEnvironmentLift n r e)).2 qk.1 qk.2 M) x‖ ^ 2) ≤
+        (3 * √(∑ k : Fin n,
+          ‖sourceInitialAmplitudeDirectTaylorRemainderH10JetFieldColumn e M hM k‖ ^ 2)) ^ 2 := by
+    calc
+      (∑ qk : Option (Fin r) × Fin n,
+        ‖iteratedDeriv j.1
+          (sourceInitialAmplitudeDirectTaylorRemainderFunction
+            (decodeInitialization (nonAmplitudeEnvironmentLift n r e)).1
+            (decodeInitialization (nonAmplitudeEnvironmentLift n r e)).2 qk.1 qk.2 M) x‖ ^ 2) ≤
+          ∑ qk : Option (Fin r) × Fin n,
+            (3 * ‖sourceInitialAmplitudeDirectTaylorRemainderH10JetColumn
+              e qk.1 qk.2 M hM‖) ^ 2 := by
+        apply Finset.sum_le_sum
+        intro qk _
+        exact (sq_le_sq₀ (norm_nonneg _) (by positivity)).mpr
+          (norm_iteratedDeriv_sourceInitialAmplitudeDirectTaylorRemainder_le_three_mul
+            e qk.1 qk.2 M hM j hx)
+      _ = (3 * √(∑ k : Fin n,
+            ‖sourceInitialAmplitudeDirectTaylorRemainderH10JetFieldColumn e M hM k‖ ^ 2)) ^ 2 := by
+        calc
+          (∑ qk : Option (Fin r) × Fin n,
+            (3 * ‖sourceInitialAmplitudeDirectTaylorRemainderH10JetColumn
+              e qk.1 qk.2 M hM‖) ^ 2) =
+              9 * ∑ qk : Option (Fin r) × Fin n,
+                ‖sourceInitialAmplitudeDirectTaylorRemainderH10JetColumn
+                  e qk.1 qk.2 M hM‖ ^ 2 := by
+                rw [Finset.mul_sum]
+                ring
+          _ = 9 * ∑ k : Fin n,
+              ‖sourceInitialAmplitudeDirectTaylorRemainderH10JetFieldColumn e M hM k‖ ^ 2 := by
+                rw [Fintype.sum_prod_type, Finset.sum_comm]
+                congr 1
+                apply Finset.sum_congr rfl
+                intro k _
+                exact (sq_norm_sourceInitialAmplitudeDirectTaylorRemainderH10JetFieldColumn
+                  e M hM k).symm
+          _ = (3 * √(∑ k : Fin n,
+            ‖sourceInitialAmplitudeDirectTaylorRemainderH10JetFieldColumn e M hM k‖ ^ 2)) ^ 2 := by
+                rw [mul_pow, Real.sq_sqrt]
+                · ring
+                · exact Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
   calc
-    (∑ qk : Option (Fin r) × Fin n,
+    √(∑ qk : Option (Fin r) × Fin n,
       ‖iteratedDeriv j.1
         (sourceInitialAmplitudeDirectTaylorRemainderFunction
           (decodeInitialization (nonAmplitudeEnvironmentLift n r e)).1
           (decodeInitialization (nonAmplitudeEnvironmentLift n r e)).2 qk.1 qk.2 M) x‖ ^ 2) ≤
-        ∑ qk : Option (Fin r) × Fin n,
-          (3 * ‖sourceInitialAmplitudeDirectTaylorRemainderH10JetColumn
-            e qk.1 qk.2 M hM‖) ^ 2 := by
-          apply Finset.sum_le_sum
-          intro qk _
-          exact (sq_le_sq₀ (norm_nonneg _) (by positivity)).mpr
-            (norm_iteratedDeriv_sourceInitialAmplitudeDirectTaylorRemainder_le_three_mul
-              e qk.1 qk.2 M hM j hx)
-    _ = (3 * √(∑ k : Fin n,
-          ‖sourceInitialAmplitudeDirectTaylorRemainderH10JetFieldColumn e M hM k‖ ^ 2)) ^ 2 := by
-      calc
-        (∑ qk : Option (Fin r) × Fin n,
-          (3 * ‖sourceInitialAmplitudeDirectTaylorRemainderH10JetColumn
-            e qk.1 qk.2 M hM‖) ^ 2) =
-            9 * ∑ qk : Option (Fin r) × Fin n,
-              ‖sourceInitialAmplitudeDirectTaylorRemainderH10JetColumn
-                e qk.1 qk.2 M hM‖ ^ 2 := by
-              rw [Finset.mul_sum]
-              ring
-        _ = 9 * ∑ k : Fin n,
-            ‖sourceInitialAmplitudeDirectTaylorRemainderH10JetFieldColumn e M hM k‖ ^ 2 := by
-              rw [Fintype.sum_prod_type, Finset.sum_comm]
-              congr 2
-              apply Finset.sum_congr rfl
-              intro k _
-              rw [sq_norm_sourceInitialAmplitudeDirectTaylorRemainderH10JetFieldColumn]
-        _ = (3 * √(∑ k : Fin n,
-          ‖sourceInitialAmplitudeDirectTaylorRemainderH10JetFieldColumn e M hM k‖ ^ 2)) ^ 2 := by
-              rw [mul_pow, Real.sq_sqrt]
-              · ring
-              · exact Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
+        √((3 * √(∑ k : Fin n,
+          ‖sourceInitialAmplitudeDirectTaylorRemainderH10JetFieldColumn e M hM k‖ ^ 2)) ^ 2) :=
+      Real.sqrt_le_sqrt hsq
+    _ = 3 * √(∑ k : Fin n,
+          ‖sourceInitialAmplitudeDirectTaylorRemainderH10JetFieldColumn e M hM k‖ ^ 2) := by
+      rw [Real.sqrt_sq_eq_abs, abs_of_nonneg]
+      positivity
 
 /-- The pointwise order-`j` source field obtained by combining the
 standardized direct-Taylor remainders with a raw amplitude vector. -/
@@ -121,12 +142,18 @@ theorem norm_iteratedDeriv_sourceInitialAmplitudeDirectTaylorRemainderSynthesis_
           (decodeInitialization (nonAmplitudeEnvironmentLift n r e)).1
           (decodeInitialization (nonAmplitudeEnvironmentLift n r e)).2 q k M) x := by
     unfold sourceInitialAmplitudeDirectTaylorRemainderSynthesis
-    rw [iteratedDeriv_fun_sum]
+    rw [iteratedDeriv_fun_sum (n := j.1) (fun i _ ↦
+      ((contDiff_const.mul (sourceInitialAmplitudeDirectTaylorRemainderContDiff
+        (decodeInitialization (nonAmplitudeEnvironmentLift n r e)).1
+        (decodeInitialization (nonAmplitudeEnvironmentLift n r e)).2 q i M hM)).of_le
+          (by exact_mod_cast (show j.1 ≤ 10 by omega))).contDiffAt)]
+    apply Finset.sum_congr rfl
     intro k _
-    exact (sourceInitialAmplitudeDirectTaylorRemainderContDiff
+    apply iteratedDeriv_const_mul
+    exact ((sourceInitialAmplitudeDirectTaylorRemainderContDiff
       (decodeInitialization (nonAmplitudeEnvironmentLift n r e)).1
       (decodeInitialization (nonAmplitudeEnvironmentLift n r e)).2 q k M hM).of_le
-        (by omega) |>.contDiffAt
+        (by exact_mod_cast (show j.1 ≤ 10 by omega))).contDiffAt
   have hCauchy := Real.sum_mul_le_sqrt_mul_sqrt (Finset.univ : Finset (Fin n))
     (fun k ↦ |xi k|)
     (fun k ↦ ‖iteratedDeriv j.1
@@ -140,10 +167,14 @@ theorem norm_iteratedDeriv_sourceInitialAmplitudeDirectTaylorRemainderSynthesis_
           (decodeInitialization (nonAmplitudeEnvironmentLift n r e)).2 q k M) x‖ ^ 2) ≤
         sourceInitialAmplitudeDirectTaylorRemainderC8HSNorm e M hM j x := by
     apply Real.sqrt_le_sqrt
-    unfold sourceInitialAmplitudeDirectTaylorRemainderC8HSNorm
-    rw [Real.sq_sqrt (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _),
-      Fintype.sum_prod_type]
+    rw [Fintype.sum_prod_type]
     exact Finset.single_le_sum
+      (s := (Finset.univ : Finset (Option (Fin r))))
+      (f := fun q' ↦ ∑ k : Fin n,
+        ‖iteratedDeriv j.1
+          (sourceInitialAmplitudeDirectTaylorRemainderFunction
+            (decodeInitialization (nonAmplitudeEnvironmentLift n r e)).1
+            (decodeInitialization (nonAmplitudeEnvironmentLift n r e)).2 q' k M) x‖ ^ 2)
       (fun q' _ ↦ Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)
       (Finset.mem_univ q)
   rw [hsum]
@@ -172,7 +203,7 @@ theorem norm_iteratedDeriv_sourceInitialAmplitudeDirectTaylorRemainderSynthesis_
                   (decodeInitialization (nonAmplitudeEnvironmentLift n r e)).2 q k M) x‖ := by
               apply Finset.sum_congr rfl
               intro k _
-              rw [Real.norm_eq_abs, abs_mul]
+              simp only [Real.norm_eq_abs, abs_mul]
     _ ≤ √(∑ k, xi k ^ 2) * √(∑ k, ‖iteratedDeriv j.1
         (sourceInitialAmplitudeDirectTaylorRemainderFunction
           (decodeInitialization (nonAmplitudeEnvironmentLift n r e)).1

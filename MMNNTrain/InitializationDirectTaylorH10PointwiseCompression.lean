@@ -23,15 +23,23 @@ theorem normalizedIntervalH10JetOfContDiff_finset_sum_mul
     normalizedIntervalH10JetOfContDiff (fun x ↦ ∑ i ∈ s, a i * f i x)
       (ContDiff.sum fun i _ ↦ contDiff_const.mul (hf i)) =
       ∑ i ∈ s, a i • normalizedIntervalH10JetOfContDiff (f i) (hf i) := by
+  classical
   induction s using Finset.induction_on with
   | empty =>
-      simpa only [Finset.sum_empty] using normalizedIntervalH10JetOfContDiff_zero
+      change normalizedIntervalH10JetOfContDiff (0 : ℝ → ℝ) _ = 0
+      exact normalizedIntervalH10JetOfContDiff_zero
   | insert i s his ih =>
-      rw [Finset.sum_insert his, Finset.sum_insert his]
+      simp_rw [Finset.sum_insert his]
       change normalizedIntervalH10JetOfContDiff
           ((fun x ↦ a i * f i x) + fun x ↦ ∑ j ∈ s, a j * f j x) _ = _
       rw [normalizedIntervalH10JetOfContDiff_add,
         normalizedIntervalH10JetOfContDiff_const_mul, ih]
+      all_goals
+        first
+        | exact (contDiff_const.mul (hf i) :
+            ContDiff ℝ 10 (fun x ↦ a i * f i x))
+        | exact ContDiff.sum fun j _ ↦
+            (contDiff_const.mul (hf j) : ContDiff ℝ 10 (fun x ↦ a j * f j x))
 
 /-- The pointwise source function obtained by applying a raw amplitude vector
 to the direct degree-`M` Taylor compression in one source component. -/
@@ -64,11 +72,14 @@ theorem sourceInitialAmplitudeDirectTaylorSynthesis_h10Jet_eq {n r : ℕ}
     (fun k ↦ sourceInitialAmplitudeDirectTaylorColumnFunction e q k M)
     (fun k ↦ sourceInitialAmplitudeDirectTaylorColumnContDiff e q k M)
   rw [sourceInitialAmplitudeDirectTaylorH10JetLinearMap_apply]
+  simp only [sourceInitialAmplitudeDirectTaylorH10JetFieldColumn]
+  rw [WithLp.ofLp_sum, Finset.sum_apply]
   change normalizedIntervalH10JetOfContDiff
-      (sourceInitialAmplitudeDirectTaylorSynthesis e M xi q)
+      (fun x ↦ ∑ k, xi k * sourceInitialAmplitudeDirectTaylorColumnFunction e q k M x)
       (sourceInitialAmplitudeDirectTaylorSynthesis_contDiff e M xi q) =
     ∑ k, xi k • sourceInitialAmplitudeDirectTaylorColumnH10Jet e q k M
-  simpa only [sourceInitialAmplitudeDirectTaylorSynthesis] using hsum
+  simpa only [sourceInitialAmplitudeDirectTaylorSynthesis,
+    sourceInitialAmplitudeDirectTaylorColumnH10Jet] using hsum
 
 /-- Every direct-Taylor synthesis derivative through order eight is bounded
 by three times the norm of its coordinate in the native smooth-core field. -/

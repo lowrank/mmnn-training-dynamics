@@ -34,7 +34,8 @@ theorem integral_norm_le_norm_normalizedIntervalL2 (g : ℝ → ℝ)
         (eLpNorm g 1 normalizedIntervalMeasure).toReal := by
       rw [integral_norm_eq_lintegral_enorm hg.aestronglyMeasurable,
         ← eLpNorm_one_eq_lintegral_enorm]
-    _ ≤ (eLpNorm g 2 normalizedIntervalMeasure).toReal := ENNReal.toReal_mono hLp
+    _ ≤ (eLpNorm g 2 normalizedIntervalMeasure).toReal :=
+      ENNReal.toReal_mono (by finiteness) hLp
     _ = ‖hg.toLp g‖ := (Lp.norm_toLp g hg).symm
 
 /-- Every normalized-`L²` function has a point in the source interval whose
@@ -96,11 +97,12 @@ theorem norm_iteratedDeriv_sub_le_two_mul_normalizedIntervalL2 (f : ℝ → ℝ)
     intro u v hu hv huv
     have hftc : ‖iteratedDeriv m f v - iteratedDeriv m f u‖ ≤
         ∫ t in u..v, ‖iteratedDeriv (m + 1) f t‖ := by
-      apply intervalIntegral.norm_sub_le_integral_of_norm_deriv_le_of_le huv
+      apply norm_sub_le_integral_of_norm_deriv_le_of_le huv
       · exact hderiv.continuous.continuousOn
       · exact hderiv.differentiableOn
       · filter_upwards with t ht
         simp only [← iteratedDeriv_succ]
+        exact le_rfl
       · exact hnext.norm.intervalIntegrable _ _
     calc
       ‖iteratedDeriv m f v - iteratedDeriv m f u‖ ≤
@@ -115,7 +117,14 @@ theorem norm_iteratedDeriv_sub_le_two_mul_normalizedIntervalL2 (f : ℝ → ℝ)
         rfl
   rcases le_total a b with hab | hba
   · exact hforward ha hb hab
-  · simpa only [norm_sub_comm] using hforward hb ha hba
+  · have h := hforward hb ha hba
+    calc
+      ‖iteratedDeriv m f b - iteratedDeriv m f a‖ =
+          ‖-(iteratedDeriv m f a - iteratedDeriv m f b)‖ := by
+        rw [neg_sub]
+      _ = ‖iteratedDeriv m f a - iteratedDeriv m f b‖ := norm_neg _
+      _ ≤ 2 * ‖normalizedIntervalIteratedDerivL2 f hf
+          ⟨m + 1, Nat.lt_succ_iff.mpr hm⟩‖ := h
 
 /-- The smooth core of the normalized bounded-interval `H^10` space embeds
 into `C^8`, with the explicit economical constant three. -/
@@ -143,7 +152,7 @@ theorem norm_iteratedDeriv_le_three_mul_normalizedIntervalH10Norm (f : ℝ → �
   calc
     ‖iteratedDeriv j.1 f x‖ ≤ ‖iteratedDeriv j.1 f a‖ +
         ‖iteratedDeriv j.1 f x - iteratedDeriv j.1 f a‖ :=
-      norm_le_norm_add_norm_sub _ _
+      norm_le_norm_add_norm_sub' _ _
     _ ≤ normalizedIntervalH10Norm f hf + 2 * normalizedIntervalH10Norm f hf :=
       add_le_add hanchorH hvariationH
     _ = 3 * normalizedIntervalH10Norm f hf := by ring

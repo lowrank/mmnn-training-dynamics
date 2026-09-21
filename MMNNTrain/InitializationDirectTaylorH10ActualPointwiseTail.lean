@@ -34,12 +34,16 @@ theorem sourceInitialAmplitudeDirectTaylorRemainderSynthesis_h10Jet_eq
       (decodeInitialization (nonAmplitudeEnvironmentLift n r e)).1
       (decodeInitialization (nonAmplitudeEnvironmentLift n r e)).2 q k M hM)
   rw [sourceInitialAmplitudeDirectTaylorRemainderH10JetLinearMap_apply]
+  simp only [sourceInitialAmplitudeDirectTaylorRemainderH10JetFieldColumn]
+  rw [WithLp.ofLp_sum, Finset.sum_apply]
   change normalizedIntervalH10JetOfContDiff
-      (sourceInitialAmplitudeDirectTaylorRemainderSynthesis e M xi q)
+      (fun x ↦ ∑ k, xi k * sourceInitialAmplitudeDirectTaylorRemainderFunction
+        (decodeInitialization (nonAmplitudeEnvironmentLift n r e)).1
+        (decodeInitialization (nonAmplitudeEnvironmentLift n r e)).2 q k M x)
       (sourceInitialAmplitudeDirectTaylorRemainderSynthesis_contDiff e M hM xi q) =
     ∑ k, xi k • sourceInitialAmplitudeDirectTaylorRemainderH10JetColumn e q k M hM
-  simpa only [sourceInitialAmplitudeDirectTaylorRemainderSynthesis,
-    sourceInitialAmplitudeDirectTaylorRemainderH10JetFieldColumn, PiLp.toLp_apply] using hsum
+  simpa only [sourceInitialAmplitudeDirectTaylorRemainderH10JetColumn,
+    sourceInitialAmplitudeDirectTaylorRemainderH10Jet] using hsum
 
 /-- The literal actual source synthesis is smooth through the Sobolev orders
 used for its pointwise derivative estimates. -/
@@ -61,11 +65,29 @@ theorem sourceInitialAmplitudeActualSynthesis_h10Jet_eq_full
       (sourceInitialAmplitudeActualSynthesis_contDiff e M hM xi q) =
       (sourceInitialAmplitudeDirectTaylorFullH10JetEuclideanContinuousLinearMap e M hM
         ((EuclideanSpace.equiv (Fin n) ℝ).symm xi)) q := by
-  rw [sourceInitialAmplitudeActualSynthesis_eq_directTaylor_add_remainder e M xi q,
-    normalizedIntervalH10JetOfContDiff_add,
-    sourceInitialAmplitudeDirectTaylorSynthesis_h10Jet_eq,
-    sourceInitialAmplitudeDirectTaylorRemainderSynthesis_h10Jet_eq]
-  rfl
+  calc
+    normalizedIntervalH10JetOfContDiff
+        (sourceInitialAmplitudeActualSynthesis e xi q)
+        (sourceInitialAmplitudeActualSynthesis_contDiff e M hM xi q) =
+        normalizedIntervalH10JetOfContDiff
+          (sourceInitialAmplitudeDirectTaylorSynthesis e M xi q +
+            sourceInitialAmplitudeDirectTaylorRemainderSynthesis e M xi q)
+          ((sourceInitialAmplitudeDirectTaylorSynthesis_contDiff e M xi q).add
+            (sourceInitialAmplitudeDirectTaylorRemainderSynthesis_contDiff e M hM xi q)) := by
+      congr 1
+      exact sourceInitialAmplitudeActualSynthesis_eq_directTaylor_add_remainder e M xi q
+    _ = normalizedIntervalH10JetOfContDiff
+          (sourceInitialAmplitudeDirectTaylorSynthesis e M xi q)
+          (sourceInitialAmplitudeDirectTaylorSynthesis_contDiff e M xi q) +
+        normalizedIntervalH10JetOfContDiff
+          (sourceInitialAmplitudeDirectTaylorRemainderSynthesis e M xi q)
+          (sourceInitialAmplitudeDirectTaylorRemainderSynthesis_contDiff e M hM xi q) :=
+      normalizedIntervalH10JetOfContDiff_add _ _ _ _
+    _ = (sourceInitialAmplitudeDirectTaylorFullH10JetEuclideanContinuousLinearMap e M hM
+        ((EuclideanSpace.equiv (Fin n) ℝ).symm xi)) q := by
+      rw [sourceInitialAmplitudeDirectTaylorSynthesis_h10Jet_eq,
+        sourceInitialAmplitudeDirectTaylorRemainderSynthesis_h10Jet_eq]
+      rfl
 
 /-- Every derivative through order eight of the literal actual source is
 bounded by three times the norm of its full assembled `H^10` source field. -/
@@ -80,11 +102,18 @@ theorem norm_iteratedDeriv_sourceInitialAmplitudeActualSynthesis_le_three_mul_fu
     ‖iteratedDeriv j.1 (sourceInitialAmplitudeActualSynthesis e xi q) x‖ ≤
         3 * ‖(sourceInitialAmplitudeDirectTaylorFullH10JetEuclideanContinuousLinearMap e M hM
           ((EuclideanSpace.equiv (Fin n) ℝ).symm xi)) q‖ := by
-      simpa only [normalizedIntervalH10Norm,
-        sourceInitialAmplitudeActualSynthesis_h10Jet_eq_full] using
-        (norm_iteratedDeriv_le_three_mul_normalizedIntervalH10Norm
-          (sourceInitialAmplitudeActualSynthesis e xi q)
-          (sourceInitialAmplitudeActualSynthesis_contDiff e M hM xi q) j hx)
+      calc
+        ‖iteratedDeriv j.1 (sourceInitialAmplitudeActualSynthesis e xi q) x‖ ≤
+            3 * ‖normalizedIntervalH10JetOfContDiff
+              (sourceInitialAmplitudeActualSynthesis e xi q)
+              (sourceInitialAmplitudeActualSynthesis_contDiff e M hM xi q)‖ := by
+          simpa only [normalizedIntervalH10Norm] using
+            (norm_iteratedDeriv_le_three_mul_normalizedIntervalH10Norm
+              (sourceInitialAmplitudeActualSynthesis e xi q)
+              (sourceInitialAmplitudeActualSynthesis_contDiff e M hM xi q) j hx)
+        _ = 3 * ‖(sourceInitialAmplitudeDirectTaylorFullH10JetEuclideanContinuousLinearMap
+            e M hM ((EuclideanSpace.equiv (Fin n) ℝ).symm xi)) q‖ := by
+          rw [sourceInitialAmplitudeActualSynthesis_h10Jet_eq_full]
     _ ≤ 3 * ‖sourceInitialAmplitudeDirectTaylorFullH10JetEuclideanContinuousLinearMap e M hM
         ((EuclideanSpace.equiv (Fin n) ℝ).symm xi)‖ :=
       mul_le_mul_of_nonneg_left
@@ -106,7 +135,7 @@ theorem norm_iteratedDeriv_sourceInitialAmplitudeActualSynthesis_strictComplemen
           ((sourceDirectTaylorH10StrictHighComplementMatrix e M tau).toEuclideanLin xi)) q) x‖ ≤
       3 * ‖sourceInitialAmplitudeDirectTaylorFullH10JetEuclideanContinuousLinearMap e M hM
         ((sourceDirectTaylorH10StrictHighComplementMatrix e M tau).toEuclideanLin xi)‖ := by
-  simpa only [LinearEquiv.symm_apply_apply] using
+  simpa using
     (norm_iteratedDeriv_sourceInitialAmplitudeActualSynthesis_le_three_mul_fullH10
       e M hM
       (EuclideanSpace.equiv (Fin n) ℝ

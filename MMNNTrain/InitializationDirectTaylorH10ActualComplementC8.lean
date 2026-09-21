@@ -36,15 +36,16 @@ theorem sourceInitialAmplitudeActualSynthesis_eq_directTaylor_add_remainder
   unfold sourceInitialAmplitudeActualSynthesis
     sourceInitialAmplitudeDirectTaylorSynthesis
     sourceInitialAmplitudeDirectTaylorRemainderSynthesis
+  simp only [Pi.add_apply]
   rw [← Finset.sum_add_distrib]
   apply Finset.sum_congr rfl
   intro k _
   cases q <;>
-    simp only [sourceInitialAmplitudeDirectTaylorColumnFunction,
+      simp only [sourceInitialAmplitudeDirectTaylorColumnFunction,
       sourceInitialAmplitudeDirectTaylorRemainderFunction,
       initialAmplitudeDirectTaylorRemainderFunction,
       initialAmplitudeDirectTaylorColumnSourceFunction,
-      initialAmplitudeDirectTaylorColumnPolynomial] <;>
+      initialAmplitudeDirectTaylorColumnPolynomial, Pi.sub_apply] <;>
     ring
 
 /-- The amplitude-weighted direct-Taylor remainder synthesis is globally
@@ -100,9 +101,10 @@ theorem norm_iteratedDeriv_sourceInitialAmplitudeActualSynthesis_strictHighCompl
         sourceInitialAmplitudeDirectTaylorRemainderSynthesis e M rawXi q by
         exact sourceInitialAmplitudeActualSynthesis_eq_directTaylor_add_remainder e M rawXi q]
   rw [iteratedDeriv_add
-    ((sourceInitialAmplitudeDirectTaylorSynthesis_contDiff e M rawXi q).of_le (by omega)).contDiffAt
+    ((sourceInitialAmplitudeDirectTaylorSynthesis_contDiff e M rawXi q).of_le
+      (by exact_mod_cast (show j.1 ≤ 10 by omega))).contDiffAt
     ((sourceInitialAmplitudeDirectTaylorRemainderSynthesis_contDiff e M hM rawXi q).of_le
-      (by omega)).contDiffAt]
+      (by exact_mod_cast (show j.1 ≤ 10 by omega))).contDiffAt]
   calc
     ‖iteratedDeriv j.1 (sourceInitialAmplitudeDirectTaylorSynthesis e M rawXi q) x +
         iteratedDeriv j.1
