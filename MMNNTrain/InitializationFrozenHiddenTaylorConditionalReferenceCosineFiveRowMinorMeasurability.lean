@@ -35,10 +35,12 @@ entry. -/
 theorem
     frozenHiddenTaylorConditionalAllCosineResidualAnalysisMatrix_apply_eq_compactifiedCoefficient
     {n r M : ℕ} (x y : ℝ) (e : NonAmplitudeEnvironment n r) (i k : Fin n) :
-    frozenHiddenTaylorConditionalAllCosineResidualAnalysisMatrix n r M e
+    frozenHiddenTaylorConditionalAllCosineResidualAnalysisMatrix
+      (n := n) (r := r) (M := M) e
       (nonAmplitudeEnvironmentCompactifiedChordSection n r x y e)
       (continuous_nonAmplitudeEnvironmentCompactifiedChordSection n r x y e) i k =
-      frozenHiddenTaylorConditionalReferenceCosineCompactifiedCoefficient n r M x y e i k := by
+      frozenHiddenTaylorConditionalReferenceCosineCompactifiedCoefficient
+        (n := n) (r := r) (M := M) x y e i k := by
   unfold frozenHiddenTaylorConditionalAllCosineResidualAnalysisMatrix
     frozenHiddenTaylorConditionalReferenceCosineCompactifiedCoefficient
   rw [L2.inner_def]
@@ -55,49 +57,59 @@ theorem
   unfold frozenHiddenTaylorConditionalSineSection
   ring
 
-/-- The literal compactified all-cosine coefficient is measurable in the
-complete non-amplitude environment. -/
-theorem measurable_frozenHiddenTaylorConditionalReferenceCosineCompactifiedCoefficient
-    {n r M : ℕ} (x y : ℝ) (i k : Fin n) :
+private theorem measurable_nonAmplitudeEnvironment_outerWeightMatrixTuple {n r : ℕ} :
     Measurable (fun e : NonAmplitudeEnvironment n r ↦
-      frozenHiddenTaylorConditionalReferenceCosineCompactifiedCoefficient n r M x y e i k) := by
-  let _ : IsFiniteMeasure normalizedIntervalMeasure := ⟨by
-    rw [normalizedIntervalMeasure_univ]
-    norm_num⟩
-  have hlift : Measurable (nonAmplitudeEnvironmentLift n r) :=
-    measurable_nonAmplitudeEnvironmentLift n r
-  have houter : Measurable (fun e : NonAmplitudeEnvironment n r ↦
       outerWeightMatrixEnvironmentTuple n r (nonAmplitudeEnvironmentLift n r e)) :=
-    (measurable_outerWeightMatrixEnvironmentTuple n r).comp hlift
-  have hmatrix : Measurable (fun e : NonAmplitudeEnvironment n r ↦
+  (measurable_outerWeightMatrixEnvironmentTuple n r).comp
+    (measurable_nonAmplitudeEnvironmentLift n r)
+
+private theorem measurable_nonAmplitudeEnvironment_initializationOuterWeightMatrix {n r : ℕ} :
+    Measurable (fun e : NonAmplitudeEnvironment n r ↦
       initializationOuterWeightMatrix n r (nonAmplitudeEnvironmentLift n r e)) :=
-    (measurable_initializationOuterWeightMatrix n r).comp hlift
-  have hpair : Measurable (fun e : NonAmplitudeEnvironment n r ↦
-      (outerWeightMatrixEnvironmentTuple n r (nonAmplitudeEnvironmentLift n r e),
-        initializationOuterWeightMatrix n r (nonAmplitudeEnvironmentLift n r e))) :=
-    houter.prodMk hmatrix
-  have hpairSource : Measurable (fun et : NonAmplitudeEnvironment n r × ℝ ↦
+  (measurable_initializationOuterWeightMatrix n r).comp
+    (measurable_nonAmplitudeEnvironmentLift n r)
+
+private theorem measurable_uncurry_nonAmplitudeEnvironment_outerWeightMatrixData {n r : ℕ} :
+    Measurable (fun et : NonAmplitudeEnvironment n r × ℝ ↦
       ((outerWeightMatrixEnvironmentTuple n r (nonAmplitudeEnvironmentLift n r et.1),
-        initializationOuterWeightMatrix n r (nonAmplitudeEnvironmentLift n r et.1)), et.2)) := by
-    exact (hpair.comp measurable_fst).prodMk measurable_snd
-  have hcos : Measurable (fun et : NonAmplitudeEnvironment n r × ℝ ↦
+        initializationOuterWeightMatrix n r (nonAmplitudeEnvironmentLift n r et.1)), et.2)) :=
+  Measurable.prodMk
+    ((measurable_nonAmplitudeEnvironment_outerWeightMatrixTuple.prodMk
+      measurable_nonAmplitudeEnvironment_initializationOuterWeightMatrix).comp measurable_fst)
+    measurable_snd
+
+private theorem measurable_uncurry_nonAmplitudeEnvironmentCompactifiedChordSection
+    {n r : ℕ} (x y : ℝ) :
+    Measurable (fun et : NonAmplitudeEnvironment n r × ℝ ↦
+      nonAmplitudeEnvironmentCompactifiedChordSection n r x y et.1 et.2) := by
+  simpa only [Function.comp_def, nonAmplitudeEnvironmentCompactifiedChordSection] using
+    (measurable_uncurry_outerWeightMatrixEnvironmentCompactifiedChordSection n r x y).comp
+      ((measurable_nonAmplitudeEnvironment_outerWeightMatrixTuple.comp measurable_fst).prodMk
+        measurable_snd)
+
+private theorem measurable_uncurry_nonAmplitudeEnvironmentFrozenHiddenTaylorCosineFeature
+    {n r M : ℕ} (i : Fin n) :
+    Measurable (fun et : NonAmplitudeEnvironment n r × ℝ ↦
       outerWeightMatrixEnvironmentFrozenHiddenTaylorCosineFeature n r M
         (outerWeightMatrixEnvironmentTuple n r (nonAmplitudeEnvironmentLift n r et.1))
-        (initializationOuterWeightMatrix n r (nonAmplitudeEnvironmentLift n r et.1)) i et.2) :=
+        (initializationOuterWeightMatrix n r (nonAmplitudeEnvironmentLift n r et.1)) i et.2) := by
+  simpa only [Function.comp_def] using
     (measurable_uncurry_outerWeightMatrixEnvironmentFrozenHiddenTaylorCosineFeature n r M i).comp
-      hpairSource
-  have hsine : Measurable (fun et : NonAmplitudeEnvironment n r × ℝ ↦
+      measurable_uncurry_nonAmplitudeEnvironment_outerWeightMatrixData
+
+private theorem measurable_uncurry_nonAmplitudeEnvironmentFrozenHiddenTaylorSineFeature
+    {n r M : ℕ} (k : Fin n) :
+    Measurable (fun et : NonAmplitudeEnvironment n r × ℝ ↦
       outerWeightMatrixEnvironmentFrozenHiddenTaylorSineFeature n r M
         (outerWeightMatrixEnvironmentTuple n r (nonAmplitudeEnvironmentLift n r et.1))
-        (initializationOuterWeightMatrix n r (nonAmplitudeEnvironmentLift n r et.1)) k et.2) :=
+        (initializationOuterWeightMatrix n r (nonAmplitudeEnvironmentLift n r et.1)) k et.2) := by
+  simpa only [Function.comp_def] using
     (measurable_uncurry_outerWeightMatrixEnvironmentFrozenHiddenTaylorSineFeature n r M k).comp
-      hpairSource
-  have hsection : Measurable (fun et : NonAmplitudeEnvironment n r × ℝ ↦
-      nonAmplitudeEnvironmentCompactifiedChordSection n r x y et.1 et.2) := by
-    unfold nonAmplitudeEnvironmentCompactifiedChordSection
-    exact (measurable_uncurry_outerWeightMatrixEnvironmentCompactifiedChordSection n r x y).comp
-      ((houter.comp measurable_fst).prodMk measurable_snd)
-  have hintegrand : Measurable (fun et : NonAmplitudeEnvironment n r × ℝ ↦
+      measurable_uncurry_nonAmplitudeEnvironment_outerWeightMatrixData
+
+private theorem measurable_uncurry_nonAmplitudeEnvironmentFrozenHiddenTaylorCosineSineIntegrand
+    {n r M : ℕ} (x y : ℝ) (i k : Fin n) :
+    Measurable (fun et : NonAmplitudeEnvironment n r × ℝ ↦
       outerWeightMatrixEnvironmentFrozenHiddenTaylorCosineFeature n r M
         (outerWeightMatrixEnvironmentTuple n r (nonAmplitudeEnvironmentLift n r et.1))
         (initializationOuterWeightMatrix n r (nonAmplitudeEnvironmentLift n r et.1)) i et.2 *
@@ -105,8 +117,13 @@ theorem measurable_frozenHiddenTaylorConditionalReferenceCosineCompactifiedCoeff
             (outerWeightMatrixEnvironmentTuple n r (nonAmplitudeEnvironmentLift n r et.1))
             (initializationOuterWeightMatrix n r (nonAmplitudeEnvironmentLift n r et.1)) k et.2 *
               nonAmplitudeEnvironmentCompactifiedChordSection n r x y et.1 et.2) :=
-    (hcos.mul hsine).mul hsection
-  have hintegral : Measurable (fun e : NonAmplitudeEnvironment n r ↦
+  ((measurable_uncurry_nonAmplitudeEnvironmentFrozenHiddenTaylorCosineFeature i).mul
+    (measurable_uncurry_nonAmplitudeEnvironmentFrozenHiddenTaylorSineFeature k)).mul
+      (measurable_uncurry_nonAmplitudeEnvironmentCompactifiedChordSection x y)
+
+private theorem measurable_nonAmplitudeEnvironmentFrozenHiddenTaylorCosineSineIntegral
+    {n r M : ℕ} (x y : ℝ) (i k : Fin n) :
+    Measurable (fun e : NonAmplitudeEnvironment n r ↦
       ∫ t,
         outerWeightMatrixEnvironmentFrozenHiddenTaylorCosineFeature n r M
           (outerWeightMatrixEnvironmentTuple n r (nonAmplitudeEnvironmentLift n r e))
@@ -115,25 +132,43 @@ theorem measurable_frozenHiddenTaylorConditionalReferenceCosineCompactifiedCoeff
               (outerWeightMatrixEnvironmentTuple n r (nonAmplitudeEnvironmentLift n r e))
               (initializationOuterWeightMatrix n r (nonAmplitudeEnvironmentLift n r e)) k t *
                 nonAmplitudeEnvironmentCompactifiedChordSection n r x y e t
-        ∂normalizedIntervalMeasure) :=
-    hintegrand.stronglyMeasurable.integral_prod_right'.measurable
+        ∂normalizedIntervalMeasure) := by
+  let _ : IsFiniteMeasure normalizedIntervalMeasure := ⟨by
+    rw [normalizedIntervalMeasure_univ]
+    norm_num⟩
+  have hintegrand :=
+    measurable_uncurry_nonAmplitudeEnvironmentFrozenHiddenTaylorCosineSineIntegrand
+      (n := n) (r := r) (M := M) x y i k
+  exact hintegrand.stronglyMeasurable.integral_prod_right'.measurable
+
+/-- The literal compactified all-cosine coefficient is measurable in the
+complete non-amplitude environment. -/
+theorem measurable_frozenHiddenTaylorConditionalReferenceCosineCompactifiedCoefficient
+    {n r M : ℕ} (x y : ℝ) (i k : Fin n) :
+    Measurable (fun e : NonAmplitudeEnvironment n r ↦
+      frozenHiddenTaylorConditionalReferenceCosineCompactifiedCoefficient
+        (n := n) (r := r) (M := M) x y e i k) := by
   unfold frozenHiddenTaylorConditionalReferenceCosineCompactifiedCoefficient
-  exact ((measurable_const.mul measurable_const).mul measurable_const).mul hintegral
+  exact ((measurable_const.mul measurable_const).mul measurable_const).mul
+    (measurable_nonAmplitudeEnvironmentFrozenHiddenTaylorCosineSineIntegral x y i k)
 
 /-- Every entry of the compactified all-cosine analysis matrix is measurable. -/
 theorem measurable_frozenHiddenTaylorConditionalAllCosineResidualAnalysisMatrix_compactified_apply
     {n r M : ℕ} (x y : ℝ) (i k : Fin n) :
     Measurable (fun e : NonAmplitudeEnvironment n r ↦
-      frozenHiddenTaylorConditionalAllCosineResidualAnalysisMatrix n r M e
+      frozenHiddenTaylorConditionalAllCosineResidualAnalysisMatrix
+        (n := n) (r := r) (M := M) e
         (nonAmplitudeEnvironmentCompactifiedChordSection n r x y e)
         (continuous_nonAmplitudeEnvironmentCompactifiedChordSection n r x y e) i k) := by
   have hformula :
       (fun e : NonAmplitudeEnvironment n r ↦
-        frozenHiddenTaylorConditionalAllCosineResidualAnalysisMatrix n r M e
+        frozenHiddenTaylorConditionalAllCosineResidualAnalysisMatrix
+          (n := n) (r := r) (M := M) e
           (nonAmplitudeEnvironmentCompactifiedChordSection n r x y e)
           (continuous_nonAmplitudeEnvironmentCompactifiedChordSection n r x y e) i k) =
         fun e ↦
-          frozenHiddenTaylorConditionalReferenceCosineCompactifiedCoefficient n r M x y e i k := by
+          frozenHiddenTaylorConditionalReferenceCosineCompactifiedCoefficient
+            (n := n) (r := r) (M := M) x y e i k := by
     funext e
     exact
       frozenHiddenTaylorConditionalAllCosineResidualAnalysisMatrix_apply_eq_compactifiedCoefficient
@@ -147,7 +182,8 @@ section. -/
 theorem measurable_frozenHiddenTaylorConditionalReferenceCosineFiveRowMinorMatrix_compactified_apply
     {n r M : ℕ} (x y : ℝ) (s : Fin 5 → Fin n) (i : Fin 5) (k : Fin n) :
     Measurable (fun e : NonAmplitudeEnvironment n r ↦
-      frozenHiddenTaylorConditionalReferenceCosineFiveRowMinorMatrix n r M e
+      frozenHiddenTaylorConditionalReferenceCosineFiveRowMinorMatrix
+        (n := n) (r := r) (M := M) e
         (nonAmplitudeEnvironmentCompactifiedChordSection n r x y e)
         (continuous_nonAmplitudeEnvironmentCompactifiedChordSection n r x y e) s i k) := by
   unfold frozenHiddenTaylorConditionalReferenceCosineFiveRowMinorMatrix
@@ -159,7 +195,8 @@ theorem measurable_frozenHiddenTaylorConditionalReferenceCosineFiveRowMinorMatri
 theorem measurable_frozenHiddenTaylorConditionalReferenceCosineFiveRowMinorGram_compactified_apply
     {n r M : ℕ} (x y : ℝ) (s : Fin 5 → Fin n) (i j : Fin 5) :
     Measurable (fun e : NonAmplitudeEnvironment n r ↦
-      frozenHiddenTaylorConditionalReferenceCosineFiveRowMinorGram n r M e
+      frozenHiddenTaylorConditionalReferenceCosineFiveRowMinorGram
+        (n := n) (r := r) (M := M) e
         (nonAmplitudeEnvironmentCompactifiedChordSection n r x y e)
         (continuous_nonAmplitudeEnvironmentCompactifiedChordSection n r x y e) s i j) := by
   unfold frozenHiddenTaylorConditionalReferenceCosineFiveRowMinorGram
@@ -176,7 +213,8 @@ theorem measurable_frozenHiddenTaylorConditionalReferenceCosineFiveRowMinorGram_
 theorem measurable_frozenHiddenTaylorConditionalReferenceCosineFiveRowMinorGram_compactified_det
     {n r M : ℕ} (x y : ℝ) (s : Fin 5 → Fin n) :
     Measurable (fun e : NonAmplitudeEnvironment n r ↦
-      (frozenHiddenTaylorConditionalReferenceCosineFiveRowMinorGram n r M e
+      (frozenHiddenTaylorConditionalReferenceCosineFiveRowMinorGram
+        (n := n) (r := r) (M := M) e
         (nonAmplitudeEnvironmentCompactifiedChordSection n r x y e)
         (continuous_nonAmplitudeEnvironmentCompactifiedChordSection n r x y e) s).det) := by
   simp_rw [Matrix.det_apply']
@@ -191,7 +229,8 @@ theorem measurable_frozenHiddenTaylorConditionalReferenceCosineFiveRowMinorGram_
 def frozenHiddenTaylorConditionalReferenceCosineFiveRowMinorGramDetEvent
     {n r M : ℕ} (x y delta : ℝ) (s : Fin 5 → Fin n) : Set (NonAmplitudeEnvironment n r) :=
   {e | delta ≤
-    (frozenHiddenTaylorConditionalReferenceCosineFiveRowMinorGram n r M e
+    (frozenHiddenTaylorConditionalReferenceCosineFiveRowMinorGram
+      (n := n) (r := r) (M := M) e
       (nonAmplitudeEnvironmentCompactifiedChordSection n r x y e)
       (continuous_nonAmplitudeEnvironmentCompactifiedChordSection n r x y e) s).det}
 
@@ -214,7 +253,8 @@ theorem
     (he : e ∈ frozenHiddenTaylorConditionalReferenceCosineFiveRowMinorGramDetEvent
       (n := n) (r := r) (M := M) x y delta s) :
     0 < LinearMap.singularValues
-      (frozenHiddenTaylorConditionalReferenceCosineFiveRowMinorMap n r M e
+      (frozenHiddenTaylorConditionalReferenceCosineFiveRowMinorMap
+        (n := n) (r := r) (M := M) e
         (nonAmplitudeEnvironmentCompactifiedChordSection n r x y e)
         (continuous_nonAmplitudeEnvironmentCompactifiedChordSection n r x y e) s) 4 := by
   apply

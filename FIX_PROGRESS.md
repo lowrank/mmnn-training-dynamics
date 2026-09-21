@@ -116,6 +116,23 @@ main theorem.
   under Lean 4.34.0-rc2.  The compact witness and its probability charge are
   still explicit hypotheses; this is not an unconditional determinant tail.
 
+## Adaptive five-row compact tail splice
+
+- Added the measurable finite-selector event for an adaptive five-row minor,
+  the fibrewise selected-minor small-ball transport, and the output-bias/
+  compactified coefficient-energy reductions.
+- Added the compact adaptive-tail wrapper, which cleanly leaves only the
+  complement of the compact positive-minor witness as an explicit probability
+  term.
+- Repaired the supporting compactified minor measurability and common-event
+  APIs with explicit dimension parameters.
+- Verified the full edited chain with:
+
+  `lake build MMNNTrain.InitializationFrozenHiddenTaylorConditionalReferenceCosineFiveRowMinorAdaptiveCompactTail`
+
+  under Lean 4.34.0-rc2.  This is still conditional on a charged compact
+  witness; no unconditional analytic determinant tail is being asserted.
+
 ## Verification policy
 
 Only the changed/dependency slices above were built.  No project-wide build

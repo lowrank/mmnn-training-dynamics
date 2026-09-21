@@ -38,7 +38,8 @@ theorem
     (hsingular : ∀ e ∈ E, sigma ≤ LinearMap.singularValues
       ((Real.sqrt (1 / 3 : ℝ) •
         (RealTrigPolynomial.sourceInitialAmplitudeOutputFiniteTestPostcompose
-          (frozenHiddenTaylorConditionalReferenceCosineRowCombinationTests n r M e (P e))).comp
+          (frozenHiddenTaylorConditionalReferenceCosineRowCombinationTests
+            (n := n) (r := r) (M := M) e (P e))).comp
           (frozenHiddenTaylorConditionalResidualSectionAmplitudeLinearMap n r M e
             (nonAmplitudeEnvironmentCompactifiedChordSection n r x y e)
             (continuous_nonAmplitudeEnvironmentCompactifiedChordSection n r x y e))).toLinearMap)
@@ -57,7 +58,7 @@ theorem
   let v : ℝ → ℝ := nonAmplitudeEnvironmentCompactifiedChordSection n r x y e
   have hv : Continuous v := by
     simpa only [v] using continuous_nonAmplitudeEnvironmentCompactifiedChordSection n r x y e
-  letI : FiniteDimensional ℝ
+  let : FiniteDimensional ℝ
       (frozenHiddenTaylorCosineFeatureSpan n r M
         (outerWeightMatrixEnvironmentTuple n r (nonAmplitudeEnvironmentLift n r e))
         (initializationOuterWeightMatrix n r (nonAmplitudeEnvironmentLift n r e))) :=
@@ -66,7 +67,8 @@ theorem
       (initializationOuterWeightMatrix n r (nonAmplitudeEnvironmentLift n r e))
   exact measure_frozenConditionalEnergy_le_of_markov_finiteTests_zeroBounds
     hn e target.eval v target.continuous_eval hv
-    (frozenHiddenTaylorConditionalReferenceCosineRowCombinationTests n r M e (P e))
+    (frozenHiddenTaylorConditionalReferenceCosineRowCombinationTests
+      (n := n) (r := r) (M := M) e (P e))
     (frozenHiddenTaylorConditionalReferenceCosineFiniteTestDomination_of_rowContraction
       e (P e) (hrowContraction e he))
     hcovarianceRadius hbiasCap htargetCap hsectionCap (hbias e he) htarget
@@ -93,7 +95,8 @@ theorem
     (hsingular : ∀ e ∈ E, sigma ≤ LinearMap.singularValues
       ((Real.sqrt (1 / 3 : ℝ) •
         (RealTrigPolynomial.sourceInitialAmplitudeOutputFiniteTestPostcompose
-          (frozenHiddenTaylorConditionalReferenceCosineRowCombinationTests n r M e (P e))).comp
+          (frozenHiddenTaylorConditionalReferenceCosineRowCombinationTests
+            (n := n) (r := r) (M := M) e (P e))).comp
           (frozenHiddenTaylorConditionalResidualSectionAmplitudeLinearMap n r M e
             (nonAmplitudeEnvironmentCompactifiedChordSection n r x y e)
             (continuous_nonAmplitudeEnvironmentCompactifiedChordSection n r x y e))).toLinearMap)
@@ -117,7 +120,7 @@ theorem
       (fun e he s _ ↦
         abs_nonAmplitudeEnvironmentCompactifiedChordSection_le_one_of_mem
           hn e (hfrequency e he) x y s)
-      henvelopeRadius hu hsigma (by simpa only [one_mul] using hbudget) hsingular
+      henvelopeRadius hu hsigma (by simpa only [mul_one] using hbudget) hsingular
 
 /-- The full normalized cosine family removes the row-selection condition from
 the common-event wrapper.  Only its fifth singular margin remains analytic. -/
@@ -136,7 +139,8 @@ theorem
     (hsingular : ∀ e ∈ E, sigma ≤ LinearMap.singularValues
       ((Real.sqrt (1 / 3 : ℝ) •
         (RealTrigPolynomial.sourceInitialAmplitudeOutputFiniteTestPostcompose
-          (frozenHiddenTaylorConditionalReferenceCosineAllTests n r M e)).comp
+          (frozenHiddenTaylorConditionalReferenceCosineAllTests
+            (n := n) (r := r) (M := M) e)).comp
           (frozenHiddenTaylorConditionalResidualSectionAmplitudeLinearMap n r M e
             (nonAmplitudeEnvironmentCompactifiedChordSection n r x y e)
             (continuous_nonAmplitudeEnvironmentCompactifiedChordSection n r x y e))).toLinearMap)
