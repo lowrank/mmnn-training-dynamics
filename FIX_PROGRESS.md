@@ -49,6 +49,36 @@ main theorem.
   under Lean 4.34.0-rc2; it completed successfully.  No project-wide build
   was run, and no unrelated worktree files were staged.
 
+## Canonical half-ridge ledger bridge
+
+- Repaired the Lean 4.34rc2 namespace declarations and explicit half-ridge
+  parameter in `InitializationPostKickStrictReferenceRationalFilterEntry`.
+  Its initialized-run entry certificate now unfolds the concrete loss and
+  gradient traces explicitly, so the population-gradient PL inequality has
+  the exact certificate type.
+- Added and verified the canonical half-ridge parametrix module
+  `InitializationPostKickStrictReferenceCanonicalRidgeBudget`.  The proof now
+  uses the half-ridge low filter consistently and supplies the finite-dimensional
+  norm/algebra steps without hidden scalar inference.
+- Added `InitializationPostKickStrictReferenceComplementEnergyTail`, which
+  reduces the literal residual's half-ridge ledger to the target, frozen
+  complement, strict-high, map-error, and correction components and transports
+  the frozen-complement Chernoff tail under the installed candidate condition.
+- Added the small conditional-kernel pair-event adapter
+  `InitializationAnchorConditionalKernelTailTransport`.
+- Verified the edited dependency slice with:
+
+  `lake build MMNNTrain.InitializationPostKickStrictReferenceRationalFilterEntry`
+
+  `lake build MMNNTrain.InitializationPostKickStrictReferenceCanonicalRidgeBudget`
+
+  `lake build MMNNTrain.InitializationPostKickStrictReferenceComplementEnergyTail`
+
+  All three builds completed successfully under Lean 4.34.0-rc2.  The
+  probabilistic target/strict-high/map-error tails and stopped-dynamics
+  hypotheses remain explicit inputs; this milestone does not claim the main
+  theorem unconditionally.
+
 ## Verification policy
 
 Only the changed/dependency slices above were built.  No project-wide build

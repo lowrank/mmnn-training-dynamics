@@ -40,8 +40,7 @@ def InitializationPostFirstKickStrictReferenceCondition.HasRidgeReconstructionBu
 /-- Separate upper parametrix bounds and a lower residual floor imply the
 single reconstruction-cost budget.  This is the scalar ledger expected from
 the analytic tail: it avoids proving a composite norm inequality directly. -/
-theorem InitializationPostFirstKickStrictReferenceCondition
-    .hasRidgeReconstructionBudget_of_norm_bounds
+theorem InitializationPostFirstKickStrictReferenceCondition.hasRidgeReconstructionBudget_of_norm_bounds
     {n r M : ℕ} {target : RealTrigPolynomial} {eta tau mu : ℝ} {hmu : 0 < mu}
     {shell : Set (InitializationCoordinate n r → ℝ)} {dimensionBound covarianceError : ℝ}
     (condition : InitializationPostFirstKickStrictReferenceCondition
@@ -107,8 +106,7 @@ theorem InitializationPostFirstKickStrictReferenceCondition
 `delta²` fraction of the literal residual energy supplies the first-kick PL
 inequality.  This contains no probability argument and makes no assertion
 that the reconstruction budget has yet been established. -/
-theorem InitializationPostFirstKickStrictReferenceCondition
-    .populationGradientStep_pl_of_ridgeReconstructionBudget
+theorem InitializationPostFirstKickStrictReferenceCondition.populationGradientStep_pl_of_ridgeReconstructionBudget
     {n r M : ℕ} {target : RealTrigPolynomial} {eta tau mu : ℝ} {hmu : 0 < mu}
     {shell : Set (InitializationCoordinate n r → ℝ)} {dimensionBound covarianceError : ℝ}
     (condition : InitializationPostFirstKickStrictReferenceCondition
@@ -171,7 +169,7 @@ def initializedMMNNEntryTailCertificate_of_ridgeReconstructionBudget
         (initializedMMNNPostEntryLoss target eta etaInfinity z)
         (initializedMMNNPostEntryGradientSq target eta etaInfinity z)
         eta etaInfinity hessianBound ((n : ℝ) * (2 * mu * (1 - delta) ^ 2))) :
-    InitializedMMNNEntryTailCertificate target eta etaInfinity hessianBound
+    InitializedMMNNEntryTailCertificate (n := n) (r := r) target eta etaInfinity hessianBound
       ((n : ℝ) * (2 * mu * (1 - delta) ^ 2)) epsilon where
   good := shell
   failure := failure
@@ -186,8 +184,13 @@ def initializedMMNNEntryTailCertificate_of_ridgeReconstructionBudget
   entry := by
     intro z hz
     right
-    exact condition.populationGradientStep_pl_of_ridgeReconstructionBudget
-      hn hz hsmall hdelta_nonneg hdelta_lt_one.le (hparametrix z hz)
+    simpa only [initializedMMNNPostEntryLoss, initializedMMNNPostEntryGradientSq,
+      ScheduledMMNNRun.postEntryLossTrace, ScheduledMMNNRun.lossTrace, populationLossTrace,
+      ScheduledMMNNRun.postEntryTrajectory, initializedPopulationGradientRun,
+      exactPopulationGradientRun, concreteScheduledMMNNRun, populationGradientTrajectory,
+      learningRate_zero, zero_add] using
+      condition.populationGradientStep_pl_of_ridgeReconstructionBudget
+        hn hz hsmall hdelta_nonneg hdelta_lt_one.le (hparametrix z hz)
   tail := htail
 
 /-- The reconstruction-budget entry route gives the exact paper-horizon
