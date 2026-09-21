@@ -29,7 +29,7 @@ theorem measure_map_directTaylorH10CauchyEnvironmentPairEvent_compl_le_tailCalib
     (hbiasBudget : δ ≤ 4 * (r : ℝ))
     (houtputBudget : δ ≤ 8 * (n : ℝ) * (complexDiskLatticeMesh 7 N).card)
     (houterBudget : δ ≤ 4 * (n : ℝ) * (r : ℝ)) :
-    (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r)).map
+    (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).map
       (initializationDirectTaylorH10StrictEnvironmentHigh n r M tau)
       (initializationDirectTaylorH10CauchyEnvironmentPairEvent n r N
         (complexDiskLatticeNodeThreshold r 7 N (δ / 2))
@@ -71,7 +71,7 @@ theorem measure_initializationDirectTaylorH10StrictComplementSourceTailEvent_le_
     (houtputBudget : δ ≤ 8 * (n : ℝ) * (complexDiskLatticeMesh 7 N).card)
     (houterBudget : δ ≤ 4 * (n : ℝ) * (r : ℝ))
     {radius : ℝ} (hradius : 0 < radius) :
-    (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r))
+    (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
       (initializationDirectTaylorH10StrictComplementSourceTailEvent n r M tau radius) ≤
       ENNReal.ofReal (2 * δ) +
         ENNReal.ofReal ((1 / 3 : ℝ) *
@@ -86,9 +86,9 @@ theorem measure_initializationDirectTaylorH10StrictComplementSourceTailEvent_le_
               (initializationComplexDiskLatticeFullHiddenOuterFeatureOuterWeightTailThreshold
                 n r δ) M) ^ 2 / radius ^ 2) := by
   calc
-    (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r))
+    (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
         (initializationDirectTaylorH10StrictComplementSourceTailEvent n r M tau radius) ≤
-        (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r)).map
+        (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).map
           (initializationDirectTaylorH10StrictEnvironmentHigh n r M tau)
           (initializationDirectTaylorH10CauchyEnvironmentPairEvent n r N
             (complexDiskLatticeNodeThreshold r 7 N (δ / 2))
@@ -162,7 +162,7 @@ theorem measure_initializationDirectTaylorH10StrictComplementSourceTailEvent_le_
                     (initializationComplexDiskLatticeFullHiddenBiasThreshold n r δ)) δ)
                 (initializationComplexDiskLatticeFullHiddenOuterFeatureOuterWeightTailThreshold
                   n r δ) M) ^ 2 / radius ^ 2) :=
-      add_le_add_right
+      add_le_add_left
         (measure_map_directTaylorH10CauchyEnvironmentPairEvent_compl_le_tailCalibrated
           (M := M) tau N hn hr hN hδ hnodeBudget henergyBudget hbiasBudget
           houtputBudget houterBudget) _
@@ -179,12 +179,12 @@ theorem measure_map_directTaylorH10StrictHighSourceBoundEvent_compl_le_tailCalib
     (houtputBudget : δ ≤ 8 * (n : ℝ) * (complexDiskLatticeMesh 7 N).card)
     (houterBudget : δ ≤ 4 * (n : ℝ) * (r : ℝ))
     (fullRadius : ℝ) {complementRadius : ℝ} (hcomplementRadius : 0 < complementRadius) :
-    (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r)).map
+    (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).map
       (initializationDirectTaylorH10StrictEnvironmentHigh n r M tau)
       (initializationDirectTaylorH10StrictHighSourceBoundEvent n r
         (fullRadius + complementRadius))ᶜ ≤
-      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r))
-        (initializationSourceInitialAmplitudeOutputL2NormTailEvent n r fullRadius) +
+      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+        (initializationSourceInitialAmplitudeL2HilbertTailEvent n r fullRadius) +
       ENNReal.ofReal (2 * δ) +
         ENNReal.ofReal ((1 / 3 : ℝ) *
           (tau * Real.sqrt (((r + 1) * (M + 1) : ℕ) : ℝ) +
@@ -198,24 +198,24 @@ theorem measure_map_directTaylorH10StrictHighSourceBoundEvent_compl_le_tailCalib
               (initializationComplexDiskLatticeFullHiddenOuterFeatureOuterWeightTailThreshold
                 n r δ) M) ^ 2 / complementRadius ^ 2) := by
   calc
-    (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r)).map
+    (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).map
         (initializationDirectTaylorH10StrictEnvironmentHigh n r M tau)
         (initializationDirectTaylorH10StrictHighSourceBoundEvent n r
           (fullRadius + complementRadius))ᶜ ≤
-        (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r))
-          (initializationDirectTaylorH10StrictHighSourceTailEvent n r M tau
+        (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+          (initializationDirectTaylorH10StrictHighSourceHilbertTailEvent n r M tau
             (fullRadius + complementRadius)) :=
       measure_map_directTaylorH10StrictHighSourceBoundEvent_compl_le
         tau (fullRadius + complementRadius)
-    _ ≤ (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r))
-          (initializationSourceInitialAmplitudeOutputL2NormTailEvent n r fullRadius) +
-        (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r))
+    _ ≤ (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+          (initializationSourceInitialAmplitudeL2HilbertTailEvent n r fullRadius) +
+        (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
           (initializationDirectTaylorH10StrictComplementSourceTailEvent n r M tau
             complementRadius) :=
-      measure_initializationDirectTaylorH10StrictHighSourceTailEvent_le
+      measure_initializationDirectTaylorH10StrictHighSourceHilbertTailEvent_le
         tau fullRadius complementRadius
-    _ ≤ (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r))
-          (initializationSourceInitialAmplitudeOutputL2NormTailEvent n r fullRadius) +
+    _ ≤ (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+          (initializationSourceInitialAmplitudeL2HilbertTailEvent n r fullRadius) +
         (ENNReal.ofReal (2 * δ) +
           ENNReal.ofReal ((1 / 3 : ℝ) *
             (tau * Real.sqrt (((r + 1) * (M + 1) : ℕ) : ℝ) +
@@ -228,10 +228,12 @@ theorem measure_map_directTaylorH10StrictHighSourceBoundEvent_compl_le_tailCalib
                     (initializationComplexDiskLatticeFullHiddenBiasThreshold n r δ)) δ)
                 (initializationComplexDiskLatticeFullHiddenOuterFeatureOuterWeightTailThreshold
                   n r δ) M) ^ 2 / complementRadius ^ 2)) :=
-      add_le_add_left
+      add_le_add_right
         (measure_initializationDirectTaylorH10StrictComplementSourceTailEvent_le_tailCalibrated
           (M := M) N tau hn hr hN hM htau hδ hnodeBudget henergyBudget hbiasBudget
-          houtputBudget houterBudget hcomplementRadius) _
+          houtputBudget houterBudget hcomplementRadius)
+        ((initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+          (initializationSourceInitialAmplitudeL2HilbertTailEvent n r fullRadius))
     _ = _ := by ac_rfl
 
 end

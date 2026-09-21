@@ -38,7 +38,7 @@ theorem
               (initializationComplexDiskLatticeFullHiddenBiasThreshold n r delta)) delta)
           (initializationComplexDiskLatticeFullHiddenOuterFeatureOuterWeightTailThreshold n r delta)
           M ≤ (Real.log (n : ℝ)) ^ A) :
-    (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r))
+    (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
       (initializationDirectTaylorH10StrictComplementSourceTailEvent n r M tau
         (strictComplementMarkovRadius n A D)) ≤
       ENNReal.ofReal (2 * delta) + ENNReal.ofReal (logarithmicTailTolerance n D) := by
@@ -60,7 +60,7 @@ theorem
     · unfold initializationDirectTaylorH10CauchyRemainderEnvelope
       exact Real.sqrt_nonneg _
   have htail :
-      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r))
+      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
         (initializationDirectTaylorH10StrictComplementSourceTailEvent n r M tau
           (strictComplementMarkovRadius n A D)) ≤
         ENNReal.ofReal (2 * delta) +
@@ -70,14 +70,14 @@ theorem
       measure_initializationDirectTaylorH10StrictComplementSourceTailEvent_le_tailCalibrated
         N tau hn hr hN hM htau hdelta hnodeBudget henergyBudget hbiasBudget
         houtputBudget houterBudget
-        (strictComplementMarkovRadius n A D)
+        (radius := strictComplementMarkovRadius n A D)
         (strictComplementMarkovRadius_pos hlog)
   have hmarkov : (1 / 3 : ℝ) * rho ^ 2 /
       strictComplementMarkovRadius n A D ^ 2 ≤ (Real.log (n : ℝ)) ^ (-D) := by
     apply strictComplementMarkov_charge_le_logarithmicTail A D rho hD hlog hrho
     simpa only [rho] using hscale
   calc
-    (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r))
+    (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
         (initializationDirectTaylorH10StrictComplementSourceTailEvent n r M tau
           (strictComplementMarkovRadius n A D)) ≤
         ENNReal.ofReal (2 * delta) +
@@ -85,9 +85,30 @@ theorem
             strictComplementMarkovRadius n A D ^ 2) := htail
     _ ≤ ENNReal.ofReal (2 * delta) +
           ENNReal.ofReal ((Real.log (n : ℝ)) ^ (-D)) :=
-      add_le_add_left (ENNReal.ofReal_le_ofReal hmarkov) _
+      add_le_add_right (ENNReal.ofReal_le_ofReal hmarkov)
+        (ENNReal.ofReal (2 * delta))
     _ = ENNReal.ofReal (2 * delta) + ENNReal.ofReal (logarithmicTailTolerance n D) := by
       rfl
+
+/-- The two occurrences of the direct-Taylor complement charge can be folded into
+one inverse-logarithmic budget.  This is the scalar ledger step used after the
+common-event estimate; the analytic tail and determinant charges remain separate.
+-/
+theorem directTaylor_twoComplementCharges_le_logarithmic
+    {n : ℕ} (delta tailD targetD cDelta cTail : ℝ)
+    (hdelta : 4 * delta ≤ cDelta * logarithmicTailTolerance n targetD)
+    (htail : 2 * logarithmicTailTolerance n tailD ≤
+      cTail * logarithmicTailTolerance n targetD) :
+    (2 * delta + logarithmicTailTolerance n tailD) +
+        (2 * delta + logarithmicTailTolerance n tailD) ≤
+      (cDelta + cTail) * logarithmicTailTolerance n targetD := by
+  calc
+    (2 * delta + logarithmicTailTolerance n tailD) +
+        (2 * delta + logarithmicTailTolerance n tailD) =
+      4 * delta + 2 * logarithmicTailTolerance n tailD := by ring
+    _ ≤ cDelta * logarithmicTailTolerance n targetD +
+        cTail * logarithmicTailTolerance n targetD := add_le_add hdelta htail
+    _ = (cDelta + cTail) * logarithmicTailTolerance n targetD := by ring
 
 end
 

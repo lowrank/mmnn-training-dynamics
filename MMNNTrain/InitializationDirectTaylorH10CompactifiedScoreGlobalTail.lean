@@ -4,6 +4,7 @@ import MMNNTrain.InitializationDirectTaylorH10CauchyEnvelope
 import MMNNTrain.InitializationDirectTaylorH10SourceL2ScoreTail
 import MMNNTrain.InitializationDirectTaylorH10StrictComplementSourceGlobalTail
 import MMNNTrain.InitializationDirectTaylorH10StrictHighSourceTail
+import MMNNTrain.InitializationActualStrictHighSourceTail
 import MMNNTrain.InitializationHiddenQuadraticPointKernelRowGramConditionalTailTransport
 import MMNNTrain.InitializationOutputBlockGoodEvent
 import MMNNTrain.InitializationResidualOffsetL2Measurable
@@ -43,10 +44,17 @@ def initializationDirectTaylorH10StrictResidualBoundEvent
 /-- The exposed strict-high source-radius event is measurable. -/
 theorem measurableSet_initializationDirectTaylorH10StrictHighSourceBoundEvent
     (n r : ℕ) (H : ℝ) :
-    MeasurableSet (initializationDirectTaylorH10StrictHighSourceBoundEvent n r H) :=
+  MeasurableSet (initializationDirectTaylorH10StrictHighSourceBoundEvent n r H) :=
   measurableSet_le
     measurable_uncurry_sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap.norm
     measurable_const
+
+/-- The full source-field tail of the exposed direct-Taylor strict-high block. -/
+def initializationDirectTaylorH10StrictHighSourceHilbertTailEvent
+    (n r M : ℕ) (tau radius : ℝ) : Set (InitializationCoordinate n r → ℝ) :=
+  {z | radius ≤ ‖sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap
+    (nonAmplitudeEnvironmentTuple n r z)
+    (initializationDirectTaylorH10StrictEnvironmentHigh n r M tau z).2‖}
 
 /-- The exposed residual-offset radius event is measurable. -/
 theorem measurableSet_initializationDirectTaylorH10StrictResidualBoundEvent
@@ -92,10 +100,14 @@ theorem measurable_initializationDirectTaylorH10StrictEnvironmentHigh
   have heuclidean : Measurable (initializationStandardizedOutputAmplitudeEuclideanVector n r) :=
     (EuclideanSpace.equiv (Fin n) ℝ).symm.toContinuousLinearMap.continuous.measurable.comp
       hstandardized
-  simpa only [initializationDirectTaylorH10StrictEnvironmentHigh] using
-    henvironment.prodMk
-      (((measurable_sourceDirectTaylorH10StrictProjectedAmplitudePair n r M tau).comp
-        (henvironment.prodMk heuclidean)).fst)
+  change Measurable (fun z : InitializationCoordinate n r → ℝ ↦
+    (nonAmplitudeEnvironmentTuple n r z,
+      (sourceDirectTaylorH10StrictProjectedAmplitudePair
+        (nonAmplitudeEnvironmentTuple n r z) M tau
+        (initializationStandardizedOutputAmplitudeEuclideanVector n r z)).fst))
+  exact henvironment.prodMk
+    (((measurable_sourceDirectTaylorH10StrictProjectedAmplitudePair n r M tau).comp
+      (henvironment.prodMk heuclidean)).fst)
 
 /-- The pulled-back Cauchy environment event viewed on the exposed
 environment/high product space. -/
@@ -240,7 +252,8 @@ theorem measure_initializationDirectTaylorH10StrictCauchyScoreConditionEvent_com
         n r N nodeBound energyBound biasBound ε W)ᶜ +
         ν (initializationDirectTaylorH10StrictHighSourceBoundEvent n r H)ᶜ +
         ν (initializationDirectTaylorH10StrictResidualBoundEvent n r target htarget D)ᶜ :=
-      add_le_add_right (measure_union_le _ _) _
+      add_le_add_left (measure_union_le _ _)
+        (ν (initializationDirectTaylorH10StrictResidualBoundEvent n r target htarget D)ᶜ)
 
 /-- The residual-offset failure on the exposed law is charged by the usual
 raw output-bias Gaussian tail at the corresponding affine `L²` radius. -/
@@ -279,11 +292,11 @@ theorem measure_map_directTaylorH10StrictResidualBoundEvent_compl_le_outputBiasT
 the literal direct-Taylor strict-high source tail at the same radius. -/
 theorem measure_map_directTaylorH10StrictHighSourceBoundEvent_compl_le
     {n r M : ℕ} (tau H : ℝ) :
-    (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r)).map
+    (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).map
       (initializationDirectTaylorH10StrictEnvironmentHigh n r M tau)
       (initializationDirectTaylorH10StrictHighSourceBoundEvent n r H)ᶜ ≤
-      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r))
-        (initializationDirectTaylorH10StrictHighSourceTailEvent n r M tau H) := by
+      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+        (initializationDirectTaylorH10StrictHighSourceHilbertTailEvent n r M tau H) := by
   let X := initializationDirectTaylorH10StrictEnvironmentHigh n r M tau
   let E := initializationDirectTaylorH10StrictHighSourceBoundEvent n r H
   have hE : MeasurableSet E :=
@@ -300,22 +313,108 @@ theorem measure_map_directTaylorH10StrictHighSourceBoundEvent_compl_le
     (initializationDirectTaylorH10StrictEnvironmentHigh n r M tau z).2‖
   exact (lt_of_not_ge hz).le
 
+/-- The full source field of the direct-Taylor strict-high block is controlled
+by the initialized full source field and the strict-complement source field. -/
+theorem norm_sourceInitialAmplitude_directTaylorH10StrictHigh_full_le_add_complement
+    {n r M : ℕ} (tau : ℝ) (z : InitializationCoordinate n r → ℝ) :
+    ‖sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap
+        (nonAmplitudeEnvironmentTuple n r z)
+        (initializationDirectTaylorH10StrictEnvironmentHigh n r M tau z).2‖ ≤
+      ‖sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap
+          (nonAmplitudeEnvironmentTuple n r z)
+          (initializationStandardizedOutputAmplitudeEuclideanVector n r z)‖ +
+        ‖sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap
+          (nonAmplitudeEnvironmentTuple n r z)
+          (initializationDirectTaylorH10StrictComplement n r M tau z)‖ := by
+  let e : NonAmplitudeEnvironment n r := nonAmplitudeEnvironmentTuple n r z
+  let xi : InitialAmplitudeEuclideanSpace n :=
+    initializationStandardizedOutputAmplitudeEuclideanVector n r z
+  let high : InitialAmplitudeEuclideanSpace n :=
+    (initializationDirectTaylorH10StrictEnvironmentHigh n r M tau z).2
+  let complement : InitialAmplitudeEuclideanSpace n :=
+    initializationDirectTaylorH10StrictComplement n r M tau z
+  let L := sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap e
+  have hsplit : high + complement = xi := by
+    dsimp only [e, xi, high, complement,
+      initializationDirectTaylorH10StrictEnvironmentHigh,
+      initializationDirectTaylorH10StrictComplement,
+      sourceDirectTaylorH10StrictProjectedAmplitudePair]
+    change
+      (sourceDirectTaylorH10StrictHighProjectionMatrix e M tau).toEuclideanLin xi +
+          (sourceDirectTaylorH10StrictHighComplementMatrix e M tau).toEuclideanLin xi = xi
+    exact sourceDirectTaylorH10StrictHighProjection_add_complement_apply e M tau xi
+  have hmap : L high + L complement = L xi := by
+    rw [← L.map_add, hsplit]
+  have hsub : L high = L xi - L complement := eq_sub_iff_add_eq.mpr hmap
+  change ‖L high‖ ≤ ‖L xi‖ + ‖L complement‖
+  rw [hsub]
+  exact norm_sub_le _ _
+
+/-- The full-source strict-high tail is bounded by the ordinary full-source
+tail and the direct-Taylor strict-complement source tail. -/
+theorem measure_initializationDirectTaylorH10StrictHighSourceHilbertTailEvent_le
+    {n r M : ℕ} (tau fullRadius complementRadius : ℝ) :
+    (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+      (initializationDirectTaylorH10StrictHighSourceHilbertTailEvent n r M tau
+        (fullRadius + complementRadius)) ≤
+      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+        (initializationSourceInitialAmplitudeL2HilbertTailEvent n r fullRadius) +
+        (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+          (initializationDirectTaylorH10StrictComplementSourceTailEvent
+            n r M tau complementRadius) := by
+  have hsubset :
+      initializationDirectTaylorH10StrictHighSourceHilbertTailEvent n r M tau
+          (fullRadius + complementRadius) ⊆
+        initializationSourceInitialAmplitudeL2HilbertTailEvent n r fullRadius ∪
+          initializationDirectTaylorH10StrictComplementSourceTailEvent
+            n r M tau complementRadius := by
+    intro z hz
+    by_contra htail
+    rw [Set.mem_union] at htail
+    rcases not_or.mp htail with ⟨hfullTail, hcomplementTail⟩
+    change ¬ fullRadius ≤ ‖sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap
+      (nonAmplitudeEnvironmentTuple n r z)
+      (initializationStandardizedOutputAmplitudeEuclideanVector n r z)‖ at hfullTail
+    change ¬ complementRadius ≤ ‖sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap
+      (nonAmplitudeEnvironmentTuple n r z)
+      (initializationDirectTaylorH10StrictComplement n r M tau z)‖ at hcomplementTail
+    change fullRadius + complementRadius ≤
+      ‖sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap
+        (nonAmplitudeEnvironmentTuple n r z)
+        (initializationDirectTaylorH10StrictEnvironmentHigh n r M tau z).2‖ at hz
+    exact (not_lt_of_ge hz)
+      ((norm_sourceInitialAmplitude_directTaylorH10StrictHigh_full_le_add_complement tau z).trans_lt
+        (add_lt_add (lt_of_not_ge hfullTail) (lt_of_not_ge hcomplementTail)))
+  calc
+    (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+        (initializationDirectTaylorH10StrictHighSourceHilbertTailEvent n r M tau
+          (fullRadius + complementRadius)) ≤
+        (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+          (initializationSourceInitialAmplitudeL2HilbertTailEvent n r fullRadius ∪
+            initializationDirectTaylorH10StrictComplementSourceTailEvent
+              n r M tau complementRadius) := measure_mono hsubset
+    _ ≤ (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+          (initializationSourceInitialAmplitudeL2HilbertTailEvent n r fullRadius) +
+        (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+          (initializationDirectTaylorH10StrictComplementSourceTailEvent
+            n r M tau complementRadius) := measure_union_le _ _
+
 /-- At a radius split into full-source and direct-complement parts, the
 exposed high-source failure has the corresponding two-tail bound. -/
 theorem measure_map_directTaylorH10StrictHighSourceBoundEvent_compl_le_split
     {n r M : ℕ} (tau fullRadius complementRadius : ℝ) :
-    (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r)).map
+    (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).map
       (initializationDirectTaylorH10StrictEnvironmentHigh n r M tau)
       (initializationDirectTaylorH10StrictHighSourceBoundEvent n r
         (fullRadius + complementRadius))ᶜ ≤
-      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r))
-        (initializationSourceInitialAmplitudeOutputL2NormTailEvent n r fullRadius) +
-        (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r))
+      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+        (initializationSourceInitialAmplitudeL2HilbertTailEvent n r fullRadius) +
+        (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
           (initializationDirectTaylorH10StrictComplementSourceTailEvent
             n r M tau complementRadius) :=
   (measure_map_directTaylorH10StrictHighSourceBoundEvent_compl_le
     tau (fullRadius + complementRadius)).trans
-    (measure_initializationDirectTaylorH10StrictHighSourceTailEvent_le
+    (measure_initializationDirectTaylorH10StrictHighSourceHilbertTailEvent_le
       tau fullRadius complementRadius)
 
 /-- The direct strict-high source failure at a split radius is controlled by
@@ -330,7 +429,7 @@ theorem measure_map_directTaylorH10StrictHighSourceBoundEvent_compl_le_of_cauchy
       (initializationDirectTaylorH10StrictHighSourceBoundEvent n r
         (fullRadius + complementRadius))ᶜ ≤
       (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
-        (initializationSourceInitialAmplitudeOutputL2NormTailEvent n r fullRadius) +
+        (initializationSourceInitialAmplitudeL2HilbertTailEvent n r fullRadius) +
       (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).map
         (initializationDirectTaylorH10StrictEnvironmentHigh n r M tau)
         (initializationDirectTaylorH10CauchyEnvironmentPairEvent
@@ -352,25 +451,46 @@ theorem measure_map_directTaylorH10StrictHighSourceBoundEvent_compl_le_of_cauchy
         (initializationDirectTaylorH10StrictHighSourceBoundEvent n r
           (fullRadius + complementRadius))ᶜ ≤
         (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
-          (initializationDirectTaylorH10StrictHighSourceTailEvent n r M tau
+        (initializationDirectTaylorH10StrictHighSourceHilbertTailEvent n r M tau
             (fullRadius + complementRadius)) :=
       measure_map_directTaylorH10StrictHighSourceBoundEvent_compl_le
         tau (fullRadius + complementRadius)
     _ ≤ (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
-          (initializationSourceInitialAmplitudeOutputL2NormTailEvent n r fullRadius) +
+          (initializationSourceInitialAmplitudeL2HilbertTailEvent n r fullRadius) +
+        (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+          (initializationDirectTaylorH10StrictComplementSourceTailEvent
+            n r M tau complementRadius) :=
+      measure_initializationDirectTaylorH10StrictHighSourceHilbertTailEvent_le
+        tau fullRadius complementRadius
+    _ ≤ (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+          (initializationSourceInitialAmplitudeL2HilbertTailEvent n r fullRadius) +
         (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).map
           (initializationDirectTaylorH10StrictEnvironmentHigh n r M tau)
           ((initializationDirectTaylorH10CauchyEnvironmentEvent
             n r N nodeBound energyBound biasBound ε W) ×ˢ Set.univ)ᶜ +
-          ENNReal.ofReal ((1 / 3 : ℝ) *
-            (tau * Real.sqrt (((r + 1) * (M + 1) : ℕ) : ℝ) +
-              initializationDirectTaylorH10CauchyRemainderEnvelope
-                n r N energyBound ε W M) ^ 2 / complementRadius ^ 2) :=
-      measure_initializationDirectTaylorH10StrictHighSourceTailEvent_le_of_cauchyEnvironment
-        N nodeBound energyBound biasBound ε W tau hn hN hM htau fullRadius
-        hcomplementRadius
+        ENNReal.ofReal ((1 / 3 : ℝ) *
+          (tau * Real.sqrt (((r + 1) * (M + 1) : ℕ) : ℝ) +
+            initializationDirectTaylorH10CauchyRemainderEnvelope
+              n r N energyBound ε W M) ^ 2 / complementRadius ^ 2) := by
+      calc
+        _ ≤ (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+              (initializationSourceInitialAmplitudeL2HilbertTailEvent n r fullRadius) +
+            ((initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).map
+              (initializationDirectTaylorH10StrictEnvironmentHigh n r M tau)
+              ((initializationDirectTaylorH10CauchyEnvironmentEvent
+                n r N nodeBound energyBound biasBound ε W) ×ˢ Set.univ)ᶜ +
+              ENNReal.ofReal ((1 / 3 : ℝ) *
+                (tau * Real.sqrt (((r + 1) * (M + 1) : ℕ) : ℝ) +
+                  initializationDirectTaylorH10CauchyRemainderEnvelope
+                    n r N energyBound ε W M) ^ 2 / complementRadius ^ 2)) :=
+          add_le_add_right
+            (measure_initializationDirectTaylorH10StrictComplementSourceTailEvent_le_of_cauchyEnvironment
+              N nodeBound energyBound biasBound ε W tau hn hN hM htau hcomplementRadius)
+            ((initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+              (initializationSourceInitialAmplitudeL2HilbertTailEvent n r fullRadius))
+        _ = _ := by ring
     _ = (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
-          (initializationSourceInitialAmplitudeOutputL2NormTailEvent n r fullRadius) +
+          (initializationSourceInitialAmplitudeL2HilbertTailEvent n r fullRadius) +
         (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).map
           (initializationDirectTaylorH10StrictEnvironmentHigh n r M tau)
           (initializationDirectTaylorH10CauchyEnvironmentPairEvent
@@ -392,7 +512,7 @@ theorem measure_map_directTaylorH10StrictHighSourceBoundEvent_compl_le_of_rawCau
       (initializationDirectTaylorH10StrictHighSourceBoundEvent n r
         (fullRadius + complementRadius))ᶜ ≤
       (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
-        (initializationSourceInitialAmplitudeOutputL2NormTailEvent n r fullRadius) +
+        (initializationSourceInitialAmplitudeL2HilbertTailEvent n r fullRadius) +
       (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
         (initializationComplexDiskLatticeFullHiddenOuterFeatureGoodEvent
           n r 7 N nodeBound energyBound biasBound ε W)ᶜ +
@@ -406,7 +526,7 @@ theorem measure_map_directTaylorH10StrictHighSourceBoundEvent_compl_le_of_rawCau
         (initializationDirectTaylorH10StrictHighSourceBoundEvent n r
           (fullRadius + complementRadius))ᶜ ≤
         (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
-          (initializationSourceInitialAmplitudeOutputL2NormTailEvent n r fullRadius) +
+        (initializationSourceInitialAmplitudeL2HilbertTailEvent n r fullRadius) +
         (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).map
           (initializationDirectTaylorH10StrictEnvironmentHigh n r M tau)
           (initializationDirectTaylorH10CauchyEnvironmentPairEvent
@@ -419,7 +539,7 @@ theorem measure_map_directTaylorH10StrictHighSourceBoundEvent_compl_le_of_rawCau
         N nodeBound energyBound biasBound ε W tau hn hN hM htau fullRadius
         hcomplementRadius
     _ ≤ (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
-          (initializationSourceInitialAmplitudeOutputL2NormTailEvent n r fullRadius) +
+          (initializationSourceInitialAmplitudeL2HilbertTailEvent n r fullRadius) +
         (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
           (initializationComplexDiskLatticeFullHiddenOuterFeatureGoodEvent
             n r 7 N nodeBound energyBound biasBound ε W)ᶜ +
@@ -427,10 +547,16 @@ theorem measure_map_directTaylorH10StrictHighSourceBoundEvent_compl_le_of_rawCau
             (tau * Real.sqrt (((r + 1) * (M + 1) : ℕ) : ℝ) +
               initializationDirectTaylorH10CauchyRemainderEnvelope
                 n r N energyBound ε W M) ^ 2 / complementRadius ^ 2) :=
-      add_le_add_right
-        (add_le_add_left
+      add_le_add_left
+        (add_le_add_right
           (measure_map_directTaylorH10CauchyEnvironmentPairEvent_compl_le_rawGoodEvent
-            tau N nodeBound energyBound biasBound ε W) _) _
+            tau N nodeBound energyBound biasBound ε W)
+          ((initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+            (initializationSourceInitialAmplitudeL2HilbertTailEvent n r fullRadius)))
+        (ENNReal.ofReal ((1 / 3 : ℝ) *
+          (tau * Real.sqrt (((r + 1) * (M + 1) : ℕ) : ℝ) +
+            initializationDirectTaylorH10CauchyRemainderEnvelope
+              n r N energyBound ε W M) ^ 2 / complementRadius ^ 2))
 
 /-- The pair event that a direct-Taylor strict complement changes one literal
 compactified score by more than its source-scale tolerance. -/
@@ -497,8 +623,15 @@ theorem measure_initializationDirectTaylorH10StrictComplementCompactifiedScoreTa
   let _ : IsProbabilityMeasure μ := by
     dsimp only [μ]
     infer_instance
+  let _ : IsProbabilityMeasure
+      (μ.map (initializationStandardizedOutputAmplitudeEuclideanVector n r)) :=
+    Measure.isProbabilityMeasure_map
+      (initialization_standardizedOutputAmplitudeEuclideanVector_hasGaussianLaw n r).aemeasurable
   let _ : IsMarkovKernel κsource := by
-    rw [κsource, initializationSourceDirectTaylorH10StrictProjectedAmplitudePairConditionalKernel]
+    change IsMarkovKernel
+      (initializationSourceDirectTaylorH10StrictProjectedAmplitudePairConditionalKernel
+        n r M tau)
+    rw [initializationSourceDirectTaylorH10StrictProjectedAmplitudePairConditionalKernel]
     exact Kernel.IsMarkovKernel.map _
       (measurable_sourceDirectTaylorH10StrictProjectedAmplitudePair n r M tau)
   let _ : IsMarkovKernel κ := by
@@ -580,10 +713,10 @@ theorem measure_directTaylorH10ScoreTail_le_of_cauchyCondition
     (target : ℝ → ℝ) (fixed : FixedParameters n r) (x y : ℝ)
     (hfrequency : ∀ j, |fixed.innerFrequency j| ≤ 1) (i : Fin r)
     (D H E : ℝ) (htarget : Continuous target) (hE : 0 < E) :
-    (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r))
+    (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
       (initializationDirectTaylorH10StrictComplementCompactifiedScoreTailEvent
         n r M tau target fixed x y i D H E) ≤
-      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r)).map
+      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).map
         (initializationDirectTaylorH10StrictEnvironmentHigh n r M tau)
         (initializationDirectTaylorH10StrictCauchyScoreConditionEvent
           n r N nodeBound energyBound biasBound ε W target htarget D H)ᶜ +
@@ -598,7 +731,12 @@ theorem measure_directTaylorH10ScoreTail_le_of_cauchyCondition
       n r N nodeBound energyBound biasBound ε W target htarget D H)
     (measurableSet_initializationDirectTaylorH10StrictCauchyScoreConditionEvent
       n r N nodeBound energyBound biasBound ε W target htarget D H)
-    (fun p hp ↦ hp.2) (fun p hp ↦ hp.1)
+    (fun p hp ↦ by
+      simpa only [initializationDirectTaylorH10StrictCompactifiedScoreConditionEvent,
+        initializationDirectTaylorH10StrictHighSourceBoundEvent,
+        initializationDirectTaylorH10StrictResidualBoundEvent, Set.mem_inter_iff,
+        Set.mem_setOf_eq] using hp.2)
+    (fun p hp ↦ hp.1)
 
 /-- The global compactified-score tail decomposes into the three independent
 common-condition failures and the explicit conditional Cauchy charge. -/
@@ -608,17 +746,17 @@ theorem measure_directTaylorH10ScoreTail_le_of_cauchyCondition_split
     (target : ℝ → ℝ) (fixed : FixedParameters n r) (x y : ℝ)
     (hfrequency : ∀ j, |fixed.innerFrequency j| ≤ 1) (i : Fin r)
     (D H E : ℝ) (htarget : Continuous target) (hE : 0 < E) :
-    (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r))
+    (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
       (initializationDirectTaylorH10StrictComplementCompactifiedScoreTailEvent
         n r M tau target fixed x y i D H E) ≤
-      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r)).map
+      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).map
         (initializationDirectTaylorH10StrictEnvironmentHigh n r M tau)
         (initializationDirectTaylorH10CauchyEnvironmentPairEvent
           n r N nodeBound energyBound biasBound ε W)ᶜ +
-      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r)).map
+      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).map
         (initializationDirectTaylorH10StrictEnvironmentHigh n r M tau)
         (initializationDirectTaylorH10StrictHighSourceBoundEvent n r H)ᶜ +
-      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r)).map
+      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).map
         (initializationDirectTaylorH10StrictEnvironmentHigh n r M tau)
         (initializationDirectTaylorH10StrictResidualBoundEvent n r target htarget D)ᶜ +
       ENNReal.ofReal ((1 / 3 : ℝ) *
@@ -628,11 +766,15 @@ theorem measure_directTaylorH10ScoreTail_le_of_cauchyCondition_split
   (measure_directTaylorH10ScoreTail_le_of_cauchyCondition
     N nodeBound energyBound biasBound ε W tau hn hN hM htau target fixed x y hfrequency i
     D H E htarget hE).trans
-    (add_le_add_right
+    (add_le_add_left
       (measure_initializationDirectTaylorH10StrictCauchyScoreConditionEvent_compl_le
-        ((initializationProbabilitySpace n r : Measure (InitializationCoordinate n r)).map
+        ((initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).map
           (initializationDirectTaylorH10StrictEnvironmentHigh n r M tau))
-        N nodeBound energyBound biasBound ε W target htarget D H) _)
+        N nodeBound energyBound biasBound ε W target htarget D H)
+      (ENNReal.ofReal ((1 / 3 : ℝ) *
+        (tau * Real.sqrt (((r + 1) * (M + 1) : ℕ) : ℝ) +
+          initializationDirectTaylorH10CauchyRemainderEnvelope
+            n r N energyBound ε W M) ^ 2 / E ^ 2)))
 
 end
 
