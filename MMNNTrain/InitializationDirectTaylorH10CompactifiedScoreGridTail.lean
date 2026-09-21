@@ -13,7 +13,7 @@ trajectory still requires separate deterministic regularity estimates.
 
 namespace MMNNTrain
 
-open MeasureTheory Set
+open MeasureTheory ProbabilityTheory Set
 
 noncomputable section
 
@@ -88,15 +88,28 @@ theorem measure_initializationDirectTaylorH10StrictComplementCompactifiedScoreGr
   let X := initializationDirectTaylorH10StrictEnvironmentHigh n r M tau
   let Y := initializationDirectTaylorH10StrictComplement n r M tau
   let kappa := initializationDirectTaylorH10StrictEnvironmentHighComplementKernel n r M tau
+  let kappasource := initializationSourceDirectTaylorH10StrictProjectedAmplitudePairConditionalKernel
+    n r M tau
   let S := initializationDirectTaylorH10StrictComplementCompactifiedScoreGridTailPairEvent
     n r target fixed sites D H E
-  let c : ℝ≥0∞ := ENNReal.ofReal ((1 / 3 : ℝ) *
+  let c : ENNReal := ENNReal.ofReal ((1 / 3 : ℝ) *
     (tau * Real.sqrt (((r + 1) * (M + 1) : ℕ) : ℝ) +
       initializationDirectTaylorH10CauchyRemainderEnvelope
         n r N energyBound epsilon W M) ^ 2 / E ^ 2)
   let _ : IsProbabilityMeasure mu := by
     dsimp only [mu]
     infer_instance
+  let _ : IsProbabilityMeasure
+      (mu.map (initializationStandardizedOutputAmplitudeEuclideanVector n r)) :=
+    Measure.isProbabilityMeasure_map
+      (initialization_standardizedOutputAmplitudeEuclideanVector_hasGaussianLaw n r).aemeasurable
+  let _ : IsMarkovKernel kappasource := by
+    change IsMarkovKernel
+      (initializationSourceDirectTaylorH10StrictProjectedAmplitudePairConditionalKernel
+        n r M tau)
+    rw [initializationSourceDirectTaylorH10StrictProjectedAmplitudePairConditionalKernel]
+    exact Kernel.IsMarkovKernel.map _
+      (measurable_sourceDirectTaylorH10StrictProjectedAmplitudePair n r M tau)
   let _ : IsMarkovKernel kappa := by
     dsimp only [kappa, initializationDirectTaylorH10StrictEnvironmentHighComplementKernel]
     infer_instance
@@ -156,7 +169,9 @@ theorem measure_initializationDirectTaylorH10StrictComplementCompactifiedScoreGr
               initializationDirectTaylorH10StrictComplementCompactifiedScoreTailPairEvent
                 n r target fixed x y i D H E} := by
       ext u
-      simp only [S, Set.mem_iUnion]
+      simp only [S,
+        initializationDirectTaylorH10StrictComplementCompactifiedScoreGridTailPairEvent,
+        Set.mem_setOf_eq, Set.mem_iUnion]
     rw [hset]
     calc
       kappa p (⋃ i : Fin r, ⋃ x : sites, ⋃ y : sites,
@@ -167,14 +182,14 @@ theorem measure_initializationDirectTaylorH10StrictComplementCompactifiedScoreGr
             {u | (p, u) ∈
               initializationDirectTaylorH10StrictComplementCompactifiedScoreTailPairEvent
                 n r target fixed x y i D H E}) :=
-        measure_iUnion_fintype_le _
+        measure_iUnion_fintype_le (kappa p) _
       _ ≤ ∑ i : Fin r, ∑ x : sites, kappa p (⋃ y : sites,
           {u | (p, u) ∈
             initializationDirectTaylorH10StrictComplementCompactifiedScoreTailPairEvent
               n r target fixed x y i D H E}) := by
         apply Finset.sum_le_sum
         intro i _
-        exact measure_iUnion_fintype_le _
+        exact measure_iUnion_fintype_le (kappa p) _
       _ ≤ ∑ i : Fin r, ∑ x : sites, ∑ y : sites, c := by
         apply Finset.sum_le_sum
         intro i _
@@ -188,7 +203,7 @@ theorem measure_initializationDirectTaylorH10StrictComplementCompactifiedScoreGr
               ∑ y : sites, kappa p {u | (p, u) ∈
                 initializationDirectTaylorH10StrictComplementCompactifiedScoreTailPairEvent
                   n r target fixed x y i D H E} :=
-            measure_iUnion_fintype_le _
+            measure_iUnion_fintype_le (kappa p) _
           _ ≤ ∑ _y : sites, c := by
             apply Finset.sum_le_sum
             intro y _
