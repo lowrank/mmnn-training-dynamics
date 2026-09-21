@@ -201,3 +201,20 @@ milestone should be staged.
   `lake build MMNNTrain.InitializationReferenceCosineAnchorDirectCommonEnergyBand`
 
   The builds completed successfully (4183 and 4180 cached jobs respectively).
+
+## Frozen covariance Hoeffding timeout repair
+
+- Repaired the declaration-scoped heartbeat option in
+  `InitializationFrozenHiddenTaylorFiberCovarianceHoeffding`; the option now
+  applies directly to the theorem instead of being separated from it by its
+  documentation comment.
+- Replaced the expensive direct continuity composition with the established
+  `have hcont := ...; convert hcont using 1` proof shape used by the neighboring
+  conditional-law module.
+- Verified only the edited dependency slice with:
+
+  `lake build MMNNTrain.InitializationFrozenHiddenTaylorFiberCovarianceHoeffding`
+
+  under Lean 4.34.0-rc2; it completed successfully (4106 jobs).  This repairs
+  the reported deterministic `whnf` timeout, while the analytic covariance
+  identification and width-uniform margin remain separate obligations.
