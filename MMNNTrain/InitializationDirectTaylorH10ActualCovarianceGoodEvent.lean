@@ -1,6 +1,7 @@
 import MMNNTrain.InitializationDirectTaylorH10ActualCovarianceTransport
 import MMNNTrain.InitializationDirectTaylorH10StrictHighSourceTail
 import MMNNTrain.MeasureRealIntersectionTailLowerBound
+import MMNNTrain.InitializationResidualOffsetL2FullEntry
 
 /-!
 The common direct-Taylor event that carries every deterministic input for the
@@ -49,31 +50,42 @@ theorem initializationPostKickCovariance_lower_on_target_of_directTaylorH10GoodE
     {z : InitializationCoordinate n r → ℝ}
     (hz : z ∈ initializationDirectTaylorH10ActualCovarianceGoodEvent target n r M
       B A W H tau highRadius complementRadius d)
+    /- The full-source high-radius estimate is the remaining analytic input;
+    the calibrated high-tail event controls only the output projection. -/
+    (hhighFull : ‖sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap
+      (nonAmplitudeEnvironmentTuple n r z)
+      (initializationDirectTaylorH10StrictEnvironmentHigh n r M tau z).2‖ ≤ highRadius)
     (f : Lp ℝ 2 normalizedIntervalMeasure) (hf : f ∈ target.targetL2Subspace) :
     (d / ((1 + target.centeredTargetL2Energy) * max 1 target.centeredTargetL2Energy) -
-        2 * (Real.sqrt (r : ℝ) * |expansion| *
-          (2 * highRadius * (B + target.coefficientSum + highRadius))) -
+        2 * ((r : ℝ) * W * (Real.sqrt (r : ℝ) * |expansion| *
+          (2 * highRadius * (B + target.coefficientSum + highRadius)))) -
         2 * ((r : ℝ) * W * (Real.sqrt (r : ℝ) * |expansion| *
           (2 * complementRadius *
-            (B + target.coefficientSum + 2 * highRadius + complementRadius)))) * ‖f‖ ^ 2 ≤
+            (B + target.coefficientSum + 2 * highRadius + complementRadius))))) * ‖f‖ ^ 2 ≤
       inner ℝ (initializationPostFirstKickOutputFeatureCovariance target
         (etaKick n r expansion) z f) f := by
   rcases mem_initializationDirectTaylorH10ActualCovarianceGoodEvent
     target B A W H tau highRadius complementRadius d hz with
     ⟨hentry, hhigh, hcomplement, hdet⟩
+  have hRW : 0 ≤ (r : ℝ) * W := by
+    by_cases hr : r = 0
+    · subst r
+      norm_num
+    · let k : Fin n := ⟨0, Nat.pos_of_ne_zero hn⟩
+      let i : Fin r := ⟨0, Nat.pos_of_ne_zero hr⟩
+      have hW : 0 ≤ W := le_trans (abs_nonneg ((decodeInitialization z).1.outerWeight k i))
+        (fullEntryEvent_decoded_outerWeight_bounds B A W H z hentry k i)
+      exact mul_nonneg (Nat.cast_nonneg r) hW
   apply initializationPostKickCovariance_lower_on_target_of_referenceDet_event_and_directTaylorH10
     target hn tau expansion z (B + target.coefficientSum) highRadius complementRadius ((r : ℝ) * W)
       hd hdet
   · exact target.norm_initialResidualOffsetL2_le_fullEntry B A W H z hentry
-  · change ¬ highRadius ≤ ‖sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap
-      (nonAmplitudeEnvironmentTuple n r z)
-      (initializationDirectTaylorH10StrictEnvironmentHigh n r M tau z).2‖ at hhigh
-    exact (lt_of_not_ge hhigh).le
+  · exact hhighFull
   · change ¬ complementRadius ≤ ‖sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap
       (nonAmplitudeEnvironmentTuple n r z)
       (initializationDirectTaylorH10StrictComplement n r M tau z)‖ at hcomplement
     exact (lt_of_not_ge hcomplement).le
-  · exact mul_nonneg (Nat.cast_nonneg r) (by positivity)
+  · exact hRW
   · intro k
     calc
       (∑ i, |(decodeInitialization z).1.outerWeight k i|) ≤ ∑ _i : Fin r, W := by
@@ -113,8 +125,13 @@ theorem measureReal_initializationDirectTaylorH10ActualCovarianceGoodEvent_lower
     initializationDirectTaylorH10StrictComplementSourceTailEvent n r M tau complementRadius
   let det := initializationOuterFeatureMatrixFiberTargetBasisTestReferenceDetLowerEvent target n r d
   have hfirst : 1 - (entryFailure + highFailure) ≤ μ.real (entry ∩ highᶜ) := by
-    exact measureReal_inter_compl_lower_of_measure_le μ entry high
-      (by simpa only [μ, entry] using hentry) (by simpa only [μ, high] using hhigh)
+    have h := measureReal_inter_compl_lower_of_measure_le μ entry high
+      (a := 1 - entryFailure) (b := highFailure)
+      (by simpa only [μ, entry] using hentry)
+      (by simpa only [μ, high] using hhigh)
+    calc
+      1 - (entryFailure + highFailure) = (1 - entryFailure) - highFailure := by ring
+      _ ≤ μ.real (entry ∩ highᶜ) := h
   have hsecond : 1 - (entryFailure + highFailure + complementFailure) ≤
       μ.real ((entry ∩ highᶜ) ∩ complementᶜ) := by
     have h := measureReal_inter_compl_lower_of_measure_le μ (entry ∩ highᶜ) complement

@@ -20,7 +20,7 @@ noncomputable section
 /-- The literal direct-Taylor strict-high source-field upper-tail event. -/
 def initializationDirectTaylorH10StrictHighSourceTailEvent
     (n r M : ℕ) (tau radius : ℝ) : Set (InitializationCoordinate n r → ℝ) :=
-  {z | radius ≤ ‖sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap
+  {z | radius ≤ ‖sourceInitialAmplitudeOutputL2HilbertEuclideanContinuousLinearMap
     (nonAmplitudeEnvironmentTuple n r z)
     (initializationDirectTaylorH10StrictEnvironmentHigh n r M tau z).2‖}
 
@@ -35,10 +35,10 @@ def initializationDirectTaylorH10StrictComplementSourceTailEvent
 source field plus its direct-Taylor strict-complement source field. -/
 theorem norm_sourceInitialAmplitude_directTaylorH10StrictHigh_le_add_complement
     {n r M : ℕ} (tau : ℝ) (z : InitializationCoordinate n r → ℝ) :
-    ‖sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap
+    ‖sourceInitialAmplitudeOutputL2HilbertEuclideanContinuousLinearMap
         (nonAmplitudeEnvironmentTuple n r z)
         (initializationDirectTaylorH10StrictEnvironmentHigh n r M tau z).2‖ ≤
-      ‖sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap
+      ‖sourceInitialAmplitudeOutputL2HilbertEuclideanContinuousLinearMap
           (nonAmplitudeEnvironmentTuple n r z)
           (initializationStandardizedOutputAmplitudeEuclideanVector n r z)‖ +
         ‖sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap
@@ -51,18 +51,26 @@ theorem norm_sourceInitialAmplitude_directTaylorH10StrictHigh_le_add_complement
     (initializationDirectTaylorH10StrictEnvironmentHigh n r M tau z).2
   let complement : InitialAmplitudeEuclideanSpace n :=
     initializationDirectTaylorH10StrictComplement n r M tau z
-  let L := sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap e
+  let Lout := sourceInitialAmplitudeOutputL2HilbertEuclideanContinuousLinearMap e
+  let Lfull := sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap e
   have hsplit : high + complement = xi := by
-    simpa only [e, xi, high, complement,
+    dsimp only [e, xi, high, complement,
       initializationDirectTaylorH10StrictEnvironmentHigh,
-      initializationDirectTaylorH10StrictComplement] using
-      sourceDirectTaylorH10StrictHighProjection_add_complement_apply e M tau xi
-  have hmap : L high + L complement = L xi := by
-    rw [← L.map_add, hsplit]
-  have hsub : L high = L xi - L complement := eq_sub_iff_add_eq.mpr hmap
-  change ‖L high‖ ≤ ‖L xi‖ + ‖L complement‖
+      initializationDirectTaylorH10StrictComplement,
+      sourceDirectTaylorH10StrictProjectedAmplitudePair]
+    change
+      (sourceDirectTaylorH10StrictHighProjectionMatrix e M tau).toEuclideanLin xi +
+          (sourceDirectTaylorH10StrictHighComplementMatrix e M tau).toEuclideanLin xi = xi
+    exact sourceDirectTaylorH10StrictHighProjection_add_complement_apply e M tau xi
+  have hmap : Lout high + Lout complement = Lout xi := by
+    rw [← Lout.map_add, hsplit]
+  have hsub : Lout high = Lout xi - Lout complement := eq_sub_iff_add_eq.mpr hmap
+  have hproj : ‖Lout complement‖ ≤ ‖Lfull complement‖ := by
+    change ‖(Lfull complement) none‖ ≤ ‖Lfull complement‖
+    exact PiLp.norm_apply_le (Lfull complement) none
+  change ‖Lout high‖ ≤ ‖Lout xi‖ + ‖Lfull complement‖
   rw [hsub]
-  exact norm_sub_le _ _
+  exact (norm_sub_le _ _).trans (add_le_add_right hproj ‖Lout xi‖)
 
 /-- Exceeding the sum of two source radii on the native strict-high sector
 forces a tail in either the full source field or the native complement. -/
@@ -85,10 +93,10 @@ theorem initializationDirectTaylorH10StrictHighSourceTailEvent_subset_sourceOutp
     (nonAmplitudeEnvironmentTuple n r z)
     (initializationDirectTaylorH10StrictComplement n r M tau z)‖ at hcomplementTail
   change fullRadius + complementRadius ≤
-    ‖sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap
+    ‖sourceInitialAmplitudeOutputL2HilbertEuclideanContinuousLinearMap
       (nonAmplitudeEnvironmentTuple n r z)
       (initializationDirectTaylorH10StrictEnvironmentHigh n r M tau z).2‖ at hz
-  have hfull : ‖sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap
+  have hfull : ‖sourceInitialAmplitudeOutputL2HilbertEuclideanContinuousLinearMap
       (nonAmplitudeEnvironmentTuple n r z)
       (initializationStandardizedOutputAmplitudeEuclideanVector n r z)‖ < fullRadius :=
     lt_of_not_ge hfullTail
@@ -104,28 +112,28 @@ theorem initializationDirectTaylorH10StrictHighSourceTailEvent_subset_sourceOutp
 existing full-source and direct-Taylor strict-complement source tails. -/
 theorem measure_initializationDirectTaylorH10StrictHighSourceTailEvent_le
     {n r M : ℕ} (tau fullRadius complementRadius : ℝ) :
-    (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r))
+    (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
       (initializationDirectTaylorH10StrictHighSourceTailEvent n r M tau
         (fullRadius + complementRadius)) ≤
-      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r))
+      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
         (initializationSourceInitialAmplitudeOutputL2NormTailEvent n r fullRadius) +
-        (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r))
+        (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
           (initializationDirectTaylorH10StrictComplementSourceTailEvent
             n r M tau complementRadius) := by
   calc
-    (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r))
+    (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
         (initializationDirectTaylorH10StrictHighSourceTailEvent n r M tau
           (fullRadius + complementRadius)) ≤
-        (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r))
+        (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
           (initializationSourceInitialAmplitudeOutputL2NormTailEvent n r fullRadius ∪
             initializationDirectTaylorH10StrictComplementSourceTailEvent
               n r M tau complementRadius) :=
       measure_mono
         (initializationDirectTaylorH10StrictHighSourceTailEvent_subset_sourceOutput_union_complement
           tau fullRadius complementRadius)
-    _ ≤ (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r))
+    _ ≤ (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
           (initializationSourceInitialAmplitudeOutputL2NormTailEvent n r fullRadius) +
-        (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r))
+        (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
           (initializationDirectTaylorH10StrictComplementSourceTailEvent
             n r M tau complementRadius) :=
       measure_union_le _ _
