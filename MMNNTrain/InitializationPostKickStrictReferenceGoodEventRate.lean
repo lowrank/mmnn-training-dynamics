@@ -74,7 +74,7 @@ theorem generalDelta_logDegree_strictReferenceGoodEvent_lower
           (ENNReal.ofReal (2 * δ) +
             ENNReal.ofReal ((Real.log (n : ℝ)) ^ (-tailD))).toReal :=
         (ENNReal.toReal_le_toReal (measure_ne_top _ _)
-          (ENNReal.add_ne_top ENNReal.ofReal_ne_top ENNReal.ofReal_ne_top)).mpr
+          ((ENNReal.add_ne_top).2 ⟨ENNReal.ofReal_ne_top, ENNReal.ofReal_ne_top⟩)).mpr
           hcomplementENN
       _ = 2 * δ + logarithmicTailTolerance n tailD := by
         rw [ENNReal.toReal_add ENNReal.ofReal_ne_top ENNReal.ofReal_ne_top,

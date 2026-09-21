@@ -79,6 +79,25 @@ main theorem.
   hypotheses remain explicit inputs; this milestone does not claim the main
   theorem unconditionally.
 
+## Entry-rate and adaptive-error follow-up
+
+- Repaired the ENNReal finite-addition compatibility in
+  `InitializationPostKickStrictReferenceGoodEventRate`; its logarithmic good
+  event lower bound now builds under Lean 4.34rc2.
+- Added and verified
+  `InitializationPostKickStrictReferenceComplementErrorBound`, which applies
+  the existing Hilbert--Schmidt comparison directly to the literal strict
+  complement and exposes the scalar error bound consumed by the half-ridge
+  ledger.  This is deterministic and conditional on the installed candidate
+  reference; it does not assert the missing candidate event probability.
+- Verification commands:
+
+  `lake build MMNNTrain.InitializationPostKickStrictReferenceGoodEventRate`
+
+  `lake build MMNNTrain.InitializationPostKickStrictReferenceComplementErrorBound`
+
+  Both completed successfully under Lean 4.34.0-rc2.
+
 ## Verification policy
 
 Only the changed/dependency slices above were built.  No project-wide build
