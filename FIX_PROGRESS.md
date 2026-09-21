@@ -329,3 +329,20 @@ milestone should be staged.
   through 3879 replayed jobs); the earlier failures are no longer present in
   the current checkout.  These checks do not replace the remaining analytic
   common-event and stopped-dynamics obligations.
+
+## Frozen Gaussian-chord five-test bridge
+
+- Repaired `InitializationFrozenHiddenTaylorFiberGaussianChordActualComparison`:
+  the factorial-Cauchy hidden remainder is transferred to the frozen chord
+  energy and then to the literal Gaussian-chord kernel.  Its direct Lean
+  check and scoped Lake build both pass under Lean 4.34.0-rc2 (4142 jobs).
+- Repaired `InitializationFrozenHiddenTaylorFiberGaussianChordFiveMean`:
+  the normalized product-row identity now uses the product-measure
+  coordinate-integral theorem, the L² phase representatives are measurable,
+  and the quadratic polarization is normalized entry-by-entry.  Its direct
+  Lean check and scoped Lake build both pass under Lean 4.34.0-rc2 (4127
+  jobs).
+- The two targets close the literal five-test population-center handoff.  The
+  reference-tail parameter calibration, compact fifth-margin transport, and
+  stopped-dynamics/ridge analytic closure remain open; these are not hidden
+  behind an unconditional theorem.
