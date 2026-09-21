@@ -21,9 +21,11 @@ noncomputable section
 /-- The finite-source reference covariance selected by a strict-reference
 condition at one actual initialization sample. -/
 noncomputable def initializationPostFirstKickStrictReferenceCovarianceAt
+    {n r : ℕ} {shell : Set (InitializationCoordinate n r → ℝ)}
     (condition : InitializationPostFirstKickStrictReferenceCondition
+      (n := n) (r := r)
       target eta M tau mu hmu shell dimensionBound covarianceError)
-    (z : InitializationCoordinate n r) :
+    (z : InitializationCoordinate n r → ℝ) :
     Lp ℝ 2 normalizedIntervalMeasure →L[ℝ] Lp ℝ 2 normalizedIntervalMeasure :=
   finiteSourceFeatureCovariance
     (condition.referenceFeatureMap (nonAmplitudeEnvironmentTuple n r z)
@@ -34,9 +36,11 @@ noncomputable def initializationPostFirstKickStrictReferenceCovarianceAt
 /-- A lower covariance margin at one vector transfers from the selected
 finite-source reference to the literal post-first-kick output covariance. -/
 theorem InitializationPostFirstKickStrictReferenceCondition.covariance_quadratic_lower_at
+    {n r : ℕ} {shell : Set (InitializationCoordinate n r → ℝ)}
     (condition : InitializationPostFirstKickStrictReferenceCondition
+      (n := n) (r := r)
       target eta M tau mu hmu shell dimensionBound covarianceError)
-    {z : InitializationCoordinate n r} (hz : z ∈ shell)
+    {z : InitializationCoordinate n r → ℝ} (hz : z ∈ shell)
     (f : Lp ℝ 2 normalizedIntervalMeasure) (κ : ℝ)
     (hlower : κ * ‖f‖ ^ 2 ≤
       inner ℝ (initializationPostFirstKickStrictReferenceCovarianceAt condition z f) f) :
@@ -58,23 +62,27 @@ theorem InitializationPostFirstKickStrictReferenceCondition.covariance_quadratic
 /-- A strict-reference certificate exposes the same local covariance-margin
 transfer on its literal good shell. -/
 theorem InitializationPostKickStrictReferenceCertificate.covariance_quadratic_lower_at
+    {n r : ℕ} {shell : Set (InitializationCoordinate n r → ℝ)}
     (certificate : InitializationPostKickStrictReferenceCertificate
+      (n := n) (r := r)
       target eta M tau mu hmu shell dimensionBound covarianceError failureCharge)
-    {z : InitializationCoordinate n r} (hz : z ∈ shell)
+    {z : InitializationCoordinate n r → ℝ} (hz : z ∈ shell)
     (f : Lp ℝ 2 normalizedIntervalMeasure) (κ : ℝ)
     (hlower : κ * ‖f‖ ^ 2 ≤
       inner ℝ
         (initializationPostFirstKickStrictReferenceCovarianceAt certificate.condition z f) f) :
     (κ - covarianceError) * ‖f‖ ^ 2 ≤
       inner ℝ (initializationPostFirstKickOutputFeatureCovariance target eta z f) f :=
-  certificate.condition.covariance_quadratic_lower_at z hz f κ hlower
+  certificate.condition.covariance_quadratic_lower_at hz f κ hlower
 
 /-- A target-local lower margin at the actual post-kick residual gives the
 literal first-kick population-gradient PL inequality. -/
 theorem InitializationPostFirstKickStrictReferenceCondition.populationGradientStep_pl_of_margin
+    {n r : ℕ} {shell : Set (InitializationCoordinate n r → ℝ)}
     (condition : InitializationPostFirstKickStrictReferenceCondition
+      (n := n) (r := r)
       target eta M tau mu hmu shell dimensionBound covarianceError)
-    (hn : n ≠ 0) {z : InitializationCoordinate n r} (hz : z ∈ shell) (κ : ℝ)
+    (hn : n ≠ 0) {z : InitializationCoordinate n r → ℝ} (hz : z ∈ shell) (κ : ℝ)
     (hlower : κ * ‖residualL2 (decodeInitialization z).1
       (simultaneousStep (decodeInitialization z).2
         (populationGradient (decodeInitialization z).1 (decodeInitialization z).2 target.eval)
@@ -109,7 +117,7 @@ theorem InitializationPostFirstKickStrictReferenceCondition.populationGradientSt
   apply populationGradient_pl_of_normalizedOutputFeatureCovariance_energy_lower
     (decodeInitialization z).1 parameters target.continuous_eval
     (2 * (κ - covarianceError)) hn
-  have hquadratic := condition.covariance_quadratic_lower_at z hz
+  have hquadratic := condition.covariance_quadratic_lower_at hz
     (residualL2 (decodeInitialization z).1 parameters target.continuous_eval) κ (by
       simpa only [parameters] using hlower)
   unfold initializationPostFirstKickOutputFeatureCovariance at hquadratic
@@ -129,9 +137,11 @@ theorem InitializationPostFirstKickStrictReferenceCondition.populationGradientSt
 /-- The certificate form of the target-local margin directly yields the
 literal post-kick PL inequality on its common good shell. -/
 theorem InitializationPostKickStrictReferenceCertificate.populationGradientStep_pl_of_margin
+    {n r : ℕ} {shell : Set (InitializationCoordinate n r → ℝ)}
     (certificate : InitializationPostKickStrictReferenceCertificate
+      (n := n) (r := r)
       target eta M tau mu hmu shell dimensionBound covarianceError failureCharge)
-    (hn : n ≠ 0) {z : InitializationCoordinate n r} (hz : z ∈ shell) (κ : ℝ)
+    (hn : n ≠ 0) {z : InitializationCoordinate n r → ℝ} (hz : z ∈ shell) (κ : ℝ)
     (hlower : κ * ‖residualL2 (decodeInitialization z).1
       (simultaneousStep (decodeInitialization z).2
         (populationGradient (decodeInitialization z).1 (decodeInitialization z).2 target.eval)

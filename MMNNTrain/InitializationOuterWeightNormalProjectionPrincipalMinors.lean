@@ -22,6 +22,10 @@ all Gram principal minors then gives a fixed five-coordinate volume floor.
 
 namespace MMNNTrain
 
+open scoped BigOperators
+
+set_option maxHeartbeats 1000000
+
 noncomputable section
 
 /-- An idempotent projection has the determinant polynomial of the identity
@@ -32,20 +36,32 @@ theorem LinearMap.det_id_add_smul_of_isProj
     (p : Submodule ℝ E) {f : E →ₗ[ℝ] E} (hf : LinearMap.IsProj p f) (t : ℝ) :
     LinearMap.det (LinearMap.id + t • f) = (1 + t) ^ Module.finrank ℝ p := by
   classical
-  let e : p × LinearMap.ker f ≃ₗ[ℝ] E :=
+  let e : (p × LinearMap.ker f) ≃ₗ[ℝ] E :=
     p.prodEquivOfIsCompl (LinearMap.ker f) hf.isCompl
   have hconj : f = e.conj (LinearMap.prodMap LinearMap.id 0) := by
     simpa only [e] using hf.eq_conj_prodMap
   have hsum : LinearMap.id + t • e.conj (LinearMap.prodMap LinearMap.id 0) =
       e.conj (LinearMap.prodMap ((1 + t) • LinearMap.id) LinearMap.id) := by
+    rw [LinearEquiv.conj_apply, LinearEquiv.conj_apply]
     ext z
-    obtain ⟨u, v⟩ := e.symm z
-    rw [← e.apply_symm_apply z]
-    change e (u, v) + t • e (u, 0) = e ((1 + t) • u, v)
+    have hz : z = e (e.symm z) := (e.apply_symm_apply z).symm
+    rw [hz]
+    simp only [LinearMap.add_apply, LinearMap.smul_apply, LinearMap.id_apply,
+      LinearMap.comp_apply, LinearEquiv.coe_coe, LinearMap.prodMap_apply]
+    simp only [e.symm_apply_apply]
     rw [← e.map_smul, ← e.map_add]
-    simp [add_smul]
-  rw [hconj, hsum, LinearMap.det_conj, LinearMap.det_prodMap]
-  simp [LinearMap.det_smul]
+    congr 1
+    ext <;> simp [add_smul]
+  rw [hconj, hsum, LinearEquiv.conj_apply]
+  calc
+    LinearMap.det ((e : (p × LinearMap.ker f) →ₗ[ℝ] E) ∘ₗ
+        (LinearMap.prodMap ((1 + t) • LinearMap.id) LinearMap.id) ∘ₗ e.symm) =
+        LinearMap.det (LinearMap.prodMap ((1 + t) • LinearMap.id) LinearMap.id) := by
+      exact LinearMap.det_conj
+        (LinearMap.prodMap ((1 + t) • LinearMap.id) LinearMap.id) e
+    _ = (1 + t) ^ Module.finrank ℝ p := by
+      rw [LinearMap.det_prodMap]
+      simp [LinearMap.det_smul]
 
 /-- Coordinate-matrix form of the projection determinant identity. -/
 theorem determinant_one_add_smul_of_projection
@@ -69,12 +85,14 @@ theorem determinant_one_add_X_smul_of_projection
     {r : ℕ} (P : Matrix (Fin r) (Fin r) ℝ)
     (p : Submodule ℝ (Fin r → ℝ))
     (hP : LinearMap.IsProj p P.toLin') :
-    Matrix.det (1 + (Polynomial.X : ℝ[X]) • P.map Polynomial.C) =
-      (1 + Polynomial.X) ^ Module.finrank ℝ p := by
-  apply Polynomial.eq_of_infinite_eval_eq
+    Matrix.det ((1 : Matrix (Fin r) (Fin r) (Polynomial ℝ)) +
+      (Polynomial.X : Polynomial ℝ) •
+      P.map (Polynomial.C : ℝ →+* Polynomial ℝ)) =
+      ((1 : Polynomial ℝ) + Polynomial.X) ^ Module.finrank ℝ p := by
+  apply Polynomial.eq_of_infinite_eval_eq _ _
   refine Set.infinite_univ.mono ?_
-  intro t _
-  simpa [Matrix.eval_det, ← Matrix.smul_eq_mul_diagonal] using
+  intro (t : ℝ) _
+  simpa [eval_det, ← Matrix.smul_eq_mul_diagonal] using
     determinant_one_add_smul_of_projection P p hP t
 
 /-- The degree-five principal minors of a projection sum to the binomial
@@ -110,19 +128,19 @@ theorem exists_five_principal_minor_mul_choose_ge_of_projection
   have hU : U.Nonempty := by
     dsimp only [U]
     exact Finset.powersetCard_nonempty.mpr (by simpa using hr)
-  have hsum : ∑ s in U, F s = S := by
+  have hsum : ∑ s ∈ U, F s = S := by
     simpa only [U, F, S] using sum_five_principal_minors_of_projection P p hP
   by_contra h
   push_neg at h
-  have hstrict : (∑ s in U, N * F s) < ∑ _s in U, S := by
+  have hstrict : (∑ s ∈ U, N * F s) < ∑ _s ∈ U, S := by
     apply Finset.sum_lt_sum_of_nonempty hU
     intro s hs
-    exact lt_of_not_ge (h s (by simpa only [U] using hs))
-  have hleft : (∑ s in U, N * F s) = N * S := by
+    exact h s (by simpa only [U] using hs)
+  have hleft : (∑ s ∈ U, N * F s) = N * S := by
     rw [← Finset.mul_sum, hsum]
-  have hright : (∑ _s in U, S) = N * S := by
+  have hright : (∑ _s ∈ U, S) = N * S := by
     simp only [U, N, Finset.sum_const, Finset.card_powersetCard,
-      nsmul_eq_mul]
+      nsmul_eq_mul, Finset.card_univ, Fintype.card_fin]
   rw [hleft, hright] at hstrict
   exact lt_irrefl _ hstrict
 
@@ -150,6 +168,7 @@ theorem Nat.choose_two_mul_sub_five_le_32_choose (d : ℕ) (hd : 5 ≤ d) :
       (2 * k + 5).descFactorial 5 =
           (2 * k + 1) * (2 * k + 2) * (2 * k + 3) * (2 * k + 4) * (2 * k + 5) := by
             simp [Nat.descFactorial, hleft₁, hleft₂, hleft₃, hleft₄]
+            ring
       _ ≤ (2 * (k + 1)) * (2 * (k + 2)) * (2 * (k + 3)) * (2 * (k + 4)) *
           (2 * (k + 5)) := hproduct
       _ = 32 * (k + 5).descFactorial 5 := by
@@ -159,11 +178,13 @@ theorem Nat.choose_two_mul_sub_five_le_32_choose (d : ℕ) (hd : 5 ≤ d) :
   rw [hindex]
   refine Nat.le_of_mul_le_mul_left ?_ (Nat.factorial_pos 5)
   calc
-    5 ! * Nat.choose (2 * k + 5) 5 = (2 * k + 5).descFactorial 5 :=
+    Nat.factorial 5 * Nat.choose (2 * k + 5) 5 = (2 * k + 5).descFactorial 5 :=
       (Nat.descFactorial_eq_factorial_mul_choose _ _).symm
-    _ ≤ 32 * (k + 5).descFactorial 5 := hdesc
-    _ = 5 ! * (32 * Nat.choose (k + 5) 5) := by
+    _ ≤ 32 * (k + 5).descFactorial 5 := by
+      exact hdesc
+    _ = Nat.factorial 5 * (32 * Nat.choose (5 + k) 5) := by
       rw [Nat.descFactorial_eq_factorial_mul_choose]
+      rw [Nat.add_comm k 5]
       ring
 
 /-- If the ambient dimension is at most twice a five-margin normal rank, the
@@ -208,7 +229,7 @@ theorem finrank_outerWeightNormalProjectionCoordinateRange
     (r : ℕ) (V : Submodule ℝ (OuterWeightRowEuclideanSpace r)) :
     Module.finrank ℝ ((Vᗮ).map (EuclideanSpace.equiv (Fin r) ℝ).toLinearMap) =
       Module.finrank ℝ Vᗮ := by
-  exact LinearEquiv.finrank_map_eq (EuclideanSpace.equiv (Fin r) ℝ) Vᗮ
+  apply LinearEquiv.finrank_map_eq
 
 /-- An entry of the normal coordinate matrix is the corresponding entry of
 the Gram matrix of the projected Euclidean coordinate vectors. -/
@@ -221,16 +242,40 @@ theorem outerWeightNormalProjectionMatrix_apply_eq_normalCoordinateGram
   let _ : CompleteSpace (Vᗮ) := FiniteDimensional.complete ℝ (Vᗮ)
   let b : Fin r → OuterWeightRowEuclideanSpace r := EuclideanSpace.basisFun (Fin r) ℝ
   have hcoordinate : (EuclideanSpace.equiv (Fin r) ℝ) (b j) = Pi.single j 1 := by
+    change (EuclideanSpace.equiv (Fin r) ℝ)
+      ((EuclideanSpace.basisFun (Fin r) ℝ) j) = Pi.single j 1
     rw [EuclideanSpace.basisFun_apply]
     rfl
   have hcolumn := outerWeightNormalProjectionMatrix_mulVec r V (Pi.single j 1)
-  rw [← hcoordinate, Equiv.symm_apply_apply, Matrix.mulVec_single_one] at hcolumn
+  have hcolumn' :
+      (outerWeightNormalProjectionMatrix r V).mulVec (Pi.single j 1) =
+        (EuclideanSpace.equiv (Fin r) ℝ)
+          (outerWeightNormalProjection r V (b j)) := by
+    calc
+      (outerWeightNormalProjectionMatrix r V).mulVec (Pi.single j 1) =
+          (outerWeightNormalProjectionMatrix r V).mulVec
+            ((EuclideanSpace.equiv (Fin r) ℝ) (b j)) := by
+              simpa only [hcoordinate] using
+                (rfl : (outerWeightNormalProjectionMatrix r V).mulVec (Pi.single j 1) =
+                  (outerWeightNormalProjectionMatrix r V).mulVec (Pi.single j 1))
+      _ = (EuclideanSpace.equiv (Fin r) ℝ)
+          (outerWeightNormalProjection r V
+            ((EuclideanSpace.equiv (Fin r) ℝ).symm (Pi.single j 1))) := by
+              rw [hcoordinate]
+              exact hcolumn
+      _ = (EuclideanSpace.equiv (Fin r) ℝ)
+          (outerWeightNormalProjection r V (b j)) := by
+            have hsymm : (EuclideanSpace.equiv (Fin r) ℝ).symm (Pi.single j 1) = b j := by
+              rw [← hcoordinate]
+              exact (EuclideanSpace.equiv (Fin r) ℝ).symm_apply_apply _
+            rw [hsymm]
+  rw [Matrix.mulVec_single_one] at hcolumn'
   have hentry : outerWeightNormalProjectionMatrix r V i j =
       inner ℝ (b i) (outerWeightNormalProjection r V (b j)) := by
     calc
       outerWeightNormalProjectionMatrix r V i j =
           ((EuclideanSpace.equiv (Fin r) ℝ)
-            (outerWeightNormalProjection r V (b j))) i := congrFun hcolumn i
+            (outerWeightNormalProjection r V (b j))) i := congrFun hcolumn' i
       _ = inner ℝ (b i) (outerWeightNormalProjection r V (b j)) := by
         rw [EuclideanSpace.basisFun_inner]
         rfl
@@ -243,6 +288,7 @@ theorem outerWeightNormalProjectionMatrix_apply_eq_normalCoordinateGram
   change outerWeightNormalProjectionMatrix r V i j =
     inner ℝ ((Vᗮ).starProjection (b i)) ((Vᗮ).starProjection (b j))
   rw [hentry]
+  simp only [outerWeightNormalProjection]
   simpa only [hfixed] using hselfAdjoint.symm
 
 /-- Every principal submatrix of the normal coordinate matrix is the Gram
@@ -273,7 +319,7 @@ theorem outerWeightNormalCoordinateGram_det_eq_principalMinor
   calc
     (Matrix.gram ℝ (fun i : Fin 5 ↦ outerWeightNormalProjection r V
       (EuclideanSpace.basisFun (Fin r) ℝ (s.orderEmbOfFin hs i)))).det =
-        (Matrix.reindex e e ((outerWeightNormalProjectionMatrix r V).submatrix
+        (Matrix.reindex e.symm e.symm ((outerWeightNormalProjectionMatrix r V).submatrix
           (Subtype.val : s → Fin r) (Subtype.val : s → Fin r))).det := by
             congr 1
             ext i j
@@ -288,7 +334,7 @@ theorem outerWeightNormalCoordinateGram_det_eq_principalMinor
               (↑(e i) : Fin r) (↑(e j) : Fin r)).symm
     _ = ((outerWeightNormalProjectionMatrix r V).submatrix
       (Subtype.val : s → Fin r) (Subtype.val : s → Fin r)).det :=
-        Matrix.det_reindex_self e _
+        Matrix.det_reindex_self e.symm _
 
 /-- The five-coordinate principal minors of the normal projection matrix
 have total mass `choose (finrank Vᗮ) 5`. This is the exact finite identity
