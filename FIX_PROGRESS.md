@@ -279,3 +279,19 @@ milestone should be staged.
 - These results provide the conditional Gaussian and finite-net charges for
   the cutoff band.  They still do not prove the common event needed to join
   the adaptive error, target-energy, ridge ledger, and stopped-GD conclusions.
+
+## Strict-reference ledger adapter repair
+
+- Repaired the final cached target in the strict-reference ledger slice,
+  `InitializationPostKickStrictReferenceLedgerFullEntryBounds`.  Its component
+  event is a left-associated intersection, so the membership proofs now unpack
+  and rebuild that structure explicitly; the frozen-energy nonmembership is
+  unfolded before deriving the strict inequality.
+- Direct Lean checking passed, followed by:
+
+  `lake build MMNNTrain.InitializationPostKickStrictReferenceLedgerFullEntryBounds`
+
+  under Lean 4.34.0-rc2; the target built successfully after replaying the
+  4335-job dependency slice.  This closes a deterministic ledger adapter only;
+  it does not supply the remaining analytic common-event probability or
+  stopped-dynamics globalization.

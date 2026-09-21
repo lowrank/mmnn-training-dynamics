@@ -258,7 +258,9 @@ theorem mem_initializationPostFirstKickStrictReferenceHalfRidgeLedgerEvent_of_me
     (hz : z ∈ initializationPostFirstKickStrictReferenceHalfRidgeComponentEvent
       condition B A W H targetEnergy frozenEnergy strictHighBound errorBound) :
     z ∈ initializationPostFirstKickStrictReferenceHalfRidgeLedgerEvent condition zeta := by
-  rcases hz with ⟨hentry, htarget, hfrozen, hstrictHigh, herror⟩
+  simp only [initializationPostFirstKickStrictReferenceHalfRidgeComponentEvent,
+    Set.mem_inter_iff, Set.mem_setOf_eq] at hz
+  rcases hz with ⟨⟨⟨⟨hentry, htarget⟩, hfrozen⟩, hstrictHigh⟩, herror⟩
   have hstrictHighBound : 0 ≤ strictHighBound := (norm_nonneg _).trans hstrictHigh
   have herrorBound : 0 ≤ errorBound := (norm_nonneg _).trans herror
   change initializationPostFirstKickStrictReferenceHalfRidgeLedger condition z ≤ zeta ^ 2 / 2
@@ -297,8 +299,10 @@ theorem mem_initializationPostFirstKickStrictReferenceHalfRidgeComponentEvent_of
         (initializationPostFirstKickStrictReferenceComplementField condition z))
         (initializationPostFirstKickStrictReferenceComplementField condition z) < threshold := by
     apply lt_of_not_ge
-    simpa only [initializationPostFirstKickStrictReferenceComplementRidgeEnergyEvent,
-      initializationPostFirstKickStrictReferenceFeatureMapAt] using hfrozen
+    intro hthreshold
+    apply hfrozen
+    change threshold ≤ _
+    exact hthreshold
   have hfrozen_le : mu * inner ℝ
       (finiteRankCovarianceResolvent
         (initializationPostFirstKickStrictReferenceFeatureMapAt condition z)
@@ -307,7 +311,9 @@ theorem mem_initializationPostFirstKickStrictReferenceHalfRidgeComponentEvent_of
         (initializationPostFirstKickStrictReferenceComplementField condition z) ≤
       mu * threshold :=
     mul_le_mul_of_nonneg_left hfrozen_lt.le hmu.le
-  exact ⟨hentry, htarget, hfrozen_le, hstrictHigh, herror⟩
+  simp only [initializationPostFirstKickStrictReferenceHalfRidgeComponentEvent,
+    Set.mem_inter_iff, Set.mem_setOf_eq]
+  exact ⟨⟨⟨⟨hentry, htarget⟩, hfrozen_le⟩, hstrictHigh⟩, herror⟩
 
 end
 
