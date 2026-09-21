@@ -255,3 +255,15 @@ milestone should be staged.
   under Lean 4.34.0-rc2; both completed successfully (4132 and 4158 jobs).
   The final analytic globalization and uniform probability estimate remain
   open interfaces rather than being hidden behind an unconditional claim.
+
+## Cutoff-tail deterministic handoff
+
+- Verified `InitializationActualCompressionCutoffNesting`, which identifies
+  the strict-high projector as a deterministic function of the lower-cutoff
+  amplitude and expresses the cutoff band as its complementary component.
+- Verified `InitializationActualCompressionCutoffBandSourceBound`, which
+  bounds the actual source field on that band by `(rho + tau) * ‖Q_a ξ‖`.
+- Targeted Lean 4.34.0-rc2 builds completed successfully (3795 and 3800
+  jobs).  These modules close only the deterministic half of the analytic
+  tail; the fibrewise conditional Gaussian bound, integration charge, and
+  stopped-dynamics ledger are still required.
