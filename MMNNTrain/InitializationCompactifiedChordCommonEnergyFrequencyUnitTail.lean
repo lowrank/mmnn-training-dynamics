@@ -98,14 +98,16 @@ theorem measure_initialHiddenKickCompactifiedChordScore_sum_sq_le_of_commonEnerg
             ENNReal.ofReal (2 * (Real.sqrt (5 : ℝ) *
               (t + initializationFullEntryHiddenTaylorScoreComparisonEnvelope n r M A W H
                 (B + target.coefficientSum) 1)))) ^ 5 := by
-          exact add_le_add_right
-            (add_le_add_right hband
-              (ENNReal.ofReal (fullEntryGaussianFailureBudget n r B A W H +
-                (∑' p : Fin r × {m : ℕ // 0 < m}, factorialCauchyThresholdTail p.2).toReal))
-              (ENNReal.ofReal ((√(2 * Real.pi) * sigma)⁻¹) *
-                ENNReal.ofReal (2 * (Real.sqrt (5 : ℝ) *
-                  (t + initializationFullEntryHiddenTaylorScoreComparisonEnvelope n r M A W H
-                    (B + target.coefficientSum) 1)))) ^ 5)
+          convert
+            (add_le_add_right
+              (add_le_add_right hband
+                (ENNReal.ofReal (fullEntryGaussianFailureBudget n r B A W H +
+                  (∑' p : Fin r × {m : ℕ // 0 < m}, factorialCauchyThresholdTail p.2).toReal))
+              )
+              ((ENNReal.ofReal ((√(2 * Real.pi) * sigma)⁻¹) *
+                  ENNReal.ofReal (2 * (Real.sqrt (5 : ℝ) *
+                    (t + initializationFullEntryHiddenTaylorScoreComparisonEnvelope n r M A W H
+                      (B + target.coefficientSum) 1)))) ^ 5)) using 1 <;> ac_rfl
 
 /-- A fibrewise lower tail on the almost-sure unit-frequency chart, together
 with an upper tail, controls the actual compactified kick-score lower tail.

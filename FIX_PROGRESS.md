@@ -295,3 +295,25 @@ milestone should be staged.
   4335-job dependency slice.  This closes a deterministic ledger adapter only;
   it does not supply the remaining analytic common-event probability or
   stopped-dynamics globalization.
+
+## Common-energy atlas chain
+
+- Replayed and verified the actual common-section volume-atlas transfer:
+  `lake build MMNNTrain.InitializationEnvironmentDependentActualCommonSectionVolumeAtlasSmallBall`
+  completed successfully (4054 jobs).
+- Verified the anchor block-family energy tail and the direct common-energy
+  band endpoints:
+
+  `lake build MMNNTrain.InitializationReferenceCosineAnchorBlockFamilyEnergyTail`
+
+  `lake build MMNNTrain.InitializationReferenceCosineAnchorDirectCommonEnergyBand`
+
+  Both completed successfully under Lean 4.34.0-rc2 (4183 and 4180 jobs).
+- Repaired the final addition step in
+  `InitializationCompactifiedChordCommonEnergyFrequencyUnitTail`: the two
+  tail charges are now added with an explicit `convert ... using 1 <;> ac_rfl`,
+  avoiding a heartbeat-heavy commutative simplification.  Direct Lean checking
+  and the targeted build completed successfully (4087 jobs).
+- This closes the deterministic/common-energy transport chain.  The fibrewise
+  lower-tail hypothesis and the eventual stopped-dynamics globalization remain
+  explicit inputs rather than silently discharged claims.
