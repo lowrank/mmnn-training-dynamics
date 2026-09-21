@@ -13,6 +13,7 @@ has unit norm, so Cauchy--Schwarz gives the scale-stable bound.
 namespace MMNNTrain
 
 open MeasureTheory
+open scoped ENNReal
 
 noncomputable section
 
@@ -59,8 +60,9 @@ private theorem norm_initialHiddenKickCompactifiedChordKernelWeightL2_le {n r : 
       rw [hweight, hone]
       simpa only [Pi.smul_apply, smul_eq_mul, Real.norm_eq_abs, abs_mul,
         abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 1)] using
-        mul_le_of_le_one_right (abs_nonneg _)
+        (mul_le_mul_of_nonneg_right
           (abs_innerKernelCompactifiedChord_le_one fixed hn hfrequency x y z)
+          (abs_nonneg (f z)))
     _ = ‖f‖ := by rw [norm_smul]; norm_num
 
 private theorem inner_initialHiddenKickCompactifiedChordKernelWeightL2_eq_integral {n r : ℕ}
@@ -94,7 +96,6 @@ private theorem integrable_initialOutput_mul_initialHiddenResponse_mul_compactif
   filter_upwards [
     initialHiddenKickCompactifiedChordKernelWeightL2_coeFn_ae
       fixed x y hn hfrequency (initialHiddenResponseL2LinearMap e i b)] with z hweighted
-  change initialOutputAmplitudeL2LinearMap e a z * weighted z = _
   rw [hweighted]
   ring
 
@@ -117,7 +118,7 @@ private theorem initialHiddenKickCompactifiedChordQuadraticRemainder_eq_l2_integ
     simpa only [initialHiddenKickCompactifiedChordQuadraticRemainder,
       initialHiddenKickQuadraticRemainder, initialHiddenKickScore,
       initialHiddenKickScoreLinearCoefficient, initialResidualOffset, zeroTarget, sub_self,
-      zero_mul, zero_add, mul_zero, integral_zero, Finset.sum_const_zero, Finset.sum_zero] using
+      zero_mul, zero_add, mul_zero, integral_zero, Finset.sum_const_zero] using
       hscore.symm
   calc
     initialHiddenKickCompactifiedChordQuadraticRemainder e fixed x y i a =
@@ -156,7 +157,8 @@ private theorem initialHiddenKickCompactifiedChordQuadraticRemainder_add_sub_eq_
   have hbb := integrable_initialOutput_mul_initialHiddenResponse_mul_compactifiedChord
     e fixed x y hn hfrequency i b b
   rw [initialHiddenKickCompactifiedChordQuadraticRemainder_eq_l2_integral,
-    initialHiddenKickCompactifiedChordQuadraticRemainder_eq_l2_integral, integral_sub hfull hhigh]
+    initialHiddenKickCompactifiedChordQuadraticRemainder_eq_l2_integral,
+    ← integral_sub hfull hhigh]
   rw [(initialOutputAmplitudeL2LinearMap e).map_add,
     (initialHiddenResponseL2LinearMap e i).map_add]
   have hpointwise :
@@ -164,17 +166,75 @@ private theorem initialHiddenKickCompactifiedChordQuadraticRemainder_add_sub_eq_
           ((initialHiddenResponseL2LinearMap e i a + initialHiddenResponseL2LinearMap e i b) z) *
             innerKernelCompactifiedChord fixed x y z -
           initialOutputAmplitudeL2LinearMap e a z * initialHiddenResponseL2LinearMap e i a z *
-            innerKernelCompactifiedChord fixed x y z) =
+            innerKernelCompactifiedChord fixed x y z) =ᵐ[normalizedIntervalMeasure]
         fun z ↦ initialOutputAmplitudeL2LinearMap e a z * initialHiddenResponseL2LinearMap e i b z *
             innerKernelCompactifiedChord fixed x y z +
           initialOutputAmplitudeL2LinearMap e b z * initialHiddenResponseL2LinearMap e i a z *
             innerKernelCompactifiedChord fixed x y z +
           initialOutputAmplitudeL2LinearMap e b z * initialHiddenResponseL2LinearMap e i b z *
             innerKernelCompactifiedChord fixed x y z := by
-    funext z
-    simp only [Pi.add_apply]
+    filter_upwards [
+      Lp.coeFn_add (initialOutputAmplitudeL2LinearMap e a)
+        (initialOutputAmplitudeL2LinearMap e b),
+      Lp.coeFn_add (initialHiddenResponseL2LinearMap e i a)
+        (initialHiddenResponseL2LinearMap e i b)] with z hout hresponse
+    rw [hout, hresponse, Pi.add_apply, Pi.add_apply]
     ring
-  rw [hpointwise, integral_add (hab.add hba) hbb, integral_add hab hba]
+  calc
+    (∫ z, ((initialOutputAmplitudeL2LinearMap e a + initialOutputAmplitudeL2LinearMap e b) z) *
+        ((initialHiddenResponseL2LinearMap e i a + initialHiddenResponseL2LinearMap e i b) z) *
+        innerKernelCompactifiedChord fixed x y z -
+        initialOutputAmplitudeL2LinearMap e a z * initialHiddenResponseL2LinearMap e i a z *
+        innerKernelCompactifiedChord fixed x y z ∂normalizedIntervalMeasure) =
+      ∫ z, initialOutputAmplitudeL2LinearMap e a z * initialHiddenResponseL2LinearMap e i b z *
+          innerKernelCompactifiedChord fixed x y z +
+        initialOutputAmplitudeL2LinearMap e b z * initialHiddenResponseL2LinearMap e i a z *
+          innerKernelCompactifiedChord fixed x y z +
+        initialOutputAmplitudeL2LinearMap e b z * initialHiddenResponseL2LinearMap e i b z *
+          innerKernelCompactifiedChord fixed x y z ∂normalizedIntervalMeasure :=
+      integral_congr_ae hpointwise
+    _ = _ := by
+      have hsum :
+          (fun z ↦ initialOutputAmplitudeL2LinearMap e a z *
+              initialHiddenResponseL2LinearMap e i b z *
+              innerKernelCompactifiedChord fixed x y z +
+            initialOutputAmplitudeL2LinearMap e b z *
+              initialHiddenResponseL2LinearMap e i a z *
+              innerKernelCompactifiedChord fixed x y z +
+            initialOutputAmplitudeL2LinearMap e b z *
+              initialHiddenResponseL2LinearMap e i b z *
+              innerKernelCompactifiedChord fixed x y z) =
+          (fun z ↦ initialOutputAmplitudeL2LinearMap e a z *
+              initialHiddenResponseL2LinearMap e i b z *
+              innerKernelCompactifiedChord fixed x y z) +
+            ((fun z ↦ initialOutputAmplitudeL2LinearMap e b z *
+                initialHiddenResponseL2LinearMap e i a z *
+                innerKernelCompactifiedChord fixed x y z) +
+              fun z ↦ initialOutputAmplitudeL2LinearMap e b z *
+                initialHiddenResponseL2LinearMap e i b z *
+                innerKernelCompactifiedChord fixed x y z) := by
+        funext z
+        simp only [Pi.add_apply]
+        ring
+      rw [hsum]
+      convert integral_add hab (hba.add hbb) using 1
+      · apply integral_congr_ae
+        filter_upwards [] with z
+        simp only [Pi.add_apply]
+      · calc
+          _ = (∫ z, initialOutputAmplitudeL2LinearMap e a z *
+                initialHiddenResponseL2LinearMap e i b z *
+                innerKernelCompactifiedChord fixed x y z ∂normalizedIntervalMeasure) +
+              ((∫ z, initialOutputAmplitudeL2LinearMap e b z *
+                initialHiddenResponseL2LinearMap e i a z *
+                innerKernelCompactifiedChord fixed x y z ∂normalizedIntervalMeasure) +
+                ∫ z, initialOutputAmplitudeL2LinearMap e b z *
+                initialHiddenResponseL2LinearMap e i b z *
+                innerKernelCompactifiedChord fixed x y z ∂normalizedIntervalMeasure) := by ring
+          _ = _ := by
+            congr 1
+            symm
+            simpa only [Pi.add_apply] using (integral_add hba hbb)
 
 private theorem abs_integral_initialOutput_mul_initialHiddenResponse_mul_compactifiedChord_le
     {n r : ℕ} (e : NonAmplitudeEnvironment n r) (fixed : FixedParameters n r)
@@ -304,8 +364,8 @@ theorem abs_initialHiddenKickCompactifiedChordQuadraticRemainder_add_sub_le_of_s
               |∫ z, initialOutputAmplitudeL2LinearMap e aComplement z *
                 initialHiddenResponseL2LinearMap e i aComplement z *
                 innerKernelCompactifiedChord fixed x y z ∂normalizedIntervalMeasure| :=
-          abs_add _ _
-        _ ≤ _ := add_le_add_right (abs_add _ _) _
+          abs_add_le _ _
+        _ ≤ _ := add_le_add (abs_add_le _ _) le_rfl
     _ ≤ H * E + E * H + E * E := by linarith
     _ = E * (2 * H + E) := by ring
 
@@ -349,7 +409,7 @@ theorem abs_initialHiddenKickCompactifiedChordScore_add_sub_le_of_sourceL2_bound
           |initialHiddenKickCompactifiedChordQuadraticRemainder e fixed x y i
             (aHigh + aComplement) -
             initialHiddenKickCompactifiedChordQuadraticRemainder e fixed x y i aHigh| :=
-      abs_add _ _
+      abs_add_le _ _
     _ ≤ D * E + E * (2 * H + E) := add_le_add hlinear hquadratic
     _ = E * (D + 2 * H + E) := by ring
 
