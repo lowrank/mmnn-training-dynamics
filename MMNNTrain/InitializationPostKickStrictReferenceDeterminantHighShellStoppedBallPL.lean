@@ -43,10 +43,14 @@ theorem initializationPostKickStrictReferenceDeterminantHighShellGoodEvent_ball_
     (hz : z ∈ initializationPostKickStrictReferenceDeterminantHighShellGoodEvent
       target n r M B A W H strictTau fullRadius complementRadius delta sourceTau highRadius
         amplitudeRadius residualFloor d)
+    (hhighFull : ‖sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap
+      (nonAmplitudeEnvironmentTuple n r z)
+      (initializationActualStrictEnvironmentHigh (n := n) (r := r) M strictTau z).2‖ ≤
+        fullRadius + complementRadius)
     (parameters : TrainableParameters n r)
     (hball : trainableEuclideanDistance
-      ((initializedPopulationGradientRun target (etaKick n r expansion) etaInfinity z)
-        .postEntryTrajectory 0) parameters ≤ radius) :
+      ((initializedPopulationGradientRun target (etaKick n r expansion) etaInfinity z).postEntryTrajectory 0)
+        parameters ≤ radius) :
     (n : ℝ) *
         (2 * ((initializationPostKickReferenceDeterminantMargin
           target n r B W fullRadius complementRadius expansion d * (1 - beta) ^ 2 -
@@ -104,7 +108,7 @@ theorem initializationPostKickStrictReferenceDeterminantHighShellGoodEvent_ball_
     · exact hball_initial
   apply initializationPostKickStrictReferenceDeterminantGoodEvent_populationGradient_pl_on_ball
     target hn B A W H strictTau expansion fullRadius complementRadius hd hzstrict
-    radius beta hW hradius hmargin hbeta hbeta_lt_one parameters
+    hhighFull radius beta hW hradius hmargin hbeta hbeta_lt_one parameters
   · simpa only [center, eta, initializedPopulationGradientRun, exactPopulationGradientRun,
       concreteScheduledMMNNRun, ScheduledMMNNRun.postEntryTrajectory,
       populationGradientTrajectory, learningRate_zero, Nat.zero_add] using hball

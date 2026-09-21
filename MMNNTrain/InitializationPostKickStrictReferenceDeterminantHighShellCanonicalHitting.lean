@@ -61,7 +61,11 @@ theorem initializationPostKickStrictReferenceDeterminantHighShellGoodEvent_canon
     {z : InitializationCoordinate n r → ℝ}
     (hz : z ∈ initializationPostKickStrictReferenceDeterminantHighShellGoodEvent
       target n r M B A W H strictTau fullRadius complementRadius delta sourceTau highRadius
-        amplitudeRadius residualFloor d) :
+        amplitudeRadius residualFloor d)
+    (hhighFull : ‖sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap
+      (nonAmplitudeEnvironmentTuple n r z)
+      (initializationActualStrictEnvironmentHigh (n := n) (r := r) M strictTau z).2‖ ≤
+        fullRadius + complementRadius) :
     HitsBy (initializedMMNNPostEntryLoss target (etaKick n r expansion) etaInfinity z) epsilon
       (initializedMMNNPaperHorizon target (etaKick n r expansion) etaInfinity nmu epsilon z) := by
   let E := fullEntryPostEntryEnergyCap target n B A
@@ -86,13 +90,12 @@ theorem initializationPostKickStrictReferenceDeterminantHighShellGoodEvent_canon
         (3 * rho / 4) ^ 2 := by
     exact initializedMMNNPaperHorizon_budget_of_entry_le_and_paperStoppedRadius
       target (etaKick n r expansion) etaInfinity E nmu epsilon z hentry_upper
-        hentry_above henergy hetaInfinity hnmu
+        hentry_above henergy hepsilon hetaInfinity hnmu
         hbudget_step (by simpa only [E] using hbudget_log)
   have hrho : 0 ≤ rho := paperStoppedRadius_nonneg E epsilon nmu
   have hstep_margin' : 4 * etaInfinity ^ 2 *
       (2 * stoppedBallTangentKernelDiagonalEnvelope (decodeInitialization z).1
-        ((initializedPopulationGradientRun target (etaKick n r expansion) etaInfinity z)
-          .postEntryTrajectory 0) rho * E) ≤
+        ((initializedPopulationGradientRun target (etaKick n r expansion) etaInfinity z).postEntryTrajectory 0) rho * E) ≤
         (rho / 10) ^ 2 := by
     apply fullEntryEvent_candidateMargin_of_postEntryTangentCap
       target B A W H (etaKick n r expansion) etaInfinity E rho hB hA hW hetaInfinity
@@ -109,6 +112,7 @@ theorem initializationPostKickStrictReferenceDeterminantHighShellGoodEvent_canon
   · exact hmargin
   · simpa only [E, rho] using hpl_scale
   · exact hz
+  · exact hhighFull
   · exact hentry_upper
   · exact hbudget
   · exact hstep_margin'

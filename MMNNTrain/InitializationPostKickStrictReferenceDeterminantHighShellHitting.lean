@@ -1,5 +1,6 @@
 import MMNNTrain.InitializationFullEntryManuscriptBudgetPrefix
 import MMNNTrain.InitializationPostKickStrictReferenceDeterminantHighShellTail
+import MMNNTrain.InitializedStoppedRegionCertificate
 
 /-!
 Finite paper-horizon closure of the strict-reference/direct-Taylor route.
@@ -46,14 +47,17 @@ theorem initializationPostKickStrictReferenceDeterminantHighShellGoodEvent_captu
     (hz : z ∈ initializationPostKickStrictReferenceDeterminantHighShellGoodEvent
       target n r M B A W H strictTau fullRadius complementRadius delta sourceTau highRadius
         amplitudeRadius residualFloor d)
+    (hhighFull : ‖sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap
+      (nonAmplitudeEnvironmentTuple n r z)
+      (initializationActualStrictEnvironmentHigh (n := n) (r := r) M strictTau z).2‖ ≤
+        fullRadius + complementRadius)
     (hentry_upper : initializedMMNNPostEntryLoss target (etaKick n r expansion) etaInfinity z 0 ≤ E)
     (hbudget : 4 * E * etaInfinity *
       initializedMMNNPaperHorizon target (etaKick n r expansion) etaInfinity nmu epsilon z ≤
         (3 * rho / 4) ^ 2)
     (hstep_margin : 4 * etaInfinity ^ 2 *
       (2 * stoppedBallTangentKernelDiagonalEnvelope (decodeInitialization z).1
-        ((initializedPopulationGradientRun target (etaKick n r expansion) etaInfinity z)
-          .postEntryTrajectory 0) rho * E) ≤
+        ((initializedPopulationGradientRun target (etaKick n r expansion) etaInfinity z).postEntryTrajectory 0) rho * E) ≤
         (rho / 10) ^ 2)
     (hstable : ∀ t < initializedMMNNPaperHorizon target (etaKick n r expansion)
       etaInfinity nmu epsilon z,
@@ -79,14 +83,14 @@ theorem initializationPostKickStrictReferenceDeterminantHighShellGoodEvent_captu
     let run := initializedPopulationGradientRun target (etaKick n r expansion) etaInfinity z
     have hzero_ball : trainableEuclideanDistance (run.postEntryTrajectory 0)
         (run.postEntryTrajectory 0) ≤ 3 * rho / 4 := by
-      rw [trainableEuclideanDistance_self]
+      simp [trainableEuclideanDistance]
       linarith
     have hzero := initializationPostKickStrictReferenceDeterminantHighShellGoodEvent_ball_pl
       target hn B A W H strictTau expansion fullRadius complementRadius hd
       delta sourceTau highRadius amplitudeRadius residualFloor alpha beta (3 * rho / 4) etaInfinity
       hB hA hW hH hdelta hsourceTau halpha hbeta hbeta_lt_one
       (hetaInfinity.le.trans hetaInfinity_lt_kick.le) (by linarith)
-      hinitial_budget htransport hmargin hz (run.postEntryTrajectory 0)
+      hinitial_budget htransport hmargin hz hhighFull (run.postEntryTrajectory 0)
       (by simpa only [run] using hzero_ball)
     have hloss_nonneg : 0 ≤ initializedMMNNPostEntryLoss
         target (etaKick n r expansion) etaInfinity z 0 :=
@@ -98,8 +102,11 @@ theorem initializationPostKickStrictReferenceDeterminantHighShellGoodEvent_captu
         initializedMMNNPostEntryGradientSq target (etaKick n r expansion) etaInfinity z 0 := by
       simpa only [initializationPostKickStrictReferenceDeterminantHighShellBallPLConstant,
         initializedMMNNPostEntryLoss, initializedMMNNPostEntryGradientSq, run,
-        ScheduledMMNNRun.postEntryLossTrace, ScheduledMMNNRun.postEntryTrajectory,
-        ScheduledMMNNRun.lossTrace, populationLossTrace] using hzero
+        initializedPopulationGradientRun, exactPopulationGradientRun,
+        concreteScheduledMMNNRun, ScheduledMMNNRun.postEntryLossTrace,
+        ScheduledMMNNRun.postEntryTrajectory, ScheduledMMNNRun.lossTrace,
+        populationLossTrace, Nat.add_assoc, Nat.add_comm, Nat.add_left_comm,
+        learningRate_zero, populationGradientTrajectory] using hzero
     exact hscale.trans hzero'
   · intro t ht _ _
     exact fullEntryManuscriptBudgetPrefix target B A W H (etaKick n r expansion) etaInfinity E rho
@@ -116,7 +123,7 @@ theorem initializationPostKickStrictReferenceDeterminantHighShellGoodEvent_captu
       delta sourceTau highRadius amplitudeRadius residualFloor alpha beta (3 * rho / 4) etaInfinity
       hB hA hW hH hdelta hsourceTau halpha hbeta hbeta_lt_one
       (hetaInfinity.le.trans hetaInfinity_lt_kick.le) (by linarith)
-      hinitial_budget htransport hmargin hz (run.postEntryTrajectory (t + 1))
+      hinitial_budget htransport hmargin hz hhighFull (run.postEntryTrajectory (t + 1))
       (by simpa only [run] using hball)
     have hloss_nonneg : 0 ≤ initializedMMNNPostEntryLoss
         target (etaKick n r expansion) etaInfinity z (t + 1) :=
@@ -129,8 +136,11 @@ theorem initializationPostKickStrictReferenceDeterminantHighShellGoodEvent_captu
           (t + 1) := by
       simpa only [initializationPostKickStrictReferenceDeterminantHighShellBallPLConstant,
         initializedMMNNPostEntryLoss, initializedMMNNPostEntryGradientSq, run,
-        ScheduledMMNNRun.postEntryLossTrace, ScheduledMMNNRun.postEntryTrajectory,
-        ScheduledMMNNRun.lossTrace, populationLossTrace] using hpl
+        initializedPopulationGradientRun, exactPopulationGradientRun,
+        concreteScheduledMMNNRun, ScheduledMMNNRun.postEntryLossTrace,
+        ScheduledMMNNRun.postEntryTrajectory, ScheduledMMNNRun.lossTrace,
+        populationLossTrace, Nat.add_assoc, Nat.add_comm, Nat.add_left_comm,
+        learningRate_zero, populationGradientTrajectory] using hpl
     exact hscale.trans hpl'
 
 end RealTrigPolynomial

@@ -1,5 +1,5 @@
-import MMNNTrain.InitializationPostEntryTailConditions
 import MMNNTrain.InitializationPostKickStrictReferenceDeterminantHighShellStoppedBallPL
+import MMNNTrain.InitializationStoppedBallScheduledTail
 
 /-!
 The strict-reference/direct-Taylor tail assembled on one declared candidate ball.
@@ -69,16 +69,21 @@ theorem initializationPostKickStrictReferenceDeterminantHighShellGoodEvent_sched
     (hrate : etaInfinity *
       initializationPostKickStrictReferenceDeterminantHighShellBallPLConstant
         target n r B W fullRadius complementRadius expansion d beta radius / 2 ≤ 1)
+    (hconstant : 0 ≤
+      initializationPostKickStrictReferenceDeterminantHighShellBallPLConstant
+        target n r B W fullRadius complementRadius expansion d beta radius)
     {z : InitializationCoordinate n r → ℝ}
     (hz : z ∈ initializationPostKickStrictReferenceDeterminantHighShellGoodEvent
       target n r M B A W H strictTau fullRadius complementRadius delta sourceTau highRadius
         amplitudeRadius residualFloor d)
+    (hhighFull : ‖sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap
+      (nonAmplitudeEnvironmentTuple n r z)
+      (initializationActualStrictEnvironmentHigh (n := n) (r := r) M strictTau z).2‖ ≤
+        fullRadius + complementRadius)
     (hcandidate : ∀ t : ℕ, ∀ s ∈ Set.Icc 0 1,
       trainableEuclideanDistance
-        ((initializedPopulationGradientRun target (etaKick n r expansion) etaInfinity z)
-          .postEntryTrajectory 0)
-        ((initializedPopulationGradientRun target (etaKick n r expansion) etaInfinity z)
-          .postEntryCandidateSegment t s) ≤ radius) :
+        ((initializedPopulationGradientRun target (etaKick n r expansion) etaInfinity z).postEntryTrajectory 0)
+        ((initializedPopulationGradientRun target (etaKick n r expansion) etaInfinity z).postEntryCandidateSegment t s) ≤ radius) :
     ScheduledTrajectoryTailConditions
       (initializedMMNNPostEntryLoss target (etaKick n r expansion) etaInfinity z)
       (initializedMMNNPostEntryGradientSq target (etaKick n r expansion) etaInfinity z)
@@ -87,43 +92,35 @@ theorem initializationPostKickStrictReferenceDeterminantHighShellGoodEvent_sched
         target n r B A W expansion radius)
       (initializationPostKickStrictReferenceDeterminantHighShellBallPLConstant
         target n r B W fullRadius complementRadius expansion d beta radius) := by
-  apply initializedMMNNPostEntry_scheduledTrajectoryTailConditions_of_descent_pl
-    target (etaKick n r expansion) etaInfinity
-    (initializationPostKickStrictReferenceDeterminantHighShellBallCurvature
-      target n r B A W expansion radius)
-    (initializationPostKickStrictReferenceDeterminantHighShellBallPLConstant
-      target n r B W fullRadius complementRadius expansion d beta radius)
-    z hetaInfinity hetaInfinity_lt_kick hcurvature (by positivity) hstability hrate
-  · intro t
-    have hdescent :=
-      fullEntryEvent_initializedPopulationGradientRun_postEntry_step_le_of_stoppedBall
-      target B A W H (etaKick n r expansion) etaInfinity radius hB hA hW hetaInfinity
-      hetaInfinity_lt_kick z hz.1.1.1.1 t (hcandidate t)
-    simpa only [initializationPostKickStrictReferenceDeterminantHighShellBallCurvature,
-      initializedMMNNPostEntryLoss, initializedMMNNPostEntryGradientSq,
-      initializedPopulationGradientRun, exactPopulationGradientRun,
-      concreteScheduledMMNNRun, ScheduledMMNNRun.postEntryLossTrace,
-      ScheduledMMNNRun.postEntryTrajectory, ScheduledMMNNRun.lossTrace, populationLossTrace,
-      Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using hdescent
-  · intro t
-    let run := initializedPopulationGradientRun target (etaKick n r expansion) etaInfinity z
-    have hendpoint : trainableEuclideanDistance (run.postEntryTrajectory 0)
-        (run.postEntryTrajectory (t + 1)) ≤ radius := by
-      have hcandidate_one := hcandidate t 1 ⟨zero_le_one, le_rfl⟩
-      change trainableEuclideanDistance (run.postEntryTrajectory 0)
-        (run.postEntryCandidateSegment t 1) ≤ radius at hcandidate_one
-      rw [run.postEntryCandidateSegment_one t] at hcandidate_one
-      exact hcandidate_one
-    have hpl := initializationPostKickStrictReferenceDeterminantHighShellGoodEvent_ball_pl
+  have hpl : ProductTangentKernelEnergyLowerOnTrainableBall (decodeInitialization z).1
+      ((initializedPopulationGradientRun target (etaKick n r expansion) etaInfinity z).postEntryTrajectory 0)
+      target.eval radius
+      (initializationPostKickStrictReferenceDeterminantHighShellBallPLConstant
+        target n r B W fullRadius complementRadius expansion d beta radius) := by
+    intro parameters hball
+    rw [← trainableNormSq_populationGradient_eq_product_tangentKernel_energy
+      (decodeInitialization z).1 parameters target.continuous_eval]
+    exact initializationPostKickStrictReferenceDeterminantHighShellGoodEvent_ball_pl
       target hn B A W H strictTau expansion fullRadius complementRadius hd
       delta sourceTau highRadius amplitudeRadius residualFloor alpha beta radius etaInfinity
       hB hA hW hH hdelta hsourceTau halpha hbeta hbeta_lt_one
       (hetaInfinity.le.trans hetaInfinity_lt_kick.le) hradius hinitial_budget htransport hmargin
-      hz (run.postEntryTrajectory (t + 1)) (by simpa only [run] using hendpoint)
-    simpa only [initializationPostKickStrictReferenceDeterminantHighShellBallPLConstant,
-      initializedMMNNPostEntryLoss, initializedMMNNPostEntryGradientSq, run,
-      ScheduledMMNNRun.postEntryLossTrace, ScheduledMMNNRun.postEntryTrajectory,
-      ScheduledMMNNRun.lossTrace, populationLossTrace] using hpl
+      hz hhighFull parameters hball
+  have htail :=
+    fullEntryEvent_scheduledTrajectoryTailConditions_of_candidateBall_productTangent
+      target B A W H (etaKick n r expansion) etaInfinity radius
+      (initializationPostKickStrictReferenceDeterminantHighShellBallPLConstant
+        target n r B W fullRadius complementRadius expansion d beta radius)
+      hB hA hW hetaInfinity hetaInfinity_lt_kick hconstant
+      (by
+        simpa only [initializationPostKickStrictReferenceDeterminantHighShellBallCurvature,
+          fullEntryPostEntryStoppedBallCurvature] using hcurvature)
+      (by
+        simpa only [initializationPostKickStrictReferenceDeterminantHighShellBallCurvature,
+          fullEntryPostEntryStoppedBallCurvature] using hstability)
+      hrate hz.1.1.1.1 hcandidate hpl
+  simpa only [initializationPostKickStrictReferenceDeterminantHighShellBallCurvature,
+    fullEntryPostEntryStoppedBallCurvature] using htail
 
 end RealTrigPolynomial
 
