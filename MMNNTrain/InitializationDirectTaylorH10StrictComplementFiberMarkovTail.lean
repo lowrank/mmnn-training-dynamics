@@ -60,11 +60,22 @@ theorem initialization_directTaylorH10StrictComplement_hasCondDistrib_given_envi
       (initializationDirectTaylorH10StrictEnvironmentHighComplementKernel n r M tau)
       (initializationProbabilitySpace n r :
         Measure (InitializationCoordinate n r → ℝ)) := by
-  simpa only [initializationDirectTaylorH10StrictComplement,
-    initializationDirectTaylorH10StrictEnvironmentHigh,
-    initializationDirectTaylorH10StrictEnvironmentHighComplementKernel] using
-    initialization_sourceDirectTaylorH10StrictHighComplement_hasCondDistrib_given_environment_high
-      hn M tau
+  change HasCondDistrib
+    (fun z : InitializationCoordinate n r → ℝ ↦
+      (sourceDirectTaylorH10StrictProjectedAmplitudePair
+        (nonAmplitudeEnvironmentTuple n r z) M tau
+        (initializationStandardizedOutputAmplitudeEuclideanVector n r z)).snd)
+    (fun z : InitializationCoordinate n r → ℝ ↦
+      (nonAmplitudeEnvironmentTuple n r z,
+        (sourceDirectTaylorH10StrictProjectedAmplitudePair
+          (nonAmplitudeEnvironmentTuple n r z) M tau
+          (initializationStandardizedOutputAmplitudeEuclideanVector n r z)).fst))
+    (Kernel.prodMkRight (InitialAmplitudeEuclideanSpace n)
+      (initializationSourceDirectTaylorH10StrictProjectedAmplitudePairConditionalKernel
+        n r M tau).snd)
+    (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+  exact initialization_sourceDirectTaylorH10StrictHighComplement_hasCondDistrib_given_environment_high
+    hn M tau
 
 /-- The frozen full direct-Taylor `H^10` source has the standard Gaussian
 Markov tail on its native strict complement. -/
@@ -73,19 +84,21 @@ theorem directTaylorH10Full_strictComplement_markov_of_hs
     (hM : 10 ≤ M) {radius : ℝ} (hradius : 0 < radius)
     (hhs : euclideanBasisHilbertSchmidtNorm
       ((sourceInitialAmplitudeDirectTaylorFullH10JetEuclideanContinuousLinearMap e M hM).comp
-        (Matrix.toEuclideanCLM (sourceDirectTaylorH10StrictHighComplementMatrix e M tau))) ≤ rho) :
-    (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r)).real
+        (Matrix.toEuclideanCLM (n := Fin n) (𝕜 := ℝ)
+          (sourceDirectTaylorH10StrictHighComplementMatrix e M tau))) ≤ rho) :
+    (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).real
       {z | radius ≤ ‖sourceInitialAmplitudeDirectTaylorFullH10JetEuclideanContinuousLinearMap e M hM
         ((sourceDirectTaylorH10StrictHighComplementMatrix e M tau).toEuclideanLin
           (initializationStandardizedOutputAmplitudeEuclideanVector n r z))‖} ≤
       (1 / 3 : ℝ) * rho ^ 2 / radius ^ 2 := by
   let T : InitialAmplitudeEuclideanSpace n →L[ℝ] InitialAmplitudeH10JetHilbertField r :=
     (sourceInitialAmplitudeDirectTaylorFullH10JetEuclideanContinuousLinearMap e M hM).comp
-      (Matrix.toEuclideanCLM (sourceDirectTaylorH10StrictHighComplementMatrix e M tau))
-  simpa only [T, ContinuousLinearMap.comp_apply,
-    Matrix.coe_toEuclideanCLM_eq_toEuclideanLin] using
-    (measureReal_norm_apply_initializationStandardizedOutputAmplitude_ge_le_markov_of_hs
-      hn T rho hradius hhs)
+      (Matrix.toEuclideanCLM (n := Fin n) (𝕜 := ℝ)
+        (sourceDirectTaylorH10StrictHighComplementMatrix e M tau))
+  change (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).real
+      {z | radius ≤ ‖T (initializationStandardizedOutputAmplitudeEuclideanVector n r z)‖} ≤ _
+  exact measureReal_norm_apply_initializationStandardizedOutputAmplitude_ge_le_markov_of_hs
+    hn T rho hradius hhs
 
 private theorem measurable_initializationStandardizedOutputAmplitudeEuclideanVector_h10_tail
     (n r : ℕ) :
@@ -99,6 +112,7 @@ private theorem measurable_initializationStandardizedOutputAmplitudeEuclideanVec
   exact (EuclideanSpace.equiv (Fin n) ℝ).symm.toContinuousLinearMap.continuous.measurable.comp
     hstandardized
 
+set_option maxHeartbeats 1000000 in
 /-- Every direct-Taylor `H^10` environment/high fiber inherits the frozen
 Markov estimate. -/
 theorem initialization_directTaylorH10StrictComplement_fiber_markov_tail_of_hs
@@ -107,7 +121,8 @@ theorem initialization_directTaylorH10StrictComplement_fiber_markov_tail_of_hs
     {radius : ℝ} (hradius : 0 < radius)
     (hhs : euclideanBasisHilbertSchmidtNorm
       ((sourceInitialAmplitudeDirectTaylorFullH10JetEuclideanContinuousLinearMap e M hM).comp
-        (Matrix.toEuclideanCLM (sourceDirectTaylorH10StrictHighComplementMatrix e M tau))) ≤ rho) :
+        (Matrix.toEuclideanCLM (n := Fin n) (𝕜 := ℝ)
+          (sourceDirectTaylorH10StrictHighComplementMatrix e M tau))) ≤ rho) :
     initializationDirectTaylorH10StrictEnvironmentHighComplementKernel n r M tau (e, high)
       {u | radius ≤
         ‖sourceInitialAmplitudeDirectTaylorFullH10JetEuclideanContinuousLinearMap e M hM u‖} ≤
@@ -121,11 +136,16 @@ theorem initialization_directTaylorH10StrictComplement_fiber_markov_tail_of_hs
     measurable_initializationStandardizedOutputAmplitudeEuclideanVector_h10_tail n r
   have hB : MeasurableSet B :=
     measurableSet_le measurable_const
-      ((sourceInitialAmplitudeDirectTaylorFullH10JetEuclideanContinuousLinearMap e M hM)
-        .continuous.measurable.norm)
+      (continuous_norm.comp
+        (sourceInitialAmplitudeDirectTaylorFullH10JetEuclideanContinuousLinearMap e M hM).continuous).measurable
   have hpair : Measurable (sourceDirectTaylorH10StrictProjectedAmplitudePair e M tau) :=
-    (measurable_sourceDirectTaylorH10StrictProjectedAmplitudePair n r M tau).comp
-      (measurable_const.prodMk measurable_id)
+    by
+      unfold sourceDirectTaylorH10StrictProjectedAmplitudePair
+      apply Measurable.prodMk
+      · exact (Matrix.toEuclideanCLM (n := Fin n) (𝕜 := ℝ)
+          (sourceDirectTaylorH10StrictHighProjectionMatrix e M tau)).continuous.measurable
+      · exact (Matrix.toEuclideanCLM (n := Fin n) (𝕜 := ℝ)
+          (sourceDirectTaylorH10StrictHighComplementMatrix e M tau)).continuous.measurable
   have hfiber :
       initializationDirectTaylorH10StrictEnvironmentHighComplementKernel n r M tau (e, high) B =
         (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
@@ -138,7 +158,7 @@ theorem initialization_directTaylorH10StrictComplement_fiber_markov_tail_of_hs
       initializationSourceDirectTaylorH10StrictProjectedAmplitudePairConditionalKernel_apply]
     rw [Measure.map_apply measurable_snd hB,
       Measure.map_apply hpair (measurable_snd hB),
-      Measure.map_apply hxi ((hpair.comp measurable_snd) hB)]
+      Measure.map_apply hxi (hpair (measurable_snd hB))]
     rfl
   rw [hfiber, ← MeasureTheory.ofReal_measureReal]
   exact ENNReal.ofReal_le_ofReal

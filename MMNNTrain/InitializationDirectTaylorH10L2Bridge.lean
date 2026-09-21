@@ -74,21 +74,24 @@ theorem sourceInitialAmplitudeDirectTaylorH10JetLinearMap_apply_zero
       (sourceInitialAmplitudeDirectTaylorL2HilbertCompression e M xi :
         InitialAmplitudeL2HilbertField r) q := by
   rw [sourceInitialAmplitudeDirectTaylorH10JetLinearMap_apply]
-  change (∑ k, xi k • sourceInitialAmplitudeDirectTaylorColumnH10Jet e q k M) 0 = _
-  simp only [Finset.sum_apply, Pi.smul_apply, PiLp.smul_apply]
+  change (∑ k, xi k • sourceInitialAmplitudeDirectTaylorH10JetFieldColumn e M k) q 0 = _
+  simp only [sourceInitialAmplitudeDirectTaylorH10JetFieldColumn, PiLp.toLp_apply]
   rw [sourceInitialAmplitudeDirectTaylorL2HilbertCompression_apply,
     initialAmplitudeDirectTaylorL2HilbertCompression_coe_apply,
     initialAmplitudeDirectTaylorL2HilbertCompressionAmbient_apply,
     sum_shiftedLegendreH10L2_components_apply,
     initialAmplitudeTaylorPolynomialLinearMap_apply_eq_sum_directTaylorColumns,
     sourcePolynomialTestL2_finset_sum_smul]
+  rw [WithLp.ofLp_sum]
+  rw [Finset.sum_apply]
+  rw [WithLp.ofLp_sum]
+  rw [Finset.sum_apply]
+  simp only [PiLp.smul_apply, Pi.smul_apply, PiLp.toLp_apply]
   apply Finset.sum_congr rfl
   intro k _
   rw [sourceInitialAmplitudeDirectTaylorColumnH10Jet_apply_zero]
-  simp only [Pi.smul_apply, smul_eq_mul]
-  rw [← smul_smul]
-  congr 1
-  ring
+  rw [smul_smul]
+  rw [smul_eq_mul, mul_comm]
 
 /-- At zeroth jet order, the full direct-plus-remainder `H^10` operator is
 the literal Euclidean source `L²` field. -/
@@ -98,13 +101,14 @@ theorem sourceInitialAmplitudeDirectTaylorFullH10JetEuclidean_apply_zero
     (sourceInitialAmplitudeDirectTaylorFullH10JetEuclideanContinuousLinearMap e M hM xi q) 0 =
       (sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap e xi) q := by
   let rawXi : Fin n → ℝ := EuclideanSpace.equiv (Fin n) ℝ xi
-  change
-    ((sourceInitialAmplitudeDirectTaylorH10JetLinearMap e M rawXi) +
-      sourceInitialAmplitudeDirectTaylorRemainderH10JetLinearMap e M hM rawXi) q 0 =
+  change ((sourceInitialAmplitudeDirectTaylorH10JetLinearMap e M rawXi) q 0 +
+      (sourceInitialAmplitudeDirectTaylorRemainderH10JetLinearMap e M hM rawXi) q 0) =
       (sourceInitialAmplitudeL2HilbertContinuousLinearMap e rawXi) q
-  rw [PiLp.add_apply, Pi.add_apply,
-    sourceInitialAmplitudeDirectTaylorH10JetLinearMap_apply_zero,
+  rw [sourceInitialAmplitudeDirectTaylorH10JetLinearMap_apply_zero,
     sourceInitialAmplitudeDirectTaylorRemainderH10JetLinearMap_apply_zero]
+  rw [WithLp.ofLp_sub]
+  simp only [PiLp.add_apply, Pi.add_apply, PiLp.neg_apply, Pi.neg_apply,
+    Pi.smul_apply, smul_eq_mul, one_mul, neg_one_mul, sub_eq_add_neg]
   abel
 
 /-- The literal Euclidean source `L²` field is the zeroth projection of the
@@ -242,7 +246,8 @@ theorem abs_initialHiddenKickCompactifiedChordScore_add_sub_le_of_fullH10_and_l1
             (aHigh + aComplement) -
             initialHiddenKickCompactifiedChordQuadraticRemainder e fixed x y i aHigh| :=
       abs_add_le _ _
-    _ ≤ _ := add_le_add hlinear hquadratic
+    _ ≤ _ := by
+      simpa only [add_assoc] using add_le_add hlinear hquadratic
 
 end
 

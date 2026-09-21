@@ -88,7 +88,8 @@ theorem euclideanBasisHilbertSchmidtNorm_sourceDirectTaylorH10Jet_comp_strictHig
     {n r M : ℕ} (e : NonAmplitudeEnvironment n r) (tau : ℝ) (htau : 0 ≤ tau) :
     euclideanBasisHilbertSchmidtNorm
       ((sourceInitialAmplitudeDirectTaylorH10JetEuclideanContinuousLinearMap e M).comp
-        (Matrix.toEuclideanCLM (sourceDirectTaylorH10StrictHighComplementMatrix e M tau))) ≤
+        (Matrix.toEuclideanCLM (n := Fin n) (𝕜 := ℝ)
+          (sourceDirectTaylorH10StrictHighComplementMatrix e M tau))) ≤
       tau * Real.sqrt (((r + 1) * (M + 1) : ℕ) : ℝ) := by
   unfold sourceInitialAmplitudeDirectTaylorH10JetEuclideanContinuousLinearMap
   rw [ContinuousLinearMap.comp_assoc, euclideanBasisHilbertSchmidtNorm_subtypeL_comp_eq]
@@ -100,17 +101,20 @@ theorem directTaylorH10Remainder_strictComplement_hs_le
     {n r M : ℕ} (e : NonAmplitudeEnvironment n r) (tau : ℝ) (hM : 10 ≤ M) :
     euclideanBasisHilbertSchmidtNorm
       ((sourceInitialAmplitudeDirectTaylorRemainderH10JetEuclideanContinuousLinearMap e M hM).comp
-        (Matrix.toEuclideanCLM (sourceDirectTaylorH10StrictHighComplementMatrix e M tau))) ≤
+        (Matrix.toEuclideanCLM (n := Fin n) (𝕜 := ℝ)
+          (sourceDirectTaylorH10StrictHighComplementMatrix e M tau))) ≤
       sourceInitialAmplitudeDirectTaylorRemainderH10JetOperatorHSNorm e M hM := by
   calc
     euclideanBasisHilbertSchmidtNorm
         ((sourceInitialAmplitudeDirectTaylorRemainderH10JetEuclideanContinuousLinearMap e M hM).comp
-          (Matrix.toEuclideanCLM (sourceDirectTaylorH10StrictHighComplementMatrix e M tau))) ≤
+          (Matrix.toEuclideanCLM (n := Fin n) (𝕜 := ℝ)
+            (sourceDirectTaylorH10StrictHighComplementMatrix e M tau))) ≤
         euclideanBasisHilbertSchmidtNorm
           (sourceInitialAmplitudeDirectTaylorRemainderH10JetEuclideanContinuousLinearMap e M hM) :=
       euclideanBasisHilbertSchmidtNorm_comp_le_of_forall_norm_le _ _ (fun x ↦ by
-        simpa only [Matrix.coe_toEuclideanCLM_eq_toEuclideanLin] using
-          (norm_sourceDirectTaylorH10StrictHighComplement_apply_le e M tau x))
+        change ‖(sourceDirectTaylorH10StrictHighComplementMatrix e M tau).toEuclideanLin x‖ ≤
+          ‖x‖
+        exact norm_sourceDirectTaylorH10StrictHighComplement_apply_le e M tau x)
     _ = sourceInitialAmplitudeDirectTaylorRemainderH10JetOperatorHSNorm e M hM :=
       directTaylorH10Remainder_hs_eq e M hM
 
@@ -122,12 +126,14 @@ theorem directTaylorH10Full_strictComplement_hs_le
     (htau : 0 ≤ tau) :
     euclideanBasisHilbertSchmidtNorm
       ((sourceInitialAmplitudeDirectTaylorFullH10JetEuclideanContinuousLinearMap e M hM).comp
-        (Matrix.toEuclideanCLM (sourceDirectTaylorH10StrictHighComplementMatrix e M tau))) ≤
+        (Matrix.toEuclideanCLM (n := Fin n) (𝕜 := ℝ)
+          (sourceDirectTaylorH10StrictHighComplementMatrix e M tau))) ≤
       tau * Real.sqrt (((r + 1) * (M + 1) : ℕ) : ℝ) +
         sourceInitialAmplitudeDirectTaylorRemainderH10JetOperatorHSNorm e M hM := by
   let D := sourceInitialAmplitudeDirectTaylorH10JetEuclideanContinuousLinearMap e M
   let R := sourceInitialAmplitudeDirectTaylorRemainderH10JetEuclideanContinuousLinearMap e M hM
-  let Q := Matrix.toEuclideanCLM (sourceDirectTaylorH10StrictHighComplementMatrix e M tau)
+  let Q := Matrix.toEuclideanCLM (n := Fin n) (𝕜 := ℝ)
+    (sourceDirectTaylorH10StrictHighComplementMatrix e M tau)
   have hsplit : (D + R).comp Q = D.comp Q + R.comp Q := by
     ext x
     rfl

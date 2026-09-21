@@ -84,7 +84,7 @@ theorem standardized_physicalInitialAmplitudeOfEuclidean_eq {n : ℕ} (hn : n �
     exact_mod_cast Nat.pos_of_ne_zero hn
   have hsqrt : Real.sqrt (n : ℝ) ≠ 0 := ne_of_gt (Real.sqrt_pos.2 hpos)
   unfold physicalInitialAmplitudeOfEuclidean
-  rw [smul_smul, Real.mul_inv_cancel₀ hsqrt]
+  rw [smul_smul, mul_inv_cancel₀ hsqrt]
   simp
 
 /-- A frozen high source block with radius `H` and a direct-Taylor complement

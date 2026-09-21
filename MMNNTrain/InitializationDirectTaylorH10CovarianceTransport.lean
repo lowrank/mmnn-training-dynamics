@@ -48,13 +48,22 @@ theorem initializationPostKickCovariance_etaKick_sub_directTaylorH10FrozenHigh_l
     positivity
   have hsplit : high + complement =
       initializationStandardizedOutputAmplitudeEuclideanVector n r z := by
-    simpa only [high, complement, initializationDirectTaylorH10StrictEnvironmentHigh,
-      initializationDirectTaylorH10StrictComplement] using
-      sourceDirectTaylorH10StrictHighProjection_add_complement_apply
-        (nonAmplitudeEnvironmentTuple n r z) M tau
-        (initializationStandardizedOutputAmplitudeEuclideanVector n r z)
+    dsimp only [high, complement, initializationDirectTaylorH10StrictEnvironmentHigh,
+      initializationDirectTaylorH10StrictComplement,
+      sourceDirectTaylorH10StrictProjectedAmplitudePair]
+    change
+      (sourceDirectTaylorH10StrictHighProjectionMatrix
+          (nonAmplitudeEnvironmentTuple n r z) M tau).toEuclideanLin
+          (initializationStandardizedOutputAmplitudeEuclideanVector n r z) +
+        (sourceDirectTaylorH10StrictHighComplementMatrix
+          (nonAmplitudeEnvironmentTuple n r z) M tau).toEuclideanLin
+          (initializationStandardizedOutputAmplitudeEuclideanVector n r z) =
+        initializationStandardizedOutputAmplitudeEuclideanVector n r z
+    exact sourceDirectTaylorH10StrictHighProjection_add_complement_apply
+      (nonAmplitudeEnvironmentTuple n r z) M tau
+      (initializationStandardizedOutputAmplitudeEuclideanVector n r z)
   apply initializationPostKickCovariance_sub_frozenHigh_le_of_uniform_hiddenDifference
-    target hn (etaKick n r expansion) z high L hiddenError hL hhiddenError hrow
+    target hn (etaKick n r expansion) z high L hiddenError hhiddenError hrow
   intro i x
   dsimp only [high, hiddenError]
   simpa only [initializationPostFirstKickStrictFrozenHighParameters] using
