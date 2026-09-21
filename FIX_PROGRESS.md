@@ -4,6 +4,18 @@ Date: 2026-09-21
 
 ## Completed in this fix
 
+- Repaired the finite-source Gram-ridge measurability bridge in
+  `MMNNTrain.FiniteSourceRidgeQuadraticMeasurability`: the matrix inverse and
+  source action are now handled by finite-coordinate `mulVec` measurability,
+  and the covariance energy is identified with the corrected Gram-shift
+  quadratic form.
+- Repaired the literal frozen-high candidate consumer, including its local
+  finite-measure/separable-`L²` instances and the previously underconstrained
+  strict-cutoff parameter.  Checkpoint commit: `e11bbb0`.
+- Verified the edited slice under Lean 4.34.0-rc2 with
+  `lake env lean MMNNTrain/FiniteSourceRidgeQuadraticMeasurability.lean` and
+  `lake build MMNNTrain.InitializationPostKickStrictReferenceCandidateProjectedEnergyGlobalTail`.
+
 - Moved the strict-complement covariance-resolvent fiber Chernoff and trace
   bounds out of the deterministic spectral module.
 - Added a standalone measurable preimage transport lemma for the exposed
