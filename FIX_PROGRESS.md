@@ -218,3 +218,15 @@ milestone should be staged.
   under Lean 4.34.0-rc2; it completed successfully (4106 jobs).  This repairs
   the reported deterministic `whnf` timeout, while the analytic covariance
   identification and width-uniform margin remain separate obligations.
+
+## CI runner disk reclamation
+
+- The hosted CI run reached 4,634 successful Lean targets and then stopped with
+  `no space left on device` while compiling
+  `InitializationFullEntryGaussianBudgetCalibration`; this was an environment
+  capacity failure, not a theorem error.
+- Added a workflow preflight that removes only unused hosted-runner SDKs
+  (Android, .NET, GHC) and cleans the apt cache before Lean setup.  The Lean
+  toolchain and Mathlib cache are preserved.
+- Reclaimed the local generated `.lake/build` cache with `lake clean`; source
+  files, dependency packages, and the shared 4.35 toolchain were retained.

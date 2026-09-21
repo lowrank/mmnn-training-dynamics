@@ -27,6 +27,17 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Reclaim runner disk before Lean setup
+        shell: bash
+        run: |
+          set -euo pipefail
+          # The hosted image includes large SDKs that this Lean-only job does
+          # not use.  Removing only these disposable image components leaves
+          # the Lean toolchain and Mathlib cache intact.
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc
+          sudo apt-get clean
+          df -h
+
       - name: Set up Lean and the Mathlib cache
         uses: leanprover/lean-action@50fcf42d2e460296f1a34b402e990d1b24f8b596 # v1.6.0
         with:
