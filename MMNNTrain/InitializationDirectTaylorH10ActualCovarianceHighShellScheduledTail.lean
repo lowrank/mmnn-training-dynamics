@@ -1,5 +1,5 @@
 import MMNNTrain.InitializationDirectTaylorH10ActualCovarianceHighShellStoppedBallPL
-import MMNNTrain.InitializationPostEntryTailConditions
+import MMNNTrain.InitializationStoppedBallScheduledTail
 
 /-!
 The scheduled direct-Taylor actual-covariance tail on one declared candidate
@@ -71,16 +71,22 @@ theorem initializationDirectTaylorH10ActualCovarianceHighShellGoodEvent_schedule
       initializationDirectTaylorH10ActualCovarianceHighShellBallPLConstant
         target n r B W covarianceHighRadius covarianceComplementRadius expansion d
           beta radius / 2 ≤ 1)
+    (hconstant : 0 ≤
+      initializationDirectTaylorH10ActualCovarianceHighShellBallPLConstant
+        target n r B W covarianceHighRadius covarianceComplementRadius expansion d
+          beta radius)
     {z : InitializationCoordinate n r → ℝ}
     (hz : z ∈ initializationDirectTaylorH10ActualCovarianceHighShellGoodEvent target n r M
       B A W H strictTau covarianceHighRadius covarianceComplementRadius d delta sourceTau
         projectionHighRadius amplitudeRadius residualFloor)
+    (hhighFull : ‖sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap
+      (nonAmplitudeEnvironmentTuple n r z)
+      (initializationDirectTaylorH10StrictEnvironmentHigh n r M strictTau z).2‖ ≤
+        covarianceHighRadius)
     (hcandidate : ∀ t : ℕ, ∀ s ∈ Set.Icc 0 1,
       trainableEuclideanDistance
-        ((initializedPopulationGradientRun target (etaKick n r expansion) etaInfinity z)
-          .postEntryTrajectory 0)
-        ((initializedPopulationGradientRun target (etaKick n r expansion) etaInfinity z)
-          .postEntryCandidateSegment t s) ≤ radius) :
+        ((initializedPopulationGradientRun target (etaKick n r expansion) etaInfinity z).postEntryTrajectory 0)
+        ((initializedPopulationGradientRun target (etaKick n r expansion) etaInfinity z).postEntryCandidateSegment t s) ≤ radius) :
     ScheduledTrajectoryTailConditions
       (initializedMMNNPostEntryLoss target (etaKick n r expansion) etaInfinity z)
       (initializedMMNNPostEntryGradientSq target (etaKick n r expansion) etaInfinity z)
@@ -90,44 +96,36 @@ theorem initializationDirectTaylorH10ActualCovarianceHighShellGoodEvent_schedule
       (initializationDirectTaylorH10ActualCovarianceHighShellBallPLConstant
         target n r B W covarianceHighRadius covarianceComplementRadius expansion d
           beta radius) := by
-  apply initializedMMNNPostEntry_scheduledTrajectoryTailConditions_of_descent_pl
-    target (etaKick n r expansion) etaInfinity
-    (initializationDirectTaylorH10ActualCovarianceHighShellBallCurvature
-      target n r B A W expansion radius)
-    (initializationDirectTaylorH10ActualCovarianceHighShellBallPLConstant
-      target n r B W covarianceHighRadius covarianceComplementRadius expansion d beta radius)
-    z hetaInfinity hetaInfinity_lt_kick hcurvature (by positivity) hstability hrate
-  · intro t
-    have hdescent :=
-      fullEntryEvent_initializedPopulationGradientRun_postEntry_step_le_of_stoppedBall
-        target B A W H (etaKick n r expansion) etaInfinity radius hB hA hW hetaInfinity
-        hetaInfinity_lt_kick z hz.1.1.1.1 t (hcandidate t)
-    simpa only [initializationDirectTaylorH10ActualCovarianceHighShellBallCurvature,
-      initializedMMNNPostEntryLoss, initializedMMNNPostEntryGradientSq,
-      initializedPopulationGradientRun, exactPopulationGradientRun,
-      concreteScheduledMMNNRun, ScheduledMMNNRun.postEntryLossTrace,
-      ScheduledMMNNRun.postEntryTrajectory, ScheduledMMNNRun.lossTrace, populationLossTrace,
-      Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using hdescent
-  · intro t
-    let run := initializedPopulationGradientRun target (etaKick n r expansion) etaInfinity z
-    have hendpoint : trainableEuclideanDistance (run.postEntryTrajectory 0)
-        (run.postEntryTrajectory (t + 1)) ≤ radius := by
-      have hcandidateOne := hcandidate t 1 ⟨zero_le_one, le_rfl⟩
-      change trainableEuclideanDistance (run.postEntryTrajectory 0)
-        (run.postEntryCandidateSegment t 1) ≤ radius at hcandidateOne
-      rw [run.postEntryCandidateSegment_one t] at hcandidateOne
-      exact hcandidateOne
-    have hpl := initializationDirectTaylorH10ActualCovarianceHighShellGoodEvent_ball_pl
+  have hpl : ProductTangentKernelEnergyLowerOnTrainableBall (decodeInitialization z).1
+      ((initializedPopulationGradientRun target (etaKick n r expansion) etaInfinity z).postEntryTrajectory 0)
+      target.eval radius
+      (initializationDirectTaylorH10ActualCovarianceHighShellBallPLConstant
+        target n r B W covarianceHighRadius covarianceComplementRadius expansion d beta
+          radius) := by
+    intro parameters hball
+    rw [← trainableNormSq_populationGradient_eq_product_tangentKernel_energy
+      (decodeInitialization z).1 parameters target.continuous_eval]
+    exact initializationDirectTaylorH10ActualCovarianceHighShellGoodEvent_ball_pl
       target hn B A W H strictTau expansion covarianceHighRadius covarianceComplementRadius hd
       delta sourceTau projectionHighRadius amplitudeRadius residualFloor alpha beta radius
-      etaInfinity
-      hB hA hW hH hdelta hsourceTau halpha hbeta hbeta_lt_one
+      etaInfinity hB hA hW hH hdelta hsourceTau halpha hbeta hbeta_lt_one
       (hetaInfinity.le.trans hetaInfinity_lt_kick.le) hradius hinitialBudget htransport hmargin
-      hz (run.postEntryTrajectory (t + 1)) (by simpa only [run] using hendpoint)
-    simpa only [initializationDirectTaylorH10ActualCovarianceHighShellBallPLConstant,
-      initializedMMNNPostEntryLoss, initializedMMNNPostEntryGradientSq, run,
-      ScheduledMMNNRun.postEntryLossTrace, ScheduledMMNNRun.postEntryTrajectory,
-      ScheduledMMNNRun.lossTrace, populationLossTrace] using hpl
+      hz hhighFull parameters hball
+  have htail :=
+    fullEntryEvent_scheduledTrajectoryTailConditions_of_candidateBall_productTangent
+      target B A W H (etaKick n r expansion) etaInfinity radius
+      (initializationDirectTaylorH10ActualCovarianceHighShellBallPLConstant
+        target n r B W covarianceHighRadius covarianceComplementRadius expansion d beta radius)
+      hB hA hW hetaInfinity hetaInfinity_lt_kick hconstant
+      (by
+        simpa only [initializationDirectTaylorH10ActualCovarianceHighShellBallCurvature,
+          fullEntryPostEntryStoppedBallCurvature] using hcurvature)
+      (by
+        simpa only [initializationDirectTaylorH10ActualCovarianceHighShellBallCurvature,
+          fullEntryPostEntryStoppedBallCurvature] using hstability)
+      hrate hz.1.1.1.1 hcandidate hpl
+  simpa only [initializationDirectTaylorH10ActualCovarianceHighShellBallCurvature,
+    fullEntryPostEntryStoppedBallCurvature] using htail
 
 end RealTrigPolynomial
 

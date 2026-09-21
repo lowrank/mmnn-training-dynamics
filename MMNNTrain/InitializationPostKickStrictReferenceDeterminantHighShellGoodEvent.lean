@@ -51,9 +51,14 @@ theorem initializationPostKickStrictReferenceDeterminantHighShellGoodEvent_entry
     {z : InitializationCoordinate n r → ℝ}
     (hz : z ∈ initializationPostKickStrictReferenceDeterminantHighShellGoodEvent
       target n r M B A W H strictTau fullRadius complementRadius delta sourceTau highRadius
-        amplitudeRadius residualFloor d) :
-    ((n : ℝ) * initializationPostKickReferenceDeterminantMargin
-      target n r B W fullRadius complementRadius expansion d) *
+        amplitudeRadius residualFloor d)
+    (hhighFull : ‖sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap
+      (nonAmplitudeEnvironmentTuple n r z)
+      (initializationActualStrictEnvironmentHigh (n := n) (r := r) M strictTau z).2‖ ≤
+        fullRadius + complementRadius) :
+    ((n : ℝ) *
+      (2 * (initializationPostKickReferenceDeterminantMargin
+        target n r B W fullRadius complementRadius expansion d * (1 - beta) ^ 2 - 2 * beta))) *
         initializedMMNNPostEntryLoss target (etaKick n r expansion) etaInfinity z 0 ≤
       initializedMMNNPostEntryGradientSq target (etaKick n r expansion) etaInfinity z 0 := by
   rcases hz with ⟨⟨⟨hzhigh, hzfull⟩, hzcomplement⟩, hzdet⟩
@@ -61,7 +66,7 @@ theorem initializationPostKickStrictReferenceDeterminantHighShellGoodEvent_entry
       B A W H strictTau fullRadius complementRadius d :=
     ⟨⟨⟨hzhigh.1, hzfull⟩, hzcomplement⟩, hzdet⟩
   exact fullEntryDirectTaylorHighResidualShell_initializedMMNNPostEntry_pl_zero_of_referenceDet
-    target hn B A W H strictTau expansion fullRadius complementRadius hd hzstrict
+    target hn B A W H strictTau expansion fullRadius complementRadius hd hzstrict hhighFull
     delta sourceTau highRadius amplitudeRadius residualFloor alpha beta etaInfinity
     hB hA hW hH hdelta hsourceTau halpha hbeta hbeta_lt_one hetaKick hinitial_budget htransport
     hmargin hzhigh
@@ -87,9 +92,14 @@ theorem initializationPostKickStrictReferenceDeterminantHighShellGoodEvent_entry
     {z : InitializationCoordinate n r → ℝ}
     (hz : z ∈ initializationPostKickStrictReferenceDeterminantHighShellGoodEvent
       target n r M B A W H strictTau fullRadius complementRadius delta sourceTau highRadius
-        amplitudeRadius residualFloor d) :
-    ((n : ℝ) * initializationPostKickReferenceDeterminantMargin
-      target n r B W fullRadius complementRadius expansion d) *
+        amplitudeRadius residualFloor d)
+    (hhighFull : ‖sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap
+      (nonAmplitudeEnvironmentTuple n r z)
+      (initializationActualStrictEnvironmentHigh (n := n) (r := r) M strictTau z).2‖ ≤
+        fullRadius + complementRadius) :
+    ((n : ℝ) *
+      (2 * (initializationPostKickReferenceDeterminantMargin
+        target n r B W fullRadius complementRadius expansion d * (1 - beta) ^ 2 - 2 * beta))) *
         initializedMMNNPostEntryLoss target (etaKick n r expansion) etaInfinity z 0 ≤
       initializedMMNNPostEntryGradientSq target (etaKick n r expansion) etaInfinity z 0 := by
   rcases hz with ⟨⟨⟨hzhigh, hzfull⟩, hzcomplement⟩, hzdet⟩
@@ -97,7 +107,7 @@ theorem initializationPostKickStrictReferenceDeterminantHighShellGoodEvent_entry
       B A W H strictTau fullRadius complementRadius d :=
     ⟨⟨⟨hzhigh.1, hzfull⟩, hzcomplement⟩, hzdet⟩
   exact fullEntryDirectTaylorHighResidualShell_postEntry_pl_of_calibration
-    target hn B A W H strictTau expansion fullRadius complementRadius hd hzstrict
+    target hn B A W H strictTau expansion fullRadius complementRadius hd hzstrict hhighFull
     delta sourceTau highRadius amplitudeRadius residualFloor beta etaInfinity
     hB hA hW hH hdelta hsourceTau hbeta hbeta_lt_one hetaKick hhigh_budget hceiling hmovement
     hmargin hzhigh
@@ -130,7 +140,7 @@ theorem measureReal_initializationPostKickStrictReferenceDeterminantHighShellGoo
           B A W H strictTau fullRadius complementRadius delta sourceTau highRadius amplitudeRadius
             residualFloor d) := by
   let μ : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
-  let high := fullEntryDirectTaylorHighResidualShellEvent target B A W H delta sourceTau
+  let high := fullEntryDirectTaylorHighResidualShellEvent (n := n) (r := r) target B A W H delta sourceTau
     highRadius amplitudeRadius residualFloor
   let fullTail := initializationSourceInitialAmplitudeOutputL2NormTailEvent n r fullRadius
   let complementTail :=
@@ -151,16 +161,19 @@ theorem measureReal_initializationPostKickStrictReferenceDeterminantHighShellGoo
           1 - (highFailure + fullFailure) - complementFailure := by ring
       _ ≤ μ.real ((high ∩ fullTailᶜ) ∩ complementTailᶜ) := h
   have hthird := measureReal_inter_compl_lower_of_measure_le μ
-    ((high ∩ fullTailᶜ) ∩ complementTailᶜ) det
+    ((high ∩ fullTailᶜ) ∩ complementTailᶜ) detᶜ
     hsecond (by simpa only [μ, det] using hdeterminant)
   calc
     1 - (highFailure + fullFailure + complementFailure + determinantFailure) =
         1 - (highFailure + fullFailure + complementFailure) - determinantFailure := by ring
-    _ ≤ μ.real (((high ∩ fullTailᶜ) ∩ complementTailᶜ) ∩ det) := hthird
+    _ ≤ μ.real (((high ∩ fullTailᶜ) ∩ complementTailᶜ) ∩ (detᶜ)ᶜ) := hthird
     _ = (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).real
         (initializationPostKickStrictReferenceDeterminantHighShellGoodEvent target n r M
           B A W H strictTau fullRadius complementRadius delta sourceTau highRadius amplitudeRadius
-            residualFloor d) := by rfl
+            residualFloor d) := by
+      simp only [μ, high, fullTail, complementTail, det,
+        initializationPostKickStrictReferenceDeterminantHighShellGoodEvent,
+        compl_compl, inter_assoc]
 
 end RealTrigPolynomial
 

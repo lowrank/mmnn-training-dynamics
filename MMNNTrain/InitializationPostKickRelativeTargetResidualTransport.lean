@@ -1,4 +1,5 @@
 import MMNNTrain.InitializationFullEntryResidualL2StoppedBallRelativeTransport
+import MMNNTrain.InitializationFullEntryPostEntryBallBridge
 import MMNNTrain.InitializationPostKickStrictReferenceDeterminantEntry
 
 /-!

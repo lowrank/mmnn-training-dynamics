@@ -64,6 +64,10 @@ theorem fullEntryDirectTaylorHighResidualShell_initializedMMNNPostEntry_pl_zero_
     {z : InitializationCoordinate n r → ℝ}
     (hzstrict : z ∈ initializationPostKickStrictReferenceDeterminantGoodEvent target n r M
       B A W H strictTau fullRadius complementRadius d)
+    (hhighFull : ‖sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap
+      (nonAmplitudeEnvironmentTuple n r z)
+      (initializationActualStrictEnvironmentHigh (n := n) (r := r) M strictTau z).2‖ ≤
+        fullRadius + complementRadius)
     (delta sourceTau highRadius amplitudeRadius residualFloor alpha beta etaInfinity : ℝ)
     (hB : 0 ≤ B) (hA : 0 ≤ A) (hW : 0 ≤ W) (hH : 0 ≤ H)
     (hdelta : 0 < delta) (hsourceTau : 0 < sourceTau)
@@ -82,12 +86,14 @@ theorem fullEntryDirectTaylorHighResidualShell_initializedMMNNPostEntry_pl_zero_
       target n r B W fullRadius complementRadius expansion d)
     (hzhigh : z ∈ fullEntryDirectTaylorHighResidualShellEvent target B A W H delta sourceTau
       highRadius amplitudeRadius residualFloor) :
-    ((n : ℝ) * initializationPostKickReferenceDeterminantMargin
-      target n r B W fullRadius complementRadius expansion d) *
+    ((n : ℝ) *
+      (2 * (initializationPostKickReferenceDeterminantMargin
+        target n r B W fullRadius complementRadius expansion d * (1 - beta) ^ 2 - 2 * beta))) *
         initializedMMNNPostEntryLoss target (etaKick n r expansion) etaInfinity z 0 ≤
       initializedMMNNPostEntryGradientSq target (etaKick n r expansion) etaInfinity z 0 := by
   apply initializedMMNNPostEntry_pl_zero_of_referenceDetGoodEvent_relativeResidual_of_margin_pos
-    target hn B A W H strictTau expansion fullRadius complementRadius hd hzstrict beta etaInfinity
+    target hn B A W H strictTau expansion fullRadius complementRadius hd hW hzstrict hhighFull
+    beta etaInfinity
     hbeta hbeta_lt_one hmargin
   exact fullEntryDirectTaylorHighResidualShell_hasInitializationPostKickRelativeTargetResidual
     target B A W H delta sourceTau highRadius amplitudeRadius residualFloor alpha beta expansion
@@ -103,6 +109,10 @@ theorem fullEntryDirectTaylorHighResidualShell_postEntry_pl_of_calibration
     {z : InitializationCoordinate n r → ℝ}
     (hzstrict : z ∈ initializationPostKickStrictReferenceDeterminantGoodEvent target n r M
       B A W H strictTau fullRadius complementRadius d)
+    (hhighFull : ‖sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap
+      (nonAmplitudeEnvironmentTuple n r z)
+      (initializationActualStrictEnvironmentHigh (n := n) (r := r) M strictTau z).2‖ ≤
+        fullRadius + complementRadius)
     (delta sourceTau highRadius amplitudeRadius residualFloor beta etaInfinity : ℝ)
     (hB : 0 ≤ B) (hA : 0 ≤ A) (hW : 0 ≤ W) (hH : 0 ≤ H)
     (hdelta : 0 < delta) (hsourceTau : 0 < sourceTau)
@@ -117,8 +127,9 @@ theorem fullEntryDirectTaylorHighResidualShell_postEntry_pl_of_calibration
       target n r B W fullRadius complementRadius expansion d)
     (hzhigh : z ∈ fullEntryDirectTaylorHighResidualShellEvent target B A W H delta sourceTau
       highRadius amplitudeRadius residualFloor) :
-    ((n : ℝ) * initializationPostKickReferenceDeterminantMargin
-      target n r B W fullRadius complementRadius expansion d) *
+    ((n : ℝ) *
+      (2 * (initializationPostKickReferenceDeterminantMargin
+        target n r B W fullRadius complementRadius expansion d * (1 - beta) ^ 2 - 2 * beta))) *
         initializedMMNNPostEntryLoss target (etaKick n r expansion) etaInfinity z 0 ≤
       initializedMMNNPostEntryGradientSq target (etaKick n r expansion) etaInfinity z 0 := by
   have hbeta_le_one : beta ≤ 1 := by linarith
@@ -132,7 +143,7 @@ theorem fullEntryDirectTaylorHighResidualShell_postEntry_pl_of_calibration
       (etaKick n r expansion * Real.sqrt (fullEntryGradientNormSqCap target n r B A W)))
     hbeta hbeta_le_one hceiling hmovement_nonneg hmovement
   exact fullEntryDirectTaylorHighResidualShell_initializedMMNNPostEntry_pl_zero_of_referenceDet
-    target hn B A W H strictTau expansion fullRadius complementRadius hd hzstrict
+    target hn B A W H strictTau expansion fullRadius complementRadius hd hzstrict hhighFull
     delta sourceTau highRadius amplitudeRadius residualFloor (beta / 2) beta etaInfinity
     hB hA hW hH hdelta hsourceTau (by positivity) hbeta hbeta_lt_one hetaKick hhigh_budget
     htransport hmargin hzhigh

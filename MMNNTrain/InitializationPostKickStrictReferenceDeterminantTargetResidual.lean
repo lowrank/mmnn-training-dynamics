@@ -21,15 +21,20 @@ corresponding population-gradient PL inequality. -/
 theorem initializationPostKick_populationGradientStep_pl_of_referenceDetGoodEvent_relativeResidual
     (target : RealTrigPolynomial) {n r M : ℕ} (hn : n ≠ 0)
     (B A W H tau expansion fullRadius complementRadius : ℝ) {d : ℝ} (hd : 0 ≤ d)
+    (hW : 0 ≤ W)
     {z : InitializationCoordinate n r → ℝ}
     (hz : z ∈ initializationPostKickStrictReferenceDeterminantGoodEvent target n r M
       B A W H tau fullRadius complementRadius d)
+    (hhighFull : ‖sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap
+      (nonAmplitudeEnvironmentTuple n r z)
+      (initializationActualStrictEnvironmentHigh (n := n) (r := r) M tau z).2‖ ≤
+        fullRadius + complementRadius)
     (epsilon : ℝ) (hepsilon_nonneg : 0 ≤ epsilon) (hepsilon : epsilon < 1)
     (hcoefficient : 0 ≤
       d / ((1 + target.centeredTargetL2Energy) * max 1 target.centeredTargetL2Energy) -
-        2 * (Real.sqrt (r : ℝ) * |expansion| *
+        2 * ((r : ℝ) * W * (Real.sqrt (r : ℝ) * |expansion| *
           (2 * (fullRadius + complementRadius) *
-            (B + target.coefficientSum + fullRadius + complementRadius))) -
+            (B + target.coefficientSum + (fullRadius + complementRadius))))) -
         2 * ((r : ℝ) * W * (Real.sqrt (r : ℝ) * |expansion| *
           (2 * complementRadius *
             (B + target.coefficientSum + 2 * (fullRadius + complementRadius) +
@@ -53,9 +58,9 @@ theorem initializationPostKick_populationGradientStep_pl_of_referenceDetGoodEven
           target.continuous_eval‖) :
     (n : ℝ) *
       (2 * ((d / ((1 + target.centeredTargetL2Energy) * max 1 target.centeredTargetL2Energy) -
-        2 * (Real.sqrt (r : ℝ) * |expansion| *
+        2 * ((r : ℝ) * W * (Real.sqrt (r : ℝ) * |expansion| *
           (2 * (fullRadius + complementRadius) *
-            (B + target.coefficientSum + fullRadius + complementRadius))) -
+            (B + target.coefficientSum + (fullRadius + complementRadius))))) -
         2 * ((r : ℝ) * W * (Real.sqrt (r : ℝ) * |expansion| *
           (2 * complementRadius *
             (B + target.coefficientSum + 2 * (fullRadius + complementRadius) +
@@ -76,9 +81,9 @@ theorem initializationPostKick_populationGradientStep_pl_of_referenceDetGoodEven
     (etaKick n r expansion)
   let kappa : ℝ :=
     d / ((1 + target.centeredTargetL2Energy) * max 1 target.centeredTargetL2Energy) -
-      2 * (Real.sqrt (r : ℝ) * |expansion| *
+      2 * ((r : ℝ) * W * (Real.sqrt (r : ℝ) * |expansion| *
         (2 * (fullRadius + complementRadius) *
-          (B + target.coefficientSum + fullRadius + complementRadius))) -
+          (B + target.coefficientSum + (fullRadius + complementRadius))))) -
       2 * ((r : ℝ) * W * (Real.sqrt (r : ℝ) * |expansion| *
         (2 * complementRadius *
           (B + target.coefficientSum + 2 * (fullRadius + complementRadius) +
@@ -95,9 +100,9 @@ theorem initializationPostKick_populationGradientStep_pl_of_referenceDetGoodEven
         (target.targetL2StarProjection residual) := by
     dsimp only [kappa, residual]
     exact target.initializationPostKickCovariance_lower_on_target_of_referenceDetGoodEvent
-      hn B A W H tau expansion fullRadius complementRadius hd hz
+      hn B A W H tau expansion fullRadius complementRadius hd hW hz hhighFull
       (target.targetL2StarProjection _)
-      (by rw [← target.range_targetL2StarProjection]; exact ⟨_, rfl⟩)
+      (by rw [← target.range_targetL2StarProjection]; exact ⟨residual, rfl⟩)
   have hprojection_lower : (1 - epsilon) * ‖residual‖ ≤
       ‖target.targetL2StarProjection residual‖ := by
     have htriangle : ‖residual‖ ≤ ‖residual - target.targetL2StarProjection residual‖ +

@@ -30,34 +30,38 @@ for the actual first-kick covariance on the target subspace. -/
 theorem initializationPostKickCovariance_lower_on_target_of_referenceDetGoodEvent
     (target : RealTrigPolynomial) {n r M : ℕ} (hn : n ≠ 0)
     (B A W H tau expansion fullRadius complementRadius : ℝ) {d : ℝ} (hd : 0 ≤ d)
+    (hW : 0 ≤ W)
     {z : InitializationCoordinate n r → ℝ}
     (hz : z ∈ initializationPostKickStrictReferenceDeterminantGoodEvent target n r M
       B A W H tau fullRadius complementRadius d)
+    (hhighFull : ‖sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap
+      (nonAmplitudeEnvironmentTuple n r z)
+      (initializationActualStrictEnvironmentHigh (n := n) (r := r) M tau z).2‖ ≤
+        fullRadius + complementRadius)
     (f : Lp ℝ 2 normalizedIntervalMeasure) (hf : f ∈ target.targetL2Subspace) :
     (d / ((1 + target.centeredTargetL2Energy) * max 1 target.centeredTargetL2Energy) -
-        2 * (Real.sqrt (r : ℝ) * |expansion| *
+        2 * ((r : ℝ) * W * (Real.sqrt (r : ℝ) * |expansion| *
           (2 * (fullRadius + complementRadius) *
-            (B + target.coefficientSum + fullRadius + complementRadius))) -
+            (B + target.coefficientSum + (fullRadius + complementRadius))))) -
         2 * ((r : ℝ) * W * (Real.sqrt (r : ℝ) * |expansion| *
           (2 * complementRadius *
             (B + target.coefficientSum + 2 * (fullRadius + complementRadius) +
-              complementRadius)))) * ‖f‖ ^ 2 ≤
+              complementRadius))))) * ‖f‖ ^ 2 ≤
       inner ℝ (initializationPostFirstKickOutputFeatureCovariance target
         (etaKick n r expansion) z f) f := by
   rcases hz with ⟨hshell, hdet⟩
   rcases mem_initializationPostKickStrictReferenceGoodEvent
     B A W H tau fullRadius complementRadius hshell with ⟨hentry, hfull, hcomplement⟩
-  apply target.initializationPostKickCovariance_lower_on_target_of_referenceDet_event_and_sourceL2
+  apply target.initializationPostKickCovariance_lower_on_target_of_referenceDet_event_and_sourceL2 (M := M)
     hn tau expansion z (B + target.coefficientSum) (fullRadius + complementRadius)
     complementRadius ((r : ℝ) * W) hd hdet
   · exact target.norm_initialResidualOffsetL2_le_fullEntry B A W H z hentry
-  · exact (norm_sourceInitialAmplitude_actualStrictHigh_lt_add_of_not_tails
-      tau fullRadius complementRadius z hfull hcomplement).le
+  · exact hhighFull
   · change ¬ complementRadius ≤ ‖sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap
       (nonAmplitudeEnvironmentTuple n r z)
       (initializationActualStrictComplement (n := n) (r := r) M tau z)‖ at hcomplement
     exact (lt_of_not_ge hcomplement).le
-  · exact mul_nonneg (Nat.cast_nonneg r) (by positivity)
+  · exact mul_nonneg (Nat.cast_nonneg r) hW
   · intro k
     calc
       (∑ i, |(decodeInitialization z).1.outerWeight k i|) ≤ ∑ _i : Fin r, W := by
@@ -89,9 +93,10 @@ theorem measureReal_initializationPostKickStrictReferenceDeterminantGoodEvent_lo
   let shell := initializationPostKickStrictReferenceGoodEvent n r M B A W H tau
     fullRadius complementRadius
   let det := initializationOuterFeatureMatrixFiberTargetBasisTestReferenceDetLowerEvent target n r d
-  have hinter : (1 - shellFailure) - determinantFailure ≤ μ.real (shell ∩ det) :=
-    measureReal_inter_compl_lower_of_measure_le μ shell detᶜ
-      (by simpa only [μ, shell] using hshell) (by simpa only [μ, det] using hdet)
+  have hinter : (1 - shellFailure) - determinantFailure ≤ μ.real (shell ∩ det) := by
+    simpa only [compl_compl] using
+      (measureReal_inter_compl_lower_of_measure_le μ shell detᶜ
+        (by simpa only [μ, shell] using hshell) (by simpa only [μ, det] using hdet))
   calc
     1 - (shellFailure + determinantFailure) = (1 - shellFailure) - determinantFailure := by
       ring

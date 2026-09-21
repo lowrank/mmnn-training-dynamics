@@ -58,10 +58,14 @@ theorem initializationDirectTaylorH10ActualCovarianceHighShellGoodEvent_ball_pl
     (hz : z ∈ initializationDirectTaylorH10ActualCovarianceHighShellGoodEvent target n r M
       B A W H strictTau covarianceHighRadius covarianceComplementRadius d delta sourceTau
         projectionHighRadius amplitudeRadius residualFloor)
+    (hhighFull : ‖sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap
+      (nonAmplitudeEnvironmentTuple n r z)
+      (initializationDirectTaylorH10StrictEnvironmentHigh n r M strictTau z).2‖ ≤
+        covarianceHighRadius)
     (parameters : TrainableParameters n r)
     (hball : trainableEuclideanDistance
-      ((initializedPopulationGradientRun target (etaKick n r expansion) etaInfinity z)
-        .postEntryTrajectory 0) parameters ≤ radius) :
+      ((initializedPopulationGradientRun target (etaKick n r expansion) etaInfinity z).postEntryTrajectory 0)
+      parameters ≤ radius) :
     (n : ℝ) *
         (2 * ((initializationDirectTaylorH10ActualCovarianceMargin
           target n r B W covarianceHighRadius covarianceComplementRadius expansion d *
@@ -116,8 +120,8 @@ theorem initializationDirectTaylorH10ActualCovarianceHighShellGoodEvent_ball_pl
     · simpa only [totalRadius, eta] using htransport
     · exact hballInitial
   apply initializationDirectTaylorH10ActualCovarianceGoodEvent_populationGradient_pl_on_ball
-    target hn B A W H strictTau expansion covarianceHighRadius covarianceComplementRadius hd
-    hzcovariance radius beta hW hradius hmargin hbeta hbeta_lt_one parameters
+      target hn B A W H strictTau expansion covarianceHighRadius covarianceComplementRadius hd
+      hzcovariance hhighFull radius beta hW hradius hmargin hbeta hbeta_lt_one parameters
   · simpa only [center, eta, initializedPopulationGradientRun, exactPopulationGradientRun,
       concreteScheduledMMNNRun, ScheduledMMNNRun.postEntryTrajectory,
       populationGradientTrajectory, learningRate_zero, Nat.zero_add] using hball
@@ -136,7 +140,7 @@ theorem measureReal_initializationDirectTaylorH10ActualCovarianceHighShellGoodEv
           covarianceHighRadius covarianceComplementRadius d))
     (hresidual :
       (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).real
-        (fullEntryDirectTaylorHighResidualShellEvent target B A W H delta sourceTau
+        (fullEntryDirectTaylorHighResidualShellEvent (n := n) (r := r) target B A W H delta sourceTau
           projectionHighRadius amplitudeRadius residualFloor)ᶜ ≤ residualFailure) :
     1 - (covarianceFailure + residualFailure) ≤
       (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).real
@@ -146,7 +150,7 @@ theorem measureReal_initializationDirectTaylorH10ActualCovarianceHighShellGoodEv
   let μ : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
   let covariance := initializationDirectTaylorH10ActualCovarianceGoodEvent target n r M
     B A W H strictTau covarianceHighRadius covarianceComplementRadius d
-  let residual := fullEntryDirectTaylorHighResidualShellEvent target B A W H delta sourceTau
+  let residual := fullEntryDirectTaylorHighResidualShellEvent (n := n) (r := r) target B A W H delta sourceTau
     projectionHighRadius amplitudeRadius residualFloor
   have hinter : (1 - covarianceFailure) - residualFailure ≤ μ.real (covariance ∩ residual) := by
     simpa only [compl_compl] using
@@ -170,7 +174,7 @@ theorem measureReal_initializationDirectTaylorH10ActualCovarianceHighShellGoodEv
     (delta sourceTau projectionHighRadius amplitudeRadius residualFloor : ℝ)
     {covarianceFailure residualFailure : ℝ}
     (hresidualMeasurable : MeasurableSet
-      (fullEntryDirectTaylorHighResidualShellEvent target B A W H delta sourceTau
+      (fullEntryDirectTaylorHighResidualShellEvent (n := n) (r := r) target B A W H delta sourceTau
         projectionHighRadius amplitudeRadius residualFloor))
     (hcovariance : 1 - covarianceFailure ≤
       (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).real
@@ -178,7 +182,7 @@ theorem measureReal_initializationDirectTaylorH10ActualCovarianceHighShellGoodEv
           covarianceHighRadius covarianceComplementRadius d))
     (hresidual : 1 - residualFailure ≤
       (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).real
-        (fullEntryDirectTaylorHighResidualShellEvent target B A W H delta sourceTau
+        (fullEntryDirectTaylorHighResidualShellEvent (n := n) (r := r) target B A W H delta sourceTau
           projectionHighRadius amplitudeRadius residualFloor)) :
     1 - (covarianceFailure + residualFailure) ≤
       (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).real
@@ -186,7 +190,7 @@ theorem measureReal_initializationDirectTaylorH10ActualCovarianceHighShellGoodEv
           B A W H strictTau covarianceHighRadius covarianceComplementRadius d delta sourceTau
             projectionHighRadius amplitudeRadius residualFloor) := by
   let μ : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
-  let residual := fullEntryDirectTaylorHighResidualShellEvent target B A W H delta sourceTau
+  let residual := fullEntryDirectTaylorHighResidualShellEvent (n := n) (r := r) target B A W H delta sourceTau
     projectionHighRadius amplitudeRadius residualFloor
   have hsum : μ.real residual + μ.real residualᶜ = 1 := by
     simpa only [μ, residual] using probReal_add_probReal_compl hresidualMeasurable
