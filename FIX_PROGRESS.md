@@ -369,3 +369,17 @@ milestone should be staged.
   (4192 jobs; warnings only).  This verifies the finite-test empirical-to-
   fibre-mean event and its measure charge; it does not prove the compact
   fifth-margin or the stopped-dynamics/ridge continuation.
+
+## Frozen Gaussian-chord reference tail
+
+- Repaired `InitializationFrozenHiddenTaylorFiberGaussianChordReferenceTail`.
+  The Taylor-error limit now uses explicit constant multiplication, the
+  deterministic mesh budget is positivity-safe for the charged cutoff, and
+  the finite covariance bridge unfolds the fixed five-test family explicitly.
+  The compactified tail measure is converted from subtype sums to Finset sums
+  with the existing `Finset.sum_subtype` theorem.
+- Direct Lean checking and the scoped Lake build pass under Lean 4.34.0-rc2
+  (4255 jobs).  This verifies the deterministic reference-tail transfer and
+  its calibrated ENNReal ledger interface; it still does not choose the
+  manuscript's asymptotic failure budget or establish the compact determinant
+  margin.
