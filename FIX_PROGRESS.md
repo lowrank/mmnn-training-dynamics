@@ -317,3 +317,15 @@ milestone should be staged.
 - This closes the deterministic/common-energy transport chain.  The fibrewise
   lower-tail hypothesis and the eventual stopped-dynamics globalization remain
   explicit inputs rather than silently discharged claims.
+
+## Previously reported CI-target repair verification
+
+- Rechecked the six targets that had failed in the earlier hosted CI report:
+  `InitializationFullEntryTailRate`,
+  `InitializationActualCompressionSpectralCutoff`,
+  `InitializationSourceOutputSecondMoment`, `ParametricL2Icc`,
+  `PositiveRidgeLowFilter`, and `ConditionalKernelTailIntegrationOnEvent`.
+- Each scoped Lean 4.34.0-rc2 Lake build completed successfully (from 2946
+  through 3879 replayed jobs); the earlier failures are no longer present in
+  the current checkout.  These checks do not replace the remaining analytic
+  common-event and stopped-dynamics obligations.
