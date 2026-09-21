@@ -65,7 +65,7 @@ theorem measure_directTaylorH10StrictComplementTail_logarithmic_zeroCutoff_meshR
       (complexDiskLatticeEnergyThreshold n r (delta / 2))
       (initializationComplexDiskLatticeFullHiddenOuterFeatureOuterWeightTailThreshold n r delta)
       meshD) :
-    (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r))
+    (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
       (initializationDirectTaylorH10StrictComplementSourceTailEvent n r
         (initializationComplexDiskLatticeFullHiddenOuterFeatureMeshResolvedLogDegree n r N
           (complexDiskLatticeEnergyThreshold n r (delta / 2))
@@ -119,7 +119,7 @@ theorem measure_directTaylorH10StrictComplementTail_logarithmic_zeroCutoff_gener
     (htolerance : 0 < tolerance) (htailD : 0 ≤ tailD)
     (hlog : 1 < Real.log (n : ℝ))
     (htoleranceScale : tolerance ≤ (Real.log (n : ℝ)) ^ scaleA) :
-    (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r))
+    (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
       (initializationDirectTaylorH10StrictComplementSourceTailEvent n r
         (initializationComplexDiskLatticeFullHiddenOuterFeatureTailCalibratedMeshChoiceLogDegree
           n r delta meshD tolerance)
@@ -136,7 +136,7 @@ theorem measure_directTaylorH10StrictComplementTail_logarithmic_zeroCutoff_gener
   let W := initializationComplexDiskLatticeFullHiddenOuterFeatureOuterWeightTailThreshold n r delta
   let M := initializationComplexDiskLatticeFullHiddenOuterFeatureTailCalibratedMeshChoiceLogDegree
     n r delta meshD tolerance
-  let mu : Measure (InitializationCoordinate n r) := initializationProbabilitySpace n r
+  let mu : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
   have hN : 0 < N := by
     dsimp only [N]
     exact initializationComplexDiskLatticeFullHiddenOuterFeatureMeshResolutionChoice_pos
@@ -185,8 +185,9 @@ theorem measure_directTaylorH10StrictComplementTail_logarithmic_zeroCutoff_gener
   rw [hpair] at hcauchy
   have htail :=
     measure_initializationDirectTaylorH10StrictComplementSourceTailEvent_le_of_cauchyEnvironment
-      (M := M) N nodeBound energyBound biasBound meshError W 0 hn hN hcertificate.1
-      (by norm_num) (strictComplementMarkovRadius_pos hlog)
+      (n := n) (r := r) (M := M) N nodeBound energyBound biasBound meshError W 0 hn hN hcertificate.1
+      (by norm_num) (radius := strictComplementMarkovRadius n scaleA tailD)
+      (strictComplementMarkovRadius_pos hlog)
   have htailZeroCutoff :
       mu (initializationDirectTaylorH10StrictComplementSourceTailEvent n r M 0
         (strictComplementMarkovRadius n scaleA tailD)) ≤
