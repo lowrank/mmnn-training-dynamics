@@ -133,6 +133,21 @@ main theorem.
   under Lean 4.34.0-rc2.  This is still conditional on a charged compact
   witness; no unconditional analytic determinant tail is being asserted.
 
+## Compact witness regularization
+
+- Added `CompactEventRegularization`, an inner-regularity bridge from a
+  measurable finite-measure adaptive-minor event to a compact subset with an
+  explicit complement-loss budget.
+- Added `AdaptiveCompactEventTail`, which applies that bridge to the literal
+  adaptive five-row determinant event and records the remaining witness
+  complement exactly.
+- Verified with:
+
+  `lake build MMNNTrain.AdaptiveCompactEventTail`
+
+  under Lean 4.34.0-rc2.  The measurable witness and its quantitative mass
+  remain analytic inputs; no unconditional probability estimate is asserted.
+
 ## Verification policy
 
 Only the changed/dependency slices above were built.  No project-wide build
