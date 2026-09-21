@@ -184,3 +184,20 @@ milestone should be staged.
   `lake build MMNNTrain.InitializationEnvironmentDependentActualCommonSectionVolumeAtlasSmallBall`
 
   under Lean 4.34.0-rc2; it completed successfully (4054 cached jobs).
+
+## Anchor energy-band composition
+
+- Repaired the block-family energy tail so the finite product charge is
+  normalized from `∏ i, anchorFailure` to `anchorFailure ^ m`, and the final
+  ENNReal budget is assembled with explicit associativity.
+- Repaired the direct anchor-column common-energy route by making the necessary
+  calibration interface explicit:
+  `energyCeiling = amplitudeCap ^ 2 * (biasCap + target.coefficientSum + radius)^2`.
+  This is a parameter-selection equality, not an hidden analytic estimate.
+- The two endpoints now pass targeted Lean 4.34rc2 builds:
+
+  `lake build MMNNTrain.InitializationReferenceCosineAnchorBlockFamilyEnergyTail`
+
+  `lake build MMNNTrain.InitializationReferenceCosineAnchorDirectCommonEnergyBand`
+
+  The builds completed successfully (4183 and 4180 cached jobs respectively).
