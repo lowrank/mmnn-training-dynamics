@@ -98,8 +98,8 @@ private theorem mem_initializationActualCenteredComplexHiddenFiniteSiteNormTailE
     sites ε z).mp hz with ⟨ζ, hζ, i, htail⟩
   refine (mem_initializationActualCenteredComplexHiddenFiniteSiteNormTailEvent_iff
     sites ε z').mpr ⟨ζ, hζ, i, ?_⟩
-  rwa [initializationCenteredComplexHiddenCoordinate_decode_eq_of_agreeOnNonAmplitudeCoordinates
-    h i ζ]
+  simpa only [initializationCenteredComplexHiddenCoordinate_decode_eq_of_agreeOnNonAmplitudeCoordinates
+    h i ζ] using htail
 
 private theorem mem_allHiddenWeightRowEnergyTailEvent_of_agree
     {n r : ℕ} {z z' : InitializationCoordinate n r → ℝ}
@@ -142,7 +142,9 @@ private theorem mem_initializationComplexDiskLatticeEnergyGoodEvent_of_agree
   have hrev : initializationAgreesOnNonAmplitudeCoordinates z' z :=
     fun c hc ↦ (h c hc).symm
   constructor
-  · rw [← initializationUniformFixedBlock_eq_of_agreeOnNonAmplitudeCoordinates h]
+  · change initializationUniformFixedBlock n r z' ∈
+      uniformFixedBlockInnerFrequencyUnitEvent n
+    rw [← initializationUniformFixedBlock_eq_of_agreeOnNonAmplitudeCoordinates h]
     exact hz.1
   · intro hbad
     exact hz.2
