@@ -346,3 +346,15 @@ milestone should be staged.
   reference-tail parameter calibration, compact fifth-margin transport, and
   stopped-dynamics/ridge analytic closure remain open; these are not hidden
   behind an unconditional theorem.
+
+## Frozen-kernel reference bridge
+
+- Repaired and verified `InitializationFrozenHiddenTaylorFiberGaussianChordReferenceBridge`.
+  The normalized five-test reference entries are converted to the iterated
+  source integrals with the existing Fubini theorem, so the explicit uniform
+  frozen-kernel comparison now yields the sine and cosine population-mean
+  bounds with factor `4 * epsilon`.
+- Direct Lean checking and the scoped Lake build completed successfully under
+  Lean 4.34.0-rc2 (4144 jobs).  The uniform comparison hypothesis is still an
+  explicit input; the subsequent reference-tail event and compact determinant
+  calibration remain separate obligations.
