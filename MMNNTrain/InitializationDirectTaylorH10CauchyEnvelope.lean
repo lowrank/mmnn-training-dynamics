@@ -118,7 +118,10 @@ theorem initializationDirectTaylorH10CauchyEnvironmentEvent_markovCharge_le
       sourceInitialAmplitudeDirectTaylorRemainderH10JetOperatorHSNorm e M hM ≤
       tau * Real.sqrt (((r + 1) * (M + 1) : ℕ) : ℝ) +
         initializationDirectTaylorH10CauchyRemainderEnvelope n r N energyBound ε W M :=
-    add_le_add_left hremainder _
+    by
+      simpa only [add_comm, add_left_comm, add_assoc] using
+        (add_le_add_left hremainder
+          (tau * Real.sqrt (((r + 1) * (M + 1) : ℕ) : ℝ)))
   have hsq : (tau * Real.sqrt (((r + 1) * (M + 1) : ℕ) : ℝ) +
       sourceInitialAmplitudeDirectTaylorRemainderH10JetOperatorHSNorm e M hM) ^ 2 ≤
       (tau * Real.sqrt (((r + 1) * (M + 1) : ℕ) : ℝ) +

@@ -30,11 +30,12 @@ noncomputable def initializationPostFirstKickOutputRidgeLowFilter
 
 /-- A reference reconstruction controls the rational low-filtered component
 of the literal post-kick residual vector. -/
-theorem InitializationPostFirstKickStrictReferenceCondition
-    .sq_norm_outputRidgeLowFilter_le_of_reference_reconstruction
+theorem InitializationPostFirstKickStrictReferenceCondition.sq_norm_outputRidgeLowFilter_le_of_reference_reconstruction
+    {n r : ℕ} {shell : Set (InitializationCoordinate n r → ℝ)}
     (condition : InitializationPostFirstKickStrictReferenceCondition
+      (n := n) (r := r)
       target eta M tau mu hmu shell dimensionBound covarianceError)
-    (hn : n ≠ 0) {z : InitializationCoordinate n r} (hz : z ∈ shell)
+    (hn : n ≠ 0) {z : InitializationCoordinate n r → ℝ} (hz : z ∈ shell)
     (hsmall : covarianceError ≤ mu / 2)
     (v h remainder : Lp ℝ 2 normalizedIntervalMeasure)
     (hreconstruct : v = initializationPostFirstKickStrictReferenceCovarianceAt condition z h +

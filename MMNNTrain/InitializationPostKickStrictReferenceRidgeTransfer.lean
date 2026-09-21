@@ -24,9 +24,11 @@ noncomputable section
 /-- The finite source feature map selected by a strict-reference condition at
 one literal initialization sample. -/
 noncomputable def initializationPostFirstKickStrictReferenceFeatureMapAt
+    {n r : ℕ} {shell : Set (InitializationCoordinate n r → ℝ)}
     (condition : InitializationPostFirstKickStrictReferenceCondition
+      (n := n) (r := r)
       target eta M tau mu hmu shell dimensionBound covarianceError)
-    (z : InitializationCoordinate n r) :
+    (z : InitializationCoordinate n r → ℝ) :
     InitialAmplitudeEuclideanSpace n →L[ℝ] Lp ℝ 2 normalizedIntervalMeasure :=
   condition.referenceFeatureMap (nonAmplitudeEnvironmentTuple n r z)
     ((sourceActualCompressionStrictHighProjectionMatrix (M := M)
@@ -36,9 +38,11 @@ noncomputable def initializationPostFirstKickStrictReferenceFeatureMapAt
 /-- Its finite-source covariance is the reference covariance previously
 selected at that sample. -/
 theorem finiteSourceFeatureCovariance_initializationPostFirstKickStrictReferenceFeatureMapAt
+    {n r : ℕ} {shell : Set (InitializationCoordinate n r → ℝ)}
     (condition : InitializationPostFirstKickStrictReferenceCondition
+      (n := n) (r := r)
       target eta M tau mu hmu shell dimensionBound covarianceError)
-    (z : InitializationCoordinate n r) :
+    (z : InitializationCoordinate n r → ℝ) :
     finiteSourceFeatureCovariance
         (initializationPostFirstKickStrictReferenceFeatureMapAt condition z) =
       initializationPostFirstKickStrictReferenceCovarianceAt condition z :=
@@ -47,9 +51,11 @@ theorem finiteSourceFeatureCovariance_initializationPostFirstKickStrictReference
 /-- On its stated shell, the literal post-kick and selected finite-source
 covariances have the exact error bound furnished by the condition. -/
 theorem InitializationPostFirstKickStrictReferenceCondition.covarianceApproximation_featureMapAt
+    {n r : ℕ} {shell : Set (InitializationCoordinate n r → ℝ)}
     (condition : InitializationPostFirstKickStrictReferenceCondition
+      (n := n) (r := r)
       target eta M tau mu hmu shell dimensionBound covarianceError)
-    (hn : n ≠ 0) {z : InitializationCoordinate n r} (hz : z ∈ shell) :
+    (hn : n ≠ 0) {z : InitializationCoordinate n r → ℝ} (hz : z ∈ shell) :
     ‖finiteSourceFeatureCovariance
         (initializationPostFirstKickOutputFeatureEuclideanSynthesis target eta z) -
       finiteSourceFeatureCovariance
@@ -62,11 +68,12 @@ theorem InitializationPostFirstKickStrictReferenceCondition.covarianceApproximat
 /-- A strict-reference covariance comparison of size at most `mu / 2`
 orders the literal post-kick ridge resolvent by the half-ridge resolvent of
 the selected reference feature map. -/
-theorem InitializationPostFirstKickStrictReferenceCondition
-    .outputRidgeResolvent_quadratic_le_referenceHalf
+theorem InitializationPostFirstKickStrictReferenceCondition.outputRidgeResolvent_quadratic_le_referenceHalf
+    {n r : ℕ} {shell : Set (InitializationCoordinate n r → ℝ)}
     (condition : InitializationPostFirstKickStrictReferenceCondition
+      (n := n) (r := r)
       target eta M tau mu hmu shell dimensionBound covarianceError)
-    (hn : n ≠ 0) {z : InitializationCoordinate n r} (hz : z ∈ shell)
+    (hn : n ≠ 0) {z : InitializationCoordinate n r → ℝ} (hz : z ∈ shell)
     (hsmall : covarianceError ≤ mu / 2)
     (f : Lp ℝ 2 normalizedIntervalMeasure) :
     inner ℝ
@@ -106,11 +113,12 @@ theorem InitializationPostFirstKickStrictReferenceCondition
 /-- A concrete target reconstruction by the selected strict reference bounds
 the literal post-kick ridge energy.  The reconstruction is exactly the
 remaining population-parametrix input from the manuscript. -/
-theorem InitializationPostFirstKickStrictReferenceCondition
-    .outputRidgeResolvent_quadratic_le_of_reference_reconstruction
+theorem InitializationPostFirstKickStrictReferenceCondition.outputRidgeResolvent_quadratic_le_of_reference_reconstruction
+    {n r : ℕ} {shell : Set (InitializationCoordinate n r → ℝ)}
     (condition : InitializationPostFirstKickStrictReferenceCondition
+      (n := n) (r := r)
       target eta M tau mu hmu shell dimensionBound covarianceError)
-    (hn : n ≠ 0) {z : InitializationCoordinate n r} (hz : z ∈ shell)
+    (hn : n ≠ 0) {z : InitializationCoordinate n r → ℝ} (hz : z ∈ shell)
     (hsmall : covarianceError ≤ mu / 2)
     (v h remainder : Lp ℝ 2 normalizedIntervalMeasure)
     (hreconstruct : v = initializationPostFirstKickStrictReferenceCovarianceAt condition z h +
@@ -121,7 +129,8 @@ theorem InitializationPostFirstKickStrictReferenceCondition
   let reference := initializationPostFirstKickStrictReferenceFeatureMapAt condition z
   have hhalf : 0 < mu / 2 := by linarith
   have hreconstruct' : v = reference (ContinuousLinearMap.adjoint reference h) + remainder := by
-    simpa only [reference, initializationPostFirstKickStrictReferenceCovarianceAt,
+    simpa only [reference, initializationPostFirstKickStrictReferenceFeatureMapAt,
+      initializationPostFirstKickStrictReferenceCovarianceAt,
       finiteSourceFeatureCovariance, ContinuousLinearMap.comp_apply] using hreconstruct
   calc
     mu * inner ℝ

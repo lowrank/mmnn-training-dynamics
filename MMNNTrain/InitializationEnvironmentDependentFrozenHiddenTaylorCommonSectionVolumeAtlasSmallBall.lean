@@ -68,7 +68,8 @@ theorem measure_envFrozenCandidate_commonSectionVolumeAtlasBox_le_of_energy_trac
     (henergy : ∀ ep ∈ G,
       energyFloor ≤ initializationEnvironmentDependentFrozenCommonSectionCoefficientEnergy
         n r M target v ep)
-    (htrace : ∀ a ep ∈ G,
+    (htrace : ∀ (a : Fin 5 → Fin r) (ep : OuterWeightMatrixEnvironment n r × (Fin n → Fin r → ℝ)),
+      ep ∈ G →
       (initializationEnvironmentDependentFrozenCandidateCovarianceMatrix n r M target v
         (outerWeightNormalCoordinateTuple r a) ep).trace ≤ T)
     (hT : 0 < T)
@@ -119,40 +120,35 @@ theorem measure_envFrozenCandidate_commonSectionVolumeAtlasBox_le_of_energy_trac
   have hS : ∀ k : I, MeasurableSet (S k) := by
     intro k
     exact (hE k).preimage hX
-  have hVdisjoint : Pairwise (Disjoint on V) := by
+  have hVdisjoint : Pairwise (fun k l ↦ Disjoint (V k) (V l)) := by
     intro k l hkl
-    exact pairwiseDisjoint_normalVolumeFiniteStratumLift n r M (1 / 32) k l hkl
-  have hEdisjoint : Pairwise (Disjoint on E) := by
+    exact pairwiseDisjoint_normalVolumeFiniteStratumLift n r M (1 / 32) hkl
+  have hEdisjoint : Pairwise (fun k l ↦ Disjoint (E k) (E l)) := by
     intro k l hkl
     apply Disjoint.mono
     · exact Set.inter_subset_left
     · exact Set.inter_subset_left
     · exact hVdisjoint hkl
-  have hSdisjoint : Pairwise (Disjoint on S) := by
+  have hSdisjoint : Pairwise (fun k l ↦ Disjoint (S k) (S l)) := by
     intro k l hkl
     exact Disjoint.preimage X (hEdisjoint hkl)
   have hcertificate : ∀ k : I,
       HasEnvironmentDependentFrozenCandidateFiveCovarianceCertificateOn
         n r M target v htarget hvmeas (u k) sigma (E k) := by
     intro k
-    apply hasEnvFrozenCandidateCert_commonSection_coordinateVolume
+    refine hasEnvFrozenCandidateCert_commonSection_coordinateVolume
       n r M v htarget hvmeas
       (outerWeightMatrixEnvironmentHiddenTaylorNormalCoordinateChartTuple r k) (E k)
-    · exact hsections
-    · exact henergyFloor
-    · norm_num
+      hsections henergyFloor (by norm_num) ?_ ?_ ?_ hT hsigmaSq
     · intro ep hep
       have hvolume : ep ∈ V k := hep.1
-      have hchart := normalVolumeFiniteStratumLift_subset_volumeChart
+      exact normalVolumeFiniteStratumLift_subset_volumeChart
         n r M (1 / 32) k hvolume
-      exact hchart
     · intro ep hep
       exact henergy ep hep.2
     · intro ep hep
       exact htrace
         (outerWeightMatrixEnvironmentHiddenTaylorNormalCoordinateChartTuple r k) ep hep.2
-    · exact hT
-    · exact hsigmaSq
   have hlocal : ∀ k : I, μ (L k) ≤ c * μ (S k) := by
     intro k
     have hmap : μ (S k) = μ.map X (E k) := by
@@ -250,7 +246,8 @@ theorem measure_envFrozenCandidate_compactifiedChordVolumeAtlasBox_le_of_energy_
       energyFloor ≤ initializationEnvironmentDependentFrozenCommonSectionCoefficientEnergy
         n r M target.eval
           (outerWeightMatrixEnvironmentCompactifiedChordSectionFamily n r 5 x y) ep)
-    (htrace : ∀ a ep ∈ G,
+    (htrace : ∀ (a : Fin 5 → Fin r) (ep : OuterWeightMatrixEnvironment n r × (Fin n → Fin r → ℝ)),
+      ep ∈ G →
       (initializationEnvironmentDependentFrozenCandidateCovarianceMatrix n r M target.eval
         (outerWeightMatrixEnvironmentCompactifiedChordSectionFamily n r 5 x y)
         (outerWeightNormalCoordinateTuple r a) ep).trace ≤ T)

@@ -1,5 +1,6 @@
 import MMNNTrain.InitializationOuterFeatureMatrixFiberTargetBasisTestPopulationReference
 import MMNNTrain.InitializationOuterFeatureMatrixFiberTargetBasisTestTruncation
+import MMNNTrain.InitializationOuterFeatureMatrixFiberDirectTaylorEnvironmentEvent
 
 /-!
 The deterministic-reference bridge for the row-truncated direct-Taylor fiber

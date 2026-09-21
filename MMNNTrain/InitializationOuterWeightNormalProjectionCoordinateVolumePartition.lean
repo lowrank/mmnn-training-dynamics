@@ -65,9 +65,11 @@ theorem measurableSet_outerWeightMatrixEnvironmentHiddenTaylorNormalCoordinateVo
 /-- Distinct finite normal-volume strata are disjoint. -/
 theorem pairwiseDisjoint_normalVolumeFiniteStratum
     (n r M : ℕ) (gamma : ℝ) :
-    Pairwise (Disjoint on
-      outerWeightMatrixEnvironmentHiddenTaylorNormalCoordinateVolumeFiniteStratum
-        n r M gamma) := by
+    Pairwise (fun k l ↦ Disjoint
+      (outerWeightMatrixEnvironmentHiddenTaylorNormalCoordinateVolumeFiniteStratum
+        n r M gamma k)
+      (outerWeightMatrixEnvironmentHiddenTaylorNormalCoordinateVolumeFiniteStratum
+        n r M gamma l)) := by
   intro k l hkl
   apply disjoint_disjointed
   intro hvalue
@@ -130,13 +132,14 @@ theorem
 /-- Distinct lifted finite normal-volume strata are disjoint. -/
 theorem pairwiseDisjoint_normalVolumeFiniteStratumLift
     (n r M : ℕ) (gamma : ℝ) :
-    Pairwise (Disjoint on
-      outerWeightMatrixEnvironmentHiddenTaylorNormalCoordinateVolumeFiniteStratumLift
-        n r M gamma) := by
+    Pairwise (fun k l ↦ Disjoint
+      (outerWeightMatrixEnvironmentHiddenTaylorNormalCoordinateVolumeFiniteStratumLift
+        n r M gamma k)
+      (outerWeightMatrixEnvironmentHiddenTaylorNormalCoordinateVolumeFiniteStratumLift
+        n r M gamma l)) := by
   intro k l hkl
   exact Disjoint.preimage Prod.fst
-    (pairwiseDisjoint_normalVolumeFiniteStratum
-      n r M gamma k l hkl)
+    (pairwiseDisjoint_normalVolumeFiniteStratum n r M gamma hkl)
 
 /-- A lifted finite normal-volume stratum remains in the lift of its assigned
 fixed coordinate-volume chart. -/
@@ -198,8 +201,9 @@ theorem
       disjointed_subset
         (outerWeightMatrixEnvironmentHiddenTaylorNormalCoordinateVolumeChartEnumeration
           n r M (1 / 32)) j hj
-    rw [hempty, Set.not_mem_empty] at henum
-    exact henum.elim
+    rw [hempty] at henum
+    have : False := by simpa only [Set.mem_empty_iff_false] using henum
+    exact this.elim
 
 /-- The lifted finite normal-volume strata cover the full conditioning space
 at the explicit principal-minor threshold. -/

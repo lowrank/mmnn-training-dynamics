@@ -93,8 +93,15 @@ theorem measureReal_initializedMMNN_logHitting_and_geometric_lower_of_directTayl
         (initializationDirectTaylorH10ActualCovarianceHighShellGoodEvent target n r M
           B A W H strictTau covarianceHighRadius covarianceComplementRadius d delta sourceTau
             projectionHighRadius amplitudeRadius residualFloor))
+    (hhighFull : ∀ z ∈ initializationDirectTaylorH10ActualCovarianceHighShellGoodEvent
+      target n r M B A W H strictTau covarianceHighRadius covarianceComplementRadius d
+        delta sourceTau projectionHighRadius amplitudeRadius residualFloor,
+      ‖sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap
+        (nonAmplitudeEnvironmentTuple n r z)
+        (initializationDirectTaylorH10StrictEnvironmentHigh n r M strictTau z).2‖ ≤
+          covarianceHighRadius)
     (hhitting : ∀ z ∈ initializationDirectTaylorH10ActualCovarianceHighShellGoodEvent target n r M
-      B A W H strictTau expansion covarianceHighRadius covarianceComplementRadius d delta sourceTau
+      B A W H strictTau covarianceHighRadius covarianceComplementRadius d delta sourceTau
         projectionHighRadius amplitudeRadius residualFloor,
       HitsBy (initializedMMNNPostEntryLoss target (etaKick n r expansion) etaInfinity z) epsilon
         (initializedMMNNPaperHorizon target (etaKick n r expansion) etaInfinity nmu epsilon z))
@@ -104,7 +111,7 @@ theorem measureReal_initializedMMNN_logHitting_and_geometric_lower_of_directTayl
       initializedMMNNPaperHorizon target (etaKick n r expansion) etaInfinity nmu epsilon z ≤
         logarithmicHorizon n timeExponent)
     (hgeometric : ∀ z ∈ initializationDirectTaylorH10ActualCovarianceHighShellGoodEvent
-      target n r M B A W H strictTau expansion covarianceHighRadius covarianceComplementRadius d
+      target n r M B A W H strictTau covarianceHighRadius covarianceComplementRadius d
         delta sourceTau projectionHighRadius amplitudeRadius residualFloor,
       ∀ t ≤ initializedMMNNPaperHorizon target (etaKick n r expansion) etaInfinity nmu epsilon z,
         epsilon < initializedMMNNPostEntryLoss target (etaKick n r expansion) etaInfinity z 0 →
@@ -121,7 +128,7 @@ theorem measureReal_initializedMMNN_logHitting_and_geometric_lower_of_directTayl
     1 - failure ≤
         (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).real
           (initializationDirectTaylorH10ActualCovarianceHighShellGoodEvent target n r M
-            B A W H strictTau expansion covarianceHighRadius covarianceComplementRadius d
+            B A W H strictTau covarianceHighRadius covarianceComplementRadius d
               delta sourceTau
               projectionHighRadius amplitudeRadius residualFloor) := hgood
     _ ≤ (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).real
@@ -351,7 +358,8 @@ theorem measureReal_directTaylorH10HighShell_sourceHitting_and_geometric_of_ener
                   paperHorizon (fullEntryPostEntryEnergyCap target n B A) epsilon
                       (etaInfinity * nmu / 2) + 1 ≤ logarithmicHorizon n timeExponent := by
                 exact paperHorizon_add_le_logarithmicHorizon_of_pos
-                  (n := n) (offset := 1) hepsilon henergy hrate horizonBudget
+                  (n := n) (offset := 1) hepsilon henergy hrate
+                    (by simpa only [Nat.cast_one] using horizonBudget)
               apply initializedMMNN_mem_sourceHittingEvent_of_postEntry
                 target (etaKick n r expansion) etaInfinity epsilon z
               · exact hhitting z hz
@@ -372,6 +380,13 @@ theorem measureReal_directTaylorH10HighShell_sourceHitting_and_geometric_canonic
         (initializationDirectTaylorH10ActualCovarianceHighShellGoodEvent target n r M
           B A W H strictTau covarianceHighRadius covarianceComplementRadius d delta sourceTau
             projectionHighRadius amplitudeRadius residualFloor))
+    (hhighFull : ∀ z ∈ initializationDirectTaylorH10ActualCovarianceHighShellGoodEvent
+      target n r M B A W H strictTau covarianceHighRadius covarianceComplementRadius d
+        delta sourceTau projectionHighRadius amplitudeRadius residualFloor,
+      ‖sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap
+        (nonAmplitudeEnvironmentTuple n r z)
+        (initializationDirectTaylorH10StrictEnvironmentHigh n r M strictTau z).2‖ ≤
+          covarianceHighRadius)
     (hB : 0 ≤ B) (hA : 0 ≤ A) (hW : 0 ≤ W) (hH : 0 ≤ H)
     (hdelta : 0 < delta) (hsourceTau : 0 < sourceTau)
     (halpha : 0 ≤ alpha) (hbeta : 0 ≤ beta) (hbeta_lt_one : beta < 1)
@@ -429,14 +444,14 @@ theorem measureReal_directTaylorH10HighShell_sourceHitting_and_geometric_canonic
         delta sourceTau projectionHighRadius amplitudeRadius residualFloor alpha beta etaInfinity
         nmu epsilon hB hA hW hH hdelta hsourceTau halpha hbeta hbeta_lt_one hetaInfinity
         hetaInfinity_lt_kick hnmu hrate hepsilon hfirstKick hbudgetStep hbudgetLog hinitialBudget
-        htransport hmargin hplScale hstepMargin hstable hz
+        htransport hmargin hplScale hstepMargin hstable hz (hhighFull z hz)
   · intro z hz t ht hentryAbove
     exact initializationDirectTaylorH10ActualCovarianceHighShellGoodEvent_canonicalExponential
       target hn B A W H strictTau expansion covarianceHighRadius covarianceComplementRadius hd
         delta sourceTau projectionHighRadius amplitudeRadius residualFloor alpha beta etaInfinity
         nmu epsilon hB hA hW hH hdelta hsourceTau halpha hbeta hbeta_lt_one hetaInfinity
         hetaInfinity_lt_kick hnmu hrate hepsilon hfirstKick hbudgetStep hbudgetLog hinitialBudget
-        htransport hmargin hplScale hstepMargin hstable hz hentryAbove ht
+        htransport hmargin hplScale hstepMargin hstable hz (hhighFull z hz) hentryAbove ht
   · exact hB
   · exact hA
   · exact hW

@@ -142,8 +142,7 @@ theorem fullEntryDirectTaylorHighShell_prob_lower_of_trigonometricFiveRowGram
   apply target.fullEntryDirectTaylorHighShell_prob_lower_of_lowerShell_and_amplitude
     B A W H delta tau amplitudeCap residualFloor hH hW hn hdelta htau
     (hamplitudeCap := hamplitudeCap)
-  exact target.
-    initialization_fullEntryResidualL2LowerShellEvent_measure_lower_of_trigonometricFiveRowGramDetEvent
+  exact target.initialization_fullEntryResidualL2LowerShellEvent_measure_lower_of_trigonometricFiveRowGramDetEvent
       B A W H rowDetThreshold hB hA hW hH hn hsigma hsigma_lower
 
 /-- The trigonometric five-row lower-residual ledger also retains the
@@ -172,8 +171,7 @@ theorem fullEntryDirectTaylorHighShell_inter_amplitude_prob_lower_of_trigonometr
   apply target.fullEntryDirectTaylorHighShell_inter_amplitude_prob_lower_of_lowerShell_and_amplitude
     B A W H delta tau amplitudeCap residualFloor hH hW hn hdelta htau
     (hamplitudeCap := hamplitudeCap)
-  exact target.
-    initialization_fullEntryResidualL2LowerShellEvent_measure_lower_of_trigonometricFiveRowGramDetEvent
+  exact target.initialization_fullEntryResidualL2LowerShellEvent_measure_lower_of_trigonometricFiveRowGramDetEvent
       B A W H rowDetThreshold hB hA hW hH hn hsigma hsigma_lower
 
 end RealTrigPolynomial

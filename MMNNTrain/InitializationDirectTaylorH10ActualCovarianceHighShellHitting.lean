@@ -52,14 +52,18 @@ theorem initializationDirectTaylorH10ActualCovarianceHighShellGoodEvent_captureB
     (hz : z ∈ initializationDirectTaylorH10ActualCovarianceHighShellGoodEvent target n r M
       B A W H strictTau covarianceHighRadius covarianceComplementRadius d delta sourceTau
         projectionHighRadius amplitudeRadius residualFloor)
+    (hhighFull : ‖sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap
+      (nonAmplitudeEnvironmentTuple n r z)
+      (initializationDirectTaylorH10StrictEnvironmentHigh n r M strictTau z).2‖ ≤
+        covarianceHighRadius)
     (hentryUpper : initializedMMNNPostEntryLoss target (etaKick n r expansion) etaInfinity z 0 ≤ E)
     (hbudget : 4 * E * etaInfinity *
       initializedMMNNPaperHorizon target (etaKick n r expansion) etaInfinity nmu epsilon z ≤
         (3 * rho / 4) ^ 2)
     (hstepMargin : 4 * etaInfinity ^ 2 *
       (2 * stoppedBallTangentKernelDiagonalEnvelope (decodeInitialization z).1
-        ((initializedPopulationGradientRun target (etaKick n r expansion) etaInfinity z)
-          .postEntryTrajectory 0) rho * E) ≤
+        ((initializedPopulationGradientRun target (etaKick n r expansion) etaInfinity z).postEntryTrajectory 0)
+          rho * E) ≤
         (rho / 10) ^ 2)
     (hstable : ∀ t < initializedMMNNPaperHorizon target (etaKick n r expansion)
       etaInfinity nmu epsilon z,
@@ -85,14 +89,14 @@ theorem initializationDirectTaylorH10ActualCovarianceHighShellGoodEvent_captureB
     let run := initializedPopulationGradientRun target (etaKick n r expansion) etaInfinity z
     have hzeroBall : trainableEuclideanDistance (run.postEntryTrajectory 0)
         (run.postEntryTrajectory 0) ≤ 3 * rho / 4 := by
-      rw [trainableEuclideanDistance_self]
+      simp [trainableEuclideanDistance]
       linarith
     have hzero := initializationDirectTaylorH10ActualCovarianceHighShellGoodEvent_ball_pl
       target hn B A W H strictTau expansion covarianceHighRadius covarianceComplementRadius hd
       delta sourceTau projectionHighRadius amplitudeRadius residualFloor alpha beta (3 * rho / 4)
       etaInfinity hB hA hW hH hdelta hsourceTau halpha hbeta hbeta_lt_one
       (hetaInfinity.le.trans hetaInfinity_lt_kick.le) (by linarith)
-      hinitialBudget htransport hmargin hz (run.postEntryTrajectory 0)
+      hinitialBudget htransport hmargin hz hhighFull (run.postEntryTrajectory 0)
       (by simpa only [run] using hzeroBall)
     have hlossNonneg : 0 ≤ initializedMMNNPostEntryLoss
         target (etaKick n r expansion) etaInfinity z 0 :=
@@ -105,8 +109,11 @@ theorem initializationDirectTaylorH10ActualCovarianceHighShellGoodEvent_captureB
         initializedMMNNPostEntryGradientSq target (etaKick n r expansion) etaInfinity z 0 := by
       simpa only [initializationDirectTaylorH10ActualCovarianceHighShellBallPLConstant,
         initializedMMNNPostEntryLoss, initializedMMNNPostEntryGradientSq, run,
-        ScheduledMMNNRun.postEntryLossTrace, ScheduledMMNNRun.postEntryTrajectory,
-        ScheduledMMNNRun.lossTrace, populationLossTrace] using hzero
+        initializedPopulationGradientRun, exactPopulationGradientRun,
+        concreteScheduledMMNNRun, ScheduledMMNNRun.postEntryLossTrace,
+        ScheduledMMNNRun.postEntryTrajectory, ScheduledMMNNRun.lossTrace,
+        populationLossTrace, Nat.add_assoc, Nat.add_comm, Nat.add_left_comm,
+        learningRate_zero, populationGradientTrajectory] using hzero
     exact hscale.trans hzero'
   · intro t ht _ _
     exact fullEntryManuscriptBudgetPrefix target B A W H (etaKick n r expansion) etaInfinity E rho
@@ -123,7 +130,7 @@ theorem initializationDirectTaylorH10ActualCovarianceHighShellGoodEvent_captureB
       delta sourceTau projectionHighRadius amplitudeRadius residualFloor alpha beta (3 * rho / 4)
       etaInfinity hB hA hW hH hdelta hsourceTau halpha hbeta hbeta_lt_one
       (hetaInfinity.le.trans hetaInfinity_lt_kick.le) (by linarith)
-      hinitialBudget htransport hmargin hz (run.postEntryTrajectory (t + 1))
+      hinitialBudget htransport hmargin hz hhighFull (run.postEntryTrajectory (t + 1))
       (by simpa only [run] using hball)
     have hlossNonneg : 0 ≤ initializedMMNNPostEntryLoss
         target (etaKick n r expansion) etaInfinity z (t + 1) :=
@@ -137,8 +144,11 @@ theorem initializationDirectTaylorH10ActualCovarianceHighShellGoodEvent_captureB
           (t + 1) := by
       simpa only [initializationDirectTaylorH10ActualCovarianceHighShellBallPLConstant,
         initializedMMNNPostEntryLoss, initializedMMNNPostEntryGradientSq, run,
-        ScheduledMMNNRun.postEntryLossTrace, ScheduledMMNNRun.postEntryTrajectory,
-        ScheduledMMNNRun.lossTrace, populationLossTrace] using hpl
+        initializedPopulationGradientRun, exactPopulationGradientRun,
+        concreteScheduledMMNNRun, ScheduledMMNNRun.postEntryLossTrace,
+        ScheduledMMNNRun.postEntryTrajectory, ScheduledMMNNRun.lossTrace,
+        populationLossTrace, Nat.add_assoc, Nat.add_comm, Nat.add_left_comm,
+        learningRate_zero, populationGradientTrajectory] using hpl
     exact hscale.trans hpl'
 
 /-- The direct-Taylor actual-covariance high-shell supplies geometric decay on
@@ -173,14 +183,18 @@ theorem initializationDirectTaylorH10ActualCovarianceHighShellGoodEvent_exponent
     (hz : z ∈ initializationDirectTaylorH10ActualCovarianceHighShellGoodEvent target n r M
       B A W H strictTau covarianceHighRadius covarianceComplementRadius d delta sourceTau
         projectionHighRadius amplitudeRadius residualFloor)
+    (hhighFull : ‖sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap
+      (nonAmplitudeEnvironmentTuple n r z)
+      (initializationDirectTaylorH10StrictEnvironmentHigh n r M strictTau z).2‖ ≤
+        covarianceHighRadius)
     (hentryUpper : initializedMMNNPostEntryLoss target (etaKick n r expansion) etaInfinity z 0 ≤ E)
     (hbudget : 4 * E * etaInfinity *
       initializedMMNNPaperHorizon target (etaKick n r expansion) etaInfinity nmu epsilon z ≤
         (3 * rho / 4) ^ 2)
     (hstepMargin : 4 * etaInfinity ^ 2 *
       (2 * stoppedBallTangentKernelDiagonalEnvelope (decodeInitialization z).1
-        ((initializedPopulationGradientRun target (etaKick n r expansion) etaInfinity z)
-          .postEntryTrajectory 0) rho * E) ≤
+        ((initializedPopulationGradientRun target (etaKick n r expansion) etaInfinity z).postEntryTrajectory 0)
+          rho * E) ≤
         (rho / 10) ^ 2)
     (hstable : ∀ t < initializedMMNNPaperHorizon target (etaKick n r expansion)
       etaInfinity nmu epsilon z,
@@ -210,14 +224,14 @@ theorem initializationDirectTaylorH10ActualCovarianceHighShellGoodEvent_exponent
     let run := initializedPopulationGradientRun target (etaKick n r expansion) etaInfinity z
     have hzeroBall : trainableEuclideanDistance (run.postEntryTrajectory 0)
         (run.postEntryTrajectory 0) ≤ 3 * rho / 4 := by
-      rw [trainableEuclideanDistance_self]
+      simp [trainableEuclideanDistance]
       linarith
     have hzero := initializationDirectTaylorH10ActualCovarianceHighShellGoodEvent_ball_pl
       target hn B A W H strictTau expansion covarianceHighRadius covarianceComplementRadius hd
       delta sourceTau projectionHighRadius amplitudeRadius residualFloor alpha beta (3 * rho / 4)
       etaInfinity hB hA hW hH hdelta hsourceTau halpha hbeta hbeta_lt_one
       (hetaInfinity.le.trans hetaInfinity_lt_kick.le) (by linarith)
-      hinitialBudget htransport hmargin hz (run.postEntryTrajectory 0)
+      hinitialBudget htransport hmargin hz hhighFull (run.postEntryTrajectory 0)
       (by simpa only [run] using hzeroBall)
     have hlossNonneg : 0 ≤ initializedMMNNPostEntryLoss
         target (etaKick n r expansion) etaInfinity z 0 :=
@@ -230,8 +244,11 @@ theorem initializationDirectTaylorH10ActualCovarianceHighShellGoodEvent_exponent
         initializedMMNNPostEntryGradientSq target (etaKick n r expansion) etaInfinity z 0 := by
       simpa only [initializationDirectTaylorH10ActualCovarianceHighShellBallPLConstant,
         initializedMMNNPostEntryLoss, initializedMMNNPostEntryGradientSq, run,
-        ScheduledMMNNRun.postEntryLossTrace, ScheduledMMNNRun.postEntryTrajectory,
-        ScheduledMMNNRun.lossTrace, populationLossTrace] using hzero
+        initializedPopulationGradientRun, exactPopulationGradientRun,
+        concreteScheduledMMNNRun, ScheduledMMNNRun.postEntryLossTrace,
+        ScheduledMMNNRun.postEntryTrajectory, ScheduledMMNNRun.lossTrace,
+        populationLossTrace, Nat.add_assoc, Nat.add_comm, Nat.add_left_comm,
+        learningRate_zero, populationGradientTrajectory] using hzero
     exact hscale.trans hzero'
   · intro s hs _ _
     exact fullEntryManuscriptBudgetPrefix target B A W H (etaKick n r expansion) etaInfinity E rho
@@ -248,7 +265,7 @@ theorem initializationDirectTaylorH10ActualCovarianceHighShellGoodEvent_exponent
       delta sourceTau projectionHighRadius amplitudeRadius residualFloor alpha beta (3 * rho / 4)
       etaInfinity hB hA hW hH hdelta hsourceTau halpha hbeta hbeta_lt_one
       (hetaInfinity.le.trans hetaInfinity_lt_kick.le) (by linarith)
-      hinitialBudget htransport hmargin hz (run.postEntryTrajectory (s + 1))
+      hinitialBudget htransport hmargin hz hhighFull (run.postEntryTrajectory (s + 1))
       (by simpa only [run] using hball)
     have hlossNonneg : 0 ≤ initializedMMNNPostEntryLoss
         target (etaKick n r expansion) etaInfinity z (s + 1) :=
@@ -262,8 +279,11 @@ theorem initializationDirectTaylorH10ActualCovarianceHighShellGoodEvent_exponent
           (s + 1) := by
       simpa only [initializationDirectTaylorH10ActualCovarianceHighShellBallPLConstant,
         initializedMMNNPostEntryLoss, initializedMMNNPostEntryGradientSq, run,
-        ScheduledMMNNRun.postEntryLossTrace, ScheduledMMNNRun.postEntryTrajectory,
-        ScheduledMMNNRun.lossTrace, populationLossTrace] using hpl
+        initializedPopulationGradientRun, exactPopulationGradientRun,
+        concreteScheduledMMNNRun, ScheduledMMNNRun.postEntryLossTrace,
+        ScheduledMMNNRun.postEntryTrajectory, ScheduledMMNNRun.lossTrace,
+        populationLossTrace, Nat.add_assoc, Nat.add_comm, Nat.add_left_comm,
+        learningRate_zero, populationGradientTrajectory] using hpl
     exact hscale.trans hpl'
   · exact hentryAbove
   · exact ht
@@ -313,7 +333,11 @@ theorem initializationDirectTaylorH10ActualCovarianceHighShellGoodEvent_canonica
     {z : InitializationCoordinate n r → ℝ}
     (hz : z ∈ initializationDirectTaylorH10ActualCovarianceHighShellGoodEvent target n r M
       B A W H strictTau covarianceHighRadius covarianceComplementRadius d delta sourceTau
-        projectionHighRadius amplitudeRadius residualFloor) :
+        projectionHighRadius amplitudeRadius residualFloor)
+    (hhighFull : ‖sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap
+      (nonAmplitudeEnvironmentTuple n r z)
+      (initializationDirectTaylorH10StrictEnvironmentHigh n r M strictTau z).2‖ ≤
+        covarianceHighRadius) :
     HitsBy (initializedMMNNPostEntryLoss target (etaKick n r expansion) etaInfinity z) epsilon
       (initializedMMNNPaperHorizon target (etaKick n r expansion) etaInfinity nmu epsilon z) := by
   let E := fullEntryPostEntryEnergyCap target n B A
@@ -338,12 +362,13 @@ theorem initializationDirectTaylorH10ActualCovarianceHighShellGoodEvent_canonica
         (3 * rho / 4) ^ 2 := by
     exact initializedMMNNPaperHorizon_budget_of_entry_le_and_paperStoppedRadius
       target (etaKick n r expansion) etaInfinity E nmu epsilon z hentryUpper
-        hentryAbove henergy hetaInfinity hnmu hbudgetStep (by simpa only [E] using hbudgetLog)
+        hentryAbove henergy hepsilon hetaInfinity hnmu hbudgetStep
+          (by simpa only [E] using hbudgetLog)
   have hrho : 0 ≤ rho := paperStoppedRadius_nonneg E epsilon nmu
   have hstepMargin' : 4 * etaInfinity ^ 2 *
       (2 * stoppedBallTangentKernelDiagonalEnvelope (decodeInitialization z).1
-        ((initializedPopulationGradientRun target (etaKick n r expansion) etaInfinity z)
-          .postEntryTrajectory 0) rho * E) ≤
+        ((initializedPopulationGradientRun target (etaKick n r expansion) etaInfinity z).postEntryTrajectory 0)
+          rho * E) ≤
         (rho / 10) ^ 2 := by
     apply fullEntryEvent_candidateMargin_of_postEntryTangentCap
       target B A W H (etaKick n r expansion) etaInfinity E rho hB hA hW hetaInfinity
@@ -360,15 +385,16 @@ theorem initializationDirectTaylorH10ActualCovarianceHighShellGoodEvent_canonica
   · exact hmargin
   · simpa only [E, rho] using hplScale
   · exact hz
+  · exact hhighFull
   · exact hentryUpper
   · exact hbudget
   · exact hstepMargin'
   · intro t ht
     simpa only [initializationDirectTaylorH10ActualCovarianceHighShellBallCurvature, E, rho]
       using
-      fullEntryManuscriptBudgetCurvatureSchedule
-        target B A W (etaKick n r expansion) etaInfinity rho hB hA hetaInfinity
-          hetaInfinity_lt_kick hrho
+      (fullEntryManuscriptBudgetCurvatureSchedule
+        (n := n) (r := r) target B A W (etaKick n r expansion) etaInfinity rho hB hA hetaInfinity
+          hetaInfinity_lt_kick hrho hstable) t
 
 /-- The canonical full-entry energy and stopped radius also give the
 manuscript's geometric bound on the nontrivial direct-Taylor high-shell
@@ -417,6 +443,10 @@ theorem initializationDirectTaylorH10ActualCovarianceHighShellGoodEvent_canonica
     (hz : z ∈ initializationDirectTaylorH10ActualCovarianceHighShellGoodEvent target n r M
       B A W H strictTau covarianceHighRadius covarianceComplementRadius d delta sourceTau
         projectionHighRadius amplitudeRadius residualFloor)
+    (hhighFull : ‖sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap
+      (nonAmplitudeEnvironmentTuple n r z)
+      (initializationDirectTaylorH10StrictEnvironmentHigh n r M strictTau z).2‖ ≤
+        covarianceHighRadius)
     (hentryAbove : epsilon <
       initializedMMNNPostEntryLoss target (etaKick n r expansion) etaInfinity z 0)
     {t : ℕ} (ht : t ≤
@@ -440,12 +470,13 @@ theorem initializationDirectTaylorH10ActualCovarianceHighShellGoodEvent_canonica
         (3 * rho / 4) ^ 2 := by
     exact initializedMMNNPaperHorizon_budget_of_entry_le_and_paperStoppedRadius
       target (etaKick n r expansion) etaInfinity E nmu epsilon z hentryUpper
-        hentryAbove henergy hetaInfinity hnmu hbudgetStep (by simpa only [E] using hbudgetLog)
+        hentryAbove henergy hepsilon hetaInfinity hnmu hbudgetStep
+          (by simpa only [E] using hbudgetLog)
   have hrho : 0 ≤ rho := paperStoppedRadius_nonneg E epsilon nmu
   have hstepMargin' : 4 * etaInfinity ^ 2 *
       (2 * stoppedBallTangentKernelDiagonalEnvelope (decodeInitialization z).1
-        ((initializedPopulationGradientRun target (etaKick n r expansion) etaInfinity z)
-          .postEntryTrajectory 0) rho * E) ≤
+        ((initializedPopulationGradientRun target (etaKick n r expansion) etaInfinity z).postEntryTrajectory 0)
+          rho * E) ≤
         (rho / 10) ^ 2 := by
     apply fullEntryEvent_candidateMargin_of_postEntryTangentCap
       target B A W H (etaKick n r expansion) etaInfinity E rho hB hA hW hetaInfinity
@@ -462,15 +493,16 @@ theorem initializationDirectTaylorH10ActualCovarianceHighShellGoodEvent_canonica
   · exact hmargin
   · simpa only [E, rho] using hplScale
   · exact hz
+  · exact hhighFull
   · exact hentryUpper
   · exact hbudget
   · exact hstepMargin'
   · intro s hs
     simpa only [initializationDirectTaylorH10ActualCovarianceHighShellBallCurvature, E, rho]
       using
-      fullEntryManuscriptBudgetCurvatureSchedule
-        target B A W (etaKick n r expansion) etaInfinity rho hB hA hetaInfinity
-          hetaInfinity_lt_kick hrho
+      (fullEntryManuscriptBudgetCurvatureSchedule
+        (n := n) (r := r) target B A W (etaKick n r expansion) etaInfinity rho hB hA hetaInfinity
+          hetaInfinity_lt_kick hrho hstable) s
   · exact hentryAbove
   · exact ht
 

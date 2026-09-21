@@ -6010,6 +6010,360 @@ lake build MMNNTrain.InitializationOuterFeatureMatrixFiberGaussianChordRelativeB
 The local axiom audit checked the module's four public declarations and found
 only `propext`, `Classical.choice`, and `Quot.sound`.
 
+## 2026-09-21 changed-file repair audit
+
+After the direct-Taylor high-shell, compact-anchor, raw-union, strict-reference
+ridge, and logarithmic-horizon repairs, the serialized changed-file audit
+covered 226 changed Lean modules. 209 compiled and 17 remained failing
+(92.5% changed-file compilation). The remaining failures are concentrated in
+the Gaussian-chord/FiveMean comparison, finite-source spectral diagonalization,
+environment-dependent actual atlas, strict-complement Cauchy invariance, and
+the mixed-cosine witness chain. No full-project build was used for this audit.
+
+## Continuous cutoff-band conditional-law core
+
+`InitializationAdaptiveCutoffBandConditionalLaw.lean` now exposes the
+environment and the lower continuous cutoff amplitude, then transports the
+existing strict-complement conditional Gaussian law through the reference
+field difference.  The literal first-kick residual name was also moved to the
+lightweight residual-split module, so this source ledger no longer imports the
+rational-filter entry theorem merely to name that residual.
+
+This is a conditional-law and measurability milestone, not the missing
+analytic tail.  The remaining premise is a measurable good event on the
+exposed pair with a fiberwise Hilbert--Schmidt/covariance bound for the band
+field; only then can the conditional quadratic tail be integrated.  No
+unconditional initialization or stopped-trajectory theorem follows yet.
+
+Targeted Lean `4.34.0-rc2` source checking passed:
+
+```text
+lake env lean MMNNTrain/InitializationFirstKickResidualL2Split.lean
+lake env lean MMNNTrain/InitializationPostKickActualResidualStrictSourceSplit.lean
+lake env lean MMNNTrain/InitializationAdaptiveCutoffBandConditionalLaw.lean
+```
+
+## Cutoff-band good-event tail interface
+
+`ConditionalKernelTailIntegrationOnEvent.lean` was migrated to Lean 4.34rc2
+and again proves the reusable good-event conditional-kernel transport.  The
+new `InitializationAdaptiveCutoffBandConditionalTail.lean` specializes it to
+the continuous cutoff-band reference field.  Given a measurable exposed event
+`A` and a fiberwise kernel bound `κ(x){‖F‖ ≥ R} ≤ c` on `A`, it proves
+`P{‖F‖ ≥ R} ≤ (P.map X)(Aᶜ) + c`.
+
+Thus the analytic tail has a short, verified interface: construct `A`, prove
+its exposed-pair failure probability, and prove the fiberwise Hilbert--Schmidt
+or covariance tail.  Those quantitative premises are still open; this does
+not establish an unconditional tail or the main theorem.
+
+Targeted Lean `4.34.0-rc2` source checking passed:
+
+```text
+lake env lean MMNNTrain/ConditionalKernelTailIntegrationOnEvent.lean
+lake env lean MMNNTrain/InitializationAdaptiveCutoffBandConditionalTail.lean
+```
+
+## Continuous cutoff-band source reduction
+
+`InitializationActualCompressionCutoffBandSourceBound.lean` combines the
+continuous-cutoff nesting identity with the finite-rank Hilbert--Schmidt
+reduction.  If the finite compression approximates the actual source map with
+Hilbert--Schmidt error at most `rho`, then the cutoff band between a lower
+cutoff and the strict-high cutoff is bounded by `(rho + tau)` times the
+lower-cutoff amplitude norm.  This is the deterministic source term needed by
+the three-way adaptive-error ledger; it introduces no spectral-gap event.
+
+Targeted Lean `4.34.0-rc2` verification passed:
+
+```text
+lake env lean MMNNTrain/FiniteRankL2Energy.lean
+lake env lean MMNNTrain/InitializationStrictComplementHilbertSchmidtReduction.lean
+lake env lean MMNNTrain/InitializationActualCompressionCutoffNesting.lean
+lake env lean MMNNTrain/InitializationActualCompressionCutoffBandSourceBound.lean
+```
+
+The remaining middle-field conditional tail still needs its fibrewise
+Hilbert--Schmidt good event and probability charge; this reduction does not
+assert either analytic input.
+
+## Strict-reference complementary feature-error reduction
+
+`InitializationPostKickStrictReferenceComplementErrorBound.lean` proves the
+literal canonical-ledger error field is bounded by the strict-complement
+Euclidean amplitude norm times the existing direct Hilbert--Schmidt
+actual-minus-frozen-high map bound.  A scalar corollary supplies the exact
+`errorBound` component required by the canonical half-ridge event.  This is a
+deterministic reduction, not a conditional or unconditional tail: bounding the
+remaining product on a common event is still open.  Only static source hygiene
+has been performed under the active skip-verification instruction.
+
+## Full-entry ordinary strict-reference ridge-ledger terms
+
+`InitializationPostKickStrictReferenceLedgerFullEntryBounds.lean` proves the
+three deterministic full-entry bounds used by the canonical half-ridge
+ledger: the initial output-bias field is at most `B`; the bias correction is
+at most `|eta| (B + n A + coefficientSum)`; and the amplitude correction is
+at most `|eta| n (B + n A + coefficientSum)`.  Their exact `32`, `8`, and `8`
+squared contributions are then assembled into one scalar inequality.
+
+This does not prove the target ridge energy, frozen-complement energy,
+strict-high field, or adaptive feature-map-error bounds, and hence does not
+produce the ledger event or main theorem.  Static source hygiene only has run
+for this addition, as requested; Lean/Lake/LSP verification and axiom audit
+remain deferred.
+
+The module additionally packages those four remaining component bounds with
+full entry into an upper bound for the literal named canonical half-ridge
+ledger.  Once a common good event supplies them, the existing reconstruction-
+budget theorem consumes the result without further residual reassembly.
+The named component-event intersection enters the ledger event after the
+displayed `zeta^2 / 2` scalar budget is established; no component
+measurability or probability statement is claimed.
+
+Avoidance of the pre-existing frozen-complement half-ridge Chernoff event now
+supplies its component-event inequality with energy `mu * threshold`.  Thus
+the existing candidate-reference tail can be charged directly in the ledger;
+the target, strict-high, and adaptive-error tails remain open.
+
+## Shared stopped-ball scheduled-tail handoff
+
+`InitializationStoppedBallScheduledTail.lean` now centralizes the standard
+deterministic implication
+
+```text
+full entry + candidate-ball containment + ballwise product-tangent lower field
+  => ScheduledTrajectoryTailConditions.
+```
+
+The proof derives both Taylor descent and every positive-time `pl_succ` step;
+the two previously duplicated high-shell scheduled-tail modules reuse it.
+This refactor does not establish its two genuine premises.  In particular,
+the strict-reference ridge route still needs a uniform tangent-energy field
+on its stopped ball, while the old direct high-shell construction remains
+insufficient at the intended scale.  This milestone has source-only hygiene
+checking, not Lean verification, because verification is currently deferred.
+
+## Current analytic and stopped-dynamics boundary
+
+The new frozen five-test determinant handoff packages existing reference-tail
+and finite matrix-stability lemmas: on a common entrywise budget, both scaled
+literal frozen sine and cosine covariance test matrices have determinant at
+least half the positive Gaussian-chord reference determinant.  It is not the
+manuscript all-cosine operator fifth-margin, and it has only static hygiene
+under the current skip-verification instruction.
+
+For entry, the existing rational-ridge reconstruction interface can already
+replace the obsolete high-shell projected-residual condition.  The remaining
+probabilistic entry certificate is a high-probability
+`HasRidgeReconstructionBudget` event on the strict reference shell.  For the
+full theorem, the central missing deterministic theorem remains a transport
+from that ridge/filter estimate plus tangent-kernel stability on the stopped
+ball to the certificate field `pl_succ`.  No such stopped-ball transport is
+currently implemented; it cannot be supplied by the selected-score or
+direct-Taylor scalar modules.
+
+## Correct next analytic targets
+
+Separate frozen sine/cosine test-covariance determinant floors do not control
+their mixed analysis operator, so they cannot by themselves provide the
+required fifth singular-value margin.  The valid direct small-ball target is
+instead the determinant of a literal selected cosine--sine five-row
+cross-minor; its deterministic determinant/trace conversion already exists.
+
+`InitializationPostKickStrictReferenceCanonicalRidgeBudget.lean` fixes the
+strict-reference half-ridge coefficient and its residual remainder, then
+defines a scalar budget event whose membership yields
+`HasRidgeReconstructionBudget`.  This gives the pending parametrix probability
+argument a canonical event rather than an existential witness.  Only static
+hygiene has been run.
+
+The fixed remainder has additionally been identified with the usual
+half-ridge rational low-filter of the literal residual.  Hence the
+reconstruction budget follows from a canonical coefficient bound plus residual
+upper and lower bounds; a separate random remainder estimate is unnecessary.
+The standard low-filter inequality also turns the manuscript-style half-ridge
+quadratic estimate into that scaled coefficient bound.  The target-ridge
+estimate controls only the fixed target component.  The still-open total
+quadratic tail must reassemble it with the independent initialized-field
+energy and the two first-update correction terms, alongside the residual
+bounds.  Their displayed scalar budget now directly yields
+`HasRidgeReconstructionBudget`.
+
+`InitializationPostKickActualResidualStrictSourceSplit.lean` supplies the
+exact first part of this reassembly: the literal initialized field at the
+updated features is split into actual strict-high and strict-complement source
+fields inside the existing target/bias and two-correction residual identity.
+The complementary field in this identity is not the frozen-high Gaussian
+candidate used by the current conditional energy tail.  Establishing the
+needed field-level comparison is therefore still open; a covariance bound
+alone cannot fill that gap.  A standard operator-norm bound now turns that
+future feature-map comparison into the corresponding complementary-field
+error.  The module is source-only under the active skip-verification
+instruction.
+
+For the candidate reference, the same source now identifies the ledger error
+exactly with `(X_actual - X_reference)` evaluated on the strict complementary
+source vector.  This permits a future conditional tail to target the required
+random field directly, instead of unnecessarily requiring an operator-norm
+comparison of the full maps.  It establishes no such tail.
+
+The new feature-map Hilbert--Schmidt comparison closes the deterministic
+half of this point: source high/complement bounds, the score difference, and
+the row envelope imply a width-free coordinate Hilbert--Schmidt bound for
+`X_actual - X_reference`.  The `n⁻¹ᐟ²` feature normalization cancels when its
+squared coordinate errors are summed.  This is not a probabilistic closure:
+the map still depends on the complementary Gaussian vector to which it is
+applied, so an appropriate conditional/chaos tail remains necessary.
+
+`InitializationAdaptiveFeatureMapThreeWaySplit.lean` now records the exact
+manuscript remedy for that dependence.  After the already-formalized
+high/small/null source split is connected to post-kick feature maps, insert an
+intermediate small-sector map `X_s` and write
+`(X_actual - X_ref) xi = (X_s - X_ref) (xi_h + xi_s) +
+(X_s - X_ref) xi_0 + (X_actual - X_s) xi`.
+The first and third terms require deterministic comparison estimates; only
+the middle term can use the existing conditional Gaussian machinery.  The
+identity and its triangle-inequality ledger are source-only under the active
+skip-verification instruction.
+
+The implementation now also identifies the actual map exactly: freezing the
+full standardized amplitude reconstructs the original initialization sample,
+and hence its frozen candidate equals the literal post-kick feature map.  The
+named high-plus-small candidate and the already available hard spectral
+projectors therefore instantiate the three-term identity with the exact
+high/small/null source fields of the manuscript.  This has not supplied the
+needed small-sector transport, null-sector Gaussian tail, or actual-versus-
+high-plus-small comparison; it is deterministic source algebra only.
+
+The null field nevertheless now has the correct economical *fibre* tail
+interface: a supplied Hilbert--Schmidt bound for `(X_s-X_ref) P_0` feeds the
+existing dimension-free Gaussian second-moment/Markov theorem, with charge
+`rho^2 / (3 radius^2)`.  This avoids a fresh finite-dimensional integration
+proof.  It is not yet an unconditional statement, because transporting the
+fibre estimate through conditioning on environment/high/small requires the
+still-missing joint measurability of the hard spectral projectors.
+
+`InitializationPostKickFeatureMapSplitComparison.lean` has generalized the
+existing width-free first-kick map comparison from the strict-cutoff split to
+an arbitrary exact source split.  Taking the full sample to be the frozen
+high-plus-small sample and its complement to be the small source block is the
+literal deterministic `X_s-X_reference` comparison in the manuscript.  This
+reuses the established hidden-score bound rather than developing a second
+Taylor argument.  Bounds on the small source, row envelope, and the resulting
+field are still absent.
+
+The high-plus-small specialization is now also stated explicitly.  With the
+four standard source/row envelopes it bounds the Hilbert--Schmidt norm of
+`X_s-X_reference` by the small-radius score-comparison expression, without a
+width factor.  This closes the map-level deterministic part of the first
+three-sector term.  A new reusable finite Cauchy--Schwarz lemma supplies the
+Hilbert--Schmidt-to-field step, so the named high-plus-small active field has
+the full displayed deterministic product bound.  Its source/row envelopes
+remain probabilistic inputs.
+
+The same generic comparison now handles the third field
+`(X_actual-X_s) xi`: it is bounded by the full standardized amplitude norm
+times the score-comparison expression with the negligible-sector radius.
+This formalizes the manuscript's only legitimate use of the `sqrt(n)` source
+norm.  The small/null source estimates and their probability envelopes remain
+open.
+
+The same exact decomposition has a generic positive-self-adjoint resolvent
+ledger: the four main fields carry coefficient `8`, and each update correction
+coefficient `4`.  It is a deterministic reduction of the total canonical
+quadratic estimate to component energies, not any of the required component
+tail bounds.
+
+The frozen-complement component itself now reuses the existing global
+candidate Chernoff tail, through an equality of its strict-reference energy
+event with the literal conditional-Gaussian candidate event.  This applies at
+the canonical half-ridge as well.  The field-comparison error and all other
+ledger components still require their own bounds.
+
+The target/bias component now reduces to twice the target ridge energy plus
+four times the squared initial output-bias field norm, using a reusable
+half-ridge difference bound.  Consequently its missing work is precisely the
+target-ridge tail and the ordinary scalar bias tail, not another residual
+decomposition.
+
+At the total level, the literal canonical quadratic is bounded by one visible
+ledger: target ridge (`16`), frozen complement energy (`8`), initial bias
+square (`32`), strict-high and map-error squares (`16` each), and the two
+update-correction squares (`8` each).  Proving these component bounds on a
+common high-probability entry event remains, as does all stopped dynamics.
+Membership in the named ledger event now directly yields the canonical ridge
+reconstruction budget after the existing residual upper/floor inputs, so this
+remaining probability task has no further deterministic assembly gap.
+
+The canonical module also accepts the intersection of that event with the
+strict shell as the entry certificate's good event, so an eventual budget tail
+need not hold throughout the full shell.  The later stopped-tail condition is
+still an explicit required input.
+
+## Direct high-shell route audit
+
+The logarithmic-rank source five-Gram and target-reference determinant tails
+are already quantitative, and the lower residual shell is assembled from the
+source tail plus a fifth-power Gaussian small ball.  The remaining direct
+route obstruction is structural: the present high-shell event uses
+`sqrt(n) * amplitudeCap` for both projection and amplitude radii.  This
+cannot be reconciled with a small residual-floor small-ball charge and a
+small coordinatewise amplitude-union failure by further scalar calibration.
+
+The existing dimension-free source-output Markov cap is an additional residual
+upper bound only; it does not replace those radii.  The next implementation
+target is a source-output/finite-rank first-kick transport bound that avoids
+the coordinatewise `sqrt(n)` loss.  No Lean, Lake, LSP, axiom audit, commit,
+or push has been run in this continuation.
+
+## Per-block anchor amplification
+
+`FiniteIndependentPairEventAmplification.lean` now retains a product of
+varying conditional failure charges, `∏ i, q_i`, for a finite family of
+environment-dependent fibre events.  The anchor-block adaptive-minor tail
+uses this stronger result, allowing different selected rows, determinant
+floors, and compact fibre charges across pairwise-disjoint blocks.
+
+The common-environment complement remains explicit and is not claimed small;
+proving its high-probability nondegeneracy is still the analytic tail gap.
+Only static hygiene was run for these edits, per the active skip-verification
+instruction.
+
+`AdaptiveCompactEventTail.lean` additionally turns any measurable pointwise
+positive minor event into a compact uniform-margin certificate, with only an
+arbitrary positive regularization slack added to its complement charge.  The
+remaining task is therefore quantitative measurability/nondegeneracy of the
+common environment, not another compactness construction.  This file also
+has static hygiene only.
+
+## Frozen Taylor Gaussian-chord reference bridge
+
+`InitializationFrozenHiddenTaylorFiberGaussianChordActualComparison.lean`
+and `InitializationFrozenHiddenTaylorFiberGaussianChordReferenceTail.lean`
+now connect the literal frozen Taylor features to the existing compactified
+Gaussian-chord reference tail.  On the factorial-Cauchy event and outside the
+existing literal reference tail, the frozen sine and cosine five-test fibre
+means are close to the normalized population reference.  Intersecting with
+the existing simultaneous Hoeffding event gives the corresponding literal
+empirical covariance entry bounds.
+
+The module also rescales these bounds into the existing
+`finiteFiveMatrixEntrywiseClose` neighborhood of the unnormalized reference,
+so the standard finite determinant-stability result can be applied directly.
+It selects mesh resolution, deviation, energy cutoff, finite covariance
+tolerance, and Taylor degree inside arbitrary positive reference radii.  The
+factorial/reference failure bound is exported in both real and ENNReal form,
+allowing direct use of the prior finite-covariance union theorem.
+
+This is not a concrete first-hitting certificate: it does not prove the
+manuscript's compact chart determinant/singular margin, make the complete
+failure ledger small at the required logarithmic rates, establish the
+target/parametrix estimates, or supply stopped-region trajectory conditions.
+No Lean/Lake/LSP verification or axiom audit was run for these additions under
+the active skip-verification instruction; only static source hygiene was
+performed.
+
 ## Exact width-normalized centered target-test tail
 
 `TargetCenteredBasisRepresentative.lean` now records that the common two-target
