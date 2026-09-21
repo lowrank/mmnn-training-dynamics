@@ -2,6 +2,7 @@ import MMNNTrain.FiniteSourceRidgeQuadraticMeasurability
 import MMNNTrain.InitializationActualStrictComplementRidgeEnergyGlobalTail
 import MMNNTrain.InitializationPostKickStrictReferenceCandidateProjectedEnergyTail
 import MMNNTrain.InitializationFrozenHighScalarContinuity
+import Mathlib.MeasureTheory.Measure.SeparableMeasure
 
 /-!
 The global strict-complement ridge-energy tail for the literal frozen-high
@@ -21,6 +22,21 @@ open scoped ENNReal
 
 noncomputable section
 
+private instance : IsFiniteMeasure normalizedIntervalMeasure :=
+  ⟨by rw [normalizedIntervalMeasure_univ]; norm_num⟩
+
+private instance : Fact (1 ≤ (2 : ℝ≥0∞)) := ⟨by norm_num⟩
+
+private instance : Fact ((2 : ℝ≥0∞) ≠ ∞) := ⟨by norm_num⟩
+
+private instance : MeasurableSpace (Lp ℝ 2 normalizedIntervalMeasure) :=
+  borel (Lp ℝ 2 normalizedIntervalMeasure)
+
+private instance : BorelSpace (Lp ℝ 2 normalizedIntervalMeasure) := ⟨rfl⟩
+
+private instance : SecondCountableTopology (Lp ℝ 2 normalizedIntervalMeasure) := by
+  infer_instance
+
 /-- The exposed frozen-high candidate's covariance-resolvent energy is Borel
 in the environment/high pair and strict-complement source input. -/
 theorem measurable_initializationPostFirstKickStrictReferenceCandidate_covarianceResolventEnergy
@@ -36,12 +52,19 @@ theorem measurable_initializationPostFirstKickStrictReferenceCandidate_covarianc
             p.2))
         (initializationPostFirstKickStrictReferenceCandidateFeatureMap target eta p.1.1 p.1.2
           p.2)) := by
-  apply measurable_uncurry_finiteRankCovarianceResolvent_rangeEnergy
-    (fun eh ↦ initializationPostFirstKickStrictReferenceCandidateFeatureMap target eta eh.1 eh.2)
-    hmu
+  let T : NonAmplitudeEnvironment n r × InitialAmplitudeEuclideanSpace n →
+      InitialAmplitudeEuclideanSpace n →L[ℝ] Lp ℝ 2 normalizedIntervalMeasure :=
+    fun eh ↦ initializationPostFirstKickStrictReferenceCandidateFeatureMap target eta eh.1 eh.2
+  change Measurable (fun p :
+      (NonAmplitudeEnvironment n r × InitialAmplitudeEuclideanSpace n) ×
+        InitialAmplitudeEuclideanSpace n ↦
+      inner ℝ (finiteRankCovarianceResolvent (T p.1) mu hmu (T p.1 p.2))
+        (T p.1 p.2))
+  refine measurable_uncurry_finiteRankCovarianceResolvent_rangeEnergy T hmu ?_
   intro k
-  exact measurable_initializationPostFirstKickStrictReferenceCandidateFeatureMap_apply
-    target eta (EuclideanSpace.basisFun (Fin n) ℝ k)
+  simpa only [T] using
+    measurable_initializationPostFirstKickStrictReferenceCandidateFeatureMap_apply
+      target eta (EuclideanSpace.basisFun (Fin n) ℝ k)
 
 /-- The literal candidate now satisfies the global strict-complement
 covariance-resolvent energy tail.  The exponent is the exact uniform
@@ -52,6 +75,7 @@ theorem
     {mu : ℝ} (hmu : 0 < mu) (threshold : ℝ) :
     (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
       (initializationActualStrictComplementCovarianceResolventEnergyEvent
+        (M := M)
         (fun e high ↦
           initializationPostFirstKickStrictReferenceCandidateFeatureMap target eta e high)
         tau mu hmu threshold) ≤
