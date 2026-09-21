@@ -2,6 +2,7 @@ import MMNNTrain.InitializationDirectTaylorH10EuclideanGram
 import MMNNTrain.InitializationParametricTaylorMeasurability
 import MMNNTrain.InitializationTaylorSeriesMajorant
 import Mathlib.Algebra.Polynomial.Coeff
+import Mathlib.Analysis.Matrix.MeasurableSpace
 
 /-!
 Finite Taylor-coefficient formulas for the direct `H^10` Gram matrix.
@@ -17,13 +18,6 @@ namespace MMNNTrain
 open MeasureTheory
 
 noncomputable section
-
-private def matrixToPi {n : ℕ} : Matrix (Fin n) (Fin n) ℝ → Fin n → Fin n → ℝ :=
-  fun A k l ↦ A k l
-
-local instance matrixMeasurableSpace (n : ℕ) :
-    MeasurableSpace (Matrix (Fin n) (Fin n) ℝ) :=
-  MeasurableSpace.comap matrixToPi inferInstance
 
 private theorem normalizedIntervalH10JetOfContDiff_congr {f g : ℝ → ℝ}
     (hfg : f = g) (hf : ContDiff ℝ 10 f) (hg : ContDiff ℝ 10 g) :
@@ -278,7 +272,6 @@ theorem measurable_sourceInitialAmplitudeDirectTaylorH10JetEuclideanGramMatrix
     {n r : ℕ} (M : ℕ) :
       Measurable (fun e : NonAmplitudeEnvironment n r ↦
       sourceInitialAmplitudeDirectTaylorH10JetEuclideanGramMatrix e M) := by
-  rw [measurable_comap_iff]
   change Measurable (fun e : NonAmplitudeEnvironment n r ↦
     fun k : Fin n ↦ fun l : Fin n ↦
       sourceInitialAmplitudeDirectTaylorH10JetEuclideanGramMatrix e M k l)

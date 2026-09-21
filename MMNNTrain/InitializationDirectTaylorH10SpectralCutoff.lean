@@ -1,6 +1,7 @@
 import MMNNTrain.InitializationDirectTaylorH10GramMeasurability
 import MMNNTrain.FiniteMatrixGramSelector
 import Mathlib.Analysis.Matrix.Order
+import Mathlib.Analysis.Matrix.MeasurableSpace
 
 /-!
 Measurable strict spectral cutoff for the direct-Taylor `H^10` Gram.
@@ -37,7 +38,8 @@ theorem measurable_sourceDirectTaylorH10GramShift {n r : ℕ}
     (M : ℕ) (a : ℝ) :
     Measurable (fun e : NonAmplitudeEnvironment n r ↦ sourceDirectTaylorH10GramShift e M a) := by
   unfold sourceDirectTaylorH10GramShift
-  exact (measurable_sourceInitialAmplitudeDirectTaylorH10JetEuclideanGramMatrix M).sub
+  exact (measurable_sourceInitialAmplitudeDirectTaylorH10JetEuclideanGramMatrix
+    (n := n) (r := r) M).sub
     measurable_const
 
 /-- The continuous positive-part cutoff of the direct-Taylor `H^10` Gram. -/
@@ -54,15 +56,25 @@ theorem sourceDirectTaylorH10GramPositiveCutoff_eq_posPart {n r : ℕ}
     sourceDirectTaylorH10GramPositiveCutoff e M a =
       (sourceDirectTaylorH10GramShift e M a)⁺ := by
   unfold sourceDirectTaylorH10GramPositiveCutoff
-  rw [add_comm, CFC.abs_add_self (sourceDirectTaylorH10GramShift_isHermitian e M a)]
-  simp [smul_smul]
+  calc
+    (1 / 2 : ℝ) •
+        (sourceDirectTaylorH10GramShift e M a +
+          CFC.abs (sourceDirectTaylorH10GramShift e M a)) =
+        (1 / 2 : ℝ) •
+          (CFC.abs (sourceDirectTaylorH10GramShift e M a) +
+            sourceDirectTaylorH10GramShift e M a) := by rw [add_comm]
+    _ = (sourceDirectTaylorH10GramShift e M a)⁺ := by
+      rw [CFC.abs_add_self (sourceDirectTaylorH10GramShift e M a)
+        (sourceDirectTaylorH10GramShift_isHermitian e M a)]
+      module
 
 /-- The continuous direct-Taylor `H^10` cutoff is positive semidefinite. -/
 theorem sourceDirectTaylorH10GramPositiveCutoff_posSemidef {n r : ℕ}
     (e : NonAmplitudeEnvironment n r) (M : ℕ) (a : ℝ) :
     Matrix.PosSemidef (sourceDirectTaylorH10GramPositiveCutoff e M a) := by
   rw [sourceDirectTaylorH10GramPositiveCutoff_eq_posPart]
-  exact (CFC.posPart_nonneg _).posSemidef
+  exact Matrix.nonneg_iff_posSemidef.mp <|
+    CFC.posPart_nonneg (sourceDirectTaylorH10GramShift e M a)
 
 /-- The shifted direct-Taylor smooth-core Gram is bounded above by its
 continuous positive cutoff. -/
@@ -79,10 +91,10 @@ theorem sourceDirectTaylorH10GramShift_mul_positiveCutoff_eq_sq {n r : ℕ}
     sourceDirectTaylorH10GramShift e M a * sourceDirectTaylorH10GramPositiveCutoff e M a =
       sourceDirectTaylorH10GramPositiveCutoff e M a *
         sourceDirectTaylorH10GramPositiveCutoff e M a := by
-  rw [sourceDirectTaylorH10GramPositiveCutoff_eq_posPart,
-    ← CFC.posPart_sub_negPart (sourceDirectTaylorH10GramShift e M a)
+  rw [sourceDirectTaylorH10GramPositiveCutoff_eq_posPart]
+  nth_rw 1 [← CFC.posPart_sub_negPart (sourceDirectTaylorH10GramShift e M a)
       (sourceDirectTaylorH10GramShift_isHermitian e M a)]
-  simp [sub_mul]
+  simp only [sub_mul, CFC.negPart_mul_posPart, sub_zero]
 
 /-- The continuous direct-Taylor cutoff is positive as a Euclidean operator. -/
 theorem sourceDirectTaylorH10GramPositiveCutoff_toEuclideanLin_isPositive {n r : ℕ}
@@ -120,10 +132,13 @@ theorem sourceDirectTaylorH10Gram_apply_eq_shift_add {n r : ℕ}
   have hmatrix : sourceInitialAmplitudeDirectTaylorH10JetEuclideanGramMatrix e M =
       sourceDirectTaylorH10GramShift e M a + a • 1 := by
     unfold sourceDirectTaylorH10GramShift
-    exact sub_add_cancel _ _
+    exact (sub_add_cancel
+      (sourceInitialAmplitudeDirectTaylorH10JetEuclideanGramMatrix e M)
+      (a • (1 : Matrix (Fin n) (Fin n) ℝ))).symm
   rw [sourceInitialAmplitudeDirectTaylorH10JetEuclideanGram_eq_matrix_toEuclideanLin]
   have hlinear := congrArg (Matrix.toEuclideanLin (m := Fin n) (n := Fin n) (𝕜 := ℝ)) hmatrix
-  simpa only [map_add, map_smul, Matrix.toLpLin_one, LinearMap.id_apply, one_smul] using
+  simpa only [map_add, map_smul, LinearMap.add_apply, Matrix.toLpLin_one, LinearMap.id_apply,
+    LinearMap.smul_apply, one_smul] using
     congrArg (fun T : Module.End ℝ (InitialAmplitudeEuclideanSpace n) ↦ T x) hlinear
 
 /-- Every vector in the positive-cutoff range has the direct `H^10` Gram
@@ -143,8 +158,7 @@ theorem sourceDirectTaylorH10Gram_quadratic_lower_onPositiveCutoffRange {n r : �
   have hpositive : 0 ≤ inner ℝ
       ((sourceDirectTaylorH10GramPositiveCutoff e M a).toEuclideanLin x) x := by
     simpa using
-      (sourceDirectTaylorH10GramPositiveCutoff_toEuclideanLin_isPositive e M a)
-        .re_inner_nonneg_right x
+      ((sourceDirectTaylorH10GramPositiveCutoff_toEuclideanLin_isPositive e M a).re_inner_nonneg_left x)
   rw [sourceDirectTaylorH10Gram_apply_eq_shift_add e M a x, hshift_cutoff,
     inner_add_left, real_inner_smul_left, real_inner_self_eq_norm_sq]
   nlinarith
@@ -169,8 +183,7 @@ theorem sq_norm_sourceDirectTaylorH10Compression_le_onPositiveCutoffRange_orthog
       ((sourceDirectTaylorH10GramPositiveCutoff e M a -
         sourceDirectTaylorH10GramShift e M a).toEuclideanLin x) x := by
     simpa using
-      (sourceDirectTaylorH10GramPositiveCutoff_subShift_toEuclideanLin_isPositive e M a)
-        .re_inner_nonneg_right x
+      ((sourceDirectTaylorH10GramPositiveCutoff_subShift_toEuclideanLin_isPositive e M a).re_inner_nonneg_left x)
   have hshift_nonpos :
       inner ℝ ((sourceDirectTaylorH10GramShift e M a).toEuclideanLin x) x ≤ 0 := by
     have hnonneg :
@@ -192,7 +205,9 @@ theorem measurable_sourceDirectTaylorH10GramPositiveCutoff {n r : ℕ}
   let H : NonAmplitudeEnvironment n r → Matrix (Fin n) (Fin n) ℝ :=
     fun e ↦ sourceDirectTaylorH10GramShift e M a
   have hH : Measurable H := measurable_sourceDirectTaylorH10GramShift M a
-  exact measurable_const.smul (hH.add (CFC.continuous_abs.measurable.comp hH))
+  exact
+    (measurable_const : Measurable (fun _ : NonAmplitudeEnvironment n r ↦ (1 / 2 : ℝ))).smul
+      (hH.add (CFC.continuous_abs.measurable.comp hH))
 
 /-- A measurable matrix representative of the orthogonal projector onto the
 range of the direct-Taylor smooth-core positive cutoff. -/
@@ -215,8 +230,8 @@ onto the continuous cutoff range. -/
 theorem sourceDirectTaylorH10GramPositiveCutoffProjection_toEuclideanLin_eq
     {n r : ℕ} (e : NonAmplitudeEnvironment n r) (M : ℕ) (a : ℝ) :
     (sourceDirectTaylorH10GramPositiveCutoffProjectionMatrix e M a).toEuclideanLin =
-      (LinearMap.range (sourceDirectTaylorH10GramPositiveCutoff e M a).toEuclideanLin)
-        .starProjection := by
+      (LinearMap.range
+        (sourceDirectTaylorH10GramPositiveCutoff e M a).toEuclideanLin).starProjection := by
   unfold sourceDirectTaylorH10GramPositiveCutoffProjectionMatrix
   exact finiteMatrixGramProjector_toEuclideanLin_eq_starProjection n n _
 
@@ -266,15 +281,15 @@ theorem sourceDirectTaylorH10StrictHighProjection_add_complement_apply
     (sourceDirectTaylorH10StrictHighProjectionMatrix e M tau).toEuclideanLin x +
       (sourceDirectTaylorH10StrictHighComplementMatrix e M tau).toEuclideanLin x = x := by
   rw [sourceDirectTaylorH10StrictHighComplementMatrix, map_sub, Matrix.toLpLin_one,
-    LinearMap.id_apply]
+    LinearMap.sub_apply, LinearMap.id_apply]
   abel
 
 /-- The direct-Taylor `H^10` high and complementary images are orthogonal. -/
 theorem inner_sourceDirectTaylorH10StrictHighProjection_complement_apply_eq_zero
     {n r : ℕ} (e : NonAmplitudeEnvironment n r) (M : ℕ) (tau : ℝ)
     (x y : InitialAmplitudeEuclideanSpace n) :
-    inner ℝ (sourceDirectTaylorH10StrictHighProjectionMatrix e M tau).toEuclideanLin x
-      (sourceDirectTaylorH10StrictHighComplementMatrix e M tau).toEuclideanLin y = 0 := by
+    inner ℝ ((sourceDirectTaylorH10StrictHighProjectionMatrix e M tau).toEuclideanLin x)
+      ((sourceDirectTaylorH10StrictHighComplementMatrix e M tau).toEuclideanLin y) = 0 := by
   let K : Submodule ℝ (InitialAmplitudeEuclideanSpace n) := LinearMap.range
     (sourceDirectTaylorH10GramPositiveCutoff e M (tau ^ 2)).toEuclideanLin
   let _ : CompleteSpace K := FiniteDimensional.complete ℝ K
@@ -283,15 +298,15 @@ theorem inner_sourceDirectTaylorH10StrictHighProjection_complement_apply_eq_zero
     exact Submodule.starProjection_apply_mem _ _
   have hcomplement :
       (sourceDirectTaylorH10StrictHighComplementMatrix e M tau).toEuclideanLin y ∈ Kᗮ := by
-    rw [sourceDirectTaylorH10StrictHighComplementMatrix]
-    change (LinearMap.id -
-      (sourceDirectTaylorH10StrictHighProjectionMatrix e M tau).toEuclideanLin) y ∈ Kᗮ
-    have hprojection : (sourceDirectTaylorH10StrictHighProjectionMatrix e M tau).toEuclideanLin =
-        K.starProjection := by
+    rw [sourceDirectTaylorH10StrictHighComplementMatrix, map_sub, Matrix.toLpLin_one,
+      LinearMap.sub_apply, LinearMap.id_apply]
+    have hprojection :
+        (sourceDirectTaylorH10StrictHighProjectionMatrix e M tau).toEuclideanLin =
+          K.starProjection := by
       simpa only [K] using
         (sourceDirectTaylorH10StrictHighProjectionMatrix_toEuclideanLin_eq e M tau)
-    simpa only [LinearMap.sub_apply, LinearMap.id_apply, hprojection] using
-      (Submodule.sub_starProjection_mem_orthogonal (K := K) y)
+    rw [hprojection]
+    exact Submodule.sub_starProjection_mem_orthogonal (K := K) y
   exact Submodule.inner_right_of_mem_orthogonal hhigh hcomplement
 
 /-- The strict-high direct-Taylor `H^10` projector has exactly the continuous
@@ -324,9 +339,8 @@ complementary projection of the strict high range. -/
 theorem sourceDirectTaylorH10StrictHighComplementMatrix_toEuclideanLin_eq
     {n r : ℕ} (e : NonAmplitudeEnvironment n r) (M : ℕ) (tau : ℝ) :
     (sourceDirectTaylorH10StrictHighComplementMatrix e M tau).toEuclideanLin =
-      LinearMap.id - (LinearMap.range
-        (sourceDirectTaylorH10GramPositiveCutoff e M (tau ^ 2)).toEuclideanLin)
-          .starProjection.toLinearMap := by
+      LinearMap.id - ((LinearMap.range
+        (sourceDirectTaylorH10GramPositiveCutoff e M (tau ^ 2)).toEuclideanLin).starProjection.toLinearMap) := by
   rw [sourceDirectTaylorH10StrictHighComplementMatrix, map_sub, Matrix.toLpLin_one,
     sourceDirectTaylorH10StrictHighProjectionMatrix_toEuclideanLin_eq]
 
@@ -344,8 +358,11 @@ theorem norm_sourceDirectTaylorH10StrictHighComplement_apply_le
         K.starProjection := by
     simpa only [K] using
       (sourceDirectTaylorH10StrictHighProjectionMatrix_toEuclideanLin_eq e M tau)
-  simpa only [sourceDirectTaylorH10StrictHighComplementMatrix, map_sub,
-    Matrix.toLpLin_one, LinearMap.id_apply, hprojection] using norm_sub_starProjection_le K x
+  rw [sourceDirectTaylorH10StrictHighComplementMatrix, map_sub, Matrix.toLpLin_one,
+    LinearMap.sub_apply, LinearMap.id_apply, hprojection]
+  change ‖x - K.starProjection x‖ ≤ ‖x‖
+  simpa only [Submodule.starProjection_orthogonal, sub_apply,
+    ContinuousLinearMap.id_apply] using Kᗮ.norm_starProjection_apply_le x
 
 /-- The direct-Taylor smooth-core compression has the weak threshold upper
 bound on the measurable strict-high complement. -/
@@ -367,9 +384,10 @@ theorem sq_norm_sourceDirectTaylorH10Compression_strictHighComplement_upper
     simpa only [K] using
       (sourceDirectTaylorH10StrictHighProjectionMatrix_toEuclideanLin_eq e M tau)
   change (sourceDirectTaylorH10StrictHighComplementMatrix e M tau).toEuclideanLin x ∈ Kᗮ
-  simpa only [sourceDirectTaylorH10StrictHighComplementMatrix, map_sub,
-    Matrix.toLpLin_one, LinearMap.id_apply, hprojection] using
-    (Submodule.sub_starProjection_mem_orthogonal (K := K) x)
+  rw [sourceDirectTaylorH10StrictHighComplementMatrix, map_sub, Matrix.toLpLin_one,
+    LinearMap.sub_apply, LinearMap.id_apply, hprojection]
+  change x - K.starProjection x ∈ Kᗮ
+  exact Submodule.sub_starProjection_mem_orthogonal (K := K) x
 
 /-- With a nonnegative threshold, the squared strict-complement estimate is
 the corresponding ordinary `H^10` norm contraction. -/

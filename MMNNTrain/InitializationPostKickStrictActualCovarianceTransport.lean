@@ -36,7 +36,7 @@ theorem initializationPostKickCovariance_lower_on_target_of_referenceDet_event_a
     (hrow : ∀ k : Fin n, ∑ i, |(decodeInitialization z).1.outerWeight k i| ≤ L)
     (f : Lp ℝ 2 normalizedIntervalMeasure) (hf : f ∈ target.targetL2Subspace) :
     (d / ((1 + target.centeredTargetL2Energy) * max 1 target.centeredTargetL2Energy) -
-        2 * (Real.sqrt (r : ℝ) * |expansion| * (2 * H * (D + H))) -
+        2 * (L * (Real.sqrt (r : ℝ) * |expansion| * (2 * H * (D + H)))) -
         2 * (L * (Real.sqrt (r : ℝ) * |expansion| * (2 * E * (D + 2 * H + E))))) *
         ‖f‖ ^ 2 ≤
       inner ℝ (initializationPostFirstKickOutputFeatureCovariance target
@@ -49,7 +49,7 @@ theorem initializationPostKickCovariance_lower_on_target_of_referenceDet_event_a
     target.initializationPostFirstKickStrictFrozenHighCovariance_lower_on_target_of_zeroStep_det_and_sourceL2
       hn (nonAmplitudeEnvironmentTuple n r z)
       (initializationActualStrictEnvironmentHigh (n := n) (r := r) M tau z).2
-      expansion D H hd hdetLift hD hH f hf
+      expansion D H L hd hdetLift hD hH hL hrow f hf
   have hcomparison :=
     initializationPostKickCovariance_etaKick_sub_frozenHigh_le_of_sourceL2_bounds
       target hn tau expansion z D H E L hD hH hE hL hrow
@@ -59,7 +59,7 @@ theorem initializationPostKickCovariance_lower_on_target_of_referenceDet_event_a
       (initializationActualStrictEnvironmentHigh (n := n) (r := r) M tau z).2)
     (initializationPostFirstKickOutputFeatureCovariance target (etaKick n r expansion) z)
     (d / ((1 + target.centeredTargetL2Energy) * max 1 target.centeredTargetL2Energy) -
-      2 * (Real.sqrt (r : ℝ) * |expansion| * (2 * H * (D + H))))
+      2 * (L * (Real.sqrt (r : ℝ) * |expansion| * (2 * H * (D + H)))))
     (2 * (L * (Real.sqrt (r : ℝ) * |expansion| * (2 * E * (D + 2 * H + E))))) f
   · exact hfrozen
   · rw [norm_sub_rev]

@@ -103,11 +103,14 @@ bound for the perturbed candidate matrix itself. -/
 theorem initializationPostFirstKickStrictFrozenHighCovariance_lower_on_target_of_zeroStep_det
     (target : RealTrigPolynomial) {n r : ℕ} (hn : n ≠ 0) (eta : ℝ)
     (e : NonAmplitudeEnvironment n r) (high : InitialAmplitudeEuclideanSpace n)
-    {d E : ℝ} (hd : 0 ≤ d)
+    {d E L : ℝ} (hd : 0 ≤ d)
     (hdet : d ≤
       (target.initializationOuterFeatureMatrixFiberTargetBasisTestActualGramMatrix n r
         (nonAmplitudeEnvironmentLift n r e)).det)
     (hE : 0 ≤ E)
+    (hL : 0 ≤ L)
+    (hrow : ∀ k : Fin n, ∑ i, |(decodeInitialization
+      (initializationPostFirstKickStrictFrozenHighSample e high)).1.outerWeight k i| ≤ L)
     (hmovement : ∀ i x,
       |hiddenCoordinate
           (decodeInitialization (initializationPostFirstKickStrictFrozenHighSample e high)).1
@@ -117,7 +120,7 @@ theorem initializationPostFirstKickStrictFrozenHighCovariance_lower_on_target_of
           (decodeInitialization
             (initializationPostFirstKickStrictFrozenHighSample e high)).2 i x| ≤ E)
     (f : Lp ℝ 2 normalizedIntervalMeasure) (hf : f ∈ target.targetL2Subspace) :
-    (d / ((1 + target.centeredTargetL2Energy) * max 1 target.centeredTargetL2Energy) - 2 * E) *
+    (d / ((1 + target.centeredTargetL2Energy) * max 1 target.centeredTargetL2Energy) - 2 * (L * E)) *
         ‖f‖ ^ 2 ≤
       inner ℝ
         (initializationPostFirstKickStrictFrozenHighOutputFeatureCovariance target eta e high f)
@@ -134,29 +137,34 @@ theorem initializationPostFirstKickStrictFrozenHighCovariance_lower_on_target_of
   have hfeature (k : Fin n) :
       ‖outerFeatureL2 (decodeInitialization frozen).1 (decodeInitialization frozen).2 k -
         outerFeatureL2 (decodeInitialization frozen).1
-          (initializationPostFirstKickStrictFrozenHighParameters target eta e high) k‖ ≤ E := by
+          (initializationPostFirstKickStrictFrozenHighParameters target eta e high) k‖ ≤ L * E := by
     rw [norm_sub_rev]
-    exact norm_sub_outerFeatureL2_le_of_uniform_hiddenCoordinate_parameter_difference
+    exact (norm_sub_outerFeatureL2_le_of_uniform_hiddenCoordinate_parameter_difference
       (decodeInitialization frozen).1 (decodeInitialization frozen).2
       (initializationPostFirstKickStrictFrozenHighParameters target eta e high) k E hE
-      (by simpa only [frozen] using hmovement)
+      (by simpa only [frozen] using hmovement)).trans
+      (mul_le_mul_of_nonneg_right (hrow k) hE)
   have hperturb :
       ‖initializationPostFirstKickStrictFrozenHighOutputFeatureCovariance target 0 e high -
           initializationPostFirstKickStrictFrozenHighOutputFeatureCovariance target eta e high‖ ≤
-        2 * E := by
-    change ‖normalizedOutputFeatureCovariance (decodeInitialization frozen).1
-        (decodeInitialization frozen).2 - normalizedOutputFeatureCovariance
-          (decodeInitialization frozen).1
-          (initializationPostFirstKickStrictFrozenHighParameters target eta e high)‖ ≤ 2 * E
+        2 * (L * E) := by
+    have hnonamplitude : nonAmplitudeEnvironmentTuple n r frozen = e := by
+      dsimp only [frozen]
+      exact nonAmplitudeEnvironmentTuple_postFirstKickStrictFrozenHighSample e high
+    rw [initializationPostFirstKickStrictFrozenHighOutputFeatureCovariance_zero_eq_source
+      target hn e high, ← hnonamplitude]
+    rw [sourceInitialAmplitudeOutputL2HilbertEuclideanCovariance_eq_normalizedOutputFeatureCovariance_of_initialization
+      hn frozen]
     apply opNorm_normalizedOutputFeatureCovariance_sub_le hn
       (decodeInitialization frozen).1 (decodeInitialization frozen).2
-      (initializationPostFirstKickStrictFrozenHighParameters target eta e high) E hE
+      (initializationPostFirstKickStrictFrozenHighParameters target eta e high) (L * E)
+      (mul_nonneg hL hE)
     exact hfeature
   exact quadratic_lower_at_vector_sub_opNorm
     (initializationPostFirstKickStrictFrozenHighOutputFeatureCovariance target 0 e high)
     (initializationPostFirstKickStrictFrozenHighOutputFeatureCovariance target eta e high)
     (d / ((1 + target.centeredTargetL2Energy) * max 1 target.centeredTargetL2Energy))
-    (2 * E) f hzeroLower hperturb
+    (2 * (L * E)) f hzeroLower hperturb
 
 /-- The source-radius version of the zero-step-to-first-kick target-margin
 transport.  Its only probabilistic input is a tail for the displayed high
@@ -164,15 +172,18 @@ source norm, which is already part of the strict high/complement ledger. -/
 theorem initializationPostFirstKickStrictFrozenHighCovariance_lower_on_target_of_zeroStep_det_and_sourceL2
     (target : RealTrigPolynomial) {n r : ℕ} (hn : n ≠ 0)
     (e : NonAmplitudeEnvironment n r) (high : InitialAmplitudeEuclideanSpace n)
-    (expansion D H : ℝ) {d : ℝ} (hd : 0 ≤ d)
+    (expansion D H L : ℝ) {d : ℝ} (hd : 0 ≤ d)
     (hdet : d ≤
       (target.initializationOuterFeatureMatrixFiberTargetBasisTestActualGramMatrix n r
         (nonAmplitudeEnvironmentLift n r e)).det)
     (hD : ‖initialResidualOffsetL2 e target.eval target.continuous_eval‖ ≤ D)
     (hH : ‖sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap e high‖ ≤ H)
+    (hL : 0 ≤ L)
+    (hrow : ∀ k : Fin n, ∑ i, |(decodeInitialization
+      (initializationPostFirstKickStrictFrozenHighSample e high)).1.outerWeight k i| ≤ L)
     (f : Lp ℝ 2 normalizedIntervalMeasure) (hf : f ∈ target.targetL2Subspace) :
     (d / ((1 + target.centeredTargetL2Energy) * max 1 target.centeredTargetL2Energy) -
-        2 * (Real.sqrt (r : ℝ) * |expansion| * (2 * H * (D + H)))) * ‖f‖ ^ 2 ≤
+        2 * (L * (Real.sqrt (r : ℝ) * |expansion| * (2 * H * (D + H))))) * ‖f‖ ^ 2 ≤
       inner ℝ
         (initializationPostFirstKickStrictFrozenHighOutputFeatureCovariance target
           (etaKick n r expansion) e high f) f := by
@@ -182,7 +193,10 @@ theorem initializationPostFirstKickStrictFrozenHighCovariance_lower_on_target_of
     have hHnonneg : 0 ≤ H := (norm_nonneg _).trans hH
     exact mul_nonneg
       (mul_nonneg (Real.sqrt_nonneg (r : ℝ)) (abs_nonneg expansion))
-      (mul_nonneg (mul_nonneg (by norm_num) hHnonneg) (add_nonneg hDnonneg hHnonneg))
+      (mul_nonneg (mul_nonneg (by norm_num) hHnonneg)
+        (add_nonneg hDnonneg hHnonneg))
+  · exact hL
+  · exact hrow
   · intro i x
     exact abs_hiddenCoordinate_etaKick_postFirstKickStrictFrozenHigh_sub_initial_le_of_sourceL2
       target hn e high expansion x i D H hD hH
