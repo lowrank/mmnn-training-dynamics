@@ -153,3 +153,20 @@ main theorem.
 Only the changed/dependency slices above were built.  No project-wide build
 was run.  The worktree remains mixed; only the files belonging to this
 milestone should be staged.
+
+## Anchor determinant tail transport
+
+- Added the measurable reassembly and conditional-population bridge for the
+  literal anchor Gram, including the exact centered remainder identity.
+- Added the determinant-stability and conditional complementary-row Hoeffding
+  transport, ending in
+  `measure_map_referenceCosineAdaptiveFiveRowMinorDetEvent_compl_le_of_anchor_det_lower`.
+- The endpoint transports a measurable conditional anchor determinant floor to
+  the adaptive five-row minor event and retains the explicit complementary-row
+  failure charge.  It does not manufacture the missing anchor-floor event or
+  its width-uniform probability.
+- Re-verified the complete dependency slice with:
+
+  `lake build MMNNTrain.InitializationReferenceCosineAnchorDeterminantAdaptiveTail`
+
+  under Lean 4.34.0-rc2; the build completed successfully (4121 cached jobs).
