@@ -145,7 +145,10 @@ theorem measure_envActual_normalCoordinateAtlasBox_le_of_coeff_det_trace
           n r M 5 target v (outerWeightNormalCoordinateTuple r a) z i
       calc
         |candidateScore| = |actualScore - (actualScore - candidateScore)| := by ring
-        _ ≤ |actualScore| + |actualScore - candidateScore| := abs_sub_le _ _
+        _ ≤ |actualScore - 0| + |0 - (actualScore - candidateScore)| :=
+          abs_sub_le _ _ _
+        _ = |actualScore| + |actualScore - candidateScore| := by
+          rw [sub_zero, zero_sub, abs_neg]
         _ ≤ t + ε :=
           add_le_add (by simpa only [a, actualScore] using hz k hk i)
             (by simpa only [a, actualScore, candidateScore] using hperturb z hzgood k i)
@@ -158,7 +161,7 @@ theorem measure_envActual_normalCoordinateAtlasBox_le_of_coeff_det_trace
   calc
     μ actual ≤ μ goodᶜ + μ candidate :=
       (measure_mono hsubset).trans (measure_union_le _ _)
-    _ ≤ μ goodᶜ + c := add_le_add_left hcandidate _
+    _ ≤ μ goodᶜ + c := add_le_add le_rfl hcandidate
     _ = (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
           (initializationFullEntryFactorialCauchyHiddenGoodEvent n r B A W H)ᶜ +
           (ENNReal.ofReal ((√(2 * Real.pi) * sigma)⁻¹) *

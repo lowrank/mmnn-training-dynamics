@@ -99,7 +99,8 @@ theorem spectral_chernoff_product_le_exp_eigenvalue_sum_of_half_domain
 eigenvalue sum whenever every spectral coordinate lies in the explicit
 half-domain. -/
 theorem sourceInitialHiddenQuadraticSpectralChernoffTail_le_exp_eigenvalue_sum_of_half_domain
-    {n r : ℕ} (spectral : HasSourceInitialHiddenQuadraticSpectralDiagonalization n r Q)
+    {n r : ℕ} (Q : Matrix (Fin n) (Fin n) ℝ)
+    (spectral : HasSourceInitialHiddenQuadraticSpectralDiagonalization n r Q)
     (threshold c : ℝ)
     (hdomain : ∀ k, 0 ≤ c * spectral.eigenvalue k * (1 / 3 : ℝ) ∧
       c * spectral.eigenvalue k * (1 / 3 : ℝ) ≤ 1 / 2) :
@@ -123,7 +124,8 @@ width-independent trace tail.  The sum-to-trace relation is an explicit input
 because the spectral-diagonalization record intentionally does not yet prove
 it for the literal quadratic majorant. -/
 theorem sourceInitialHiddenQuadraticSpectralChernoffTail_le_exp_trace_of_half_domain
-    {n r : ℕ} (spectral : HasSourceInitialHiddenQuadraticSpectralDiagonalization n r Q)
+    {n r : ℕ} (Q : Matrix (Fin n) (Fin n) ℝ)
+    (spectral : HasSourceInitialHiddenQuadraticSpectralDiagonalization n r Q)
     (threshold c traceBound : ℝ) (hc : 0 ≤ c)
     (hdomain : ∀ k, 0 ≤ c * spectral.eigenvalue k * (1 / 3 : ℝ) ∧
       c * spectral.eigenvalue k * (1 / 3 : ℝ) ≤ 1 / 2)
@@ -131,7 +133,7 @@ theorem sourceInitialHiddenQuadraticSpectralChernoffTail_le_exp_trace_of_half_do
     sourceInitialHiddenQuadraticSpectralChernoffTail spectral threshold c ≤
       Real.exp (-(c * threshold / 2) + c * traceBound / 3) := by
   apply (sourceInitialHiddenQuadraticSpectralChernoffTail_le_exp_eigenvalue_sum_of_half_domain
-    spectral threshold hdomain).trans
+    Q spectral threshold c hdomain).trans
   apply Real.exp_le_exp.mpr
   have hscaled := mul_le_mul_of_nonneg_left heigenvalue_sum hc
   nlinarith
