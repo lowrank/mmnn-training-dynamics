@@ -1,0 +1,314 @@
+import MMNNTrain.InitializationPostKickStrictReferenceComplementEnergyTail
+import MMNNTrain.InitializationFullEntryBounds
+
+/-!
+Full-entry bounds for the elementary terms of the strict-reference ridge
+ledger.
+
+The target resolvent energy, strict-high source field, frozen complementary
+energy, and adaptive feature-map error require the substantive entry analysis.
+The initial output bias and the two output-block corrections do not.  This
+file records their direct deterministic full-entry bounds once, so a later
+probability ledger need not rederive elementary residual-integral estimates.
+-/
+
+namespace MMNNTrain
+
+open MeasureTheory
+
+noncomputable section
+
+/-- On full entry, the initial output-bias field in the canonical half-ridge
+ledger is bounded by its ordinary output-bias threshold. -/
+theorem fullEntryEvent_norm_initialOutputBias_oneL2_le
+    {n r : ℕ} (B A W H : ℝ) (hB : 0 ≤ B)
+    (z : InitializationCoordinate n r → ℝ)
+    (hz : z ∈ fullEntryEvent n r B A W H) :
+    ‖(decodeInitialization z).2.outputBias • RealTrigPolynomial.oneL2‖ ≤ B := by
+  have houtput := fullEntryEvent_decoded_outputBlock_bounds B A W H z hz
+  rw [norm_smul, Real.norm_eq_abs]
+  calc
+    |(decodeInitialization z).2.outputBias| * ‖RealTrigPolynomial.oneL2‖ ≤
+        B * ‖RealTrigPolynomial.oneL2‖ :=
+      mul_le_mul_of_nonneg_right houtput.1 (norm_nonneg _)
+    _ ≤ B * 1 := mul_le_mul_of_nonneg_left RealTrigPolynomial.norm_oneL2_le_one hB
+    _ = B := by ring
+
+/-- The output-bias correction after the first simultaneous population-gradient
+kick is at most the step size times the full-entry residual envelope. -/
+theorem fullEntryEvent_norm_initializationPostFirstKickOutputBiasCorrection_le
+    {n r : ℕ} (B A W H : ℝ) (hB : 0 ≤ B) (hA : 0 ≤ A)
+    (z : InitializationCoordinate n r → ℝ)
+    (hz : z ∈ fullEntryEvent n r B A W H)
+    (target : RealTrigPolynomial) (eta : ℝ) :
+    ‖initializationPostFirstKickOutputBiasCorrection target eta z‖ ≤
+      |eta| * (B + (n : ℝ) * A + target.coefficientSum) := by
+  let R : ℝ := B + (n : ℝ) * A + target.coefficientSum
+  have hR : 0 ≤ R := by
+    dsimp only [R]
+    exact add_nonneg (add_nonneg hB (mul_nonneg (by positivity) hA))
+      target.coefficientSum_nonneg
+  have hresidual (y : ℝ) :
+      |residual (decodeInitialization z).1 (decodeInitialization z).2 target.eval y| ≤ R := by
+    simpa only [R] using
+      fullEntryEvent_abs_decodedInitialization_residual_le B A W H hB hA z hz target y
+  have hintegral :
+      |∫ y, residual (decodeInitialization z).1 (decodeInitialization z).2 target.eval y
+        ∂normalizedIntervalMeasure| ≤ R :=
+    abs_integral_normalizedIntervalMeasure_le_of_abs_le hresidual
+  unfold initializationPostFirstKickOutputBiasCorrection
+  rw [norm_smul, Real.norm_eq_abs, abs_mul]
+  calc
+    |eta| * |∫ y, residual (decodeInitialization z).1 (decodeInitialization z).2 target.eval y
+        ∂normalizedIntervalMeasure| * ‖RealTrigPolynomial.oneL2‖ ≤
+        (|eta| * R) * ‖RealTrigPolynomial.oneL2‖ := by
+          exact mul_le_mul_of_nonneg_right
+            (mul_le_mul_of_nonneg_left hintegral (abs_nonneg _)) (norm_nonneg _)
+    _ ≤ (|eta| * R) * 1 :=
+      mul_le_mul_of_nonneg_left RealTrigPolynomial.norm_oneL2_le_one
+        (mul_nonneg (abs_nonneg _) hR)
+    _ = |eta| * R := by ring
+
+/-- The output-amplitude correction after the first simultaneous
+population-gradient kick is at most the step size times `n` copies of the
+same full-entry residual envelope. -/
+theorem fullEntryEvent_norm_initializationPostFirstKickOutputAmplitudeCorrection_le
+    {n r : ℕ} (B A W H : ℝ) (hB : 0 ≤ B) (hA : 0 ≤ A)
+    (z : InitializationCoordinate n r → ℝ)
+    (hz : z ∈ fullEntryEvent n r B A W H)
+    (target : RealTrigPolynomial) (eta : ℝ) :
+    ‖initializationPostFirstKickOutputAmplitudeCorrection target eta z‖ ≤
+      |eta| * ((n : ℝ) * (B + (n : ℝ) * A + target.coefficientSum)) := by
+  let R : ℝ := B + (n : ℝ) * A + target.coefficientSum
+  let updated := simultaneousStep (decodeInitialization z).2
+    (populationGradient (decodeInitialization z).1 (decodeInitialization z).2 target.eval) eta
+  have hR : 0 ≤ R := by
+    dsimp only [R]
+    exact add_nonneg (add_nonneg hB (mul_nonneg (by positivity) hA))
+      target.coefficientSum_nonneg
+  have hresidual (y : ℝ) :
+      |residual (decodeInitialization z).1 (decodeInitialization z).2 target.eval y| ≤ R := by
+    simpa only [R] using
+      fullEntryEvent_abs_decodedInitialization_residual_le B A W H hB hA z hz target y
+  have hcoefficient (k : Fin n) :
+      |∫ y, residual (decodeInitialization z).1 (decodeInitialization z).2 target.eval y *
+        outerFeature (decodeInitialization z).1 (decodeInitialization z).2 k y
+          ∂normalizedIntervalMeasure| ≤ R := by
+    apply abs_integral_normalizedIntervalMeasure_le_of_abs_le
+    intro y
+    rw [abs_mul]
+    calc
+      |residual (decodeInitialization z).1 (decodeInitialization z).2 target.eval y| *
+          |outerFeature (decodeInitialization z).1 (decodeInitialization z).2 k y| ≤ R * 1 :=
+        mul_le_mul (hresidual y)
+          (abs_outerFeature_le_one (decodeInitialization z).1 (decodeInitialization z).2 k y)
+          (abs_nonneg _) hR
+      _ = R := by ring
+  have hsynthesis :
+      ‖outerFeatureSynthesis (decodeInitialization z).1 updated (fun k =>
+        ∫ y, residual (decodeInitialization z).1 (decodeInitialization z).2 target.eval y *
+          outerFeature (decodeInitialization z).1 (decodeInitialization z).2 k y
+            ∂normalizedIntervalMeasure)‖ ≤ (n : ℝ) * R := by
+    calc
+      ‖outerFeatureSynthesis (decodeInitialization z).1 updated (fun k =>
+          ∫ y, residual (decodeInitialization z).1 (decodeInitialization z).2 target.eval y *
+            outerFeature (decodeInitialization z).1 (decodeInitialization z).2 k y
+              ∂normalizedIntervalMeasure)‖ ≤
+          ∑ k, |∫ y, residual (decodeInitialization z).1 (decodeInitialization z).2 target.eval y *
+            outerFeature (decodeInitialization z).1 (decodeInitialization z).2 k y
+              ∂normalizedIntervalMeasure| :=
+        norm_outerFeatureSynthesis_le_sum_abs (decodeInitialization z).1 updated _
+      _ ≤ ∑ _k : Fin n, R := Finset.sum_le_sum fun k _ => hcoefficient k
+      _ = (n : ℝ) * R := by
+        simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+  unfold initializationPostFirstKickOutputAmplitudeCorrection
+  change ‖eta • outerFeatureSynthesis (decodeInitialization z).1 updated (fun k =>
+    ∫ y, residual (decodeInitialization z).1 (decodeInitialization z).2 target.eval y *
+      outerFeature (decodeInitialization z).1 (decodeInitialization z).2 k y
+        ∂normalizedIntervalMeasure)‖ ≤ |eta| * ((n : ℝ) * R)
+  rw [norm_smul, Real.norm_eq_abs]
+  exact mul_le_mul_of_nonneg_left hsynthesis (abs_nonneg _)
+
+/-- The three elementary full-entry contributions to the canonical half-ridge
+ledger have one explicit squared scalar upper bound.  The remaining four
+ledger contributions are precisely the target ridge, frozen-complement
+ridge, strict-high, and adaptive feature-map-error terms. -/
+theorem fullEntryEvent_strictReferenceHalfRidgeLedger_ordinaryTerms_le
+    {n r : ℕ} (B A W H : ℝ) (hB : 0 ≤ B) (hA : 0 ≤ A)
+    (z : InitializationCoordinate n r → ℝ)
+    (hz : z ∈ fullEntryEvent n r B A W H)
+    (target : RealTrigPolynomial) (eta : ℝ) :
+    32 * ‖(decodeInitialization z).2.outputBias • RealTrigPolynomial.oneL2‖ ^ 2 +
+      8 * ‖initializationPostFirstKickOutputBiasCorrection target eta z‖ ^ 2 +
+        8 * ‖initializationPostFirstKickOutputAmplitudeCorrection target eta z‖ ^ 2 ≤
+      32 * B ^ 2 +
+        8 * (|eta| * (B + (n : ℝ) * A + target.coefficientSum)) ^ 2 +
+          8 * (|eta| * ((n : ℝ) * (B + (n : ℝ) * A + target.coefficientSum))) ^ 2 := by
+  have hbias := fullEntryEvent_norm_initialOutputBias_oneL2_le B A W H hB z hz
+  have hbiasCorrection :=
+    fullEntryEvent_norm_initializationPostFirstKickOutputBiasCorrection_le
+      B A W H hB hA z hz target eta
+  have hamplitudeCorrection :=
+    fullEntryEvent_norm_initializationPostFirstKickOutputAmplitudeCorrection_le
+      B A W H hB hA z hz target eta
+  have hR : 0 ≤ B + (n : ℝ) * A + target.coefficientSum :=
+    add_nonneg (add_nonneg hB (mul_nonneg (by positivity) hA))
+      target.coefficientSum_nonneg
+  have hbiasSq : ‖(decodeInitialization z).2.outputBias • RealTrigPolynomial.oneL2‖ ^ 2 ≤ B ^ 2 :=
+    (sq_le_sq₀ (norm_nonneg _) hB).mpr hbias
+  have hbiasCorrectionSq :
+      ‖initializationPostFirstKickOutputBiasCorrection target eta z‖ ^ 2 ≤
+        (|eta| * (B + (n : ℝ) * A + target.coefficientSum)) ^ 2 :=
+    (sq_le_sq₀ (norm_nonneg _) (mul_nonneg (abs_nonneg _) hR)).mpr hbiasCorrection
+  have hamplitudeCorrectionSq :
+      ‖initializationPostFirstKickOutputAmplitudeCorrection target eta z‖ ^ 2 ≤
+        (|eta| * ((n : ℝ) * (B + (n : ℝ) * A + target.coefficientSum))) ^ 2 :=
+    (sq_le_sq₀ (norm_nonneg _)
+      (mul_nonneg (abs_nonneg _) (mul_nonneg (by positivity) hR))).mpr
+      hamplitudeCorrection
+  nlinarith
+
+/-- On full entry, component bounds for the four non-elementary terms reduce
+the literal canonical half-ridge ledger to one scalar inequality.  This is
+the exact adapter for a future common good event: it needs only target ridge,
+frozen-complement ridge, strict-high, and adaptive-error estimates. -/
+theorem fullEntryEvent_initializationPostFirstKickStrictReferenceHalfRidgeLedger_le
+    {n r M : ℕ} {target : RealTrigPolynomial} {eta tau mu : ℝ} {hmu : 0 < mu}
+    {shell : Set (InitializationCoordinate n r → ℝ)} {dimensionBound covarianceError : ℝ}
+    (condition : InitializationPostFirstKickStrictReferenceCondition
+      target eta M tau mu hmu shell dimensionBound covarianceError)
+    (B A W H : ℝ) (hB : 0 ≤ B) (hA : 0 ≤ A)
+    (z : InitializationCoordinate n r → ℝ)
+    (hz : z ∈ fullEntryEvent n r B A W H)
+    (targetEnergy frozenEnergy strictHighBound errorBound : ℝ)
+    (htarget : mu * inner ℝ
+      (finiteRankCovarianceResolvent
+        (initializationPostFirstKickStrictReferenceFeatureMapAt condition z)
+        (mu / 2) (by linarith) target.evalL2) target.evalL2 ≤ targetEnergy)
+    (hfrozen : mu * inner ℝ
+      (finiteRankCovarianceResolvent
+        (initializationPostFirstKickStrictReferenceFeatureMapAt condition z)
+        (mu / 2) (by linarith)
+        (initializationPostFirstKickStrictReferenceComplementField condition z))
+        (initializationPostFirstKickStrictReferenceComplementField condition z) ≤ frozenEnergy)
+    (hstrictHighBound : 0 ≤ strictHighBound)
+    (hstrictHigh : ‖initializationPostFirstKickOutputStrictHighField target (M := M)
+      eta tau z‖ ≤ strictHighBound)
+    (herrorBound : 0 ≤ errorBound)
+    (herror : ‖initializationPostFirstKickStrictComplementFieldError condition z‖ ≤ errorBound) :
+    initializationPostFirstKickStrictReferenceHalfRidgeLedger condition z ≤
+      16 * targetEnergy + 8 * frozenEnergy + 16 * strictHighBound ^ 2 +
+        16 * errorBound ^ 2 + 32 * B ^ 2 +
+          8 * (|eta| * (B + (n : ℝ) * A + target.coefficientSum)) ^ 2 +
+            8 * (|eta| * ((n : ℝ) * (B + (n : ℝ) * A + target.coefficientSum))) ^ 2 := by
+  have hord := fullEntryEvent_strictReferenceHalfRidgeLedger_ordinaryTerms_le
+    B A W H hB hA z hz target eta
+  have hstrictHighSq : ‖initializationPostFirstKickOutputStrictHighField target (M := M)
+      eta tau z‖ ^ 2 ≤ strictHighBound ^ 2 :=
+    (sq_le_sq₀ (norm_nonneg _) hstrictHighBound).mpr hstrictHigh
+  have herrorSq : ‖initializationPostFirstKickStrictComplementFieldError condition z‖ ^ 2 ≤
+      errorBound ^ 2 :=
+    (sq_le_sq₀ (norm_nonneg _) herrorBound).mpr herror
+  unfold initializationPostFirstKickStrictReferenceHalfRidgeLedger
+  nlinarith
+
+/-- The common entry event needed for the canonical half-ridge ledger.  Its
+four non-elementary bounds are intentionally retained as named components so
+their probability charges can be supplied separately and then intersected
+without redoing the deterministic residual algebra. -/
+noncomputable def initializationPostFirstKickStrictReferenceHalfRidgeComponentEvent
+    {n r M : ℕ} {target : RealTrigPolynomial} {eta tau mu : ℝ} {hmu : 0 < mu}
+    {shell : Set (InitializationCoordinate n r → ℝ)} {dimensionBound covarianceError : ℝ}
+    (condition : InitializationPostFirstKickStrictReferenceCondition
+      target eta M tau mu hmu shell dimensionBound covarianceError)
+    (B A W H targetEnergy frozenEnergy strictHighBound errorBound : ℝ) :
+    Set (InitializationCoordinate n r → ℝ) :=
+  fullEntryEvent n r B A W H ∩
+    {z | mu * inner ℝ
+      (finiteRankCovarianceResolvent
+        (initializationPostFirstKickStrictReferenceFeatureMapAt condition z)
+        (mu / 2) (by linarith) target.evalL2) target.evalL2 ≤ targetEnergy} ∩
+      {z | mu * inner ℝ
+        (finiteRankCovarianceResolvent
+          (initializationPostFirstKickStrictReferenceFeatureMapAt condition z)
+          (mu / 2) (by linarith)
+          (initializationPostFirstKickStrictReferenceComplementField condition z))
+          (initializationPostFirstKickStrictReferenceComplementField condition z) ≤ frozenEnergy} ∩
+        {z | ‖initializationPostFirstKickOutputStrictHighField target (M := M) eta tau z‖ ≤
+          strictHighBound} ∩
+          {z | ‖initializationPostFirstKickStrictComplementFieldError condition z‖ ≤ errorBound}
+
+/-- A member of the named common component event is in the literal canonical
+half-ridge ledger event as soon as its displayed scalar sum fits the chosen
+budget. -/
+theorem mem_initializationPostFirstKickStrictReferenceHalfRidgeLedgerEvent_of_memComponentEvent
+    {n r M : ℕ} {target : RealTrigPolynomial} {eta tau mu zeta : ℝ} {hmu : 0 < mu}
+    {shell : Set (InitializationCoordinate n r → ℝ)} {dimensionBound covarianceError : ℝ}
+    (condition : InitializationPostFirstKickStrictReferenceCondition
+      target eta M tau mu hmu shell dimensionBound covarianceError)
+    (B A W H targetEnergy frozenEnergy strictHighBound errorBound : ℝ)
+    (hB : 0 ≤ B) (hA : 0 ≤ A)
+    (hbudget :
+      16 * targetEnergy + 8 * frozenEnergy + 16 * strictHighBound ^ 2 +
+        16 * errorBound ^ 2 + 32 * B ^ 2 +
+          8 * (|eta| * (B + (n : ℝ) * A + target.coefficientSum)) ^ 2 +
+            8 * (|eta| * ((n : ℝ) * (B + (n : ℝ) * A + target.coefficientSum))) ^ 2 ≤
+      zeta ^ 2 / 2)
+    {z : InitializationCoordinate n r → ℝ}
+    (hz : z ∈ initializationPostFirstKickStrictReferenceHalfRidgeComponentEvent
+      condition B A W H targetEnergy frozenEnergy strictHighBound errorBound) :
+    z ∈ initializationPostFirstKickStrictReferenceHalfRidgeLedgerEvent condition zeta := by
+  rcases hz with ⟨hentry, htarget, hfrozen, hstrictHigh, herror⟩
+  have hstrictHighBound : 0 ≤ strictHighBound := (norm_nonneg _).trans hstrictHigh
+  have herrorBound : 0 ≤ errorBound := (norm_nonneg _).trans herror
+  change initializationPostFirstKickStrictReferenceHalfRidgeLedger condition z ≤ zeta ^ 2 / 2
+  exact (fullEntryEvent_initializationPostFirstKickStrictReferenceHalfRidgeLedger_le
+    condition B A W H hB hA z hentry targetEnergy frozenEnergy strictHighBound errorBound
+    htarget hfrozen hstrictHighBound hstrictHigh herrorBound herror).trans hbudget
+
+/-- The complement-energy event already carrying the global conditional
+Gaussian Chernoff tail supplies the frozen-energy component of the common
+half-ridge ledger event.  This is a deterministic bridge; when the reference
+is the literal frozen-high candidate, the existing tail theorem can charge
+the excluded event directly. -/
+theorem mem_initializationPostFirstKickStrictReferenceHalfRidgeComponentEvent_of_not_frozenEnergy
+    {n r M : ℕ} {target : RealTrigPolynomial} {eta tau mu : ℝ} {hmu : 0 < mu}
+    {shell : Set (InitializationCoordinate n r → ℝ)} {dimensionBound covarianceError : ℝ}
+    (condition : InitializationPostFirstKickStrictReferenceCondition
+      target eta M tau mu hmu shell dimensionBound covarianceError)
+    (B A W H targetEnergy strictHighBound errorBound threshold : ℝ)
+    {z : InitializationCoordinate n r → ℝ}
+    (hentry : z ∈ fullEntryEvent n r B A W H)
+    (htarget : mu * inner ℝ
+      (finiteRankCovarianceResolvent
+        (initializationPostFirstKickStrictReferenceFeatureMapAt condition z)
+        (mu / 2) (by linarith) target.evalL2) target.evalL2 ≤ targetEnergy)
+    (hstrictHigh : ‖initializationPostFirstKickOutputStrictHighField target (M := M) eta tau z‖ ≤
+      strictHighBound)
+    (herror : ‖initializationPostFirstKickStrictComplementFieldError condition z‖ ≤ errorBound)
+    (hfrozen : z ∉ initializationPostFirstKickStrictReferenceComplementRidgeEnergyEvent
+      condition (mu / 2) (by linarith) threshold) :
+    z ∈ initializationPostFirstKickStrictReferenceHalfRidgeComponentEvent
+      condition B A W H targetEnergy (mu * threshold) strictHighBound errorBound := by
+  have hfrozen_lt : inner ℝ
+      (finiteRankCovarianceResolvent
+        (initializationPostFirstKickStrictReferenceFeatureMapAt condition z)
+        (mu / 2) (by linarith)
+        (initializationPostFirstKickStrictReferenceComplementField condition z))
+        (initializationPostFirstKickStrictReferenceComplementField condition z) < threshold := by
+    apply lt_of_not_ge
+    simpa only [initializationPostFirstKickStrictReferenceComplementRidgeEnergyEvent,
+      initializationPostFirstKickStrictReferenceFeatureMapAt] using hfrozen
+  have hfrozen_le : mu * inner ℝ
+      (finiteRankCovarianceResolvent
+        (initializationPostFirstKickStrictReferenceFeatureMapAt condition z)
+        (mu / 2) (by linarith)
+        (initializationPostFirstKickStrictReferenceComplementField condition z))
+        (initializationPostFirstKickStrictReferenceComplementField condition z) ≤
+      mu * threshold :=
+    mul_le_mul_of_nonneg_left hfrozen_lt.le hmu.le
+  exact ⟨hentry, htarget, hfrozen_le, hstrictHigh, herror⟩
+
+end
+
+end MMNNTrain
