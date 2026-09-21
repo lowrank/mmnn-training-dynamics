@@ -358,3 +358,14 @@ milestone should be staged.
   Lean 4.34.0-rc2 (4144 jobs).  The uniform comparison hypothesis is still an
   explicit input; the subsequent reference-tail event and compact determinant
   calibration remain separate obligations.
+
+## Simultaneous frozen covariance good event
+
+- Repaired the finite sine--cosine covariance good-event decoder.  The
+  initialized matrix measurability maps now use an explicit measurable
+  composition, the union-bound charge is parenthesized in `ENNReal`, and the
+  reassembled sample identity is used when decoding fibre entries.
+- The direct Lean check and scoped Lake build pass under Lean 4.34.0-rc2
+  (4192 jobs; warnings only).  This verifies the finite-test empirical-to-
+  fibre-mean event and its measure charge; it does not prove the compact
+  fifth-margin or the stopped-dynamics/ridge continuation.
