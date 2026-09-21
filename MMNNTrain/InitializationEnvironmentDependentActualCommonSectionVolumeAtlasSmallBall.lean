@@ -130,8 +130,12 @@ theorem measure_envActual_commonSectionVolumeAtlasBox_le_of_energy_bounds
         initializationEnvironmentDependentFrozenHiddenTaylorCandidateScoreFamilyWithCovectors
           n r M 5 target v (outerWeightNormalCoordinateTuple r a) z i
       calc
-        |candidateScore| = |actualScore - (actualScore - candidateScore)| := by ring
-        _ ≤ |actualScore| + |actualScore - candidateScore| := abs_sub_le _ _
+        |candidateScore| = |actualScore - (actualScore - candidateScore)| := by
+          congr 1
+          ring
+        _ ≤ |actualScore| + |actualScore - candidateScore| := by
+          simpa only [sub_zero, zero_sub, abs_neg] using
+            (abs_sub_le actualScore 0 (actualScore - candidateScore))
         _ ≤ t + ε :=
           add_le_add (by simpa only [a, actualScore] using hz.2 k hk i)
             (by simpa only [a, actualScore, candidateScore] using hperturb z hzgood k i)
@@ -144,7 +148,7 @@ theorem measure_envActual_commonSectionVolumeAtlasBox_le_of_energy_bounds
   calc
     μ actual ≤ μ goodᶜ + μ candidate :=
       (measure_mono hsubset).trans (measure_union_le _ _)
-    _ ≤ μ goodᶜ + c := add_le_add_left hcandidate _
+    _ ≤ μ goodᶜ + c := add_le_add_right hcandidate _
     _ = (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
           (initializationFullEntryFactorialCauchyHiddenGoodEvent n r B A W H)ᶜ +
           (ENNReal.ofReal ((√(2 * Real.pi) * sigma)⁻¹) *
@@ -225,7 +229,7 @@ theorem measure_sum_sq_le_add_preimage_compl_of_envActual_volumeAtlasBox
       · exact Or.inr ⟨hz, hzE⟩
       · exact Or.inl hzE
     _ ≤ μ Eᶜ + μ (S ∩ E) := measure_union_le _ _
-    _ ≤ μ Eᶜ + c := add_le_add_left hinter _
+    _ ≤ μ Eᶜ + c := add_le_add_right hinter _
 
 /-- The conditional selected-row detector specializes to the literal
 compactified chord score. -/
@@ -253,7 +257,6 @@ theorem measure_initialHiddenKickCompactifiedChordScore_sum_sq_inter_commonEnerg
       (initializationOutputAmplitudeVector n r z) (decodeInitialization z).1 x y i)
   · intro z a i
     exact initializationEnvironmentDependentActualScore_eq_compactifiedChordScore target x y a z i
-  · exact G
   · exact ht
   · exact hbox
 
@@ -285,7 +288,6 @@ theorem
       (initializationOutputAmplitudeVector n r z) (decodeInitialization z).1 x y i)
   · intro z a i
     exact initializationEnvironmentDependentActualScore_eq_compactifiedChordScore target x y a z i
-  · exact G
   · exact ht
   · exact hbox
 
@@ -374,7 +376,7 @@ theorem measure_initialHiddenKickCompactifiedChordScore_sum_sq_le_of_commonEnerg
         (by intro e i j; rfl)
         hcenter hA hW hH (add_nonneg hB target.coefficientSum_nonneg) (by norm_num)
         (fun z hz u _ ↦
-          fullEntryEvent_abs_initialResidualOffset_le_target_envelope B A W H z hz.1 target
+          fullEntryEvent_abs_initialResidualOffset_le_target_envelope B A W H z hz.1 target.eval
             (fun s ↦ by
               simpa only [Real.norm_eq_abs, RealTrigPolynomial.coefficientSum] using
                 target.norm_eval_le_coefficient_sum s) u)
@@ -420,7 +422,29 @@ theorem measure_initialHiddenKickCompactifiedChordScore_sum_sq_le_of_commonEnerg
               n r M z).fst)) ⁻¹' G)ᶜ +
         (ENNReal.ofReal (fullEntryGaussianFailureBudget n r B A W H +
           (∑' p : Fin r × {m : ℕ // 0 < m}, factorialCauchyThresholdTail p.2).toReal) + c) :=
-      add_le_add_left (add_le_add_right hgood c) _
+      calc
+        μ ((fun z ↦
+          (outerWeightMatrixEnvironmentTuple n r z,
+            (initializationOuterWeightMatrixEnvironmentHiddenTaylorProjectionPairFunctional
+              n r M z).fst)) ⁻¹' G)ᶜ + (μ goodᶜ + c) =
+            μ goodᶜ + (μ ((fun z ↦
+              (outerWeightMatrixEnvironmentTuple n r z,
+                (initializationOuterWeightMatrixEnvironmentHiddenTaylorProjectionPairFunctional
+                  n r M z).fst)) ⁻¹' G)ᶜ + c) := by ac_rfl
+        _ ≤ ENNReal.ofReal (fullEntryGaussianFailureBudget n r B A W H +
+            (∑' p : Fin r × {m : ℕ // 0 < m}, factorialCauchyThresholdTail p.2).toReal) +
+            (μ ((fun z ↦
+              (outerWeightMatrixEnvironmentTuple n r z,
+                (initializationOuterWeightMatrixEnvironmentHiddenTaylorProjectionPairFunctional
+                  n r M z).fst)) ⁻¹' G)ᶜ + c) := by
+          exact add_le_add_left hgood _
+        _ = μ ((fun z ↦
+          (outerWeightMatrixEnvironmentTuple n r z,
+            (initializationOuterWeightMatrixEnvironmentHiddenTaylorProjectionPairFunctional
+              n r M z).fst)) ⁻¹' G)ᶜ +
+            (ENNReal.ofReal (fullEntryGaussianFailureBudget n r B A W H +
+              (∑' p : Fin r × {m : ℕ // 0 < m}, factorialCauchyThresholdTail p.2).toReal) + c) := by
+          ac_rfl
     _ = μ ((fun z ↦
           (outerWeightMatrixEnvironmentTuple n r z,
             (initializationOuterWeightMatrixEnvironmentHiddenTaylorProjectionPairFunctional

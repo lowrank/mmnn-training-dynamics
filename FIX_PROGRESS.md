@@ -170,3 +170,17 @@ milestone should be staged.
   `lake build MMNNTrain.InitializationReferenceCosineAnchorDeterminantAdaptiveTail`
 
   under Lean 4.34.0-rc2; the build completed successfully (4121 cached jobs).
+
+## Actual common-section atlas repair
+
+- Repaired the finite-dimensional actual-score volume-atlas transfer in
+  `InitializationEnvironmentDependentActualCommonSectionVolumeAtlasSmallBall`.
+- The fixes are purely proof-shape repairs: the correct three-point absolute
+  value triangle, the orientation of ENNReal monotonicity, inferred event
+  arguments, the `RealTrigPolynomial.eval` coercion, and explicit associative
+  rearrangement of the final measure budget.
+- Verified the edited dependency slice with:
+
+  `lake build MMNNTrain.InitializationEnvironmentDependentActualCommonSectionVolumeAtlasSmallBall`
+
+  under Lean 4.34.0-rc2; it completed successfully (4054 cached jobs).
