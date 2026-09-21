@@ -1,4 +1,5 @@
 import MMNNTrain.FiniteSourceRidgeQuadraticSpectral
+import MMNNTrain.InitializationActualStrictComplementCovarianceResolventFiber
 import MMNNTrain.InitializationPostKickStrictReferenceCandidateHilbertSchmidtBound
 
 /-!
@@ -26,7 +27,7 @@ theorem initializationPostFirstKickStrictReferenceCandidate_strictComplement_tra
     (finiteSourceCovarianceResolventQuadraticMatrix
       (initializationPostFirstKickStrictReferenceCandidateFeatureMap target eta e high)
       ((initializationPostFirstKickStrictReferenceCandidateFeatureMap target eta e high).comp
-        (Matrix.toEuclideanCLM
+        (Matrix.toEuclideanCLM (n := Fin n) (𝕜 := ℝ)
           (sourceActualCompressionStrictHighComplementMatrix (M := M) e tau)))
       mu hmu).trace ≤ mu⁻¹ := by
   let T := initializationPostFirstKickStrictReferenceCandidateFeatureMap target eta e high
@@ -37,11 +38,11 @@ theorem initializationPostFirstKickStrictReferenceCandidate_strictComplement_tra
   have hTnonneg : 0 ≤ euclideanBasisHilbertSchmidtNorm T := by
     unfold euclideanBasisHilbertSchmidtNorm
     exact norm_nonneg _
-  have hsq : euclideanBasisHilbertSchmidtNorm T ^ 2 ≤ 1 :=
-    (sq_le_sq₀ hTnonneg zero_le_one).mpr hhs
+  have hsq : euclideanBasisHilbertSchmidtNorm T ^ 2 ≤ 1 := by
+    simpa only [one_pow] using (sq_le_sq₀ hTnonneg zero_le_one).mpr hhs
   calc
     (finiteSourceCovarianceResolventQuadraticMatrix T
-      (T.comp (Matrix.toEuclideanCLM
+      (T.comp (Matrix.toEuclideanCLM (n := Fin n) (𝕜 := ℝ)
         (sourceActualCompressionStrictHighComplementMatrix (M := M) e tau))) mu hmu).trace ≤
         euclideanBasisHilbertSchmidtNorm T ^ 2 / mu :=
       finiteSourceCovarianceQuadratic_strictComplement_trace_le_hilbertSchmidt_sq_div
@@ -74,9 +75,10 @@ theorem initialization_actualStrictComplement_candidateEnergy_fiber_exp_tail
         ((initializationPostFirstKickStrictReferenceCandidateFeatureMap target eta e high) u)} ≤
       ENNReal.ofReal (Real.exp (-(mu * threshold / 2) + mu * mu⁻¹ / 3)) := by
   let T := initializationPostFirstKickStrictReferenceCandidateFeatureMap target eta e high
+  change initializationActualStrictComplementFiberEnergyKernelMass (M := M) T e high tau hmu threshold ≤ _
   have htrace :
       (finiteSourceCovarianceResolventQuadraticMatrix T
-        (T.comp (Matrix.toEuclideanCLM
+        (T.comp (Matrix.toEuclideanCLM (n := Fin n) (𝕜 := ℝ)
           (sourceActualCompressionStrictHighComplementMatrix (M := M) e tau))) mu hmu).trace ≤
         mu⁻¹ := by
     simpa only [T] using
