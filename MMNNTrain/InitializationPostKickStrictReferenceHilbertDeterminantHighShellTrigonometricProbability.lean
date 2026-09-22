@@ -533,6 +533,134 @@ theorem eventually_initializationPostKickStrictReferenceHilbertDeterminantHighSh
     simpa only [Nat.add_comm] using hsum
   nlinarith
 
+/- The shared diagonal schedule makes all eight canonical charge slots fit
+into one prescribed budget.  This is the scalar assembly step: it consumes
+the already proved component calibrations, but deliberately does not claim
+the corresponding stopped-trajectory event. -/
+theorem eventually_initializationPostKickStrictReferenceHilbertDeterminantHighShellCanonicalFailureCharge_le_q_diagonal
+    (target : RealTrigPolynomial) {q sigma : ℝ}
+    (hq : 0 < q) (hq_le_one : q ≤ 1) (hsigma : 0 < sigma) :
+    ∀ᶠ t : ℕ in atTop,
+      initializationPostKickStrictReferenceHilbertDeterminantHighShellCanonicalFailureCharge
+        target t (t + 1)
+        (initializationOuterFeatureMatrixFiberGaussianChordReferenceMeshResolutionChoice
+          (2 + t) (2 + t) ((2 + t : ℕ) : ℝ) 1)
+        (fullEntryGaussianTrainableThreshold (2 + t) (2 + t) (q / 16))
+        (fullEntryGaussianTrainableThreshold (2 + t) (2 + t) (q / 16))
+        (fullEntryGaussianOuterThreshold (2 + t) (2 + t) (q / 16))
+        (fullEntryGaussianTrainableThreshold (2 + t) (2 + t) (q / 16))
+        (q / 64)
+        (initializationAmplitudeCapSharedQuantile (2 + t) q)
+        (initializationResidualFloorSharedQuantile sigma q) sigma (q / 8)
+        (9 * ((2 + t : ℕ) : ℝ)) ((2 + t : ℕ) : ℝ) 1
+        (initializationEntrySourceExponent (2 + t) (2 + t)
+          (fullEntryGaussianOuterThreshold (2 + t) (2 + t) (q / 16)) q) 1 ≤ q := by
+  let width : ℕ → ℕ := fun t ↦ t + 2
+  have hwidth : Tendsto width atTop atTop := by
+    simpa only [width] using (tendsto_add_atTop_nat 2)
+  have hwidthReal : Tendsto (fun t : ℕ ↦ (width t : ℝ)) atTop atTop :=
+    tendsto_natCast_atTop_atTop.comp hwidth
+  have hlog : ∀ᶠ t : ℕ in atTop, 1 < Real.log (width t : ℝ) :=
+    (Real.tendsto_log_atTop.comp hwidthReal).eventually
+      (eventually_gt_atTop 1)
+  have hlarge : ∀ᶠ t : ℕ in atTop, 12 / q ≤ (width t : ℝ) :=
+    hwidthReal.eventually (eventually_ge_atTop (12 / q))
+  have hsource : ∀ᶠ t : ℕ in atTop,
+      logarithmicTailTolerance (width t)
+          (initializationEntrySourceExponent (width t) (width t)
+            (fullEntryGaussianOuterThreshold (width t) (width t) (q / 16)) q) ≤ q / 8 := by
+    filter_upwards [hlog, hlarge] with t htlog htlarge
+    exact logarithmicTailTolerance_entrySourceExponent_le_q_div_eight
+      (n := width t) (r := width t)
+      (W := fullEntryGaussianOuterThreshold (width t) (width t) (q / 16))
+      (q := q) (by dsimp only [width]; omega) hq hq_le_one htlog htlarge
+  have hcomplement : ∀ᶠ t : ℕ in atTop,
+      2 * (q / 64) + logarithmicTailTolerance (width t) 1 < q / 8 := by
+    have h := eventually_initializationPostKickStrictReferenceHilbertDeterminantHighShell_complementTail_lt_q_div_eight
+      (delta := q / 64) (tailD := 1) (q := q) (by norm_num) hq (by nlinarith)
+    simpa only [width, Nat.add_comm] using h
+  have hdetLog : ∀ᶠ t : ℕ in atTop,
+      8 * Real.exp (-1 ^ 2 /
+          (2 * ∑ _q : Fin (width t), boundedIntervalSubgaussianVariance
+            (-target.outerFeatureMatrixFiberTargetBasisTestGramEntryEnvelope (width t))
+            (target.outerFeatureMatrixFiberTargetBasisTestGramEntryEnvelope (width t)))) +
+        ((initializationOuterFeatureMatrixFiberGaussianChordReferenceMeshResolutionChoice
+            (width t) (width t) (width t : ℝ) 1 + 1 : ℕ) : ℝ) ^ 2 *
+          initializationOuterFeatureMatrixFiberGaussianChordRelativeBandReferenceTailRankCharge
+            (width t) (width t) (q / 64) (9 * (width t : ℝ)) +
+        2 * (width t : ℝ) * (width t : ℝ) * Real.exp (-(3 * (width t : ℝ) / 2)) <
+      logarithmicTailTolerance (width t) 1 := by
+    have h := eventually_initializationPostKickStrictReferenceHilbertDeterminantHighShellDeterminantTail_lt_logarithmicTailTolerance
+      (target := target) (a := 1) (delta := q / 64) (rho := 1)
+      (epsilon := 1) (D := 1) (by norm_num) (by positivity)
+      (by nlinarith) (by norm_num) (by norm_num) (by norm_num)
+    simpa [width, one_mul, one_pow] using
+      (tendsto_add_atTop_nat 2).eventually h
+  have hdetTol : ∀ᶠ t : ℕ in atTop,
+      logarithmicTailTolerance (width t) 1 < q / 8 := by
+    have h := eventually_logarithmicTailTolerance_lt
+      (zeta := (1 : ℝ)) (q := q / 8) (by norm_num) (by positivity)
+    simpa only [width] using (tendsto_add_atTop_nat 2).eventually h
+  filter_upwards [hlog, hsource, hcomplement, hdetLog, hdetTol] with t htlog
+    hsource hcomplement hdetLog hdetTol
+  let n : ℕ := width t
+  let W : ℝ := fullEntryGaussianOuterThreshold n n (q / 16)
+  have hn : n ≠ 0 := by
+    dsimp only [n, width]
+    omega
+  have hradius : initializationEntryMarkovRadiusSharedQuantile n n W q ≤
+      sourceOutputMarkovRadius n
+        (initializationEntrySourceExponent n n W q) :=
+    initializationEntryMarkovRadius_le_sourceOutputMarkovRadius_of_exponent
+      (n := n) (r := n) (W := W) (q := q) hn hq htlog
+  have hdet :
+      8 * Real.exp (-1 ^ 2 /
+          (2 * ∑ _q : Fin n, boundedIntervalSubgaussianVariance
+            (-target.outerFeatureMatrixFiberTargetBasisTestGramEntryEnvelope n)
+            (target.outerFeatureMatrixFiberTargetBasisTestGramEntryEnvelope n))) +
+        (((initializationOuterFeatureMatrixFiberGaussianChordReferenceMeshResolutionChoice
+            n n (n : ℝ) 1 + 1 : ℕ) : ℝ) ^ 2 *
+          initializationOuterFeatureMatrixFiberGaussianChordRelativeBandReferenceTailRankCharge
+            n n (q / 64) (9 * (n : ℝ)) +
+          2 * (n : ℝ) * (n : ℝ) * Real.exp (-(3 * (n : ℝ) / 2))) ≤ q / 8 :=
+    by simpa only [n, add_assoc] using (hdetLog.trans_le hdetTol.le).le
+  have hsource' :
+      logarithmicTailTolerance (2 + t)
+          (initializationEntrySourceExponent n n W q) ≤ q / 8 := by
+    simpa [n, width, W, Nat.add_comm, Nat.add_left_comm, Nat.add_assoc] using hsource
+  have hcomplement' :
+      2 * (q / 64) + logarithmicTailTolerance (2 + t) 1 ≤ q / 8 := by
+    have hcompStrict : 2 * (q / 64) + logarithmicTailTolerance (2 + t) 1 < q / 8 := by
+      simpa [width, Nat.add_comm] using hcomplement
+    exact hcompStrict.le
+  have hradius' :
+      initializationEntryMarkovRadiusSharedQuantile (2 + t) (1 + (t + 1))
+          (fullEntryGaussianOuterThreshold (2 + t) (1 + (t + 1)) (q / 16)) q ≤
+        sourceOutputMarkovRadius (2 + t)
+          (initializationEntrySourceExponent n n W q) := by
+    simpa [n, width, W, Nat.add_comm, Nat.add_left_comm, Nat.add_assoc] using hradius
+  let N : ℕ := initializationOuterFeatureMatrixFiberGaussianChordReferenceMeshResolutionChoice
+    n n (n : ℝ) 1
+  have hdet' :
+      8 * Real.exp (-1 ^ 2 /
+          (2 * ∑ _q : Fin (2 + t), boundedIntervalSubgaussianVariance
+            (-target.outerFeatureMatrixFiberTargetBasisTestGramEntryEnvelope (2 + t))
+            (target.outerFeatureMatrixFiberTargetBasisTestGramEntryEnvelope (2 + t)))) +
+        (((N + 1 : ℕ) : ℝ) ^ 2 *
+          initializationOuterFeatureMatrixFiberGaussianChordRelativeBandReferenceTailRankCharge
+            (2 + t) (1 + (t + 1)) (q / 64) (9 * (n : ℝ)) +
+          2 * ((1 + (t + 1) : ℕ) : ℝ) * ((2 + t : ℕ) : ℝ) *
+            Real.exp (-(3 * (n : ℝ) / 2))) ≤ q / 8 := by
+    simpa [n, width, N, Nat.cast_add, Nat.add_comm, Nat.add_left_comm,
+      Nat.add_assoc] using hdet
+  have hcharge :=
+    initializationPostKickStrictReferenceHilbertDeterminantHighShellCanonicalFailureCharge_le_of_sharedQuantile_components_of_largerEntryRadius
+      target t (t + 1) N
+      (q / 64) sigma (q / 8) (9 * (n : ℝ)) (n : ℝ) 1
+      (initializationEntrySourceExponent n n W q) 1 q hq hq_le_one hsigma
+      (by norm_num) hsource' hcomplement' hradius' hdet'
+  simpa only [n, width, Nat.add_comm, Nat.add_left_comm, Nat.add_assoc] using hcharge
+
 /-- The trigonometric-five residual-shell tail, full-entry charge, and source
 tail charges give the centered-energy synchronized high-shell probability.
 The projected-high failure is generated internally from the row-Gram tail. -/

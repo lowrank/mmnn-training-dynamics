@@ -17466,3 +17466,16 @@ the next two unedited blockers are
 `InitializationUniformSineFeatureCompactSupport`. This is a verified
 dependency checkpoint, not completion of the full tail theorem or of the
 unconditional main theorem.
+
+### Verified diagonal canonical-charge assembly (2026-09-22)
+
+The synchronized probability module now proves an eventual scalar assembly
+for the complete eight-component canonical failure charge. On the economical
+diagonal specialization `n = r = 2 + t`, it combines the shared Gaussian
+quantiles, width-aware entry-Markov radius, constructive source exponent,
+inverse-log complement budget, and diagonal Gaussian-chord determinant ledger
+to obtain total charge at most an arbitrary `q > 0` (with `q ≤ 1`). The
+edited module passes direct Lean 4.34.0-rc2 verification. This closes the
+common scalar-budget handoff; the measurable row event, parameter-to-shell
+instantiation, candidate-ball/stopped-dynamics transport, and unconditional
+main theorem remain separate obligations.

@@ -27,6 +27,22 @@ Date: 2026-09-21
   modules above plus the targeted dependency replay; no project-wide build was
   run.  No `sorry` was introduced in these repaired modules.
 
+## Latest verified scalar-ledger checkpoint (2026-09-22)
+
+- Added
+  `eventually_initializationPostKickStrictReferenceHilbertDeterminantHighShellCanonicalFailureCharge_le_q_diagonal`
+  to `InitializationPostKickStrictReferenceHilbertDeterminantHighShellTrigonometricProbability.lean`.
+  It assembles the eight canonical failure slots on the diagonal schedule
+  `n = r = 2 + t`: shared full-entry, amplitude, and small-ball quantiles;
+  the width-aware entry radius with the constructive source exponent; the
+  inverse-log strict-complement budget; and the diagonal determinant ledger.
+- The theorem proves an eventual total charge `≤ q`; it does not assert the
+  corresponding stopped-trajectory event or promote the conditional shell
+  interface to the unconditional main theorem.
+- Changed-file verification passes with:
+  `lake env lean MMNNTrain/InitializationPostKickStrictReferenceHilbertDeterminantHighShellTrigonometricProbability.lean`
+  under Lean 4.34.0-rc2 (pre-existing linter warning only).
+
 ## Completed in this fix
 
 - Repaired the finite-source Gram-ridge measurability bridge in
