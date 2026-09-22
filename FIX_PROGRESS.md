@@ -1200,3 +1200,14 @@ synchronized event, removing that residual as a separate pointwise premise.
 - The new module builds under Lean 4.34.0-rc2 (`4594/4594` jobs); the root
   import is updated. This is a probability-ledger splice, not yet a claim that
   the total charge is asymptotically subunit.
+
+## Verified strict-reference PL margin barrier (2026-09-22)
+
+- Added `initializationPostKickStrictReferenceDeterminantHighShellBallPLConstant_nonneg_of_margin_barrier`.
+- The lemma turns the displayed scalar margin-versus-radius inequality into
+  the nonnegativity premise required by the scheduled-tail adapter.
+- The determinant margin and candidate-ball hypotheses remain explicit; this
+  is only a scalar interface reduction, not an analytic calibration theorem.
+- Changed-file verification passes under Lean 4.34.0-rc2:
+  `lake build MMNNTrain.InitializationPostKickStrictReferenceDeterminantHighShellTail`
+  (`4448/4448` jobs).

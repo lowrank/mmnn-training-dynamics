@@ -36,6 +36,23 @@ def initializationPostKickStrictReferenceDeterminantHighShellBallCurvature
       radius))
     ((r : ℝ) * W ^ 2)
 
+/-- A scalar margin barrier discharges the nonnegativity hypothesis required by
+the scheduled-tail adapter.  Keeping the barrier separate makes the
+determinant calibration visible while avoiding a repeated unfolding of the
+ballwise PL coefficient in later schedule lemmas. -/
+theorem initializationPostKickStrictReferenceDeterminantHighShellBallPLConstant_nonneg_of_margin_barrier
+    (target : RealTrigPolynomial) (n r : ℕ)
+    (B W fullRadius complementRadius expansion d beta radius : ℝ)
+    (hbarrier : 2 * ((r : ℝ) * W * ((n : ℝ) + 1) * radius) ≤
+      initializationPostKickReferenceDeterminantMargin
+          target n r B W fullRadius complementRadius expansion d * (1 - beta) ^ 2 -
+        2 * beta) :
+    0 ≤ initializationPostKickStrictReferenceDeterminantHighShellBallPLConstant
+      target n r B W fullRadius complementRadius expansion d beta radius := by
+  unfold initializationPostKickStrictReferenceDeterminantHighShellBallPLConstant
+  have hn : 0 ≤ (n : ℝ) := Nat.cast_nonneg n
+  nlinarith
+
 /-- The four-charge high-shell event supplies the entire scheduled trajectory
 tail once every actual post-entry candidate segment lies in the declared
 ball.  Its descent and positive-time PL fields are derived, not assumed. -/

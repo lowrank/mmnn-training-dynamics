@@ -17270,3 +17270,12 @@ direct-Taylor high-shell charge and leaves the complete full-entry, row,
 small-ball, amplitude, output, complement, determinant, and Hilbert charges
 explicit in the resulting union bound. The remaining work is calibration of
 their total rate and the eventwise stopped-dynamics hypotheses.
+
+### Strict-reference PL margin barrier
+
+The strict-reference high-shell tail now exports a checked scalar barrier that
+discharges the ballwise PL coefficient's nonnegativity from one displayed
+margin-versus-radius inequality. This removes a repeated unfolding at the
+schedule handoff while preserving the determinant-margin calibration as an
+explicit obligation. The analytic tail and global stopped-trajectory closure
+are unchanged.
