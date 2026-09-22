@@ -1383,3 +1383,15 @@ passes for the changed certificate dependency (`4584/4584`) and root import
   (`3855/3855` jobs).
 - Entry-Markov scaling and the common parameter schedule remain separate
   quantitative obligations.
+
+## Verified width-aware entry-Markov calibration (2026-09-22)
+
+- Added `InitializationEntryMarkovBudgetCalibration.lean`.
+- Its radius is chosen from the actual width/rank numerator and proves the
+  Markov term is exactly `q / 16`; combined with the shared full-entry
+  quantile, the entry component is at most `q / 8`.
+- Changed-file verification passes under Lean 4.34.0-rc2:
+  `lake build MMNNTrain.InitializationEntryMarkovBudgetCalibration`
+  (`3856/3856` jobs).
+- This exposes the required width-aware radius choice; integrating that
+  radius into the synchronized stopped-dynamics theorem remains open.

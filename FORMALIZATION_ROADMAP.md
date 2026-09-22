@@ -17399,3 +17399,12 @@ calibration. Choosing the residual floor so that the normalized one-coordinate
 radius is `q / 16` yields a checked bound by `q / 8`. This closes the
 small-ball component independently; the entry-Markov term still requires a
 width-aware radius schedule.
+
+### Width-aware entry-Markov calibration
+
+The entry-side Markov term is now calibrated in an independent module. Its
+radius uses the actual `(1 + r W^2) n` numerator, giving an exact `q / 16`
+charge; with the shared full-entry quantile this yields the full `q / 8`
+entry component. The remaining integration point is to replace the current
+log-only source radius in the synchronized stopped-dynamics route by this
+width-aware schedule.

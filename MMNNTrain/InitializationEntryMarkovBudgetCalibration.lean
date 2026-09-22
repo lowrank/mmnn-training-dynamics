@@ -1,0 +1,89 @@
+import MMNNTrain.InitializationSmallBallBudgetCalibration
+
+/-!
+An explicit width-aware calibration for the entry-side Markov term.  The
+radius is chosen from the actual numerator, so polynomial width/rank growth
+is not silently treated as logarithmic decay.
+-/
+
+namespace MMNNTrain
+
+noncomputable section
+
+/-- Radius that spends `q / 16` on the entry-side source-output Markov term. -/
+noncomputable def initializationEntryMarkovRadiusSharedQuantile
+    (n r : ℕ) (W q : ℝ) : ℝ :=
+  Real.sqrt (((1 / 3 : ℝ) * (1 + (r : ℝ) * W ^ 2) * (n : ℝ)) / (q / 16))
+
+/-- The width-aware entry-side Markov charge is exactly `q / 16` at the
+shared radius. -/
+theorem initializationEntryMarkovFailureBudget_eq_q_div_sixteen
+    {n r : ℕ} {W q : ℝ} (hn : n ≠ 0) (hq : 0 < q) :
+    (1 / 3 : ℝ) *
+        (Real.sqrt (1 + (r : ℝ) * W ^ 2) * Real.sqrt (n : ℝ)) ^ 2 /
+      initializationEntryMarkovRadiusSharedQuantile n r W q ^ 2 = q / 16 := by
+  have hn_pos : 0 < (n : ℝ) := by exact_mod_cast (Nat.zero_lt_of_ne_zero hn)
+  have hnum : 0 < (1 / 3 : ℝ) * (1 + (r : ℝ) * W ^ 2) * (n : ℝ) := by
+    positivity
+  have hq16 : 0 < q / 16 := by positivity
+  have hrad_sq : initializationEntryMarkovRadiusSharedQuantile n r W q ^ 2 =
+      ((1 / 3 : ℝ) * (1 + (r : ℝ) * W ^ 2) * (n : ℝ)) / (q / 16) := by
+    unfold initializationEntryMarkovRadiusSharedQuantile
+    exact Real.sq_sqrt (div_nonneg hnum.le hq16.le)
+  have hsqrt_n : (Real.sqrt (n : ℝ)) ^ 2 = (n : ℝ) :=
+    Real.sq_sqrt hn_pos.le
+  have hsqrt_factor : (Real.sqrt (1 + (r : ℝ) * W ^ 2)) ^ 2 =
+      1 + (r : ℝ) * W ^ 2 := by
+    apply Real.sq_sqrt
+    positivity
+  rw [hrad_sq]
+  rw [show (Real.sqrt (1 + (r : ℝ) * W ^ 2) * Real.sqrt (n : ℝ)) ^ 2 =
+      (1 + (r : ℝ) * W ^ 2) * (n : ℝ) by
+        rw [mul_pow, hsqrt_factor, hsqrt_n]]
+  field_simp [ne_of_gt hnum, ne_of_gt hq16]
+
+/-- The full-entry Gaussian charge and the width-aware entry Markov charge
+jointly fit the `q / 8` entry component budget. -/
+theorem initializationEntryComponent_le_q_div_eight_of_sharedQuantiles
+    {n r : ℕ} {W q : ℝ} (hn : n ≠ 0) (hr : r ≠ 0)
+    (hq : 0 < q) (hq_le_one : q ≤ 1) :
+    fullEntryGaussianFailureBudget n r
+        (fullEntryGaussianTrainableThreshold n r (q / 16))
+        (fullEntryGaussianTrainableThreshold n r (q / 16))
+        (fullEntryGaussianOuterThreshold n r (q / 16))
+        (fullEntryGaussianTrainableThreshold n r (q / 16)) +
+      (1 / 3 : ℝ) *
+          (Real.sqrt (1 + (r : ℝ) * W ^ 2) * Real.sqrt (n : ℝ)) ^ 2 /
+        initializationEntryMarkovRadiusSharedQuantile n r W q ^ 2 ≤ q / 8 := by
+  have hn_pos : 0 < (n : ℝ) := by exact_mod_cast (Nat.zero_lt_of_ne_zero hn)
+  have hn_ge_one : (1 : ℝ) ≤ (n : ℝ) := by
+    exact_mod_cast (Nat.one_le_iff_ne_zero.mpr hn)
+  have hr_ge_one : (1 : ℝ) ≤ (r : ℝ) := by
+    exact_mod_cast (Nat.one_le_iff_ne_zero.mpr hr)
+  have hcount : (2 : ℝ) ≤ (fullEntryGaussianCoordinateCount n r : ℝ) := by
+    norm_num [fullEntryGaussianCoordinateCount]
+    have hn0 : 0 ≤ (n : ℝ) := Nat.cast_nonneg n
+    have hr0 : 0 ≤ (r : ℝ) := Nat.cast_nonneg r
+    have hnr : 0 ≤ (n : ℝ) * (r : ℝ) := mul_nonneg hn0 hr0
+    nlinarith
+  have hbudget : q / 16 ≤ 2 * (fullEntryGaussianCoordinateCount n r : ℝ) := by
+    nlinarith
+  have hfull := fullEntryGaussianFailureBudget_le_sharedQuantile
+    n r hn hr (by positivity) hbudget
+  have hmark := initializationEntryMarkovFailureBudget_eq_q_div_sixteen
+    (n := n) (r := r) (W := W) (q := q) hn hq
+  calc
+    fullEntryGaussianFailureBudget n r
+          (fullEntryGaussianTrainableThreshold n r (q / 16))
+          (fullEntryGaussianTrainableThreshold n r (q / 16))
+          (fullEntryGaussianOuterThreshold n r (q / 16))
+          (fullEntryGaussianTrainableThreshold n r (q / 16)) +
+        (1 / 3 : ℝ) *
+            (Real.sqrt (1 + (r : ℝ) * W ^ 2) * Real.sqrt (n : ℝ)) ^ 2 /
+          initializationEntryMarkovRadiusSharedQuantile n r W q ^ 2 ≤
+        q / 16 + q / 16 := add_le_add hfull hmark.le
+    _ = q / 8 := by ring
+
+end
+
+end MMNNTrain
