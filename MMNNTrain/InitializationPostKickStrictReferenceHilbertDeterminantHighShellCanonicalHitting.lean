@@ -197,7 +197,7 @@ theorem exists_etaInfinity_measureReal_initializedMMNNPaperFirstHittingEvent_low
     (hdelta : 0 < delta) (hsourceTau : 0 < sourceTau)
     (halpha : 0 ≤ alpha) (hbeta : 0 ≤ beta) (hbeta_lt_one : beta < 1)
     (hkick : 0 < etaKick n r expansion) (hnmu : 0 < nmu)
-    (henergy : 0 < fullEntryPostEntryEnergyCap target n B A)
+    (henergy_centered : 0 < target.centeredTargetL2Energy)
     (hepsilon : 0 < epsilon)
     (hfirst_kick : etaKick n r expansion *
       fullEntryCandidateCurvatureCap target n r B A W (etaKick n r expansion) ≤ 1)
@@ -224,6 +224,8 @@ theorem exists_etaInfinity_measureReal_initializedMMNNPaperFirstHittingEvent_low
         (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).real
           (initializedMMNNPaperFirstHittingEvent target (etaKick n r expansion) etaInfinity nmu
             epsilon) := by
+  have henergy := fullEntryPostEntryEnergyCap_pos_of_centeredTargetL2Energy_pos
+    target n B A hB hA henergy_centered
   obtain ⟨etaInfinity, hetaInfinity, hetaInfinity_lt_kick, hrate, hbudget_step,
       hstep_margin, hstable, _hRpos⟩ :=
     exists_etaInfinity_initializationPostKickStrictReferenceHighShell_canonicalStepControls

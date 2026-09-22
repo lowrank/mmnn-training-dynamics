@@ -1,6 +1,7 @@
 import MMNNTrain.InitializationFullEntryPostEntryBallBridge
 import MMNNTrain.InitializationFullEntryStaticCurvatureSchedule
 import MMNNTrain.InitializedMainTheorem
+import MMNNTrain.TargetCenteredEnergyCoefficient
 
 /-!
 The full-entry initial loss envelope transfers through a scalar-certified first
@@ -14,6 +15,38 @@ noncomputable section
 /-- The full-entry loss cap used as the canonical post-entry energy budget. -/
 def fullEntryPostEntryEnergyCap (target : RealTrigPolynomial) (n : ℕ) (B A : ℝ) : ℝ :=
   (1 / 2 : ℝ) * (B + (n : ℝ) * A + target.coefficientSum) ^ 2
+
+/-- Positive centered target energy makes the canonical full-entry energy cap
+strictly positive for every nonnegative entry envelope. -/
+theorem fullEntryPostEntryEnergyCap_pos_of_centeredTargetL2Energy_pos
+    (target : RealTrigPolynomial) (n : ℕ) (B A : ℝ)
+    (hB : 0 ≤ B) (hA : 0 ≤ A)
+    (henergy : 0 < target.centeredTargetL2Energy) :
+    0 < fullEntryPostEntryEnergyCap target n B A := by
+  rcases target.exists_nonzero_positiveCoefficient_of_centeredTargetL2Energy_pos henergy with
+    ⟨k, hcos | hsin⟩
+  · have hcosSum : 0 < ∑ j, ‖target.cosine j‖ := by
+      exact Finset.sum_pos' (fun j _ ↦ norm_nonneg (target.cosine j))
+        ⟨k.succ, Finset.mem_univ _, norm_pos_iff.mpr hcos⟩
+    have hcoeff : 0 < target.coefficientSum := by
+      unfold RealTrigPolynomial.coefficientSum
+      exact add_pos_of_pos_of_nonneg hcosSum
+        (Finset.sum_nonneg fun j _ ↦ norm_nonneg (target.sine j))
+    unfold fullEntryPostEntryEnergyCap
+    have hbase : 0 < B + (n : ℝ) * A + target.coefficientSum := by
+      positivity
+    exact mul_pos (by norm_num) (sq_pos_of_pos hbase)
+  · have hsineSum : 0 < ∑ j, ‖target.sine j‖ := by
+      exact Finset.sum_pos' (fun j _ ↦ norm_nonneg (target.sine j))
+        ⟨k, Finset.mem_univ _, norm_pos_iff.mpr hsin⟩
+    have hcoeff : 0 < target.coefficientSum := by
+      unfold RealTrigPolynomial.coefficientSum
+      exact add_pos_of_nonneg_of_pos
+        (Finset.sum_nonneg fun j _ ↦ norm_nonneg (target.cosine j)) hsineSum
+    unfold fullEntryPostEntryEnergyCap
+    have hbase : 0 < B + (n : ℝ) * A + target.coefficientSum := by
+      positivity
+    exact mul_pos (by norm_num) (sq_pos_of_pos hbase)
 
 /-- Full entry and scalar first-kick curvature stability bound the actual
 post-entry loss by the deterministic full-entry energy cap. -/

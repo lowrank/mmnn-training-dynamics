@@ -2,6 +2,18 @@
 
 Date: 2026-09-21
 
+## Verified positive-energy scalar closure (2026-09-22)
+
+- Added `fullEntryPostEntryEnergyCap_pos_of_centeredTargetL2Energy_pos`.
+  It derives strict positivity of the canonical full-entry energy cap from a
+  nonzero positive-frequency coefficient, positive centered target energy, and
+  nonnegative entry envelopes.
+- The selected deterministic and probability hitting wrappers now consume
+  `0 < target.centeredTargetL2Energy` directly instead of a separate opaque
+  `0 < fullEntryPostEntryEnergyCap` premise.
+- Changed-file verification passes under Lean 4.34.0-rc2: the energy module
+  builds at `3823/3823`, and the canonical hitting target at `4584/4584`.
+
 ## Rechecked stale CI blocker targets (2026-09-22)
 
 - Replayed the previously reported syntax/private-constant/heartbeat targets:
