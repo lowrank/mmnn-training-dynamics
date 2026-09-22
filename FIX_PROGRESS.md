@@ -497,3 +497,14 @@ milestone should be staged.
   `InitializationReferenceCosineAnchorPopulationEnergyTail` pass under Lean
   4.34.0-rc2 (4115 jobs).  The population determinant margin and its
   environment/event probability are still supplied as hypotheses.
+
+## Direct anchor energy-tail bridge
+
+- Added the direct anchor-margin transport through the adaptive five-row minor
+  and compactified coefficient-energy ledger.  This route avoids an extra
+  complementary-row concentration term when the literal anchor margin event
+  is available.
+- Direct Lean checks and the scoped Lake build of
+  `InitializationReferenceCosineAnchorDirectEnergyTail` pass under Lean
+  4.34.0-rc2 (4125 jobs).  The measurable anchor-margin event and its
+  probability remain explicit inputs.
