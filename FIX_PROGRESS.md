@@ -564,3 +564,14 @@ milestone should be staged.
   scoped dependency build passes under Lean 4.34.0-rc2 (4100 jobs).  The
   remaining gap is to construct such an interior witness on a charged,
   width-uniform environment event.
+
+## Direct-Taylor positive population reference
+
+- Added the positive centered-target-energy bridge for the direct-Taylor
+  population reference determinant.  The explicit near-identity witness now
+  supplies a positive determinant baseline for the actual/reference Cauchy
+  ledger without introducing a new numerical axiom.
+- Direct Lean checking and the scoped Lake build of
+  `InitializationDirectTaylorPositivePopulationReference` pass under Lean
+  4.34.0-rc2 (4028 jobs).  The remaining work is the quantitative event and
+  stopped-dynamics assembly around this baseline.
