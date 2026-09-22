@@ -2,6 +2,17 @@
 
 Date: 2026-09-21
 
+## Rechecked stale CI blocker targets (2026-09-22)
+
+- Replayed the previously reported syntax/private-constant/heartbeat targets:
+  `InitializationSourceOutputFiniteRankTrace`,
+  `InitializationSourceHilbertBasisMeasurability`,
+  `InitializationFrozenHiddenTaylorFiberCovarianceHoeffding`, and
+  `InitializationFullEntryGaussianBudgetCalibration`.
+- The scoped Lean 4.34.0-rc2 replay completed successfully at `4166/4166`
+  jobs.  Only existing linter/info diagnostics remain; these hosted failures
+  are stale relative to the current local interfaces.
+
 ## Verified probability-to-hitting step-selection bridge (2026-09-22)
 
 - Added
