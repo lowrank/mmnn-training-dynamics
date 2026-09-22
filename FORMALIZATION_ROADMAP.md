@@ -17479,3 +17479,12 @@ edited module passes direct Lean 4.34.0-rc2 verification. This closes the
 common scalar-budget handoff; the measurable row event, parameter-to-shell
 instantiation, candidate-ball/stopped-dynamics transport, and unconditional
 main theorem remain separate obligations.
+
+### Verified row-event splice (2026-09-22)
+
+The same probability module now exports a positive diagonal determinant floor
+with an eventual measurable row-Gram failure bound of `q / 8`.  This is the
+actual event corresponding to the row slot in the canonical charge, rather
+than an abstract caller-supplied row bound.  The shifted-width specialization
+passes direct Lean 4.34.0-rc2 verification; the parameter-to-shell and
+stopped-trajectory transports remain open.

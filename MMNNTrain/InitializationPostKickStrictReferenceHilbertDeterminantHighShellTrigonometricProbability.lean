@@ -9,6 +9,7 @@ import MMNNTrain.InitializationGeneralDeltaStrictComplementGlobalTailRate
 import MMNNTrain.InitializationSourceOutputMarkovTailRate
 import MMNNTrain.InitializationOuterFeatureMatrixFiberTargetBasisTestCenteredTailVariance
 import MMNNTrain.InitializationOuterFeatureMatrixFiberGaussianChordDiagonalGridRelativeBandTailDecay
+import MMNNTrain.InitializationTrigonometricFiveDiagonalTailEventually
 
 /-!
 The synchronized high-shell probability ledger with its projected-high charge
@@ -660,6 +661,36 @@ theorem eventually_initializationPostKickStrictReferenceHilbertDeterminantHighSh
       (initializationEntrySourceExponent n n W q) 1 q hq hq_le_one hsigma
       (by norm_num) hsource' hcomplement' hradius' hdet'
   simpa only [n, width, Nat.add_comm, Nat.add_left_comm, Nat.add_assoc] using hcharge
+
+/- The row slot can be supplied by the existing diagonal determinant-tail
+theorem, so the scalar charge is accompanied by its actual measurable event. -/
+theorem exists_pos_eventually_sourceTrigonometricFiveRowGramDetEvent_compl_le_q_div_eight_diagonal
+    (target : RealTrigPolynomial) {q : ℝ} (hq : 0 < q) :
+    ∃ d : ℝ, 0 < d ∧ ∀ᶠ t : ℕ in atTop,
+      ((initializationProbabilitySpace (t + 2) (t + 2) :
+        Measure (InitializationCoordinate (t + 2) (t + 2) → ℝ)).map
+        (nonAmplitudeEnvironmentTuple (t + 2) (t + 2))).real
+        (sourceTrigonometricFiveOutputAnalysisRowGramDetEvent (n := t + 2) (r := t + 2)
+          ((d / 2500) ^ 5))ᶜ ≤ q / 8 := by
+  obtain ⟨d, hd, hdet⟩ :=
+    exists_pos_eventually_sourceTrigonometricFiveRowGramDetEvent_compl_lt_logarithmicTailTolerance
+      target
+  have hdetShift : ∀ᶠ t : ℕ in atTop,
+      ((initializationProbabilitySpace (t + 2) (t + 2) :
+        Measure (InitializationCoordinate (t + 2) (t + 2) → ℝ)).map
+        (nonAmplitudeEnvironmentTuple (t + 2) (t + 2))).real
+        (sourceTrigonometricFiveOutputAnalysisRowGramDetEvent (n := t + 2) (r := t + 2)
+          ((d / 2500) ^ 5))ᶜ < logarithmicTailTolerance (t + 2) 1 := by
+    simpa only [Function.comp_apply] using
+      (tendsto_add_atTop_nat 2).eventually (hdet 1 (by norm_num))
+  have htol : ∀ᶠ t : ℕ in atTop,
+      logarithmicTailTolerance (t + 2) 1 < q / 8 := by
+    have h := eventually_logarithmicTailTolerance_lt
+      (zeta := (1 : ℝ)) (q := q / 8) (by norm_num) (by positivity)
+    simpa only [Function.comp_apply] using (tendsto_add_atTop_nat 2).eventually h
+  refine ⟨d, hd, ?_⟩
+  filter_upwards [hdetShift, htol] with t hdet htol
+  exact (hdet.trans htol).le
 
 /-- The trigonometric-five residual-shell tail, full-entry charge, and source
 tail charges give the centered-energy synchronized high-shell probability.

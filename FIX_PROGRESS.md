@@ -43,6 +43,16 @@ Date: 2026-09-21
   `lake env lean MMNNTrain/InitializationPostKickStrictReferenceHilbertDeterminantHighShellTrigonometricProbability.lean`
   under Lean 4.34.0-rc2 (pre-existing linter warning only).
 
+## Latest verified row-event splice (2026-09-22)
+
+- Added
+  `exists_pos_eventually_sourceTrigonometricFiveRowGramDetEvent_compl_le_q_div_eight_diagonal`.
+  It specializes the existing diagonal trigonometric-five determinant tail to
+  the shifted width `t + 2` and supplies a positive determinant floor whose
+  measurable row-Gram failure event is eventually at most `q / 8`.
+- The row-event theorem and the scalar-ledger theorem are both covered by the
+  changed-file Lean check above; no project-wide verification was run.
+
 ## Completed in this fix
 
 - Repaired the finite-source Gram-ridge measurability bridge in
