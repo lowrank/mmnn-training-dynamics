@@ -127,6 +127,35 @@ theorem abs_third_inner_contraction_sub_le_two_mul_div_three
   have h := abs_inner_contraction_sub_le_two_mul K hK a a' b b' hdelta ha hb' haa' hbb'
   nlinarith
 
+/-- Combining strong perturbations of the two outer vectors with an
+entrywise perturbation of the middle operator changes the initialized
+triple-product entry by at most `(2 * delta + eta) / 3`.  No operator-norm
+comparison with `K'` is needed: only its bilinear entry on the deterministic
+reference vectors appears. -/
+theorem abs_third_inner_two_contractions_sub_le
+    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    (K K' : E →L[ℝ] E) (hK : ‖K‖ ≤ 1)
+    (a a' b b' : E) {delta eta : ℝ} (hdelta : 0 ≤ delta)
+    (ha : ‖a‖ ≤ 1) (hb' : ‖b'‖ ≤ 1)
+    (haa' : ‖a - a'‖ ≤ delta) (hbb' : ‖b - b'‖ ≤ delta)
+    (hmiddle : |inner ℝ (K a') b' - inner ℝ (K' a') b'| ≤ eta) :
+    |(1 / 3 : ℝ) * inner ℝ (K a) b - (1 / 3 : ℝ) * inner ℝ (K' a') b'| ≤
+      (2 * delta + eta) / 3 := by
+  have houter := abs_third_inner_contraction_sub_le_two_mul_div_three
+    K hK a a' b b' hdelta ha hb' haa' hbb'
+  have hmiddle' :
+      |(1 / 3 : ℝ) * inner ℝ (K a') b' -
+        (1 / 3 : ℝ) * inner ℝ (K' a') b'| ≤ eta / 3 := by
+    rw [← mul_sub, abs_mul, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 1 / 3)]
+    nlinarith
+  calc
+    |(1 / 3 : ℝ) * inner ℝ (K a) b - (1 / 3 : ℝ) * inner ℝ (K' a') b'| ≤
+        |(1 / 3 : ℝ) * inner ℝ (K a) b - (1 / 3 : ℝ) * inner ℝ (K a') b'| +
+        |(1 / 3 : ℝ) * inner ℝ (K a') b' -
+          (1 / 3 : ℝ) * inner ℝ (K' a') b'| := abs_sub_le _ _ _
+    _ ≤ 2 * delta / 3 + eta / 3 := add_le_add houter hmiddle'
+    _ = (2 * delta + eta) / 3 := by ring
+
 end
 
 end MMNNTrain
