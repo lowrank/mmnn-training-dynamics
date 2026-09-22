@@ -80,6 +80,23 @@ theorem initializationPostFirstKickStrictReference_targetRidgeEnergy_le_two_coef
     _ ≤ 2 * target.coefficientSum ^ 2 :=
       mul_le_mul_of_nonneg_left hnorm (by norm_num)
 
+/-- The coefficient-sum target bound holds at every initialization point, so
+the target component of the canonical ledger needs no probability charge. -/
+theorem initializationPostFirstKickStrictReferenceTargetEnergyEvent_eq_univ
+    {n r M : ℕ} {target : RealTrigPolynomial} {eta tau mu : ℝ} {hmu : 0 < mu}
+    {shell : Set (InitializationCoordinate n r → ℝ)} {dimensionBound covarianceError : ℝ}
+    (condition : InitializationPostFirstKickStrictReferenceCondition
+      target eta M tau mu hmu shell dimensionBound covarianceError) :
+    {z | mu * inner ℝ
+      (finiteRankCovarianceResolvent
+        (initializationPostFirstKickStrictReferenceFeatureMapAt condition z)
+        (mu / 2) (by linarith) target.evalL2) target.evalL2 ≤
+        2 * target.coefficientSum ^ 2} = Set.univ := by
+  ext z
+  simp only [Set.mem_setOf_eq, Set.mem_univ, iff_true]
+  exact initializationPostFirstKickStrictReference_targetRidgeEnergy_le_two_coefficientSum_sq
+    condition z
+
 /-- The exact canonical reconstruction identity. -/
 theorem initializationPostFirstKickOutputResidual_eq_strictReferenceRidgeCoefficient_add_remainder
     {n r M : ℕ} {target : RealTrigPolynomial} {eta tau mu : ℝ} {hmu : 0 < mu}

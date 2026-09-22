@@ -17063,3 +17063,14 @@ under the literal frozen-high reference-map equality.  Direct Lean and the
 scoped OLean build pass under Lean 4.34.0-rc2 (4334 jobs).  This discharges
 one of the four non-elementary ledger inputs; target-resolvent, strict-high,
 actual/reference-error tails, and stopped-trajectory transport remain open.
+
+### Verified deterministic target-energy collapse (2026-09-21)
+
+`InitializationPostKickStrictReferenceCanonicalRidgeBudget.lean` now exports
+`initializationPostFirstKickStrictReferenceTargetEnergyEvent_eq_univ`.  The
+existing resolvent quadratic estimate is uniform in the initialization point,
+so the target budget `2 * target.coefficientSum ^ 2` has no probability charge
+and can be removed from the final union bound.  Direct Lean and the scoped
+OLean build pass under Lean 4.34.0-rc2 (4284 jobs).  The remaining hard ledger
+components are frozen-complement, strict-high, and actual/reference-error
+tails, followed by stopped-trajectory transport.

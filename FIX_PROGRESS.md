@@ -981,4 +981,16 @@ substantive inputs.
   `InitializationPostKickStrictReferenceComplementEnergyTail.lean` pass under
   Lean 4.34.0-rc2 (4334 jobs; existing linter warnings only).  This discharges
   one of the four non-elementary ledger inputs; target energy, strict-high, and
-  actual/reference-error tails still remain.
+actual/reference-error tails still remain.
+
+## Verified deterministic target-energy collapse
+
+- Added `initializationPostFirstKickStrictReferenceTargetEnergyEvent_eq_univ`.
+- The existing resolvent quadratic estimate is uniform in the initialization
+  point, so choosing target budget `2 * target.coefficientSum ^ 2` removes the
+  target component from the final probability union bound entirely.
+- Direct Lean and the scoped OLean build of
+  `InitializationPostKickStrictReferenceCanonicalRidgeBudget.lean` pass under
+  Lean 4.34.0-rc2 (4284 jobs; existing linter warnings only).  The remaining
+  hard ledger components are frozen-complement, strict-high, and
+  actual/reference-error tails, together with stopped dynamics.
