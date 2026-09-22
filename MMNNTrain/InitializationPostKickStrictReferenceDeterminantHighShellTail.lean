@@ -108,7 +108,7 @@ used by the canonical hitting bridge; the first-kick, margin, and transport
 conditions remain separate scalar inputs. -/
 theorem exists_etaInfinity_initializationPostKickStrictReferenceHighShell_canonicalStepControls
     (target : RealTrigPolynomial) {n r : ℕ}
-    (B A expansion E nmu epsilon : ℝ)
+    (B A W expansion E nmu epsilon : ℝ)
     (hB : 0 ≤ B) (hA : 0 ≤ A)
     (hkick : 0 < etaKick n r expansion) (hnmu : 0 < nmu)
     (hE : 0 < E) (hepsilon : 0 < epsilon)
@@ -119,24 +119,24 @@ theorem exists_etaInfinity_initializationPostKickStrictReferenceHighShell_canoni
       etaInfinity * nmu ≤ 1 / 4 ∧
       4 * etaInfinity ^ 2 *
           (2 * fullEntryPostEntryTangentDiagonalCap target n r B A
-            (fullEntryGaussianOuterThreshold n r (1 / 16))
+            W
             (etaKick n r expansion) (paperStoppedRadius E epsilon nmu) * E) ≤
         (paperStoppedRadius E epsilon nmu / 10) ^ 2 ∧
       2 * etaInfinity *
           populationLossLineUniformCurvatureQuadraticConstant n
             (B + (etaKick n r expansion *
               Real.sqrt (fullEntryGradientNormSqCap target n r B A
-                (fullEntryGaussianOuterThreshold n r (1 / 16))) +
+                W) +
               paperStoppedRadius E epsilon nmu) +
               (n : ℝ) * (A + (etaKick n r expansion *
                 Real.sqrt (fullEntryGradientNormSqCap target n r B A
-                  (fullEntryGaussianOuterThreshold n r (1 / 16))) +
+                  W) +
                 paperStoppedRadius E epsilon nmu)) + target.coefficientSum)
             (A + (etaKick n r expansion *
               Real.sqrt (fullEntryGradientNormSqCap target n r B A
-                (fullEntryGaussianOuterThreshold n r (1 / 16))) +
+                W) +
               paperStoppedRadius E epsilon nmu))
-            ((r : ℝ) * (fullEntryGaussianOuterThreshold n r (1 / 16)) ^ 2) ≤ 1 ∧
+            ((r : ℝ) * W ^ 2) ≤ 1 ∧
       0 < paperStoppedRadius E epsilon nmu := by
   have hlog : 0 < Real.log (2 * E / epsilon) :=
     lt_of_lt_of_le (by norm_num) hbudget_log
@@ -145,14 +145,13 @@ theorem exists_etaInfinity_initializationPostKickStrictReferenceHighShell_canoni
   have hRpos : 0 < paperStoppedRadius E epsilon nmu := by
     unfold paperStoppedRadius
     exact mul_pos (by norm_num) (Real.sqrt_pos.2 hinside)
-  let W : ℝ := fullEntryGaussianOuterThreshold n r (1 / 16)
   obtain ⟨etaInfinity, heta, hlt, hrate, hstep, hstable⟩ :=
     exists_etaInfinity_initializationPostKickStrictReferenceHighShell_stepControls
       target B A W expansion E (paperStoppedRadius E epsilon nmu) nmu
       hB hA hkick hnmu hE.le hRpos
   obtain ⟨hstep_radius, hcurvature⟩ := hstable
   refine ⟨etaInfinity, heta, hlt, hrate, hstep, hstep_radius, ?_⟩
-  exact ⟨by simpa only [W] using hcurvature, hRpos⟩
+  exact ⟨hcurvature, hRpos⟩
 
 /-- The four-charge high-shell event supplies the entire scheduled trajectory
 tail once every actual post-entry candidate segment lies in the declared

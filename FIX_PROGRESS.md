@@ -2,6 +2,21 @@
 
 Date: 2026-09-21
 
+## Verified canonical hitting step-selection bridge (2026-09-22)
+
+- Generalized `exists_etaInfinity_initializationPostKickStrictReferenceHighShell_canonicalStepControls`
+  to an arbitrary outer cap `W`, so it matches the actual canonical event
+  rather than one fixed quantile.
+- Added
+  `initializationPostKickStrictReferenceDeterminantHighShellGoodEvent_canonicalHitting_of_canonicalStepControls`.
+  It selects a positive post-entry step and derives the rate, step-margin, and
+  curvature-stability controls before invoking the existing finite-horizon
+  hitting theorem.  First-kick curvature, determinant margin, PL scale,
+  transport, and high-shell membership remain explicit analytic inputs.
+- Changed-file verification passes under Lean 4.34.0-rc2: the selector module
+  builds at `4455/4455`, and the canonical hitting module builds at
+  `4584/4584`; only pre-existing linter/info diagnostics remain.
+
 ## Verified canonical stopped-radius step selector (2026-09-22)
 
 - Added `exists_etaInfinity_initializationPostKickStrictReferenceHighShell_canonicalStepControls`

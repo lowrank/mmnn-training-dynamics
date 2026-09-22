@@ -125,6 +125,65 @@ theorem initializationPostKickStrictReferenceDeterminantHighShellGoodEvent_canon
           (by simpa only [initializationPostKickStrictReferenceDeterminantHighShellBallCurvature,
             E, rho] using hstable) t
 
+/-- The canonical stopped-radius selector supplies the purely scalar
+step/rate/stability controls for the finite-horizon hitting bridge.  The
+first-kick curvature, PL margin, transport, and high-shell event hypotheses
+remain explicit because shrinking the post-entry step cannot prove them. -/
+theorem initializationPostKickStrictReferenceDeterminantHighShellGoodEvent_canonicalHitting_of_canonicalStepControls
+    (target : RealTrigPolynomial) {n r M : ℕ} (hn : n ≠ 0)
+    (B A W H strictTau expansion fullRadius complementRadius : ℝ) {d : ℝ} (hd : 0 ≤ d)
+    (delta sourceTau highRadius amplitudeRadius residualFloor alpha beta : ℝ)
+    (nmu epsilon : ℝ)
+    (hB : 0 ≤ B) (hA : 0 ≤ A) (hW : 0 ≤ W) (hH : 0 ≤ H)
+    (hdelta : 0 < delta) (hsourceTau : 0 < sourceTau)
+    (halpha : 0 ≤ alpha) (hbeta : 0 ≤ beta) (hbeta_lt_one : beta < 1)
+    (hkick : 0 < etaKick n r expansion) (hnmu : 0 < nmu)
+    (henergy : 0 < fullEntryPostEntryEnergyCap target n B A)
+    (hepsilon : 0 < epsilon)
+    (hfirst_kick : etaKick n r expansion *
+      fullEntryCandidateCurvatureCap target n r B A W (etaKick n r expansion) ≤ 1)
+    (hbudget_log : 1 / 2 ≤
+      Real.log (2 * fullEntryPostEntryEnergyCap target n B A / epsilon))
+    (hinitial_budget : highRadius + (delta + sourceTau) * amplitudeRadius ≤
+      alpha * residualFloor)
+    (htransport :
+      alpha * (B + (n : ℝ) * A + target.coefficientSum) +
+          2 * fullEntryResidualL2StoppedBallMovementCap n r A W
+            (etaKick n r expansion * Real.sqrt (fullEntryGradientNormSqCap target n r B A W) +
+              3 * paperStoppedRadius (fullEntryPostEntryEnergyCap target n B A) epsilon nmu / 4) ≤
+        beta * (residualFloor -
+          fullEntryResidualL2StoppedBallMovementCap n r A W
+            (etaKick n r expansion * Real.sqrt (fullEntryGradientNormSqCap target n r B A W) +
+              3 * paperStoppedRadius (fullEntryPostEntryEnergyCap target n B A) epsilon nmu / 4)))
+    (hmargin : 0 ≤ initializationPostKickReferenceDeterminantMargin
+      target n r B W fullRadius complementRadius expansion d)
+    (hpl_scale : nmu ≤ initializationPostKickStrictReferenceDeterminantHighShellBallPLConstant
+      target n r B W fullRadius complementRadius expansion d beta
+        (3 * paperStoppedRadius (fullEntryPostEntryEnergyCap target n B A) epsilon nmu / 4))
+    {z : InitializationCoordinate n r → ℝ}
+    (hz : z ∈ initializationPostKickStrictReferenceDeterminantHighShellGoodEvent
+      target n r M B A W H strictTau fullRadius complementRadius delta sourceTau highRadius
+        amplitudeRadius residualFloor d)
+    (hhighFull : ‖sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap
+      (nonAmplitudeEnvironmentTuple n r z)
+      (initializationActualStrictEnvironmentHigh (n := n) (r := r) M strictTau z).2‖ ≤
+        fullRadius + complementRadius) :
+    ∃ etaInfinity : ℝ, 0 < etaInfinity ∧
+      HitsBy (initializedMMNNPostEntryLoss target (etaKick n r expansion) etaInfinity z) epsilon
+        (initializedMMNNPaperHorizon target (etaKick n r expansion) etaInfinity nmu epsilon z) := by
+  obtain ⟨etaInfinity, hetaInfinity, hetaInfinity_lt_kick, hrate, hbudget_step,
+      hstep_margin, hstable, _hRpos⟩ :=
+    exists_etaInfinity_initializationPostKickStrictReferenceHighShell_canonicalStepControls
+      target B A W expansion (fullEntryPostEntryEnergyCap target n B A) nmu epsilon
+      hB hA hkick hnmu henergy hepsilon hbudget_log
+  refine ⟨etaInfinity, hetaInfinity, ?_⟩
+  exact initializationPostKickStrictReferenceDeterminantHighShellGoodEvent_canonicalHitting
+    target hn B A W H strictTau expansion fullRadius complementRadius hd
+    delta sourceTau highRadius amplitudeRadius residualFloor alpha beta etaInfinity nmu epsilon
+    hB hA hW hH hdelta hsourceTau halpha hbeta hbeta_lt_one hetaInfinity
+    hetaInfinity_lt_kick hnmu hrate hepsilon hfirst_kick hbudget_step hbudget_log
+    hinitial_budget htransport hmargin hpl_scale hstep_margin hstable hz hhighFull
+
 /-- The synchronized high-shell event has one deterministic stopped-radius
 budget, including samples captured at time zero. -/
 theorem initializationPostKickStrictReferenceDeterminantHighShellGoodEvent_canonicalPaperHorizonBudget
