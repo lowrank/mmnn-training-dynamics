@@ -2,6 +2,15 @@
 
 Date: 2026-09-21
 
+## Verified explicit logarithmic budget bridge (2026-09-22)
+
+- Added `logarithmic_budget_of_exp_half_mul_epsilon_le` to
+  `CandidateRadiusBudget.lean`.  A concrete inequality
+  `exp(1/2) * epsilon ≤ 2 * E` now discharges the manuscript's
+  `1/2 ≤ log (2 * E / epsilon)` premise by the standard monotonicity lemma.
+- Changed-file verification passes under Lean 4.34.0-rc2: direct checking and
+  the targeted Lake build complete at `3035/3035` jobs.
+
 ## Verified concrete post-entry rate sandwich (2026-09-22)
 
 - Added `eventually_learningRate_postEntry_bounds_parameters`, combining the

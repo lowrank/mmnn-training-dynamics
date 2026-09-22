@@ -33,6 +33,16 @@ theorem paperStoppedRadius_sq
   rw [mul_pow, Real.sq_sqrt hinside]
   ring
 
+/-- A direct threshold comparison supplies the logarithmic budget used by the
+manuscript radius selector. -/
+theorem logarithmic_budget_of_exp_half_mul_epsilon_le
+    {E epsilon : ℝ} (hE : 0 < E) (hepsilon : 0 < epsilon)
+    (hthreshold : Real.exp (1 / 2 : ℝ) * epsilon ≤ 2 * E) :
+    1 / 2 ≤ Real.log (2 * E / epsilon) := by
+  have harg : 0 < 2 * E / epsilon := by positivity
+  rw [Real.le_log_iff_exp_le harg]
+  exact (le_div_iff₀ hepsilon).2 hthreshold
+
 /-- The manuscript's step-size and logarithmic lower bounds absorb the
 ceiling term in the exact paper horizon and leave the strict three-quarter
 accepted-path radius reserve. -/
