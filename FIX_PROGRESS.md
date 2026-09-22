@@ -435,3 +435,16 @@ milestone should be staged.
   The scoped Lake build of the final target passes under Lean 4.34.0-rc2
   (4156 jobs).  This verifies the finite ledger composition; its row-energy
   certificate and reference-tail charges remain hypotheses of the theorem.
+
+## Anchor determinant direct quadratic bridge
+
+- Added the finite-column restriction and direct anchor-minor bridge.  An
+  exposed anchor determinant and the trace ceiling now give the literal
+  complementary-row Gram quadratic lower bound and determinant floor used by
+  the anchor tail interface.
+- Direct Lean checks pass for `FiniteGramColumnRestriction`,
+  `InitializationReferenceCosineAnchorDirectMinor`, and
+  `InitializationReferenceCosineAnchorDirectDeterminant`; the scoped Lake
+  build of the final target passes under Lean 4.34.0-rc2 (4100 jobs).
+  This is still conditional on the anchor determinant floor and does not
+  discharge the analytic positivity or probability estimate.
