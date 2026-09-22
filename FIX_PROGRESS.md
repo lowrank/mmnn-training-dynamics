@@ -2010,3 +2010,17 @@ passes for the changed certificate dependency (`4584/4584`) and root import
   the exact `manuscriptRidgeScale` used by the selected rate ledger rather
   than relying on a syntactically separate inverse-power expression.
 - Rechecking the edited target succeeds at `3887/3887` jobs.
+
+## Verified positive-reference raw determinant wrapper (2026-09-22)
+
+- Added `InitializationDirectTaylorPositiveReferenceTail.lean`.
+- For positive centered target energy, it chooses the existing population
+  reference and the positive half-determinant floor, reducing the raw
+  determinant complement bound to the four entrywise concentration tails.
+- This removes the deterministic-reference and determinant-floor premises from
+  the nonconstant raw route; the four analytic entrywise tails and later
+  stopped-path/scalar closure remain explicit.
+- Changed-file verification passes under Lean 4.34.0-rc2:
+  `lake env lean MMNNTrain/InitializationDirectTaylorPositiveReferenceTail.lean`
+  and `lake build MMNNTrain.InitializationDirectTaylorPositiveReferenceTail`
+  (`4327/4327` jobs).

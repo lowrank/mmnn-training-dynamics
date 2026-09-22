@@ -17625,3 +17625,13 @@ conditions used by the stopped-horizon theorem when `nmu = n * mu` and
 `etaInfinity * nmu / 2 ≤ 1`.  The edited target passes `3034/3034` under Lean
 4.34.0-rc2.  This is scalar schedule closure only; first-kick curvature,
 transport, margin, PL scale, and the analytic probability event remain open.
+
+### Positive-reference raw determinant wrapper (2026-09-22)
+
+For the positive centered-energy branch,
+`InitializationDirectTaylorPositiveReferenceTail.lean` now selects the
+existing deterministic target-basis population reference and its positive
+half-determinant floor. The raw determinant tail therefore requires only four
+entrywise concentration bounds. This closes the finite reference-selection
+interface, but the four analytic tails, stopped-path relative residual, scalar
+calibration, and joint probability ledger remain open.
