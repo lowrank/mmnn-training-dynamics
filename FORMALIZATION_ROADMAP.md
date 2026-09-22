@@ -17298,3 +17298,12 @@ wrapped for the strict-reference ball.  Thus the post-entry rate, step-margin,
 and curvature-stability inequalities are no longer separate scalar proof
 burdens.  The remaining dynamic candidate-ball and PL-scale hypotheses are not
 weakened or hidden.
+
+### Synchronized entry-tail certificate
+
+The Hilbert/determinant high-shell event can now be packaged as the exact
+`InitializedMMNNEntryTailCertificate` consumed by the main first-hitting
+bridge.  Its entry alternative is obtained from the checked first-kick PL
+certificate and the ball-to-entry scalar comparison; its tail field is the
+checked scheduled-tail theorem.  The probability ledger and the remaining
+analytic candidate-ball/margin calibrations are still explicit.

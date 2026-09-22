@@ -1234,3 +1234,15 @@ strict-reference tail.  The strict route inherits checked controls for
 the PL-scale and candidate-ball conditions remain explicit.
 Changed-file verification passes for the selector (`3809/3809`) and strict
 tail (`4449/4449`).
+
+## Verified synchronized entry-tail certificate (2026-09-22)
+
+- Added `InitializationPostKickStrictReferenceHilbertDeterminantHighShellEntryTailCertificate.lean`.
+- The synchronized event now packages directly into
+  `InitializedMMNNEntryTailCertificate`: the first-kick PL alternative is
+  derived from the entry bridge plus the ball-to-entry PL comparison, and the
+  later scheduled tail is derived from candidate-ball containment.
+- Probability, determinant margin, transport, and candidate-ball conditions
+  remain explicit inputs; no unconditional analytic claim is introduced.
+- Changed-file verification passes (`4583/4583` jobs), and the root import
+  builds under Lean 4.34.0-rc2 (`4857/4857` jobs).
