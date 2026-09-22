@@ -41,6 +41,16 @@ Date: 2026-09-21
   `lake build MMNNTrain.InitializationOuterFeatureMatrixFiberGaussianChordDiagonalMeshTailEventually`
   (`4232/4232` jobs).
 
+## Verified determinant-component mesh splice (2026-09-22)
+
+- Added `eventually_diagonalMesh_hiddenEnergyDeterminant_component_lt_q_div_eight` to the synchronized high-shell probability module.
+- It invokes the `q/8` mesh selector, rewrites the hidden-energy ledger with
+  `initializationAllHiddenWeight_rowEnergyTail_charge_eq_half_failureBudget`,
+  and exports the exact determinant component appearing in the canonical
+  eight-slot charge, together with the mesh budget and `delta ≤ q/64`.
+- Changed-file verification passes under Lean 4.34.0-rc2; the targeted build
+  completes successfully at `4665/4665` jobs.
+
 ## Latest verified dependency-tail checkpoint (2026-09-22)
 
 - Repaired and directly verified the tensor-moment bridge in

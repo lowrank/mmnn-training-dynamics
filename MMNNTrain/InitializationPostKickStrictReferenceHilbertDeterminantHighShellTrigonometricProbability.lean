@@ -10,6 +10,7 @@ import MMNNTrain.InitializationSourceOutputMarkovTailRate
 import MMNNTrain.InitializationOuterFeatureMatrixFiberTargetBasisTestCenteredTailVariance
 import MMNNTrain.InitializationOuterFeatureMatrixFiberGaussianChordDiagonalGridRelativeBandTailDecay
 import MMNNTrain.InitializationTrigonometricFiveDiagonalTailEventually
+import MMNNTrain.InitializationHiddenWeightRowEnergyTailCalibration
 
 /-!
 The synchronized high-shell probability ledger with its projected-high charge
@@ -761,6 +762,51 @@ theorem exists_pos_eventually_diagonalCanonicalFailureCharge_le_q_and_row_event
   refine ⟨d, sigma, hd, hsigma, hsigma_sq, ?_, ?_⟩
   · exact hrow
   · exact hcharge
+
+/-- The diagonal mesh selector also supplies the determinant component of the
+canonical charge: its hidden-energy ledger is rewritten using the calibrated
+all-hidden-row failure-budget identity. -/
+theorem eventually_diagonalMesh_hiddenEnergyDeterminant_component_lt_q_div_eight
+    (target : RealTrigPolynomial) {q : ℝ} (hq : 0 < q) :
+    ∀ᶠ t : ℕ in atTop, ∃ N : ℕ, ∃ delta eta failureBudget : ℝ,
+      5 ≤ t ∧ 0 < N ∧ 0 < delta ∧ delta < 1 ∧
+      2 / (9 * (t : ℝ) + 2) ≤ delta ∧ 0 ≤ eta ∧
+      0 < failureBudget ∧ failureBudget ≤ 4 * (t : ℝ) * (t : ℝ) ∧
+      initializationAllHiddenWeightRowEnergyThreshold t t failureBudget = (t : ℝ) ∧
+      target.centeredTargetL2BasisRepresentativeEnvelope ^ 2 *
+        (initializationOuterFeatureMatrixFiberGaussianChordRelativeBandProfileMeshDeviation
+          t delta eta +
+        initializationOuterFeatureMatrixFiberGaussianChordReferenceAbsTailMeshExcess t t N
+          (initializationAllHiddenWeightRowEnergyThreshold t t failureBudget)) ≤
+        (q / 8) * target.centeredTargetL2BasisRepresentativeEnvelope ^ 2 / 288 ∧
+      delta ≤ q / 64 ∧
+      8 * Real.exp (-1 ^ 2 /
+          (2 * ∑ _q : Fin t, boundedIntervalSubgaussianVariance
+            (-target.outerFeatureMatrixFiberTargetBasisTestGramEntryEnvelope t)
+            (target.outerFeatureMatrixFiberTargetBasisTestGramEntryEnvelope t))) +
+        (((N + 1 : ℕ) : ℝ) ^ 2 *
+          initializationOuterFeatureMatrixFiberGaussianChordRelativeBandReferenceTailRankCharge
+            t t delta eta +
+          2 * (t : ℝ) * (t : ℝ) *
+            Real.exp (-(3 * initializationAllHiddenWeightRowEnergyThreshold t t failureBudget / 2))) <
+        q / 8 := by
+  have hbase :=
+    eventually_diagonalGaussianChord_mesh_actualRelativeBandCalibration_with_delta_le_q_div_sixty_four
+      target (q := q / 8) (by positivity)
+  filter_upwards [hbase] with t hdata
+  rcases hdata with ⟨N, delta, eta, failureBudget, ht, hN, hdelta, hdelta_lt_one,
+    hdelta_rank, heta, hfailureBudget, hfailureBudget_le, hthreshold, hbudget,
+    hdelta_small, hfailure⟩
+  have hdelta_q : delta ≤ q / 64 := by
+    exact hdelta_small.trans (by nlinarith)
+  have htne : t ≠ 0 := Nat.ne_of_gt (lt_of_lt_of_le (by norm_num) ht)
+  have hcharge := initializationAllHiddenWeight_rowEnergyTail_charge_eq_half_failureBudget
+    t t htne htne hfailureBudget
+  have hdet := hfailure
+  unfold targetBasisTestPopulationReferenceRelativeBandHiddenEnergyFailure at hdet
+  rw [← hcharge] at hdet
+  exact ⟨N, delta, eta, failureBudget, ht, hN, hdelta, hdelta_lt_one, hdelta_rank,
+    heta, hfailureBudget, hfailureBudget_le, hthreshold, hbudget, hdelta_q, hdet⟩
 
 /-- The trigonometric-five residual-shell tail, full-entry charge, and source
 tail charges give the centered-energy synchronized high-shell probability.
