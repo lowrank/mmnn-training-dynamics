@@ -2256,3 +2256,30 @@ passes for the changed certificate dependency (`4584/4584`) and root import
   full-project replay was used.
 - Remaining: determinant-event measurability, the explicit four-way union
   charge, and its conditional-energy/stopped-dynamics splice.
+
+## Verified explicit determinant-to-score probability chain (2026-09-22)
+
+- Proved measurability of the literal compactified frozen-residual five-row
+  Gram determinant event by reducing every matrix entry to a jointly
+  measurable source integral.
+- Bounded the complement of the four-component raw determinant event by the
+  explicit sum of the zero frequency-support charge, the source-uniform
+  Hoeffding charge, two centered weighted-covariance charges, and the
+  calibrated factorial/Gaussian-chord reference charge.
+- Transported that ledger through the non-amplitude pushforward and removed
+  the formerly abstract environment-failure parameter from the determinant
+  score-tail theorem.
+- Spliced the determinant event through the conditional five-dimensional
+  Gaussian small-ball estimate, the common coefficient-energy band, and the
+  normal-volume atlas to obtain a literal compactified kick-score lower tail.
+- Generalized the deterministic finite-reference margin from diagonal widths
+  to one rectangular tail: all independently sufficiently large width/rank
+  pairs share a fixed positive compactified-chord determinant floor.
+- Added the canonical centered-covariance amplitude event and perturbation
+  adapter for the two remaining fibre hypotheses.
+- Targeted Lean 4.34.0-rc2 verification passed for each new module; no
+  whole-project replay was used.
+- Remaining: establish the restricted reference-covariance coercivity only on
+  the moving compactified residual family, then calibrate the displayed
+  charges and insert the resulting score tail into the stopped-dynamics
+  first-hitting ledger.  No global reference-cosine coercivity is claimed.

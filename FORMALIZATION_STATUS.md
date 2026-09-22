@@ -6010,6 +6010,28 @@ lake build MMNNTrain.InitializationOuterFeatureMatrixFiberGaussianChordRelativeB
 The local axiom audit checked the module's four public declarations and found
 only `propext`, `Classical.choice`, and `Quot.sound`.
 
+## Literal compactified determinant and score-tail closure
+
+The compactified-chord route now has a complete explicit probability chain
+from its finite reference determinant to the literal initialized kick-score
+tail.  The frozen five-row determinant event is measurable; its raw
+four-event preimage has an explicit union-bound ledger; and the corresponding
+pushforward charge feeds the conditional five-dimensional Gaussian
+small-ball theorem, common-energy band, and normal-volume atlas.  The final
+score bound no longer assumes an unnamed environment-failure probability.
+
+The finite reference margin is also uniform on a rectangular tail of
+independently large width and rank, rather than only on the diagonal.  This
+removes the previously identified `n = r` scheduling restriction.
+
+The remaining analytic input is narrower but genuine: a positive
+reference-covariance margin on the moving compactified residual family (plus
+its explicit perturbation radius).  Global coercivity is neither true nor
+used.  Once this restricted margin and the scalar charge choices are supplied,
+the compiled score tail can be inserted into the existing stopped-trajectory
+and first-hitting ledgers.  Thus this milestone is substantial progress but
+does not yet prove the unconditional headline theorem.
+
 ## 2026-09-21 changed-file repair audit
 
 After the direct-Taylor high-shell, compact-anchor, raw-union, strict-reference
