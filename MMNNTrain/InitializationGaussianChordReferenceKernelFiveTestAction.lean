@@ -84,7 +84,7 @@ theorem measurable_diagonalGaussianChordReferenceLimitKernelFiveTestAction
   unfold diagonalGaussianChordReferenceLimitKernelFiveTestAction
   simpa only [F] using hF.stronglyMeasurable.integral_prod_right'.measurable
 
-private theorem abs_initializationGaussianChordReferenceKernelFiveTestAction_le_one
+theorem abs_initializationGaussianChordReferenceKernelFiveTestAction_le_one
     (n r : ℕ) (i : Fin 5) (x : ℝ) :
     |initializationGaussianChordReferenceKernelFiveTestAction n r i x| ≤ 1 := by
   have hint : Integrable (fun y ↦

@@ -19,6 +19,12 @@ private instance : IsFiniteMeasure normalizedIntervalMeasure := ⟨by
   rw [normalizedIntervalMeasure_univ]
   norm_num⟩
 
+private theorem measureUnivNNReal_normalizedIntervalMeasure_tripleOperator :
+    measureUnivNNReal normalizedIntervalMeasure = 1 := by
+  change (normalizedIntervalMeasure Set.univ).toNNReal = 1
+  rw [normalizedIntervalMeasure_univ]
+  norm_num
+
 private abbrev sourceL2 := Lp ℝ 2 normalizedIntervalMeasure
 
 /-- The section-weighted finite reference-kernel image of the `i`th test. -/
@@ -27,7 +33,7 @@ def initializationGaussianChordReferenceKernelWeightedFiveTestL2
   sourceL2Multiplication (uniformSineFeatureCompactDensityLInf v)
     (initializationGaussianChordReferenceKernelOperator t t (trigonometricFiveTestL2 i))
 
-private theorem initializationGaussianChordReferenceKernelWeightedFiveTestL2_coeFn_ae
+theorem initializationGaussianChordReferenceKernelWeightedFiveTestL2_coeFn_ae
     (t : ℕ) (v : C(Set.Icc (-1 : ℝ) 1, ℝ)) (i : Fin 5) :
     initializationGaussianChordReferenceKernelWeightedFiveTestL2 t v i =ᵐ[
       normalizedIntervalMeasure] fun x ↦
@@ -46,6 +52,29 @@ private theorem initializationGaussianChordReferenceKernelWeightedFiveTestL2_coe
   rw [initializationGaussianChordReferenceKernelOperator_fiveTest t t i] at hmul
   rw [initializationGaussianChordReferenceKernelOperator_fiveTest t t i]
   rw [hmul, Pi.smul_apply', smul_eq_mul, hv, haction]
+
+/-- Every section-weighted finite reference image lies in the source `L²`
+unit ball when the compact section does. -/
+theorem norm_initializationGaussianChordReferenceKernelWeightedFiveTestL2_le_one
+    (t : ℕ) (v : C(Set.Icc (-1 : ℝ) 1, ℝ)) (hv : ‖v‖ ≤ 1) (i : Fin 5) :
+    ‖initializationGaussianChordReferenceKernelWeightedFiveTestL2 t v i‖ ≤ 1 := by
+  refine (Lp.norm_le_of_ae_bound
+    (f := initializationGaussianChordReferenceKernelWeightedFiveTestL2 t v i)
+    (C := 1) (by norm_num) ?_).trans_eq ?_
+  · filter_upwards
+      [initializationGaussianChordReferenceKernelWeightedFiveTestL2_coeFn_ae t v i]
+      with x hx
+    rw [hx, Real.norm_eq_abs, abs_mul]
+    calc
+      |uniformSineFeatureCompactDensityExtension v x| *
+          |initializationGaussianChordReferenceKernelFiveTestAction t t i x| ≤
+          ‖v‖ * 1 := by
+        gcongr
+        · exact abs_uniformSineFeatureCompactDensityExtension_le_norm v x
+        · exact abs_initializationGaussianChordReferenceKernelFiveTestAction_le_one t t i x
+      _ ≤ 1 := by simpa only [mul_one] using hv
+  · rw [measureUnivNNReal_normalizedIntervalMeasure_tripleOperator]
+    norm_num
 
 private theorem initializationGaussianChordReferenceKernel_comm
     (n r : ℕ) (x y : ℝ) :
