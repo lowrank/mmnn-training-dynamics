@@ -63,6 +63,28 @@ def initializationGaussianChordReferenceTripleKernelFiveTestMatrix
     finiteTripleKernelProduct t q * tripleKernelFiveWeight v i j q
     ∂sourceFourMeasure
 
+/-- Public expanded entry formula for the finite triple-kernel matrix.  This
+keeps downstream Fubini arguments independent of the private projection
+helpers used in its definition. -/
+theorem initializationGaussianChordReferenceTripleKernelFiveTestMatrix_apply_eq_integral
+    (t : ℕ) (v : C(Set.Icc (-1 : ℝ) 1, ℝ)) (i j : Fin 5) :
+    initializationGaussianChordReferenceTripleKernelFiveTestMatrix t v i j =
+      ∫ q : (ℝ × ℝ) × (ℝ × ℝ),
+        initializationOuterFeatureMatrixFiberGaussianChordReferenceKernel t t q.1.1 q.1.2 *
+          (initializationOuterFeatureMatrixFiberGaussianChordReferenceKernel t t q.1.1 q.2.1 *
+            initializationOuterFeatureMatrixFiberGaussianChordReferenceKernel t t q.1.2 q.2.2) *
+          uniformSineFeatureCompactDensityExtension v q.1.1 *
+          uniformSineFeatureCompactDensityExtension v q.1.2 *
+          trigonometricFiveTest i q.2.1 * trigonometricFiveTest j q.2.2
+        ∂((normalizedIntervalMeasure.prod normalizedIntervalMeasure).prod
+          (normalizedIntervalMeasure.prod normalizedIntervalMeasure)) := by
+  unfold initializationGaussianChordReferenceTripleKernelFiveTestMatrix
+    finiteTripleKernelProduct tripleKernelFiveWeight sourceFourMeasure
+    sourceFourXY sourceFourXA sourceFourYB sourceFourX sourceFourY sourceFourA sourceFourB
+  apply integral_congr_ae
+  filter_upwards with q
+  ring
+
 /-- The four-variable expansion of the limiting triple-kernel matrix. -/
 def diagonalGaussianChordReferenceTripleKernelFiveTestMatrixExpandedLimit
     (v : C(Set.Icc (-1 : ℝ) 1, ℝ)) : Matrix (Fin 5) (Fin 5) ℝ :=

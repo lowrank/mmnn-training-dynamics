@@ -238,6 +238,20 @@ def initializationGaussianChordReferenceKernelOperator
       simpa only [one_mul] using
         norm_initializationGaussianChordReferenceKernelActionL2_le n r f)
 
+@[simp] theorem initializationGaussianChordReferenceKernelOperator_apply
+    (n r : ℕ) (f : sourceL2) :
+    initializationGaussianChordReferenceKernelOperator n r f =
+      initializationGaussianChordReferenceKernelActionL2 n r f :=
+  rfl
+
+/-- The operator is represented almost everywhere by its literal kernel
+integral action. -/
+theorem initializationGaussianChordReferenceKernelOperator_coeFn_ae
+    (n r : ℕ) (f : sourceL2) :
+    initializationGaussianChordReferenceKernelOperator n r f =ᵐ[normalizedIntervalMeasure]
+      initializationGaussianChordReferenceKernelAction n r f :=
+  initializationGaussianChordReferenceKernelActionL2_coeFn_ae n r f
+
 /-- The finite reference operator is a contraction. -/
 theorem initializationGaussianChordReferenceKernelOperator_norm_le
     (n r : ℕ) :
