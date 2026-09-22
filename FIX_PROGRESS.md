@@ -821,3 +821,16 @@ milestone should be staged.
   `InitializationPaperStoppedRadiusBudget` (3710 jobs) both pass under Lean
   4.34.0-rc2.  The calibrated budgets remain conditional on the final event
   charges and do not by themselves close the global theorem.
+
+## Compactified chord energy and score measurability
+
+- Repaired the compactified chord section/energy identity, the conditional
+  amplitude normal form, the compactified score measurability maps, and the
+  environment-dependent compactified chord section.  The score objects now
+  have a single measurable representative feeding both the physical-high and
+  physical-complement branches.
+- Direct Lean checks pass for all four changed modules, and the scoped Lake
+  build of `InitializationCompactifiedChordConditionalAmplitudeNormalForm`
+  passes under Lean 4.34.0-rc2 (3945 jobs; warnings only).  The resulting
+  measurable fields still require the global conditional tail and stopped
+  event closure.

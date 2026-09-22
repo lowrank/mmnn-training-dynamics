@@ -68,6 +68,7 @@ theorem
     hn z target x y]
   unfold frozenHiddenTaylorStandardizedConditionalCoefficientEnergy
     frozenHiddenTaylorStandardizedConditionalCoefficient
+    physicalInitialAmplitudeOfEuclidean
   apply Finset.sum_congr rfl
   intro k _
   rw [frozenHiddenTaylorConditionalCoefficient_eq_amplitude_mul_offset_add_interaction

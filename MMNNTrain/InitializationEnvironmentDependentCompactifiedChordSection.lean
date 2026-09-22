@@ -1,4 +1,5 @@
 import MMNNTrain.InitializationEnvironmentDependentFrozenHiddenTaylorConditionalLaw
+import MMNNTrain.InitializationCompactifiedChordScore
 import MMNNTrain.InnerKernelCompactifiedChordJoint
 
 /-!
@@ -42,12 +43,16 @@ theorem outerWeightMatrixEnvironmentCompactifiedChordSection_apply
       innerKernelCompactifiedChord (decodeInitialization z).1 x y := by
   unfold outerWeightMatrixEnvironmentCompactifiedChordSection
   rw [uniformFixedBlockFromOuterWeightMatrixEnvironment_apply]
+  funext w
   by_cases hxy : x = y
-  · simp only [innerKernelCompactifiedChord, hxy, ↓reduceIte]
+  · subst y
+    rw [innerKernelCompactifiedChord_eq_derivative,
+      innerKernelCompactifiedChord_eq_derivative]
     unfold innerKernelLeftDerivative innerFeature fixedParametersOfUniformFixedBlock
       initializationUniformFixedBlock
     simp only [decodeInitialization_innerFrequency, decodeInitialization_innerPhase]
-  · simp only [innerKernelCompactifiedChord, hxy, ↓reduceIte]
+  · rw [innerKernelCompactifiedChord_eq_quotient _ hxy,
+      innerKernelCompactifiedChord_eq_quotient _ hxy]
     unfold innerKernel innerKernelNumerator innerFeature fixedParametersOfUniformFixedBlock
       initializationUniformFixedBlock
     simp only [decodeInitialization_innerFrequency, decodeInitialization_innerPhase]
@@ -100,13 +105,18 @@ theorem measurable_uncurry_outerWeightMatrixEnvironmentCompactifiedChordSection
       innerFeature
         (fixedParametersOfUniformFixedBlock (r := r)
           (uniformFixedBlockFromOuterWeightMatrixEnvironment n r ez.1)) j t) := by
-    exact hfeature j |>.comp (measurable_fst.prodMk measurable_const)
+    change Measurable (fun ez : OuterWeightMatrixEnvironment n r × ℝ ↦
+      Real.sin ((uniformFixedBlockFromOuterWeightMatrixEnvironment n r ez.1).1 j * t +
+        (uniformFixedBlockFromOuterWeightMatrixEnvironment n r ez.1).2.1 j))
+    exact Real.continuous_sin.measurable.comp
+      ((hfrequency j).mul measurable_const |>.add (hphase j))
   have hkernel (t : ℝ) : Measurable (fun ez : OuterWeightMatrixEnvironment n r × ℝ ↦
       innerKernel
         (fixedParametersOfUniformFixedBlock (r := r)
           (uniformFixedBlockFromOuterWeightMatrixEnvironment n r ez.1)) t ez.2) := by
     unfold innerKernel innerKernelNumerator
-    apply measurable_const.mul
+    apply Measurable.mul measurable_const
+    apply Measurable.add measurable_const
     apply Finset.measurable_sum
     intro j _
     exact (hfeatureAt j t).mul (hfeature j)

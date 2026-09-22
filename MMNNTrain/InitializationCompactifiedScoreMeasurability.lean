@@ -50,19 +50,6 @@ theorem measurable_uncurry_initialHiddenKickCompactifiedChordScore
         ((measurable_initialHiddenKickScoreQuadraticCoefficient v i k l hv.measurable).comp
           measurable_fst)
 
-/-- The physical amplitude map from standardized Euclidean coordinates is
-measurable coordinatewise. -/
-theorem measurable_physicalInitialAmplitudeOfEuclidean {n : ℕ} :
-    Measurable (physicalInitialAmplitudeOfEuclidean :
-      InitialAmplitudeEuclideanSpace n → Fin n → ℝ) := by
-  unfold physicalInitialAmplitudeOfEuclidean
-  refine measurable_pi_lambda _ fun k ↦ ?_
-  change Measurable (fun xi : InitialAmplitudeEuclideanSpace n ↦
-    (Real.sqrt (n : ℝ))⁻¹ * (EuclideanSpace.equiv (Fin n) ℝ xi) k)
-  exact measurable_const.mul
-    ((measurable_pi_apply k).comp
-      (EuclideanSpace.equiv (Fin n) ℝ).toContinuousLinearMap.continuous.measurable)
-
 /-- The literal compactified score after splitting a standardized amplitude
 into exposed high and complementary Euclidean blocks is jointly measurable. -/
 theorem measurable_initialHiddenKickCompactifiedChordScore_physicalHighComplement

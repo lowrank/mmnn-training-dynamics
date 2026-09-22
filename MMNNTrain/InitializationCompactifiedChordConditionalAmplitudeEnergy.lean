@@ -1,5 +1,5 @@
 import MMNNTrain.InitializationEnvironmentDependentCompactifiedChordSection
-import MMNNTrain.InitializationEnvironmentDependentFrozenHiddenTaylorCommonSectionNormalGram
+import MMNNTrain.InitializationEnvironmentDependentFrozenHiddenTaylorCommonSectionEnergy
 import MMNNTrain.InitializationFrozenHiddenTaylorCoefficientTangential
 import MMNNTrain.InitializationFrozenHiddenTaylorConditionalAmplitudeFactorization
 
@@ -104,6 +104,15 @@ theorem initializationEnvironmentDependentFrozenCommonSectionCoefficientEnergy_c
   rw [initializationEnvironmentDependentFrozenCompactifiedChordCoefficient_eq_raw]
   rw [outerWeightMatrixEnvironmentCompactifiedChordSection_eq_nonAmplitudeEnvironmentLift]
   rw [frozenHiddenTaylorCoefficient_eq_standardizedConditional hn]
+
+/-- The compactified-chord common coefficient energy as a function of the non-amplitude
+environment and a standardized amplitude coordinate. -/
+def compactifiedChordConditionalCoefficientEnergy (n r M : ℕ)
+    (target : RealTrigPolynomial) (x y : ℝ) (e : NonAmplitudeEnvironment n r)
+    (xi : InitialAmplitudeEuclideanSpace n) : ℝ :=
+  frozenHiddenTaylorConditionalCoefficientEnergy n r M e
+    (physicalInitialAmplitudeOfEuclidean xi) target.eval
+    (nonAmplitudeEnvironmentCompactifiedChordSection n r x y e)
 
 end
 
