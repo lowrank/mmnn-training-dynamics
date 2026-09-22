@@ -213,7 +213,7 @@ private theorem integral_outerFeatureRowPair_inner_weightedFiveTest_mul_eq_kerne
       integral_outerFeatureRowPair_frozenHiddenTaylorSine_covariance_eq_gaussianChord M e k x y)
     v hv hunit i j
 
-private theorem integrable_sineQuadraticRowSum_of_norm_le
+theorem integrable_sineQuadraticRowSum_of_norm_le
     {n r M : ℕ}
     (e : (Finset.univ \ initializationOuterFeatureCoordinates n r :
       Finset (InitializationCoordinate n r)) → ℝ)

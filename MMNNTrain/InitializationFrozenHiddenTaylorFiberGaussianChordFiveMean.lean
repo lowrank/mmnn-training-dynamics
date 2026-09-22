@@ -282,7 +282,7 @@ theorem inner_trigonometricFiveTestL2_frozenHiddenTaylorCosineFeature_eq_coeffic
   rw [htest, hfeature]
   simp only [RCLike.inner_apply, conj_trivial]
 
-private theorem measurable_frozenHiddenTaylorSinePhase_on_row_source
+theorem measurable_frozenHiddenTaylorSinePhase_on_row_source
     {n r M : ℕ}
     (e : (Finset.univ \ initializationOuterFeatureCoordinates n r :
       Finset (InitializationCoordinate n r)) → ℝ)

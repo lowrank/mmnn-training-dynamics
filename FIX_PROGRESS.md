@@ -2443,6 +2443,21 @@ passes for the changed certificate dependency (`4584/4584`) and root import
   cosine covariance operators.  A fixed-test Hoeffding theorem alone is not
   sufficient because the adapted tests use the same sampled rows.
 
+## Verified arbitrary-L2 sine population kernel bridge (2026-09-22)
+
+- Extended the one-row frozen sine covariance identity from the original five
+  trigonometric tests to two arbitrary source `L2` vectors.
+- Polarized the complete-row quadratic population mean and identified its
+  bilinear form exactly with the frozen Gaussian-chord kernel integral.
+- This permits the middle sine covariance to be tested on deterministic finite
+  reference-kernel images, avoiding the invalid use of fixed-test Hoeffding on
+  empirical cosine images built from the same sampled rows.
+- The dedicated Lean 4.34.0-rc2 target passed; no whole-project build was run,
+  and the new module contains no `sorry` or `admit`.
+- Remaining on this bridge: compare the frozen population integral with the
+  finite reference operator, then combine it with the empirical sine tail and
+  the strong empirical cosine-image event.
+
 ## Verified strong population-image concentration bridge (2026-09-22)
 
 - Proved the exact second-moment identity and inverse-cardinality Markov bound
