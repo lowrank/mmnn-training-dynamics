@@ -17332,6 +17332,7 @@ spurious strict lower bound on every sample's initial loss.
 The initialized stopped-radius budget now has a direct nonnegative-entry
 variant, so the finite certificate can use one deterministic cap across both
 the captured and nontrivial branches.
-ENNReal field in one generic helper. This removes repeated measure-conversion
-boilerplate; nonnegativity and asymptotic subunit bounds for the total failure
-charge remain to be calibrated.
+
+The synchronized high-shell canonical route now exports this budget directly,
+leaving the entry PL scale, stopped curvature schedule, and probability-charge
+calibration as the remaining quantitative inputs.

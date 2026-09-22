@@ -1268,6 +1268,16 @@ passes for the changed certificate dependency (`4584/4584`) and root import
   lake build MMNNTrain.InitializationPostKickStrictReferenceDeterminantHighShellHitting
   (4577/4577 jobs).
 
+## Verified canonical stopped-radius budget (2026-09-22)
+
+- The synchronized high-shell route now exports a single deterministic
+  paper-horizon budget theorem using the full-entry energy cap.
+- It covers both zero-time capture and the nontrivial branch through the
+  nonnegative-entry budget lemma.
+- Changed-file verification passes under Lean 4.34.0-rc2:
+  lake build MMNNTrain.InitializationPostKickStrictReferenceDeterminantHighShellCanonicalHitting
+  (4582/4582 jobs).
+
 ## Verified nonnegative-entry horizon monotonicity (2026-09-22)
 
 - Added paperHorizon_mono_of_nonneg_of_le, covering both zero-time capture

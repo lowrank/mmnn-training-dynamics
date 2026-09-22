@@ -125,6 +125,53 @@ theorem initializationPostKickStrictReferenceDeterminantHighShellGoodEvent_canon
           (by simpa only [initializationPostKickStrictReferenceDeterminantHighShellBallCurvature,
             E, rho] using hstable) t
 
+/-- The synchronized high-shell event has one deterministic stopped-radius
+budget, including samples captured at time zero. -/
+theorem initializationPostKickStrictReferenceDeterminantHighShellGoodEvent_canonicalPaperHorizonBudget
+    (target : RealTrigPolynomial) {n r M : ℕ}
+    (B A W H strictTau expansion fullRadius complementRadius : ℝ)
+    (delta sourceTau highRadius amplitudeRadius residualFloor d : ℝ)
+    (etaInfinity nmu epsilon : ℝ)
+    (hB : 0 ≤ B) (hA : 0 ≤ A) (hW : 0 ≤ W)
+    (hetaInfinity : 0 < etaInfinity)
+    (hetaInfinity_lt_kick : etaInfinity < etaKick n r expansion)
+    (hnmu : 0 < nmu) (hepsilon : 0 < epsilon)
+    (hfirst_kick : etaKick n r expansion *
+      fullEntryCandidateCurvatureCap target n r B A W (etaKick n r expansion) ≤ 1)
+    (hbudget_step : etaInfinity * nmu ≤ 1 / 4)
+    (hbudget_log : 1 / 2 ≤
+      Real.log (2 * fullEntryPostEntryEnergyCap target n B A / epsilon))
+    {z : InitializationCoordinate n r → ℝ}
+    (hz : z ∈ initializationPostKickStrictReferenceHilbertDeterminantHighShellGoodEvent
+      target n r M B A W H strictTau fullRadius complementRadius delta sourceTau highRadius
+        amplitudeRadius residualFloor d) :
+    4 * fullEntryPostEntryEnergyCap target n B A * etaInfinity *
+        initializedMMNNPaperHorizon target (etaKick n r expansion) etaInfinity nmu epsilon z ≤
+      (3 * paperStoppedRadius (fullEntryPostEntryEnergyCap target n B A) epsilon nmu / 4) ^ 2 := by
+  apply initializedMMNNPaperHorizon_budget_of_nonneg_entry_le_and_paperStoppedRadius
+    target (etaKick n r expansion) etaInfinity
+      (fullEntryPostEntryEnergyCap target n B A) nmu epsilon z
+  · exact initializedMMNNPostEntryLoss_nonneg target (etaKick n r expansion) etaInfinity z 0
+  · exact fullEntryEvent_initializedMMNNPostEntryLoss_zero_le_energyCap
+      target B A W H (etaKick n r expansion) etaInfinity hB hA hW hetaInfinity
+      hetaInfinity_lt_kick z hz.1.1.1.1.1 hfirst_kick
+  · have hlog_pos : 0 < Real.log
+        (2 * fullEntryPostEntryEnergyCap target n B A / epsilon) :=
+      lt_of_lt_of_le (by norm_num) hbudget_log
+    have harg : 0 ≤ 2 * fullEntryPostEntryEnergyCap target n B A / epsilon := by
+      unfold fullEntryPostEntryEnergyCap
+      positivity
+    have harg_gt : 1 < 2 * fullEntryPostEntryEnergyCap target n B A / epsilon :=
+      (Real.log_pos_iff harg).1 hlog_pos
+    have hmul : epsilon < 2 * fullEntryPostEntryEnergyCap target n B A :=
+      by simpa using (lt_div_iff₀ hepsilon).mp harg_gt
+    nlinarith
+  · exact hepsilon
+  · exact hetaInfinity
+  · exact hnmu
+  · exact hbudget_step
+  · exact hbudget_log
+
 end RealTrigPolynomial
 
 end
