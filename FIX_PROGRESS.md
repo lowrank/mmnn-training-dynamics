@@ -2,6 +2,15 @@
 
 Date: 2026-09-21
 
+## Verified positive-parameter step selector (2026-09-22)
+
+- Added a strict-reference step-selector wrapper that derives the first-kick
+  positivity from `0 < n`, `0 < r`, and `0 < expansion` via the existing
+  `etaKick_pos` theorem.  The rate, tangent-margin, and curvature controls
+  remain exactly the generic selector's explicit conclusions.
+- Changed-file verification passes under Lean 4.34.0-rc2: direct checking and
+  the targeted Lake build complete at `4455/4455` jobs, with warnings only.
+
 ## Replayed six reported CI targets (2026-09-22)
 
 - Rechecked the previously reported hosted failures

@@ -102,6 +102,37 @@ theorem exists_etaInfinity_initializationPostKickStrictReferenceHighShell_stepCo
   exact exists_etaInfinity_directTaylorH10ActualCovarianceHighShell_stepControls
     target B A W expansion E radius nmu hB hA hkick hnmu henergy hradius
 
+/-- The generic positive-step selector with the manuscript's first-kick
+positivity discharged from positive width, rank, and expansion.  This keeps
+the rate sign as a concrete parameter fact for callers that work directly
+with natural dimensions. -/
+theorem exists_etaInfinity_initializationPostKickStrictReferenceHighShell_stepControls_of_positiveParameters
+    (target : RealTrigPolynomial) {n r : ℕ}
+    (B A W expansion E radius nmu : ℝ)
+    (hn : 0 < n) (hr : 0 < r) (hexpansion : 0 < expansion)
+    (hB : 0 ≤ B) (hA : 0 ≤ A) (hnmu : 0 < nmu)
+    (henergy : 0 ≤ E) (hradius : 0 < radius) :
+    ∃ etaInfinity : ℝ, 0 < etaInfinity ∧ etaInfinity < etaKick n r expansion ∧
+      etaInfinity * nmu / 2 ≤ 1 ∧ etaInfinity * nmu ≤ 1 / 4 ∧
+      4 * etaInfinity ^ 2 *
+          (2 * fullEntryPostEntryTangentDiagonalCap target n r B A W
+            (etaKick n r expansion) radius * E) ≤
+        (radius / 10) ^ 2 ∧
+      2 * etaInfinity *
+          populationLossLineUniformCurvatureQuadraticConstant n
+            (B + (etaKick n r expansion *
+              Real.sqrt (fullEntryGradientNormSqCap target n r B A W) + radius) +
+              (n : ℝ) * (A +
+                (etaKick n r expansion *
+                  Real.sqrt (fullEntryGradientNormSqCap target n r B A W) + radius)) +
+              target.coefficientSum)
+            (A + (etaKick n r expansion *
+              Real.sqrt (fullEntryGradientNormSqCap target n r B A W) + radius))
+            ((r : ℝ) * W ^ 2) ≤ 1 := by
+  exact exists_etaInfinity_initializationPostKickStrictReferenceHighShell_stepControls
+    target B A W expansion E radius nmu hB hA
+      (etaKick_pos hn hr hexpansion) hnmu henergy hradius
+
 /-- The generic positive-step selector specializes to the manuscript's
 stopped radius.  This discharges the step, rate, and curvature inequalities
 used by the canonical hitting bridge; the first-kick, margin, and transport
