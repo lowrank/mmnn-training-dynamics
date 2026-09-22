@@ -105,6 +105,17 @@ Date: 2026-09-21
 - Changed-file verification passes under Lean 4.34.0-rc2; direct Lean check
   and targeted build both complete successfully (`4665/4665` jobs).
 
+## Rechecked former CI failure targets (2026-09-22)
+
+- The six targets named in the earlier hosted failure were replayed locally:
+  `InitializationActualCompressionSpectralCutoff`,
+  `InitializationSourceOutputSecondMoment`, `ParametricL2Icc`,
+  `InitializationFullEntryTailRate`, `PositiveRidgeLowFilter`, and
+  `ConditionalKernelTailIntegrationOnEvent`.
+- The scoped Lean 4.34.0-rc2 build completed successfully (`3939/3939`
+  jobs); only pre-existing linter/info messages remain.  No project-wide
+  rebuild was used.
+
 ## Latest verified dependency-tail checkpoint (2026-09-22)
 
 - Repaired and directly verified the tensor-moment bridge in
