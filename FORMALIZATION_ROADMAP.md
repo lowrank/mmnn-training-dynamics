@@ -17074,3 +17074,8 @@ and can be removed from the final union bound.  Direct Lean and the scoped
 OLean build pass under Lean 4.34.0-rc2 (4284 jobs).  The remaining hard ledger
 components are frozen-complement, strict-high, and actual/reference-error
 tails, followed by stopped-trajectory transport.
+
+The strict-reference ledger also exports a checked membership adapter at this
+target budget: once full entry, frozen-complement energy, strict-high, and
+actual/reference-error bounds hold, the target-energy premise is supplied
+automatically by the uniform coefficient-sum estimate.

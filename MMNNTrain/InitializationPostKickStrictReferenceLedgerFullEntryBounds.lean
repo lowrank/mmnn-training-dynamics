@@ -268,6 +268,34 @@ theorem mem_initializationPostFirstKickStrictReferenceHalfRidgeLedgerEvent_of_me
     condition B A W H hB hA z hentry targetEnergy frozenEnergy strictHighBound errorBound
     htarget hfrozen hstrictHighBound hstrictHigh herrorBound herror).trans hbudget
 
+/-- The uniform target-energy estimate removes the target component from a
+future component-event membership proof. -/
+theorem mem_initializationPostFirstKickStrictReferenceHalfRidgeComponentEvent_of_targetCoefficientBound
+    {n r M : ℕ} {target : RealTrigPolynomial} {eta tau mu : ℝ} {hmu : 0 < mu}
+    {shell : Set (InitializationCoordinate n r → ℝ)} {dimensionBound covarianceError : ℝ}
+    (condition : InitializationPostFirstKickStrictReferenceCondition
+      target eta M tau mu hmu shell dimensionBound covarianceError)
+    (B A W H frozenEnergy strictHighBound errorBound : ℝ)
+    {z : InitializationCoordinate n r → ℝ}
+    (hentry : z ∈ fullEntryEvent n r B A W H)
+    (hfrozen : mu * inner ℝ
+      (finiteRankCovarianceResolvent
+        (initializationPostFirstKickStrictReferenceFeatureMapAt condition z)
+        (mu / 2) (by linarith)
+        (initializationPostFirstKickStrictReferenceComplementField condition z))
+        (initializationPostFirstKickStrictReferenceComplementField condition z) ≤
+      frozenEnergy)
+    (hstrictHigh : ‖initializationPostFirstKickOutputStrictHighField target (M := M)
+      eta tau z‖ ≤ strictHighBound)
+    (herror : ‖initializationPostFirstKickStrictComplementFieldError condition z‖ ≤ errorBound) :
+    z ∈ initializationPostFirstKickStrictReferenceHalfRidgeComponentEvent condition B A W H
+      (2 * target.coefficientSum ^ 2) frozenEnergy strictHighBound errorBound := by
+  have htarget := initializationPostFirstKickStrictReference_targetRidgeEnergy_le_two_coefficientSum_sq
+    condition z
+  simp only [initializationPostFirstKickStrictReferenceHalfRidgeComponentEvent,
+    Set.mem_inter_iff, Set.mem_setOf_eq]
+  exact ⟨⟨⟨⟨hentry, htarget⟩, hfrozen⟩, hstrictHigh⟩, herror⟩
+
 /-- The complement-energy event already carrying the global conditional
 Gaussian Chernoff tail supplies the frozen-energy component of the common
 half-ridge ledger event.  This is a deterministic bridge; when the reference

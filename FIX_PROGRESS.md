@@ -993,4 +993,9 @@ actual/reference-error tails still remain.
   `InitializationPostKickStrictReferenceCanonicalRidgeBudget.lean` pass under
   Lean 4.34.0-rc2 (4284 jobs; existing linter warnings only).  The remaining
   hard ledger components are frozen-complement, strict-high, and
-  actual/reference-error tails, together with stopped dynamics.
+actual/reference-error tails, together with stopped dynamics.
+
+The strict-reference ledger now also has a checked membership adapter at the
+same target budget: once full entry, frozen-complement energy, strict-high,
+and actual/reference-error bounds hold, the target-energy premise is supplied
+automatically by the uniform coefficient-sum estimate.
