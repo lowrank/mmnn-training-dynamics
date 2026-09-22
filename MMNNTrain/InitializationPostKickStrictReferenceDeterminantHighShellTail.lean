@@ -1,5 +1,6 @@
 import MMNNTrain.InitializationPostKickStrictReferenceDeterminantHighShellStoppedBallPL
 import MMNNTrain.InitializationStoppedBallScheduledTail
+import MMNNTrain.InitializationDirectTaylorH10ActualCovarianceHighShellStepSelection
 
 /-!
 The strict-reference/direct-Taylor tail assembled on one declared candidate ball.
@@ -69,6 +70,35 @@ theorem initializationPostKickStrictReferenceDeterminantHighShellBallPLConstant_
   have hpenalty : 0 ≤ 2 * ((r : ℝ) * W * ((n : ℝ) + 1) * radius) := by
     positivity
   nlinarith
+
+/-- Reuse the generic positive-step selector for the strict-reference ball.
+The determinant margin and PL scale are intentionally not hidden here; this
+lemma discharges only the controls that are monotone in the post-entry step. -/
+theorem exists_etaInfinity_initializationPostKickStrictReferenceHighShell_stepControls
+    (target : RealTrigPolynomial) {n r : ℕ}
+    (B A W expansion E radius nmu : ℝ)
+    (hB : 0 ≤ B) (hA : 0 ≤ A)
+    (hkick : 0 < etaKick n r expansion) (hnmu : 0 < nmu)
+    (henergy : 0 ≤ E) (hradius : 0 < radius) :
+    ∃ etaInfinity : ℝ, 0 < etaInfinity ∧ etaInfinity < etaKick n r expansion ∧
+      etaInfinity * nmu / 2 ≤ 1 ∧ etaInfinity * nmu ≤ 1 / 4 ∧
+      4 * etaInfinity ^ 2 *
+          (2 * fullEntryPostEntryTangentDiagonalCap target n r B A W
+            (etaKick n r expansion) radius * E) ≤
+        (radius / 10) ^ 2 ∧
+      2 * etaInfinity *
+          populationLossLineUniformCurvatureQuadraticConstant n
+            (B + (etaKick n r expansion *
+              Real.sqrt (fullEntryGradientNormSqCap target n r B A W) + radius) +
+              (n : ℝ) * (A +
+                (etaKick n r expansion *
+                  Real.sqrt (fullEntryGradientNormSqCap target n r B A W) + radius)) +
+              target.coefficientSum)
+            (A + (etaKick n r expansion *
+              Real.sqrt (fullEntryGradientNormSqCap target n r B A W) + radius))
+            ((r : ℝ) * W ^ 2) ≤ 1 := by
+  exact exists_etaInfinity_directTaylorH10ActualCovarianceHighShell_stepControls
+    target B A W expansion E radius nmu hB hA hkick hnmu henergy hradius
 
 /-- The four-charge high-shell event supplies the entire scheduled trajectory
 tail once every actual post-entry candidate segment lies in the declared

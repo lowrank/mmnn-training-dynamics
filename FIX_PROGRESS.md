@@ -1227,3 +1227,10 @@ The same tail module now also proves that the ballwise PL coefficient is at
 most the first-kick entry coefficient (the difference is exactly the
 nonnegative candidate-ball transport penalty).  The changed module remains
 verified (`4448/4448` jobs).
+
+The generic positive post-entry step selector is now public and reused by the
+strict-reference tail.  The strict route inherits checked controls for
+`etaInfinity`, the rate budget, step-margin budget, and curvature stability;
+the PL-scale and candidate-ball conditions remain explicit.
+Changed-file verification passes for the selector (`3809/3809`) and strict
+tail (`4449/4449`).

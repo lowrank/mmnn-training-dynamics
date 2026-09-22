@@ -17292,3 +17292,9 @@ The ballwise PL coefficient is also related monotonically to the first-kick
 entry coefficient.  This is the scalar handoff needed to combine the
 synchronized tail with the entry PL certificate; it does not discharge the
 margin, candidate-ball, or stopped-dynamics hypotheses.
+
+The existing positive-step selector is now exposed as a reusable theorem and
+wrapped for the strict-reference ball.  Thus the post-entry rate, step-margin,
+and curvature-stability inequalities are no longer separate scalar proof
+burdens.  The remaining dynamic candidate-ball and PL-scale hypotheses are not
+weakened or hidden.

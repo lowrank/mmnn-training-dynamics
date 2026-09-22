@@ -17,7 +17,7 @@ noncomputable section
 
 namespace RealTrigPolynomial
 
-private theorem exists_positive_step_controls
+theorem exists_positive_step_controls
     (kick nmu rho diagonal curvature : ℝ)
     (hkick : 0 < kick) (hnmu : 0 < nmu) (hrho : 0 < rho)
     (hdiagonal : 0 ≤ diagonal) (hcurvature : 0 ≤ curvature) :
