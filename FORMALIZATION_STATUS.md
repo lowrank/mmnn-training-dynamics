@@ -8356,3 +8356,45 @@ analytic task is the finite-width random approximation of the triple-kernel
 Gram below the limiting uniform floor, followed by calibration and the final
 stopped-gradient-descent assembly.  The unconditional main theorem remains
 unproved.
+
+## Independent-width logarithmic-rank adapted margin (2026-09-22)
+
+The finite triple-kernel route now matches the manuscript dimensions instead
+of imposing the diagonal specialization `n = r`.  The repaired cofinal
+Gaussian-chord reference theorem compiles for arbitrary width and rank
+schedules.  `InitializationUniformSineFeatureGeneralFiniteTripleKernelFiveMatrix.lean`
+defines the exact independent-width `K_{n,r} M_v K_{n,r} M_v K_{n,r}` matrix,
+proves a common `L¹` error bound, and transfers the limiting compactified-chart
+determinant floor uniformly along every pair of cofinal schedules.
+`InitializationUniformSineFeatureLogRankGeneralTripleMargin.lean` specializes
+this result to the manuscript schedule
+`r = logarithmicHiddenRank R n = ceil ((log n)^R)` for `R > 0`.
+
+The stochastic transfer is independent-width as well.
+`InitializationFrozenHiddenTaylorKernelAdaptedGeneralWidthReferenceComparison.lean`
+identifies the general operator triple with the finite matrix and compares the
+literal empirical adapted Gram to it on the joint cosine/sine event.
+`InitializationFrozenHiddenTaylorAdaptedGeneralWidthRawSufficientGoodEvent.lean`
+totals the frequency, source-section, cosine-image, and weighted-sine failure
+charges.  Finally,
+`InitializationFrozenHiddenTaylorKernelAdaptedGeneralWidthActualSectionMargin.lean`
+transfers the uniform reference floor to the literal environment-dependent
+compactified section, through the determinant half-margin and the explicit
+fifth-singular-value lower bound.
+
+The exact-score handoff also now has both geometric sides needed at entry.
+`InitializationCompactifiedExactScoreUniformPostKickLower.lean` turns failure
+of the uniform endpoint small-score event into a lower post-kick chord norm
+and carries its probability ledger.  Its companion upper module derives a
+uniform post-kick compactified-chord norm bound directly from the full-entry
+coordinate caps.  No new analytic interface is introduced in either result.
+
+All modules named in this checkpoint passed targeted Lean `4.34.0-rc2`
+builds, and their sources contain no `sorry` or `admit`.  The current source
+tree has 234,649 Lean lines.  The best completion estimate is approximately
+94 percent by implemented proof volume, but the unconditional theorem is not
+yet proved.  The decisive remaining manuscript work is the finite-order
+post-kick derivative/renewal shell, the concrete population parametrix and
+empirical covariance transfer on that shell, the adaptive residual/ridge
+reconstruction estimate, and the final probability/rate instantiation of the
+already-compiled stopped-gradient-descent conclusion.

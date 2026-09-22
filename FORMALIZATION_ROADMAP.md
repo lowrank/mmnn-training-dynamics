@@ -17858,3 +17858,32 @@ Remaining in this probability milestone: prove measurability of the literal
 determinant event, total the four complement charges, and feed that bound into
 the compactified conditional-energy theorem.  The unconditional manuscript
 theorem is not yet claimed.
+
+### Verified independent-width and logarithmic-rank closure (2026-09-22)
+
+The adapted triple-kernel determinant route is no longer restricted to
+`n = r`.  Arbitrary cofinal width/rank schedules now have a uniform
+compactified determinant floor, and the result is specialized to the
+manuscript schedule `r = ceil ((log n)^R)` for `R > 0`.  The empirical
+adapted-Gram comparison, raw probability event, literal actual-section
+determinant transfer, and fifth-singular-value margin all use the same
+independent `n,r` dimensions and compile under Lean 4.34.0-rc2.
+
+The exact-score route now provides unconditional uniform lower and upper
+post-first-kick compactified-chord norm bounds on its explicit good events.
+The next economical manuscript-aligned sequence is:
+
+1. establish the finite derivative shell (order 2 for the parametrix and
+   through order 8 for shell renewal), including point-score and old/new
+   separation bounds;
+2. construct the concrete post-kick Gaussian population covariance
+   parametrix with explicit defect and norm estimates;
+3. transfer it uniformly to empirical covariance on the stopped shell and
+   prove the adaptive residual/ridge reconstruction budget; and
+4. combine the calibrated initialization ledger with the existing stopped
+   dynamics and paper-horizon hitting theorem.
+
+The project is estimated at about 94 percent by proof volume.  This estimate
+does not promote the remaining parametrix, shell, or reconstruction inputs to
+proved statements; the unconditional manuscript theorem remains open until
+those steps and the final rate audit compile.
