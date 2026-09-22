@@ -1935,3 +1935,20 @@ passes for the changed certificate dependency (`4584/4584`) and root import
 - Changed-file verification passes under Lean 4.34.0-rc2:
   direct checking and `lake build MMNNTrain.ManuscriptScalarCandidate`
   (`3034/3034` jobs).
+
+## Verified concrete manuscript ridge-scale asymptotics (2026-09-22)
+
+- Added `manuscriptRidgeScale`, the literal normalization
+  `q / Lambda = (log n)^(-Q) / (log n)^lambda` from the manuscript.
+- Proved its exact reduction to `(log n)^(-(Q + lambda))` on the positive-log
+  region and its eventual convergence to zero when `Q + lambda > 0`.
+- The resulting eventual theorem now supplies positivity, the quarter-size
+  bound `mu ≤ 1/4`, and both finite-horizon conditions
+  `etaInfinity * (n * mu) ≤ 1/4` and
+  `etaInfinity * (n * mu) / 2 ≤ 1` to the existing rate ledger.
+- This removes the concrete `mu ≤ 1/4` schedule premise for the displayed
+  logarithmic normalization; first-kick curvature, transport, PL scale, and
+  the joint analytic event remain explicit.
+- Changed-file verification passes under Lean 4.34.0-rc2:
+  `lake env lean MMNNTrain/ManuscriptScalarCandidate.lean` and
+  `lake build MMNNTrain.ManuscriptScalarCandidate` (`3034/3034` jobs).

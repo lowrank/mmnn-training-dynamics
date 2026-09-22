@@ -17371,6 +17371,17 @@ bound and transfers that bound to the literal initialized paper-horizon hitting
 event. The remaining work is quantitative calibration of the named failure
 charge and the displayed scalar conditions.
 
+### Concrete ridge-scale schedule bridge (2026-09-22)
+
+`ManuscriptScalarCandidate.lean` now defines the literal manuscript choice
+`mu = (log n)^(-Q) / (log n)^lambda`, proves its exact inverse-power form with
+exponent `Q + lambda`, and derives the eventual `mu ≤ 1/4` condition from
+`Q + lambda > 0`.  The same theorem feeds the existing post-entry rate ledger
+and yields both finite-horizon inequalities used by the hitting certificate.
+This closes the concrete logarithmic-rate bookkeeping; it does not discharge
+the independent first-kick curvature, transport, PL-scale, determinant-margin,
+or joint initialization-event estimates.
+
 ### Componentwise canonical-charge calibration
 
 The named failure charge now has a checked eight-component upper-bound
