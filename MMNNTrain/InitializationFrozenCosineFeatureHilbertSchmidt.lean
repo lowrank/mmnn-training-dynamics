@@ -89,7 +89,9 @@ theorem norm_sq_frozenCenteredCosineCovariance_apply_le_coordinateMatrixEnergy_m
         simpa only [sq_abs] using hcauchy
       _ = initializationStandardizedOutputAmplitudeCenteredCovarianceMatrixEnergy n r
           (Module.finrank ℝ U) (frozenHiddenTaylorCosineFeatureCoordinateRow n r M e A) z *
-          ‖g‖ ^ 2 := by rw [hcoordinates, ← henergy]
+          ‖g‖ ^ 2 := by
+        rw [hcoordinates, ← henergy]
+        exact mul_comm _ _
   have henergy_nonneg :
       0 ≤ initializationStandardizedOutputAmplitudeCenteredCovarianceMatrixEnergy n r
         (Module.finrank ℝ U) (frozenHiddenTaylorCosineFeatureCoordinateRow n r M e A) z := by
@@ -102,10 +104,10 @@ theorem norm_sq_frozenCenteredCosineCovariance_apply_le_coordinateMatrixEnergy_m
         (Module.finrank ℝ U) (frozenHiddenTaylorCosineFeatureCoordinateRow n r M e A) z *
           ‖g‖ ^ 2 := hspan
     _ ≤ initializationStandardizedOutputAmplitudeCenteredCovarianceMatrixEnergy n r
-        (Module.finrank ℝ U) (frozenHiddenTaylorCosineFeatureCoordinateRow n r M e A) z *
+          (Module.finrank ℝ U) (frozenHiddenTaylorCosineFeatureCoordinateRow n r M e A) z *
           ‖f‖ ^ 2 := by
-      gcongr
-      exact (sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)).mpr hprojection
+      exact mul_le_mul_of_nonneg_left
+        ((sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)).mpr hprojection) henergy_nonneg
     _ = initializationStandardizedOutputAmplitudeCenteredCovarianceMatrixEnergy n r
         (Module.finrank ℝ (frozenHiddenTaylorCosineFeatureSpan n r M e A))
         (frozenHiddenTaylorCosineFeatureCoordinateRow n r M e A) z * ‖f‖ ^ 2 := by
@@ -150,36 +152,51 @@ theorem measureReal_frozenCenteredCosineCovariance_opNorm_ge_le
         ‖outerWeightMatrixEnvironmentFrozenHiddenTaylorCenteredCosineCovariance n r M e A
           (fun k ↦ initializationStandardizedOutputAmplitudeVector n r z k)‖} ≤
       ((2 / 9 : ℝ) * (n : ℝ)⁻¹) / radius ^ 2 := by
-  refine (measureReal_mono ?_ (measure_ne_top _ _)).trans ?_
-  · intro z hz
-    have henergyRaw :=
-      frozenCenteredCosineCovariance_coordinateMatrixEnergy_eq_columnEnergy n r M e A z
-    have henergy_nonneg :
-        0 ≤ initializationStandardizedOutputAmplitudeCenteredCovarianceMatrixEnergy n r
-          (Module.finrank ℝ (frozenHiddenTaylorCosineFeatureSpan n r M e A))
-          (frozenHiddenTaylorCosineFeatureCoordinateRow n r M e A) z := by
-      rw [henergyRaw]
-      exact Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
-    have hopNorm :
-        ‖outerWeightMatrixEnvironmentFrozenHiddenTaylorCenteredCosineCovariance n r M e A
-          (fun k ↦ initializationStandardizedOutputAmplitudeVector n r z k)‖ ≤
+  calc
+    (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).real
+        {z | radius ≤
+          ‖outerWeightMatrixEnvironmentFrozenHiddenTaylorCenteredCosineCovariance n r M e A
+            (fun k ↦ initializationStandardizedOutputAmplitudeVector n r z k)‖} ≤
+        (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).real
+          {z | radius ^ 2 ≤
+            initializationStandardizedOutputAmplitudeCenteredCovarianceMatrixEnergy n r
+              (Module.finrank ℝ (frozenHiddenTaylorCosineFeatureSpan n r M e A))
+              (frozenHiddenTaylorCosineFeatureCoordinateRow n r M e A) z} := by
+      apply measureReal_mono _ (measure_ne_top _ _)
+      intro z hz
+      have henergyRaw :=
+        frozenCenteredCosineCovariance_coordinateMatrixEnergy_eq_columnEnergy n r M e A z
+      have henergy_nonneg :
+          0 ≤ initializationStandardizedOutputAmplitudeCenteredCovarianceMatrixEnergy n r
+            (Module.finrank ℝ (frozenHiddenTaylorCosineFeatureSpan n r M e A))
+            (frozenHiddenTaylorCosineFeatureCoordinateRow n r M e A) z := by
+        rw [henergyRaw]
+        exact Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
+      have hopNorm :
+          ‖outerWeightMatrixEnvironmentFrozenHiddenTaylorCenteredCosineCovariance n r M e A
+            (fun k ↦ initializationStandardizedOutputAmplitudeVector n r z k)‖ ≤
+            Real.sqrt
+              (initializationStandardizedOutputAmplitudeCenteredCovarianceMatrixEnergy n r
+                (Module.finrank ℝ (frozenHiddenTaylorCosineFeatureSpan n r M e A))
+                (frozenHiddenTaylorCosineFeatureCoordinateRow n r M e A) z) := by
+        apply opNorm_frozenCenteredCosineCovariance_le_of_coordinateMatrixEnergy_le n r M e A z
+          (Real.sqrt_nonneg _)
+        rw [Real.sq_sqrt henergy_nonneg]
+      have hsqrt : radius ≤
           Real.sqrt
             (initializationStandardizedOutputAmplitudeCenteredCovarianceMatrixEnergy n r
               (Module.finrank ℝ (frozenHiddenTaylorCosineFeatureSpan n r M e A))
-              (frozenHiddenTaylorCosineFeatureCoordinateRow n r M e A) z) := by
-      apply opNorm_frozenCenteredCosineCovariance_le_of_coordinateMatrixEnergy_le n r M e A z
-        (Real.sqrt_nonneg _)
-      rw [Real.sq_sqrt henergy_nonneg]
-    have hsqrt : radius ≤
-        Real.sqrt
-          (initializationStandardizedOutputAmplitudeCenteredCovarianceMatrixEnergy n r
-            (Module.finrank ℝ (frozenHiddenTaylorCosineFeatureSpan n r M e A))
-            (frozenHiddenTaylorCosineFeatureCoordinateRow n r M e A) z :=
-      hz.trans hopNorm
-    simpa only [Real.sq_sqrt henergy_nonneg] using
-      (sq_le_sq₀ hradius.le (Real.sqrt_nonneg _)).mpr hsqrt
-  · exact measureReal_frozenHiddenTaylorCosineFeatureCoordinateMatrixEnergy_ge_le
-      n r M hn e A hradius
+              (frozenHiddenTaylorCosineFeatureCoordinateRow n r M e A) z) :=
+        hz.trans hopNorm
+      change radius ^ 2 ≤
+        initializationStandardizedOutputAmplitudeCenteredCovarianceMatrixEnergy n r
+          (Module.finrank ℝ (frozenHiddenTaylorCosineFeatureSpan n r M e A))
+          (frozenHiddenTaylorCosineFeatureCoordinateRow n r M e A) z
+      simpa only [Real.sq_sqrt henergy_nonneg] using
+        (sq_le_sq₀ hradius.le (Real.sqrt_nonneg _)).mpr hsqrt
+    _ ≤ ((2 / 9 : ℝ) * (n : ℝ)⁻¹) / radius ^ 2 :=
+      measureReal_frozenHiddenTaylorCosineFeatureCoordinateMatrixEnergy_ge_le
+        n r M hn e A hradius
 
 end
 

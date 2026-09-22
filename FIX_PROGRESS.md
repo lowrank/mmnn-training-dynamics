@@ -694,3 +694,14 @@ milestone should be staged.
   build of `InitializationFrozenHiddenTaylorConditionalCovarianceFiniteNetTransport`
   passes under Lean 4.34.0-rc2 (3922 jobs).  The resulting probability
   charge is still an input to the global common event.
+
+## Frozen cosine feature coordinate bridge
+
+- Repaired the frozen cosine feature coordinates, Hilbert--Schmidt map, and
+  span interfaces.  The normalized finite-coordinate representation now
+  agrees with the literal frozen feature map used by the covariance and
+  conditional-kernel layers.
+- Direct Lean checks pass for all three changed modules, and the scoped Lake
+  build of `InitializationFrozenCosineFeatureHilbertSchmidt` passes under
+  Lean 4.34.0-rc2 (3901 jobs).  The subsequent global determinant and
+  stopped-dynamics estimates remain separate.

@@ -51,7 +51,7 @@ theorem sum_sq_frozenHiddenTaylorCosineFeatureCoordinateRow
     [FiniteDimensional ℝ (frozenHiddenTaylorCosineFeatureSpan n r M e A)] (k : Fin n) :
     ∑ i, frozenHiddenTaylorCosineFeatureCoordinateRow n r M e A k i ^ 2 =
       ‖outerWeightMatrixEnvironmentFrozenHiddenTaylorCosineFeatureL2 n r M e A k‖ ^ 2 := by
-  simpa only [frozenHiddenTaylorCosineFeatureCoordinateRow] using
+  simpa only [frozenHiddenTaylorCosineFeatureCoordinateRow, Submodule.coe_norm] using
     (stdOrthonormalBasis ℝ (frozenHiddenTaylorCosineFeatureSpan n r M e A)).sum_sq_inner_right
       ⟨outerWeightMatrixEnvironmentFrozenHiddenTaylorCosineFeatureL2 n r M e A k,
         frozenHiddenTaylorCosineFeatureL2_mem_span n r M e A k⟩
@@ -62,8 +62,9 @@ theorem sum_sq_frozenHiddenTaylorCosineFeatureCoordinateRow_le_one
     [FiniteDimensional ℝ (frozenHiddenTaylorCosineFeatureSpan n r M e A)] (k : Fin n) :
     ∑ i, frozenHiddenTaylorCosineFeatureCoordinateRow n r M e A k i ^ 2 ≤ 1 := by
   rw [sum_sq_frozenHiddenTaylorCosineFeatureCoordinateRow]
-  exact (sq_le_sq₀ (norm_nonneg _) zero_le_one).mpr
-    (frozenCosineFeatureL2_norm_le_one n r M e A k)
+  simpa only [one_pow] using
+    (sq_le_sq₀ (norm_nonneg _) zero_le_one).mpr
+      (frozenCosineFeatureL2_norm_le_one n r M e A k)
 
 /-- The matrix entry in frozen orthonormal coordinates is exactly the
 ambient centered covariance entry between the corresponding basis vectors. -/
@@ -85,14 +86,19 @@ theorem inner_frozenCenteredCosineCovariance_basis_eq_coordinateMatrix_apply
   rw [outerWeightMatrixEnvironmentFrozenHiddenTaylorCenteredCosineCovariance_apply]
   unfold initializationStandardizedOutputAmplitudeCenteredCovarianceMatrix
   rw [inner_smul_right, inner_sum]
-  simp only [inner_smul_right, starRingEnd_apply, star_trivial]
+  simp only [inner_smul_right]
   apply congrArg ((n : ℝ)⁻¹ * ·)
   apply Finset.sum_congr rfl
   intro k _
-  rw [real_inner_comm
-    (outerWeightMatrixEnvironmentFrozenHiddenTaylorCosineFeatureL2 n r M e A k),
-    ← frozenHiddenTaylorCosineFeatureCoordinateRow_eq_inner n r M e A k i,
-    ← frozenHiddenTaylorCosineFeatureCoordinateRow_eq_inner n r M e A k j]
+  have hcoordinate (l : Fin (Module.finrank ℝ (frozenHiddenTaylorCosineFeatureSpan n r M e A))) :
+      inner ℝ (outerWeightMatrixEnvironmentFrozenHiddenTaylorCosineFeatureL2 n r M e A k)
+        ((stdOrthonormalBasis ℝ (frozenHiddenTaylorCosineFeatureSpan n r M e A) l :
+          frozenHiddenTaylorCosineFeatureSpan n r M e A) : Lp ℝ 2 normalizedIntervalMeasure) =
+        frozenHiddenTaylorCosineFeatureCoordinateRow n r M e A k l := by
+    rw [real_inner_comm]
+    exact (frozenHiddenTaylorCosineFeatureCoordinateRow_eq_inner n r M e A k l).symm
+  rw [hcoordinate j,
+    (frozenHiddenTaylorCosineFeatureCoordinateRow_eq_inner n r M e A k i).symm]
   ring
 
 /-- The literal finite coordinate energy is the sum of squares of all
@@ -144,7 +150,7 @@ theorem sum_sq_inner_frozenCenteredCosineCovariance_basis_eq_sum_sq_norm_apply
   rw [Finset.sum_comm]
   apply Finset.sum_congr rfl
   intro j _
-  simpa only [Submodule.coe_inner] using
+  simpa only [Submodule.coe_inner, Submodule.coe_norm] using
     (stdOrthonormalBasis ℝ (frozenHiddenTaylorCosineFeatureSpan n r M e A)).sum_sq_inner_right
       ⟨outerWeightMatrixEnvironmentFrozenHiddenTaylorCenteredCosineCovariance n r M e A
           (fun k ↦ initializationStandardizedOutputAmplitudeVector n r z k)

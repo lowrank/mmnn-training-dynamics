@@ -103,8 +103,7 @@ theorem frozenCenteredCosineCovariance_apply_eq_apply_starProjection
   rw [outerWeightMatrixEnvironmentFrozenHiddenTaylorCenteredCosineCovariance_apply,
     outerWeightMatrixEnvironmentFrozenHiddenTaylorCenteredCosineCovariance_apply]
   congr 2
-  apply Finset.sum_congr rfl
-  intro k _
+  funext k
   congr 2
   simpa only [Submodule.starProjection_apply, Submodule.coe_inner] using
     ((frozenHiddenTaylorCosineFeatureSpan n r M e A).inner_orthogonalProjectionOnto_eq_of_mem_left
