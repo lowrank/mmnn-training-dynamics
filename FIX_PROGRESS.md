@@ -1358,3 +1358,17 @@ passes for the changed certificate dependency (`4584/4584`) and root import
   (`4608/4608` jobs).
 - The remaining open components are small-ball, amplitude, row, entry-Markov,
   and the common schedule/dynamical closure.
+
+## Verified amplitude shared-quantile module (2026-09-22)
+
+- Exposed the generic Gaussian shared-quantile identity as a reusable public
+  theorem.
+- Added `InitializationAmplitudeBudgetCalibration.lean`, defining an explicit
+  amplitude threshold and proving that its finite `n`-coordinate union charge
+  is at most `q / 8`.
+- Changed-file verification passes under Lean 4.34.0-rc2:
+  `lake build MMNNTrain.InitializationAmplitudeBudgetCalibration`
+  (`3854/3854` jobs).
+- The legacy diagonal five-tail wrapper was not changed because rebuilding it
+  exposes unrelated pre-existing uniform-sine instance failures and a
+  diagonal-mesh timeout.

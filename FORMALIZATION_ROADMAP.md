@@ -17372,6 +17372,15 @@ a conditional calibration interface: the shared schedule and the other seven
 charge components remain to be instantiated before the final probability
 budget can be discharged.
 
+### Amplitude shared-quantile module
+
+The generic Gaussian quantile identity is now public and reused by a new
+amplitude-specific module. An explicit square-root/logarithmic amplitude
+threshold makes the finite output-amplitude union charge at most `q / 8`.
+This closes the amplitude component as an independent scalar module; it does
+not yet choose the same threshold simultaneously with the trajectory and
+small-ball schedules.
+
 ### Source/complement rate and full-entry calibration
 
 The tail-rate library now proves that positive inverse-logarithmic tolerances

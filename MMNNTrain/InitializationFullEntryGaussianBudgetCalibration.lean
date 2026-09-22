@@ -35,7 +35,7 @@ private theorem fullEntryGaussianCoordinateCount_pos (n r : ℕ) :
   unfold fullEntryGaussianCoordinateCount
   positivity
 
-private theorem gaussian_tail_at_shared_quantile
+theorem gaussian_tail_at_shared_quantile
     {variance count δ : ℝ} (hvariance : 0 < variance) (hcount : 0 < count)
     (hδ : 0 < δ) (hbudget : δ ≤ 2 * count) :
     2 * Real.exp
