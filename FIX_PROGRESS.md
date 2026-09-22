@@ -51,6 +51,15 @@ Date: 2026-09-21
 - Changed-file verification passes under Lean 4.34.0-rc2; the targeted build
   completes successfully at `4665/4665` jobs.
 
+## Verified determinant/complement mesh synchronization (2026-09-22)
+
+- Added `eventually_diagonalMesh_determinant_and_complement_components_lt_q_div_eight`.
+- It reuses the common mesh-selected data and combines the determinant ledger
+  with the inverse-log tail, proving both scalar components are below `q/8`
+  while retaining the same `δ ≤ q/64` choice.
+- Changed-file verification passes under Lean 4.34.0-rc2; the targeted build
+  remains green at `4665/4665` jobs.
+
 ## Latest verified dependency-tail checkpoint (2026-09-22)
 
 - Repaired and directly verified the tensor-moment bridge in

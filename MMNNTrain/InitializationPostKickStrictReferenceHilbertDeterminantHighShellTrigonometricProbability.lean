@@ -808,6 +808,37 @@ theorem eventually_diagonalMesh_hiddenEnergyDeterminant_component_lt_q_div_eight
   exact ⟨N, delta, eta, failureBudget, ht, hN, hdelta, hdelta_lt_one, hdelta_rank,
     heta, hfailureBudget, hfailureBudget_le, hthreshold, hbudget, hdelta_q, hdet⟩
 
+/-- The same mesh-selected data simultaneously fit the determinant and
+strict-complement scalar budgets. -/
+theorem eventually_diagonalMesh_determinant_and_complement_components_lt_q_div_eight
+    (target : RealTrigPolynomial) {q : ℝ} (hq : 0 < q) :
+    ∀ᶠ t : ℕ in atTop, ∃ N : ℕ, ∃ delta eta failureBudget : ℝ,
+      delta ≤ q / 64 ∧
+      8 * Real.exp (-1 ^ 2 /
+          (2 * ∑ _q : Fin t, boundedIntervalSubgaussianVariance
+            (-target.outerFeatureMatrixFiberTargetBasisTestGramEntryEnvelope t)
+            (target.outerFeatureMatrixFiberTargetBasisTestGramEntryEnvelope t))) +
+        (((N + 1 : ℕ) : ℝ) ^ 2 *
+          initializationOuterFeatureMatrixFiberGaussianChordRelativeBandReferenceTailRankCharge
+            t t delta eta +
+          2 * (t : ℝ) * (t : ℝ) *
+            Real.exp (-(3 * initializationAllHiddenWeightRowEnergyThreshold t t failureBudget / 2))) <
+        q / 8 ∧
+      2 * delta + logarithmicTailTolerance t 1 < q / 8 := by
+  have hdet := eventually_diagonalMesh_hiddenEnergyDeterminant_component_lt_q_div_eight
+    target hq
+  have htail : ∀ᶠ t : ℕ in atTop,
+      logarithmicTailTolerance t 1 < q / 16 := by
+    exact eventually_logarithmicTailTolerance_lt (zeta := (1 : ℝ))
+      (q := q / 16) (by norm_num) (by positivity)
+  filter_upwards [hdet, htail] with t hdata htail
+  rcases hdata with ⟨N, delta, eta, failureBudget, _ht, _hN, _hdelta,
+    _hdelta_lt_one, _hdelta_rank, _heta, _hfailureBudget, _hfailureBudget_le,
+    _hthreshold, _hbudget, hdelta, hdet⟩
+  have hcomplement : 2 * delta + logarithmicTailTolerance t 1 < q / 8 := by
+    nlinarith
+  exact ⟨N, delta, eta, failureBudget, hdelta, hdet, hcomplement⟩
+
 /-- The trigonometric-five residual-shell tail, full-entry charge, and source
 tail charges give the centered-energy synchronized high-shell probability.
 The projected-high failure is generated internally from the row-Gram tail. -/
