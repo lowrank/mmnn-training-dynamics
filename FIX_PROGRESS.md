@@ -2442,3 +2442,30 @@ passes for the changed certificate dependency (`4584/4584`) and root import
   manuscript's Hilbert--Schmidt/operator convergence of the empirical sine and
   cosine covariance operators.  A fixed-test Hoeffding theorem alone is not
   sufficient because the adapted tests use the same sampled rows.
+
+## Verified strong population-image concentration bridge (2026-09-22)
+
+- Proved the exact second-moment identity and inverse-cardinality Markov bound
+  for finite averages of independent centered Hilbert-valued random variables.
+- Realized one frozen cosine row as a Bochner-integrable rank-one population
+  image and proved that the empirical conditional covariance image is its
+  normalized independent sample average.
+- Obtained the dimension-free fixed-test estimate
+  `4 * ‖f‖^2 / (n * epsilon^2)`, then union-bounded the five orthonormal
+  trigonometric tests to the exact charge `20 / (n * epsilon^2)`.
+- Constructed the measurable conditional kernel for these five strong image
+  errors and transported the same bound from every fixed row fibre to the
+  original initialization probability space.
+- Added the deterministic triple-operator perturbation estimate: outer image
+  error `delta` and middle bilinear error `eta` give entry error at most
+  `(2 * delta + eta) / 3` after initialized-amplitude normalization.
+- Realized the finite and limiting deterministic Gaussian-chord kernel images
+  of all five tests in source `L²`, with the strong comparison
+  `‖K_t phi_i - K_infinity phi_i‖^2 ≤ 2 * gaussianChordReferenceKernelL1Error`.
+- Every listed source module passed its own Lean 4.34.0-rc2 target check; no
+  whole-project build was run.
+- Remaining on this bridge: identify the Bochner population image with the
+  explicit frozen Gaussian-chord kernel action for arbitrary `L²` pairings,
+  combine it with the existing frozen/reference event and middle sine
+  fixed-test concentration, and transfer the resulting entrywise estimate to
+  the uniform fifth singular-value margin.
