@@ -2366,3 +2366,16 @@ passes for the changed certificate dependency (`4584/4584`) and root import
   the earlier global residual-observability comparison.
 - Targeted Lean 4.34.0-rc2 source verification passed with no `sorry` or
   `admit`; no whole-project build was run.
+
+## Verified uniform limiting triple-kernel determinant floor (2026-09-22)
+
+- Proved continuity of every entry and of the determinant of the limiting
+  `K_c M_v K_s M_v K_c` five-test matrix as a function of the compact source
+  section.
+- Composed this with the jointly continuous compactified point/chord section
+  family and used compactness plus pointwise strict positivity to obtain one
+  determinant floor `d > 0` over the entire endpoint square, including the
+  diagonal.
+- The targeted build passed at `4100/4100`; no whole-project replay was used.
+- The remaining triple-kernel analytic step is finite-width approximation and
+  concentration below this fixed limiting margin.
