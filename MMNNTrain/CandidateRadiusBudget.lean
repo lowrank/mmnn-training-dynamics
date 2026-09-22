@@ -43,6 +43,19 @@ theorem logarithmic_budget_of_exp_half_mul_epsilon_le
   rw [Real.le_log_iff_exp_le harg]
   exact (le_div_iff₀ hepsilon).2 hthreshold
 
+/-- The explicit threshold comparison also makes the manuscript stopped
+radius strictly positive. -/
+theorem paperStoppedRadius_pos_of_exp_half_mul_epsilon_le
+    {E epsilon nmu : ℝ} (hE : 0 < E) (hepsilon : 0 < epsilon)
+    (hnmu : 0 < nmu)
+    (hthreshold : Real.exp (1 / 2 : ℝ) * epsilon ≤ 2 * E) :
+    0 < paperStoppedRadius E epsilon nmu := by
+  have hlog := logarithmic_budget_of_exp_half_mul_epsilon_le hE hepsilon hthreshold
+  unfold paperStoppedRadius
+  apply mul_pos (by norm_num)
+  apply Real.sqrt_pos.2
+  positivity
+
 /-- The manuscript's step-size and logarithmic lower bounds absorb the
 ceiling term in the exact paper horizon and leave the strict three-quarter
 accepted-path radius reserve. -/

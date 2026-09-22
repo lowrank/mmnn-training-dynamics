@@ -2,6 +2,14 @@
 
 Date: 2026-09-21
 
+## Verified explicit positive stopped-radius bridge (2026-09-22)
+
+- Added `paperStoppedRadius_pos_of_exp_half_mul_epsilon_le`, deriving strict
+  radius positivity from the same explicit threshold comparison used for the
+  logarithmic budget.
+- Changed-file verification passes under Lean 4.34.0-rc2: direct checking and
+  the targeted Lake build complete at `3035/3035` jobs.
+
 ## Verified explicit logarithmic budget bridge (2026-09-22)
 
 - Added `logarithmic_budget_of_exp_half_mul_epsilon_le` to
