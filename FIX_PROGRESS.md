@@ -2543,6 +2543,27 @@ passes for the changed certificate dependency (`4584/4584`) and root import
   threshold event, specialize the finite endpoint-grid common-energy theorem,
   and finish the scalar probability and stopped-dynamics calibration.
 
+## Verified measurable determinant-event finite-grid closure (2026-09-22)
+
+- Proved inclusion of the raw sufficient event in the literal measurable
+  actual-section determinant threshold event and transferred its explicit
+  failure ledger through the non-amplitude pushforward law.
+- Packaged one positive finite-triple determinant margin uniformly over every
+  compact endpoint pair and eventually over diagonal width; the common scalar
+  determinant and `sigma^2` budgets yield the fifth singular margin at every
+  endpoint-grid node.
+- Specialized the kernel-adapted common-energy finite-net theorem to the
+  literal determinant events.  Measurability and the nodewise singular-value
+  premise are now derived internally rather than supplied abstractly.
+- Substituted the existing output-bias, standardized-amplitude, and residual-
+  radius estimate for the abstract fixed-node common-energy upper-tail input.
+- All four dedicated Lean 4.34.0-rc2 targets passed and contain no `sorry` or
+  `admit`; no whole-project build was run.
+- Remaining: combine the concrete upper-energy wrapper with the determinant
+  finite-net specialization, select width-dependent meshes/errors so the
+  determinant budgets hold, sum the node charges at rate `(log n)^(-D)`, and
+  connect the resulting entry event to the stopped-dynamics certificate.
+
 ## Verified strong population-image concentration bridge (2026-09-22)
 
 - Proved the exact second-moment identity and inverse-cardinality Markov bound
