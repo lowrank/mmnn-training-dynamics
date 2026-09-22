@@ -8330,3 +8330,29 @@ lake build MMNNTrain.InitializationTrigonometricFiveCovarianceRelativeBandProbab
 
 The local axiom audit checked the module's four public declarations and found
 only `propext`, `Classical.choice`, and `Quot.sound`.
+
+## Manuscript-faithful triple-kernel checkpoint (2026-09-22)
+
+The reference-cosine small-ball route now uses normalized kernel-adapted
+trigonometric tests.  Their row contraction follows from orthonormality, and
+their exact residual-analysis row Gram is the finite empirical
+`K_c M_v K_s M_v K_c` form.  Thus no global residual observability premise is
+used.
+
+For the limiting triple kernel, the five transformed tests are linearly
+independent, the weighted matrix is positive definite for every compactified
+section, its determinant varies continuously, and compactness supplies one
+strictly positive determinant floor over the full endpoint square.  A
+positive finite adapted determinant also yields a positive fifth singular
+value and feeds the existing common-energy/normal-volume kick-score theorem.
+
+Separately, the literal nonlinear score has an explicit endpoint Lipschitz
+modulus on the full-entry event.  The compactified chart therefore reduces to
+the existing `(N+1)^2` endpoint grid, with a proved finite-union probability
+ledger.
+
+All named endpoint targets were checked under Lean 4.34.0-rc2.  The remaining
+analytic task is the finite-width random approximation of the triple-kernel
+Gram below the limiting uniform floor, followed by calibration and the final
+stopped-gradient-descent assembly.  The unconditional main theorem remains
+unproved.

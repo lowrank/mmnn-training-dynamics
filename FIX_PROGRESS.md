@@ -2393,3 +2393,17 @@ passes for the changed certificate dependency (`4584/4584`) and root import
   are not supplied here.  The kernel-adapted triple-Gram route is the intended
   mechanism for replacing those premises.
 - The targeted build passed at `4429/4429`; no whole-project build was run.
+
+## Verified kernel-adapted common-energy finite-grid tail (2026-09-22)
+
+- Lifted the manuscript-faithful kernel-adapted fixed-endpoint score theorem
+  to the full compactified endpoint chart.
+- Each of the `(N+1)^2` grid nodes retains its own measurable environment
+  event, fifth singular-value margin, and common-energy upper-tail charge.
+- The conclusion is the full-entry complement plus the literal finite sum of
+  these node charges; the exact score norm-square conversion and endpoint
+  inflation are internal to the theorem.
+- The targeted build passed at `4151/4151` with no `sorry` or `admit`; no
+  whole-project build was run.
+- Remaining: construct the grid environment events from finite-width
+  triple-kernel concentration and calibrate the summed charges.
