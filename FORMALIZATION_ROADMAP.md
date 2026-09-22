@@ -17007,3 +17007,11 @@ This closes the finite-dimensional determinant handoff only.  The positive
 population determinant/margin, width-uniform quantitative charge, adaptive
 ridge tail, and stopped-trajectory certificate remain explicit completion
 obligations.
+
+### Near-identity wrapper (2026-09-21)
+
+The near-identity specialization now feeds the checked population-reference
+determinant positivity theorem into the joint splice for widths `5 + m` and
+ranks `1 + s`.  It requires `0 < N` explicitly and leaves the entrywise
+Taylor/chord budget visible.  Direct Lean and OLean-only verification pass;
+this is an interface-level specialization, not the missing analytic tail.

@@ -916,3 +916,16 @@ This is the finite-dimensional determinant handoff.  It remains conditional on
 the positive population reference determinant and the displayed Taylor/profile
 budgets; it does not assert the missing width-uniform margin or the stopped
 trajectory certificate.
+
+## Near-identity determinant specialization
+
+- Added `InitializationFrozenHiddenTaylorFiberGaussianChordReferenceJointDeterminantNearIdentity.lean`.
+- The wrapper supplies the standard near-identity positivity theorem for the
+  population reference determinant and exposes the joint determinant event for
+  widths `5 + m` and positive hidden ranks `1 + s`.
+- It retains the required `0 < N` mesh-size hypothesis; it removes only the
+  determinant-positivity premise, not the entrywise budget.
+
+The wrapper and its imported generic splice pass direct Lean 4.34.0-rc2 and
+OLean-only checks.  The remaining analytic budget and global event closure are
+unchanged.
