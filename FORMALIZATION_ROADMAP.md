@@ -17561,3 +17561,14 @@ entry event, transport, determinant margin, ball PL, and finite budget inputs
 remain explicit.  The edited dependency target passes `4582/4582` under Lean
 4.34.0-rc2.  This is an economical interface reduction, not an unconditional
 curvature or stopped-dynamics proof.
+
+### Verified explicit-threshold canonical hitting wrapper (2026-09-22)
+
+The synchronized Hilbert/determinant probability bridge now has an explicit
+threshold form: the assumption
+`exp(1/2) * epsilon ≤ 2 * fullEntryPostEntryEnergyCap` is converted into the
+logarithmic horizon budget before the canonical step selector is invoked.  The
+edited dependency target passes `4585/4585` under Lean 4.34.0-rc2.  This
+removes one repeated scalar premise while leaving the first-kick curvature,
+transport, determinant-margin, PL-scale, and analytic event calibration
+visible.

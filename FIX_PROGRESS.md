@@ -1912,3 +1912,15 @@ passes for the changed certificate dependency (`4584/4584`) and root import
   (`4582/4582` jobs; only pre-existing linter/info messages).
 - This compresses the dynamic interface but does not assert the missing
   unconditional curvature, probability, or stopped-trajectory calibration.
+
+## Verified explicit-threshold canonical hitting wrapper (2026-09-22)
+
+- Added `exists_etaInfinity_measureReal_initializedMMNNPaperFirstHittingEvent_lower_of_hilbertDeterminantHighShellGoodEvent_of_canonicalStepControls_of_explicitThreshold`.
+- The wrapper derives the logarithmic horizon budget from
+  `exp(1/2) * epsilon ≤ 2 * fullEntryPostEntryEnergyCap` and then invokes the
+  existing canonical probability bridge.  First-kick curvature, transport,
+  determinant margin, PL scale, and event-probability inputs remain explicit.
+- Changed-file verification passes under Lean 4.34.0-rc2:
+  direct checking and
+  `lake build MMNNTrain.InitializationPostKickStrictReferenceHilbertDeterminantHighShellCanonicalHitting`
+  (`4585/4585` jobs; only pre-existing linter/info messages).

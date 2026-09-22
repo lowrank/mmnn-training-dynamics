@@ -239,6 +239,61 @@ theorem exists_etaInfinity_measureReal_initializedMMNNPaperFirstHittingEvent_low
     hetaInfinity_lt_kick hnmu hrate hepsilon hfirst_kick hbudget_step hbudget_log
     hinitial_budget htransport hmargin hpl_scale hstep_margin hstable
 
+/-/ The explicit exponential threshold used by the scalar schedule is enough
+to discharge the logarithmic horizon premise of the preceding bridge.  This
+keeps the displayed energy comparison at the final probability interface. -/
+theorem exists_etaInfinity_measureReal_initializedMMNNPaperFirstHittingEvent_lower_of_hilbertDeterminantHighShellGoodEvent_of_canonicalStepControls_of_explicitThreshold
+    (target : RealTrigPolynomial) {n r M : ℕ} (hn : n ≠ 0)
+    (B A W H strictTau expansion fullRadius complementRadius : ℝ) {d : ℝ} (hd : 0 ≤ d)
+    (delta sourceTau highRadius amplitudeRadius residualFloor alpha beta : ℝ)
+    (nmu epsilon failure : ℝ)
+    (hgood : 1 - failure ≤
+      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).real
+        (initializationPostKickStrictReferenceHilbertDeterminantHighShellGoodEvent
+          target n r M B A W H strictTau fullRadius complementRadius delta sourceTau highRadius
+            amplitudeRadius residualFloor d))
+    (hB : 0 ≤ B) (hA : 0 ≤ A) (hW : 0 ≤ W) (hH : 0 ≤ H)
+    (hdelta : 0 < delta) (hsourceTau : 0 < sourceTau)
+    (halpha : 0 ≤ alpha) (hbeta : 0 ≤ beta) (hbeta_lt_one : beta < 1)
+    (hkick : 0 < etaKick n r expansion) (hnmu : 0 < nmu)
+    (henergy_centered : 0 < target.centeredTargetL2Energy)
+    (hepsilon : 0 < epsilon)
+    (hfirst_kick : etaKick n r expansion *
+      fullEntryCandidateCurvatureCap target n r B A W (etaKick n r expansion) ≤ 1)
+    (hthreshold : Real.exp (1 / 2 : ℝ) * epsilon ≤
+      2 * fullEntryPostEntryEnergyCap target n B A)
+    (hinitial_budget : highRadius + (delta + sourceTau) * amplitudeRadius ≤
+      alpha * residualFloor)
+    (htransport :
+      alpha * (B + (n : ℝ) * A + target.coefficientSum) +
+          2 * fullEntryResidualL2StoppedBallMovementCap n r A W
+            (etaKick n r expansion * Real.sqrt (fullEntryGradientNormSqCap target n r B A W) +
+              3 * paperStoppedRadius (fullEntryPostEntryEnergyCap target n B A) epsilon nmu / 4) ≤
+        beta * (residualFloor -
+          fullEntryResidualL2StoppedBallMovementCap n r A W
+            (etaKick n r expansion * Real.sqrt (fullEntryGradientNormSqCap target n r B A W) +
+              3 * paperStoppedRadius (fullEntryPostEntryEnergyCap target n B A) epsilon nmu / 4)))
+    (hmargin : 0 ≤ initializationPostKickReferenceDeterminantMargin
+      target n r B W fullRadius complementRadius expansion d)
+    (hpl_scale : nmu ≤ initializationPostKickStrictReferenceDeterminantHighShellBallPLConstant
+      target n r B W fullRadius complementRadius expansion d beta
+        (3 * paperStoppedRadius (fullEntryPostEntryEnergyCap target n B A) epsilon nmu / 4)) :
+    ∃ etaInfinity : ℝ, 0 < etaInfinity ∧
+      1 - failure ≤
+        (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).real
+          (initializedMMNNPaperFirstHittingEvent target (etaKick n r expansion) etaInfinity nmu
+            epsilon) := by
+  have henergy := fullEntryPostEntryEnergyCap_pos_of_centeredTargetL2Energy_pos
+    target n B A hB hA henergy_centered
+  have hbudget_log : 1 / 2 ≤
+      Real.log (2 * fullEntryPostEntryEnergyCap target n B A / epsilon) :=
+    logarithmic_budget_of_exp_half_mul_epsilon_le henergy hepsilon hthreshold
+  exact exists_etaInfinity_measureReal_initializedMMNNPaperFirstHittingEvent_lower_of_hilbertDeterminantHighShellGoodEvent_of_canonicalStepControls
+    target hn B A W H strictTau expansion fullRadius complementRadius hd
+    delta sourceTau highRadius amplitudeRadius residualFloor alpha beta nmu epsilon failure
+    hgood hB hA hW hH hdelta hsourceTau halpha hbeta hbeta_lt_one hkick hnmu
+    henergy_centered hepsilon hfirst_kick hbudget_log hinitial_budget htransport hmargin hpl_scale
+
 end RealTrigPolynomial
 
 end
