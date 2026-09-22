@@ -17408,3 +17408,14 @@ charge; with the shared full-entry quantile this yields the full `q / 8`
 entry component. The remaining integration point is to replace the current
 log-only source radius in the synchronized stopped-dynamics route by this
 width-aware schedule.
+
+### Larger-radius entry integration
+
+The entry module now also proves a monotonic-radius variant: the width-aware
+radius calibration remains valid for any larger actual source radius.  The
+synchronized canonical charge consumes this bridge with the full-entry
+quantile at `q / 16`, so its entry slot is no longer an opaque log-only
+premise.  The remaining hypothesis is the explicit domination of the
+width-aware radius by `sourceOutputMarkovRadius`; row-tail, determinant, and
+stopped-trajectory schedules are still separate obligations.  Both edited
+modules pass their targeted Lean 4.34.0-rc2 builds (3856 and 4611 jobs).

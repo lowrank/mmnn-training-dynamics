@@ -84,6 +84,70 @@ theorem initializationEntryComponent_le_q_div_eight_of_sharedQuantiles
         q / 16 + q / 16 := add_le_add hfull hmark.le
     _ = q / 8 := by ring
 
+/-- The same entry allocation remains valid when the actual source radius is
+larger than the width-aware shared radius.  This is the monotonicity bridge
+needed by the synchronized canonical charge. -/
+theorem initializationEntryComponent_le_q_div_eight_of_sharedQuantiles_of_largerRadius
+    {n r : ℕ} {W q R : ℝ} (hn : n ≠ 0) (hr : r ≠ 0)
+    (hq : 0 < q) (hq_le_one : q ≤ 1)
+    (hR : initializationEntryMarkovRadiusSharedQuantile n r W q ≤ R) :
+    fullEntryGaussianFailureBudget n r
+        (fullEntryGaussianTrainableThreshold n r (q / 16))
+        (fullEntryGaussianTrainableThreshold n r (q / 16))
+        (fullEntryGaussianOuterThreshold n r (q / 16))
+        (fullEntryGaussianTrainableThreshold n r (q / 16)) +
+      (1 / 3 : ℝ) *
+          (Real.sqrt (1 + (r : ℝ) * W ^ 2) * Real.sqrt (n : ℝ)) ^ 2 /
+        R ^ 2 ≤ q / 8 := by
+  have hshared_pos : 0 < initializationEntryMarkovRadiusSharedQuantile n r W q := by
+    unfold initializationEntryMarkovRadiusSharedQuantile
+    positivity
+  have hR_pos : 0 < R := lt_of_lt_of_le hshared_pos hR
+  have hshared_nonneg : 0 ≤ initializationEntryMarkovRadiusSharedQuantile n r W q :=
+    hshared_pos.le
+  have hR_sq : initializationEntryMarkovRadiusSharedQuantile n r W q ^ 2 ≤ R ^ 2 := by
+    nlinarith
+  have hnum_nonneg : 0 ≤
+      (1 / 3 : ℝ) *
+        (Real.sqrt (1 + (r : ℝ) * W ^ 2) * Real.sqrt (n : ℝ)) ^ 2 := by
+    positivity
+  have hmark_le :
+      (1 / 3 : ℝ) *
+          (Real.sqrt (1 + (r : ℝ) * W ^ 2) * Real.sqrt (n : ℝ)) ^ 2 /
+        R ^ 2 ≤
+      (1 / 3 : ℝ) *
+          (Real.sqrt (1 + (r : ℝ) * W ^ 2) * Real.sqrt (n : ℝ)) ^ 2 /
+        initializationEntryMarkovRadiusSharedQuantile n r W q ^ 2 := by
+    gcongr
+  have hmark_shared := initializationEntryMarkovFailureBudget_eq_q_div_sixteen
+    (n := n) (r := r) (W := W) (q := q) hn hq
+  have hmark_le' :
+      (1 / 3 : ℝ) *
+          (Real.sqrt (1 + (r : ℝ) * W ^ 2) * Real.sqrt (n : ℝ)) ^ 2 /
+        R ^ 2 ≤ q / 16 := hmark_le.trans_eq hmark_shared
+  have hfull := fullEntryGaussianFailureBudget_le_sharedQuantile
+    n r hn hr (δ := q / 16) (by positivity)
+    (by
+      have hcount : (2 : ℝ) ≤ (fullEntryGaussianCoordinateCount n r : ℝ) := by
+        norm_num [fullEntryGaussianCoordinateCount]
+        have hn0 : 0 ≤ (n : ℝ) := Nat.cast_nonneg n
+        have hr0 : 0 ≤ (r : ℝ) := Nat.cast_nonneg r
+        have hnr : 0 ≤ (n : ℝ) * (r : ℝ) := mul_nonneg hn0 hr0
+        nlinarith
+      nlinarith)
+  calc
+    fullEntryGaussianFailureBudget n r
+          (fullEntryGaussianTrainableThreshold n r (q / 16))
+          (fullEntryGaussianTrainableThreshold n r (q / 16))
+          (fullEntryGaussianOuterThreshold n r (q / 16))
+          (fullEntryGaussianTrainableThreshold n r (q / 16)) +
+        (1 / 3 : ℝ) *
+            (Real.sqrt (1 + (r : ℝ) * W ^ 2) * Real.sqrt (n : ℝ)) ^ 2 /
+          R ^ 2 ≤
+        q / 16 + q / 16 := by
+      exact add_le_add hfull hmark_le'
+    _ = q / 8 := by ring
+
 end
 
 end MMNNTrain

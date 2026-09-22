@@ -1395,3 +1395,20 @@ passes for the changed certificate dependency (`4584/4584`) and root import
   (`3856/3856` jobs).
 - This exposes the required width-aware radius choice; integrating that
   radius into the synchronized stopped-dynamics theorem remains open.
+
+## Verified larger-radius entry integration (2026-09-22)
+
+- Added a monotonic-radius form of the entry-Markov calibration.  It proves
+  that the `q / 8` entry component remains valid whenever the actual source
+  radius dominates the width-aware shared radius.
+- Added the corresponding canonical-charge theorem with the full-entry
+  quantile spent at `q / 16`; the remaining seven charge slots stay explicit
+  at `q / 8`.
+- Changed-file verification passes under Lean 4.34.0-rc2:
+  `lake build MMNNTrain.InitializationEntryMarkovBudgetCalibration`
+  (`3856/3856` jobs) and
+  `lake build MMNNTrain.InitializationPostKickStrictReferenceHilbertDeterminantHighShellTrigonometricProbability`
+  (`4611/4611` jobs).
+- The genuine remaining integration condition is now the displayed radius
+  domination inequality, together with row-tail, determinant, and stopped-
+  trajectory schedule choices; no unconditional analytic claim is hidden.

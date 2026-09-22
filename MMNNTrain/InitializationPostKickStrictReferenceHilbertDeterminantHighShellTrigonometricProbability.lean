@@ -2,6 +2,9 @@ import MMNNTrain.InitializationPostKickStrictReferenceHilbertDeterminantHighShel
 import MMNNTrain.InitializationTargetProjectionDirectTaylorHighShellFiveTailProbability
 import MMNNTrain.InitializationFullEntryFactorialProbabilityCalibration
 import MMNNTrain.InitializationFullEntryGaussianBudgetCalibration
+import MMNNTrain.InitializationAmplitudeBudgetCalibration
+import MMNNTrain.InitializationSmallBallBudgetCalibration
+import MMNNTrain.InitializationEntryMarkovBudgetCalibration
 import MMNNTrain.InitializationGeneralDeltaStrictComplementGlobalTailRate
 import MMNNTrain.InitializationSourceOutputMarkovTailRate
 import MMNNTrain.InitializationOuterFeatureMatrixFiberTargetBasisTestCenteredTailVariance
@@ -252,6 +255,146 @@ theorem initializationPostKickStrictReferenceHilbertDeterminantHighShell_fullEnt
       (fullEntryGaussianTrainableThreshold (2 + m) (1 + s) (q / 8)) ≤ q / 8 := by
   exact fullEntryGaussianFailureBudget_le_sharedQuantile
     (2 + m) (1 + s) (by omega) (by omega) (by positivity) hbudget
+
+/-- The shared full-entry, small-ball, and amplitude quantiles discharge four
+of the eight canonical charge slots at once.  The remaining hypotheses are
+kept explicit so this splice does not hide the row, source, complement,
+entry-radius, or determinant estimates. -/
+theorem initializationPostKickStrictReferenceHilbertDeterminantHighShellCanonicalFailureCharge_le_of_sharedQuantile_components
+    (target : RealTrigPolynomial) (m s N : ℕ)
+    (delta sigma rowTail eta tau epsilon sourceD tailD q : ℝ)
+    (hq : 0 < q) (hq_le_one : q ≤ 1) (hsigma : 0 < sigma)
+    (hrow : rowTail ≤ q / 8)
+    (hsource : logarithmicTailTolerance (2 + m) sourceD ≤ q / 8)
+    (hcomplement : 2 * delta + logarithmicTailTolerance (2 + m) tailD ≤ q / 8)
+    (hentry :
+      fullEntryGaussianFailureBudget (2 + m) (1 + s)
+          (fullEntryGaussianTrainableThreshold (2 + m) (1 + s) (q / 8))
+          (fullEntryGaussianTrainableThreshold (2 + m) (1 + s) (q / 8))
+          (fullEntryGaussianOuterThreshold (2 + m) (1 + s) (q / 8))
+          (fullEntryGaussianTrainableThreshold (2 + m) (1 + s) (q / 8)) +
+        (1 / 3 : ℝ) *
+          (Real.sqrt (1 + ((1 + s : ℕ) : ℝ) *
+            (fullEntryGaussianOuterThreshold (2 + m) (1 + s) (q / 8)) ^ 2) *
+            Real.sqrt ((2 + m : ℕ) : ℝ)) ^ 2 /
+          sourceOutputMarkovRadius (2 + m) sourceD ^ 2 ≤ q / 8)
+    (hdet :
+      8 * Real.exp (-epsilon ^ 2 /
+        (2 * ∑ _q : Fin (2 + m), boundedIntervalSubgaussianVariance
+          (-target.outerFeatureMatrixFiberTargetBasisTestGramEntryEnvelope (2 + m))
+          (target.outerFeatureMatrixFiberTargetBasisTestGramEntryEnvelope (2 + m)))) +
+        (((N + 1 : ℕ) : ℝ) ^ 2 *
+          initializationOuterFeatureMatrixFiberGaussianChordRelativeBandReferenceTailRankCharge
+            (2 + m) (1 + s) delta eta +
+          2 * ((1 + s : ℕ) : ℝ) * ((2 + m : ℕ) : ℝ) *
+            Real.exp (-(3 * tau / 2))) ≤ q / 8) :
+    initializationPostKickStrictReferenceHilbertDeterminantHighShellCanonicalFailureCharge
+      target m s N
+      (fullEntryGaussianTrainableThreshold (2 + m) (1 + s) (q / 8))
+      (fullEntryGaussianTrainableThreshold (2 + m) (1 + s) (q / 8))
+      (fullEntryGaussianOuterThreshold (2 + m) (1 + s) (q / 8))
+      (fullEntryGaussianTrainableThreshold (2 + m) (1 + s) (q / 8)) delta
+      (initializationAmplitudeCapSharedQuantile (2 + m) q)
+      (initializationResidualFloorSharedQuantile sigma q) sigma rowTail eta tau epsilon
+      sourceD tailD ≤ q := by
+  have hfull :=
+    initializationPostKickStrictReferenceHilbertDeterminantHighShell_fullEntryComponent_le_q_div_eight_of_sharedQuantile
+      m s q hq (by
+        have hcount : (2 : ℝ) ≤
+            (fullEntryGaussianCoordinateCount (2 + m) (1 + s) : ℝ) := by
+          norm_num [fullEntryGaussianCoordinateCount]
+          have hm0 : 0 ≤ ((2 + m : ℕ) : ℝ) := Nat.cast_nonneg _
+          have hs0 : 0 ≤ ((1 + s : ℕ) : ℝ) := Nat.cast_nonneg _
+          have hms : 0 ≤ ((2 + m : ℕ) : ℝ) * ((1 + s : ℕ) : ℝ) :=
+            mul_nonneg hm0 hs0
+          nlinarith
+        nlinarith)
+  have hsmall := initializationSmallBallFailureBudget_le_q_div_eight
+    hsigma hq hq_le_one
+  have hn : 2 + m ≠ 0 := by omega
+  have hamplitude := initializationAmplitudeFailureBudget_le_q_div_eight
+    (2 + m) hn hq hq_le_one
+  exact initializationPostKickStrictReferenceHilbertDeterminantHighShellCanonicalFailureCharge_le_of_equal_component_budget
+    target m s N
+      (fullEntryGaussianTrainableThreshold (2 + m) (1 + s) (q / 8))
+      (fullEntryGaussianTrainableThreshold (2 + m) (1 + s) (q / 8))
+      (fullEntryGaussianOuterThreshold (2 + m) (1 + s) (q / 8))
+      (fullEntryGaussianTrainableThreshold (2 + m) (1 + s) (q / 8)) delta
+      (initializationAmplitudeCapSharedQuantile (2 + m) q)
+      (initializationResidualFloorSharedQuantile sigma q) sigma rowTail eta tau epsilon
+      sourceD tailD q hfull hrow hsmall hamplitude hsource hcomplement hentry hdet
+
+/-- The width-aware entry radius can be integrated into the canonical ledger
+when it is dominated by the actual source radius.  The entry Gaussian
+quantile is spent at `q / 16`, leaving the other seven slots at `q / 8`. -/
+theorem initializationPostKickStrictReferenceHilbertDeterminantHighShellCanonicalFailureCharge_le_of_sharedQuantile_components_of_largerEntryRadius
+    (target : RealTrigPolynomial) (m s N : ℕ)
+    (delta sigma rowTail eta tau epsilon sourceD tailD q : ℝ)
+    (hq : 0 < q) (hq_le_one : q ≤ 1) (hsigma : 0 < sigma)
+    (hrow : rowTail ≤ q / 8)
+    (hsource : logarithmicTailTolerance (2 + m) sourceD ≤ q / 8)
+    (hcomplement : 2 * delta + logarithmicTailTolerance (2 + m) tailD ≤ q / 8)
+    (hradius :
+      initializationEntryMarkovRadiusSharedQuantile (2 + m) (1 + s)
+          (fullEntryGaussianOuterThreshold (2 + m) (1 + s) (q / 16)) q ≤
+        sourceOutputMarkovRadius (2 + m) sourceD)
+    (hdet :
+      8 * Real.exp (-epsilon ^ 2 /
+        (2 * ∑ _q : Fin (2 + m), boundedIntervalSubgaussianVariance
+          (-target.outerFeatureMatrixFiberTargetBasisTestGramEntryEnvelope (2 + m))
+          (target.outerFeatureMatrixFiberTargetBasisTestGramEntryEnvelope (2 + m)))) +
+        (((N + 1 : ℕ) : ℝ) ^ 2 *
+          initializationOuterFeatureMatrixFiberGaussianChordRelativeBandReferenceTailRankCharge
+            (2 + m) (1 + s) delta eta +
+          2 * ((1 + s : ℕ) : ℝ) * ((2 + m : ℕ) : ℝ) *
+            Real.exp (-(3 * tau / 2))) ≤ q / 8) :
+    initializationPostKickStrictReferenceHilbertDeterminantHighShellCanonicalFailureCharge
+      target m s N
+      (fullEntryGaussianTrainableThreshold (2 + m) (1 + s) (q / 16))
+      (fullEntryGaussianTrainableThreshold (2 + m) (1 + s) (q / 16))
+      (fullEntryGaussianOuterThreshold (2 + m) (1 + s) (q / 16))
+      (fullEntryGaussianTrainableThreshold (2 + m) (1 + s) (q / 16)) delta
+      (initializationAmplitudeCapSharedQuantile (2 + m) q)
+      (initializationResidualFloorSharedQuantile sigma q) sigma rowTail eta tau epsilon
+      sourceD tailD ≤ q := by
+  have hn : 2 + m ≠ 0 := by omega
+  have hr : 1 + s ≠ 0 := by omega
+  have hfull :
+      fullEntryGaussianFailureBudget (2 + m) (1 + s)
+          (fullEntryGaussianTrainableThreshold (2 + m) (1 + s) (q / 16))
+          (fullEntryGaussianTrainableThreshold (2 + m) (1 + s) (q / 16))
+          (fullEntryGaussianOuterThreshold (2 + m) (1 + s) (q / 16))
+          (fullEntryGaussianTrainableThreshold (2 + m) (1 + s) (q / 16)) ≤ q / 8 := by
+    have hcount : (2 : ℝ) ≤
+        (fullEntryGaussianCoordinateCount (2 + m) (1 + s) : ℝ) := by
+      norm_num [fullEntryGaussianCoordinateCount]
+      have hm0 : 0 ≤ ((2 + m : ℕ) : ℝ) := Nat.cast_nonneg _
+      have hs0 : 0 ≤ ((1 + s : ℕ) : ℝ) := Nat.cast_nonneg _
+      have hms : 0 ≤ ((2 + m : ℕ) : ℝ) * ((1 + s : ℕ) : ℝ) :=
+        mul_nonneg hm0 hs0
+      nlinarith
+    have hfull' := fullEntryGaussianFailureBudget_le_sharedQuantile
+      (2 + m) (1 + s) hn hr (δ := q / 16) (by positivity)
+      (by nlinarith [hcount])
+    exact hfull'.trans (by nlinarith)
+  have hsmall := initializationSmallBallFailureBudget_le_q_div_eight
+    hsigma hq hq_le_one
+  have hamplitude := initializationAmplitudeFailureBudget_le_q_div_eight
+    (2 + m) hn hq hq_le_one
+  have hentry := initializationEntryComponent_le_q_div_eight_of_sharedQuantiles_of_largerRadius
+    (n := 2 + m) (r := 1 + s)
+    (W := fullEntryGaussianOuterThreshold (2 + m) (1 + s) (q / 16))
+    (q := q) (R := sourceOutputMarkovRadius (2 + m) sourceD)
+    hn hr hq hq_le_one hradius
+  exact initializationPostKickStrictReferenceHilbertDeterminantHighShellCanonicalFailureCharge_le_of_equal_component_budget
+    target m s N
+      (fullEntryGaussianTrainableThreshold (2 + m) (1 + s) (q / 16))
+      (fullEntryGaussianTrainableThreshold (2 + m) (1 + s) (q / 16))
+      (fullEntryGaussianOuterThreshold (2 + m) (1 + s) (q / 16))
+      (fullEntryGaussianTrainableThreshold (2 + m) (1 + s) (q / 16)) delta
+      (initializationAmplitudeCapSharedQuantile (2 + m) q)
+      (initializationResidualFloorSharedQuantile sigma q) sigma rowTail eta tau epsilon
+      sourceD tailD q hfull hrow hsmall hamplitude hsource hcomplement hentry hdet
 
 /-- The determinant-side component of the synchronized charge is dominated by
 the diagonal Gaussian-chord joint ledger after the exact target-test variance
