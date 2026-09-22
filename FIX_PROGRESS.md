@@ -869,3 +869,15 @@ milestone should be staged.
   (`lake build MMNNTrain`, 4685 jobs), and a direct `lake env lean MMNNTrain.lean`
   check also passes.  Warnings are limited to existing linter/deprecation
   notices; no target failure remains in the aggregate import.
+
+## CI disk-safe changed-file build
+
+- Updated `.github/workflows/lean-changed-files.yml` to build each changed
+  module with Lake's `:olean` facet before the direct `lake env lean` check.
+  This retains changed-file theorem verification while avoiding generated C
+  artifacts for the full transitive graph, the source of the previous hosted
+  runner `no space left on device` failure.
+- The local OLean-only scoped build of
+  `InitializationReferenceCosineCommonEnergyScoreTail` passes (4135 jobs;
+  warnings only).  A hosted rerun is still needed to confirm the runner's
+  disk ceiling is cleared.

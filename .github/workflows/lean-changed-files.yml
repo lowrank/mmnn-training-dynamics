@@ -73,7 +73,13 @@ jobs:
           fi
 
           printf 'Changed Lean files:\n%s\n' "${files[@]}"
-          lake build "${files[@]}"
+          # Build only OLean artifacts.  The default `leanArts` facet also
+          # emits generated C files for every transitive module; those files
+          # are not needed for theorem checking and previously exhausted the
+          # hosted runner disk near the end of the aggregate graph.
+          for file in "${files[@]}"; do
+            lake build "${file}:olean"
+          done
           for file in "${files[@]}"; do
             lake env lean "$file"
           done
