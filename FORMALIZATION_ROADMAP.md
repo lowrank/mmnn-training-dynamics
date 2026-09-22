@@ -22,6 +22,14 @@ raw event and charges the remaining high/complement/reference tails separately.
 This is a verified transfer layer, not yet the calibration of its analytic
 tail rates.
 
+The capped transfer loss now has checked nonnegativity and strict-threshold
+scalar lemmas.  Independently, the fixed-subspace tangential/normal outer-row
+actions are packaged as native Euclidean-valued independent matrix maps in
+`InitializationFixedSubspaceAllOuterWeightMatrixActionIndependence.lean`.
+This removes coordinate-equivalence bookkeeping from the next conditional
+kernel step, while leaving the measurable random phase projector and its
+uniform fifth-margin estimate explicit.
+
 The analytic tail repair has now compiled through 4266 of 4268 jobs in the
 targeted dependency replay.  The tensor-moment/Fubini bridge, compact
 coordinate transport, and five-test density module are verified under Lean

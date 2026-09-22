@@ -32,6 +32,48 @@ def directTaylorCompressionActualReferenceTransferLoss
   cap 0 0 * error 1 1 + cap 1 1 * error 0 0 + error 0 0 * error 1 1 +
     cap 0 1 * error 1 0 + cap 1 0 * error 0 1 + error 0 1 * error 1 0
 
+/-- The source-covariance entry error is nonnegative at a nonnegative source
+error radius.  This is the scalar side condition needed when the raw event
+threshold is raised by the reverse determinant-transfer loss. -/
+theorem directTaylorActualCovarianceEntryError_nonneg
+    (target : RealTrigPolynomial) {delta epsilon : ℝ} (hdelta : 0 ≤ delta)
+    (hepsilon : 0 ≤ epsilon) (i j : Fin 2) :
+    0 ≤ target.directTaylorActualCovarianceEntryError delta epsilon i j := by
+  unfold directTaylorActualCovarianceEntryError
+  have hquadratic : 0 ≤ 2 * delta + delta ^ 2 := by
+    exact add_nonneg (mul_nonneg (by norm_num) hdelta) (sq_nonneg delta)
+  positivity
+
+/-- The capped determinant-transfer loss is nonnegative. -/
+theorem directTaylorCompressionActualReferenceTransferLoss_nonneg
+    (target : RealTrigPolynomial) {delta : ℝ} (hdelta : 0 ≤ delta) :
+    0 ≤ target.directTaylorCompressionActualReferenceTransferLoss delta := by
+  let cap := target.directTaylorCompressionTargetGramEntryCap delta
+  let error := target.directTaylorActualCovarianceEntryError delta 0
+  have hcap (i j : Fin 2) : 0 ≤ cap i j := by
+    dsimp only [cap, directTaylorCompressionTargetGramEntryCap]
+    positivity
+  have herror (i j : Fin 2) : 0 ≤ error i j := by
+    dsimp only [error]
+    exact target.directTaylorActualCovarianceEntryError_nonneg hdelta (by norm_num) i j
+  change 0 ≤ cap 0 0 * error 1 1 + cap 1 1 * error 0 0 + error 0 0 * error 1 1 +
+    cap 0 1 * error 1 0 + cap 1 0 * error 0 1 + error 0 1 * error 1 0
+  exact add_nonneg (add_nonneg (add_nonneg
+    (add_nonneg (add_nonneg (mul_nonneg (hcap 0 0) (herror 1 1))
+      (mul_nonneg (hcap 1 1) (herror 0 0)))
+      (mul_nonneg (herror 0 0) (herror 1 1)))
+    (mul_nonneg (hcap 0 1) (herror 1 0)))
+    (mul_nonneg (hcap 1 0) (herror 0 1)))
+    (mul_nonneg (herror 0 1) (herror 1 0))
+
+/-- Raising a raw determinant threshold by the capped transfer loss never
+lowers it, and preserves strict positivity of a positive baseline. -/
+theorem directTaylorCompressionActualReferenceTransferThreshold_pos
+    (target : RealTrigPolynomial) {d delta : ℝ} (hd : 0 < d) (hdelta : 0 ≤ delta) :
+    0 < d + target.directTaylorCompressionActualReferenceTransferLoss delta := by
+  have hloss := target.directTaylorCompressionActualReferenceTransferLoss_nonneg hdelta
+  linarith
+
 private theorem abs_directTaylorCompressionTargetGram_le_entryCap_of_error
     (target : RealTrigPolynomial) {n r : ℕ} (hn : n ≠ 0)
     (z : InitializationCoordinate n r → ℝ) (M : ℕ) {delta : ℝ}

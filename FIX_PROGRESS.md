@@ -28,6 +28,18 @@ Date: 2026-09-21
 - The three changed targets build together at `4480/4480`; only existing
   linter/info diagnostics remain.
 
+## Verified transfer-margin and fixed-subspace projection interfaces (2026-09-22)
+
+- Added nonnegativity and strict-threshold calibration lemmas for the capped
+  raw-to-actual determinant loss in
+  `InitializationDirectTaylorActualReferenceTransfer.lean`.
+- Added `InitializationFixedSubspaceAllOuterWeightMatrixActionIndependence.lean`,
+  transporting the existing componentwise tangential/normal independence back
+  to the native Euclidean row-valued matrix actions.
+- Direct checks pass; the targeted action-independence build passes (`4084/4084`)
+  and the transfer target was rebuilt successfully.  No random projector or
+  fifth-margin claim is introduced by these interfaces.
+
 ## Full-entry outer-row envelope (2026-09-22)
 
 - Added `fullEntryEvent_decoded_outerWeight_row_sum_le` to
