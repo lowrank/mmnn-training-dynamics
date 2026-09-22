@@ -2,6 +2,20 @@
 
 Date: 2026-09-21
 
+## Verified canonical stopped-radius step selector (2026-09-22)
+
+- Added `exists_etaInfinity_initializationPostKickStrictReferenceHighShell_canonicalStepControls`
+  to `InitializationPostKickStrictReferenceDeterminantHighShellTail.lean`.
+- It specializes the generic positive-step selector to the manuscript's
+  `paperStoppedRadius`, including the tangent-displacement, learning-rate,
+  and uniform-curvature inequalities.  The first-kick, determinant-margin,
+  transport, and stopped-trajectory hypotheses remain explicit rather than
+  being smuggled into the scalar selector.
+- The edited module passes direct Lean checking and the targeted
+  `lake build MMNNTrain.InitializationPostKickStrictReferenceDeterminantHighShellTail`
+  (`4455/4455` jobs).  Only the existing unused-parameter linter warning for
+  the explicit epsilon-positivity input remains.
+
 ## Verified row-floor/charge synchronization (2026-09-22)
 
 - Added `exists_pos_eventually_sourceTrigonometricFiveRowGramDetEvent_compl_le_q_div_eight_diagonal_with_sigma` to the synchronized probability module.  It pairs the positive diagonal determinant floor with an explicit positive

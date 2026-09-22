@@ -1,6 +1,8 @@
 import MMNNTrain.InitializationPostKickStrictReferenceDeterminantHighShellStoppedBallPL
 import MMNNTrain.InitializationStoppedBallScheduledTail
 import MMNNTrain.InitializationDirectTaylorH10ActualCovarianceHighShellStepSelection
+import MMNNTrain.CandidateRadiusBudget
+import MMNNTrain.InitializationFullEntryGaussianBudgetCalibration
 
 /-!
 The strict-reference/direct-Taylor tail assembled on one declared candidate ball.
@@ -99,6 +101,58 @@ theorem exists_etaInfinity_initializationPostKickStrictReferenceHighShell_stepCo
             ((r : ℝ) * W ^ 2) ≤ 1 := by
   exact exists_etaInfinity_directTaylorH10ActualCovarianceHighShell_stepControls
     target B A W expansion E radius nmu hB hA hkick hnmu henergy hradius
+
+/-- The generic positive-step selector specializes to the manuscript's
+stopped radius.  This discharges the step, rate, and curvature inequalities
+used by the canonical hitting bridge; the first-kick, margin, and transport
+conditions remain separate scalar inputs. -/
+theorem exists_etaInfinity_initializationPostKickStrictReferenceHighShell_canonicalStepControls
+    (target : RealTrigPolynomial) {n r : ℕ}
+    (B A expansion E nmu epsilon : ℝ)
+    (hB : 0 ≤ B) (hA : 0 ≤ A)
+    (hkick : 0 < etaKick n r expansion) (hnmu : 0 < nmu)
+    (hE : 0 < E) (hepsilon : 0 < epsilon)
+    (hbudget_log : 1 / 2 ≤ Real.log (2 * E / epsilon)) :
+    ∃ etaInfinity : ℝ, 0 < etaInfinity ∧
+      etaInfinity < etaKick n r expansion ∧
+      etaInfinity * nmu / 2 ≤ 1 ∧
+      etaInfinity * nmu ≤ 1 / 4 ∧
+      4 * etaInfinity ^ 2 *
+          (2 * fullEntryPostEntryTangentDiagonalCap target n r B A
+            (fullEntryGaussianOuterThreshold n r (1 / 16))
+            (etaKick n r expansion) (paperStoppedRadius E epsilon nmu) * E) ≤
+        (paperStoppedRadius E epsilon nmu / 10) ^ 2 ∧
+      2 * etaInfinity *
+          populationLossLineUniformCurvatureQuadraticConstant n
+            (B + (etaKick n r expansion *
+              Real.sqrt (fullEntryGradientNormSqCap target n r B A
+                (fullEntryGaussianOuterThreshold n r (1 / 16))) +
+              paperStoppedRadius E epsilon nmu) +
+              (n : ℝ) * (A + (etaKick n r expansion *
+                Real.sqrt (fullEntryGradientNormSqCap target n r B A
+                  (fullEntryGaussianOuterThreshold n r (1 / 16))) +
+                paperStoppedRadius E epsilon nmu)) + target.coefficientSum)
+            (A + (etaKick n r expansion *
+              Real.sqrt (fullEntryGradientNormSqCap target n r B A
+                (fullEntryGaussianOuterThreshold n r (1 / 16))) +
+              paperStoppedRadius E epsilon nmu))
+            ((r : ℝ) * (fullEntryGaussianOuterThreshold n r (1 / 16)) ^ 2) ≤ 1 ∧
+      0 < paperStoppedRadius E epsilon nmu := by
+  have hlog : 0 < Real.log (2 * E / epsilon) :=
+    lt_of_lt_of_le (by norm_num) hbudget_log
+  have hinside : 0 < 2 * E / nmu * Real.log (2 * E / epsilon) := by
+    positivity
+  have hRpos : 0 < paperStoppedRadius E epsilon nmu := by
+    unfold paperStoppedRadius
+    exact mul_pos (by norm_num) (Real.sqrt_pos.2 hinside)
+  let W : ℝ := fullEntryGaussianOuterThreshold n r (1 / 16)
+  obtain ⟨etaInfinity, heta, hlt, hrate, hstep, hstable⟩ :=
+    exists_etaInfinity_initializationPostKickStrictReferenceHighShell_stepControls
+      target B A W expansion E (paperStoppedRadius E epsilon nmu) nmu
+      hB hA hkick hnmu hE.le hRpos
+  obtain ⟨hstep_radius, hcurvature⟩ := hstable
+  refine ⟨etaInfinity, heta, hlt, hrate, hstep, hstep_radius, ?_⟩
+  exact ⟨by simpa only [W] using hcurvature, hRpos⟩
 
 /-- The four-charge high-shell event supplies the entire scheduled trajectory
 tail once every actual post-entry candidate segment lies in the declared
