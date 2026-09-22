@@ -30,7 +30,6 @@ theorem initializationUniformFixedBlockGaussianChordProfileFactor_profileMean_eq
       trainableVariance_coe]
     have hscaled : 1 / (3 * (n : ℝ)) * ((n : ℝ) * q) = q / 3 := by
       field_simp [hnReal]
-      ring
     rw [hscaled, Real.coe_toNNReal]
     exact div_nonneg hq (by norm_num)
   unfold initializationUniformFixedBlockGaussianChordProfileFactor
@@ -60,7 +59,7 @@ theorem tendsto_initializationUniformFixedBlockGaussianChordProfileFactor_profil
     exact initializationUniformFixedBlockGaussianChordProfileFactor_profileMean_eq_width_rank
       htWidth htRank x y
   simpa only [diagonalGaussianChordReferenceLimitKernel] using
-    (tendsto_diagonalGaussianChordSqrtInverseProduct hq).comp hrank |>.congr' hfactor
+    ((tendsto_diagonalGaussianChordSqrtInverseProduct hq).comp hrank).congr' hfactor.symm
 
 /-- Along a cofinal width/rank schedule, profile centering of the deterministic
 Gaussian-chord reference vanishes pointwise. -/
@@ -72,7 +71,7 @@ theorem tendsto_initializationGaussianChordReference_sub_profileMean_of_cofinal
         initializationUniformFixedBlockGaussianChordProfileFactor (width t) (rank t)
           (initializationUniformFixedBlockHiddenChordProfileMean (width t) (rank t) x y))
       atTop (𝓝 0) := by
-  apply Metric.tendsto_atTop.2
+  rw [Metric.tendsto_atTop]
   intro epsilon hepsilon
   let c : ℝ := 81 * epsilon ^ 2 / 8
   have hc : 0 < c := by
@@ -85,8 +84,15 @@ theorem tendsto_initializationGaussianChordReference_sub_profileMean_of_cofinal
   have hsmall : ∀ᶠ t : ℕ in atTop,
       Real.exp (-(c * (width t : ℝ))) < epsilon / 2 :=
     hexp.eventually (Iio_mem_nhds (half_pos hepsilon))
-  filter_upwards [hwidth.eventually (eventually_gt_atTop 0),
-    hrank.eventually (eventually_gt_atTop 0), hsmall] with t htWidth htRank hsmall
+  have hall : ∀ᶠ t : ℕ in atTop,
+      0 < width t ∧ 0 < rank t ∧
+        Real.exp (-(c * (width t : ℝ))) < epsilon / 2 := by
+    filter_upwards [hwidth.eventually (eventually_gt_atTop 0),
+      hrank.eventually (eventually_gt_atTop 0), hsmall] with t htWidth htRank htSmall
+    exact ⟨htWidth, htRank, htSmall⟩
+  rcases eventually_atTop.1 hall with ⟨N, hN⟩
+  refine ⟨N, fun t ht ↦ ?_⟩
+  rcases hN t ht with ⟨htWidth, htRank, hsmall⟩
   let n := width t
   let r := rank t
   let eta : ℝ := 9 * epsilon * (n : ℝ)
@@ -95,7 +101,8 @@ theorem tendsto_initializationGaussianChordReference_sub_profileMean_of_cofinal
   have heta : 0 ≤ eta := by
     dsimp only [eta]
     positivity
-  have hsum : (∑ _j : Fin n, boundedIntervalSubgaussianVariance 0 4) = (4 * n : ℝ≥0) := by
+  have hsum : (∑ _j : Fin n, boundedIntervalSubgaussianVariance 0 4) =
+      (4 : NNReal) * (n : NNReal) := by
     norm_num [boundedIntervalSubgaussianVariance, Finset.sum_const, nsmul_eq_mul]
     ring
   have hlinear : eta / (18 * (n : ℝ)) = epsilon / 2 := by
@@ -131,9 +138,10 @@ theorem tendsto_initializationGaussianChordReference_sub_profileMean_of_cofinal
   have hradius' := initializationUniformFixedBlockGaussianChordProfileReferenceTailRadius_le_eta_div
     hn hr x y eta heta
   rw [hlinear, hquadratic_neg] at hradius'
-  change |initializationOuterFeatureMatrixFiberGaussianChordReferenceKernel n r x y -
+  change dist (initializationOuterFeatureMatrixFiberGaussianChordReferenceKernel n r x y -
       initializationUniformFixedBlockGaussianChordProfileFactor n r
-        (initializationUniformFixedBlockHiddenChordProfileMean n r x y)| < epsilon
+        (initializationUniformFixedBlockHiddenChordProfileMean n r x y)) 0 < epsilon
+  rw [Real.dist_eq, sub_zero]
   calc
     |initializationOuterFeatureMatrixFiberGaussianChordReferenceKernel n r x y -
         initializationUniformFixedBlockGaussianChordProfileFactor n r
@@ -159,17 +167,20 @@ theorem tendsto_initializationGaussianChordReferenceKernel_of_cofinal
   have herror := tendsto_initializationGaussianChordReference_sub_profileMean_of_cofinal
     width rank hwidth hrank x y
   have hsum := hfactor.add herror
-  rw [show (fun t ↦
-      initializationOuterFeatureMatrixFiberGaussianChordReferenceKernel (width t) (rank t) x y) =
+  have heq : (fun t ↦
+      initializationOuterFeatureMatrixFiberGaussianChordReferenceKernel
+        (width t) (rank t) x y) =ᶠ[atTop]
       fun t ↦
         initializationUniformFixedBlockGaussianChordProfileFactor (width t) (rank t)
-          (initializationUniformFixedBlockHiddenChordProfileMean (width t) (rank t) x y) +
-        (initializationOuterFeatureMatrixFiberGaussianChordReferenceKernel (width t) (rank t) x y -
-          initializationUniformFixedBlockGaussianChordProfileFactor (width t) (rank t)
-            (initializationUniformFixedBlockHiddenChordProfileMean (width t) (rank t) x y)) by
-        funext t
-        ring] at hsum
-  simpa only [add_zero] using hsum
+            (initializationUniformFixedBlockHiddenChordProfileMean (width t) (rank t) x y) +
+          (initializationOuterFeatureMatrixFiberGaussianChordReferenceKernel
+              (width t) (rank t) x y -
+            initializationUniformFixedBlockGaussianChordProfileFactor (width t) (rank t)
+              (initializationUniformFixedBlockHiddenChordProfileMean
+                (width t) (rank t) x y)) := by
+    filter_upwards with t
+    ring
+  simpa only [add_zero] using hsum.congr' heq.symm
 
 /-- Every normalized five-test reference entry has the common limiting source
 integral along arbitrary cofinal width and rank schedules. -/
@@ -221,7 +232,7 @@ theorem tendsto_initializationGaussianChordReferenceFiveTestMatrix_apply_of_cofi
   have hintegral : Tendsto (fun t ↦ ∫ p, F t p ∂nu.prod nu) atTop
       (𝓝 (∫ p, f p ∂nu.prod nu)) := by
     apply tendsto_integral_of_dominated_convergence 2 hmeas hDint
-    · exact Eventually.of_forall fun t p ↦ hbound t p
+    · exact fun t ↦ Eventually.of_forall (hbound t)
     · exact Eventually.of_forall hlim
   simpa only [initializationOuterFeatureMatrixFiberGaussianChordReferenceFiveTestMatrix,
     diagonalGaussianChordReferenceFiveTestMatrixLimit, F, f, nu] using hintegral
@@ -235,12 +246,9 @@ theorem tendsto_initializationGaussianChordReferenceFiveTestMatrix_of_cofinal
       initializationOuterFeatureMatrixFiberGaussianChordReferenceFiveTestMatrix
         (width t) (rank t))
       atTop (𝓝 diagonalGaussianChordReferenceFiveTestMatrixLimit) := by
-  rw [tendsto_pi_nhds]
-  intro i
-  rw [tendsto_pi_nhds]
-  intro j
-  exact tendsto_initializationGaussianChordReferenceFiveTestMatrix_apply_of_cofinal
-    width rank hwidth hrank i j
+  exact tendsto_pi_nhds.2 fun i ↦ tendsto_pi_nhds.2 fun j ↦
+    tendsto_initializationGaussianChordReferenceFiveTestMatrix_apply_of_cofinal
+      width rank hwidth hrank i j
 
 /-- Determinants of the normalized five-test references converge along every
 pair of cofinal width and rank sequences. -/
@@ -251,9 +259,10 @@ theorem tendsto_initializationGaussianChordReferenceFiveTestMatrix_det_of_cofina
       (initializationOuterFeatureMatrixFiberGaussianChordReferenceFiveTestMatrix
         (width t) (rank t)).det)
       atTop (𝓝 diagonalGaussianChordReferenceFiveTestMatrixLimit.det) := by
-  exact (continuous_id.matrix_det.tendsto _).comp
-    (tendsto_initializationGaussianChordReferenceFiveTestMatrix_of_cofinal
-      width rank hwidth hrank)
+  set_option maxRecDepth 2000 in
+    exact (continuous_id.matrix_det.tendsto _).comp
+      (tendsto_initializationGaussianChordReferenceFiveTestMatrix_of_cofinal
+        width rank hwidth hrank)
 
 /-- Every cofinal width/rank schedule eventually has one positive normalized
 five-test determinant floor. -/
@@ -265,10 +274,11 @@ theorem exists_pos_eventually_initializationGaussianChordReferenceFiveTest_det_l
         (width t) (rank t)).det := by
   let D := diagonalGaussianChordReferenceFiveTestMatrixLimit.det
   have hD : 0 < D := det_diagonalGaussianChordReferenceFiveTestMatrixLimit_pos
+  have hhalf : D / 2 < D := by linarith
   refine ⟨D / 2, by positivity, ?_⟩
   filter_upwards [
     (tendsto_initializationGaussianChordReferenceFiveTestMatrix_det_of_cofinal
-      width rank hwidth hrank).eventually (Ioi_mem_nhds (by dsimp only [D]; linarith))]
+      width rank hwidth hrank).eventually (Ioi_mem_nhds hhalf)]
     with t ht
   exact ht.le
 

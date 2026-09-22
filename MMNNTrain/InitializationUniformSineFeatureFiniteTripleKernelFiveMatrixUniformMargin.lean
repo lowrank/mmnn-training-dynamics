@@ -230,6 +230,20 @@ private theorem abs_expandedLimit_entry_le_half
     _ = 1 / 2 := by
       simp [Measure.real, normalizedIntervalMeasure_univ]
 
+/-- Public form of the Fubini identification, for independent-width
+extensions of the finite triple-kernel matrix. -/
+theorem diagonalGaussianChordReferenceTripleKernelFiveTestMatrixExpandedLimit_eq_limit
+    (v : C(Set.Icc (-1 : ℝ) 1, ℝ)) :
+    diagonalGaussianChordReferenceTripleKernelFiveTestMatrixExpandedLimit v =
+      diagonalGaussianChordReferenceTripleKernelFiveTestMatrixLimit v :=
+  expandedLimit_eq_tripleKernelFiveTestMatrixLimit v
+
+/-- Public uniform entry bound for the expanded limiting triple matrix. -/
+theorem abs_diagonalGaussianChordReferenceTripleKernelFiveTestMatrixExpandedLimit_le_half
+    (v : C(Set.Icc (-1 : ℝ) 1, ℝ)) (hv : ‖v‖ ≤ 1) (i j : Fin 5) :
+    |diagonalGaussianChordReferenceTripleKernelFiveTestMatrixExpandedLimit v i j| ≤ 1 / 2 :=
+  abs_expandedLimit_entry_le_half v hv i j
+
 /-- A positive determinant floor for the limiting triple-kernel matrices is
 eventually inherited uniformly by the finite diagonal-width matrices. -/
 theorem exists_pos_eventually_uniform_compactifiedTripleKernelFiveTestMatrix_det_lower :
