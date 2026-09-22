@@ -17198,3 +17198,10 @@ budget and the explicit fiber Markov term, rather than by an unproved
 independent analytic-tail premise.  Direct changed-file verification passes;
 the remaining headline gaps are covariance-margin calibration and stopped-
 trajectory transport.
+
+The shell module also packages the inverse-ridge strict-reference condition
+with the scalar covariance budget.  A single inequality, four times the
+displayed full-entry covariance error at most `mu`, produces the condition and
+the `covarianceError ≤ mu / 2` premise required by ridge transfer.  This
+removes another duplicated scalar handoff while leaving the genuine
+target-margin and stopped-trajectory inputs explicit.

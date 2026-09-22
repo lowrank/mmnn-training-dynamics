@@ -1114,3 +1114,8 @@ effective-dimension premise at `mu⁻¹`.
   previously free-standing Hilbert--Schmidt failure premise is removed.
 - Direct Lean 4.34.0-rc2 checks pass for both edited modules.  CI for the
   previous push is still running its changed-file build.
+
+The shell module also packages the inverse-ridge condition with the explicit
+scalar covariance budget: if four times the displayed covariance error is at
+most `mu`, it returns a condition whose error is at most `mu / 2`.  This is
+the exact side condition needed by the ridge-resolvent comparison.
