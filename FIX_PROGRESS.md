@@ -2145,3 +2145,27 @@ passes for the changed certificate dependency (`4584/4584`) and root import
   direct checks of both edited files and
   `lake build MMNNTrain.InitializationDirectTaylorH10ActualCovarianceHighShellTail`
   (`4571/4571` jobs).
+
+## Verified joint minor patch and budget calibrations (2026-09-22)
+
+- Added `InitializationReferenceCosineMixedWidthJointMinorPatch.lean`. At
+  every padded width `5 + m` and rank `1 + s`, the explicit mixed witness now
+  has one positive literal cross-minor floor on a joint open neighbourhood of
+  the environment and both compactified-chord endpoints.
+- Added `InitializationFrozenHiddenTaylorCovarianceFailureCalibration.lean`.
+  The simultaneous sine--cosine five-test Hoeffding charge is exactly
+  `ofReal (200 * exp (-(epsilon^2 * n / 2)))`, hence tends to zero for every
+  fixed positive tolerance.
+- Added `InitializationFullEntryScaledFactorialBudgetCalibration.lean`. The
+  canonical `q / 8` factorial allocation now follows from `r != 0`, `0 < q`,
+  and `q <= 1`, removing the repeated `q / 8 <= 20 r` premise.
+- Added `InitializationSelectedRateHilbertDeterminantHighShellHitting.lean`.
+  The selected logarithmic schedule now discharges all scalar rate premises
+  of the synchronized Hilbert/determinant high-shell hitting bridge.
+- Targeted Lean 4.34.0-rc2 verification passes for all four changed modules;
+  the largest target completed at `4258/4258` jobs. No full-project replay was
+  used.
+- The remaining analytic obstruction is global, not local: cover the full
+  compact point/chord chart by source-specific positive cross-minor patches
+  with a width-uniform margin and a high-probability failure bound. Separate
+  sine/cosine covariance determinant bounds do not imply this cross-minor.

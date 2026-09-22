@@ -17718,3 +17718,33 @@ the current Lean 4.34.0-rc2 environment.  The repair supplies missing imports,
 explicit dimension arguments, and current `ENNReal` conversion syntax.  This
 removes a build/interface blocker only; the quantitative covariance tail and
 the stopped-dynamics calibration remain explicit analytic inputs.
+
+### Joint local cross-minor patch and calibrated finite charges
+
+`InitializationReferenceCosineMixedWidthJointMinorPatch` upgrades the explicit
+mixed-width witness from a single endpoint value to a genuine joint open
+patch. One determinant floor now holds while the non-amplitude environment
+and both compactified-chord endpoints vary together. This is the correct
+local object for a finite compact-chart argument and avoids returning to the
+qualitative anchor-fibre fallback.
+
+`InitializationFrozenHiddenTaylorCovarianceFailureCalibration` evaluates the
+two five-by-five Hoeffding union bounds exactly as
+`200 exp (-epsilon^2 n / 2)` after applying `ENNReal.ofReal`, and proves their
+decay at fixed positive tolerance. Thus finite five-test covariance sampling
+is no longer an uncalibrated term in the determinant event.
+
+`InitializationFullEntryScaledFactorialBudgetCalibration` supplies the
+canonical eighth-budget factorial tail without an extra width inequality, and
+`InitializationSelectedRateHilbertDeterminantHighShellHitting` inserts the
+selected logarithmic rate into the final high-shell hitting theorem. These
+remove scalar ledger premises but do not replace the analytic initialization
+event.
+
+The next manuscript-aligned milestone is a global compact-chart theorem:
+construct source-specific positive literal cross-minor witnesses whose joint
+patches cover the point/chord chart, extract a width-uniform determinant
+margin, and combine the resulting event with the now-calibrated finite
+covariance and factorial charges. Positivity of the sine and cosine
+covariance determinants separately is insufficient because it does not imply
+invertibility of their cross interaction.
