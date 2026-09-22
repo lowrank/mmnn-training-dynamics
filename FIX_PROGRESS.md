@@ -462,3 +462,16 @@ milestone should be staged.
   Lean 4.34.0-rc2 (4126 jobs).  This is the exact finite amplification
   endpoint; compact-event mass, width-uniform charge, and analytic stopped-
   dynamics inputs remain explicit.
+
+## Compact anchor-fiber uniformization
+
+- Added the continuity, support, conditional-witness, compact fiber-mass, and
+  two-block tail layers for literal reference-cosine anchors.  A compact
+  common environment with pointwise interior positive determinants now yields
+  uniform determinant floors and positive anchor-law fiber masses, which feed
+  the two-block adaptive-minor tail.
+- Direct Lean checks pass for all 12 changed modules in this dependency slice,
+  and the scoped Lake build of
+  `InitializationReferenceCosineTwoCompactAnchorBlocksTail` passes under Lean
+  4.34.0-rc2 (4140 jobs).  The compact set's initialization mass and a
+  width-uniform quantitative charge are still not established.
