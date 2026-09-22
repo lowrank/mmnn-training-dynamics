@@ -17804,3 +17804,29 @@ weighted-test covariance identity, uniform finite section approximation, and
 an environment-dependent five-test covariance wrapper.  The existing
 determinant small-ball and common-energy transport then consume the resulting
 floor.  The unconditional manuscript theorem is not yet claimed.
+
+### Verified weighted frozen-Gram transfer layer (2026-09-22)
+
+The literal frozen residual five-row Gram is now identified entrywise with
+the frozen conditional sine covariance on section-weighted trigonometric
+tests.  A uniform section error `delta` changes each covariance entry by at
+most `8 * delta`.  Combining this with any fixed-test covariance comparison
+gives an explicit entrywise comparison with the finite weighted Gaussian-chord
+reference.
+
+The determinant transfer is also complete: an entrywise error `rho` and a
+finite-reference determinant floor `d` imply the literal floor
+`d - 600 * rho * (2 + rho)^4`.  The resulting determinant event has exactly
+the shape consumed by the compactified conditional-amplitude five-Gram tail.
+That downstream consumer and the repaired five-Gram source both compile.
+
+Finally, direct pointwise Hoeffding concentration is proved for the literal
+compactified chord itself, including on the diagonal.  The proof concentrates
+the removable-singularity coordinate summands and therefore never divides a
+uniform kernel error by `x - y`.
+
+Remaining: turn the pointwise chord tail into the required uniform-in-source
+section event, compare the deterministic weighted-test fibre mean with the
+finite reference on the common-environment good event, and combine those two
+charges with the centered covariance tail.  This checkpoint does not claim
+the unconditional manuscript theorem.

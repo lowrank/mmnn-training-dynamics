@@ -2214,3 +2214,25 @@ passes for the changed certificate dependency (`4584/4584`) and root import
   bound, then splice that event into the existing compactified small-ball,
   high-shell, and stopped-dynamics ledger. This checkpoint does not claim the
   unconditional final theorem.
+
+## Verified weighted frozen-Gram transfer layer (2026-09-22)
+
+- Identified every literal `frozenResidualFiveRowGram` entry with a frozen
+  sine-covariance entry on the corresponding section-weighted trigonometric
+  tests.
+- Proved that a uniform section approximation error `delta` contributes at
+  most `8 * delta` to each covariance entry.
+- Combined section and fixed-test covariance errors into one entrywise finite
+  reference comparison.
+- Transferred a finite-reference determinant floor `d` to the literal floor
+  `d - 600 * rho * (2 + rho)^4` under entrywise error `rho`.
+- Added direct pointwise Hoeffding concentration for the compactified chord,
+  uniformly valid across its removable diagonal singularity.
+- Repaired and rechecked the five-Gram source and its immediate compactified
+  conditional-amplitude tail consumer after stale cached artifacts exposed
+  implicit-width and parser failures.
+- Targeted Lean 4.34.0-rc2 verification passed for the seven affected modules;
+  the combined build completed at `4223/4223`. No full-project build was run.
+- Remaining: uniform-in-source chord concentration, the weighted fibre-mean
+  comparison, and the measurable intersection event feeding the determinant
+  and stopped-dynamics ledgers.

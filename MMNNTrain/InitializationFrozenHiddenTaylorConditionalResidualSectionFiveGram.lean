@@ -33,28 +33,12 @@ def frozenResidualFiveAnalysisMatrix
       (frozenHiddenTaylorConditionalResidualSectionAmplitudeLinearMap n r M e v hv
         (EuclideanSpace.basisFun (Fin n) ℝ k)) j
 
-/-- A standard Euclidean amplitude coordinate selects exactly one normalized
-frozen sine-section column. -/
-theorem frozenResidualAmplitudeMap_basisFun
-    {n r M : ℕ} (e : NonAmplitudeEnvironment n r) (v : ℝ → ℝ) (hv : Continuous v)
-    (k : Fin n) :
-    frozenHiddenTaylorConditionalResidualSectionAmplitudeLinearMap n r M e v hv
-        (EuclideanSpace.basisFun (Fin n) ℝ k) =
-      (Real.sqrt (n : ℝ))⁻¹ • frozenHiddenTaylorConditionalSineSectionL2 n r M e v hv k := by
-  rw [frozenHiddenTaylorConditionalResidualSectionAmplitudeLinearMap_apply]
-  have hcoordinate : (EuclideanSpace.equiv (Fin n) ℝ)
-      (EuclideanSpace.basisFun (Fin n) ℝ k) = Pi.single k 1 := by
-    rw [EuclideanSpace.basisFun_apply]
-    rfl
-  rw [hcoordinate]
-  simp [Pi.single_apply]
-
 /-- A unit-bounded section gives the standard `n⁻¹ᐟ²` entry cap on the
 five-test frozen analysis matrix. -/
 theorem abs_frozenResidualFiveAnalysisMatrix_le_inv_sqrt
     {n r M : ℕ} (e : NonAmplitudeEnvironment n r) (v : ℝ → ℝ) (hv : Continuous v)
     (hsection : ∀ x ∈ Set.Icc (-1 : ℝ) 1, |v x| ≤ 1) (j : Fin 5) (k : Fin n) :
-    |frozenResidualFiveAnalysisMatrix e v hv j k| ≤ (Real.sqrt (n : ℝ))⁻¹ := by
+    |frozenResidualFiveAnalysisMatrix (M := M) e v hv j k| ≤ (Real.sqrt (n : ℝ))⁻¹ := by
   unfold frozenResidualFiveAnalysisMatrix
   rw [RealTrigPolynomial.sourceInitialAmplitudeOutputFiniteTestPostcompose_apply,
     frozenResidualAmplitudeMap_basisFun]
@@ -82,69 +66,64 @@ theorem abs_frozenResidualFiveAnalysisMatrix_le_inv_sqrt
 noncomputable def frozenResidualFiveAnalysisMap
     {n r M : ℕ} (e : NonAmplitudeEnvironment n r) (v : ℝ → ℝ) (hv : Continuous v) :
     InitialAmplitudeEuclideanSpace n →ₗ[ℝ] EuclideanSpace ℝ (Fin 5) :=
-  (frozenResidualFiveAnalysisMatrix e v hv).toEuclideanLin
+  (frozenResidualFiveAnalysisMatrix (M := M) e v hv).toEuclideanLin
 
 /-- The concrete matrix realization is exactly the finite-test postcomposition
 of the literal amplitude-linear residual-section map. -/
 theorem frozenResidualFiveAnalysisMap_eq
     {n r M : ℕ} (e : NonAmplitudeEnvironment n r) (v : ℝ → ℝ) (hv : Continuous v) :
-    frozenResidualFiveAnalysisMap e v hv =
+    frozenResidualFiveAnalysisMap (M := M) e v hv =
       ((RealTrigPolynomial.sourceInitialAmplitudeOutputFiniteTestPostcompose
         trigonometricFiveTests).comp
-        (frozenHiddenTaylorConditionalResidualSectionAmplitudeLinearMap n r M e v hv))
-          .toLinearMap := by
-  apply LinearMap.ext
-  intro xi
+        (frozenHiddenTaylorConditionalResidualSectionAmplitudeLinearMap n r M e v hv)).toLinearMap := by
+  apply (EuclideanSpace.basisFun (Fin n) ℝ).toBasis.ext
+  intro k
   ext j
-  let A := frozenResidualFiveAnalysisMatrix e v hv
-  let L : InitialAmplitudeEuclideanSpace n →L[ℝ] EuclideanSpace ℝ (Fin 5) :=
-    (RealTrigPolynomial.sourceInitialAmplitudeOutputFiniteTestPostcompose
-      trigonometricFiveTests).comp
-      (frozenHiddenTaylorConditionalResidualSectionAmplitudeLinearMap n r M e v hv)
-  change (Matrix.toLin' A ((EuclideanSpace.equiv (Fin n) ℝ) xi)) j = L xi j
-  rw [Matrix.toLin'_apply]
-  simp only [Matrix.mulVec]
-  nth_rw 1 [← (EuclideanSpace.basisFun (Fin n) ℝ).sum_repr xi]
-  simp only [map_sum, map_smul, EuclideanSpace.basisFun_repr, Pi.smul_apply, smul_eq_mul]
-  apply Finset.sum_congr rfl
-  intro k _
-  change A j k * xi k = xi k * A j k
-  ring
+  simp only [frozenResidualFiveAnalysisMap, Matrix.toLpLin_apply,
+    OrthonormalBasis.coe_toBasis, EuclideanSpace.basisFun_apply, PiLp.ofLp_single,
+    Matrix.mulVec_single_one]
+  rw [Matrix.col_apply]
+  change frozenResidualFiveAnalysisMatrix (M := M) e v hv j k =
+    RealTrigPolynomial.sourceInitialAmplitudeOutputFiniteTestPostcompose trigonometricFiveTests
+      (frozenHiddenTaylorConditionalResidualSectionAmplitudeLinearMap n r M e v hv
+        (EuclideanSpace.single k 1)) j
+  rw [← EuclideanSpace.basisFun_apply]
+  rfl
 
 /-- The literal five-test row Gram of the frozen amplitude analysis matrix. -/
 def frozenResidualFiveRowGram
     {n r M : ℕ} (e : NonAmplitudeEnvironment n r) (v : ℝ → ℝ) (hv : Continuous v) :
     Matrix (Fin 5) (Fin 5) ℝ :=
-  frozenResidualFiveAnalysisMatrix e v hv *
-    (frozenResidualFiveAnalysisMatrix e v hv).transpose
+  frozenResidualFiveAnalysisMatrix (M := M) e v hv *
+    (frozenResidualFiveAnalysisMatrix (M := M) e v hv).transpose
 
 /-- Every diagonal row-Gram entry is at most one under a unit section cap. -/
 theorem frozenResidualFiveRowGram_diagonal_le_one
     {n r M : ℕ} (hn : n ≠ 0) (e : NonAmplitudeEnvironment n r)
     (v : ℝ → ℝ) (hv : Continuous v)
     (hsection : ∀ x ∈ Set.Icc (-1 : ℝ) 1, |v x| ≤ 1) (j : Fin 5) :
-    frozenResidualFiveRowGram e v hv j j ≤ 1 := by
+    frozenResidualFiveRowGram (M := M) e v hv j j ≤ 1 := by
   have hn_real : (0 : ℝ) < n := by
     exact_mod_cast Nat.pos_of_ne_zero hn
   have hterm (k : Fin n) :
-      frozenResidualFiveAnalysisMatrix e v hv j k *
-          frozenResidualFiveAnalysisMatrix e v hv j k ≤ (n : ℝ)⁻¹ := by
+      frozenResidualFiveAnalysisMatrix (M := M) e v hv j k *
+          frozenResidualFiveAnalysisMatrix (M := M) e v hv j k ≤ (n : ℝ)⁻¹ := by
     calc
-      frozenResidualFiveAnalysisMatrix e v hv j k *
-          frozenResidualFiveAnalysisMatrix e v hv j k =
-          |frozenResidualFiveAnalysisMatrix e v hv j k| ^ 2 := by
+      frozenResidualFiveAnalysisMatrix (M := M) e v hv j k *
+          frozenResidualFiveAnalysisMatrix (M := M) e v hv j k =
+          |frozenResidualFiveAnalysisMatrix (M := M) e v hv j k| ^ 2 := by
             rw [sq_abs]
             ring
       _ ≤ ((Real.sqrt (n : ℝ))⁻¹) ^ 2 := by
         exact pow_le_pow_left₀ (abs_nonneg _)
-          (abs_frozenResidualFiveAnalysisMatrix_le_inv_sqrt e v hv hsection j k) 2
+          (abs_frozenResidualFiveAnalysisMatrix_le_inv_sqrt (M := M) e v hv hsection j k) 2
       _ = (n : ℝ)⁻¹ := by
         rw [inv_pow, Real.sq_sqrt hn_real.le]
-  change (∑ k, frozenResidualFiveAnalysisMatrix e v hv j k *
-    frozenResidualFiveAnalysisMatrix e v hv j k) ≤ 1
+  change (∑ k, frozenResidualFiveAnalysisMatrix (M := M) e v hv j k *
+    frozenResidualFiveAnalysisMatrix (M := M) e v hv j k) ≤ 1
   calc
-    ∑ k, frozenResidualFiveAnalysisMatrix e v hv j k *
-        frozenResidualFiveAnalysisMatrix e v hv j k ≤
+    ∑ k, frozenResidualFiveAnalysisMatrix (M := M) e v hv j k *
+        frozenResidualFiveAnalysisMatrix (M := M) e v hv j k ≤
         ∑ _ : Fin n, (n : ℝ)⁻¹ :=
       Finset.sum_le_sum fun k _ ↦ hterm k
     _ = (n : ℝ) * (n : ℝ)⁻¹ := by simp
@@ -155,29 +134,29 @@ theorem trace_frozenResidualFiveRowGram_le_five
     {n r M : ℕ} (hn : n ≠ 0) (e : NonAmplitudeEnvironment n r)
     (v : ℝ → ℝ) (hv : Continuous v)
     (hsection : ∀ x ∈ Set.Icc (-1 : ℝ) 1, |v x| ≤ 1) :
-    Matrix.trace (frozenResidualFiveRowGram e v hv) ≤ 5 := by
-  change (∑ j : Fin 5, frozenResidualFiveRowGram e v hv j j) ≤ 5
+    Matrix.trace (frozenResidualFiveRowGram (M := M) e v hv) ≤ 5 := by
+  change (∑ j : Fin 5, frozenResidualFiveRowGram (M := M) e v hv j j) ≤ 5
   calc
-    ∑ j : Fin 5, frozenResidualFiveRowGram e v hv j j ≤ ∑ _ : Fin 5, 1 :=
+    ∑ j : Fin 5, frozenResidualFiveRowGram (M := M) e v hv j j ≤ ∑ _ : Fin 5, 1 :=
       Finset.sum_le_sum fun j _ ↦
-        frozenResidualFiveRowGram_diagonal_le_one hn e v hv hsection j
+        frozenResidualFiveRowGram_diagonal_le_one (M := M) hn e v hv hsection j
     _ = 5 := by norm_num
 
 /-- The literal five-test row Gram is positive semidefinite. -/
 theorem frozenResidualFiveRowGram_posSemidef
     {n r M : ℕ} (e : NonAmplitudeEnvironment n r) (v : ℝ → ℝ) (hv : Continuous v) :
-    (frozenResidualFiveRowGram e v hv).PosSemidef := by
+    (frozenResidualFiveRowGram (M := M) e v hv).PosSemidef := by
   unfold frozenResidualFiveRowGram
   simpa only [Matrix.conjTranspose_eq_transpose_of_trivial] using
     Matrix.posSemidef_self_mul_conjTranspose
-      (frozenResidualFiveAnalysisMatrix e v hv)
+      (frozenResidualFiveAnalysisMatrix (M := M) e v hv)
 
 /-- Before covariance normalization, the analysis map followed by its adjoint
 is the Euclidean realization of the literal row Gram. -/
 theorem frozenResidualFiveAnalysisMap_comp_adjoint
     {n r M : ℕ} (e : NonAmplitudeEnvironment n r) (v : ℝ → ℝ) (hv : Continuous v) :
-    frozenResidualFiveAnalysisMap e v hv ∘ₗ (frozenResidualFiveAnalysisMap e v hv).adjoint =
-      (frozenResidualFiveRowGram e v hv).toEuclideanLin := by
+    frozenResidualFiveAnalysisMap (M := M) e v hv ∘ₗ (frozenResidualFiveAnalysisMap (M := M) e v hv).adjoint =
+      (frozenResidualFiveRowGram (M := M) e v hv).toEuclideanLin := by
   rw [frozenResidualFiveAnalysisMap,
     ← Matrix.toEuclideanLin_conjTranspose_eq_adjoint]
   rw [← Matrix.toLpLin_mul]
@@ -189,31 +168,30 @@ noncomputable def frozenResidualFiveScaledAnalysisMap
     {n r M : ℕ} (e : NonAmplitudeEnvironment n r) (v : ℝ → ℝ) (hv : Continuous v) :
     InitialAmplitudeEuclideanSpace n →ₗ[ℝ] EuclideanSpace ℝ (Fin 5) :=
   Real.sqrt (1 / 3 : ℝ) •
-    frozenResidualFiveAnalysisMap e v hv
+    frozenResidualFiveAnalysisMap (M := M) e v hv
 
 /-- The scaled matrix operator is the covariance normalization of the exact
 finite-test postcomposition. -/
 theorem frozenResidualFiveScaledAnalysisMap_eq
     {n r M : ℕ} (e : NonAmplitudeEnvironment n r) (v : ℝ → ℝ) (hv : Continuous v) :
-    frozenResidualFiveScaledAnalysisMap e v hv =
+    frozenResidualFiveScaledAnalysisMap (M := M) e v hv =
       (Real.sqrt (1 / 3 : ℝ) •
         (RealTrigPolynomial.sourceInitialAmplitudeOutputFiniteTestPostcompose
           trigonometricFiveTests).comp
-          (frozenHiddenTaylorConditionalResidualSectionAmplitudeLinearMap n r M e v hv))
-            .toLinearMap := by
-  rw [frozenResidualFiveScaledAnalysisMap, frozenResidualFiveAnalysisMap_eq]
+          (frozenHiddenTaylorConditionalResidualSectionAmplitudeLinearMap n r M e v hv)).toLinearMap := by
+  rw [frozenResidualFiveScaledAnalysisMap, frozenResidualFiveAnalysisMap_eq (M := M)]
   rfl
 
 /-- After the exact amplitude variance normalization, the finite-test
 covariance is one third of the row-Gram operator. -/
 theorem frozenResidualFiveScaledAnalysisMap_comp_adjoint
     {n r M : ℕ} (e : NonAmplitudeEnvironment n r) (v : ℝ → ℝ) (hv : Continuous v) :
-    frozenResidualFiveScaledAnalysisMap e v hv ∘ₗ
-        (frozenResidualFiveScaledAnalysisMap e v hv).adjoint =
+    frozenResidualFiveScaledAnalysisMap (M := M) e v hv ∘ₗ
+        (frozenResidualFiveScaledAnalysisMap (M := M) e v hv).adjoint =
       (1 / 3 : ℝ) •
-        (frozenResidualFiveRowGram e v hv).toEuclideanLin := by
+        (frozenResidualFiveRowGram (M := M) e v hv).toEuclideanLin := by
   let s : ℝ := Real.sqrt (1 / 3 : ℝ)
-  let A := frozenResidualFiveAnalysisMap e v hv
+  let A := frozenResidualFiveAnalysisMap (M := M) e v hv
   have hs : s * s = 1 / 3 := by
     dsimp [s]
     rw [Real.mul_self_sqrt]
@@ -225,42 +203,36 @@ theorem frozenResidualFiveScaledAnalysisMap_comp_adjoint
       ext x
       simp [LinearMap.comp_apply, mul_smul]
     _ = (1 / 3 : ℝ) •
-        (frozenResidualFiveRowGram e v hv).toEuclideanLin := by
+        (frozenResidualFiveRowGram (M := M) e v hv).toEuclideanLin := by
       rw [hs]
       exact congrArg ((1 / 3 : ℝ) • ·)
-        (frozenResidualFiveAnalysisMap_comp_adjoint e v hv)
+        (frozenResidualFiveAnalysisMap_comp_adjoint (M := M) e v hv)
 
 /-- The Hermitian row-Gram eigenbasis diagonalizes its Euclidean realization. -/
 theorem frozenResidualFiveRowGram_eigenvector
     {n r M : ℕ} (e : NonAmplitudeEnvironment n r) (v : ℝ → ℝ) (hv : Continuous v) (i : Fin 5) :
-    (frozenResidualFiveRowGram e v hv).toEuclideanLin
-        ((frozenResidualFiveRowGram_posSemidef e v hv)
-          .isHermitian.eigenvectorBasis i) =
-      ((frozenResidualFiveRowGram_posSemidef e v hv)
-        .isHermitian.eigenvalues i) •
-        ((frozenResidualFiveRowGram_posSemidef e v hv)
-          .isHermitian.eigenvectorBasis i) := by
+    (frozenResidualFiveRowGram (M := M) e v hv).toEuclideanLin
+        ((frozenResidualFiveRowGram_posSemidef (M := M) e v hv).isHermitian.eigenvectorBasis i) =
+      ((frozenResidualFiveRowGram_posSemidef (M := M) e v hv).isHermitian.eigenvalues i) •
+        ((frozenResidualFiveRowGram_posSemidef (M := M) e v hv).isHermitian.eigenvectorBasis i) := by
   rw [Matrix.toLpLin_apply, ← WithLp.toLp_smul]
   congr 1
   exact Matrix.IsHermitian.mulVec_eigenvectorBasis
-    (frozenResidualFiveRowGram_posSemidef e v hv).isHermitian i
+    (frozenResidualFiveRowGram_posSemidef (M := M) e v hv).isHermitian i
 
 /-- The covariance-scaled operator has the row-Gram eigenbasis with each
 eigenvalue divided by three. -/
 theorem frozenResidualFiveScaledAnalysisMap_eigenvector
     {n r M : ℕ} (e : NonAmplitudeEnvironment n r) (v : ℝ → ℝ) (hv : Continuous v) (i : Fin 5) :
-    (frozenResidualFiveScaledAnalysisMap e v hv ∘ₗ
-        (frozenResidualFiveScaledAnalysisMap e v hv).adjoint)
-        ((frozenResidualFiveRowGram_posSemidef e v hv)
-          .isHermitian.eigenvectorBasis i) =
+    (frozenResidualFiveScaledAnalysisMap (M := M) e v hv ∘ₗ
+        (frozenResidualFiveScaledAnalysisMap (M := M) e v hv).adjoint)
+        ((frozenResidualFiveRowGram_posSemidef (M := M) e v hv).isHermitian.eigenvectorBasis i) =
       ((1 / 3 : ℝ) *
-        (frozenResidualFiveRowGram_posSemidef e v hv)
-          .isHermitian.eigenvalues i) •
-        ((frozenResidualFiveRowGram_posSemidef e v hv)
-          .isHermitian.eigenvectorBasis i) := by
-  rw [frozenResidualFiveScaledAnalysisMap_comp_adjoint,
+        (frozenResidualFiveRowGram_posSemidef (M := M) e v hv).isHermitian.eigenvalues i) •
+        ((frozenResidualFiveRowGram_posSemidef (M := M) e v hv).isHermitian.eigenvectorBasis i) := by
+  rw [frozenResidualFiveScaledAnalysisMap_comp_adjoint (M := M),
     LinearMap.smul_apply,
-    frozenResidualFiveRowGram_eigenvector]
+    frozenResidualFiveRowGram_eigenvector (M := M)]
   rw [smul_smul]
 
 /-- A determinant floor and trace ceiling for the literal row Gram give the
@@ -269,18 +241,17 @@ theorem frozenResidualFiveScaledEigen_lower
     {n r M : ℕ} (e : NonAmplitudeEnvironment n r) (v : ℝ → ℝ) (hv : Continuous v)
     {delta T : ℝ}
     (hdet : delta ≤
-      (frozenResidualFiveRowGram e v hv).det)
+      (frozenResidualFiveRowGram (M := M) e v hv).det)
     (htrace :
-      (frozenResidualFiveRowGram e v hv).trace ≤ T)
+      (frozenResidualFiveRowGram (M := M) e v hv).trace ≤ T)
     (hT : 0 < T) (i : Fin 5) :
     (1 / 3 : ℝ) * (delta / T ^ 4) ≤
       (1 / 3 : ℝ) *
-        (frozenResidualFiveRowGram_posSemidef e v hv)
-          .isHermitian.eigenvalues i := by
+        (frozenResidualFiveRowGram_posSemidef (M := M) e v hv).isHermitian.eigenvalues i := by
   exact mul_le_mul_of_nonneg_left
     (Matrix.eigenvalue_lower_fin_five_of_posSemidef_det_lower_trace_upper
-      (frozenResidualFiveRowGram e v hv)
-      (frozenResidualFiveRowGram_posSemidef e v hv)
+      (frozenResidualFiveRowGram (M := M) e v hv)
+      (frozenResidualFiveRowGram_posSemidef (M := M) e v hv)
       hdet htrace hT i)
     (by norm_num)
 
@@ -291,19 +262,19 @@ theorem measure_frozenResidualFiveTests_norm_le_of_det_trace
     (target v : ℝ → ℝ) (htarget : Continuous target) (hv : Continuous v)
     {delta T sigma u : ℝ}
     (hdet : delta ≤
-      (frozenResidualFiveRowGram e v hv).det)
+      (frozenResidualFiveRowGram (M := M) e v hv).det)
     (htrace :
-      (frozenResidualFiveRowGram e v hv).trace ≤ T)
+      (frozenResidualFiveRowGram (M := M) e v hv).trace ≤ T)
     (hT : 0 < T) (hsigma : 0 < sigma)
     (hsigma_lower : sigma ^ 2 ≤ (1 / 3 : ℝ) * (delta / T ^ 4)) :
     (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
-      {z | ‖frozenHiddenTaylorConditionalResidualSectionFiniteTestField e target v htarget hv
+      {z | ‖frozenHiddenTaylorConditionalResidualSectionFiniteTestField (M := M) e target v htarget hv
         trigonometricFiveTests
           (initializationStandardizedOutputAmplitudeEuclideanVector n r z)‖ ≤ u} ≤
       (ENNReal.ofReal ((√(2 * Real.pi) * sigma)⁻¹) * ENNReal.ofReal (2 * u)) ^ 5 := by
   let K : EuclideanSpace ℝ (Fin 5) →ₗ[ℝ] EuclideanSpace ℝ (Fin 5) :=
-    frozenResidualFiveScaledAnalysisMap e v hv ∘ₗ
-      (frozenResidualFiveScaledAnalysisMap e v hv).adjoint
+    frozenResidualFiveScaledAnalysisMap (M := M) e v hv ∘ₗ
+      (frozenResidualFiveScaledAnalysisMap (M := M) e v hv).adjoint
   have hcovariance : ∀ a b : EuclideanSpace ℝ (Fin 5),
       cov[fun z ↦ inner ℝ a
           (RealTrigPolynomial.sourceInitialAmplitudeOutputFiniteTestPostcompose
@@ -318,15 +289,15 @@ theorem measure_frozenResidualFiveTests_norm_le_of_det_trace
         (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))] =
         inner ℝ a (K b) := by
     intro a b
-    have hcovariance := covariance_frozenHiddenTaylorConditionalResidualSectionFiniteTests_eq_gram
+    have hcovariance := covariance_frozenHiddenTaylorConditionalResidualSectionFiniteTests_eq_gram (M := M)
       hn e v hv trigonometricFiveTests a b
     dsimp only at hcovariance
-    rw [← frozenResidualFiveScaledAnalysisMap_eq] at hcovariance
+    rw [← frozenResidualFiveScaledAnalysisMap_eq (M := M)] at hcovariance
     exact hcovariance
   have hfield (z : InitializationCoordinate n r → ℝ) :
-      frozenHiddenTaylorConditionalResidualSectionFiniteTestField e target v htarget hv
+      frozenHiddenTaylorConditionalResidualSectionFiniteTestField (M := M) e target v htarget hv
         trigonometricFiveTests (initializationStandardizedOutputAmplitudeEuclideanVector n r z) =
-        frozenHiddenTaylorConditionalResidualSectionFiniteTestField e target v htarget hv
+        frozenHiddenTaylorConditionalResidualSectionFiniteTestField (M := M) e target v htarget hv
           trigonometricFiveTests 0 +
           RealTrigPolynomial.sourceInitialAmplitudeOutputFiniteTestPostcompose
             trigonometricFiveTests
@@ -335,39 +306,47 @@ theorem measure_frozenResidualFiveTests_norm_le_of_det_trace
     exact frozenHiddenTaylorConditionalResidualSectionFiniteTestField_eq_offset_add hn e
       (initializationStandardizedOutputAmplitudeEuclideanVector n r z) target v htarget hv
       trigonometricFiveTests
-  rw [show {z | ‖frozenHiddenTaylorConditionalResidualSectionFiniteTestField e target v htarget hv
+  rw [show {z | ‖frozenHiddenTaylorConditionalResidualSectionFiniteTestField (M := M) e target v htarget hv
       trigonometricFiveTests
         (initializationStandardizedOutputAmplitudeEuclideanVector n r z)‖ ≤ u} =
-      {z | ‖frozenHiddenTaylorConditionalResidualSectionFiniteTestField e target v htarget hv
+      {z | ‖frozenHiddenTaylorConditionalResidualSectionFiniteTestField (M := M) e target v htarget hv
         trigonometricFiveTests 0 +
         RealTrigPolynomial.sourceInitialAmplitudeOutputFiniteTestPostcompose
           trigonometricFiveTests
           (frozenHiddenTaylorConditionalResidualSectionAmplitudeLinearMap n r M e v hv
             (initializationStandardizedOutputAmplitudeEuclideanVector n r z))‖ ≤ u} by
       ext z
+      change ‖frozenHiddenTaylorConditionalResidualSectionFiniteTestField (M := M) e target v
+          htarget hv trigonometricFiveTests
+            (initializationStandardizedOutputAmplitudeEuclideanVector n r z)‖ ≤ u ↔
+        ‖frozenHiddenTaylorConditionalResidualSectionFiniteTestField (M := M) e target v
+          htarget hv trigonometricFiveTests 0 +
+          RealTrigPolynomial.sourceInitialAmplitudeOutputFiniteTestPostcompose
+            trigonometricFiveTests
+            (frozenHiddenTaylorConditionalResidualSectionAmplitudeLinearMap n r M e v hv
+              (initializationStandardizedOutputAmplitudeEuclideanVector n r z))‖ ≤ u
       rw [hfield z]]
   exact measure_norm_const_add_le_of_hilbertGaussian_eigenfamily
-    (frozenHiddenTaylorConditionalResidualSectionFiniteTestField e target v htarget hv
+    (frozenHiddenTaylorConditionalResidualSectionFiniteTestField (M := M) e target v htarget hv
       trigonometricFiveTests 0)
-    (hasGaussianLaw_frozenHiddenTaylorConditionalResidualSectionFiniteTests e v hv
+    (hasGaussianLaw_frozenHiddenTaylorConditionalResidualSectionFiniteTests (M := M) e v hv
       trigonometricFiveTests)
     K hcovariance
     (fun i ↦
-      (frozenResidualFiveRowGram_posSemidef e v hv).isHermitian.eigenvectorBasis i)
-    ((frozenResidualFiveRowGram_posSemidef e v hv)
-      .isHermitian.eigenvectorBasis.orthonormal)
+      (frozenResidualFiveRowGram_posSemidef (M := M) e v hv).isHermitian.eigenvectorBasis i)
+    ((frozenResidualFiveRowGram_posSemidef (M := M) e v hv).isHermitian.eigenvectorBasis.orthonormal)
     (fun i ↦ (1 / 3 : ℝ) *
-      (frozenResidualFiveRowGram_posSemidef e v hv).isHermitian.eigenvalues i)
+      (frozenResidualFiveRowGram_posSemidef (M := M) e v hv).isHermitian.eigenvalues i)
     (by
       intro i
       dsimp [K]
       exact
-        frozenResidualFiveScaledAnalysisMap_eigenvector e v hv i)
+        frozenResidualFiveScaledAnalysisMap_eigenvector (M := M) e v hv i)
     hsigma
     (by
       intro i
       exact hsigma_lower.trans
-        (frozenResidualFiveScaledEigen_lower e v hv hdet htrace hT i))
+        (frozenResidualFiveScaledEigen_lower (M := M) e v hv hdet htrace hT i))
 
 /-- The trigonometric five-test Gram certificate controls the full literal
 frozen residual section through orthonormal-test contraction. -/
@@ -376,9 +355,9 @@ theorem measure_frozenResidual_norm_le_of_det_trace
     (target v : ℝ → ℝ) (htarget : Continuous target) (hv : Continuous v)
     {delta T sigma u : ℝ}
     (hdet : delta ≤
-      (frozenResidualFiveRowGram e v hv).det)
+      (frozenResidualFiveRowGram (M := M) e v hv).det)
     (htrace :
-      (frozenResidualFiveRowGram e v hv).trace ≤ T)
+      (frozenResidualFiveRowGram (M := M) e v hv).trace ≤ T)
     (hT : 0 < T) (hsigma : 0 < sigma)
     (hsigma_lower : sigma ^ 2 ≤ (1 / 3 : ℝ) * (delta / T ^ 4)) :
     (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
@@ -391,17 +370,16 @@ theorem measure_frozenResidual_norm_le_of_det_trace
           (initializationStandardizedOutputAmplitudeEuclideanVector n r z)
             target v htarget hv‖ ≤ u} ≤
       (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
-        {z | ‖frozenHiddenTaylorConditionalResidualSectionFiniteTestField e target v htarget hv
+        {z | ‖frozenHiddenTaylorConditionalResidualSectionFiniteTestField (M := M) e target v htarget hv
           trigonometricFiveTests
             (initializationStandardizedOutputAmplitudeEuclideanVector n r z)‖ ≤ u} := by
         apply measure_mono
         intro z hz
         exact
-          (RealTrigPolynomial
-            .norm_sourceInitialAmplitudeOutputFiniteTestPostcompose_le_of_orthonormal
+          (RealTrigPolynomial.norm_sourceInitialAmplitudeOutputFiniteTestPostcompose_le_of_orthonormal
             trigonometricFiveTests orthonormal_trigonometricFiveTests _).trans hz
     _ ≤ _ :=
-      measure_frozenResidualFiveTests_norm_le_of_det_trace
+      measure_frozenResidualFiveTests_norm_le_of_det_trace (M := M)
         hn e target v htarget hv hdet htrace hT hsigma hsigma_lower
 
 /-- The exact standardized-amplitude push-forward law inherits the
@@ -411,9 +389,9 @@ theorem measure_map_frozenResidual_norm_le_of_det_trace
     (target v : ℝ → ℝ) (htarget : Continuous target) (hv : Continuous v)
     {delta T sigma u : ℝ}
     (hdet : delta ≤
-      (frozenResidualFiveRowGram e v hv).det)
+      (frozenResidualFiveRowGram (M := M) e v hv).det)
     (htrace :
-      (frozenResidualFiveRowGram e v hv).trace ≤ T)
+      (frozenResidualFiveRowGram (M := M) e v hv).trace ≤ T)
     (hT : 0 < T) (hsigma : 0 < sigma)
     (hsigma_lower : sigma ^ 2 ≤ (1 / 3 : ℝ) * (delta / T ^ 4)) :
     ((initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).map
@@ -430,7 +408,7 @@ theorem measure_map_frozenResidual_norm_le_of_det_trace
   rw [Measure.map_apply hamp
     (measurableSet_frozenHiddenTaylorConditionalResidualSectionL2_norm_le
       hn e target v htarget hv u)]
-  exact measure_frozenResidual_norm_le_of_det_trace
+  exact measure_frozenResidual_norm_le_of_det_trace (M := M)
     hn e target v htarget hv hdet htrace hT hsigma hsigma_lower
 
 /-- The row-Gram certificate supplies the exact two-charge conditional
@@ -447,9 +425,9 @@ theorem measure_map_frozenResidual_energy_le_of_det_trace
           (frozenHiddenTaylorConditionalResidualSectionL2 n r M e xi target v htarget hv))
     {delta T sigma : ℝ}
     (hdet : delta ≤
-      (frozenResidualFiveRowGram e v hv).det)
+      (frozenResidualFiveRowGram (M := M) e v hv).det)
     (htrace :
-      (frozenResidualFiveRowGram e v hv).trace ≤ T)
+      (frozenResidualFiveRowGram (M := M) e v hv).trace ≤ T)
     (hT : 0 < T) (hsigma : 0 < sigma)
     (hsigma_lower : sigma ^ 2 ≤ (1 / 3 : ℝ) * (delta / T ^ 4)) :
     ((initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).map
@@ -465,7 +443,7 @@ theorem measure_map_frozenResidual_energy_le_of_det_trace
         target v htarget hv‖ ≤ u} := by
     intro xi hxi
     apply (sq_le_sq₀ (norm_nonneg _) hu).mp
-    exact (mul_le_mul_left hkappa).mp hxi
+    exact (mul_le_mul_iff_of_pos_left hkappa).mp hxi
   calc
     ((initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).map
         (initializationStandardizedOutputAmplitudeEuclideanVector n r))
@@ -485,9 +463,9 @@ theorem measure_map_frozenResidual_energy_le_of_det_trace
           (initializationStandardizedOutputAmplitudeEuclideanVector n r))
           {xi | ‖frozenHiddenTaylorConditionalResidualSectionL2 n r M e xi
             target v htarget hv‖ ≤ u} :=
-      add_le_add_left (measure_mono hsublevel) _
-    _ ≤ _ := add_le_add_left
-      (measure_map_frozenResidual_norm_le_of_det_trace
+      add_le_add_right (measure_mono hsublevel) _
+    _ ≤ _ := add_le_add_right
+      (measure_map_frozenResidual_norm_le_of_det_trace (M := M)
         hn e target v htarget hv hdet htrace hT hsigma hsigma_lower) _
 
 /-- Under a unit section envelope, the determinant certificate alone supplies
@@ -504,7 +482,7 @@ theorem measure_map_frozenResidual_energy_le_of_det_unit_section
           (frozenHiddenTaylorConditionalResidualSectionL2 n r M e xi target v htarget hv))
           (frozenHiddenTaylorConditionalResidualSectionL2 n r M e xi target v htarget hv))
     {delta sigma : ℝ}
-    (hdet : delta ≤ (frozenResidualFiveRowGram e v hv).det)
+    (hdet : delta ≤ (frozenResidualFiveRowGram (M := M) e v hv).det)
     (hsigma : 0 < sigma)
     (hsigma_lower : sigma ^ 2 ≤ (1 / 3 : ℝ) * (delta / (5 : ℝ) ^ 4)) :
     ((initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).map
@@ -516,7 +494,7 @@ theorem measure_map_frozenResidual_energy_le_of_det_unit_section
         (ENNReal.ofReal ((√(2 * Real.pi) * sigma)⁻¹) * ENNReal.ofReal (2 * u)) ^ 5 := by
   exact measure_map_frozenResidual_energy_le_of_det_trace
     hn e target v htarget hv G kappa u hkappa hu hlower hdet
-    (trace_frozenResidualFiveRowGram_le_five hn e v hv hsection)
+    (trace_frozenResidualFiveRowGram_le_five (M := M) hn e v hv hsection)
     (by norm_num) hsigma hsigma_lower
 
 end

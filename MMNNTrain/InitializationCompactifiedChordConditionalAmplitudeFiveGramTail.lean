@@ -26,12 +26,12 @@ theorem measure_compactifiedChordEnergy_le_of_frozenResidualFiveGram
     (G : NonAmplitudeEnvironment n r → Set (InitialAmplitudeEuclideanSpace n))
     {kappa u delta T sigma : ℝ} {d : ℝ≥0∞}
     (hkappa : 0 < kappa) (hu : 0 ≤ u) (hT : 0 < T) (hsigma : 0 < sigma)
-    (hdet : ∀ e ∈ E, delta ≤ frozenResidualFiveRowGram e
+    (hdet : ∀ e ∈ E, delta ≤ Matrix.det (frozenResidualFiveRowGram (M := M) e
       (nonAmplitudeEnvironmentCompactifiedChordSection n r x y e)
-      (continuous_nonAmplitudeEnvironmentCompactifiedChordSection n r x y e)).det)
-    (htrace : ∀ e ∈ E, frozenResidualFiveRowGram e
+      (continuous_nonAmplitudeEnvironmentCompactifiedChordSection n r x y e)))
+    (htrace : ∀ e ∈ E, Matrix.trace (frozenResidualFiveRowGram (M := M) e
       (nonAmplitudeEnvironmentCompactifiedChordSection n r x y e)
-      (continuous_nonAmplitudeEnvironmentCompactifiedChordSection n r x y e)).trace ≤ T)
+      (continuous_nonAmplitudeEnvironmentCompactifiedChordSection n r x y e)) ≤ T)
     (hsigma_lower : sigma ^ 2 ≤ (1 / 3 : ℝ) * (delta / T ^ 4))
     (hgood : ∀ e ∈ E,
       ((initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).map
@@ -84,7 +84,7 @@ theorem measure_compactifiedChordEnergy_le_of_frozenResidualFiveGram
         (by simpa only [v] using htrace e he)
         hT hsigma hsigma_lower
     _ ≤ d + (ENNReal.ofReal ((√(2 * Real.pi) * sigma)⁻¹) * ENNReal.ofReal (2 * u)) ^ 5 :=
-      add_le_add_right (hgood e he) _
+      add_le_add (hgood e he) le_rfl
 
 /-- A unit envelope for the fixed compactified section makes the five-Gram
 trace ceiling automatic, so only its determinant remains a spectral input. -/
@@ -96,9 +96,9 @@ theorem measure_compactifiedChordEnergy_le_of_frozenResidualFiveGram_unitSection
     (hkappa : 0 < kappa) (hu : 0 ≤ u) (hsigma : 0 < sigma)
     (hsection : ∀ e ∈ E, ∀ s ∈ Set.Icc (-1 : ℝ) 1,
       |nonAmplitudeEnvironmentCompactifiedChordSection n r x y e s| ≤ 1)
-    (hdet : ∀ e ∈ E, delta ≤ frozenResidualFiveRowGram e
+    (hdet : ∀ e ∈ E, delta ≤ Matrix.det (frozenResidualFiveRowGram (M := M) e
       (nonAmplitudeEnvironmentCompactifiedChordSection n r x y e)
-      (continuous_nonAmplitudeEnvironmentCompactifiedChordSection n r x y e)).det)
+      (continuous_nonAmplitudeEnvironmentCompactifiedChordSection n r x y e)))
     (hsigma_lower : sigma ^ 2 ≤ (1 / 3 : ℝ) * (delta / (5 : ℝ) ^ 4))
     (hgood : ∀ e ∈ E,
       ((initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).map
@@ -115,9 +115,9 @@ theorem measure_compactifiedChordEnergy_le_of_frozenResidualFiveGram_unitSection
       (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).map
         (nonAmplitudeEnvironmentTuple n r) Eᶜ +
         (d + (ENNReal.ofReal ((√(2 * Real.pi) * sigma)⁻¹) * ENNReal.ofReal (2 * u)) ^ 5) := by
-  exact measure_compactifiedChordEnergy_le_of_frozenResidualFiveGram
+  exact measure_compactifiedChordEnergy_le_of_frozenResidualFiveGram (M := M)
     hn target x y E hE G hkappa hu (by norm_num) hsigma hdet
-    (fun e he ↦ trace_frozenResidualFiveRowGram_le_five
+    (fun e he ↦ trace_frozenResidualFiveRowGram_le_five (M := M)
       hn e _ (continuous_nonAmplitudeEnvironmentCompactifiedChordSection n r x y e)
       (hsection e he))
     hsigma_lower hgood hlower
@@ -131,8 +131,9 @@ theorem measure_compactifiedChordEnergy_le_of_frozenResidualFiveGram_frequencyUn
     {kappa u delta sigma : ℝ} {d : ℝ≥0∞}
     (hkappa : 0 < kappa) (hu : 0 ≤ u) (hsigma : 0 < sigma)
     (hdet : ∀ e ∈ nonAmplitudeEnvironmentInnerFrequencyUnitEvent n r, delta ≤
-      frozenResidualFiveRowGram e (nonAmplitudeEnvironmentCompactifiedChordSection n r x y e)
-        (continuous_nonAmplitudeEnvironmentCompactifiedChordSection n r x y e)).det)
+      Matrix.det (frozenResidualFiveRowGram (M := M) e
+        (nonAmplitudeEnvironmentCompactifiedChordSection n r x y e)
+        (continuous_nonAmplitudeEnvironmentCompactifiedChordSection n r x y e)))
     (hsigma_lower : sigma ^ 2 ≤ (1 / 3 : ℝ) * (delta / (5 : ℝ) ^ 4))
     (hgood : ∀ e ∈ nonAmplitudeEnvironmentInnerFrequencyUnitEvent n r,
       ((initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).map
@@ -156,7 +157,7 @@ theorem measure_compactifiedChordEnergy_le_of_frozenResidualFiveGram_frequencyUn
         (nonAmplitudeEnvironmentTuple n r))
           (nonAmplitudeEnvironmentInnerFrequencyUnitEvent n r)ᶜ +
         (d + (ENNReal.ofReal ((√(2 * Real.pi) * sigma)⁻¹) * ENNReal.ofReal (2 * u)) ^ 5) := by
-        exact measure_compactifiedChordEnergy_le_of_frozenResidualFiveGram_unitSection
+        exact measure_compactifiedChordEnergy_le_of_frozenResidualFiveGram_unitSection (M := M)
           hn target x y (nonAmplitudeEnvironmentInnerFrequencyUnitEvent n r)
           (measurableSet_nonAmplitudeEnvironmentInnerFrequencyUnitEvent n r) G hkappa hu hsigma
           (fun e he s _ ↦
