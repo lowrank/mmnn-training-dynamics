@@ -783,3 +783,15 @@ milestone should be staged.
   passes under Lean 4.34.0-rc2 (3958 jobs; warnings only).  The subsequent
   quantitative volume lower bound and global determinant probability ledger
   remain open.
+
+## Source-output measurability and Markov tail
+
+- Repaired the source Hilbert-basis measurability map, the conditional
+  source-output norm identity/tail, the logarithmic Markov tail rate, and the
+  residual-offset/full-entry comparison.  These modules now expose the source
+  norm and its conditional tail in the same coordinates consumed by the
+  full-entry budget ledger.
+- Direct Lean checks pass for all four changed modules, and the scoped Lake
+  build of `InitializationSourceOutputMarkovTailRate` passes under Lean
+  4.34.0-rc2 (3902 jobs).  The source tail is still an input to the final
+  common-event probability closure.

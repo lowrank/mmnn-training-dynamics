@@ -73,11 +73,11 @@ theorem measureReal_initializationSourceInitialAmplitudeOutputL2NormTailEvent_le
         (initializationSourceInitialAmplitudeOutputL2NormTailEvent n r radius) ≤
         (1 / 3 : ℝ) / radius ^ 2 := htail
     _ ≤ 1 / radius ^ 2 := by
-      exact div_le_div_of_nonneg_right (by norm_num) (sq_pos_of_pos hradius)
+      exact div_le_div_of_nonneg_right (by norm_num) (sq_nonneg radius)
     _ ≤ 1 / (u ^ D) := hinv
     _ = u ^ (-D) := by
       rw [Real.rpow_neg hu_pos.le]
-      rfl
+      simp [one_div]
     _ = logarithmicTailTolerance n D := by rfl
 
 end

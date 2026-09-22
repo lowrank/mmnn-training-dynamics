@@ -30,8 +30,14 @@ theorem initialResidualOffsetL2_eq_initialResidualL2Offset
     Lp.coeFn_sub (initialOutputBiasFromEnvironment e • oneL2) target.evalL2,
     Lp.coeFn_smul (initialOutputBiasFromEnvironment e) oneL2, hone,
     target.evalL2_coeFn_ae] with x hleft hsub hsmul hone htarget
-  rw [hleft, hsub, hsmul, hone, htarget]
-  rfl
+  rw [hleft, hsub]
+  change initialOutputBiasFromEnvironment e - target.eval x =
+    (initialOutputBiasFromEnvironment e • oneL2 : Lp ℝ 2 normalizedIntervalMeasure) x -
+      (target.evalL2 : Lp ℝ 2 normalizedIntervalMeasure) x
+  rw [hsmul]
+  simp only [Pi.smul_apply]
+  rw [hone, htarget]
+  simp [smul_eq_mul]
 
 /-- Full entry controls the strict-score residual-offset factor by its
 existing output-bias and target coefficient envelope. -/

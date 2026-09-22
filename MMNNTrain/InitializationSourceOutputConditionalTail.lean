@@ -78,10 +78,12 @@ theorem initialization_sourceInitialAmplitudeOutputL2Norm_hasCondDistrib
   have hAmplitude : Measurable (initializationStandardizedOutputAmplitudeEuclideanVector n r) :=
     (EuclideanSpace.equiv (Fin n) ℝ).symm.toContinuousLinearMap.continuous.measurable.comp
       hStandardized
+  have hindependent :=
+    initialization_standardizedOutputAmplitudeEuclideanVector_indepFun_nonAmplitudeEnvironmentTuple
+      n r
   simpa only [initializationSourceInitialAmplitudeOutputL2NormConditionalKernel] using
     IndepFun.hasCondDistrib_parametric_map
-      (initialization_standardizedOutputAmplitudeEuclideanVector_indepFun_nonAmplitudeEnvironmentTuple
-        n r)
+      hindependent
       hEnvironment hAmplitude
       (fun ex : NonAmplitudeEnvironment n r × InitialAmplitudeEuclideanSpace n ↦
         sourceInitialAmplitudeOutputL2Norm ex.1 ex.2)
@@ -143,7 +145,7 @@ theorem measureReal_initializationSourceInitialAmplitudeOutputL2NormTailEvent_le
     rw [Measure.map_apply hAmplitude (hfixedMeasurable measurableSet_Ici)]
     change μ {z | radius ≤ sourceInitialAmplitudeOutputL2Norm e
       (initializationStandardizedOutputAmplitudeEuclideanVector n r z)} ≤ c
-    rw [sourceInitialAmplitudeOutputL2Norm_eq]
+    unfold sourceInitialAmplitudeOutputL2Norm
     rw [← MeasureTheory.ofReal_measureReal]
     exact ENNReal.ofReal_le_ofReal
       (measureReal_norm_sourceInitialAmplitudeOutput_ge_le_one_div_three_mul_sq
@@ -152,7 +154,7 @@ theorem measureReal_initializationSourceInitialAmplitudeOutputL2NormTailEvent_le
     HasCondDistrib.measure_preimage_le_measure_map_compl_add_of_forall_on
       hcond (MeasurableSet.univ) hB hkernel
   have hmeasure' : μ (Y ⁻¹' B) ≤ c := by
-    simpa only [Set.compl_univ, Measure.map_empty, zero_add] using hmeasure
+    simpa only [Set.compl_univ, measure_empty, zero_add] using hmeasure
   have hnonneg : 0 ≤ (1 / 3 : ℝ) / radius ^ 2 := by positivity
   change μ.real (Y ⁻¹' B) ≤ (1 / 3 : ℝ) / radius ^ 2
   calc
