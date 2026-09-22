@@ -1,4 +1,5 @@
 import MMNNTrain.InitializationFullEntryEvent
+import MMNNTrain.OperatorQuadraticNearbyVector
 import MMNNTrain.OuterCovarianceResidualLocalPerturbation
 import MMNNTrain.OuterFeatureL2StoppedBall
 import MMNNTrain.TargetL2Finite

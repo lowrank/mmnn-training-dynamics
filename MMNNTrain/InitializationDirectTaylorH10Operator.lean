@@ -77,7 +77,7 @@ def sourceInitialAmplitudeDirectTaylorH10JetLinearMap {n r : ℕ}
     intro q
     change (∑ k, (c • ξ) k • sourceInitialAmplitudeDirectTaylorH10JetFieldColumn e M k) q =
       (c • ∑ k, ξ k • sourceInitialAmplitudeDirectTaylorH10JetFieldColumn e M k) q
-    simp only [Pi.smul_apply, PiLp.smul_apply, smul_smul, Finset.smul_sum]
+    simp only [Pi.smul_apply, smul_eq_mul, smul_smul, Finset.smul_sum]
 
 /-- The direct Taylor operator is the literal finite sum of its standardized
 smooth source columns. -/
@@ -105,9 +105,12 @@ theorem sourceInitialAmplitudeDirectTaylorColumnH10Jet_apply_zero {n r : ℕ}
     Lp.coeFn_smul (Real.sqrt (n : ℝ))⁻¹
       (sourcePolynomialTestL2 (initialAmplitudeDirectTaylorColumnPolynomial e q k M))] with
       x hjet hpoly hsmul
-  rw [hjet, hpoly, hsmul]
-  simp only [iteratedDeriv_zero, sourceInitialAmplitudeDirectTaylorColumnFunction,
-    Pi.smul_apply, smul_eq_mul]
+  rw [hjet, hsmul]
+  simp only [Pi.smul_apply]
+  rw [hpoly]
+  change (Real.sqrt (n : ℝ))⁻¹ *
+    sourcePolynomialTest (initialAmplitudeDirectTaylorColumnPolynomial e q k M) x = _
+  rfl
 
 /-- The standardized smooth-core remainder jet of one source column, named
 with the frozen environment first so it can be assembled into a linear map. -/
@@ -145,7 +148,7 @@ def sourceInitialAmplitudeDirectTaylorRemainderH10JetLinearMap {n r : ℕ}
     change (∑ k, (c • ξ) k •
       sourceInitialAmplitudeDirectTaylorRemainderH10JetFieldColumn e M hM k) q =
       (c • ∑ k, ξ k • sourceInitialAmplitudeDirectTaylorRemainderH10JetFieldColumn e M hM k) q
-    simp only [Pi.smul_apply, PiLp.smul_apply, smul_smul, Finset.smul_sum]
+    simp only [Pi.smul_apply, smul_eq_mul, smul_smul, Finset.smul_sum]
 
 /-- The smooth-core direct-Taylor remainder operator is the exact finite sum
 of the standardized remainder columns. -/
@@ -177,9 +180,14 @@ theorem sourceInitialAmplitudeDirectTaylorRemainderH10JetColumn_apply_zero {n r 
     initialAmplitudeDirectTaylorRemainderL2_coeFn_ae e q k M,
     Lp.coeFn_smul (Real.sqrt (n : ℝ))⁻¹ (initialAmplitudeDirectTaylorRemainderL2 e q k M)] with
       x hjet hrem hsmul
-  rw [hjet, hrem, hsmul]
-  simp only [iteratedDeriv_zero, sourceInitialAmplitudeDirectTaylorRemainderFunction,
-    Pi.smul_apply, smul_eq_mul]
+  rw [hjet, hsmul]
+  simp only [Pi.smul_apply]
+  rw [hrem]
+  change (Real.sqrt (n : ℝ))⁻¹ *
+    initialAmplitudeDirectTaylorRemainderFunction
+      (decodeInitialization (nonAmplitudeEnvironmentLift n r e)).1
+      (decodeInitialization (nonAmplitudeEnvironmentLift n r e)).2 q k M x = _
+  rfl
 
 /-- The source direct-Taylor remainder's Hilbert--Schmidt quantity can be
 read as the squared norms of the actual `H^10` operator columns. -/
@@ -194,7 +202,7 @@ theorem sq_norm_sourceInitialAmplitudeDirectTaylorRemainderH10JetFieldColumn {n 
     ‖sourceInitialAmplitudeDirectTaylorRemainderH10JetFieldColumn e M hM k‖ ^ 2 =
       ∑ q, ‖sourceInitialAmplitudeDirectTaylorRemainderH10JetColumn e q k M hM‖ ^ 2 := by
   unfold sourceInitialAmplitudeDirectTaylorRemainderH10JetFieldColumn
-  simpa only [PiLp.norm_sq_eq_of_L2, PiLp.toLp_apply]
+  simp only [PiLp.norm_sq_eq_of_L2]
 
 /-- The existing direct-Taylor remainder Hilbert--Schmidt tail is exactly
 the Hilbert--Schmidt norm of the newly assembled `H^10` operator. -/
@@ -232,15 +240,23 @@ theorem sourceInitialAmplitudeDirectTaylorRemainderH10JetLinearMap_apply_zero {n
           InitialAmplitudeL2HilbertField r)) q := by
   rw [sourceInitialAmplitudeDirectTaylorRemainderH10JetLinearMap_apply,
     sourceInitialAmplitudeL2Hilbert_sub_directTaylorCompression_apply e M ξ q]
-  change (∑ k, ξ k • sourceInitialAmplitudeDirectTaylorRemainderH10JetFieldColumn e M hM k) q 0 = _
-  simp only [Finset.sum_apply, Pi.smul_apply, PiLp.smul_apply]
+  have hsum :
+      ((WithLp.ofLp (∑ k,
+        ξ k • sourceInitialAmplitudeDirectTaylorRemainderH10JetFieldColumn e M hM k)) q).ofLp 0 =
+      (∑ k, ξ k • sourceInitialAmplitudeDirectTaylorRemainderH10JetColumn e q k M hM) 0 := by
+    simp [sourceInitialAmplitudeDirectTaylorRemainderH10JetFieldColumn]
+  rw [hsum]
+  have hsumJet :
+      WithLp.ofLp (∑ k,
+        ξ k • sourceInitialAmplitudeDirectTaylorRemainderH10JetColumn e q k M hM) 0 =
+      ∑ k, ξ k •
+        WithLp.ofLp (sourceInitialAmplitudeDirectTaylorRemainderH10JetColumn e q k M hM) 0 := by
+    simp
+  rw [hsumJet]
   apply Finset.sum_congr rfl
   intro k _
-  change ξ k • sourceInitialAmplitudeDirectTaylorRemainderH10JetColumn e q k M hM 0 = _
   rw [sourceInitialAmplitudeDirectTaylorRemainderH10JetColumn_apply_zero]
-  rw [← smul_smul]
-  congr 1
-  ring
+  simp only [smul_smul, mul_comm]
 
 end
 

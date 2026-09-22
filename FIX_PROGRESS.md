@@ -636,3 +636,15 @@ milestone should be staged.
   build of `InitializationActualPostKickStrictReferenceKernel` passes under
   Lean 4.34.0-rc2 (3910 jobs).  Effective-dimension, strict-complement tail,
   and trajectory certificate hypotheses remain explicit.
+
+## Direct-Taylor H¹⁰ stopped-ball bridge
+
+- Repaired the direct-Taylor H¹⁰ operator and finite-rank interfaces, and
+  connected them to the actual covariance stopped-ball PL estimate.  The
+  residual covariance perturbation dependency now builds cleanly with the
+  existing stopped-ball tangent certificate.
+- Direct Lean checks pass for all four changed modules, and the scoped Lake
+  build of `InitializationDirectTaylorH10ActualCovarianceStoppedBallPL`
+  passes under Lean 4.34.0-rc2 (4287 jobs).  This supplies a deterministic
+  stopped-ball interface; the eventwise radius and global trajectory budget
+  remain separate inputs.

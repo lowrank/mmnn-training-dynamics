@@ -19,8 +19,8 @@ def initializationDirectTaylorH10ActualCovarianceMargin
     (target : RealTrigPolynomial) (n r : ℕ)
     (B W highRadius complementRadius expansion d : ℝ) : ℝ :=
   d / ((1 + target.centeredTargetL2Energy) * max 1 target.centeredTargetL2Energy) -
-    2 * (Real.sqrt (r : ℝ) * |expansion| *
-      (2 * highRadius * (B + target.coefficientSum + highRadius))) -
+    2 * ((r : ℝ) * W * (Real.sqrt (r : ℝ) * |expansion| *
+      (2 * highRadius * (B + target.coefficientSum + highRadius)))) -
     2 * ((r : ℝ) * W * (Real.sqrt (r : ℝ) * |expansion| *
       (2 * complementRadius *
         (B + target.coefficientSum + 2 * highRadius + complementRadius))))
@@ -33,6 +33,9 @@ theorem initializationDirectTaylorH10ActualCovarianceGoodEvent_populationGradien
     {z : InitializationCoordinate n r → ℝ}
     (hz : z ∈ initializationDirectTaylorH10ActualCovarianceGoodEvent target n r M
       B A W H strictTau highRadius complementRadius d)
+    (hhighFull : ‖sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap
+      (nonAmplitudeEnvironmentTuple n r z)
+      (initializationDirectTaylorH10StrictEnvironmentHigh n r M strictTau z).2‖ ≤ highRadius)
     (radius relativeError : ℝ) (hW : 0 ≤ W) (hradius : 0 ≤ radius)
     (hmargin : 0 ≤ initializationDirectTaylorH10ActualCovarianceMargin
       target n r B W highRadius complementRadius expansion d)
@@ -68,7 +71,7 @@ theorem initializationDirectTaylorH10ActualCovarianceGoodEvent_populationGradien
     simpa only [initializationDirectTaylorH10ActualCovarianceMargin,
       initializationPostFirstKickOutputFeatureCovariance] using
       initializationPostKickCovariance_lower_on_target_of_directTaylorH10GoodEvent
-        target hn B A W H strictTau expansion highRadius complementRadius hd hz f hf
+        target hn B A W H strictTau expansion highRadius complementRadius hd hz hhighFull f hf
   · exact hresidual
 
 end RealTrigPolynomial

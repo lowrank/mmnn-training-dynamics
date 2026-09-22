@@ -27,29 +27,59 @@ def sourcePolynomialH10Jet (p : Polynomial ℝ) : NormalizedIntervalH10Jet :=
   normalizedIntervalH10JetOfContDiff
     (sourcePolynomialTest p) (contDiff_sourcePolynomialTest p 10)
 
+private theorem normalizedIntervalH10JetOfContDiff_congr {f g : ℝ → ℝ}
+    (hfg : f = g) (hf : ContDiff ℝ 10 f) (hg : ContDiff ℝ 10 g) :
+    normalizedIntervalH10JetOfContDiff f hf =
+      normalizedIntervalH10JetOfContDiff g hg := by
+  subst g
+  rfl
+
 /-- Polynomial smooth-core jets preserve zero. -/
 theorem sourcePolynomialH10Jet_zero : sourcePolynomialH10Jet 0 = 0 := by
   unfold sourcePolynomialH10Jet
-  simpa [sourcePolynomialTest] using normalizedIntervalH10JetOfContDiff_zero
+  have hzero : sourcePolynomialTest (0 : Polynomial ℝ) = (0 : ℝ → ℝ) := by
+    ext x
+    simp [sourcePolynomialTest]
+  rw [normalizedIntervalH10JetOfContDiff_congr hzero
+    (contDiff_sourcePolynomialTest 0 10) contDiff_const]
+  exact normalizedIntervalH10JetOfContDiff_zero
 
 /-- Polynomial smooth-core jets preserve addition. -/
 theorem sourcePolynomialH10Jet_add (p q : Polynomial ℝ) :
     sourcePolynomialH10Jet (p + q) =
       sourcePolynomialH10Jet p + sourcePolynomialH10Jet q := by
   unfold sourcePolynomialH10Jet
-  rw [sourcePolynomialTest_add]
-  exact normalizedIntervalH10JetOfContDiff_add
-    (sourcePolynomialTest p) (sourcePolynomialTest q)
-    (contDiff_sourcePolynomialTest p 10) (contDiff_sourcePolynomialTest q 10)
+  have hadd := sourcePolynomialTest_add p q
+  calc
+    normalizedIntervalH10JetOfContDiff (sourcePolynomialTest (p + q)) _ =
+        normalizedIntervalH10JetOfContDiff
+          (sourcePolynomialTest p + sourcePolynomialTest q) _ :=
+      normalizedIntervalH10JetOfContDiff_congr hadd
+        (contDiff_sourcePolynomialTest (p + q) 10)
+        ((contDiff_sourcePolynomialTest p 10).add
+          (contDiff_sourcePolynomialTest q 10))
+    _ = _ := normalizedIntervalH10JetOfContDiff_add
+      (sourcePolynomialTest p) (sourcePolynomialTest q)
+      (contDiff_sourcePolynomialTest p 10) (contDiff_sourcePolynomialTest q 10)
 
 /-- Polynomial smooth-core jets preserve real scalar multiplication. -/
 theorem sourcePolynomialH10Jet_smul (a : ℝ) (p : Polynomial ℝ) :
     sourcePolynomialH10Jet (a • p) = a • sourcePolynomialH10Jet p := by
   unfold sourcePolynomialH10Jet
-  rw [sourcePolynomialTest_smul]
-  simpa only [Pi.smul_apply] using
-    (normalizedIntervalH10JetOfContDiff_const_mul a (sourcePolynomialTest p)
-      (contDiff_sourcePolynomialTest p 10))
+  have hsmul : sourcePolynomialTest (a • p) =
+      (fun x => a * sourcePolynomialTest p x) := by
+    ext x
+    rw [sourcePolynomialTest_smul]
+    rfl
+  calc
+    normalizedIntervalH10JetOfContDiff (sourcePolynomialTest (a • p)) _ =
+        normalizedIntervalH10JetOfContDiff
+          (fun x => a * sourcePolynomialTest p x) _ :=
+      normalizedIntervalH10JetOfContDiff_congr hsmul
+        (contDiff_sourcePolynomialTest (a • p) 10)
+        ((contDiff_const.mul (contDiff_sourcePolynomialTest p 10)))
+    _ = _ := normalizedIntervalH10JetOfContDiff_const_mul a (sourcePolynomialTest p)
+      (contDiff_sourcePolynomialTest p 10)
 
 /-- The scalar degree-`M` smooth-core polynomial-jet space. -/
 def sourcePolynomialH10JetSubspace (M : ℕ) : Submodule ℝ NormalizedIntervalH10Jet :=
@@ -103,12 +133,12 @@ theorem sourceInitialAmplitudeDirectTaylorColumnH10Jet_mem_subspace {n r : ℕ}
   have hjet : sourceInitialAmplitudeDirectTaylorColumnH10Jet e q k M =
       (Real.sqrt (n : ℝ))⁻¹ • sourcePolynomialH10Jet
         (initialAmplitudeDirectTaylorColumnPolynomial e q k M) := by
-    simpa [sourceInitialAmplitudeDirectTaylorColumnH10Jet,
-      sourceInitialAmplitudeDirectTaylorColumnFunction, sourcePolynomialH10Jet] using
-      (normalizedIntervalH10JetOfContDiff_const_mul (Real.sqrt (n : ℝ))⁻¹
+    unfold sourceInitialAmplitudeDirectTaylorColumnH10Jet sourcePolynomialH10Jet
+    convert normalizedIntervalH10JetOfContDiff_const_mul (Real.sqrt (n : ℝ))⁻¹
         (sourcePolynomialTest (initialAmplitudeDirectTaylorColumnPolynomial e q k M))
         (contDiff_sourcePolynomialTest
-          (initialAmplitudeDirectTaylorColumnPolynomial e q k M) 10))
+          (initialAmplitudeDirectTaylorColumnPolynomial e q k M) 10) using 1
+    rfl
   rw [hjet]
   exact Submodule.smul_mem _ _ hpoly
 
