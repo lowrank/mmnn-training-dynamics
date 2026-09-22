@@ -611,3 +611,16 @@ milestone should be staged.
   `AdaptiveCompactEnergyBand` pass under Lean 4.34.0-rc2 (4100 jobs).  The
   compact environment complement and pointwise minor witness remain the
   explicit analytic inputs.
+
+## Frozen sine/cosine covariance vocabulary
+
+- Added the literal conditional sine/cosine factorization and product-row
+  conditional kernels, normalized sine/cosine covariance operators, tangential
+  `L²` realizations, continuity layers, and the affine Gaussian covariance
+  identities.  These modules expose the exact objects needed by the frozen
+  five-test and adaptive-minor routes without changing their conditional
+  interfaces.
+- Direct Lean checks pass for all six added modules, and the scoped Lake build
+  of `InitializationFrozenHiddenTaylorConditionalSineCosineFactorization`
+  passes under Lean 4.34.0-rc2 (4073 jobs).  This is analytic vocabulary and
+  measurability infrastructure; the global determinant tail remains open.
