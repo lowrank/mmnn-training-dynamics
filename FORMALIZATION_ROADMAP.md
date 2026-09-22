@@ -17635,3 +17635,13 @@ half-determinant floor. The raw determinant tail therefore requires only four
 entrywise concentration bounds. This closes the finite reference-selection
 interface, but the four analytic tails, stopped-path relative residual, scalar
 calibration, and joint probability ledger remain open.
+
+### Positive-reference transfer cap wrapper (2026-09-22)
+
+`InitializationDirectTaylorPositiveReferenceCapTail.lean` now packages the
+positive-energy direct-Taylor transfer with both finite premises discharged:
+the half-reference-determinant floor and the canonical factorial comparison
+cap. Its named `directTaylorTargetBasisTestReferenceTransferFailure` charge
+keeps the three genuine analytic transfer failures explicit. The stopped-path
+relative residual, scalar calibration, and joint probability ledger remain
+open.

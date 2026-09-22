@@ -2024,3 +2024,14 @@ passes for the changed certificate dependency (`4584/4584`) and root import
   `lake env lean MMNNTrain/InitializationDirectTaylorPositiveReferenceTail.lean`
   and `lake build MMNNTrain.InitializationDirectTaylorPositiveReferenceTail`
   (`4327/4327` jobs).
+
+## Verified positive-reference transfer cap wrapper (2026-09-22)
+
+- Added `InitializationDirectTaylorPositiveReferenceCapTail.lean`.
+- The positive centered-energy transfer corollary now selects both the
+  half-reference-determinant floor and the canonical finite factorial cap.
+- Its output names the remaining three explicit transfer charges, making the
+  analytic profile, truncation, and reference-tail obligations visible without
+  repeating finite bookkeeping at each caller.
+- Changed-file verification passes under Lean 4.34.0-rc2:
+  `lake env lean MMNNTrain/InitializationDirectTaylorPositiveReferenceCapTail.lean`.
