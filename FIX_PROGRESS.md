@@ -1989,3 +1989,19 @@ passes for the changed certificate dependency (`4584/4584`) and root import
 - Changed-file verification passes under Lean 4.34.0-rc2:
   `lake env lean MMNNTrain/TargetCenteredEnergyCoefficient.lean` and
   `lake build MMNNTrain.TargetCenteredEnergyCoefficient` (`3524/3524` jobs).
+
+## Verified selected paper-horizon budget (2026-09-22)
+
+- Added `InitializationSelectedPaperHorizonBudget.lean` with the concrete
+  selected-parameter horizon theorem.
+- For positive `zeta`, positive energy cap, and the selected exponent margins,
+  it proves eventually that the inverse-log tolerance is positive and below
+  the energy cap, the horizon is nontrivial, and
+  `paperHorizon + 1 ≤ logarithmicHorizon`.
+- This removes the explicit horizon-budget premise for the displayed
+  logarithmic normalization; it leaves the initialization event and the
+  stopped-dynamics certificate separate.
+- Changed-file verification passes under Lean 4.34.0-rc2:
+  `lake env lean MMNNTrain/InitializationSelectedPaperHorizonBudget.lean` and
+  `lake build MMNNTrain.InitializationSelectedPaperHorizonBudget`
+  (`3886/3886` jobs).

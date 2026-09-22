@@ -17395,6 +17395,13 @@ the ledger's nonnegative base exponents and positive slack.  The selected
 schedule target builds at `3036/3036`; all geometric and probability
 calibrations remain explicit.
 
+`InitializationSelectedPaperHorizonBudget.lean` now connects the same
+selected exponents to the literal paper horizon.  Assuming only positive
+`zeta` and a positive entry-energy cap, it derives the eventual inverse-log
+tolerance bound and the one-step-offset inequality to the selected
+logarithmic horizon.  This closes the scalar horizon interface; the eventwise
+trajectory and initialization probability estimates remain open.
+
 ### Componentwise canonical-charge calibration
 
 The named failure charge now has a checked eight-component upper-bound
