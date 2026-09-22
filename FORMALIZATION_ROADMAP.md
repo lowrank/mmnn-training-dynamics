@@ -17205,3 +17205,14 @@ displayed full-entry covariance error at most `mu`, produces the condition and
 the `covarianceError ≤ mu / 2` premise required by ridge transfer.  This
 removes another duplicated scalar handoff while leaving the genuine
 target-margin and stopped-trajectory inputs explicit.
+
+### Verified Hilbert/determinant target-margin splice (2026-09-22)
+
+`InitializationPostKickStrictReferenceHilbertDeterminantGoodEvent.lean` now
+intersects the augmented full-source strict-reference shell with the
+initialized target-Gram determinant event.  Its covariance lower-form theorem
+reuses the existing determinant transport and derives the required strict-high
+bound from the two source-tail exclusions.  A two-event real-measure splice
+keeps the source-shell and determinant failure charges visible.  The uniform
+positive determinant/margin calibration and stopped-trajectory transport are
+still genuine analytic inputs.

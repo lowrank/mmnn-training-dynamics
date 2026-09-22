@@ -1119,3 +1119,15 @@ The shell module also packages the inverse-ridge condition with the explicit
 scalar covariance budget: if four times the displayed covariance error is at
 most `mu`, it returns a condition whose error is at most `mu / 2`.  This is
 the exact side condition needed by the ridge-resolvent comparison.
+
+## Verified Hilbert/determinant target-margin splice (2026-09-22)
+
+- Added `InitializationPostKickStrictReferenceHilbertDeterminantGoodEvent.lean`.
+- On the intersection of the augmented Hilbert shell and the initialized
+  target-Gram determinant event, the existing target-subspace covariance lower
+  form now applies without a separate high-field hypothesis: the high field is
+  bounded by the full-source plus strict-complement exclusions.
+- The event probability is the direct two-event real-measure splice, so the
+  source-shell and determinant failure charges remain explicit.  This does not
+  assert a uniform positive determinant or hide its analytic calibration.
+- The new module is exposed by `MMNNTrain.lean`; direct verification passes.
