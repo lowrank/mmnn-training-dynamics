@@ -848,3 +848,15 @@ milestone should be staged.
   build of `InitializationOuterFeatureMatrixConditionalLaw` passes under Lean
   4.34.0-rc2 (3761 jobs).  The anti-concentration and small-ball charges still
   need the final common-event probability assembly.
+
+## Reference-cosine common-energy score bridge
+
+- Repaired the common-energy score bridge after the finite row-combination and
+  five-row-minor APIs were normalized.  The bridge now uses explicit named
+  dimensions, fixes the section-cap normalization in the Markov small-ball
+  call, and keeps the selected-minor endpoint definitionally aligned with the
+  row-combination map.
+- Direct Lean verification and a scoped Lake build of
+  `InitializationReferenceCosineCommonEnergyScoreTail` pass under Lean
+  4.34.0-rc2 (4135 jobs; warnings only).  The aggregate import had previously
+  stopped at this module; its remaining validation is the root aggregate build.

@@ -57,7 +57,8 @@ theorem
     (hsingular : ∀ e ∈ E, sigma ≤ LinearMap.singularValues
       ((Real.sqrt (1 / 3 : ℝ) •
         (RealTrigPolynomial.sourceInitialAmplitudeOutputFiniteTestPostcompose
-          (frozenHiddenTaylorConditionalReferenceCosineRowCombinationTests n r M e (P e))).comp
+          (frozenHiddenTaylorConditionalReferenceCosineRowCombinationTests
+            (n := n) (r := r) (M := M) e (P e))).comp
           (frozenHiddenTaylorConditionalResidualSectionAmplitudeLinearMap n r M e
             (nonAmplitudeEnvironmentCompactifiedChordSection n r x y e)
             (continuous_nonAmplitudeEnvironmentCompactifiedChordSection n r x y e))).toLinearMap)
@@ -105,9 +106,16 @@ theorem
         (initializationStandardizedOutputAmplitudeEuclideanVector n r))
         {xi | frozenHiddenTaylorConditionalCoefficientEnergy n r M e
           (physicalInitialAmplitudeOfEuclidean xi) target.eval v ≤ energyFloor} ≤ _
+    have hsectionScale : (1 / 3 : ℝ) / envelopeRadius ^ 2 =
+        (1 / 3 : ℝ) * 1 ^ 2 / envelopeRadius ^ 2 := by ring
+    rw [hsectionScale]
     apply measure_frozenConditionalEnergy_le_of_markov_finiteTests_zeroBounds
-      hn e target.eval v target.continuous_eval hv
-      (frozenHiddenTaylorConditionalReferenceCosineRowCombinationTests n r M e (P e))
+      (covarianceRadius := covarianceRadius) (biasCap := biasCap)
+      (targetCap := target.coefficientSum) (sectionCap := 1)
+      (envelopeRadius := envelopeRadius) (q := energyFloor) (sigma := sigma)
+      (u := u) hn e target.eval v target.continuous_eval hv
+      (frozenHiddenTaylorConditionalReferenceCosineRowCombinationTests
+        (n := n) (r := r) (M := M) e (P e))
       (frozenHiddenTaylorConditionalReferenceCosineFiniteTestDomination_of_rowContraction
         e (P e) (hrowContraction e he))
       hcovarianceRadius hbiasCap target.coefficientSum_nonneg (by norm_num)
@@ -122,7 +130,7 @@ theorem
     · exact henvelopeRadius
     · exact hu
     · exact hsigma
-    · simpa only [one_mul] using hbudget
+    · simpa only [mul_one] using hbudget
     · exact hsingular e he
   · exact hupper
 
@@ -155,7 +163,8 @@ theorem
     (hbudget : energyFloor + covarianceRadius *
       (biasCap + target.coefficientSum + envelopeRadius) ^ 2 ≤ u ^ 2 / 3)
     (hsingular : ∀ e ∈ E, sigma ≤ LinearMap.singularValues
-      (frozenHiddenTaylorConditionalReferenceCosineFiveRowMinorMap n r M e
+      (frozenHiddenTaylorConditionalReferenceCosineFiveRowMinorMap
+        (n := n) (r := r) (M := M) e
         (nonAmplitudeEnvironmentCompactifiedChordSection n r x y e)
         (continuous_nonAmplitudeEnvironmentCompactifiedChordSection n r x y e) s) 4)
     (hupper :
