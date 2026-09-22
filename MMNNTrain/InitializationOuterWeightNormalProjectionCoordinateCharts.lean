@@ -42,8 +42,9 @@ theorem outerWeightMatrixEnvironmentHiddenTaylorNormalCoordinateMass_eq_normSq
         inner ℝ b ((N e).toEuclideanLin b) := by
           symm
           change inner ℝ (EuclideanSpace.basisFun (Fin r) ℝ i)
-              ((outerWeightMatrixEnvironmentHiddenTaylorNormalProjectionMatrix n r M e)
-                .toEuclideanLin (EuclideanSpace.basisFun (Fin r) ℝ i)) = _
+              (Matrix.toEuclideanLin
+                (outerWeightMatrixEnvironmentHiddenTaylorNormalProjectionMatrix n r M e)
+                (EuclideanSpace.basisFun (Fin r) ℝ i)) = _
           rw [EuclideanSpace.basisFun_inner, EuclideanSpace.basisFun_apply,
             Matrix.ofLp_toLpLin, PiLp.ofLp_single, Matrix.toLin'_apply',
             Matrix.mulVecLin_apply, Matrix.mulVec_single_one]
@@ -60,8 +61,8 @@ theorem measurable_outerWeightMatrixEnvironmentHiddenTaylorNormalCoordinateMass
     Measurable (fun e ↦
       outerWeightMatrixEnvironmentHiddenTaylorNormalCoordinateMass n r M e i) := by
   simpa only [outerWeightMatrixEnvironmentHiddenTaylorNormalCoordinateMass] using
-    (measurable_outerWeightMatrixEnvironmentHiddenTaylorNormalProjectionMatrix n r M)
-      .eval_matrix
+    Measurable.eval_matrix (i := i) (j := i)
+      (measurable_outerWeightMatrixEnvironmentHiddenTaylorNormalProjectionMatrix n r M)
 
 /-- The chart on which a fixed five-tuple of coordinates has normal mass
 strictly above one half. -/
@@ -74,9 +75,12 @@ def outerWeightMatrixEnvironmentHiddenTaylorNormalCoordinateChart (n r M : ℕ)
 theorem measurableSet_outerWeightMatrixEnvironmentHiddenTaylorNormalCoordinateChart
     (n r M : ℕ) (a : Fin 5 → Fin r) :
     MeasurableSet (outerWeightMatrixEnvironmentHiddenTaylorNormalCoordinateChart n r M a) := by
-  change MeasurableSet (⋂ i : Fin 5,
+  rw [show outerWeightMatrixEnvironmentHiddenTaylorNormalCoordinateChart n r M a = ⋂ i : Fin 5,
     (fun e ↦ outerWeightMatrixEnvironmentHiddenTaylorNormalCoordinateMass n r M e (a i)) ⁻¹'
-      Ioi (1 / 2 : ℝ))
+      Ioi (1 / 2 : ℝ) by
+        ext e
+        simp only [outerWeightMatrixEnvironmentHiddenTaylorNormalCoordinateChart,
+          Set.mem_iInter, Set.mem_preimage, Set.mem_Ioi, Set.mem_ofPred_eq]]
   apply MeasurableSet.iInter
   intro i
   exact measurableSet_Ioi.preimage

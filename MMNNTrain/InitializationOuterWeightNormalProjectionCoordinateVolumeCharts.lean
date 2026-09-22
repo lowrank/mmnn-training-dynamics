@@ -41,7 +41,10 @@ theorem measurable_outerWeightMatrixEnvironmentHiddenTaylorNormalProjection_appl
       fun e ↦ (EuclideanSpace.equiv (Fin r) ℝ).symm (f e) := by
     funext e
     apply (EuclideanSpace.equiv (Fin r) ℝ).injective
-    simp only [Equiv.apply_symm_apply]
+    have hright : (EuclideanSpace.equiv (Fin r) ℝ)
+        ((EuclideanSpace.equiv (Fin r) ℝ).symm (f e)) = f e :=
+      (EuclideanSpace.equiv (Fin r) ℝ).apply_symm_apply _
+    rw [hright]
     change (EuclideanSpace.equiv (Fin r) ℝ)
         (outerWeightNormalProjection r
           (outerWeightMatrixEnvironmentHiddenTaylorSubspace n r M e)
@@ -74,15 +77,14 @@ theorem measurable_outerWeightMatrixEnvironmentHiddenTaylorNormalCoordinateGram
         outerWeightNormalProjection r
           (outerWeightMatrixEnvironmentHiddenTaylorSubspace n r M e)
           (EuclideanSpace.basisFun (Fin r) ℝ (a i))) := by
-    have hcoordinate : (EuclideanSpace.equiv (Fin r) ℝ)
-        (EuclideanSpace.basisFun (Fin r) ℝ (a i)) = Pi.single (a i) 1 := by
-      rw [EuclideanSpace.basisFun_apply]
-      rfl
-    rw [← hcoordinate, Equiv.symm_apply_apply]
-    exact measurable_outerWeightMatrixEnvironmentHiddenTaylorNormalProjection_apply
-      n r M (Pi.single (a i) 1)
+    have h := measurable_outerWeightMatrixEnvironmentHiddenTaylorNormalProjection_apply n r M
+      ((EuclideanSpace.equiv (Fin r) ℝ)
+        (EuclideanSpace.basisFun (Fin r) ℝ (a i)))
+    convert h using 1
+    funext e
+    rw [(EuclideanSpace.equiv (Fin r) ℝ).symm_apply_apply]
   refine Measurable.of_eval_matrix _ fun i j ↦ ?_
-  exact (hnormal i).inner (hnormal j)
+  exact continuous_inner.measurable2 (hnormal i) (hnormal j)
 
 /-- The normal-coordinate Gram determinant is measurable. -/
 theorem measurable_outerWeightMatrixEnvironmentHiddenTaylorNormalCoordinateGram_det
@@ -96,7 +98,8 @@ theorem measurable_outerWeightMatrixEnvironmentHiddenTaylorNormalCoordinateGram_
   apply Finset.measurable_sum
   intro sigma _
   exact measurable_const.mul <|
-    Finset.measurable_prod (fun i _ ↦ hG.eval_matrix (sigma i) i)
+    Finset.measurable_prod (s := Finset.univ)
+      (fun i _ ↦ hG.eval_matrix (i := sigma i) (j := i))
 
 /-- The fixed chart on which a coordinate normal Gram has determinant at
 least the supplied volume threshold. -/
@@ -125,7 +128,18 @@ theorem outerWeightMatrixEnvironmentHiddenTaylorNormalCoordinateGram_eq_candidat
       Matrix.gram ℝ (initializationEnvironmentDependentFrozenCandidateNormalCovectors n r M
         (outerWeightNormalCoordinateTuple r a) (e, A)) := by
   ext i j
-  simp only [outerWeightMatrixEnvironmentHiddenTaylorNormalCoordinateGram, Matrix.gram]
+  change inner ℝ
+      (outerWeightNormalProjection r
+        (outerWeightMatrixEnvironmentHiddenTaylorSubspace n r M e)
+        (EuclideanSpace.basisFun (Fin r) ℝ (a i)))
+      (outerWeightNormalProjection r
+        (outerWeightMatrixEnvironmentHiddenTaylorSubspace n r M e)
+        (EuclideanSpace.basisFun (Fin r) ℝ (a j))) =
+    inner ℝ
+      (initializationEnvironmentDependentFrozenCandidateNormalCovectors n r M
+        (outerWeightNormalCoordinateTuple r a) (e, A) i)
+      (initializationEnvironmentDependentFrozenCandidateNormalCovectors n r M
+        (outerWeightNormalCoordinateTuple r a) (e, A) j)
   rw [initializationEnvironmentDependentFrozenCandidateNormalCovectors_coordinateTuple_eq,
     initializationEnvironmentDependentFrozenCandidateNormalCovectors_coordinateTuple_eq]
 

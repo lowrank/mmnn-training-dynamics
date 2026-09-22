@@ -65,8 +65,9 @@ theorem measurableSet_outerWeightMatrixEnvironmentHiddenTaylorNormalCoordinateCh
 /-- Distinct normal-coordinate strata are disjoint. -/
 theorem pairwiseDisjoint_outerWeightMatrixEnvironmentHiddenTaylorNormalCoordinateChartStratum
     (n r M : ℕ) :
-    Pairwise (Disjoint on
-      outerWeightMatrixEnvironmentHiddenTaylorNormalCoordinateChartStratum n r M) := by
+    Pairwise (fun k l ↦ Disjoint
+      (outerWeightMatrixEnvironmentHiddenTaylorNormalCoordinateChartStratum n r M k)
+      (outerWeightMatrixEnvironmentHiddenTaylorNormalCoordinateChartStratum n r M l)) := by
   exact disjoint_disjointed _
 
 /-- A stratum remains inside its own fixed-coordinate chart. -/
@@ -105,14 +106,14 @@ theorem univ_subset_iUnion_outerWeightMatrixEnvironmentHiddenTaylorNormalCoordin
 theorem outerWeightMatrixEnvironmentHiddenTaylorNormalCoordinateChartStratum_eq_empty_of_card_le
     (n r M k : ℕ) (hk : outerWeightMatrixEnvironmentHiddenTaylorNormalCoordinateChartCount r ≤ k) :
     outerWeightMatrixEnvironmentHiddenTaylorNormalCoordinateChartStratum n r M k = ∅ := by
-  apply Set.eq_empty_iff_forall_not_mem.2
+  apply Set.eq_empty_iff_forall_notMem.2
   intro e he
   have henumeration : e ∈
       outerWeightMatrixEnvironmentHiddenTaylorNormalCoordinateChartEnumeration n r M k :=
     outerWeightMatrixEnvironmentHiddenTaylorNormalCoordinateChartStratum_subset_enumeration
       n r M k he
   rw [outerWeightMatrixEnvironmentHiddenTaylorNormalCoordinateChartEnumeration, dif_neg
-    (not_lt_of_ge hk), Set.not_mem_empty] at henumeration
+    (not_lt_of_ge hk)] at henumeration
   exact henumeration.elim
 
 /-- Lift a disjoint normal-coordinate stratum to the environment-and-phase
@@ -126,9 +127,9 @@ theorem measurableSet_outerWeightMatrixEnvironmentHiddenTaylorNormalCoordinateCh
     (n r M k : ℕ) :
     MeasurableSet (outerWeightMatrixEnvironmentHiddenTaylorNormalCoordinateChartStratumLift
       n r M k) := by
-  exact
-    (measurableSet_outerWeightMatrixEnvironmentHiddenTaylorNormalCoordinateChartStratum n r M k)
-      .preimage measurable_fst
+  exact MeasurableSet.preimage
+    (measurableSet_outerWeightMatrixEnvironmentHiddenTaylorNormalCoordinateChartStratum
+      n r M k) measurable_fst
 
 /-- The lifted disjoint chart strata cover the full conditioning space. -/
 theorem univ_subset_iUnion_outerWeightMatrixEnvironmentHiddenTaylorNormalCoordinateChartStratumLift
@@ -163,8 +164,9 @@ theorem measurableSet_outerWeightMatrixEnvironmentHiddenTaylorNormalCoordinateCh
 /-- The finite normal-coordinate strata are pairwise disjoint. -/
 theorem pairwiseDisjoint_outerWeightMatrixEnvironmentHiddenTaylorNormalCoordinateChartFiniteStratum
     (n r M : ℕ) :
-    Pairwise (Disjoint on
-      outerWeightMatrixEnvironmentHiddenTaylorNormalCoordinateChartFiniteStratum n r M) := by
+    Pairwise (fun k l ↦ Disjoint
+      (outerWeightMatrixEnvironmentHiddenTaylorNormalCoordinateChartFiniteStratum n r M k)
+      (outerWeightMatrixEnvironmentHiddenTaylorNormalCoordinateChartFiniteStratum n r M l)) := by
   intro k l hkl
   apply pairwiseDisjoint_outerWeightMatrixEnvironmentHiddenTaylorNormalCoordinateChartStratum
     n r M
@@ -189,7 +191,7 @@ theorem univ_subset_iUnion_outerWeightMatrixEnvironmentHiddenTaylorNormalCoordin
   · have hempty :=
       outerWeightMatrixEnvironmentHiddenTaylorNormalCoordinateChartStratum_eq_empty_of_card_le
         n r M k (le_of_not_gt hcard)
-    rw [hempty, Set.not_mem_empty] at hk
+    rw [hempty] at hk
     exact hk.elim
 
 /-- Lift a finite-indexed disjoint normal-coordinate stratum to the full

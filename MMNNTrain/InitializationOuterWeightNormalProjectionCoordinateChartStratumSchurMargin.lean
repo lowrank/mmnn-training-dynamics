@@ -51,6 +51,7 @@ theorem hasEnvironmentDependentFrozenCandidateFiveCovarianceCertificateOn_normal
   let a := outerWeightMatrixEnvironmentHiddenTaylorNormalCoordinateChartTuple r ⟨k, hk⟩
   apply hasEnvironmentDependentFrozenCandidateFiveCovarianceCertificateOn_of_schur_margin
     n r M v htarget hvmeas (outerWeightNormalCoordinateTuple r a)
+      (a := lambda) (b := (1 / 2 : ℝ)) (sigma := sigma) (T := T)
       (outerWeightMatrixEnvironmentHiddenTaylorNormalCoordinateChartStratumLift n r M k)
   · exact hlambda
   · norm_num
@@ -113,7 +114,7 @@ theorem hasEnvFrozenCandidateCert_normalChartStratum_of_coeff_det_trace
         (outerWeightMatrixEnvironmentHiddenTaylorNormalCoordinateChartTuple r ⟨k, hk⟩))
       sigma (outerWeightMatrixEnvironmentHiddenTaylorNormalCoordinateChartStratumLift n r M k) := by
   apply hasEnvironmentDependentFrozenCandidateFiveCovarianceCertificateOn_normalChartStratum
-    n r M k v htarget hvmeas hk
+    n r M k v htarget hvmeas hk (lambda := d / D ^ 4) (sigma := sigma) (T := T)
   · exact div_nonneg hd (pow_nonneg hD.le _)
   · intro ep hep
     exact initializationEnvironmentDependentFrozenCandidateCoefficientGram_shift_posSemidef

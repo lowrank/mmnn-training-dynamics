@@ -771,3 +771,15 @@ milestone should be staged.
   build of `InitializationAdaptiveComplementErrorThreeWaySplit` passes under
   Lean 4.34.0-rc2 (4045 jobs; warnings only).  The quantitative adaptive tail
   and common stopped-region probability remain open inputs.
+
+## Outer-weight normal-coordinate chart partition
+
+- Repaired the finite normal-coordinate Gram, positive-volume witness,
+  measurable chart, countable partition, chart Schur-margin, and finite-stratum
+  interfaces.  The chart family now has the measurable/disjoint covering
+  structure needed before the conditional Gaussian determinant estimate.
+- Direct Lean checks pass for all six changed modules, and the scoped Lake
+  build of `InitializationOuterWeightNormalProjectionCoordinateChartStratumSchurMargin`
+  passes under Lean 4.34.0-rc2 (3958 jobs; warnings only).  The subsequent
+  quantitative volume lower bound and global determinant probability ledger
+  remain open.

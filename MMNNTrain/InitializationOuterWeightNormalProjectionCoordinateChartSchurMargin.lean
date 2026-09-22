@@ -33,7 +33,7 @@ theorem initializationEnvironmentDependentFrozenCandidateNormalCovectors_coordin
     rfl
   unfold initializationEnvironmentDependentFrozenCandidateNormalCovectors
     outerWeightNormalCoordinateTuple
-  rw [← hcoordinate, Equiv.symm_apply_apply]
+  rw [← hcoordinate, (EuclideanSpace.equiv (Fin r) ℝ).symm_apply_apply]
 
 /-- Lift a normal-coordinate chart to the environment-and-phase conditioning
 space. -/
@@ -95,7 +95,7 @@ theorem hasEnvironmentDependentFrozenCandidateFiveCovarianceCertificateOn_normal
       ep.1 ∈ outerWeightMatrixEnvironmentHiddenTaylorNormalCoordinateChart n r M a →
       (initializationEnvironmentDependentFrozenCandidateCoefficientGram n r M target v ep -
         lambda • (1 : Matrix (Fin 5) (Fin 5) ℝ)).PosSemidef)
-    (henergy : ∀ ep,
+    (henergy : ∀ (ep : OuterWeightMatrixEnvironment n r × (Fin n → Fin r → ℝ)),
       ep.1 ∈ outerWeightMatrixEnvironmentHiddenTaylorNormalCoordinateChart n r M a → ∀ i,
       (outerWeightVariance r : ℝ) *
         (∑ k, outerWeightMatrixEnvironmentDependentFrozenHiddenTaylorCoefficient n r M 5 ep.1
@@ -108,6 +108,7 @@ theorem hasEnvironmentDependentFrozenCandidateFiveCovarianceCertificateOn_normal
       (outerWeightNormalCoordinateTuple r a) sigma
       (outerWeightMatrixEnvironmentHiddenTaylorNormalCoordinateChartLift n r M a) := by
   apply hasEnvironmentDependentFrozenCandidateFiveCovarianceCertificateOn_of_schur_margin
+    (sigma := sigma) (a := lambda) (b := (1 / 2 : ℝ)) (T := T)
     n r M v htarget hvmeas (outerWeightNormalCoordinateTuple r a)
       (outerWeightMatrixEnvironmentHiddenTaylorNormalCoordinateChartLift n r M a)
   · exact hlambda

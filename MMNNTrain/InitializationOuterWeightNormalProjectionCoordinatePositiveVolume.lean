@@ -41,11 +41,11 @@ theorem exists_injective_finFive_linearIndependent_of_finrank_span_ge
   choose a ha using hmem
   have hidentify : v ∘ a = f ∘ b := by
     funext i
-    exact (ha i).symm
+    exact ha i
   refine ⟨a, ?_, ?_⟩
   · intro i j hij
     apply hsublinear.injective
-    simpa only [Function.comp_apply, hij]
+    rw [Function.comp_apply, Function.comp_apply, ← ha i, ← ha j, hij]
   · rw [hidentify]
     exact hsublinear
 
@@ -58,8 +58,21 @@ theorem span_range_outerWeightNormalProjection_basisFun
   let _ : CompleteSpace (Vᗮ) := FiniteDimensional.complete ℝ (Vᗮ)
   have hmap := LinearMap.map_span (Vᗮ).starProjection.toLinearMap
     (Set.range (EuclideanSpace.basisFun (Fin r) ℝ))
-  rw [(EuclideanSpace.basisFun (Fin r) ℝ).toBasis.span_eq, Submodule.map_top] at hmap
-  simpa only [outerWeightNormalProjection, Set.image_range] using hmap.symm
+  have htop : Submodule.span ℝ (Set.range (EuclideanSpace.basisFun (Fin r) ℝ)) = ⊤ := by
+    exact (EuclideanSpace.basisFun (Fin r) ℝ).toBasis.span_eq
+  rw [htop, Submodule.map_top] at hmap
+  have himage : (↑Vᗮ.starProjection '' Set.range (EuclideanSpace.basisFun (Fin r) ℝ)) =
+      Set.range (fun i : Fin r ↦ Vᗮ.starProjection (EuclideanSpace.basisFun (Fin r) ℝ i)) := by
+    ext x
+    constructor
+    · rintro ⟨y, ⟨i, rfl⟩, rfl⟩
+      exact ⟨i, rfl⟩
+    · rintro ⟨i, rfl⟩
+      exact ⟨EuclideanSpace.basisFun (Fin r) ℝ i, ⟨i, rfl⟩, rfl⟩
+  change Submodule.span ℝ (Set.range (fun i : Fin r ↦
+    Vᗮ.starProjection (EuclideanSpace.basisFun (Fin r) ℝ i))) = Vᗮ
+  rw [← himage]
+  exact hmap.symm.trans (Submodule.range_starProjection (Vᗮ))
 
 /-- A normal complement of dimension at least five contains five distinct
 standard-coordinate projections with strictly positive Gram determinant. -/
@@ -80,7 +93,9 @@ theorem exists_injective_outerWeightNormalCoordinates_det_pos_of_finrank_ge
   obtain ⟨a, ha, hlinear⟩ :=
     exists_injective_finFive_linearIndependent_of_finrank_span_ge v hspanRank
   refine ⟨a, ha, ?_⟩
-  simpa only [v] using (Matrix.posDef_gram_of_linearIndependent hlinear).det_pos
+  change 0 < (Matrix.gram ℝ ((fun i : Fin r ↦
+    outerWeightNormalProjection r V (EuclideanSpace.basisFun (Fin r) ℝ i)) ∘ a)).det
+  exact (Matrix.posDef_gram_of_linearIndependent hlinear).det_pos
 
 /-- The hidden-Taylor phase-rank bound already forces a pointwise positive
 five-coordinate normal volume at the manuscript rank threshold. -/
