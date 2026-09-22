@@ -32,7 +32,7 @@ private theorem continuous_sourceIccEmbedding {n r : ℕ} :
   continuous_fst.prodMk (continuous_subtype_val.comp continuous_snd)
 
 set_option maxHeartbeats 1000000 in
-private theorem continuous_sourceInitialAmplitudeCoordinateFunction_on_sourceIcc
+theorem continuous_sourceInitialAmplitudeCoordinateFunction_on_sourceIcc
     {n r : ℕ} (q : Option (Fin r)) (k : Fin n) :
     Continuous (fun ex : NonAmplitudeEnvironment n r × Set.Icc (-1 : ℝ) 1 ↦
       sourceInitialAmplitudeCoordinateFunction ex.1 q k ex.2) := by

@@ -243,6 +243,50 @@ theorem highProbability_initializedMMNN_paperFirstHitting_of_stoppedRegion
           (certificate.radius_nonneg z hz) (certificate.radius_budget z hz)
           (certificate.entry z hz) (certificate.half_descent z hz) (certificate.pl_succ z hz)
 
+/- The stopped-region certificate also yields the fixed-horizon conclusion
+once the scalar ledger bounds every sample's paper horizon.  This keeps the
+local analytic certificate separate from the global horizon comparison. -/
+theorem highProbability_initializedMMNN_boundedFirstHitting_of_stoppedRegion
+    {n r : ℕ} (target : RealTrigPolynomial) (etaKick etaInfinity nmu epsilon : ℝ)
+    (certificate : InitializedMMNNStoppedRegionCertificate (n := n) (r := r)
+      target etaKick etaInfinity nmu epsilon)
+    (horizon : ℕ)
+    (hhorizon : ∀ z ∈ certificate.good,
+      paperHorizon
+        (initializedMMNNPostEntryLoss target etaKick etaInfinity z 0) epsilon
+        (etaInfinity * nmu / 2) ≤ horizon) :
+    1 - certificate.failure ≤
+      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+        {z | HitsBy (initializedMMNNPostEntryLoss target etaKick etaInfinity z) epsilon
+          horizon} := by
+  calc
+    1 - certificate.failure ≤
+        (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+          certificate.good := certificate.good_probability
+    _ ≤ (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+          {z | HitsBy (initializedMMNNPostEntryLoss target etaKick etaInfinity z) epsilon
+            horizon} := by
+      apply measure_mono
+      intro z hz
+      by_cases hcaptured :
+          initializedMMNNPostEntryLoss target etaKick etaInfinity z 0 ≤ epsilon
+      · exact ⟨0, Nat.zero_le _, hcaptured⟩
+      · have hpaper :
+            HitsBy (initializedMMNNPostEntryLoss target etaKick etaInfinity z) epsilon
+              (paperHorizon
+                (initializedMMNNPostEntryLoss target etaKick etaInfinity z 0) epsilon
+                (etaInfinity * nmu / 2)) := by
+          simpa only [initializedMMNNPaperHorizon] using
+            initializedMMNNPostEntry_captureBy_paperHorizon_of_local_stoppedRegion_and_entry
+              target etaKick etaInfinity nmu epsilon z (certificate.energy z) (certificate.radius z)
+              certificate.etaInfinity_pos certificate.etaInfinity_lt_kick certificate.nmu_pos
+              certificate.rate_le_one certificate.epsilon_pos
+              (certificate.entry_upper z hz) (certificate.radius_nonneg z hz)
+              (certificate.radius_budget z hz) (certificate.entry z hz)
+              (certificate.half_descent z hz) (certificate.pl_succ z hz)
+        obtain ⟨t, ht, hlt⟩ := hpaper
+        exact ⟨t, ht.trans (hhorizon z hz), hlt⟩
+
 end
 
 end MMNNTrain

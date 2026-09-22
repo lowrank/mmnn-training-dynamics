@@ -881,3 +881,16 @@ milestone should be staged.
   `InitializationReferenceCosineCommonEnergyScoreTail` passes (4135 jobs;
   warnings only).  A hosted rerun is still needed to confirm the runner's
   disk ceiling is cleared.
+
+## Private continuity-name and stopped-horizon closure
+
+- Promoted the source-coordinate continuity helper used by the Hilbert-basis
+  measurability theorem from a private declaration to a stable module theorem.
+  This removes the private-name/OLean incremental-build failure reported by CI;
+  the source module and its covariance downstream target pass direct OLean and
+  Lean checks.
+- Added the fixed-horizon corollary for
+  `InitializedMMNNStoppedRegionCertificate`: a per-sample paper-horizon bound
+  now extends the stopped-region hit to the common logarithmic horizon without
+  adding analytic hypotheses.  The full aggregate rebuild passes under Lean
+  4.34.0-rc2 (4685 jobs).
