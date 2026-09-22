@@ -1013,12 +1013,12 @@ the existing source-tail parameters are calibrated.
 - Added `norm_initializationPostFirstKickStrictComplementFieldError_le_of_fullEntry_sourceTails`.
   Full entry supplies the residual offset and outer-row envelope; exclusion of
   the full Hilbert source tail and strict-complement source tail supplies the
-  high and complement source norms.  The remaining amplitude factor is kept as
-  an explicit bound, rather than silently replacing it by a source norm.
-- Added the corresponding four-way ENNReal failure splice.  Its bad event is
-  contained in full-entry failure, full-source failure, strict-complement
-  failure, or a caller-supplied amplitude tail, with no independence premise.
+  high and complement source norms.  Full entry also bounds the projected
+  complement amplitude by `n A`, so no extra amplitude-tail charge is needed.
+- Added the corresponding three-way ENNReal failure splice.  Its bad event is
+  contained in full-entry failure, full-source failure, or strict-complement
+  failure, with no independence premise.
 - Direct Lean 4.34.0-rc2 verification passes for the edited ledger module
   (existing deprecation warnings only).  This closes the deterministic error
-  bookkeeping and identifies the remaining probabilistic input exactly: a
-  calibrated bound for the strict-complement amplitude factor.
+  bookkeeping; the remaining inputs are only the already named full-source
+  and strict-complement tail charges.
