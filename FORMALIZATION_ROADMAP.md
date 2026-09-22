@@ -17549,3 +17549,15 @@ builds of `4206/4206` and `3964/3964`.  These repairs remove interface and
 kernel/elaboration blockers; the scale-sensitive covariance comparison,
 candidate-ball transport, and unconditional main theorem remain analytic
 obligations.
+
+### Verified scalar-stability high-shell hitting wrapper (2026-09-22)
+
+`InitializationPostKickStrictReferenceDeterminantHighShellHitting.lean` now
+exports a scalar-stability form of the finite paper-horizon capture theorem.
+It derives all scheduled-time learning-rate bounds from the existing
+`learningRate_mul_le_one_of_twiceInfinity_mul_le_one` lemma, so callers only
+provide nonnegative curvature and `2 * etaInfinity * curvature ≤ 1`.  The
+entry event, transport, determinant margin, ball PL, and finite budget inputs
+remain explicit.  The edited dependency target passes `4582/4582` under Lean
+4.34.0-rc2.  This is an economical interface reduction, not an unconditional
+curvature or stopped-dynamics proof.

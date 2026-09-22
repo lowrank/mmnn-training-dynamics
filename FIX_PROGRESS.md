@@ -1896,3 +1896,19 @@ passes for the changed certificate dependency (`4584/4584`) and root import
 - Changed-file verification passes under Lean 4.34.0-rc2:
   `lake build MMNNTrain.InitializationEntryMarkovBudgetCalibration`
   (`3941/3941` jobs).
+
+## Verified scalar-stability high-shell hitting wrapper (2026-09-22)
+
+- Added `initializationPostKickStrictReferenceDeterminantHighShellGoodEvent_captureBy_paperHorizon_of_scalarStability`.
+- The wrapper replaces the repeated per-time learning-rate premise with the
+  single curvature sign condition and the scalar inequality
+  `2 * etaInfinity * curvature ≤ 1`, using the existing schedule lemma to
+  derive each time-indexed bound.  The entry, transport, margin, PL, and
+  finite-horizon budget hypotheses remain explicit.
+- Changed-file verification passes under Lean 4.34.0-rc2:
+  `lake env lean MMNNTrain/InitializationPostKickStrictReferenceDeterminantHighShellHitting.lean`
+  and
+  `lake build MMNNTrain.InitializationPostKickStrictReferenceDeterminantHighShellHitting`
+  (`4582/4582` jobs; only pre-existing linter/info messages).
+- This compresses the dynamic interface but does not assert the missing
+  unconditional curvature, probability, or stopped-trajectory calibration.
