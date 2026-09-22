@@ -1060,6 +1060,11 @@ the existing source-tail parameters are calibrated.
 - Direct Lean 4.34.0-rc2 verification passes for
   `InitializationActualStrictHighSourceTail.lean`.
 
+The source-tail module also now exports the canonical-Hilbert-event wrapper
+`measureReal_initializationSourceInitialAmplitudeL2HilbertTailEvent_le_of_HSEvent`,
+so downstream ledgers only supply the real failure charge of the environment
+Hilbert--Schmidt event.
+
 ## Verified finite half-ridge common-event splice
 
 - The full-Hilbert shell module now defines

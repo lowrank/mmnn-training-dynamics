@@ -17141,6 +17141,12 @@ the environment Hilbert--Schmidt event as an explicit hypothesis.  Direct
 Lean 4.34.0-rc2 verification passes; the environment Hilbert--Schmidt charge
 itself remains an analytic input.
 
+The same source-tail module now exports the canonical-event wrapper
+`measureReal_initializationSourceInitialAmplitudeL2HilbertTailEvent_le_of_HSEvent`.
+Downstream ledgers therefore need only provide the real failure charge of the
+environment Hilbert--Schmidt event; measurable-event and pointwise HS details
+are supplied by the standard module.
+
 ### Verified finite half-ridge common-event splice (2026-09-22)
 
 The full-Hilbert shell module now defines

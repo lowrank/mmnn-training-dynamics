@@ -276,6 +276,23 @@ theorem measureReal_initializationSourceInitialAmplitudeL2HilbertTailEvent_le_of
       by simpa only [add_comm] using
         (add_le_add_right hfailure' ((1 / 3 : ℝ) * rho ^ 2 / radius ^ 2))
 
+/-- Specialize the real facade to the canonical Hilbert--Schmidt environment
+event already exposed by the source-tail module. -/
+theorem measureReal_initializationSourceInitialAmplitudeL2HilbertTailEvent_le_of_HSEvent
+    {n r : ℕ} (hn : n ≠ 0) (rho : ℝ) {radius : ℝ} (hradius : 0 < radius)
+    {failure : ℝ}
+    (hfailure :
+      (((initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).map
+        (nonAmplitudeEnvironmentTuple n r)).real
+          (initializationSourceInitialAmplitudeL2HilbertHSEvent n r rho)ᶜ) ≤ failure) :
+    (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).real
+        (initializationSourceInitialAmplitudeL2HilbertTailEvent n r radius) ≤
+      failure + (1 / 3 : ℝ) * rho ^ 2 / radius ^ 2 := by
+  exact measureReal_initializationSourceInitialAmplitudeL2HilbertTailEvent_le_of_hsEvent
+    hn rho hradius (initializationSourceInitialAmplitudeL2HilbertHSEvent n r rho)
+    (measurableSet_initializationSourceInitialAmplitudeL2HilbertHSEvent n r rho)
+    (fun e he ↦ he) hfailure
+
 /-- The actual strict-high source field is at most the sum of the full source
 field and the strict-complement source field. -/
 theorem norm_sourceInitialAmplitude_actualStrictHigh_le_add_complement
