@@ -17345,3 +17345,11 @@ source-tail lower bound exposes that charge directly, so downstream ENNReal
 conversion and calibration can use one stable expression. This removes a
 bookkeeping blocker, but the charge is not yet proved asymptotically subunit,
 and the determinant/margin and stopped-dynamics scalar choices remain explicit.
+
+### Canonical event-to-hitting probability bridge
+
+The synchronized event now has a checked wrapper that combines its canonical
+finite-horizon scalar conditions with any verified event probability lower
+bound and transfers that bound to the literal initialized paper-horizon hitting
+event. The remaining work is quantitative calibration of the named failure
+charge and the displayed scalar conditions.

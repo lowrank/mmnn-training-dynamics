@@ -1303,3 +1303,14 @@ passes for the changed certificate dependency (`4584/4584`) and root import
 - The earlier hosted private-constant failure is not reproduced locally: the
   source measurability target passes (`3993/3993`) and its dependent joint target
   passes (`3994/3994`); a hosted rerun is still required.
+
+## Verified canonical event-to-hitting probability bridge (2026-09-22)
+
+- Added a synchronized-event wrapper that consumes the canonical finite-horizon
+  scalar conditions and automatically supplies the eventwise paper-horizon
+  hitting premise to the existing measure-monotonicity bridge.
+- The probability lower bound remains an explicit input; no concentration or
+  asymptotic calibration is hidden by the wrapper.
+- Changed-file verification passes under Lean 4.34.0-rc2:
+  `lake build MMNNTrain.InitializationPostKickStrictReferenceHilbertDeterminantHighShellCanonicalHitting`
+  (`4583/4583` jobs).

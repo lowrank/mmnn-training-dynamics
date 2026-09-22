@@ -113,6 +113,72 @@ theorem measureReal_initializedMMNNPaperFirstHittingEvent_lower_of_hilbertDeterm
         exact hhitting z hz
       · exact measure_ne_top _ _
 
+/-- The canonical finite-horizon scalar conditions discharge the eventwise
+first-hitting premise in the probability bridge.  The probability lower
+bound itself remains an explicit input, so this theorem does not hide any
+concentration or asymptotic calibration. -/
+theorem measureReal_initializedMMNNPaperFirstHittingEvent_lower_of_hilbertDeterminantHighShellGoodEvent_of_canonicalHitting
+    (target : RealTrigPolynomial) {n r M : ℕ} (hn : n ≠ 0)
+    (B A W H strictTau expansion fullRadius complementRadius : ℝ) {d : ℝ} (hd : 0 ≤ d)
+    (delta sourceTau highRadius amplitudeRadius residualFloor alpha beta : ℝ)
+    (etaInfinity nmu epsilon failure : ℝ)
+    (hgood : 1 - failure ≤
+      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).real
+        (initializationPostKickStrictReferenceHilbertDeterminantHighShellGoodEvent
+          target n r M B A W H strictTau fullRadius complementRadius delta sourceTau highRadius
+            amplitudeRadius residualFloor d))
+    (hB : 0 ≤ B) (hA : 0 ≤ A) (hW : 0 ≤ W) (hH : 0 ≤ H)
+    (hdelta : 0 < delta) (hsourceTau : 0 < sourceTau)
+    (halpha : 0 ≤ alpha) (hbeta : 0 ≤ beta) (hbeta_lt_one : beta < 1)
+    (hetaInfinity : 0 < etaInfinity)
+    (hetaInfinity_lt_kick : etaInfinity < etaKick n r expansion)
+    (hnmu : 0 < nmu) (hrate : etaInfinity * nmu / 2 ≤ 1)
+    (hepsilon : 0 < epsilon)
+    (hfirst_kick : etaKick n r expansion *
+      fullEntryCandidateCurvatureCap target n r B A W (etaKick n r expansion) ≤ 1)
+    (hbudget_step : etaInfinity * nmu ≤ 1 / 4)
+    (hbudget_log : 1 / 2 ≤
+      Real.log (2 * fullEntryPostEntryEnergyCap target n B A / epsilon))
+    (hinitial_budget : highRadius + (delta + sourceTau) * amplitudeRadius ≤
+      alpha * residualFloor)
+    (htransport :
+      alpha * (B + (n : ℝ) * A + target.coefficientSum) +
+          2 * fullEntryResidualL2StoppedBallMovementCap n r A W
+            (etaKick n r expansion * Real.sqrt (fullEntryGradientNormSqCap target n r B A W) +
+              3 * paperStoppedRadius (fullEntryPostEntryEnergyCap target n B A) epsilon nmu / 4) ≤
+        beta * (residualFloor -
+          fullEntryResidualL2StoppedBallMovementCap n r A W
+            (etaKick n r expansion * Real.sqrt (fullEntryGradientNormSqCap target n r B A W) +
+              3 * paperStoppedRadius (fullEntryPostEntryEnergyCap target n B A) epsilon nmu / 4)))
+    (hmargin : 0 ≤ initializationPostKickReferenceDeterminantMargin
+      target n r B W fullRadius complementRadius expansion d)
+    (hpl_scale : nmu ≤ initializationPostKickStrictReferenceDeterminantHighShellBallPLConstant
+      target n r B W fullRadius complementRadius expansion d beta
+        (3 * paperStoppedRadius (fullEntryPostEntryEnergyCap target n B A) epsilon nmu / 4))
+    (hstep_margin : 4 * etaInfinity ^ 2 *
+      (2 * fullEntryPostEntryTangentDiagonalCap target n r B A W (etaKick n r expansion)
+        (paperStoppedRadius (fullEntryPostEntryEnergyCap target n B A) epsilon nmu) *
+          fullEntryPostEntryEnergyCap target n B A) ≤
+        (paperStoppedRadius (fullEntryPostEntryEnergyCap target n B A) epsilon nmu / 10) ^ 2)
+    (hstable : 2 * etaInfinity *
+      initializationPostKickStrictReferenceDeterminantHighShellBallCurvature
+        target n r B A W expansion
+          (paperStoppedRadius (fullEntryPostEntryEnergyCap target n B A) epsilon nmu) ≤ 1) :
+    1 - failure ≤
+      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).real
+        (initializedMMNNPaperFirstHittingEvent target (etaKick n r expansion) etaInfinity nmu
+          epsilon) := by
+  apply measureReal_initializedMMNNPaperFirstHittingEvent_lower_of_hilbertDeterminantHighShellGoodEvent
+    target B A W H strictTau expansion fullRadius complementRadius delta sourceTau highRadius
+    amplitudeRadius residualFloor (d := d) etaInfinity nmu epsilon failure hgood
+  intro z hz
+  exact initializationPostKickStrictReferenceHilbertDeterminantHighShellGoodEvent_canonicalHitting
+    target hn B A W H strictTau expansion fullRadius complementRadius hd
+    delta sourceTau highRadius amplitudeRadius residualFloor alpha beta etaInfinity nmu epsilon
+    hB hA hW hH hdelta hsourceTau halpha hbeta hbeta_lt_one hetaInfinity
+    hetaInfinity_lt_kick hnmu hrate hepsilon hfirst_kick hbudget_step hbudget_log
+    hinitial_budget htransport hmargin hpl_scale hstep_margin hstable hz
+
 end RealTrigPolynomial
 
 end
