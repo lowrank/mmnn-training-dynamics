@@ -1,4 +1,5 @@
 import MMNNTrain.InitializationEnvironmentDependentFrozenHiddenTaylorCommonSectionRankOne
+import MMNNTrain.InitializationEnvironmentDependentFrozenHiddenTaylorCommonSectionEnergy
 
 /-!
 The viable covariance factorization for a replicated source section.
@@ -14,25 +15,6 @@ namespace MMNNTrain
 open scoped Matrix
 
 noncomputable section
-
-/-- The scalar squared coefficient energy for a replicated five-section
-family. -/
-def initializationEnvironmentDependentFrozenCommonSectionCoefficientEnergy
-    (n r M : ℕ) (target : ℝ → ℝ)
-    (v : OuterWeightMatrixEnvironment n r → Fin 5 → ℝ → ℝ)
-    (ep : OuterWeightMatrixEnvironment n r × (Fin n → Fin r → ℝ)) : ℝ :=
-  ∑ k, outerWeightMatrixEnvironmentDependentFrozenHiddenTaylorCoefficient n r M 5 ep.1 ep.2
-    target v 0 k ^ 2
-
-/-- The common coefficient energy is nonnegative. -/
-theorem initializationEnvironmentDependentFrozenCommonSectionCoefficientEnergy_nonneg
-    (n r M : ℕ) (target : ℝ → ℝ)
-    (v : OuterWeightMatrixEnvironment n r → Fin 5 → ℝ → ℝ)
-    (ep : OuterWeightMatrixEnvironment n r × (Fin n → Fin r → ℝ)) :
-    0 ≤ initializationEnvironmentDependentFrozenCommonSectionCoefficientEnergy
-      n r M target v ep := by
-  unfold initializationEnvironmentDependentFrozenCommonSectionCoefficientEnergy
-  exact Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
 
 /-- Every entry of the coefficient Gram is the same scalar energy when the
 five source sections agree. -/
@@ -66,7 +48,7 @@ theorem envFrozenCandidateCovariance_eq_commonEnergy_normalGram
           (initializationEnvironmentDependentFrozenCandidateNormalCovectors n r M u ep) := by
   rw [initializationEnvironmentDependentFrozenCandidateCovarianceMatrix_eq_smul_hadamard]
   ext i j
-  simp only [Matrix.hadamard_apply, Pi.smul_apply, smul_eq_mul]
+  simp only [Matrix.smul_apply, Matrix.hadamard_apply, smul_eq_mul]
   rw [initializationEnvironmentDependentFrozenCandidateCoefficientGram_apply_eq_commonEnergy
     n r M target v hsections ep i j]
   ring
@@ -140,7 +122,15 @@ theorem envFrozenCandidateCovariance_trace_le_five_mul_commonEnergy_of_unit_cove
     simp only [outerWeightMatrixEnvironmentDependentFrozenHiddenTaylorCoefficient]
     rw [hsections ep.1 i 0]
   rw [henergy, hnorm]
-  ring
+  have hEq :
+      (outerWeightVariance r : ℝ) *
+          initializationEnvironmentDependentFrozenCommonSectionCoefficientEnergy
+            n r M target v ep * 1 =
+        5 * (outerWeightVariance r : ℝ) *
+          initializationEnvironmentDependentFrozenCommonSectionCoefficientEnergy
+            n r M target v ep / 5 := by
+    ring
+  rw [hEq]
 
 end
 

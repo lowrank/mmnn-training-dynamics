@@ -1,5 +1,6 @@
 import MMNNTrain.InitializationEnvironmentDependentScoreFamilyComparison
 import MMNNTrain.InitializationFrozenHiddenTaylorCandidateScoreFamilyUnconditionalSmallBall
+import MMNNTrain.InitializationOuterWeightEnvironmentHiddenTaylorNormalResponseCoordinateCovariance
 import MMNNTrain.ConditionalKernelTailIntegrationOnEvent
 
 /-!
@@ -16,6 +17,7 @@ bound.
 namespace MMNNTrain
 
 open MeasureTheory ProbabilityTheory
+open scoped ENNReal
 
 noncomputable section
 
@@ -257,7 +259,11 @@ theorem
     outerWeightMatrixEnvironmentDependentFrozenHiddenTaylorParametricScoreFamily,
     outerWeightMatrixEnvironmentDependentFrozenHiddenTaylorParametricTangentialFamily,
     outerWeightMatrixEnvironmentDependentFrozenHiddenTaylorParametricNormalFamily,
-    outerWeightMatrixEnvironmentDependentFrozenHiddenTaylorCoefficient] using
+    outerWeightMatrixEnvironmentDependentFrozenHiddenTaylorCoefficient,
+    outerWeightMatrixEnvironmentFrozenHiddenTaylorParametricScoreFamily,
+    outerWeightMatrixEnvironmentFrozenHiddenTaylorParametricTangentialFamily,
+    outerWeightMatrixEnvironmentFrozenHiddenTaylorParametricNormalFamily,
+    outerWeightMatrixEnvironmentFrozenHiddenTaylorCoefficient] using
     (initializationFrozenHiddenTaylorCandidateScoreFamily_apply_eq_parametricScoreFamily
       n r M q htarget (hv (outerWeightMatrixEnvironmentTuple n r z)) u z j)
 
@@ -387,6 +393,43 @@ theorem initializationEnvironmentDependentFrozenHiddenTaylorParametricScoreFamil
     n r M q v htarget hv u ep]
   rfl
 
+/-- On a fixed exposed fiber, the selected family kernel is the existing frozen-family kernel
+for the section selected by that environment. -/
+theorem initializationEnvironmentDependentFrozenHiddenTaylorParametricScoreFamilyKernel_eq_frozen
+    (n r M q : ℕ) {target : ℝ → ℝ}
+    (v : OuterWeightMatrixEnvironment n r → Fin q → ℝ → ℝ)
+    (htarget : Continuous target)
+    (hvcont : ∀ e j, Continuous (v e j))
+    (hvmeas : ∀ j, Measurable (fun ex : OuterWeightMatrixEnvironment n r × ℝ ↦ v ex.1 j ex.2))
+    (u : Fin q → Fin r → ℝ) (ep : OuterWeightMatrixEnvironment n r × (Fin n → Fin r → ℝ)) :
+    (((((initializationOuterWeightMatrixEnvironmentHiddenTaylorNormalConditionalKernel n r M) ⊗ₖ
+      Kernel.deterministic
+        (outerWeightMatrixEnvironmentDependentFrozenHiddenTaylorParametricNormalFamily
+          n r M q target v u)
+        (measurable_outerWeightMatrixEnvironmentDependentFrozenHiddenTaylorParametricNormalFamily
+          n r M q v htarget hvmeas u)).snd) ⊗ₖ
+      Kernel.deterministic
+        (outerWeightMatrixEnvironmentDependentFrozenHiddenTaylorParametricScoreFamily
+          n r M q target v u)
+        (measurable_outerWeightMatrixEnvironmentDependentFrozenHiddenTaylorParametricScoreFamily
+          n r M q v htarget hvmeas u)).snd) ep =
+      (((((initializationOuterWeightMatrixEnvironmentHiddenTaylorNormalConditionalKernel n r M) ⊗ₖ
+        Kernel.deterministic
+          (outerWeightMatrixEnvironmentFrozenHiddenTaylorParametricNormalFamily n r M q target
+            (v ep.1) u)
+          (measurable_outerWeightMatrixEnvironmentFrozenHiddenTaylorParametricNormalFamily n r M q
+            htarget (hvcont ep.1) u)).snd) ⊗ₖ
+        Kernel.deterministic
+          (outerWeightMatrixEnvironmentFrozenHiddenTaylorParametricScoreFamily n r M q target
+            (v ep.1) u)
+          (measurable_outerWeightMatrixEnvironmentFrozenHiddenTaylorParametricScoreFamily n r M q
+            htarget (hvcont ep.1) u)).snd) ep := by
+  rw [initializationEnvironmentDependentFrozenHiddenTaylorParametricScoreFamilyKernel_apply
+    n r M q v htarget hvmeas u ep]
+  rw [initializationFrozenHiddenTaylorParametricScoreFamilyKernel_apply
+    n r M q htarget (hvcont ep.1) u ep]
+  rfl
+
 /-- Every exposed fiber of the selected full frozen-score family is jointly
 Gaussian.  The translation is retained explicitly, so later covariance
 certificates may use arbitrary orthonormal eigenfamilies rather than
@@ -399,7 +442,7 @@ theorem
     (hv : ∀ j, Measurable (fun ex : OuterWeightMatrixEnvironment n r × ℝ ↦ v ex.1 j ex.2))
     (u : Fin q → Fin r → ℝ) (ep : OuterWeightMatrixEnvironment n r × (Fin n → Fin r → ℝ)) :
     HasGaussianLaw id
-      (((((initializationOuterWeightMatrixEnvironmentHiddenTaylorNormalConditionalKernel n r M) ⊗ₖ
+      ((((((initializationOuterWeightMatrixEnvironmentHiddenTaylorNormalConditionalKernel n r M) ⊗ₖ
         Kernel.deterministic
           (outerWeightMatrixEnvironmentDependentFrozenHiddenTaylorParametricNormalFamily
             n r M q target v u)
@@ -409,7 +452,7 @@ theorem
           (outerWeightMatrixEnvironmentDependentFrozenHiddenTaylorParametricScoreFamily
             n r M q target v u)
           (measurable_outerWeightMatrixEnvironmentDependentFrozenHiddenTaylorParametricScoreFamily
-            n r M q v htarget hv u)).snd) ep := by
+            n r M q v htarget hv u)).snd) ep) := by
   rw [initializationEnvironmentDependentFrozenHiddenTaylorParametricScoreFamilyKernel_apply
     n r M q v htarget hv u ep]
   let _ : IsGaussian
@@ -524,7 +567,7 @@ theorem initializationEnvironmentDependentFrozenHiddenTaylorParametricNormalFami
             ((EuclideanSpace.equiv (Fin r) ℝ).symm (u j))) := by
   rw [initializationEnvironmentDependentFrozenHiddenTaylorParametricNormalFamilyKernel_apply
     n r M q v htarget hv u ep]
-  exact initializationOuterWeightMatrixEnvironmentHiddenTaylorNormalResponseKernel_covariance
+  exact normalResponseCoordinate_covariance
     n r M q
     (fun a k ↦ outerWeightMatrixEnvironmentDependentFrozenHiddenTaylorCoefficient n r M q
       ep.1 ep.2 target v a k)
@@ -605,13 +648,15 @@ theorem initializationEnvironmentDependentFrozenCandidate_finFive_abs_le
   have hbox : MeasurableSet B := by
     rw [show B = ⋂ i, {x : Fin 5 → ℝ | |x i| ≤ t} by
       ext x
-      simp only [B, mem_iInter, Set.mem_ofPred_eq]]
+      simp only [B, Set.mem_iInter, Set.mem_ofPred_eq]]
     apply MeasurableSet.iInter
     intro i
     exact measurableSet_le (continuous_abs.measurable.comp (measurable_pi_apply i)) measurable_const
   have hkernel : ∀ e, κ e B ≤ c := by
     intro e
-    simpa only [κ, B, c] using
+    rw [initializationEnvironmentDependentFrozenHiddenTaylorParametricScoreFamilyKernel_eq_frozen
+      n r M 5 v htarget hvcont hvmeas u e]
+    simpa only [B, c] using
       (initializationFrozenHiddenTaylorParametricScoreFamily_finFive_abs_le_of_explicit_factors
         n r M htarget (hvcont e.1) u e hs (hoffDiagonal e) (hdiagonal e))
   have hintegrated := HasCondDistrib.measure_inter_preimage_le_mul_of_forall
@@ -620,7 +665,7 @@ theorem initializationEnvironmentDependentFrozenCandidate_finFive_abs_le
     calc
       μ {z | ∀ i, |Y z i| ≤ t} = μ {z | X z ∈ (Set.univ : Set _) ∧ Y z ∈ B} := by
         congr with z
-        simp only [B, Set.mem_ofPred_eq, mem_univ, true_and]
+        simp only [B, Set.mem_ofPred_eq, Set.mem_univ, true_and]
       _ ≤ c * μ.map X Set.univ := hintegrated
       _ ≤ c * 1 := by
         gcongr
@@ -714,13 +759,15 @@ theorem initializationEnvironmentDependentFrozenCandidate_finFive_abs_le_of_fact
   have hbox : MeasurableSet B := by
     rw [show B = ⋂ i, {x : Fin 5 → ℝ | |x i| ≤ t} by
       ext x
-      simp only [B, mem_iInter, Set.mem_ofPred_eq]]
+      simp only [B, Set.mem_iInter, Set.mem_ofPred_eq]]
     apply MeasurableSet.iInter
     intro i
     exact measurableSet_le (continuous_abs.measurable.comp (measurable_pi_apply i)) measurable_const
   have hkernel : ∀ e ∈ E, κ e B ≤ c := by
     intro e he
-    simpa only [κ, B, c] using
+    rw [initializationEnvironmentDependentFrozenHiddenTaylorParametricScoreFamilyKernel_eq_frozen
+      n r M 5 v htarget hvcont hvmeas u e]
+    simpa only [B, c] using
       (initializationFrozenHiddenTaylorParametricScoreFamily_finFive_abs_le_of_explicit_factors
         n r M htarget (hvcont e.1) u e hs (hfactor e he).1 (hfactor e he).2)
   have hmeasure := HasCondDistrib.measure_preimage_le_measure_map_compl_add_of_forall_on

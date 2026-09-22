@@ -660,3 +660,14 @@ milestone should be staged.
   passes under Lean 4.34.0-rc2 (3952 jobs; warnings only).  The event's
   probability charge and its connection to the final stopped certificate
   remain explicit.
+
+## Environment-dependent frozen conditional law
+
+- Repaired the environment-dependent frozen conditional law and common-section
+  energy/normal-Gram decoders.  The conditional kernels now expose the
+  normalized hidden-Taylor section data with the corrected measurable event
+  interfaces.
+- Direct Lean checks pass for all three changed modules, and the scoped Lake
+  build of `InitializationEnvironmentDependentFrozenHiddenTaylorConditionalLaw`
+  passes under Lean 4.34.0-rc2 (3919 jobs).  The conditional event's global
+  probability and final trajectory use remain explicit.

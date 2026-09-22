@@ -1,4 +1,4 @@
-import MMNNTrain.InitializationEnvironmentDependentFrozenHiddenTaylorCommonSectionNormalGram
+import MMNNTrain.InitializationEnvironmentDependentFrozenHiddenTaylorCommonSectionEnergy
 
 /-!
 Measurable scalar-energy events for replicated source sections.
@@ -14,23 +14,6 @@ namespace MMNNTrain
 open MeasureTheory Set
 
 noncomputable section
-
-/-- The scalar common coefficient energy is measurable in the exposed
-outer-weight environment and hidden-Taylor phase. -/
-theorem measurable_initializationEnvironmentDependentFrozenCommonSectionCoefficientEnergy
-    (n r M : ℕ) {target : ℝ → ℝ}
-    (v : OuterWeightMatrixEnvironment n r → Fin 5 → ℝ → ℝ)
-    (htarget : Continuous target)
-    (hvmeas : ∀ j,
-      Measurable (fun ex : OuterWeightMatrixEnvironment n r × ℝ ↦ v ex.1 j ex.2)) :
-    Measurable (fun ep : OuterWeightMatrixEnvironment n r × (Fin n → Fin r → ℝ) ↦
-      initializationEnvironmentDependentFrozenCommonSectionCoefficientEnergy
-        n r M target v ep) := by
-  unfold initializationEnvironmentDependentFrozenCommonSectionCoefficientEnergy
-  apply Finset.measurable_sum
-  intro k _
-  exact (measurable_outerWeightMatrixEnvironmentDependentFrozenHiddenTaylorCoefficient
-    n r M 5 v htarget hvmeas 0 k).pow 2
 
 /-- The Borel event on which the replicated-section coefficient energy lies
 between a lower and an upper scalar threshold. -/
