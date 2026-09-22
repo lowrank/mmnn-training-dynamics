@@ -119,6 +119,23 @@ theorem gammaLR_pos {n r : ℕ} {expansion stepExponent : ℝ}
   exact div_pos (etaInfinity_pos hn)
     (etaKick_pos (Nat.zero_lt_of_lt hn) hr hexpansion)
 
+/-- The concrete schedule inherits the manuscript's post-entry rate sandwich
+eventually, with no separately supplied comparison hypothesis. -/
+theorem eventually_learningRate_postEntry_bounds_parameters
+    {r : ℕ} {expansion stepExponent : ℝ}
+    (hr : 0 < r) (hexpansion : 0 < expansion)
+    (hstepExponent : 0 < stepExponent) :
+    ∀ᶠ n : ℕ in Filter.atTop,
+      ∀ m : ℕ, 1 ≤ m →
+        etaInfinity n stepExponent <
+            learningRate (etaKick n r expansion) (etaInfinity n stepExponent) m ∧
+          learningRate (etaKick n r expansion) (etaInfinity n stepExponent) m <
+            2 * etaInfinity n stepExponent := by
+  filter_upwards [eventually_etaInfinity_lt_etaKick hr hexpansion hstepExponent] with n hn
+  rcases hn with ⟨hn, hInfinity, hKick⟩
+  intro m hm
+  exact learningRate_postEntry_bounds hm (etaInfinity_pos hn) hKick
+
 /-- Once the large-width comparison between the two concrete rates has been
 established, the interpolation factor is strictly below one. -/
 theorem gammaLR_lt_one {n r : ℕ} {expansion stepExponent : ℝ}

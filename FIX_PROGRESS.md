@@ -2,6 +2,16 @@
 
 Date: 2026-09-21
 
+## Verified concrete post-entry rate sandwich (2026-09-22)
+
+- Added `eventually_learningRate_postEntry_bounds_parameters`, combining the
+  explicit-rate comparison with the standard schedule lemma.  For positive
+  rank, expansion, and step exponent, every post-entry update eventually lies
+  strictly between `etaInfinity` and `2 * etaInfinity` for all positive
+  iteration indices.
+- Changed-file verification passes under Lean 4.34.0-rc2: direct checking and
+  the targeted Lake build complete at `3033/3033` jobs.
+
 ## Verified positive-parameter step selector (2026-09-22)
 
 - Added a strict-reference step-selector wrapper that derives the first-kick
