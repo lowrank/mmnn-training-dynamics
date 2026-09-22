@@ -1267,3 +1267,12 @@ passes for the changed certificate dependency (`4584/4584`) and root import
 - Changed-file verification passes under Lean 4.34.0-rc2:
   lake build MMNNTrain.InitializationPostKickStrictReferenceDeterminantHighShellHitting
   (4577/4577 jobs).
+
+## Verified nonnegative-entry horizon monotonicity (2026-09-22)
+
+- Added paperHorizon_mono_of_nonneg_of_le, covering both zero-time capture
+  and the nontrivial entry branch.
+- This removes the need to assume epsilon < loss at time zero when comparing
+  a sample-dependent paper horizon with a deterministic energy cap.
+- Changed-file verification passes under Lean 4.34.0-rc2:
+  lake build MMNNTrain.InitializationPaperStoppedRadiusBudget (3711/3711 jobs).

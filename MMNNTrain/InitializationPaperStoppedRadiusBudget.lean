@@ -33,6 +33,25 @@ theorem paperHorizon_mono_of_target_lt
         (mul_le_mul_of_nonneg_left henergy (by norm_num))
   · exact (div_pos (by norm_num) hrate).le
 
+/-- The same horizon monotonicity remains valid when the lower entry energy is
+zero or already below the target.  This keeps the finite stopped-prefix budget
+uniform across the time-zero captured branch. -/
+theorem paperHorizon_mono_of_nonneg_of_le
+    {E E' epsilon rate : ℝ} (hE : 0 ≤ E) (henergy : E ≤ E')
+    (hepsilon : 0 < epsilon) (hrate : 0 < rate) :
+    paperHorizon E epsilon rate ≤ paperHorizon E' epsilon rate := by
+  by_cases hzero : E = 0
+  · simp [paperHorizon, hzero]
+  · have hEpos : 0 < E := lt_of_le_of_ne hE (Ne.symm hzero)
+    unfold paperHorizon
+    apply Nat.ceil_le_ceil
+    apply mul_le_mul_of_nonneg_left
+    · apply Real.log_le_log
+      · exact div_pos (mul_pos (by norm_num) hEpos) hepsilon
+      · exact (div_le_div_iff_of_pos_right hepsilon).2
+          (mul_le_mul_of_nonneg_left henergy (by norm_num))
+    · exact (div_pos (by norm_num) hrate).le
+
 /-- A deterministic entry-energy cap and the manuscript stopped radius imply
 the finite candidate-path budget for every run that has not already hit the
 target. -/

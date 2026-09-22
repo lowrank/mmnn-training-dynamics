@@ -17321,6 +17321,13 @@ The bridge applies for t < N and s in Icc 0 1, exactly the range needed by
 the paper-horizon stopped-region argument. Infinite post-horizon containment
 is intentionally not asserted; the remaining work is to instantiate the
 canonical energy/radius budget, entry PL scale, and scalar asymptotic ledger.
+
+### Nonnegative-entry horizon comparison
+
+The paper-horizon budget now has a monotonicity lemma for nonnegative entry
+energies, including the branch where the target is already met at time zero.
+This supports a uniform deterministic energy-cap certificate without adding a
+spurious strict lower bound on every sample's initial loss.
 ENNReal field in one generic helper. This removes repeated measure-conversion
 boilerplate; nonnegativity and asymptotic subunit bounds for the total failure
 charge remain to be calibrated.
