@@ -69,8 +69,9 @@ theorem
           initializationOuterFeatureMatrixFiberGaussianChordReferenceAbsTailMeshExcess t t N
             (initializationAllHiddenWeightRowEnergyThreshold t t failureBudget)) ≤
           C ^ 2 * (d / 50000) := by
-      simpa only [C] using hmesh
-    exact (mul_le_mul_left hC2).mp hscaled
+      dsimp only [C]
+      convert hmesh using 1 <;> ring
+    exact le_of_mul_le_mul_left hscaled hC2
   have hradius : relativeBandReferenceEntryRadius t ((t : ℝ) ^ 5 * d) =
       (t : ℝ) * d / 6250 := by
     unfold relativeBandReferenceEntryRadius relativeBandReferenceQuadraticMargin
@@ -108,8 +109,9 @@ theorem
   have hmargin : 0 ≤ gamma - 5 * epsilon := by
     rw [hmargin_eq]
     positivity
+  have hzeroFin : Fin t := ⟨0, Nat.zero_lt_of_lt htpos⟩
   have hfinite := relativeBandReferenceTail_fiveGramMargin_measureReal_le_explicitMargin
-    (0 : Fin t) htne htpos hN delta eta
+    hzeroFin htne htpos hN delta eta
     (initializationAllHiddenWeightRowEnergyThreshold t t failureBudget)
     hdelta.le hdelta_lt_one hdelta_rank heta
     (initializationAllHiddenWeight_rowEnergyThreshold_nonneg t t htne htne
@@ -133,18 +135,33 @@ theorem
         t t delta eta + failureBudget / 2 ≤
       target.targetBasisTestPopulationReferenceRelativeBandHiddenEnergyFailure
         t t N delta eta 1 failureBudget := by
-    have hcenter : 0 ≤ 8 * Real.exp (-((1 : ℝ) ^ 2 /
-        (2 * (target.centeredTargetL2BasisRepresentativeEnvelope ^ 4 / (t : ℝ))))) := by
-      positivity
     unfold targetBasisTestPopulationReferenceRelativeBandHiddenEnergyFailure
-    nlinarith
+    have hfirst : 0 ≤ 8 * Real.exp (-((1 : ℝ) ^ 2 /
+        (2 * ∑ _k : Fin t,
+          boundedIntervalSubgaussianVariance
+            (-target.outerFeatureMatrixFiberTargetBasisTestGramEntryEnvelope t)
+            (target.outerFeatureMatrixFiberTargetBasisTestGramEntryEnvelope t)))) := by
+      positivity
+    have htarget :
+        ((N + 1 : ℕ) : ℝ) ^ 2 *
+            initializationOuterFeatureMatrixFiberGaussianChordRelativeBandReferenceTailRankCharge
+              t t delta eta + failureBudget / 2 ≤
+          8 * Real.exp (-((1 : ℝ) ^ 2 /
+            (2 * ∑ _k : Fin t,
+              boundedIntervalSubgaussianVariance
+                (-target.outerFeatureMatrixFiberTargetBasisTestGramEntryEnvelope t)
+                (target.outerFeatureMatrixFiberTargetBasisTestGramEntryEnvelope t)))) +
+            (((N + 1 : ℕ) : ℝ) ^ 2 *
+              initializationOuterFeatureMatrixFiberGaussianChordRelativeBandReferenceTailRankCharge
+                t t delta eta + failureBudget / 2) := by
+      linarith
+    convert htarget using 1 <;> ring
   have hsource :=
     sourceTrigonometricFiveRowGramDetEvent_compl_measureReal_le_finiteFiveGramMarginBad
-      htne hmargin
+      (n := t) (r := t) htne hmargin
   have hthreshold_eq : (gamma - 5 * epsilon) ^ 5 / (t : ℝ) ^ 5 = (d / 2500) ^ 5 := by
     rw [hmargin_eq]
     field_simp [htReal_ne]
-    ring
   rw [hthreshold_eq] at hsource
   calc
     ((initializationProbabilitySpace t t : Measure (InitializationCoordinate t t → ℝ)).map
@@ -164,7 +181,7 @@ theorem
           (2 * ∑ _k : Fin t, boundedIntervalSubgaussianVariance (-1) 1)) +
           target.targetBasisTestPopulationReferenceRelativeBandHiddenEnergyFailure
             t t N delta eta 1 failureBudget := by
-      simpa only [epsilon] using
+      simpa only [epsilon, add_comm, add_left_comm, add_assoc] using
         add_le_add_left hmeshLedger
           (50 * Real.exp (-epsilon ^ 2 /
             (2 * ∑ _k : Fin t, boundedIntervalSubgaussianVariance (-1) 1)))
@@ -228,11 +245,12 @@ theorem exists_pos_eventually_sourceTrigonometricFiveRowGramDetEvent_compl_lt
               initializationOuterFeatureMatrixFiberGaussianChordReferenceAbsTailMeshExcess t t N
                 (initializationAllHiddenWeightRowEnergyThreshold t t failureBudget)) ≤
             rho := by
-              simpa only [C] using hmesh
+              dsimp only [C]
+              convert hmesh using 1 <;> ring
         _ = C ^ 2 * (d / 50000) := by
           dsimp only [rho]
           ring
-    exact (mul_le_mul_left hC2).mp hscaled
+    exact le_of_mul_le_mul_left hscaled hC2
   have hradius : relativeBandReferenceEntryRadius t ((t : ℝ) ^ 5 * d) =
       (t : ℝ) * d / 6250 := by
     unfold relativeBandReferenceEntryRadius relativeBandReferenceQuadraticMargin
@@ -271,8 +289,9 @@ theorem exists_pos_eventually_sourceTrigonometricFiveRowGramDetEvent_compl_lt
   have hmargin : 0 ≤ gamma - 5 * epsilon := by
     rw [hmargin_eq]
     positivity
+  have hzeroFin : Fin t := ⟨0, Nat.zero_lt_of_lt htpos⟩
   have hfinite := relativeBandReferenceTail_fiveGramMargin_measureReal_le_explicitMargin
-    (0 : Fin t) htne htpos hN delta eta
+    hzeroFin htne htpos hN delta eta
     (initializationAllHiddenWeightRowEnergyThreshold t t failureBudget)
     hdelta.le hdelta_lt_one hdelta_rank heta
     (initializationAllHiddenWeight_rowEnergyThreshold_nonneg t t htne htne
@@ -294,18 +313,34 @@ theorem exists_pos_eventually_sourceTrigonometricFiveRowGramDetEvent_compl_lt
   have hmeshLedger : ((N + 1 : ℕ) : ℝ) ^ 2 *
       initializationOuterFeatureMatrixFiberGaussianChordRelativeBandReferenceTailRankCharge
         t t delta eta + failureBudget / 2 < q / 2 := by
-    have hcenter : 0 ≤ 8 * Real.exp (-((1 : ℝ) ^ 2 /
-        (2 * (target.centeredTargetL2BasisRepresentativeEnvelope ^ 4 / (t : ℝ))))) := by
+    have hfirst : 0 ≤ 8 * Real.exp (-((1 : ℝ) ^ 2 /
+        (2 * ∑ _k : Fin t,
+          boundedIntervalSubgaussianVariance
+            (-target.outerFeatureMatrixFiberTargetBasisTestGramEntryEnvelope t)
+            (target.outerFeatureMatrixFiberTargetBasisTestGramEntryEnvelope t)))) := by
       positivity
     unfold targetBasisTestPopulationReferenceRelativeBandHiddenEnergyFailure at hledger
-    nlinarith [hledger]
+    calc
+      ((N + 1 : ℕ) : ℝ) ^ 2 *
+          initializationOuterFeatureMatrixFiberGaussianChordRelativeBandReferenceTailRankCharge
+            t t delta eta + failureBudget / 2 ≤
+        8 * Real.exp (-((1 : ℝ) ^ 2 /
+          (2 * ∑ _k : Fin t,
+            boundedIntervalSubgaussianVariance
+              (-target.outerFeatureMatrixFiberTargetBasisTestGramEntryEnvelope t)
+              (target.outerFeatureMatrixFiberTargetBasisTestGramEntryEnvelope t)))) +
+          (((N + 1 : ℕ) : ℝ) ^ 2 *
+            initializationOuterFeatureMatrixFiberGaussianChordRelativeBandReferenceTailRankCharge
+              t t delta eta + failureBudget / 2) := by
+            linarith
+      _ < q / 2 := by
+        convert hledger using 1 <;> ring
   have hsource :=
     sourceTrigonometricFiveRowGramDetEvent_compl_measureReal_le_finiteFiveGramMarginBad
-      htne hmargin
+      (n := t) (r := t) htne hmargin
   have hthreshold_eq : (gamma - 5 * epsilon) ^ 5 / (t : ℝ) ^ 5 = (d / 2500) ^ 5 := by
     rw [hmargin_eq]
     field_simp [htReal_ne]
-    ring
   rw [hthreshold_eq] at hsource
   calc
     ((initializationProbabilitySpace t t : Measure (InitializationCoordinate t t → ℝ)).map
@@ -324,6 +359,7 @@ theorem exists_pos_eventually_sourceTrigonometricFiveRowGramDetEvent_compl_lt
     _ < q := by
       have hepsilon_eq : epsilon = (t : ℝ) * d / 12500 := rfl
       rw [hepsilon_eq]
+      have hsum_lt := add_lt_add hhoeff hmeshLedger
       linarith
 
 /-- A fixed positive five-row determinant threshold has inverse-logarithmic
@@ -377,7 +413,6 @@ theorem
         simpa only [C] using hmesh
       _ = C ^ 2 * d / 50000 := by
         dsimp only [rho]
-        ring
   have hbound :=
     sourceTrigonometricFiveRowGramDetEvent_compl_measureReal_le_hoeffding_add_relativeBandFailure
       target hd ht hpopulation hN hdelta hdelta_lt_one hdelta_rank heta hfailureBudget

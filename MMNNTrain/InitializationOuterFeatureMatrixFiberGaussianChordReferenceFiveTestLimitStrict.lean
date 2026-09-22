@@ -17,6 +17,18 @@ open Filter MeasureTheory Topology
 
 noncomputable section
 
+private theorem diagonalGaussianChordReferenceLimitKernel_nonneg_local (x y : ℝ) :
+    0 ≤ diagonalGaussianChordReferenceLimitKernel x y := by
+  unfold diagonalGaussianChordReferenceLimitKernel
+  exact div_nonneg (Real.exp_pos _).le (by norm_num)
+
+private theorem diagonalGaussianChordReferenceLimitKernel_le_half_local (x y : ℝ) :
+    diagonalGaussianChordReferenceLimitKernel x y ≤ 1 / 2 := by
+  have hq : 0 ≤ uniformSineChordSqMean x y := uniformSineChordSqMean_nonneg x y
+  unfold diagonalGaussianChordReferenceLimitKernel
+  apply (div_le_div_iff_of_pos_right (by norm_num : (0 : ℝ) < 2)).mpr
+  exact Real.exp_le_one_iff.mpr (by nlinarith)
+
 private theorem measurable_diagonalGaussianChordReferenceLimitKernel_pair_fiveTest :
     Measurable (fun p : ℝ × ℝ ↦ diagonalGaussianChordReferenceLimitKernel p.1 p.2) := by
   rw [show (fun p : ℝ × ℝ ↦ diagonalGaussianChordReferenceLimitKernel p.1 p.2) =
@@ -36,12 +48,12 @@ private theorem integrable_diagonalGaussianChordReferenceFiveTestMatrixLimit_ent
         trigonometricFiveTest i p.1 * trigonometricFiveTest j p.2)
       (normalizedIntervalMeasure.prod normalizedIntervalMeasure) := by
   apply integrable_trigonometricFiveWeightedKernel_of_bound i j
-    diagonalGaussianChordReferenceLimitKernel
+    (C := (1 / 2 : ℝ)) diagonalGaussianChordReferenceLimitKernel
   · exact measurable_diagonalGaussianChordReferenceLimitKernel_pair_fiveTest
   · norm_num
   · intro x y
-    rw [abs_of_nonneg (diagonalGaussianChordReferenceLimitKernel_nonneg x y)]
-    exact diagonalGaussianChordReferenceLimitKernel_le_half x y
+    rw [abs_of_nonneg (diagonalGaussianChordReferenceLimitKernel_nonneg_local x y)]
+    exact diagonalGaussianChordReferenceLimitKernel_le_half_local x y
 
 /-- The limiting five-test quadratic form is exactly one half of the
 exponential sine-feature quadratic form for its radial five-test density. -/
@@ -76,6 +88,8 @@ theorem dotProduct_mulVec_diagonalGaussianChordReferenceFiveTestMatrixLimit_eq_e
     rw [diagonalGaussianChordReferenceLimitKernel_eq_radial_inner]
     unfold uniformSineFeatureTrigonometricFiveDensity
     simp only [Finset.sum_mul, Finset.mul_sum]
+    conv_rhs =>
+      rw [Finset.sum_comm]
     apply Finset.sum_congr rfl
     intro i _
     apply Finset.sum_congr rfl
@@ -160,8 +174,10 @@ theorem posDef_diagonalGaussianChordReferenceFiveTestMatrixLimit :
           uniformSineFeatureTrigonometricFiveDensity a p.2
       ∂(normalizedIntervalMeasure.prod normalizedIntervalMeasure)
     have hQnonneg : 0 ≤ Q := by
-      have hmatrix :=
-        posSemidef_diagonalGaussianChordReferenceFiveTestMatrixLimit.dotProduct_mulVec_nonneg a
+      have hmatrix : 0 ≤ dotProduct a
+          (Matrix.mulVec diagonalGaussianChordReferenceFiveTestMatrixLimit a) := by
+        simpa only [star_trivial] using
+          (posSemidef_diagonalGaussianChordReferenceFiveTestMatrixLimit.dotProduct_mulVec_nonneg a)
       rw [dotProduct_mulVec_diagonalGaussianChordReferenceFiveTestMatrixLimit_eq_expQuadratic]
         at hmatrix
       dsimp only [Q]

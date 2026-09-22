@@ -19,6 +19,10 @@ Date: 2026-09-21
   `InitializationOuterFeatureMatrixFiberGaussianChordReferenceFiveTestLimitStrict`;
   its remaining issues are a missing/nonnegative kernel lemma, a finite-sum
   commutation identity, and the final matrix quadratic-form transport.
+- Those strict-limit and tail-wrapper gaps are now repaired.  The complete
+  targeted replay reaches **4268/4268** successfully, including
+  `InitializationOuterFeatureMatrixFiberGaussianChordReferenceFiveTestLimitStrict`
+  and `InitializationTrigonometricFiveDiagonalTailEventually`.
 - Changed-file verification used only `lake env lean` for the four edited
   modules above plus the targeted dependency replay; no project-wide build was
   run.  No `sorry` was introduced in these repaired modules.

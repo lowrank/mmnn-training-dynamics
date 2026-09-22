@@ -7,11 +7,17 @@
 The analytic tail repair has now compiled through 4266 of 4268 jobs in the
 targeted dependency replay.  The tensor-moment/Fubini bridge, compact
 coordinate transport, and five-test density module are verified under Lean
-4.34.0-rc2.  The next gap is
+4.34.0-rc2.  At that intermediate checkpoint, the next gap was
 `InitializationOuterFeatureMatrixFiberGaussianChordReferenceFiveTestLimitStrict`;
 it is a local kernel-positivity/matrix-rewrite issue, not evidence that the
 global main theorem is complete.  The final theorem remains separated from
 the still-conditional analytic event and stopped-dynamics interfaces.
+
+The strict-limit module and the diagonal five-row tail wrapper have since
+been repaired.  The same targeted replay now builds **4268/4268** jobs under
+Lean 4.34.0-rc2.  This closes the current finite five-row analytic-tail
+dependency slice; it does not discharge the remaining conditional event,
+stopped-dynamics, or unconditional main-theorem interfaces.
 
 This project targets Theorem `thm: main` (``Finite-width first hitting'')
 in [MMNN_GD.tex](MMNN_GD.tex), especially equations `main hitting
