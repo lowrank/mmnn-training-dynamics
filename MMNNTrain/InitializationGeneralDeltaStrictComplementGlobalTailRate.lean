@@ -51,7 +51,7 @@ theorem generalDelta_logDegree_strictComplement_globalLogarithmicTail
         htolerance htau (strictComplementMarkovRadius_pos (A := A) (D := tailD) hlog)
     _ ≤ ENNReal.ofReal (2 * δ) +
           ENNReal.ofReal ((Real.log (n : ℝ)) ^ (-tailD)) :=
-      add_le_add_left
+      add_le_add_right
         (ENNReal.ofReal_le_ofReal
           (strictComplementMarkov_charge_le_logarithmicTail A tailD
             (tolerance + tau * Real.sqrt (((r + 1) *

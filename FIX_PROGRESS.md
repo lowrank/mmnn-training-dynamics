@@ -807,3 +807,17 @@ milestone should be staged.
   build of `InitializationStandardizedOutputAmplitudeQuadraticUpperChernoff`
   passes under Lean 4.34.0-rc2 (3727 jobs).  The tail charges still need to be
   inserted into the final common-event ledger.
+
+## Full-entry budget calibration and stopped-radius bridge
+
+- Repaired the full-entry Gaussian budget calibration, manuscript budget
+  prefix/descent interface, general-delta strict-complement logarithmic rate,
+  and paper stopped-radius budget bridge.  The calibrated shared quantile now
+  feeds the manuscript prefix with the same trainable/outer-tail budget split,
+  while the stopped-radius statement reuses the existing candidate-radius
+  budget rather than duplicating a descent argument.
+- Direct Lean checks pass for all four changed modules.  Scoped Lake builds of
+  `InitializationFullEntryManuscriptBudgetPrefix` (3829 jobs) and
+  `InitializationPaperStoppedRadiusBudget` (3710 jobs) both pass under Lean
+  4.34.0-rc2.  The calibrated budgets remain conditional on the final event
+  charges and do not by themselves close the global theorem.

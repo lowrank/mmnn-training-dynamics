@@ -29,8 +29,8 @@ theorem paperHorizon_mono_of_target_lt
   apply mul_le_mul_of_nonneg_left
   · apply Real.log_le_log
     · exact hlog_arg
-    · apply (div_le_div_iff₀ hepsilon).2
-      exact mul_le_mul_of_nonneg_left henergy (by norm_num)
+    · exact (div_le_div_iff_of_pos_right hepsilon).2
+        (mul_le_mul_of_nonneg_left henergy (by norm_num))
   · exact (div_pos (by norm_num) hrate).le
 
 /-- A deterministic entry-energy cap and the manuscript stopped radius imply
@@ -41,7 +41,7 @@ theorem initializedMMNNPaperHorizon_budget_of_entry_le_and_paperStoppedRadius
     (etaKick etaInfinity E nmu epsilon : ℝ) (z : InitializationCoordinate n r → ℝ)
     (hentry_upper : initializedMMNNPostEntryLoss target etaKick etaInfinity z 0 ≤ E)
     (hentry_above : epsilon < initializedMMNNPostEntryLoss target etaKick etaInfinity z 0)
-    (hE : 0 < E) (hetaInfinity : 0 < etaInfinity) (hnmu : 0 < nmu)
+    (hE : 0 < E) (hepsilon : 0 < epsilon) (hetaInfinity : 0 < etaInfinity) (hnmu : 0 < nmu)
     (hstep : etaInfinity * nmu ≤ 1 / 4)
     (hlog : 1 / 2 ≤ Real.log (2 * E / epsilon)) :
     4 * E * etaInfinity *
@@ -52,7 +52,7 @@ theorem initializedMMNNPaperHorizon_budget_of_entry_le_and_paperStoppedRadius
       paperHorizon E epsilon (etaInfinity * nmu / 2) := by
     unfold initializedMMNNPaperHorizon
     apply paperHorizon_mono_of_target_lt
-    · exact lt_trans (lt_of_lt_of_le hentry_above hentry_upper) hE
+    · exact hepsilon
     · exact hentry_above
     · exact hentry_upper
     · exact hrate

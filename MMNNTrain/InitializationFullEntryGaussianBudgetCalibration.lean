@@ -54,7 +54,6 @@ private theorem gaussian_tail_at_shared_quantile
     field_simp [hvariance.ne']
   rw [hexponent, Real.exp_neg, Real.exp_log hratio]
   field_simp [hcount.ne', hδ.ne']
-  ring
 
 /-- Every trainable-coordinate tail at the shared quantile consumes exactly
 one equal share of the displayed finite full-entry failure budget. -/
@@ -113,7 +112,8 @@ theorem fullEntryGaussianFailureBudget_le_sharedQuantile
         (fullEntryGaussianTrainableThreshold n r δ)
         (fullEntryGaussianOuterThreshold n r δ)
         (fullEntryGaussianTrainableThreshold n r δ)
-        (δ / (fullEntryGaussianCoordinateCount n r : ℝ)) htrain htrain houter htrain
+        (δ / (fullEntryGaussianCoordinateCount n r : ℝ))
+        htrain.le htrain.le houter.le htrain.le
     _ = δ := by
       field_simp [ne_of_gt (fullEntryGaussianCoordinateCount_pos n r)]
 
