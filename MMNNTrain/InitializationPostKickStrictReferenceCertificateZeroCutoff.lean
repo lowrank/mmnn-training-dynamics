@@ -23,10 +23,20 @@ noncomputable def generalDelta_logDegree_strictReferenceCertificate_zeroCutoff
     (hδ : 0 < δ) (hδone : δ ≤ 1) (hmeshD : 0 < meshD)
     (htolerance : 0 < tolerance) (hsourceD : 0 ≤ sourceD) (htailD : 0 ≤ tailD)
     (hlog : 1 < Real.log (n : ℝ)) (hmu : 0 < mu)
-    (hscale : tolerance ≤ (Real.log (n : ℝ)) ^ scaleA) :=
-  generalDelta_logDegree_strictReferenceCertificate_of_normalizedFeatures (tau := 0)
+    (hscale : tolerance ≤ (Real.log (n : ℝ)) ^ scaleA)
+    (hhigh : ∀ z, z ∈ initializationPostKickStrictReferenceGoodEvent n r
+      (generalDeltaStrictTailDegree n r δ meshD tolerance) B A W H 0
+        (sourceOutputMarkovRadius n sourceD)
+        (strictComplementMarkovRadius n scaleA tailD) →
+      ‖sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap
+          (nonAmplitudeEnvironmentTuple n r z)
+          (initializationActualStrictEnvironmentHigh
+            (M := generalDeltaStrictTailDegree n r δ meshD tolerance) 0 z).2‖ ≤
+        sourceOutputMarkovRadius n sourceD + strictComplementMarkovRadius n scaleA tailD) :=
+  generalDelta_logDegree_strictReferenceCertificate_of_normalizedFeatures
+    (tau := 0) (expansion := expansion)
     target n r hn hr hB hA hW hH hδ hδone hmeshD htolerance (by norm_num)
-    hsourceD htailD hlog hmu (by simpa using hscale)
+    hsourceD htailD hlog hmu (by simpa using hscale) hhigh
 
 end
 

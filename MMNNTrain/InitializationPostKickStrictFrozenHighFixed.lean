@@ -67,9 +67,7 @@ theorem hiddenCoordinate_decoded_eq_postFirstKickStrictFrozenHighSample
   rw [hfixed]
   unfold hiddenCoordinate
   rw [htrainable.2.1 i]
-  apply Finset.sum_congr rfl
-  intro j _
-  rw [htrainable.2.2 i j]
+  congr 1
 
 /-- If two initial hidden curves agree, their one-kick difference is exactly
 the learning-rate multiple of the difference of their hidden gradient scores. -/

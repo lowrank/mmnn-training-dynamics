@@ -146,7 +146,7 @@ theorem nonAmplitudeEnvironmentTuple_postFirstKickStrictFrozenHighSample
     {n r : ℕ} (e : NonAmplitudeEnvironment n r) (high : InitialAmplitudeEuclideanSpace n) :
     nonAmplitudeEnvironmentTuple n r (initializationPostFirstKickStrictFrozenHighSample e high) =
       e :=
-  nonAmplitudeEnvironmentTuple_nonAmplitudeEnvironmentAmplitudeLift _ _ _ _
+  nonAmplitudeEnvironmentTuple_nonAmplitudeEnvironmentAmplitudeLift e _
 
 /-- At nonzero width, the standardized amplitude of the frozen-high sample is
 the exposed Euclidean high component itself. -/
@@ -161,7 +161,7 @@ theorem initializationStandardizedOutputAmplitudeEuclideanVector_postFirstKickSt
   change (EuclideanSpace.equiv (Fin n) ℝ).symm
       (Real.sqrt (n : ℝ) •
         ((Real.sqrt (n : ℝ))⁻¹ • EuclideanSpace.equiv (Fin n) ℝ high)) = high
-  rw [smul_smul, Real.mul_inv_cancel₀ hsqrt]
+  rw [smul_smul, mul_inv_cancel₀ hsqrt]
   simp
 
 /-- The literal one-kick trainable parameters based at the frozen-high sample. -/
@@ -288,8 +288,7 @@ theorem initializationPostFirstKickStrictReferenceConditionOfCandidate_reference
         (initializationPostFirstKickStrictReferenceCandidateFeatureMap target eta e high)
         mu hmu ≤ dimensionBound) :
     (initializationPostFirstKickStrictReferenceConditionOfCandidate target hn eta M tau mu hmu
-      shell dimensionBound covarianceError hmeasurable hcomparison heffectiveDimension)
-        .referenceFeatureMap =
+      shell dimensionBound covarianceError hmeasurable hcomparison heffectiveDimension).referenceFeatureMap =
       initializationPostFirstKickStrictReferenceCandidateFeatureMap target eta :=
   rfl
 

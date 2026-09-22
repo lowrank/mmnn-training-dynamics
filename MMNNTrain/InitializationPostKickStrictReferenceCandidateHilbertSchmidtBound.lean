@@ -41,7 +41,7 @@ theorem euclideanBasisHilbertSchmidtNorm_normalizedOutputFeatureEuclideanSynthes
           Real.norm_eq_abs, abs_of_pos (inv_pos.mpr hsqrt)]
         exact mul_le_of_le_one_right hinv (norm_outerFeatureL2_le_one fixed parameters k)
       exact (sq_le_sq₀ (norm_nonneg _) hinv).mpr hterm
-    _ = 1 := by
+    _ = 1 ^ 2 := by
       rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
       calc
         (n : ℝ) * (Real.sqrt (n : ℝ))⁻¹ ^ 2 =
@@ -50,6 +50,7 @@ theorem euclideanBasisHilbertSchmidtNorm_normalizedOutputFeatureEuclideanSynthes
         _ = 1 := by
           rw [← mul_pow]
           simp [ne_of_gt hsqrt]
+        _ = 1 ^ 2 := by norm_num
 
 /-- The literal frozen-high one-kick candidate inherits the uniform
 Hilbert--Schmidt bound from normalized output-feature synthesis. -/

@@ -27,10 +27,19 @@ noncomputable def generalDelta_logDegree_strictReferenceCertificate_of_normalize
     (hlog : 1 < Real.log (n : ℝ)) (hmu : 0 < mu)
     (hscale : tolerance + tau * Real.sqrt (((r + 1) *
       (generalDeltaStrictTailDegree n r δ meshD tolerance + 1) : ℕ) : ℝ) ≤
-        (Real.log (n : ℝ)) ^ scaleA) :=
+        (Real.log (n : ℝ)) ^ scaleA)
+    (hhigh : ∀ z, z ∈ initializationPostKickStrictReferenceGoodEvent n r
+      (generalDeltaStrictTailDegree n r δ meshD tolerance) B A W H tau
+        (sourceOutputMarkovRadius n sourceD)
+        (strictComplementMarkovRadius n scaleA tailD) →
+      ‖sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap
+          (nonAmplitudeEnvironmentTuple n r z)
+          (initializationActualStrictEnvironmentHigh
+            (M := generalDeltaStrictTailDegree n r δ meshD tolerance) tau z).2‖ ≤
+        sourceOutputMarkovRadius n sourceD + strictComplementMarkovRadius n scaleA tailD) :=
   generalDelta_logDegree_strictReferenceCertificate_of_hilbertSchmidt
     (rho := 1) target n r hn hr hB hA hW hH hδ hδone hmeshD htolerance htau
-    hsourceD htailD hlog hmu hscale
+    hsourceD htailD hlog hmu hscale hhigh
     (fun e high ↦ initializationPostFirstKickStrictReferenceCandidate_hilbertSchmidt_le_one
       target hn (etaKick n r expansion) e high)
 

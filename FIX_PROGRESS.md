@@ -738,3 +738,14 @@ milestone should be staged.
   build of `InitializationHiddenQuadraticQuantitativeRankMargin` passes under
   Lean 4.34.0-rc2 (3935 jobs).  This closes the finite hidden-quadratic
   analytic route's interfaces; the final width-uniform event assembly remains.
+
+## Post-kick strict-reference certificate normalization
+
+- Repaired the frozen-high strict-reference candidate and its Hilbert--Schmidt,
+  normalized, and zero-cutoff certificate layers.  The normalized candidate
+  now feeds the strict-reference condition with the correct finite-dimensional
+  covariance-error bookkeeping.
+- Direct Lean checks pass for all seven changed modules, and the scoped Lake
+  build of `InitializationPostKickStrictReferenceCertificateNormalized` passes
+  under Lean 4.34.0-rc2 (4264 jobs).  The effective-dimension and
+  trajectory-tail hypotheses remain explicit.
