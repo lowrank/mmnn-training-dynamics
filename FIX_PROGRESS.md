@@ -795,3 +795,15 @@ milestone should be staged.
   build of `InitializationSourceOutputMarkovTailRate` passes under Lean
   4.34.0-rc2 (3902 jobs).  The source tail is still an input to the final
   common-event probability closure.
+
+## Standardized-output amplitude tails
+
+- Repaired the standardized-output amplitude rotation-invariance/covariance
+  interface, its quadratic Chernoff upper tail, the non-amplitude frequency
+  support event, and the strict-complement logarithmic Markov rate.  The
+  amplitude tail now uses the existing Gaussian law and conditional scale
+  without introducing a second probabilistic interface.
+- Direct Lean checks pass for all four changed modules, and the scoped Lake
+  build of `InitializationStandardizedOutputAmplitudeQuadraticUpperChernoff`
+  passes under Lean 4.34.0-rc2 (3727 jobs).  The tail charges still need to be
+  inserted into the final common-event ledger.

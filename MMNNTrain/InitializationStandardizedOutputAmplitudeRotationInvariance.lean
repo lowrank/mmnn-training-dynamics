@@ -41,11 +41,33 @@ theorem covarianceBilin_initializationStandardizedOutputAmplitudeEuclideanVector
           Measure (InitializationCoordinate n r → ℝ)).map
           (initializationStandardizedOutputAmplitudeEuclideanVector n r)) =
       (1 / 3 : ℝ) • innerSL ℝ := by
+  let P : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
+  let xi : (InitializationCoordinate n r → ℝ) → InitialAmplitudeEuclideanSpace n :=
+    initializationStandardizedOutputAmplitudeEuclideanVector n r
+  have hxi : AEMeasurable xi P :=
+    (initialization_standardizedOutputAmplitudeEuclideanVector_hasGaussianLaw n r).aemeasurable
+  have hxiMem : MemLp xi 2 P :=
+    (initialization_standardizedOutputAmplitudeEuclideanVector_hasGaussianLaw n r).memLp_two
+  have hmapMem : MemLp id 2 (P.map xi) :=
+    (memLp_map_measure_iff aestronglyMeasurable_id hxi).2 hxiMem
   ext u v
-  let L : InitialAmplitudeEuclideanSpace n →L[ℝ] InitialAmplitudeEuclideanSpace n :=
-    ContinuousLinearMap.id ℝ (InitialAmplitudeEuclideanSpace n)
-  simpa [L, innerSL_apply_apply] using
-    covariance_initializationStandardizedOutputAmplitudeEuclidean_inner_comp hn L u v
+  rw [covarianceBilin_apply_eq_cov hmapMem]
+  have hu : AEStronglyMeasurable (fun x : InitialAmplitudeEuclideanSpace n ↦ inner ℝ u x)
+      (P.map xi) := by
+    simpa [innerSL_apply_apply] using (innerSL ℝ u).continuous.aestronglyMeasurable
+  have hv : AEStronglyMeasurable (fun x : InitialAmplitudeEuclideanSpace n ↦ inner ℝ v x)
+      (P.map xi) := by
+    simpa [innerSL_apply_apply] using (innerSL ℝ v).continuous.aestronglyMeasurable
+  calc
+    cov[fun x ↦ inner ℝ u x, fun x ↦ inner ℝ v x; P.map xi] =
+        cov[fun z ↦ inner ℝ u (xi z), fun z ↦ inner ℝ v (xi z); P] := by
+          exact covariance_map_fun hu hv hxi
+    _ = (1 / 3 : ℝ) * inner ℝ u v := by
+      simpa [P, xi, ContinuousLinearMap.adjoint_id] using
+        covariance_initializationStandardizedOutputAmplitudeEuclidean_inner_comp (r := r) hn
+          (ContinuousLinearMap.id ℝ (InitialAmplitudeEuclideanSpace n)) u v
+    _ = ((1 / 3 : ℝ) • innerSL ℝ) u v := by
+      simp [innerSL_apply_apply]
 
 /-- Every deterministic real linear isometry preserves the actual law of the
 standardized initialized output-amplitude Euclidean vector.  The conclusion
@@ -90,28 +112,29 @@ theorem initialization_standardizedOutputAmplitudeEuclideanVector_linearIsometry
             rw [show mu = P.map xi from rfl, covarianceBilin_apply_eq_cov hmuMem]
             exact (covariance_map_fun (by fun_prop) (by fun_prop) hxi).symm
       _ = (1 / 3 : ℝ) * inner ℝ u v := by
-        simpa [P, xi, innerSL_apply_apply] using
-          congrFun (congrFun
-            (covarianceBilin_initializationStandardizedOutputAmplitudeEuclideanVector hn) u) v
+        simpa [P, xi, ContinuousLinearMap.adjoint_id] using
+          covariance_initializationStandardizedOutputAmplitudeEuclidean_inner_comp (r := r) hn
+            (ContinuousLinearMap.id ℝ (InitialAmplitudeEuclideanSpace n)) u v
   have hLAdjoint : ContinuousLinearMap.adjoint L = U.symm := by
-    simpa [L] using U.adjoint_eq_symm
+    exact U.adjoint_eq_symm
   have hmap : mu.map L = mu := by
     symm
-    letI : IsGaussian mu := by
+    let _ : IsGaussian mu := by
       simpa [mu] using hxiGaussian.isGaussian_map
-    letI : IsGaussian (mu.map L) := inferInstance
+    let _ : IsGaussian (mu.map L) := inferInstance
     apply IsGaussian.ext
     · change (∫ x, x ∂mu) = ∫ x, x ∂mu.map L
+      rw [integral_map L.continuous.aemeasurable (by fun_prop)]
       calc
         ∫ x, x ∂mu = 0 := hmean
         _ = L 0 := by simp
         _ = L (∫ x, x ∂mu) := by rw [hmean]
-        _ = ∫ x, L x ∂mu := (L.integral_comp_comm hmuMem.integrable).symm
-        _ = ∫ x, x ∂mu.map L := by
-          rw [integral_map (by fun_prop) (by fun_prop)]
+        _ = ∫ x, L x ∂mu :=
+          (L.integral_comp_comm (hmuMem.integrable (by norm_num))).symm
     · ext u v
-      rw [covarianceBilin_map hmuMem L, hcovariance, hLAdjoint,
-        U.symm.inner_map_map, hcovariance]
+      simp only [covarianceBilin_map hmuMem L, hcovariance, hLAdjoint]
+      rw [← U.symm.inner_map_map]
+      rfl
   refine ⟨?_, ?_⟩
   · exact L.continuous.measurable.aemeasurable.comp_aemeasurable hxi
   · change P.map (L ∘ xi) = P.map xi

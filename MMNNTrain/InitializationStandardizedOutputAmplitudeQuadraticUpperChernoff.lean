@@ -44,7 +44,9 @@ theorem initialization_standardizedOutputAmplitude_weighted_sq_measureReal_ge_ch
     convert h using 1
     funext z
     dsimp [s, energy]
-    ring
+    congr 1
+    simp only [Finset.mul_sum]
+    ring_nf
   have hmgf : mgf energy μ s =
       ∏ k, (Real.sqrt (1 - c * weight k * (1 / 3 : ℝ)))⁻¹ := by
     unfold mgf
@@ -56,7 +58,8 @@ theorem initialization_standardizedOutputAmplitude_weighted_sq_measureReal_ge_ch
               filter_upwards with z
               congr 1
               dsimp [s, energy]
-              ring
+              simp only [Finset.mul_sum]
+              ring_nf
       _ = ∏ k, (Real.sqrt (1 - c * weight k * (1 / 3 : ℝ)))⁻¹ :=
         initialization_standardizedOutputAmplitude_integral_exp_weighted_sq_sum_div_two
           n r hn weight c hc hweight hcv

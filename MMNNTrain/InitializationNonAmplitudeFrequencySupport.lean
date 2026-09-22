@@ -65,15 +65,15 @@ theorem measure_map_nonAmplitudeEnvironmentInnerFrequencyUnitEvent_compl_eq_zero
     unfold nonAmplitudeEnvironmentTuple
     exact measurable_pi_lambda _ fun j ↦ measurable_pi_apply (j : InitializationCoordinate n r)
   rw [Measure.map_apply hEnvironment
-    (measurableSet_nonAmplitudeEnvironmentInnerFrequencyUnitEvent n r).compl,
-    ← Set.preimage_compl]
+    (measurableSet_nonAmplitudeEnvironmentInnerFrequencyUnitEvent n r).compl]
   have hae : ∀ᵐ z ∂(initializationProbabilitySpace n r :
       Measure (InitializationCoordinate n r → ℝ)),
       z ∈ (nonAmplitudeEnvironmentTuple n r) ⁻¹'
         (nonAmplitudeEnvironmentInnerFrequencyUnitEvent n r) := by
     filter_upwards [ae_mem_allInnerFrequencyUnitEvent n r] with z hz
     exact (mem_nonAmplitudeEnvironmentInnerFrequencyUnitEvent_iff z).mpr hz
-  simpa only [Set.mem_preimage, Set.mem_compl_iff, not_not] using (ae_iff.mp hae)
+  convert ae_iff.mp hae using 1
+  congr 1
 
 /-- Unit inner-frequency support gives the compactified chord section its
 uniform pointwise bound, with no condition on output amplitudes. -/

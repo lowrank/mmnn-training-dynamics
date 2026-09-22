@@ -65,7 +65,7 @@ theorem strictComplementMarkov_charge_le_logarithmicTail
   have hradius_sq : radius ^ 2 = u ^ (2 * (A + D + 1)) := by
     simpa only [radius, u] using strictComplementMarkovRadius_sq A D hu_pos
   have hpower : u ^ (2 * A) ≤ u ^ (-D) * radius ^ 2 := by
-    rw [hradius_sq, ← Real.rpow_add hu_pos.le]
+    rw [hradius_sq, ← Real.rpow_add hu_pos]
     apply Real.rpow_le_rpow_of_exponent_le hu.le
     linarith
   apply (div_le_iff₀ (sq_pos_of_pos hradius)).mpr
