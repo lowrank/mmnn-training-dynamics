@@ -421,3 +421,17 @@ milestone should be staged.
   passes under Lean 4.34.0-rc2 (4112 jobs).  The determinant floor and its
   probability estimate remain explicit inputs; this milestone does not claim
   the missing analytic anchor positivity or stopped-dynamics conclusion.
+
+## Cauchy actual-reference determinant ledger
+
+- Rechecked the actual-reference determinant event and its probability ledger,
+  including the centered-target-energy specialization and the fully displayed
+  Cauchy/actual-reference failure charge.
+- Direct Lean checks pass for
+  `InitializationCauchyActualReferenceDeterminantEvent`,
+  `InitializationCauchyActualReferenceDeterminantProbability`,
+  `InitializationCauchyPositiveReferenceDeterminantProbability`, and
+  `InitializationCauchyPositiveReferenceDeterminantExplicitProbability`.
+  The scoped Lake build of the final target passes under Lean 4.34.0-rc2
+  (4156 jobs).  This verifies the finite ledger composition; its row-energy
+  certificate and reference-tail charges remain hypotheses of the theorem.
