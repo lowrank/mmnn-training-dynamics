@@ -398,6 +398,48 @@ theorem measureReal_initializationPostFirstKickStrictReferenceHalfRidgeComponent
     expansion condition hreference hn B A W H fullRadius complementRadius threshold hA hW htau
     hentry houtput hcomplement hhilbert
 
+/-- Once the displayed scalar ledger budget is met, the finite common event
+implies the literal half-ridge ledger event pointwise. -/
+theorem mem_initializationPostFirstKickStrictReferenceHalfRidgeLedgerEvent_of_mem_halfRidgeGoodEvent
+    {n r M : ℕ} {target : RealTrigPolynomial} {tau mu zeta : ℝ} {hmu : 0 < mu}
+    {shell : Set (InitializationCoordinate n r → ℝ)} {dimensionBound covarianceError : ℝ}
+    (expansion : ℝ)
+    (condition : InitializationPostFirstKickStrictReferenceCondition
+      target (etaKick n r expansion) M tau mu hmu shell dimensionBound covarianceError)
+    (hreference : condition.referenceFeatureMap =
+      initializationPostFirstKickStrictReferenceCandidateFeatureMap target
+        (etaKick n r expansion))
+    (hn : n ≠ 0) (B A W H fullRadius complementRadius threshold : ℝ)
+    (hB : 0 ≤ B) (hA : 0 ≤ A) (hW : 0 ≤ W) (htau : 0 < tau)
+    (hbudget :
+      16 * (2 * target.coefficientSum ^ 2) + 8 * (mu * threshold) +
+        16 * ((fullRadius + complementRadius) / tau) ^ 2 +
+        16 * (((n : ℝ) * A) * ((r : ℝ) * W *
+          (Real.sqrt (r : ℝ) * |expansion| *
+            (2 * complementRadius *
+              (B + target.coefficientSum +
+                2 * (fullRadius + complementRadius) + complementRadius))))) ^ 2 +
+        32 * B ^ 2 +
+        8 * (|etaKick n r expansion| * (B + (n : ℝ) * A + target.coefficientSum)) ^ 2 +
+        8 * (|etaKick n r expansion| *
+          ((n : ℝ) * (B + (n : ℝ) * A + target.coefficientSum))) ^ 2 ≤ zeta ^ 2 / 2)
+    {z : InitializationCoordinate n r → ℝ}
+    (hz : z ∈ initializationPostKickStrictReferenceHalfRidgeGoodEvent condition B A W H
+      fullRadius complementRadius threshold) :
+    z ∈ initializationPostFirstKickStrictReferenceHalfRidgeLedgerEvent condition zeta := by
+  have hcomponent :=
+    mem_initializationPostFirstKickStrictReferenceHalfRidgeComponentEvent_of_mem_halfRidgeGoodEvent
+      expansion condition hreference hn B A W H fullRadius complementRadius threshold hA hW htau hz
+  exact mem_initializationPostFirstKickStrictReferenceHalfRidgeLedgerEvent_of_memComponentEvent
+    condition B A W H (2 * target.coefficientSum ^ 2) (mu * threshold)
+      ((fullRadius + complementRadius) / tau)
+      (((n : ℝ) * A) * ((r : ℝ) * W *
+        (Real.sqrt (r : ℝ) * |expansion| *
+          (2 * complementRadius *
+            (B + target.coefficientSum +
+              2 * (fullRadius + complementRadius) + complementRadius))))) hB hA hbudget
+    hcomponent
+
 end
 
 end MMNNTrain

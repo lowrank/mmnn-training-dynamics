@@ -1086,3 +1086,9 @@ canonical component-event probability in one theorem; no charge is hidden.
 The module also exports an HSEvent-specialized version that inserts the
 canonical fiber-Markov term `(1/3) * hilbertScale^2 / fullRadius^2` from a
 single environment-event failure charge.
+
+Finally, the common event now has a pointwise adapter into the literal
+half-ridge ledger under the displayed scalar budget inequality.
+
+This adapter is verified in the scoped 4339-job OLean build and is the 20th
+local milestone prepared for publication.

@@ -17167,3 +17167,10 @@ stopped-trajectory transport remain outside this layer.
 An HSEvent-specialized wrapper now inserts the canonical fiber-Markov term
 `(1/3) * hilbertScale^2 / fullRadius^2` from one environment-event failure
 charge, keeping the Hilbert--Schmidt calibration boundary explicit.
+
+The common event also now maps pointwise into the literal half-ridge ledger
+whenever the displayed scalar budget inequality holds, completing the
+deterministic event-to-ledger bridge.
+
+The scoped OLean build of the edited module passes (4339 jobs, existing
+warnings only); this is the 20th local milestone queued for publication.
