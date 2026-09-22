@@ -17174,3 +17174,9 @@ deterministic event-to-ledger bridge.
 
 The scoped OLean build of the edited module passes (4339 jobs, existing
 warnings only); this is the 20th local milestone queued for publication.
+
+The augmented-shell module now also exports
+`initializationPostKickStrictReferenceCondition_of_hilbertGoodEvent_inv`.
+It uses the already verified candidate Hilbert--Schmidt norm bound to install
+the effective-dimension bound `mu⁻¹`, removing that separate interface
+hypothesis while leaving covariance and probability calibration explicit.

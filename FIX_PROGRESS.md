@@ -1092,3 +1092,8 @@ half-ridge ledger under the displayed scalar budget inequality.
 
 This adapter is verified in the scoped 4339-job OLean build and is the 20th
 local milestone prepared for publication.
+
+The augmented-shell module now also supplies
+`initializationPostKickStrictReferenceCondition_of_hilbertGoodEvent_inv`,
+using the existing uniform candidate Hilbert--Schmidt bound to discharge the
+effective-dimension premise at `mu⁻¹`.

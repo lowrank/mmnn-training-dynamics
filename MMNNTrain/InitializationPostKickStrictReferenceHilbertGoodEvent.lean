@@ -1,5 +1,6 @@
 import MMNNTrain.InitializationPostKickStrictReferenceGoodEvent
 import MMNNTrain.InitializationPostKickStrictReferenceLedgerFullEntryBounds
+import MMNNTrain.InitializationPostKickStrictReferenceCandidateHilbertSchmidtBound
 
 /-!
 The strict-reference shell with the full Hilbert source tail made explicit.
@@ -119,6 +120,27 @@ noncomputable def initializationPostKickStrictReferenceCondition_of_hilbertGoodE
     (fun z hz ↦ (mem_initializationPostKickStrictReferenceHilbertGoodEvent
       B A W H tau fullRadius complementRadius hz).2.2.2)
     heffectiveDimension
+
+/-- Specialize the augmented-shell constructor to the standard inverse-ridge
+effective-dimension bound of the literal frozen-high candidate. -/
+noncomputable def initializationPostKickStrictReferenceCondition_of_hilbertGoodEvent_inv
+    (target : RealTrigPolynomial) {n r M : ℕ} (hn : n ≠ 0)
+    (tau expansion mu : ℝ) (hmu : 0 < mu)
+    (B A W H : ℝ) (hW : 0 ≤ W)
+    (fullRadius complementRadius : ℝ) :
+    InitializationPostFirstKickStrictReferenceCondition target (etaKick n r expansion) M tau mu hmu
+      (initializationPostKickStrictReferenceHilbertGoodEvent n r M B A W H tau
+        fullRadius complementRadius)
+      mu⁻¹
+      (2 * ((r : ℝ) * W * (Real.sqrt (r : ℝ) * |expansion| *
+        (2 * complementRadius *
+          (B + target.coefficientSum +
+            2 * (fullRadius + complementRadius) + complementRadius))))) :=
+  initializationPostKickStrictReferenceCondition_of_hilbertGoodEvent
+    target hn tau expansion mu hmu B A W H hW mu⁻¹ fullRadius complementRadius
+    (fun e high ↦
+      initializationPostFirstKickStrictReferenceCandidate_effectiveDimension_le_inv
+        target hn (etaKick n r expansion) mu hmu e high)
 
 /-- On the augmented shell, excluding the frozen complementary-energy event
 is exactly the remaining pointwise input for the canonical component event. -/
