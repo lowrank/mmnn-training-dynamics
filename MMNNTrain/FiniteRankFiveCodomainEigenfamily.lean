@@ -1,4 +1,5 @@
 import MMNNTrain.FiniteRankCodomainGramIntertwining
+import Mathlib.Analysis.Matrix.Spectrum
 
 /-!
 # Five codomain Gram eigenvectors from a singular-value margin
@@ -9,6 +10,27 @@ It contains no covariance, probability, or MMNN-specific assertion.
 -/
 
 namespace MMNNTrain
+
+/- A positive finite covariance matrix with a common eigenvalue floor already
+provides the exact five-direction data needed by the Hilbert-Gaussian route. -/
+theorem exists_five_matrix_covariance_eigenfamily_of_eigenvalue_lower
+    (G : Matrix (Fin 5) (Fin 5) ℝ) (hG : G.PosSemidef) {sigma gamma : ℝ}
+    (hsigmaSq : sigma ^ 2 ≤ gamma)
+    (heig : ∀ i, gamma ≤ hG.isHermitian.eigenvalues i) :
+    ∃ a : Fin 5 → EuclideanSpace ℝ (Fin 5),
+      Orthonormal ℝ a ∧
+        (∀ i, G.toEuclideanLin (a i) =
+          hG.isHermitian.eigenvalues i • a i) ∧
+        ∀ i, sigma ^ 2 ≤ hG.isHermitian.eigenvalues i := by
+  let a : Fin 5 → EuclideanSpace ℝ (Fin 5) := hG.isHermitian.eigenvectorBasis
+  refine ⟨a, hG.isHermitian.eigenvectorBasis.orthonormal, ?_, ?_⟩
+  · intro i
+    dsimp only [a]
+    rw [Matrix.toLpLin_apply, ← WithLp.toLp_smul]
+    congr 1
+    exact hG.isHermitian.mulVec_eigenvectorBasis i
+  · intro i
+    exact hsigmaSq.trans (heig i)
 
 /-- A positive lower bound on the fifth singular value supplies five nonzero
 pairwise-orthogonal codomain Gram eigenvectors with the squared lower bound.

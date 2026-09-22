@@ -705,3 +705,14 @@ milestone should be staged.
   build of `InitializationFrozenCosineFeatureHilbertSchmidt` passes under
   Lean 4.34.0-rc2 (3901 jobs).  The subsequent global determinant and
   stopped-dynamics estimates remain separate.
+
+## Centered covariance and finite-rank ridge bridge
+
+- Repaired the centered covariance second-moment calculation, trigonometric
+  five-test covariance matrix, finite-rank codomain eigenfamily, and ridge
+  energy interfaces.  The finite-rank covariance objects now share the exact
+  normalized centered-entry formulas used by the Gaussian lower-tail route.
+- Direct Lean checks pass for all four changed modules, and the scoped Lake
+  build of `InitializationCenteredCovarianceMatrixSecondMoment` passes under
+  Lean 4.34.0-rc2 (3726 jobs).  This is finite-rank covariance infrastructure;
+  the global event calibration remains open.

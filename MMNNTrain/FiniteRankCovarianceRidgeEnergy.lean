@@ -101,6 +101,37 @@ theorem finiteRankCovarianceResolvent_quadratic_le_norm_sq
     _ ≤ inner ℝ (A (R f)) (A (R f)) := hmain
     _ = ‖f‖ ^ 2 := by rw [hresolve, real_inner_self_eq_norm_sq]
 
+/-- At half ridge, the resolvent energy of a difference is bounded by the
+energy of its second term and the norm square of its first term. -/
+theorem finiteRankCovarianceHalfRidgeResolvent_quadratic_sub_le
+    {E H : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
+    [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
+    (T : E →L[ℝ] H) {mu : ℝ} (hmu : 0 < mu) (u v : H) :
+    mu * inner ℝ (finiteRankCovarianceResolvent T (mu / 2) (by linarith) (u - v)) (u - v) ≤
+      2 * mu * inner ℝ (finiteRankCovarianceResolvent T (mu / 2) (by linarith) v) v +
+        4 * ‖u‖ ^ 2 := by
+  let R := finiteRankCovarianceResolvent T (mu / 2) (by linarith)
+  have hhalf : 0 < mu / 2 := by linarith
+  have hadd := resolvent_quadratic_add_le R
+    (finiteRankCovarianceResolvent_isSelfAdjoint T hhalf)
+    (fun f ↦ finiteRankCovarianceResolvent_quadratic_nonneg T hhalf f) u (-v)
+  have hscaled := mul_le_mul_of_nonneg_left hadd hmu.le
+  have hu := finiteRankCovarianceResolvent_quadratic_le_norm_sq T hhalf u
+  have hneg : inner ℝ (R (-v)) (-v) = inner ℝ (R v) v := by
+    simp only [map_neg, inner_neg_left, inner_neg_right, neg_neg]
+  change mu * inner ℝ (R (u - v)) (u - v) ≤
+    2 * mu * inner ℝ (R v) v + 4 * ‖u‖ ^ 2
+  rw [sub_eq_add_neg]
+  calc
+    mu * inner ℝ (R (u + -v)) (u + -v) ≤
+        mu * (2 * inner ℝ (R u) u + 2 * inner ℝ (R (-v)) (-v)) := hscaled
+    _ = 4 * ((mu / 2) * inner ℝ (R u) u) +
+        2 * mu * inner ℝ (R (-v)) (-v) := by ring
+    _ ≤ 4 * ‖u‖ ^ 2 + 2 * mu * inner ℝ (R v) v := by
+      rw [hneg]
+      exact add_le_add (mul_le_mul_of_nonneg_left hu (by norm_num)) (le_refl _)
+    _ = 2 * mu * inner ℝ (R v) v + 4 * ‖u‖ ^ 2 := by ring
+
 /-- The finite-rank ridge resolvent contracts covariance-range energy. -/
 theorem finiteRankCovarianceResolvent_covariance_range_le
     {E H : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]

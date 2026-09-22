@@ -61,7 +61,6 @@ theorem integral_sq_initializationStandardizedOutputAmplitudeCenteredCovarianceM
           apply integral_congr_ae
           filter_upwards with z
           rw [initializationStandardizedOutputAmplitudeCenteredCovarianceMatrix_apply]
-          rfl
     _ = (2 / 9 : ℝ) * ∑ k, weight k ^ 2 :=
       initialization_standardizedOutputAmplitude_integral_sum_centered_sq_sq n r hn weight
     _ = (2 / 9 : ℝ) * ∑ k, ((n : ℝ)⁻¹ * row k i * row k j) ^ 2 := by rfl
@@ -99,9 +98,6 @@ theorem sum_integral_sq_initializationStandardizedOutputAmplitudeCenteredCovaria
             apply Finset.sum_congr rfl
             intro i _
             rw [Finset.mul_sum]
-            apply Finset.sum_congr rfl
-            intro j _
-            rw [Finset.mul_sum]
     _ = (2 / 9 : ℝ) * ∑ k, ∑ i, ∑ j,
         ((n : ℝ)⁻¹ * row k i * row k j) ^ 2 := by
           congr 1
@@ -128,13 +124,24 @@ theorem sum_integral_sq_initializationStandardizedOutputAmplitudeCenteredCovaria
               intro j _
               ring
         _ = (n : ℝ)⁻¹ ^ 2 * (∑ i, row k i ^ 2) ^ 2 := by
-              rw [pow_two, Finset.sum_mul_sum, Finset.mul_sum]
-              apply Finset.sum_congr rfl
-              intro i _
-              rw [Finset.mul_sum]
-              apply Finset.sum_congr rfl
-              intro j _
-              ring
+              calc
+                ∑ i, ∑ j, (n : ℝ)⁻¹ ^ 2 * row k i ^ 2 * row k j ^ 2 =
+                    (∑ i, ∑ j, row k i ^ 2 * row k j ^ 2) * (n : ℝ)⁻¹ ^ 2 := by
+                      calc
+                        ∑ i, ∑ j, (n : ℝ)⁻¹ ^ 2 * row k i ^ 2 * row k j ^ 2 =
+                            ∑ i, (∑ j, row k i ^ 2 * row k j ^ 2) * (n : ℝ)⁻¹ ^ 2 := by
+                              apply Finset.sum_congr rfl
+                              intro i _
+                              rw [Finset.sum_mul]
+                              apply Finset.sum_congr rfl
+                              intro j _
+                              ring
+                        _ = (∑ i, ∑ j, row k i ^ 2 * row k j ^ 2) * (n : ℝ)⁻¹ ^ 2 := by
+                          rw [Finset.sum_mul]
+                _ = ((∑ i, row k i ^ 2) * ∑ j, row k j ^ 2) * (n : ℝ)⁻¹ ^ 2 := by
+                  rw [Fintype.sum_mul_sum]
+                _ = (n : ℝ)⁻¹ ^ 2 * (∑ i, row k i ^ 2) ^ 2 := by
+                  ring
 
 /-- Unit Euclidean mass of every frozen row gives the width-decaying
 finite-coordinate Hilbert--Schmidt second-moment bound `2 / (9 n)`. -/
@@ -154,7 +161,7 @@ theorem sum_integral_sq_initializationStandardizedOutputAmplitudeCenteredCovaria
   have hmass_nonneg (k : Fin n) : 0 ≤ ∑ i, row k i ^ 2 :=
     Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
   have hmass_sq (k : Fin n) : (∑ i, row k i ^ 2) ^ 2 ≤ 1 :=
-    (sq_le_sq₀ (hmass_nonneg k) zero_le_one).mpr (hrow k)
+    by simpa using (sq_le_sq₀ (hmass_nonneg k) zero_le_one).mpr (hrow k)
   calc
     (2 / 9 : ℝ) * ∑ k, (n : ℝ)⁻¹ ^ 2 * (∑ i, row k i ^ 2) ^ 2 ≤
         (2 / 9 : ℝ) * ∑ k, (n : ℝ)⁻¹ ^ 2 * 1 := by
@@ -165,6 +172,7 @@ theorem sum_integral_sq_initializationStandardizedOutputAmplitudeCenteredCovaria
           · norm_num
     _ = (2 / 9 : ℝ) * (n : ℝ)⁻¹ := by
       rw [Finset.sum_const, nsmul_eq_mul]
+      simp only [Finset.card_univ, Fintype.card_fin]
       field_simp
 
 /-- The squared finite-coordinate covariance entry is integrable. -/
@@ -180,7 +188,6 @@ theorem integrable_sq_initializationStandardizedOutputAmplitudeCenteredCovarianc
   apply hweight.congr
   filter_upwards with z
   rw [initializationStandardizedOutputAmplitudeCenteredCovarianceMatrix_apply]
-  rfl
 
 /-- Squared Frobenius energy of the finite-coordinate centered covariance.
 It is written as a literal finite sum, avoiding any choice of a competing
@@ -198,9 +205,9 @@ theorem integrable_initializationStandardizedOutputAmplitudeCenteredCovarianceMa
       n r d row) (initializationProbabilitySpace n r :
         Measure (InitializationCoordinate n r → ℝ)) := by
   unfold initializationStandardizedOutputAmplitudeCenteredCovarianceMatrixEnergy
-  apply Integrable.finset_sum
+  apply integrable_finsetSum Finset.univ
   intro i _
-  apply Integrable.finset_sum
+  apply integrable_finsetSum Finset.univ
   intro j _
   exact integrable_sq_initializationStandardizedOutputAmplitudeCenteredCovarianceMatrix_apply
     n r d hn row i j
@@ -212,6 +219,9 @@ theorem integral_initializationStandardizedOutputAmplitudeCenteredCovarianceMatr
       ∂(initializationProbabilitySpace n r :
         Measure (InitializationCoordinate n r → ℝ)) =
       (2 / 9 : ℝ) * ∑ k, (n : ℝ)⁻¹ ^ 2 * (∑ i, row k i ^ 2) ^ 2 := by
+  have hentry (i j : Fin d) :=
+    integrable_sq_initializationStandardizedOutputAmplitudeCenteredCovarianceMatrix_apply
+      n r d hn row i j
   calc
     ∫ z, initializationStandardizedOutputAmplitudeCenteredCovarianceMatrixEnergy n r d row z
         ∂(initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)) =
@@ -219,18 +229,28 @@ theorem integral_initializationStandardizedOutputAmplitudeCenteredCovarianceMatr
           initializationStandardizedOutputAmplitudeCenteredCovarianceMatrix n r d row z i j ^ 2
           ∂(initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)) := by
             unfold initializationStandardizedOutputAmplitudeCenteredCovarianceMatrixEnergy
-            rw [integral_finsetSum Finset.univ]
-            · apply Finset.sum_congr rfl
-              intro i _
-              rw [integral_finsetSum Finset.univ]
-              · rfl
-              · intro j _
-                exact integrable_sq_initializationStandardizedOutputAmplitudeCenteredCovarianceMatrix_apply
-                  n r d hn row i j
-            · intro i _
-              exact Integrable.finset_sum fun j _ ↦
-                integrable_sq_initializationStandardizedOutputAmplitudeCenteredCovarianceMatrix_apply
-                  n r d hn row i j
+            calc
+              ∫ z, ∑ i, ∑ j,
+                  initializationStandardizedOutputAmplitudeCenteredCovarianceMatrix n r d row z i j
+                    ^ 2
+                  ∂(initializationProbabilitySpace n r :
+                    Measure (InitializationCoordinate n r → ℝ)) =
+                  ∑ i, ∫ z, ∑ j,
+                    initializationStandardizedOutputAmplitudeCenteredCovarianceMatrix n r d row z
+                      i j ^ 2
+                    ∂(initializationProbabilitySpace n r :
+                      Measure (InitializationCoordinate n r → ℝ)) :=
+                integral_finsetSum Finset.univ fun i _ ↦
+                  integrable_finsetSum Finset.univ fun j _ ↦
+                    hentry i j
+              _ = ∑ i, ∑ j, ∫ z,
+                  initializationStandardizedOutputAmplitudeCenteredCovarianceMatrix n r d row z i j
+                    ^ 2
+                  ∂(initializationProbabilitySpace n r :
+                    Measure (InitializationCoordinate n r → ℝ)) := by
+                      apply Finset.sum_congr rfl
+                      intro i _
+                      exact integral_finsetSum Finset.univ fun j _ ↦ hentry i j
     _ = (2 / 9 : ℝ) * ∑ k, (n : ℝ)⁻¹ ^ 2 * (∑ i, row k i ^ 2) ^ 2 :=
       sum_integral_sq_initializationStandardizedOutputAmplitudeCenteredCovarianceMatrix n r d hn row
 
@@ -254,13 +274,17 @@ theorem measureReal_initializationStandardizedOutputAmplitudeCenteredCovarianceM
       integrable_initializationStandardizedOutputAmplitudeCenteredCovarianceMatrixEnergy
         n r d hn row
   have hmoment : ∫ z, energy z ∂μ ≤ (2 / 9 : ℝ) * (n : ℝ)⁻¹ := by
-    rw [show (∫ z, energy z ∂μ) = (2 / 9 : ℝ) * ∑ k,
-      (n : ℝ)⁻¹ ^ 2 * (∑ i, row k i ^ 2) ^ 2 by
-        simpa only [energy, μ] using
-          integral_initializationStandardizedOutputAmplitudeCenteredCovarianceMatrixEnergy_eq
-            n r d hn row]
-    exact sum_integral_sq_initializationStandardizedOutputAmplitudeCenteredCovarianceMatrix_le
-      n r d hn row hrow
+    calc
+      ∫ z, energy z ∂μ = (2 / 9 : ℝ) * ∑ k,
+          (n : ℝ)⁻¹ ^ 2 * (∑ i, row k i ^ 2) ^ 2 := by
+            simpa only [energy, μ] using
+              integral_initializationStandardizedOutputAmplitudeCenteredCovarianceMatrixEnergy_eq
+                n r d hn row
+      _ ≤ (2 / 9 : ℝ) * (n : ℝ)⁻¹ := by
+        rw [← sum_integral_sq_initializationStandardizedOutputAmplitudeCenteredCovarianceMatrix
+          n r d hn row]
+        exact sum_integral_sq_initializationStandardizedOutputAmplitudeCenteredCovarianceMatrix_le
+          n r d hn row hrow
   have hmarkov : radius ^ 2 * μ.real {z | radius ^ 2 ≤ energy z} ≤
       (2 / 9 : ℝ) * (n : ℝ)⁻¹ := by
     calc

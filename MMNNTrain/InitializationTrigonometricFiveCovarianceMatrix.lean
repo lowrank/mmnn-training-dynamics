@@ -73,6 +73,31 @@ theorem scaledSourceTrigonometricFiveOutputAnalysisEuclideanLinearMap_comp_adjoi
       exact congrArg ((1 / 3 : ℝ) • ·)
         (sourceTrigonometricFiveOutputAnalysisEuclideanLinearMap_comp_adjoint_eq_rowGram e)
 
+/-- The actual standardized five-test source output has the displayed row-Gram
+operator as its covariance, with no coordinate-basis specialization. -/
+theorem covariance_sourceInitialAmplitudeOutput_trigonometricFiveTests_eq_rowGram_operator
+    {n r : ℕ} (hn : n ≠ 0) (e : NonAmplitudeEnvironment n r)
+    (a b : EuclideanSpace ℝ (Fin 5)) :
+    cov[fun z ↦
+      inner ℝ a
+        (sourceInitialAmplitudeOutputFiniteTestPostcompose trigonometricFiveTests
+          (sourceInitialAmplitudeOutputL2HilbertEuclideanContinuousLinearMap e
+            (initializationStandardizedOutputAmplitudeEuclideanVector n r z))),
+      fun z ↦
+        inner ℝ b
+          (sourceInitialAmplitudeOutputFiniteTestPostcompose trigonometricFiveTests
+            (sourceInitialAmplitudeOutputL2HilbertEuclideanContinuousLinearMap e
+              (initializationStandardizedOutputAmplitudeEuclideanVector n r z)));
+      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))] =
+      inner ℝ a
+        (((1 / 3 : ℝ) • (sourceTrigonometricFiveOutputAnalysisRowGram e).toEuclideanLin) b) := by
+  have hcov := covariance_sourceInitialAmplitudeOutputFiniteTests_eq_gram
+    hn e trigonometricFiveTests a b
+  dsimp only at hcov
+  rw [← scaledSourceTrigonometricFiveOutputAnalysisEuclideanLinearMap_eq_outputFiniteTest] at hcov
+  rw [scaledSourceTrigonometricFiveOutputAnalysisEuclideanLinearMap_comp_adjoint_eq_rowGram] at hcov
+  exact hcov
+
 /-- The literal covariance of two trigonometric residual-test coordinates is
 the corresponding entry of the row Gram, with the exact factor `1 / 3`. -/
 theorem covariance_sourceInitialAmplitudeOutput_trigonometricFiveTests_eq_one_third_rowGram
