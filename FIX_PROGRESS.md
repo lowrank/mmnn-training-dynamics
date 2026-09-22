@@ -395,3 +395,16 @@ milestone should be staged.
   (4256 jobs).  This closes the fixed-test finite-dimensional determinant
   handoff only; compact chart calibration, parameter probability, and the
   stopped-dynamics/ridge analytic continuation remain open.
+
+## Compactified reference-cosine margin
+
+- Added the verified compactified-chord small-ball specialization, endpoint
+  margin, and joint compact-chart margin for the selected five-row reference
+  cosine minor.  The endpoint and environment parameters are assembled into
+  one compact continuity argument, with the determinant floor kept explicit
+  as an environmental hypothesis.
+- Direct Lean checks pass for the new modules, and the scoped Lake build of
+  `InitializationFrozenHiddenTaylorConditionalReferenceCosineFiveRowMinorJointMargin`
+  passes under Lean 4.34.0-rc2 (4095 jobs).  This closes the deterministic
+  compactness bridge; it does not supply the missing pointwise determinant
+  positivity, its probability estimate, or the stopped-dynamics continuation.
