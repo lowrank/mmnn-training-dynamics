@@ -19,6 +19,7 @@ domination uniformly on the required environment event remain analytic input.
 namespace MMNNTrain
 
 open MeasureTheory ProbabilityTheory
+open scoped ENNReal
 
 noncomputable section
 
@@ -64,8 +65,8 @@ domination step. -/
 def frozenHiddenTaylorConditionalReferenceCosineAllTests
     {n r M : ℕ} (e : NonAmplitudeEnvironment n r) :
     Fin n → Lp ℝ 2 normalizedIntervalMeasure :=
-  frozenHiddenTaylorConditionalReferenceCosineRowCombinationTests n r M e (1 :
-    Matrix (Fin n) (Fin n) ℝ)
+  frozenHiddenTaylorConditionalReferenceCosineRowCombinationTests
+    (n := n) (r := r) (M := M) e (1 : Matrix (Fin n) (Fin n) ℝ)
 
 /-- One row-combination test has the expected normalized cosine-analysis
 formula. -/
@@ -73,7 +74,8 @@ theorem sourceInitialAmplitudeOutputFiniteTestPostcompose_referenceCosineRowComb
     {m n r M : ℕ} (e : NonAmplitudeEnvironment n r)
     (P : Matrix (Fin m) (Fin n) ℝ) (f : Lp ℝ 2 normalizedIntervalMeasure) (i : Fin m) :
     RealTrigPolynomial.sourceInitialAmplitudeOutputFiniteTestPostcompose
-      (frozenHiddenTaylorConditionalReferenceCosineRowCombinationTests n r M e P) f i =
+      (frozenHiddenTaylorConditionalReferenceCosineRowCombinationTests
+        (n := n) (r := r) (M := M) e P) f i =
       (Real.sqrt (n : ℝ))⁻¹ * ∑ k, P i k *
         inner ℝ
           (outerWeightMatrixEnvironmentFrozenHiddenTaylorCosineFeatureL2 n r M
@@ -81,7 +83,7 @@ theorem sourceInitialAmplitudeOutputFiniteTestPostcompose_referenceCosineRowComb
             (initializationOuterWeightMatrix n r (nonAmplitudeEnvironmentLift n r e)) k) f := by
   unfold frozenHiddenTaylorConditionalReferenceCosineRowCombinationTests
   rw [RealTrigPolynomial.sourceInitialAmplitudeOutputFiniteTestPostcompose_apply,
-    inner_smul_left, inner_sum]
+    inner_smul_left, sum_inner]
   simp only [inner_smul_left, starRingEnd_apply, star_trivial]
 
 /-- A squared-Euclidean contraction of the row matrix proves the required
@@ -91,8 +93,10 @@ theorem frozenHiddenTaylorConditionalReferenceCosineFiniteTestDomination_of_rowC
     (P : Matrix (Fin m) (Fin n) ℝ)
     (hcontraction : ∀ a : Fin n → ℝ,
       ∑ i, (∑ k, P i k * a k) ^ 2 ≤ ∑ k, a k ^ 2) :
-    frozenHiddenTaylorConditionalReferenceCosineFiniteTestDomination n r M e
-      (frozenHiddenTaylorConditionalReferenceCosineRowCombinationTests n r M e P) := by
+    frozenHiddenTaylorConditionalReferenceCosineFiniteTestDomination
+      (n := n) (r := r) (M := M) e
+      (frozenHiddenTaylorConditionalReferenceCosineRowCombinationTests
+        (n := n) (r := r) (M := M) e P) := by
   intro f
   let a : Fin n → ℝ := fun k ↦
     inner ℝ
@@ -101,17 +105,19 @@ theorem frozenHiddenTaylorConditionalReferenceCosineFiniteTestDomination_of_rowC
         (initializationOuterWeightMatrix n r (nonAmplitudeEnvironmentLift n r e)) k) f
   have htest (i : Fin m) :
       RealTrigPolynomial.sourceInitialAmplitudeOutputFiniteTestPostcompose
-        (frozenHiddenTaylorConditionalReferenceCosineRowCombinationTests n r M e P) f i =
+        (frozenHiddenTaylorConditionalReferenceCosineRowCombinationTests
+          (n := n) (r := r) (M := M) e P) f i =
         (Real.sqrt (n : ℝ))⁻¹ * ∑ k, P i k * a k := by
     simpa only [a] using
       sourceInitialAmplitudeOutputFiniteTestPostcompose_referenceCosineRowCombination_apply
-        e P f i
+        (n := n) (r := r) (M := M) e P f i
   have hscale : ((Real.sqrt (n : ℝ))⁻¹) ^ 2 = (n : ℝ)⁻¹ := by
     rw [inv_pow, Real.sq_sqrt (Nat.cast_nonneg n)]
   rw [EuclideanSpace.real_norm_sq_eq]
   calc
     ∑ i, (RealTrigPolynomial.sourceInitialAmplitudeOutputFiniteTestPostcompose
-        (frozenHiddenTaylorConditionalReferenceCosineRowCombinationTests n r M e P) f i) ^ 2 =
+        (frozenHiddenTaylorConditionalReferenceCosineRowCombinationTests
+          (n := n) (r := r) (M := M) e P) f i) ^ 2 =
       ∑ i, ((Real.sqrt (n : ℝ))⁻¹ * ∑ k, P i k * a k) ^ 2 := by
         apply Finset.sum_congr rfl
         intro i _
@@ -139,10 +145,11 @@ theorem frozenHiddenTaylorConditionalReferenceCosine_identity_rowContraction
 analytic row-selection premise. -/
 theorem frozenHiddenTaylorConditionalReferenceCosineAllTests_domination
     {n r M : ℕ} (e : NonAmplitudeEnvironment n r) :
-    frozenHiddenTaylorConditionalReferenceCosineFiniteTestDomination n r M e
-      (frozenHiddenTaylorConditionalReferenceCosineAllTests n r M e) := by
+    frozenHiddenTaylorConditionalReferenceCosineFiniteTestDomination
+      (n := n) (r := r) (M := M) e
+      (frozenHiddenTaylorConditionalReferenceCosineAllTests (n := n) (r := r) (M := M) e) := by
   exact frozenHiddenTaylorConditionalReferenceCosineFiniteTestDomination_of_rowContraction
-    e (1 : Matrix (Fin n) (Fin n) ℝ)
+    (n := n) (r := r) (M := M) e (1 : Matrix (Fin n) (Fin n) ℝ)
     frozenHiddenTaylorConditionalReferenceCosine_identity_rowContraction
 
 /-- The literal finite-test field is continuous in the Euclidean standardized
@@ -152,7 +159,8 @@ theorem continuous_frozenHiddenTaylorConditionalResidualSectionFiniteTestField
     (target v : ℝ → ℝ) (htarget : Continuous target) (hv : Continuous v)
     (tests : Fin m → Lp ℝ 2 normalizedIntervalMeasure) :
     Continuous (fun xi : InitialAmplitudeEuclideanSpace n ↦
-      frozenHiddenTaylorConditionalResidualSectionFiniteTestField e target v htarget hv tests xi) :=
+      frozenHiddenTaylorConditionalResidualSectionFiniteTestField (M := M)
+        e target v htarget hv tests xi) :=
   by
   exact (RealTrigPolynomial.sourceInitialAmplitudeOutputFiniteTestPostcompose tests).continuous.comp
     (continuous_frozenHiddenTaylorConditionalResidualSectionL2 hn e target v htarget hv)
@@ -163,8 +171,8 @@ theorem measurableSet_frozenHiddenTaylorConditionalResidualSectionFiniteTestFiel
     (target v : ℝ → ℝ) (htarget : Continuous target) (hv : Continuous v)
     (tests : Fin m → Lp ℝ 2 normalizedIntervalMeasure) (u : ℝ) :
     MeasurableSet {xi |
-      ‖frozenHiddenTaylorConditionalResidualSectionFiniteTestField e target v htarget hv tests xi‖ ≤
-        u} :=
+      ‖frozenHiddenTaylorConditionalResidualSectionFiniteTestField (M := M)
+          e target v htarget hv tests xi‖ ≤ u} :=
   measurableSet_le
     (continuous_frozenHiddenTaylorConditionalResidualSectionFiniteTestField
       hn e target v htarget hv tests).norm.measurable
@@ -179,14 +187,14 @@ theorem measure_map_frozenHiddenTaylorConditionalResidualSectionFiniteTestField_
     (hsingular : sigma ≤ LinearMap.singularValues
       ((Real.sqrt (1 / 3 : ℝ) •
         (RealTrigPolynomial.sourceInitialAmplitudeOutputFiniteTestPostcompose tests).comp
-          (frozenHiddenTaylorConditionalResidualSectionAmplitudeLinearMap n r M e v hv))
-          .toLinearMap)
+          (frozenHiddenTaylorConditionalResidualSectionAmplitudeLinearMap
+            n r M e v hv)).toLinearMap)
         4) :
     ((initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).map
       (initializationStandardizedOutputAmplitudeEuclideanVector n r))
       {xi |
-        ‖frozenHiddenTaylorConditionalResidualSectionFiniteTestField e target v htarget hv tests
-          xi‖ ≤ u} ≤
+        ‖frozenHiddenTaylorConditionalResidualSectionFiniteTestField (M := M)
+          e target v htarget hv tests xi‖ ≤ u} ≤
       (ENNReal.ofReal ((√(2 * Real.pi) * sigma)⁻¹) * ENNReal.ofReal (2 * u)) ^ 5 := by
   rw [Measure.map_apply
     (measurable_initializationStandardizedOutputAmplitudeEuclideanVector n r)
@@ -201,13 +209,14 @@ theorem measure_map_frozenHiddenTaylorConditionalReferenceCosineEnergy_le_of_fin
     {m n r M : ℕ} (hn : n ≠ 0) (e : NonAmplitudeEnvironment n r)
     (target v : ℝ → ℝ) (htarget : Continuous target) (hv : Continuous v)
     (tests : Fin m → Lp ℝ 2 normalizedIntervalMeasure)
-    (hdomination : frozenHiddenTaylorConditionalReferenceCosineFiniteTestDomination n r M e tests)
+    (hdomination : frozenHiddenTaylorConditionalReferenceCosineFiniteTestDomination
+      (n := n) (r := r) (M := M) e tests)
     {sigma u : ℝ} (hu : 0 ≤ u) (hsigma : 0 < sigma)
     (hsingular : sigma ≤ LinearMap.singularValues
       ((Real.sqrt (1 / 3 : ℝ) •
         (RealTrigPolynomial.sourceInitialAmplitudeOutputFiniteTestPostcompose tests).comp
-          (frozenHiddenTaylorConditionalResidualSectionAmplitudeLinearMap n r M e v hv))
-          .toLinearMap)
+          (frozenHiddenTaylorConditionalResidualSectionAmplitudeLinearMap
+            n r M e v hv)).toLinearMap)
         4) :
     ((initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).map
       (initializationStandardizedOutputAmplitudeEuclideanVector n r))
@@ -229,9 +238,14 @@ theorem measure_map_frozenHiddenTaylorConditionalReferenceCosineEnergy_le_of_fin
           (frozenHiddenTaylorConditionalResidualSectionL2 n r M e xi target v htarget hv) ≤
             u ^ 2 / 3} ⊆
       {xi |
-        ‖frozenHiddenTaylorConditionalResidualSectionFiniteTestField e target v htarget hv tests
-          xi‖ ≤ u} := by
+        ‖frozenHiddenTaylorConditionalResidualSectionFiniteTestField (M := M)
+          e target v htarget hv tests xi‖ ≤ u} := by
     intro xi hxi
+    change inner ℝ
+      (frozenHiddenTaylorConditionalReferenceCosineCovariance n r M e
+        (frozenHiddenTaylorConditionalResidualSectionL2 n r M e xi target v htarget hv))
+      (frozenHiddenTaylorConditionalResidualSectionL2 n r M e xi target v htarget hv) ≤
+        u ^ 2 / 3 at hxi
     apply (sq_le_sq₀ (norm_nonneg _) hu).mp
     change ‖RealTrigPolynomial.sourceInitialAmplitudeOutputFiniteTestPostcompose tests
       (frozenHiddenTaylorConditionalResidualSectionL2 n r M e xi target v htarget hv)‖ ^ 2 ≤
@@ -253,8 +267,8 @@ theorem measure_map_frozenHiddenTaylorConditionalReferenceCosineEnergy_le_of_fin
         (frozenHiddenTaylorConditionalResidualSectionL2 n r M e xi target v htarget hv) ≤
           u ^ 2 / 3} ≤
         μ {xi |
-          ‖frozenHiddenTaylorConditionalResidualSectionFiniteTestField e target v htarget hv tests
-            xi‖ ≤ u} := measure_mono hsublevel
+          ‖frozenHiddenTaylorConditionalResidualSectionFiniteTestField (M := M)
+            e target v htarget hv tests xi‖ ≤ u} := measure_mono hsublevel
     _ ≤ _ := measure_map_frozenHiddenTaylorConditionalResidualSectionFiniteTestField_norm_le
       hn e target v htarget hv tests hsigma hsingular
 
@@ -269,14 +283,15 @@ theorem
         (initializationOuterWeightMatrix n r (nonAmplitudeEnvironmentLift n r e)))]
     (target v : ℝ → ℝ) (htarget : Continuous target) (hv : Continuous v)
     (tests : Fin m → Lp ℝ 2 normalizedIntervalMeasure)
-    (hdomination : frozenHiddenTaylorConditionalReferenceCosineFiniteTestDomination n r M e tests)
+    (hdomination : frozenHiddenTaylorConditionalReferenceCosineFiniteTestDomination
+      (n := n) (r := r) (M := M) e tests)
     {radius L q sigma u : ℝ} (hradius : 0 < radius) (hu : 0 ≤ u) (hsigma : 0 < sigma)
     (hbudget : q + radius * L ^ 2 ≤ u ^ 2 / 3)
     (hsingular : sigma ≤ LinearMap.singularValues
       ((Real.sqrt (1 / 3 : ℝ) •
         (RealTrigPolynomial.sourceInitialAmplitudeOutputFiniteTestPostcompose tests).comp
-          (frozenHiddenTaylorConditionalResidualSectionAmplitudeLinearMap n r M e v hv))
-          .toLinearMap)
+          (frozenHiddenTaylorConditionalResidualSectionAmplitudeLinearMap
+            n r M e v hv)).toLinearMap)
         4) :
     ((initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).map
       (initializationStandardizedOutputAmplitudeEuclideanVector n r))
@@ -318,7 +333,7 @@ theorem
         hn e target v htarget hv tests hdomination hu hsigma hsingular
   have hmarkov :=
     measure_frozenHiddenTaylorConditionalCoefficientEnergy_le_of_coordinateMarkov_and_norm
-      hn e target v htarget hv hradius (L := L) (u := q)
+      (M := M) hn e target v htarget hv hradius (L := L) (u := q)
   calc
     μ {xi | frozenHiddenTaylorConditionalCoefficientEnergy n r M e
       (physicalInitialAmplitudeOfEuclidean xi) target v ≤ q} ≤
@@ -336,7 +351,7 @@ theorem
         μ {xi | L < ‖frozenHiddenTaylorConditionalResidualSectionL2 n r M e xi
           target v htarget hv‖} +
         (ENNReal.ofReal ((√(2 * Real.pi) * sigma)⁻¹) * ENNReal.ofReal (2 * u)) ^ 5 :=
-      add_le_add_left (add_le_add_left hreference _) _
+      by gcongr
 
 /-- The finite-rank covariance reduction, cosine-test small ball, and the
 finite-rank residual-envelope Markov bound give a fully explicit fibre tail. -/
@@ -345,7 +360,8 @@ theorem
     {m n r M : ℕ} (hn : n ≠ 0) (e : NonAmplitudeEnvironment n r)
     (target v : ℝ → ℝ) (htarget : Continuous target) (hv : Continuous v)
     (tests : Fin m → Lp ℝ 2 normalizedIntervalMeasure)
-    (hdomination : frozenHiddenTaylorConditionalReferenceCosineFiniteTestDomination n r M e tests)
+    (hdomination : frozenHiddenTaylorConditionalReferenceCosineFiniteTestDomination
+      (n := n) (r := r) (M := M) e tests)
     {covarianceRadius sectionCap offsetCap envelopeRadius q sigma u : ℝ}
     (hcovarianceRadius : 0 < covarianceRadius) (hsectionCap : 0 ≤ sectionCap)
     (hsection : ∀ x ∈ Set.Icc (-1 : ℝ) 1, |v x| ≤ sectionCap)
@@ -356,8 +372,8 @@ theorem
     (hsingular : sigma ≤ LinearMap.singularValues
       ((Real.sqrt (1 / 3 : ℝ) •
         (RealTrigPolynomial.sourceInitialAmplitudeOutputFiniteTestPostcompose tests).comp
-          (frozenHiddenTaylorConditionalResidualSectionAmplitudeLinearMap n r M e v hv))
-          .toLinearMap)
+          (frozenHiddenTaylorConditionalResidualSectionAmplitudeLinearMap
+            n r M e v hv)).toLinearMap)
         4)
     [FiniteDimensional ℝ
       (frozenHiddenTaylorCosineFeatureSpan n r M
@@ -383,6 +399,8 @@ theorem
           ‖frozenHiddenTaylorConditionalResidualSectionL2 n r M e xi target v htarget hv‖} := by
           apply measure_mono
           intro xi hxi
+          change offsetCap + envelopeRadius <
+            ‖frozenHiddenTaylorConditionalResidualSectionL2 n r M e xi target v htarget hv‖ at hxi
           exact le_of_lt hxi
       _ ≤ ENNReal.ofReal (((1 / 3 : ℝ) * sectionCap ^ 2) / envelopeRadius ^ 2) := by
         simpa only [μ] using
@@ -403,7 +421,7 @@ theorem
     _ ≤ ENNReal.ofReal (((2 / 9 : ℝ) * (n : ℝ)⁻¹) / covarianceRadius ^ 2) +
         ENNReal.ofReal (((1 / 3 : ℝ) * sectionCap ^ 2) / envelopeRadius ^ 2) +
         (ENNReal.ofReal ((√(2 * Real.pi) * sigma)⁻¹) * ENNReal.ofReal (2 * u)) ^ 5 := by
-      exact add_le_add_right (add_le_add_left hresidual _) _
+      gcongr
 
 /-- The preceding explicit fibre tail with its zero-amplitude offset supplied
 directly by deterministic bias, target, and section bounds. -/
@@ -411,7 +429,8 @@ theorem measure_frozenConditionalEnergy_le_of_markov_finiteTests_zeroBounds
     {m n r M : ℕ} (hn : n ≠ 0) (e : NonAmplitudeEnvironment n r)
     (target v : ℝ → ℝ) (htarget : Continuous target) (hv : Continuous v)
     (tests : Fin m → Lp ℝ 2 normalizedIntervalMeasure)
-    (hdomination : frozenHiddenTaylorConditionalReferenceCosineFiniteTestDomination n r M e tests)
+    (hdomination : frozenHiddenTaylorConditionalReferenceCosineFiniteTestDomination
+      (n := n) (r := r) (M := M) e tests)
     {covarianceRadius biasCap targetCap sectionCap envelopeRadius q sigma u : ℝ}
     (hcovarianceRadius : 0 < covarianceRadius) (hbiasCap : 0 ≤ biasCap)
     (htargetCap : 0 ≤ targetCap) (hsectionCap : 0 ≤ sectionCap)
@@ -425,8 +444,8 @@ theorem measure_frozenConditionalEnergy_le_of_markov_finiteTests_zeroBounds
     (hsingular : sigma ≤ LinearMap.singularValues
       ((Real.sqrt (1 / 3 : ℝ) •
         (RealTrigPolynomial.sourceInitialAmplitudeOutputFiniteTestPostcompose tests).comp
-          (frozenHiddenTaylorConditionalResidualSectionAmplitudeLinearMap n r M e v hv))
-          .toLinearMap)
+          (frozenHiddenTaylorConditionalResidualSectionAmplitudeLinearMap
+            n r M e v hv)).toLinearMap)
         4)
     [FiniteDimensional ℝ
       (frozenHiddenTaylorCosineFeatureSpan n r M
@@ -456,7 +475,8 @@ theorem
     {radius L q sigma u : ℝ} {d : ℝ≥0∞} (hradius : 0 < radius) (hu : 0 ≤ u)
     (hsigma : 0 < sigma) (hbudget : q + radius * L ^ 2 ≤ u ^ 2 / 3)
     (hdomination : ∀ e ∈ E,
-      frozenHiddenTaylorConditionalReferenceCosineFiniteTestDomination n r M e (tests e))
+      frozenHiddenTaylorConditionalReferenceCosineFiniteTestDomination
+        (n := n) (r := r) (M := M) e (tests e))
     (henvelope : ∀ e ∈ E,
       ((initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).map
         (initializationStandardizedOutputAmplitudeEuclideanVector n r))
@@ -468,8 +488,7 @@ theorem
         (RealTrigPolynomial.sourceInitialAmplitudeOutputFiniteTestPostcompose (tests e)).comp
           (frozenHiddenTaylorConditionalResidualSectionAmplitudeLinearMap n r M e
             (nonAmplitudeEnvironmentCompactifiedChordSection n r x y e)
-            (continuous_nonAmplitudeEnvironmentCompactifiedChordSection n r x y e)))
-          .toLinearMap)
+            (continuous_nonAmplitudeEnvironmentCompactifiedChordSection n r x y e))).toLinearMap)
         4) :
     (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
       {z | compactifiedChordConditionalCoefficientEnergy n r M target x y
@@ -484,7 +503,7 @@ theorem
   let v : ℝ → ℝ := nonAmplitudeEnvironmentCompactifiedChordSection n r x y e
   have hv : Continuous v := by
     simpa only [v] using continuous_nonAmplitudeEnvironmentCompactifiedChordSection n r x y e
-  letI : FiniteDimensional ℝ
+  let : FiniteDimensional ℝ
       (frozenHiddenTaylorCosineFeatureSpan n r M
         (outerWeightMatrixEnvironmentTuple n r (nonAmplitudeEnvironmentLift n r e))
         (initializationOuterWeightMatrix n r (nonAmplitudeEnvironmentLift n r e))) :=
@@ -512,7 +531,8 @@ theorem
           hsigma hbudget (by simpa only [v] using hsingular e he)
     _ ≤ ENNReal.ofReal (((2 / 9 : ℝ) * (n : ℝ)⁻¹) / radius ^ 2) + d +
         (ENNReal.ofReal ((√(2 * Real.pi) * sigma)⁻¹) * ENNReal.ofReal (2 * u)) ^ 5 := by
-      exact add_le_add_left (add_le_add_left (by simpa only [v] using henvelope e he) _) _
+      gcongr
+      simpa only [v] using henvelope e he
 
 end
 

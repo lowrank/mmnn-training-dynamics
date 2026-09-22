@@ -671,3 +671,14 @@ milestone should be staged.
   build of `InitializationEnvironmentDependentFrozenHiddenTaylorConditionalLaw`
   passes under Lean 4.34.0-rc2 (3919 jobs).  The conditional event's global
   probability and final trajectory use remain explicit.
+
+## Conditional reference-cosine small-ball repair
+
+- Repaired the conditional reference-cosine small-ball transport and its
+  measurable finite-test event interface.  The Gaussian small-ball estimate
+  now composes with the corrected frozen conditional covariance objects.
+- Direct Lean checking and the scoped Lake build of
+  `InitializationFrozenHiddenTaylorConditionalReferenceCosineSmallBall`
+  pass under Lean 4.34.0-rc2 (4046 jobs).  This remains a conditional
+  small-ball estimate; the global determinant-tail and stopped certificate are
+  not asserted here.
