@@ -519,3 +519,14 @@ milestone should be staged.
   `FiniteIndependentAmplificationDecay` pass under Lean 4.34.0-rc2 (2948
   jobs).  This is a standard finite probability lemma and introduces no new
   analytic assumption.
+
+## Stopped-horizon asymptotic ledger
+
+- Added the explicit horizon-budget asymptotics connecting the selected
+  logarithmic exponents to the manuscript's fixed polynomial-in-log horizon.
+  The existing exponent and horizon comparison lemmas are now exposed through
+  one checked initialization-facing target.
+- Direct Lean checking and the scoped Lake build of
+  `InitializationHorizonBudgetAsymptotics` pass under Lean 4.34.0-rc2 (3885
+  jobs).  This closes scalar horizon algebra only; it does not construct the
+  common good event or prove its stopped-trajectory conditions.
