@@ -156,6 +156,24 @@ theorem abs_third_inner_two_contractions_sub_le
     _ ≤ 2 * delta / 3 + eta / 3 := add_le_add houter hmiddle'
     _ = (2 * delta + eta) / 3 := by ring
 
+/-- Family form of `abs_third_inner_two_contractions_sub_le`, ready for the
+five-by-five adapted Gram matrix. -/
+theorem abs_third_inner_two_contractions_family_sub_le
+    {E ι : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    (K K' : E →L[ℝ] E) (hK : ‖K‖ ≤ 1)
+    (a a' : ι → E) {delta eta : ℝ} (hdelta : 0 ≤ delta)
+    (ha : ∀ i, ‖a i‖ ≤ 1) (ha' : ∀ i, ‖a' i‖ ≤ 1)
+    (haa' : ∀ i, ‖a i - a' i‖ ≤ delta)
+    (hmiddle : ∀ i j,
+      |inner ℝ (K (a' i)) (a' j) - inner ℝ (K' (a' i)) (a' j)| ≤ eta)
+    (i j : ι) :
+    |(1 / 3 : ℝ) * inner ℝ (K (a i)) (a j) -
+        (1 / 3 : ℝ) * inner ℝ (K' (a' i)) (a' j)| ≤
+      (2 * delta + eta) / 3 :=
+  abs_third_inner_two_contractions_sub_le K K' hK
+    (a i) (a' i) (a j) (a' j) hdelta (ha i) (ha' j)
+    (haa' i) (haa' j) (hmiddle i j)
+
 end
 
 end MMNNTrain
