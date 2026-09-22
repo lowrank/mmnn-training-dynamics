@@ -900,3 +900,19 @@ milestone should be staged.
   paper-horizon capture and exponential-bound lemmas; direct Lean verification
   and the scoped OLean build of `InitializedStoppedRegionCertificate` pass
   (3708 jobs).
+
+## Joint frozen-covariance/reference determinant splice
+
+- Added `InitializationFrozenHiddenTaylorFiberGaussianChordReferenceJointDeterminantTail.lean`.
+- The new event intersects the simultaneous literal sine/cosine covariance
+  Hoeffding event with the factorial/Taylor Gaussian-chord reference event.
+- Its main theorem supplies one positive entrywise neighbourhood, lower-bounds
+  both scaled five-test determinants by half of the positive reference
+  determinant, and carries the exact sum of the two existing failure charges.
+- Verification under Lean 4.34.0-rc2 passed for the new module and the edited
+  aggregate root (`lake build MMNNTrain.lean:olean`).
+
+This is the finite-dimensional determinant handoff.  It remains conditional on
+the positive population reference determinant and the displayed Taylor/profile
+budgets; it does not assert the missing width-uniform margin or the stopped
+trajectory certificate.

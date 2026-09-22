@@ -16989,3 +16989,21 @@ aggregate import now passes `lake build MMNNTrain` (4685 jobs) and a direct
 interface alignment only; the quantitative adaptive tail, global common-event
 probability, and unconditional stopped-trajectory certificate remain the
 completion boundary described above.
+
+### Verified joint covariance/reference determinant handoff (2026-09-22)
+
+`InitializationFrozenHiddenTaylorFiberGaussianChordReferenceJointDeterminantTail.lean`
+now intersects the simultaneous literal sine/cosine finite-test covariance
+event with the factorial/Taylor Gaussian-chord reference event.  The exported
+existential theorem returns one positive entrywise neighbourhood, lower-bounds
+both scaled five-test determinants by half of the positive population
+reference determinant on that joint event, and carries the exact sum of the
+existing Hoeffding and reference-tail failure charges.  It uses only the
+standard union bound; no independence is assumed.
+
+The new module and the edited aggregate root pass Lean 4.34.0-rc2 scoped
+verification (`lake env lean` on the module and `lake build MMNNTrain.lean:olean`).
+This closes the finite-dimensional determinant handoff only.  The positive
+population determinant/margin, width-uniform quantitative charge, adaptive
+ridge tail, and stopped-trajectory certificate remain explicit completion
+obligations.
