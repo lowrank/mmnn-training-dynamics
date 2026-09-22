@@ -25,6 +25,11 @@ noncomputable def initializationPostKickStrictReferenceCondition_of_fullEntryTai
     (shell : Set (InitializationCoordinate n r → ℝ))
     (dimensionBound fullRadius complementRadius : ℝ)
     (hfullEntry : ∀ z, z ∈ shell → z ∈ fullEntryEvent n r B A W H)
+    (hhigh : ∀ z, z ∈ shell →
+      ‖sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap
+        (nonAmplitudeEnvironmentTuple n r z)
+        (initializationActualStrictEnvironmentHigh (n := n) (r := r) M tau z).2‖ ≤
+        fullRadius + complementRadius)
     (hfullTail : ∀ z, z ∈ shell →
       z ∉ initializationSourceInitialAmplitudeOutputL2NormTailEvent n r fullRadius)
     (hcomplementTail : ∀ z, z ∈ shell →
@@ -46,7 +51,7 @@ noncomputable def initializationPostKickStrictReferenceCondition_of_fullEntryTai
     dimensionBound fullRadius complementRadius
     (mul_nonneg (Nat.cast_nonneg r) hW)
     (fun z hz ↦ target.norm_initialResidualOffsetL2_le_fullEntry B A W H z (hfullEntry z hz))
-    hfullTail hcomplementTail
+    hhigh hfullTail hcomplementTail
     (fun z hz k ↦ by
       calc
         (∑ i, |(decodeInitialization z).1.outerWeight k i|) ≤ ∑ _i : Fin r, W := by

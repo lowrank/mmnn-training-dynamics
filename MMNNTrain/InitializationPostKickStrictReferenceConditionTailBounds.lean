@@ -25,6 +25,11 @@ noncomputable def initializationPostFirstKickStrictReferenceConditionOfCandidate
     (hresidual : ∀ z, z ∈ shell →
       ‖initialResidualOffsetL2 (nonAmplitudeEnvironmentTuple n r z) target.eval
         target.continuous_eval‖ ≤ D)
+    (hhigh : ∀ z, z ∈ shell →
+      ‖sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap
+        (nonAmplitudeEnvironmentTuple n r z)
+        (initializationActualStrictEnvironmentHigh (n := n) (r := r) M tau z).2‖ ≤
+        fullRadius + complementRadius)
     (hfullTail : ∀ z, z ∈ shell →
       z ∉ initializationSourceInitialAmplitudeOutputL2NormTailEvent n r fullRadius)
     (hcomplementTail : ∀ z, z ∈ shell →
@@ -44,9 +49,7 @@ noncomputable def initializationPostFirstKickStrictReferenceConditionOfCandidate
   initializationPostFirstKickStrictReferenceConditionOfCandidate_of_sourceL2Bounds
     target hn tau expansion mu hmu shell D (fullRadius + complementRadius) complementRadius L
     dimensionBound hL hresidual
-    (fun z hz ↦
-      (norm_sourceInitialAmplitude_actualStrictHigh_lt_add_of_not_tails
-        tau fullRadius complementRadius z (hfullTail z hz) (hcomplementTail z hz)).le)
+    hhigh
     (fun z hz ↦ by
       have htail := hcomplementTail z hz
       change ¬ complementRadius ≤ ‖sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap

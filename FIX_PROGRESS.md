@@ -749,3 +749,14 @@ milestone should be staged.
   build of `InitializationPostKickStrictReferenceCertificateNormalized` passes
   under Lean 4.34.0-rc2 (4264 jobs).  The effective-dimension and
   trajectory-tail hypotheses remain explicit.
+
+## Strict-reference condition tail bounds
+
+- Repaired the full-entry candidate, full-entry tail bounds, strict-reference
+  condition tail bounds, and strict score-covariance interfaces.  The
+  normalized certificate now receives consistent ordinary-entry and
+  strict-complement tail parameters.
+- Direct Lean checks pass for all four changed modules, and the scoped Lake
+  build of `InitializationPostKickStrictReferenceConditionFullEntryTailBounds`
+  passes under Lean 4.34.0-rc2 (4172 jobs).  The resulting shell probability
+  ledger remains conditional on the displayed tail hypotheses.

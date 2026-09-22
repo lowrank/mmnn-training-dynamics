@@ -48,7 +48,7 @@ theorem initializationPostKickCovariance_etaKick_sub_frozenHigh_le_of_sourceL2_b
     dsimp only [hiddenError]
     positivity
   apply initializationPostKickCovariance_sub_frozenHigh_le_of_uniform_hiddenDifference
-    target hn (etaKick n r expansion) z high L hiddenError hL hhiddenError hrow
+    target hn (etaKick n r expansion) z high L hiddenError hhiddenError hrow
   intro i x
   dsimp only [high, hiddenError]
   simpa only [initializationPostFirstKickStrictFrozenHighParameters] using
