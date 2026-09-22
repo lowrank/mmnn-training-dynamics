@@ -2423,3 +2423,22 @@ passes for the changed certificate dependency (`4584/4584`) and root import
   applied to them directly.  The remaining proof must use direct concentration
   for the triple statistic (or a mathematically justified decoupling), plus
   the deterministic identification with the finite triple-kernel matrix.
+
+## Verified finite triple-kernel convergence and sensitivity (2026-09-22)
+
+- Proved that the deterministic diagonal-width three-kernel product converges
+  in `L1`, and transferred this to every entry of the finite five-test matrix
+  with the explicit bound `4 * E_t` for compact sections of norm at most one.
+- Identified the four-variable conditional fibre mean with the deterministic
+  finite `K M_v K M_v K` matrix.  The initialized-amplitude normalization is
+  exactly `1/3` at matrix level and `(1/3)^5` at determinant level.
+- Proved the generic one-row replacement estimate `6 * C / m` for a bounded
+  normalized ordered degree-three statistic; repeated row indices are covered
+  by the same three-slot telescoping bound.
+- Each changed source file passed targeted Lean 4.34.0-rc2 verification and
+  contains no `sorry` or `admit`; no whole-project build was run.
+- The unconditional bridge still requires either a concentration theorem for
+  the dependent degree-three statistic or, preferably if shorter, the
+  manuscript's Hilbert--Schmidt/operator convergence of the empirical sine and
+  cosine covariance operators.  A fixed-test Hoeffding theorem alone is not
+  sufficient because the adapted tests use the same sampled rows.
