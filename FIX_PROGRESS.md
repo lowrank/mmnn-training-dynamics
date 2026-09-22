@@ -475,3 +475,14 @@ milestone should be staged.
   `InitializationReferenceCosineTwoCompactAnchorBlocksTail` passes under Lean
   4.34.0-rc2 (4140 jobs).  The compact set's initialization mass and a
   width-uniform quantitative charge are still not established.
+
+## Anchor determinant energy-tail splice
+
+- Added the compactified energy-tail adapter from an anchor determinant floor.
+  The deterministic energy ledger now combines the adaptive five-row minor
+  complement with the bias, envelope, covariance, and Gaussian small-ball
+  charges without adding a redundant complementary-row tail.
+- Direct Lean checks pass for the residual-amplitude upper-tail dependency and
+  `InitializationReferenceCosineAnchorDeterminantEnergyTail`; the scoped Lake
+  build of the final target passes under Lean 4.34.0-rc2 (4124 jobs).  The
+  anchor margin event and all scalar budget hypotheses remain explicit.
