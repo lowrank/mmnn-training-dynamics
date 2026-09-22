@@ -32,12 +32,32 @@ theorem outerWeightStarProjectionMatrix_mulVec (r : ℕ)
         (outerWeightTangentialProjection r V ((EuclideanSpace.equiv (Fin r) ℝ).symm row)) := by
   simp [outerWeightStarProjectionMatrix]
 
+/- The coordinate formula above is often consumed in the opposite direction:
+the projected Euclidean row is the inverse-coordinate image of the finite
+matrix multiplication.  Keeping this bridge named avoids repeating the
+equivalence bookkeeping in conditional-kernel applications. -/
+theorem outerWeightTangentialProjection_eq_equiv_symm_mulVec (r : ℕ)
+    (V : Submodule ℝ (OuterWeightRowEuclideanSpace r)) (row : Fin r → ℝ) :
+    outerWeightTangentialProjection r V ((EuclideanSpace.equiv (Fin r) ℝ).symm row) =
+      (EuclideanSpace.equiv (Fin r) ℝ).symm
+        ((outerWeightStarProjectionMatrix r V).mulVec row) := by
+  rw [outerWeightStarProjectionMatrix_mulVec]
+  exact (EuclideanSpace.equiv (Fin r) ℝ).symm_apply_apply _
+
 theorem outerWeightNormalProjectionMatrix_mulVec (r : ℕ)
     (V : Submodule ℝ (OuterWeightRowEuclideanSpace r)) (row : Fin r → ℝ) :
     (outerWeightNormalProjectionMatrix r V).mulVec row =
       (EuclideanSpace.equiv (Fin r) ℝ)
         (outerWeightNormalProjection r V ((EuclideanSpace.equiv (Fin r) ℝ).symm row)) := by
   simp [outerWeightNormalProjectionMatrix]
+
+theorem outerWeightNormalProjection_eq_equiv_symm_mulVec (r : ℕ)
+    (V : Submodule ℝ (OuterWeightRowEuclideanSpace r)) (row : Fin r → ℝ) :
+    outerWeightNormalProjection r V ((EuclideanSpace.equiv (Fin r) ℝ).symm row) =
+      (EuclideanSpace.equiv (Fin r) ℝ).symm
+        ((outerWeightNormalProjectionMatrix r V).mulVec row) := by
+  rw [outerWeightNormalProjectionMatrix_mulVec]
+  exact (EuclideanSpace.equiv (Fin r) ℝ).symm_apply_apply _
 
 theorem outerWeightNormalProjection_eq_sub (r : ℕ)
     (V : Submodule ℝ (OuterWeightRowEuclideanSpace r))
