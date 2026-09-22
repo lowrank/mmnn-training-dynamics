@@ -152,6 +152,90 @@ theorem initializationPostKickStrictReferenceHilbertDeterminantHighShellCanonica
   have h6 := add_nonneg h5 hentry_markov
   exact add_nonneg h6 hdet_tail
 
+/-- The named charge is bounded by the sum of independently calibrated
+component budgets.  Keeping the eight components explicit makes the later
+logarithmic calibration compositional rather than another expanded union
+bound proof. -/
+theorem initializationPostKickStrictReferenceHilbertDeterminantHighShellCanonicalFailureCharge_le_of_component_bounds
+    (target : RealTrigPolynomial) (m s N : ℕ)
+    (B A W H delta amplitudeCap residualFloor sigma rowTail eta tau epsilon sourceD tailD : ℝ)
+    (qfull qrow qsmall qamplitude qsource qcomplement qentry qdet : ℝ)
+    (hfull : fullEntryGaussianFailureBudget (2 + m) (1 + s) B A W H ≤ qfull)
+    (hrow : rowTail ≤ qrow)
+    (hsmall :
+      ((ENNReal.ofReal ((√(2 * Real.pi) * sigma)⁻¹) *
+        ENNReal.ofReal (2 * residualFloor)) ^ 5).toReal ≤ qsmall)
+    (hamplitude :
+      ∑ _k : Fin (2 + m), 2 * Real.exp (-amplitudeCap ^ 2 / (2 * (1 / 3 : ℝ))) ≤
+        qamplitude)
+    (hsource : logarithmicTailTolerance (2 + m) sourceD ≤ qsource)
+    (hcomplement : 2 * delta + logarithmicTailTolerance (2 + m) tailD ≤ qcomplement)
+    (hentry : fullEntryGaussianFailureBudget (2 + m) (1 + s) B A W H +
+      (1 / 3 : ℝ) *
+        (Real.sqrt (1 + ((1 + s : ℕ) : ℝ) * W ^ 2) *
+          Real.sqrt ((2 + m : ℕ) : ℝ)) ^ 2 /
+        sourceOutputMarkovRadius (2 + m) sourceD ^ 2 ≤ qentry)
+    (hdet :
+      8 * Real.exp (-epsilon ^ 2 /
+        (2 * ∑ _q : Fin (2 + m), boundedIntervalSubgaussianVariance
+          (-target.outerFeatureMatrixFiberTargetBasisTestGramEntryEnvelope (2 + m))
+          (target.outerFeatureMatrixFiberTargetBasisTestGramEntryEnvelope (2 + m)))) +
+        (((N + 1 : ℕ) : ℝ) ^ 2 *
+          initializationOuterFeatureMatrixFiberGaussianChordRelativeBandReferenceTailRankCharge
+            (2 + m) (1 + s) delta eta +
+          2 * ((1 + s : ℕ) : ℝ) * ((2 + m : ℕ) : ℝ) *
+            Real.exp (-(3 * tau / 2))) ≤ qdet) :
+    initializationPostKickStrictReferenceHilbertDeterminantHighShellCanonicalFailureCharge
+      target m s N B A W H delta amplitudeCap residualFloor sigma rowTail eta tau epsilon
+        sourceD tailD ≤
+      qfull + qrow + qsmall + qamplitude + qsource + qcomplement + qentry + qdet := by
+  unfold initializationPostKickStrictReferenceHilbertDeterminantHighShellCanonicalFailureCharge
+  linarith
+
+/-- Equal allocation of a common budget to the eight charge components gives
+the corresponding bound on the complete synchronized failure charge. -/
+theorem initializationPostKickStrictReferenceHilbertDeterminantHighShellCanonicalFailureCharge_le_of_equal_component_budget
+    (target : RealTrigPolynomial) (m s N : ℕ)
+    (B A W H delta amplitudeCap residualFloor sigma rowTail eta tau epsilon sourceD tailD q : ℝ)
+    (hfull : fullEntryGaussianFailureBudget (2 + m) (1 + s) B A W H ≤ q / 8)
+    (hrow : rowTail ≤ q / 8)
+    (hsmall :
+      ((ENNReal.ofReal ((√(2 * Real.pi) * sigma)⁻¹) *
+        ENNReal.ofReal (2 * residualFloor)) ^ 5).toReal ≤ q / 8)
+    (hamplitude :
+      ∑ _k : Fin (2 + m), 2 * Real.exp (-amplitudeCap ^ 2 / (2 * (1 / 3 : ℝ))) ≤ q / 8)
+    (hsource : logarithmicTailTolerance (2 + m) sourceD ≤ q / 8)
+    (hcomplement : 2 * delta + logarithmicTailTolerance (2 + m) tailD ≤ q / 8)
+    (hentry : fullEntryGaussianFailureBudget (2 + m) (1 + s) B A W H +
+      (1 / 3 : ℝ) *
+        (Real.sqrt (1 + ((1 + s : ℕ) : ℝ) * W ^ 2) *
+          Real.sqrt ((2 + m : ℕ) : ℝ)) ^ 2 /
+        sourceOutputMarkovRadius (2 + m) sourceD ^ 2 ≤ q / 8)
+    (hdet :
+      8 * Real.exp (-epsilon ^ 2 /
+        (2 * ∑ _q : Fin (2 + m), boundedIntervalSubgaussianVariance
+          (-target.outerFeatureMatrixFiberTargetBasisTestGramEntryEnvelope (2 + m))
+          (target.outerFeatureMatrixFiberTargetBasisTestGramEntryEnvelope (2 + m)))) +
+        (((N + 1 : ℕ) : ℝ) ^ 2 *
+          initializationOuterFeatureMatrixFiberGaussianChordRelativeBandReferenceTailRankCharge
+            (2 + m) (1 + s) delta eta +
+          2 * ((1 + s : ℕ) : ℝ) * ((2 + m : ℕ) : ℝ) *
+            Real.exp (-(3 * tau / 2))) ≤ q / 8) :
+    initializationPostKickStrictReferenceHilbertDeterminantHighShellCanonicalFailureCharge
+      target m s N B A W H delta amplitudeCap residualFloor sigma rowTail eta tau epsilon
+        sourceD tailD ≤ q := by
+  have hbound :=
+    initializationPostKickStrictReferenceHilbertDeterminantHighShellCanonicalFailureCharge_le_of_component_bounds
+      target m s N B A W H delta amplitudeCap residualFloor sigma rowTail eta tau epsilon sourceD tailD
+      (q / 8) (q / 8) (q / 8) (q / 8) (q / 8) (q / 8) (q / 8) (q / 8)
+      hfull hrow hsmall hamplitude hsource hcomplement hentry hdet
+  calc
+    initializationPostKickStrictReferenceHilbertDeterminantHighShellCanonicalFailureCharge
+        target m s N B A W H delta amplitudeCap residualFloor sigma rowTail eta tau epsilon
+          sourceD tailD ≤
+        q / 8 + q / 8 + q / 8 + q / 8 + q / 8 + q / 8 + q / 8 + q / 8 := hbound
+    _ = q := by ring
+
 /-- The trigonometric-five residual-shell tail, full-entry charge, and source
 tail charges give the centered-energy synchronized high-shell probability.
 The projected-high failure is generated internally from the row-Gram tail. -/

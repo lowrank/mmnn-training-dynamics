@@ -17353,3 +17353,10 @@ finite-horizon scalar conditions with any verified event probability lower
 bound and transfers that bound to the literal initialized paper-horizon hitting
 event. The remaining work is quantitative calibration of the named failure
 charge and the displayed scalar conditions.
+
+### Componentwise canonical-charge calibration
+
+The named failure charge now has a checked eight-component upper-bound
+interface and an equal-share `q / 8` specialization. This isolates the
+remaining quantitative work to the individual full-entry, row, small-ball,
+amplitude, source, complement, entry-Markov, and determinant estimates.

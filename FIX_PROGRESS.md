@@ -1314,3 +1314,15 @@ passes for the changed certificate dependency (`4584/4584`) and root import
 - Changed-file verification passes under Lean 4.34.0-rc2:
   `lake build MMNNTrain.InitializationPostKickStrictReferenceHilbertDeterminantHighShellCanonicalHitting`
   (`4583/4583` jobs).
+
+## Verified componentwise canonical-charge calibration interface (2026-09-22)
+
+- Added a reusable bound reducing the named synchronized failure charge to
+  eight independent component budgets.
+- Added the equal-share specialization: if every component is at most `q / 8`,
+  the complete charge is at most `q`.
+- These are calibration interfaces; actual logarithmic choices still need to
+  discharge the eight component inequalities.
+- Changed-file verification passes under Lean 4.34.0-rc2:
+  `lake build MMNNTrain.InitializationPostKickStrictReferenceHilbertDeterminantHighShellTrigonometricProbability`
+  (`4596/4596` jobs).
