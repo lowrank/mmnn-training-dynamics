@@ -383,3 +383,15 @@ milestone should be staged.
   its calibrated ENNReal ledger interface; it still does not choose the
   manuscript's asymptotic failure budget or establish the compact determinant
   margin.
+
+## Frozen five-test determinant handoff
+
+- Repaired `InitializationFrozenHiddenTaylorFiberGaussianChordReferenceDeterminant`.
+  The determinant-stability bridge now propagates the nonnegativity of the
+  deviation and mesh tolerance required by the reference-tail finite-matrix
+  bounds, and applies one common positive entrywise radius to the sine and
+  cosine covariance matrices.
+- Direct Lean checking and the scoped Lake build pass under Lean 4.34.0-rc2
+  (4256 jobs).  This closes the fixed-test finite-dimensional determinant
+  handoff only; compact chart calibration, parameter probability, and the
+  stopped-dynamics/ridge analytic continuation remain open.
