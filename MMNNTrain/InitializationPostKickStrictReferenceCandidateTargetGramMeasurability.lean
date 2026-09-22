@@ -1,4 +1,6 @@
 import MMNNTrain.InitializationPostKickStrictReferenceCandidateTargetGram
+import MMNNTrain.InitializationActualStrictReferenceConditional
+import MMNNTrain.InitializationFrozenHighScalarContinuity
 
 /-!
 Measurability of the literal frozen-high target determinant.
@@ -19,15 +21,13 @@ noncomputable section
 
 namespace RealTrigPolynomial
 
-private theorem continuous_initializationPostFirstKickStrictReferenceCandidate_adjoint_apply
+private theorem continuous_initializationPostFirstKickStrictReferenceCandidate_adjoint_coordinate
     (target : RealTrigPolynomial) {n r : ℕ} (eta : ℝ)
-    (f : Lp ℝ 2 normalizedIntervalMeasure) :
+    (f : Lp ℝ 2 normalizedIntervalMeasure) (k : Fin n) :
     Continuous (fun eh : NonAmplitudeEnvironment n r × InitialAmplitudeEuclideanSpace n ↦
       ContinuousLinearMap.adjoint
         (initializationPostFirstKickStrictReferenceCandidateFeatureMap target eta eh.1 eh.2)
-        f) := by
-  apply continuous_pi
-  intro k
+        f k) := by
   have hcoordinate :
       (fun eh : NonAmplitudeEnvironment n r × InitialAmplitudeEuclideanSpace n ↦
         ContinuousLinearMap.adjoint
@@ -71,11 +71,12 @@ theorem continuous_initializationPostFirstKickStrictReferenceCandidateTargetGram
       (ContinuousLinearMap.adjoint
         (initializationPostFirstKickStrictReferenceCandidateFeatureMap target eta eh.1 eh.2)
         (target.centeredTargetL2Basis j)))
-  exact
-    (continuous_initializationPostFirstKickStrictReferenceCandidate_adjoint_apply
-      target eta (target.centeredTargetL2Basis i)).inner
-      (continuous_initializationPostFirstKickStrictReferenceCandidate_adjoint_apply
-        target eta (target.centeredTargetL2Basis j))
+  simp only [PiLp.inner_apply, Real.inner_apply]
+  exact continuous_finsetSum Finset.univ fun k _ ↦
+    (continuous_initializationPostFirstKickStrictReferenceCandidate_adjoint_coordinate
+      target eta (target.centeredTargetL2Basis i) k).mul
+      (continuous_initializationPostFirstKickStrictReferenceCandidate_adjoint_coordinate
+        target eta (target.centeredTargetL2Basis j) k)
 
 /-- The frozen-high candidate target determinant is continuous, hence Borel,
 in the exposed environment/high pair. -/
@@ -97,26 +98,25 @@ def candidateTargetGramDetLowerEvent
 theorem measurableSet_candidateTargetGramDetLowerEvent
     (target : RealTrigPolynomial) {n r : ℕ} (eta d : ℝ) :
     MeasurableSet
-      (target.candidateTargetGramDetLowerEvent eta d) := by
+      (target.candidateTargetGramDetLowerEvent (n := n) (r := r) eta d) := by
   change MeasurableSet ((fun eh : NonAmplitudeEnvironment n r × InitialAmplitudeEuclideanSpace n ↦
     (target.initializationPostFirstKickStrictReferenceCandidateTargetGram eta eh.1 eh.2).det) ⁻¹'
       Ici d)
-  exact
-    (target.continuous_initializationPostFirstKickStrictReferenceCandidateTargetGram_det eta)
-      .measurable measurableSet_Ici
+  exact measurableSet_Ici.preimage
+    (target.continuous_initializationPostFirstKickStrictReferenceCandidateTargetGram_det eta).measurable
 
 /-- The initialized lift of the frozen-high target determinant lower event. -/
 def candidateTargetGramDetLowerInitializationEvent
     (target : RealTrigPolynomial) {n r : ℕ} (M : ℕ) (tau eta d : ℝ) :
     Set (InitializationCoordinate n r → ℝ) :=
   (initializationActualStrictEnvironmentHigh (n := n) (r := r) M tau) ⁻¹'
-    target.candidateTargetGramDetLowerEvent eta d
+    target.candidateTargetGramDetLowerEvent (n := n) (r := r) eta d
 
 /-- The literal initialized frozen-high target determinant event is Borel. -/
 theorem measurableSet_candidateTargetGramDetLowerInitializationEvent
     (target : RealTrigPolynomial) {n r : ℕ} (M : ℕ) (tau eta d : ℝ) :
     MeasurableSet
-      (target.candidateTargetGramDetLowerInitializationEvent M tau eta d) := by
+      (target.candidateTargetGramDetLowerInitializationEvent (n := n) (r := r) M tau eta d) := by
   unfold candidateTargetGramDetLowerInitializationEvent
   apply MeasurableSet.preimage
   · exact

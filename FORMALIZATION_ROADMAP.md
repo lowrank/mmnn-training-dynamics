@@ -17527,3 +17527,16 @@ edited target passes direct Lean 4.34.0-rc2 checking and a targeted
 `4106/4106` Lake build. This is a kernel/elaboration repair only; the
 finite-covariance theorem's analytic inputs and the later uniform
 fifth-singular-value calibration remain explicit.
+
+### Verified full-entry row-envelope and candidate-Gram measurability repairs (2026-09-22)
+
+The literal full-entry coordinate cap now yields the finite row envelope
+`(r : ℝ) * W`, and the strict-reference covariance lower-bound transport has a
+specialized theorem consuming that envelope.  Separately, the frozen-high
+candidate target Gram measurability module now proves joint continuity through
+finite `PiLp` coordinates and the initialized determinant event is measurable.
+The edited targets pass changed-file verification, including targeted Lake
+builds of `4206/4206` and `3964/3964`.  These repairs remove interface and
+kernel/elaboration blockers; the scale-sensitive covariance comparison,
+candidate-ball transport, and unconditional main theorem remain analytic
+obligations.

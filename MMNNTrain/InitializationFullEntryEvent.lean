@@ -88,6 +88,19 @@ theorem fullEntryEvent_decoded_outerWeight_bounds
   exact (show z ∈ basicEntryEvent n r B A W ∩ allUniformFixedBlockEvent n r from
     fullEntryEvent_mem_basicEntryUniformSupportEvent B A W H z hz).1
 
+/-- The coordinatewise outer-weight cap gives the canonical finite-row
+`\ell^1` envelope used by the first-kick covariance transport. -/
+theorem fullEntryEvent_decoded_outerWeight_row_sum_le
+    {n r : ℕ} (B A W H : ℝ) (z : InitializationCoordinate n r → ℝ)
+    (hz : z ∈ fullEntryEvent n r B A W H) (k : Fin n) :
+    ∑ i, |(decodeInitialization z).1.outerWeight k i| ≤ (r : ℝ) * W := by
+  calc
+    ∑ i, |(decodeInitialization z).1.outerWeight k i| ≤ ∑ _i : Fin r, W := by
+      apply Finset.sum_le_sum
+      intro i _
+      exact fullEntryEvent_decoded_outerWeight_bounds B A W H z hz k i
+    _ = (r : ℝ) * W := by simp
+
 /-- The full entry event retains the basic output-bias and output-amplitude
 coordinate bounds. -/
 theorem fullEntryEvent_decoded_outputBlock_bounds

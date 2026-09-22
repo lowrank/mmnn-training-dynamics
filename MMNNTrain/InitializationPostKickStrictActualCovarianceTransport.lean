@@ -1,4 +1,5 @@
 import MMNNTrain.InitializationActualTargetGramNonAmplitudeInvariance
+import MMNNTrain.InitializationFullEntryEvent
 import MMNNTrain.InitializationPostKickStrictReferenceCandidateKickTransport
 import MMNNTrain.InitializationPostKickStrictScoreCovariance
 
@@ -64,6 +65,39 @@ theorem initializationPostKickCovariance_lower_on_target_of_referenceDet_event_a
   · exact hfrozen
   · rw [norm_sub_rev]
     exact hcomparison
+
+/-- The full-entry coordinate cap supplies the row envelope required by the
+previous covariance transport theorem.  This specialization exposes the
+literal `(r : ℝ) * W` choice and removes one repeated interface premise. -/
+theorem initializationPostKickCovariance_lower_on_target_of_referenceDet_event_and_fullEntry
+    (target : RealTrigPolynomial) {n r M : ℕ} (hn : n ≠ 0)
+    (tau expansion : ℝ) (z : InitializationCoordinate n r → ℝ)
+    (D highBound E B A W H : ℝ) {d : ℝ} (hd : 0 ≤ d)
+    (hdet : z ∈ initializationOuterFeatureMatrixFiberTargetBasisTestReferenceDetLowerEvent
+      target n r d)
+    (hfull : z ∈ fullEntryEvent n r B A W H)
+    (hD : ‖initialResidualOffsetL2 (nonAmplitudeEnvironmentTuple n r z) target.eval
+      target.continuous_eval‖ ≤ D)
+    (hhigh : ‖sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap
+      (nonAmplitudeEnvironmentTuple n r z)
+      (initializationActualStrictEnvironmentHigh (n := n) (r := r) M tau z).2‖ ≤ highBound)
+    (hE : ‖sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap
+      (nonAmplitudeEnvironmentTuple n r z)
+      (initializationActualStrictComplement (n := n) (r := r) M tau z)‖ ≤ E)
+    (hW : 0 ≤ W)
+    (f : Lp ℝ 2 normalizedIntervalMeasure) (hf : f ∈ target.targetL2Subspace) :
+    (d / ((1 + target.centeredTargetL2Energy) * max 1 target.centeredTargetL2Energy) -
+        2 * (((r : ℝ) * W) *
+          (Real.sqrt (r : ℝ) * |expansion| * (2 * highBound * (D + highBound)))) -
+        2 * (((r : ℝ) * W) *
+          (Real.sqrt (r : ℝ) * |expansion| * (2 * E * (D + 2 * highBound + E))))) *
+        ‖f‖ ^ 2 ≤
+      inner ℝ (initializationPostFirstKickOutputFeatureCovariance target
+        (etaKick n r expansion) z f) f := by
+  exact initializationPostKickCovariance_lower_on_target_of_referenceDet_event_and_sourceL2
+    target hn tau expansion z D highBound E ((r : ℝ) * W) hd hdet hD hhigh hE
+    (mul_nonneg (Nat.cast_nonneg _) hW)
+    (fun k ↦ fullEntryEvent_decoded_outerWeight_row_sum_le B A W H z hfull k) f hf
 
 end RealTrigPolynomial
 

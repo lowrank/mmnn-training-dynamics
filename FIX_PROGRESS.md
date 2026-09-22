@@ -2,6 +2,29 @@
 
 Date: 2026-09-21
 
+## Full-entry outer-row envelope (2026-09-22)
+
+- Added `fullEntryEvent_decoded_outerWeight_row_sum_le` to
+  `InitializationFullEntryEvent.lean`.
+- It sums the existing coordinatewise outer-weight cap into the canonical row
+  envelope `(r : ℝ) * W`, removing a repeated hand-supplied row-`\ell^1`
+  premise from later first-kick covariance transport.
+- Direct Lean verification is the next gate; the covariance specialization
+  now specializes the preceding target-subspace covariance lower bound to the
+  full-entry row cap, with all source and determinant assumptions still shown.
+- The edited `InitializationFullEntryEvent.lean` and
+  `InitializationPostKickStrictActualCovarianceTransport.lean` pass direct
+  checks; their targeted builds pass (`3757/3757` and `4206/4206`).
+
+## Verified strict-reference candidate Gram measurability repair (2026-09-22)
+
+- Repaired the finite-dimensional adjoint-coordinate continuity proof in
+  `InitializationPostKickStrictReferenceCandidateTargetGramMeasurability.lean`.
+  The proof now expands the `PiLp` inner product into a finite coordinate sum,
+  and the initialized event uses explicit finite-dimension arguments.
+- Direct checking and the targeted Lake build pass (`3964/3964`); the only
+  output is a pre-existing unused-variable warning in an imported module.
+
 ## Verified covariance-Hoeffding timeout repair (2026-09-22)
 
 - Repaired the deterministic `isDefEq` timeout in
