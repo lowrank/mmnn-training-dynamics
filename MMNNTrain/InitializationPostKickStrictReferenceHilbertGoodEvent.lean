@@ -420,6 +420,67 @@ theorem measureReal_initializationPostFirstKickStrictReferenceHalfRidgeComponent
     expansion condition hreference hn B A W H fullRadius complementRadius threshold hA hW htau
     hentry houtput hcomplement hhilbert
 
+/- The full-entry envelope now supplies the canonical Hilbert--Schmidt
+   environment charge.  Thus callers need only the existing full-entry
+   failure budget; no independent analytic-tail premise is required. -/
+theorem measureReal_initializationPostFirstKickStrictReferenceHalfRidgeComponentEvent_lower_of_fullEntry_HSEvent_charge
+    {n r M : ℕ} {target : RealTrigPolynomial} {tau mu : ℝ} {hmu : 0 < mu}
+    {shell : Set (InitializationCoordinate n r → ℝ)} {dimensionBound covarianceError : ℝ}
+    (expansion : ℝ)
+    (condition : InitializationPostFirstKickStrictReferenceCondition
+      target (etaKick n r expansion) M tau mu hmu shell dimensionBound covarianceError)
+    (hreference : condition.referenceFeatureMap =
+      initializationPostFirstKickStrictReferenceCandidateFeatureMap target
+        (etaKick n r expansion))
+    (hn : n ≠ 0) (B A W H fullRadius complementRadius threshold : ℝ)
+    (hfullRadius : 0 < fullRadius) (hA : 0 ≤ A) (hW : 0 ≤ W) (htau : 0 < tau)
+    {entryFailure outputFailure complementFailure : ℝ}
+    (hentry : 1 - entryFailure ≤
+      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).real
+        (fullEntryEvent n r B A W H))
+    (houtput :
+      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).real
+        (initializationSourceInitialAmplitudeOutputL2NormTailEvent n r fullRadius) ≤
+      outputFailure)
+    (hcomplement :
+      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).real
+        (initializationActualStrictComplementSourceTailEvent n r M tau complementRadius) ≤
+      complementFailure) :
+    1 - (entryFailure + outputFailure + complementFailure +
+      (entryFailure + (1 / 3 : ℝ) *
+        (Real.sqrt (1 + (r : ℝ) * W ^ 2) * Real.sqrt (n : ℝ)) ^ 2 /
+          fullRadius ^ 2) +
+      Real.exp (-((mu / 2) * threshold / 2) + (mu / 2) * (mu / 2)⁻¹ / 3)) ≤
+      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).real
+        (initializationPostFirstKickStrictReferenceHalfRidgeComponentEvent condition
+          B A W H (2 * target.coefficientSum ^ 2) (mu * threshold)
+          ((fullRadius + complementRadius) / tau)
+          (((n : ℝ) * A) * ((r : ℝ) * W *
+            (Real.sqrt (r : ℝ) * |expansion| *
+              (2 * complementRadius *
+                (B + target.coefficientSum +
+                  2 * (fullRadius + complementRadius) + complementRadius)))))) := by
+  let μ : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
+  have hmap := measureReal_map_initializationSourceInitialAmplitudeL2HilbertHSEvent_compl_le_fullEntryEvent_compl
+    (n := n) (r := r) hn B A W H hW
+  have hcomplementEntry : μ.real (fullEntryEvent n r B A W H)ᶜ ≤ entryFailure := by
+    have hsum : μ.real (fullEntryEvent n r B A W H) +
+        μ.real (fullEntryEvent n r B A W H)ᶜ = 1 :=
+      probReal_add_probReal_compl (measurableSet_fullEntryEvent n r B A W H)
+    have hentry' : 1 - entryFailure ≤ μ.real (fullEntryEvent n r B A W H) := by
+      simpa only [μ] using hentry
+    linarith
+  have hhsFailure :
+      (((initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).map
+        (nonAmplitudeEnvironmentTuple n r)).real
+          (initializationSourceInitialAmplitudeL2HilbertHSEvent n r
+            (Real.sqrt (1 + (r : ℝ) * W ^ 2) * Real.sqrt (n : ℝ)))ᶜ) ≤
+      entryFailure := by
+    exact hmap.trans (by simpa only [μ] using hcomplementEntry)
+  exact measureReal_initializationPostFirstKickStrictReferenceHalfRidgeComponentEvent_lower_of_HSEvent_charge
+    expansion condition hreference hn B A W H fullRadius complementRadius threshold hfullRadius hA hW htau
+    (Real.sqrt (1 + (r : ℝ) * W ^ 2) * Real.sqrt (n : ℝ)) hentry houtput hcomplement hhsFailure
+
 /-- Once the displayed scalar ledger budget is met, the finite common event
 implies the literal half-ridge ledger event pointwise. -/
 theorem mem_initializationPostFirstKickStrictReferenceHalfRidgeLedgerEvent_of_mem_halfRidgeGoodEvent

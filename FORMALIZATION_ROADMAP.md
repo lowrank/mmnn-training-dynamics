@@ -17180,3 +17180,21 @@ The augmented-shell module now also exports
 It uses the already verified candidate Hilbert--Schmidt norm bound to install
 the effective-dimension bound `mu⁻¹`, removing that separate interface
 hypothesis while leaving covariance and probability calibration explicit.
+
+### Verified full-entry Hilbert--Schmidt envelope (2026-09-22)
+
+The source-tail module now derives the full Hilbert operator envelope from
+full entry: the output coordinate is contractive, every hidden coordinate is
+`W`-bounded, and the finite `PiLp` norm identity gives
+`sqrt (1 + r W²) * ‖ξ‖`.  The existing finite-input Hilbert--Schmidt lemma
+converts this to the canonical environment scale
+`sqrt (1 + r W²) * sqrt n`.
+
+It also proves the exact pullback inclusion needed for probability accounting:
+failure of the canonical Hilbert--Schmidt environment event is contained in
+full-entry failure.  The strict-reference ledger now has a wrapper that uses
+this inclusion, so its Hilbert source-tail term is charged by the full-entry
+budget and the explicit fiber Markov term, rather than by an unproved
+independent analytic-tail premise.  Direct changed-file verification passes;
+the remaining headline gaps are covariance-margin calibration and stopped-
+trajectory transport.

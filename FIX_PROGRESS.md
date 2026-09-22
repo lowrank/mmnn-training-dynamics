@@ -1097,3 +1097,20 @@ The augmented-shell module now also supplies
 `initializationPostKickStrictReferenceCondition_of_hilbertGoodEvent_inv`,
 using the existing uniform candidate Hilbert--Schmidt bound to discharge the
 effective-dimension premise at `mu⁻¹`.
+
+## Verified full-entry Hilbert--Schmidt envelope (2026-09-22)
+
+- `InitializationActualStrictHighSourceTail.lean` now proves the complete
+  source-map operator bound on full entry:
+  `‖T ξ‖ ≤ sqrt (1 + r W²) * ‖ξ‖`.  The proof combines the contractive output
+  coordinate with the `W`-bounded hidden coordinates through the finite `PiLp`
+  option sum.
+- The standard finite-input Hilbert--Schmidt conversion then yields the
+  canonical event scale `sqrt (1 + r W²) * sqrt n`.
+- The module also proves that the canonical Hilbert--Schmidt event failure
+  pulls back into full-entry failure under the non-amplitude map.  The new
+  strict-reference wrapper therefore charges the analytic source tail using
+  only the existing full-entry failure budget plus the fiber Markov term; the
+  previously free-standing Hilbert--Schmidt failure premise is removed.
+- Direct Lean 4.34.0-rc2 checks pass for both edited modules.  CI for the
+  previous push is still running its changed-file build.

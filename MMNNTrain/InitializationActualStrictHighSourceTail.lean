@@ -1,8 +1,10 @@
 import MMNNTrain.InitializationActualStrictComplementSourceFiberMarkovTail
 import MMNNTrain.InitializationSourceHilbertJointMeasurability
 import MMNNTrain.InitializationSourceOutputConditionalTail
+import MMNNTrain.InitializationSourceHiddenResponseContraction
 import MMNNTrain.InitializationParametricConditionalLaw
 import MMNNTrain.ConditionalKernelTailIntegrationOnEvent
+import MMNNTrain.InitializationActualCompressionHilbertSchmidtTail
 import Mathlib.Analysis.Normed.Lp.PiLp
 
 /-!
@@ -407,6 +409,106 @@ theorem measure_initializationActualStrictHighSourceTailEvent_le
         (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
           (initializationActualStrictComplementSourceTailEvent n r M tau complementRadius) :=
       measure_union_le _ _
+
+/- The full-entry event also controls the complete source Hilbert map, not
+   only its hidden coordinates.  This is the deterministic envelope needed to
+   turn the canonical Hilbert--Schmidt tail into a charge by full-entry
+   failure. -/
+theorem fullEntryEvent_norm_sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap_le
+    {n r : ℕ} (hn : n ≠ 0) (B A W H : ℝ)
+    (z : InitializationCoordinate n r → ℝ)
+    (hz : z ∈ fullEntryEvent n r B A W H)
+    (ξ : InitialAmplitudeEuclideanSpace n) (hW : 0 ≤ W) :
+    ‖sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap
+        (nonAmplitudeEnvironmentTuple n r z) ξ‖ ≤
+      Real.sqrt (1 + (r : ℝ) * W ^ 2) * ‖ξ‖ := by
+  let T := sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap
+    (nonAmplitudeEnvironmentTuple n r z)
+  have hnone : ‖T ξ none‖ ≤ ‖ξ‖ := by
+    change ‖sourceInitialAmplitudeOutputL2HilbertEuclideanContinuousLinearMap
+      (nonAmplitudeEnvironmentTuple n r z) ξ‖ ≤ ‖ξ‖
+    exact norm_sourceInitialAmplitudeOutputL2HilbertEuclideanContinuousLinearMap_apply_le
+      hn (nonAmplitudeEnvironmentTuple n r z) ξ
+  have hsome (i : Fin r) : ‖T ξ (some i)‖ ≤ W * ‖ξ‖ := by
+    exact fullEntryEvent_norm_sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap_apply_some_le
+      hn B A W H z hz ξ i hW
+  have hnone_sq : ‖T ξ none‖ ^ 2 ≤ ‖ξ‖ ^ 2 :=
+    (sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)).mpr hnone
+  have hsome_sq (i : Fin r) : ‖T ξ (some i)‖ ^ 2 ≤ (W * ‖ξ‖) ^ 2 :=
+    (sq_le_sq₀ (norm_nonneg _) (mul_nonneg hW (norm_nonneg _))).mpr (hsome i)
+  have hsq : ‖T ξ‖ ^ 2 ≤ (1 + (r : ℝ) * W ^ 2) * ‖ξ‖ ^ 2 := by
+    rw [PiLp.norm_sq_eq_of_L2]
+    simp only [Fintype.sum_option]
+    calc
+      ‖T ξ none‖ ^ 2 + ∑ i : Fin r, ‖T ξ (some i)‖ ^ 2 ≤
+          ‖ξ‖ ^ 2 + ∑ i : Fin r, (W * ‖ξ‖) ^ 2 := by
+        exact add_le_add hnone_sq (Finset.sum_le_sum fun i _ ↦ hsome_sq i)
+      _ = (1 + (r : ℝ) * W ^ 2) * ‖ξ‖ ^ 2 := by
+        simp only [mul_pow, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
+          nsmul_eq_mul]
+        ring
+  have hroot : ‖T ξ‖ ≤ Real.sqrt (1 + (r : ℝ) * W ^ 2) * ‖ξ‖ := by
+    apply (sq_le_sq₀ (norm_nonneg _) (mul_nonneg (Real.sqrt_nonneg _)
+      (norm_nonneg _))).mp
+    calc
+      ‖T ξ‖ ^ 2 ≤ (1 + (r : ℝ) * W ^ 2) * ‖ξ‖ ^ 2 := hsq
+      _ = (Real.sqrt (1 + (r : ℝ) * W ^ 2) * ‖ξ‖) ^ 2 := by
+        rw [mul_pow, Real.sq_sqrt]
+        positivity
+  exact hroot
+
+/-- Full entry places the non-amplitude environment in the canonical
+Hilbert--Schmidt good event. -/
+theorem fullEntryEvent_mem_initializationSourceInitialAmplitudeL2HilbertHSEvent
+    {n r : ℕ} (hn : n ≠ 0) (B A W H : ℝ)
+    (z : InitializationCoordinate n r → ℝ)
+    (hz : z ∈ fullEntryEvent n r B A W H) (hW : 0 ≤ W) :
+    nonAmplitudeEnvironmentTuple n r z ∈
+      initializationSourceInitialAmplitudeL2HilbertHSEvent n r
+        (Real.sqrt (1 + (r : ℝ) * W ^ 2) * Real.sqrt (n : ℝ)) := by
+  change euclideanBasisHilbertSchmidtNorm
+      (sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap
+        (nonAmplitudeEnvironmentTuple n r z)) ≤
+    Real.sqrt (1 + (r : ℝ) * W ^ 2) * Real.sqrt (n : ℝ)
+  apply euclideanBasisHilbertSchmidtNorm_le_mul_sqrt_card_of_forall_norm_le _
+    (by positivity)
+  intro ξ
+  exact fullEntryEvent_norm_sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap_le
+    hn B A W H z hz ξ hW
+
+/-- The complement of the canonical Hilbert--Schmidt event pulls back into
+the complement of full entry, so its map charge can be paid by the existing
+full-entry failure budget. -/
+theorem measureReal_map_initializationSourceInitialAmplitudeL2HilbertHSEvent_compl_le_fullEntryEvent_compl
+    {n r : ℕ} (hn : n ≠ 0) (B A W H : ℝ) (hW : 0 ≤ W) :
+    (((initializationProbabilitySpace n r :
+      Measure (InitializationCoordinate n r → ℝ)).map
+      (nonAmplitudeEnvironmentTuple n r)).real
+        (initializationSourceInitialAmplitudeL2HilbertHSEvent n r
+          (Real.sqrt (1 + (r : ℝ) * W ^ 2) * Real.sqrt (n : ℝ)))ᶜ) ≤
+      (initializationProbabilitySpace n r :
+        Measure (InitializationCoordinate n r → ℝ)).real
+        (fullEntryEvent n r B A W H)ᶜ := by
+  let μ : Measure (InitializationCoordinate n r → ℝ) :=
+    initializationProbabilitySpace n r
+  let X := nonAmplitudeEnvironmentTuple n r
+  let E := initializationSourceInitialAmplitudeL2HilbertHSEvent n r
+    (Real.sqrt (1 + (r : ℝ) * W ^ 2) * Real.sqrt (n : ℝ))
+  have hX : Measurable X := by
+    simpa only [X] using measurable_nonAmplitudeEnvironmentTuple_sourceHilbertTail n r
+  have hE : MeasurableSet E := by
+    simpa only [E] using
+      measurableSet_initializationSourceInitialAmplitudeL2HilbertHSEvent n r
+        (Real.sqrt (1 + (r : ℝ) * W ^ 2) * Real.sqrt (n : ℝ))
+  have hsubset : X ⁻¹' Eᶜ ⊆ (fullEntryEvent n r B A W H)ᶜ := by
+    intro z hz hzfull
+    exact hz (fullEntryEvent_mem_initializationSourceInitialAmplitudeL2HilbertHSEvent
+      hn B A W H z hzfull hW)
+  have hmeasure : μ (X ⁻¹' Eᶜ) ≤ μ (fullEntryEvent n r B A W H)ᶜ :=
+    measure_mono hsubset
+  change (μ.map X Eᶜ).toReal ≤ (μ (fullEntryEvent n r B A W H)ᶜ).toReal
+  rw [Measure.map_apply hX hE.compl]
+  exact ENNReal.toReal_mono (measure_ne_top _ _) hmeasure
 
 end
 
