@@ -98,7 +98,6 @@ theorem abs_sourceInitialHiddenKickQuadraticLiteralRemainder_apply_le_of_coeffic
         exact hterm k l
     _ = _ := by
         rw [hfactor]
-        
 
 /-- The entrywise coefficient envelope bounds the Euclidean norm of the
 entire five-coordinate literal quadratic remainder on the amplitude box. -/

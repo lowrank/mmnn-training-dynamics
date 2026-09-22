@@ -860,3 +860,12 @@ milestone should be staged.
   `InitializationReferenceCosineCommonEnergyScoreTail` pass under Lean
   4.34.0-rc2 (4135 jobs; warnings only).  The aggregate import had previously
   stopped at this module; its remaining validation is the root aggregate build.
+
+## Aggregate import closure
+
+- Updated the aggregate `MMNNTrain.lean` import list to expose the repaired
+  initialization, reference-cosine, covariance, and adaptive-tail modules.
+- The complete aggregate target now builds successfully under Lean 4.34.0-rc2
+  (`lake build MMNNTrain`, 4685 jobs), and a direct `lake env lean MMNNTrain.lean`
+  check also passes.  Warnings are limited to existing linter/deprecation
+  notices; no target failure remains in the aggregate import.
