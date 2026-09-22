@@ -20,7 +20,8 @@ physical output-amplitude cap. -/
 theorem abs_outerWeightMatrixEnvironmentFrozenHiddenTaylorResidual_le_of_bounds
     (n r M : ℕ) (e : OuterWeightMatrixEnvironment n r) (A : Fin n → Fin r → ℝ)
     (target : ℝ → ℝ) {biasCap targetCap amplitudeCap : ℝ}
-    (hbiasCap : 0 ≤ biasCap) (htargetCap : 0 ≤ targetCap) (hamplitudeCap : 0 ≤ amplitudeCap)
+    (_hbiasCap : 0 ≤ biasCap) (_htargetCap : 0 ≤ targetCap)
+    (hamplitudeCap : 0 ≤ amplitudeCap)
     (hbias : |outerWeightMatrixEnvironmentOutputBias n r e| ≤ biasCap)
     (htarget : ∀ x, |target x| ≤ targetCap)
     (hamplitude : ∀ k, |outerWeightMatrixEnvironmentOutputAmplitude n r e k| ≤ amplitudeCap)
@@ -39,12 +40,13 @@ theorem abs_outerWeightMatrixEnvironmentFrozenHiddenTaylorResidual_le_of_bounds
     _ ≤ (|outerWeightMatrixEnvironmentOutputBias n r e| + |target x|) +
           ∑ k, |outerWeightMatrixEnvironmentOutputAmplitude n r e k *
             outerWeightMatrixEnvironmentFrozenHiddenTaylorSineFeature n r M e A k x| := by
-      exact add_le_add (abs_sub_le _ _) (Finset.abs_sum_le_sum_abs _ _)
+      exact add_le_add (by
+        simpa using abs_sub_le (outerWeightMatrixEnvironmentOutputBias n r e) 0 (target x))
+        (Finset.abs_sum_le_sum_abs _ _)
     _ = |outerWeightMatrixEnvironmentOutputBias n r e| + |target x| +
           ∑ k, |outerWeightMatrixEnvironmentOutputAmplitude n r e k| *
             |outerWeightMatrixEnvironmentFrozenHiddenTaylorSineFeature n r M e A k x| := by
       simp only [abs_mul]
-      ring
     _ ≤ biasCap + targetCap + ∑ _k : Fin n, amplitudeCap := by
       apply add_le_add
       · exact add_le_add hbias (htarget x)

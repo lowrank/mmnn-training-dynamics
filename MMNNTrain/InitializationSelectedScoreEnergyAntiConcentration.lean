@@ -15,6 +15,7 @@ route to a genuine lower score-energy shell.
 namespace MMNNTrain
 
 open MeasureTheory Set
+open scoped ENNReal
 
 noncomputable section
 
@@ -58,7 +59,14 @@ theorem measure_initialHiddenKickScore_sum_sq_le_of_selected_five_box
     (initializationProbabilitySpace n r) (fun z i ↦
       initialHiddenKickScore (nonAmplitudeEnvironmentTuple n r z) target
         (initializationOutputAmplitudeVector n r z) v i) a ht
-  simpa only [initializationActualHiddenKickScoreFamily] using hbox
+  have hfamily :
+      initializationActualHiddenKickScoreFamily n r 5 target (fun _ ↦ v) a =
+        fun z j ↦ initialHiddenKickScore (nonAmplitudeEnvironmentTuple n r z) target
+          (initializationOutputAmplitudeVector n r z) v (a j) := by
+    funext z j
+    rfl
+  rw [hfamily] at hbox
+  exact hbox
 
 /-- A frozen-candidate five-factor certificate for five selected rows of one
 source section gives a fifth-power small-ball bound for the literal full

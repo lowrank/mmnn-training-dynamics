@@ -106,13 +106,13 @@ theorem measure_envFrozenCandidate_normalCoordinateAtlasBox_le_of_coeff_det_trac
   have hS : ∀ k : I, MeasurableSet (S k) := by
     intro k
     exact (hE k).preimage hX
-  have hEdisjoint : Pairwise (Disjoint on E) := by
+  have hEdisjoint : ∀ ⦃k l : I⦄, k ≠ l → Disjoint (E k) (E l) := by
     intro k l hkl
     apply Disjoint.preimage Prod.fst
     exact
       pairwiseDisjoint_outerWeightMatrixEnvironmentHiddenTaylorNormalCoordinateChartFiniteStratum
         n r M hkl
-  have hSdisjoint : Pairwise (Disjoint on S) := by
+  have hSdisjoint : ∀ ⦃k l : I⦄, k ≠ l → Disjoint (S k) (S l) := by
     intro k l hkl
     exact Disjoint.preimage X (hEdisjoint hkl)
   have hcertificate : ∀ k : I,
@@ -123,25 +123,33 @@ theorem measure_envFrozenCandidate_normalCoordinateAtlasBox_le_of_coeff_det_trac
       n r M k.1 v htarget hvmeas k.2 hd
       (fun ep hep ↦ hdet k ep (by simpa only [E,
         outerWeightMatrixEnvironmentHiddenTaylorNormalCoordinateChartFiniteStratumLift,
-        outerWeightMatrixEnvironmentHiddenTaylorNormalCoordinateChartFiniteStratum] using hep))
+        outerWeightMatrixEnvironmentHiddenTaylorNormalCoordinateChartFiniteStratum,
+        outerWeightMatrixEnvironmentHiddenTaylorNormalCoordinateChartStratumLift] using hep))
       (fun ep hep ↦ htrace k ep (by simpa only [E,
         outerWeightMatrixEnvironmentHiddenTaylorNormalCoordinateChartFiniteStratumLift,
-        outerWeightMatrixEnvironmentHiddenTaylorNormalCoordinateChartFiniteStratum] using hep))
+        outerWeightMatrixEnvironmentHiddenTaylorNormalCoordinateChartFiniteStratum,
+        outerWeightMatrixEnvironmentHiddenTaylorNormalCoordinateChartStratumLift] using hep))
       hD
       (fun ep hep i ↦ henergy k ep (by simpa only [E,
         outerWeightMatrixEnvironmentHiddenTaylorNormalCoordinateChartFiniteStratumLift,
-        outerWeightMatrixEnvironmentHiddenTaylorNormalCoordinateChartFiniteStratum] using hep) i)
+        outerWeightMatrixEnvironmentHiddenTaylorNormalCoordinateChartFiniteStratum,
+        outerWeightMatrixEnvironmentHiddenTaylorNormalCoordinateChartStratumLift] using hep) i)
       hT hsigmaSq
     simpa only [u, E,
       outerWeightMatrixEnvironmentHiddenTaylorNormalCoordinateChartFiniteStratumLift,
-      outerWeightMatrixEnvironmentHiddenTaylorNormalCoordinateChartFiniteStratum] using
+      outerWeightMatrixEnvironmentHiddenTaylorNormalCoordinateChartFiniteStratum,
+      outerWeightMatrixEnvironmentHiddenTaylorNormalCoordinateChartStratumLift] using
       hcertificate'
   have hlocal : ∀ k : I, μ (L k) ≤ c * μ (S k) := by
     intro k
     dsimp only [L, S]
-    simpa only [μ, X, E, u, c] using
-      (measure_environmentDependentFrozenCandidate_finFive_abs_inter_chart_le_mul_of_covariance
-        n r M v htarget hvcont hvmeas (u k) (E k) (hE k) ht hsigma (hcertificate k))
+    have hbound :=
+      measure_environmentDependentFrozenCandidate_finFive_abs_inter_chart_le_mul_of_covariance
+        n r M v htarget hvcont hvmeas (u k) (E k) (hE k) ht hsigma (hcertificate k)
+    have hmap :
+        (μ.map X) (E k) = μ (X ⁻¹' E k) := by
+      exact Measure.map_apply hX (hE k)
+    simpa only [μ, X, E, u, c, hmap] using hbound
   have hcover : A ⊆ (∅ : Set (InitializationCoordinate n r → ℝ)) ∪ ⋃ k : I, L k := by
     intro z hz
     obtain ⟨k, hk⟩ := Set.mem_iUnion.1

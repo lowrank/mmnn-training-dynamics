@@ -13,6 +13,25 @@ open MeasureTheory
 
 noncomputable section
 
+/-- The physical output-amplitude vector associated with a standardized Euclidean source
+coordinate. -/
+def physicalInitialAmplitudeOfEuclidean {n : ℕ} (xi : InitialAmplitudeEuclideanSpace n) :
+    Fin n → ℝ :=
+  (Real.sqrt (n : ℝ))⁻¹ • EuclideanSpace.equiv (Fin n) ℝ xi
+
+/-- The physical amplitude map from standardized Euclidean coordinates is measurable
+coordinatewise. -/
+theorem measurable_physicalInitialAmplitudeOfEuclidean {n : ℕ} :
+    Measurable (physicalInitialAmplitudeOfEuclidean :
+      InitialAmplitudeEuclideanSpace n → Fin n → ℝ) := by
+  unfold physicalInitialAmplitudeOfEuclidean
+  refine measurable_pi_lambda _ fun k ↦ ?_
+  change Measurable (fun xi : InitialAmplitudeEuclideanSpace n ↦
+    (Real.sqrt (n : ℝ))⁻¹ * (EuclideanSpace.equiv (Fin n) ℝ xi) k)
+  exact measurable_const.mul
+    ((measurable_pi_apply k).comp
+      (EuclideanSpace.equiv (Fin n) ℝ).toContinuousLinearMap.continuous.measurable)
+
 /-- The amplitude lift and the canonical lift agree on every coordinate
 outside the output-amplitude block. -/
 theorem initializationAgreesOnNonAmplitudeCoordinates_amplitudeLift_nonAmplitudeLift
@@ -165,7 +184,7 @@ def frozenHiddenTaylorStandardizedConditionalCoefficient (n r M : ℕ)
     (e : NonAmplitudeEnvironment n r) (xi : InitialAmplitudeEuclideanSpace n)
     (target v : ℝ → ℝ) (k : Fin n) : ℝ :=
   frozenHiddenTaylorConditionalCoefficient n r M e
-    ((Real.sqrt (n : ℝ))⁻¹ • EuclideanSpace.equiv (Fin n) ℝ xi) target v k
+    (physicalInitialAmplitudeOfEuclidean xi) target v k
 
 /-- At positive width, the raw frozen coefficient is its conditional formula
 evaluated at the literal standardized initialization amplitude. -/

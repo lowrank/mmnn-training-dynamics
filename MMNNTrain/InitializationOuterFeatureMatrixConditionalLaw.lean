@@ -2,6 +2,7 @@ import MMNNTrain.InitializationOuterBiasVectorConditionalLaw
 import MMNNTrain.InitializationOuterFeatureRowConditionalLaw
 import MMNNTrain.InitializationOuterWeightMatrixConditionalLaw
 import MMNNTrain.InitializationOuterWeightRowsFiberIndependence
+import MMNNTrain.FiniteIndependentAmplification
 
 /-!
 The complete initialized outer feature block, consisting of every outer phase
@@ -280,6 +281,32 @@ theorem initialization_outerFeatureMatrix_hasCondDistrib_pi_rowPair
         Measure (InitializationCoordinate n r → ℝ)) := by
   simpa only [initialization_outerFeatureMatrix_map_eq_pi_rowPair] using
     initialization_outerFeatureMatrix_hasCondDistrib n r
+
+/-- After the common non-outer-feature environment is fixed, the literal
+outer phase/weight rows are independent in the conditional product kernel. -/
+theorem initialization_outerFeatureMatrix_kernel_iIndepFun_rowPair
+    (n r : ℕ) :
+    Kernel.iIndepFun
+      (fun k (rows : Fin n → ℝ × (Fin r → ℝ)) ↦ rows k)
+      (Kernel.const
+        ((Finset.univ \ initializationOuterFeatureCoordinates n r :
+          Finset (InitializationCoordinate n r)) → ℝ)
+        (Measure.pi fun k ↦ (initializationProbabilitySpace n r :
+          Measure (InitializationCoordinate n r → ℝ)).map
+          (initializationOuterFeatureRowPair n r k)))
+      ((initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).map
+        (outerFeatureMatrixEnvironmentTuple n r)) := by
+  let _ : ∀ k : Fin n, IsProbabilityMeasure
+      ((initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).map
+        (initializationOuterFeatureRowPair n r k)) := fun k ↦
+    Measure.isProbabilityMeasure_map
+      ((measurable_pi_apply _).prodMk
+        (measurable_pi_lambda _ fun _ ↦ measurable_pi_apply _)).aemeasurable
+  simpa only [id_eq] using
+    (kernel_iIndepFun_const_of_iIndepFun
+      (ν := (initializationProbabilitySpace n r :
+        Measure (InitializationCoordinate n r → ℝ)).map (outerFeatureMatrixEnvironmentTuple n r))
+      (iIndepFun_pi (X := fun _ : Fin n ↦ id) fun _ ↦ measurable_id.aemeasurable))
 
 end
 

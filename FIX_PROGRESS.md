@@ -834,3 +834,17 @@ milestone should be staged.
   passes under Lean 4.34.0-rc2 (3945 jobs; warnings only).  The resulting
   measurable fields still require the global conditional tail and stopped
   event closure.
+
+## Frozen hidden factorization and row-law interfaces
+
+- Repaired the environment-dependent normal-coordinate atlas small-ball
+  estimate, frozen hidden conditional-amplitude factorization, residual
+  section norm bound, selected-score five-row anti-concentration adapter, and
+  outer-feature conditional row law.  The factorization now identifies the
+  standardized conditional coefficient before the row-wise Gaussian law is
+  applied, while the residual and row-law statements remain reusable
+  deterministic/conditional interfaces.
+- Direct Lean checks pass for all five changed modules, and the scoped Lake
+  build of `InitializationOuterFeatureMatrixConditionalLaw` passes under Lean
+  4.34.0-rc2 (3761 jobs).  The anti-concentration and small-ball charges still
+  need the final common-event probability assembly.
