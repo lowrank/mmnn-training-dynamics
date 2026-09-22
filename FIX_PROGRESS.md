@@ -2333,3 +2333,23 @@ passes for the changed certificate dependency (`4584/4584`) and root import
   with no whole-project replay.
 - The next probability step is finite: union-bound the fixed-pair score tail
   over this grid and add the full-entry complement charge.
+
+## Verified triple-kernel strictness and uniform-score finite ledger (2026-09-22)
+
+- Constructed the continuous limiting reference-kernel action and proved it
+  injective from the existing strict quadratic-form theorem.
+- Proved independence of the five kernel-applied trigonometric tests and
+  strict positive definiteness, hence positive determinant, of the literal
+  limiting `K_c M_v K_s M_v K_c` five matrix for every compactified chord
+  section, including the diagonal.
+- Converted positive adapted row-Gram determinant into rank five,
+  surjectivity, and a positive fifth singular value, and specialized the
+  existing fifth-power conditional small-ball theorem to the adapted tests.
+- Added the exact finite-grid probability closure: arbitrary endpoint failure
+  is bounded by the full-entry complement plus the node charges, or by
+  `(N+1)^2` times a common node charge.
+- The combined three-target build passed at `4275/4275`; no whole-project
+  build was run and no new module contains `sorry` or `admit`.
+- Remaining on this chain: continuity and a uniform compact minimum for the
+  limiting triple determinant, finite-width transfer/concentration, and the
+  explicit fixed-node score-tail substitution into the new grid ledger.
