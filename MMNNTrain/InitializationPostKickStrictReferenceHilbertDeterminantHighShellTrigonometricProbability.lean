@@ -814,6 +814,7 @@ theorem eventually_diagonalMesh_determinant_and_complement_components_lt_q_div_e
     (target : RealTrigPolynomial) {q : ℝ} (hq : 0 < q) :
     ∀ᶠ t : ℕ in atTop, ∃ N : ℕ, ∃ delta eta failureBudget : ℝ,
       delta ≤ q / 64 ∧
+      initializationAllHiddenWeightRowEnergyThreshold t t failureBudget = (t : ℝ) ∧
       8 * Real.exp (-1 ^ 2 /
           (2 * ∑ _q : Fin t, boundedIntervalSubgaussianVariance
             (-target.outerFeatureMatrixFiberTargetBasisTestGramEntryEnvelope t)
@@ -834,10 +835,10 @@ theorem eventually_diagonalMesh_determinant_and_complement_components_lt_q_div_e
   filter_upwards [hdet, htail] with t hdata htail
   rcases hdata with ⟨N, delta, eta, failureBudget, _ht, _hN, _hdelta,
     _hdelta_lt_one, _hdelta_rank, _heta, _hfailureBudget, _hfailureBudget_le,
-    _hthreshold, _hbudget, hdelta, hdet⟩
+    hthreshold, _hbudget, hdelta, hdet⟩
   have hcomplement : 2 * delta + logarithmicTailTolerance t 1 < q / 8 := by
     nlinarith
-  exact ⟨N, delta, eta, failureBudget, hdelta, hdet, hcomplement⟩
+  exact ⟨N, delta, eta, failureBudget, hdelta, hthreshold, hdet, hcomplement⟩
 
 /-- The measurable row event, determinant ledger, and strict-complement
 budget can be synchronized at one shifted diagonal width. -/
@@ -849,8 +850,10 @@ theorem exists_pos_eventually_diagonalRowDeterminantComplementComponents_lt_q_di
         ((initializationProbabilitySpace (t + 2) (t + 2) :
           Measure (InitializationCoordinate (t + 2) (t + 2) → ℝ)).map
           (nonAmplitudeEnvironmentTuple (t + 2) (t + 2))).real
-          (sourceTrigonometricFiveOutputAnalysisRowGramDetEvent (n := t + 2) (r := t + 2)
+            (sourceTrigonometricFiveOutputAnalysisRowGramDetEvent (n := t + 2) (r := t + 2)
             ((d / 2500) ^ 5))ᶜ ≤ q / 8 ∧
+        initializationAllHiddenWeightRowEnergyThreshold (t + 2) (t + 2) failureBudget =
+          ((t + 2 : ℕ) : ℝ) ∧
         delta ≤ q / 64 ∧
         8 * Real.exp (-1 ^ 2 /
             (2 * ∑ _q : Fin (t + 2), boundedIntervalSubgaussianVariance
@@ -871,6 +874,8 @@ theorem exists_pos_eventually_diagonalRowDeterminantComplementComponents_lt_q_di
   have hcomponents_shift : ∀ᶠ t : ℕ in atTop,
       ∃ N : ℕ, ∃ delta eta failureBudget : ℝ,
         delta ≤ q / 64 ∧
+        initializationAllHiddenWeightRowEnergyThreshold (t + 2) (t + 2) failureBudget =
+          ((t + 2 : ℕ) : ℝ) ∧
         8 * Real.exp (-1 ^ 2 /
             (2 * ∑ _q : Fin (t + 2), boundedIntervalSubgaussianVariance
               (-target.outerFeatureMatrixFiberTargetBasisTestGramEntryEnvelope (t + 2))
@@ -886,8 +891,102 @@ theorem exists_pos_eventually_diagonalRowDeterminantComplementComponents_lt_q_di
       (tendsto_add_atTop_nat 2).eventually hcomponents
   refine ⟨d, sigma, hd, hsigma, hsigma_sq, ?_⟩
   filter_upwards [hrow, hcomponents_shift] with t hrow hcomponents
-  rcases hcomponents with ⟨N, delta, eta, failureBudget, hdelta, hdet, hcomplement⟩
-  exact ⟨N, delta, eta, failureBudget, hrow, hdelta, hdet, hcomplement⟩
+  rcases hcomponents with ⟨N, delta, eta, failureBudget, hdelta, hthreshold, hdet,
+    hcomplement⟩
+  exact ⟨N, delta, eta, failureBudget, hrow, hthreshold, hdelta, hdet, hcomplement⟩
+
+/-- The synchronized row/determinant/complement data combine with the
+width-aware source exponent and entry radius to give the full canonical
+eight-component charge for the actual mesh-selected parameters. -/
+theorem exists_pos_eventually_diagonalCanonicalFailureCharge_le_q_of_mesh_components
+    (target : RealTrigPolynomial) {q : ℝ} (hq : 0 < q) (hq_le_one : q ≤ 1) :
+    ∃ d sigma : ℝ, 0 < d ∧ 0 < sigma ∧
+      sigma ^ 2 ≤ (d / 2500) ^ 5 / 1875 ∧
+      ∀ᶠ t : ℕ in atTop, ∃ N : ℕ, ∃ delta eta : ℝ,
+        ((initializationProbabilitySpace (t + 2) (t + 2) :
+          Measure (InitializationCoordinate (t + 2) (t + 2) → ℝ)).map
+          (nonAmplitudeEnvironmentTuple (t + 2) (t + 2))).real
+          (sourceTrigonometricFiveOutputAnalysisRowGramDetEvent (n := t + 2) (r := t + 2)
+            ((d / 2500) ^ 5))ᶜ ≤ q / 8 ∧
+        initializationPostKickStrictReferenceHilbertDeterminantHighShellCanonicalFailureCharge
+          target t (t + 1) N
+          (fullEntryGaussianTrainableThreshold (t + 2) (t + 2) (q / 16))
+          (fullEntryGaussianTrainableThreshold (t + 2) (t + 2) (q / 16))
+          (fullEntryGaussianOuterThreshold (t + 2) (t + 2) (q / 16))
+          (fullEntryGaussianTrainableThreshold (t + 2) (t + 2) (q / 16)) delta
+          (initializationAmplitudeCapSharedQuantile (t + 2) q)
+          (initializationResidualFloorSharedQuantile sigma q) sigma (q / 8) eta
+          ((t + 2 : ℕ) : ℝ) 1
+          (initializationEntrySourceExponent (t + 2) (t + 2)
+            (fullEntryGaussianOuterThreshold (t + 2) (t + 2) (q / 16)) q) 1 ≤ q := by
+  obtain ⟨d, sigma, hd, hsigma, hsigma_sq, hcomponents⟩ :=
+    exists_pos_eventually_diagonalRowDeterminantComplementComponents_lt_q_div_eight
+      target hq
+  let width : ℕ → ℕ := fun t ↦ t + 2
+  have hwidth : Tendsto width atTop atTop := by
+    simpa only [width] using (tendsto_add_atTop_nat 2)
+  have hwidthReal : Tendsto (fun t : ℕ ↦ (width t : ℝ)) atTop atTop :=
+    tendsto_natCast_atTop_atTop.comp hwidth
+  have hlog : ∀ᶠ t : ℕ in atTop, 1 < Real.log (width t : ℝ) :=
+    (Real.tendsto_log_atTop.comp hwidthReal).eventually (eventually_gt_atTop 1)
+  have hlarge : ∀ᶠ t : ℕ in atTop, 12 / q ≤ (width t : ℝ) :=
+    hwidthReal.eventually (eventually_ge_atTop (12 / q))
+  have hsource : ∀ᶠ t : ℕ in atTop,
+      logarithmicTailTolerance (width t)
+          (initializationEntrySourceExponent (width t) (width t)
+            (fullEntryGaussianOuterThreshold (width t) (width t) (q / 16)) q) ≤ q / 8 := by
+    filter_upwards [hlog, hlarge] with t htlog htlarge
+    exact logarithmicTailTolerance_entrySourceExponent_le_q_div_eight
+      (n := width t) (r := width t)
+      (W := fullEntryGaussianOuterThreshold (width t) (width t) (q / 16))
+      (q := q) (by dsimp only [width]; omega) hq hq_le_one htlog htlarge
+  refine ⟨d, sigma, hd, hsigma, hsigma_sq, ?_⟩
+  filter_upwards [hcomponents, hlog, hsource] with t hcomponents htlog hsource
+  rcases hcomponents with ⟨N, delta, eta, failureBudget, hrow, hthreshold, hdelta, hdet,
+    hcomplement⟩
+  let n : ℕ := width t
+  let W : ℝ := fullEntryGaussianOuterThreshold n n (q / 16)
+  have hn : n ≠ 0 := by
+    dsimp only [n, width]
+    omega
+  have hradius : initializationEntryMarkovRadiusSharedQuantile n n W q ≤
+      sourceOutputMarkovRadius n
+        (initializationEntrySourceExponent n n W q) :=
+    initializationEntryMarkovRadius_le_sourceOutputMarkovRadius_of_exponent
+      (n := n) (r := n) (W := W) (q := q) hn hq htlog
+  have hsource' : logarithmicTailTolerance n
+      (initializationEntrySourceExponent n n W q) ≤ q / 8 := by
+    simpa only [n, W, width] using hsource
+  have hdet' :
+      8 * Real.exp (-1 ^ 2 /
+          (2 * ∑ _q : Fin (2 + t), boundedIntervalSubgaussianVariance
+            (-target.outerFeatureMatrixFiberTargetBasisTestGramEntryEnvelope (2 + t))
+            (target.outerFeatureMatrixFiberTargetBasisTestGramEntryEnvelope (2 + t)))) +
+          (((N + 1 : ℕ) : ℝ) ^ 2 *
+            initializationOuterFeatureMatrixFiberGaussianChordRelativeBandReferenceTailRankCharge
+            (2 + t) (1 + (t + 1)) delta eta +
+          2 * ((1 + (t + 1) : ℕ) : ℝ) * ((2 + t : ℕ) : ℝ) *
+            Real.exp (-(3 * (n : ℝ) / 2))) ≤ q / 8 := by
+    have hdet0 := hdet
+    rw [hthreshold] at hdet0
+    simpa [n, width, Nat.add_comm, Nat.add_left_comm, Nat.add_assoc] using hdet0.le
+  have hcomplement' : 2 * delta + logarithmicTailTolerance (2 + t) 1 ≤ q / 8 := by
+    simpa [n, width, Nat.add_comm] using hcomplement.le
+  have hsource'' : logarithmicTailTolerance (2 + t)
+      (initializationEntrySourceExponent n n W q) ≤ q / 8 := by
+    simpa only [n, width, Nat.add_comm] using hsource'
+  have hradius' : initializationEntryMarkovRadiusSharedQuantile (2 + t) (1 + (t + 1))
+      (fullEntryGaussianOuterThreshold (2 + t) (1 + (t + 1)) (q / 16)) q ≤
+      sourceOutputMarkovRadius (2 + t)
+        (initializationEntrySourceExponent n n W q) := by
+    simpa [n, W, width, Nat.add_comm, Nat.add_left_comm, Nat.add_assoc] using hradius
+  have hcharge :=
+      initializationPostKickStrictReferenceHilbertDeterminantHighShellCanonicalFailureCharge_le_of_sharedQuantile_components_of_largerEntryRadius
+      target t (t + 1) N delta sigma (q / 8) eta ((n : ℝ)) 1
+      (initializationEntrySourceExponent n n W q) 1 q hq hq_le_one hsigma
+      le_rfl hsource'' hcomplement' hradius' hdet'
+  refine ⟨N, delta, eta, hrow, ?_⟩
+  simpa only [n, W, width, Nat.add_comm, Nat.add_left_comm, Nat.add_assoc] using hcharge
 
 /-- The trigonometric-five residual-shell tail, full-entry charge, and source
 tail charges give the centered-energy synchronized high-shell probability.

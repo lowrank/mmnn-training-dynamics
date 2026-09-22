@@ -69,6 +69,19 @@ Date: 2026-09-21
 - Changed-file verification passes under Lean 4.34.0-rc2; the targeted build
   completes at `4665/4665` jobs.
 
+## Verified mesh-selected canonical charge (2026-09-22)
+
+- Added `exists_pos_eventually_diagonalCanonicalFailureCharge_le_q_of_mesh_components`.
+- It combines the synchronized row/determinant/complement package with the
+  constructive source exponent, the width-aware entry radius, and the shared
+  full-entry/small-ball/amplitude quantiles.  The result is an eventual
+  canonical eight-component failure charge `≤ q` for the actual mesh-selected
+  parameters, not only for a separately fixed diagonal schedule.
+- The measurable row event and compatible positive `σ` remain in the output;
+  stopped-ball transport and the unconditional main theorem remain explicit.
+- Changed-file verification passes under Lean 4.34.0-rc2; targeted build:
+  `4665/4665` jobs.
+
 ## Latest verified dependency-tail checkpoint (2026-09-22)
 
 - Repaired and directly verified the tensor-moment bridge in
