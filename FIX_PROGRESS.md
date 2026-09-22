@@ -2,6 +2,18 @@
 
 Date: 2026-09-21
 
+## Eliminated frozen-covariance measurability timeout (2026-09-22)
+
+- Simplified the row-local frozen cosine-feature measurability proof in
+  `InitializationFrozenHiddenTaylorFiberCovarianceHoeffding.lean`: the
+  existing continuity composition is now used directly, avoiding an
+  expensive explicit definitional `change` and `convert`.
+- The theorem now compiles with a 10,000-heartbeat local budget instead of
+  the previous 800,000-heartbeat escape hatch.
+- Changed-file verification passes under Lean 4.34.0-rc2: direct checking and
+  the targeted Lake build complete at `4106/4106` jobs, with only existing
+  linter/info diagnostics.
+
 ## Verified positive-energy scalar closure (2026-09-22)
 
 - Added `fullEntryPostEntryEnergyCap_pos_of_centeredTargetL2Energy_pos`.

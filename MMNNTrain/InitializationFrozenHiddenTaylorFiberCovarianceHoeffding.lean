@@ -69,7 +69,7 @@ theorem frozenHiddenTaylorConditionalCosineFeatureL2_outerFeatureMatrixReassembl
   exact frozenHiddenTaylorCosineFeature_outerFeatureMatrixReassembly_eq_of_eq_at e rows
     (outerFeatureMatrixConstantRows (rows k)) k x (by simp [outerFeatureMatrixConstantRows])
 
-set_option maxHeartbeats 800000 in
+set_option maxHeartbeats 10000 in
 /-- The row-local literal frozen cosine feature is Borel measurable in its
 complete outer phase/weight pair. -/
 theorem measurable_outerFeatureMatrixFiberFrozenHiddenTaylorCosineFeatureL2
@@ -95,17 +95,9 @@ theorem measurable_outerFeatureMatrixFiberFrozenHiddenTaylorCosineFeatureL2
           (nonAmplitudeEnvironmentTuple n r
             (outerFeatureMatrixReassembly n r e (outerFeatureMatrixConstantRows p)))))) :=
     (continuous_nonAmplitudeEnvironmentOuterWeightData n r).comp hnonAmplitude
-  change Continuous (fun p : ℝ × (Fin r → ℝ) ↦
-    outerWeightMatrixEnvironmentFrozenHiddenTaylorCosineFeatureL2 n r M
-      (outerWeightMatrixEnvironmentTuple n r (nonAmplitudeEnvironmentLift n r
-        (nonAmplitudeEnvironmentTuple n r
-          (outerFeatureMatrixReassembly n r e (outerFeatureMatrixConstantRows p)))))
-      (initializationOuterWeightMatrix n r (nonAmplitudeEnvironmentLift n r
-        (nonAmplitudeEnvironmentTuple n r
-          (outerFeatureMatrixReassembly n r e (outerFeatureMatrixConstantRows p))))) k)
   have hcont := (continuous_outerWeightMatrixEnvironmentFrozenHiddenTaylorCosineFeatureL2
     (n := n) (r := r) (M := M) k).comp hdata
-  convert hcont using 1 <;> rfl
+  exact hcont
 
 /-- The row-local frozen cosine feature has normalized-source norm at most one. -/
 theorem outerFeatureMatrixFiberFrozenHiddenTaylorCosineFeatureL2_norm_le_one
