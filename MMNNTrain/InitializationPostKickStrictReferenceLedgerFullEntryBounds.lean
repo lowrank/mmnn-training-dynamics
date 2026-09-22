@@ -296,6 +296,115 @@ theorem mem_initializationPostFirstKickStrictReferenceHalfRidgeComponentEvent_of
     Set.mem_inter_iff, Set.mem_setOf_eq]
   exact ⟨⟨⟨⟨hentry, htarget⟩, hfrozen⟩, hstrictHigh⟩, herror⟩
 
+/-- The normalized post-kick output map is contractive, while the strict-high
+source cutoff has singular value at least `tau`.  Together they convert the
+existing source high-field tail into an output strict-high-field tail. -/
+theorem norm_initializationPostFirstKickOutputStrictHighField_le_inv_tau_mul_sourceStrictHighField
+    {n r M : ℕ} (target : RealTrigPolynomial) (hn : n ≠ 0) (eta tau : ℝ)
+    (htau : 0 < tau) (z : InitializationCoordinate n r → ℝ) :
+    ‖initializationPostFirstKickOutputStrictHighField target (M := M) eta tau z‖ ≤
+      tau⁻¹ * ‖sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap
+        (nonAmplitudeEnvironmentTuple n r z)
+        ((sourceActualCompressionStrictHighProjectionMatrix (M := M)
+          (nonAmplitudeEnvironmentTuple n r z) tau).toEuclideanLin
+          (initializationStandardizedOutputAmplitudeEuclideanVector n r z))‖ := by
+  let e : NonAmplitudeEnvironment n r := nonAmplitudeEnvironmentTuple n r z
+  let xi : InitialAmplitudeEuclideanSpace n :=
+    initializationStandardizedOutputAmplitudeEuclideanVector n r z
+  let high : InitialAmplitudeEuclideanSpace n :=
+    (sourceActualCompressionStrictHighProjectionMatrix (M := M) e tau).toEuclideanLin xi
+  let T : InitialAmplitudeEuclideanSpace n →L[ℝ] Lp ℝ 2 normalizedIntervalMeasure :=
+    initializationPostFirstKickOutputFeatureEuclideanSynthesis target eta z
+  have hT : euclideanBasisHilbertSchmidtNorm T ≤ 1 := by
+    dsimp only [T]
+    exact euclideanBasisHilbertSchmidtNorm_normalizedOutputFeatureEuclideanSynthesis_le_one
+      hn _ _
+  have houtput : ‖T high‖ ≤ ‖high‖ := by
+    calc
+      ‖T high‖ ≤ ‖high‖ * euclideanBasisHilbertSchmidtNorm T :=
+        norm_apply_le_norm_mul_euclideanBasisHilbertSchmidtNorm T high
+      _ ≤ ‖high‖ * 1 :=
+        mul_le_mul_of_nonneg_left hT (norm_nonneg _)
+      _ = ‖high‖ := by ring
+  let _ : FiniteDimensional ℝ (shiftedLegendreL2HilbertSubspace r M) :=
+    finiteDimensional_shiftedLegendreL2HilbertSubspace r M
+  let _ : CompleteSpace (shiftedLegendreL2HilbertSubspace r M) :=
+    FiniteDimensional.complete ℝ (shiftedLegendreL2HilbertSubspace r M)
+  have hcompression :
+      ‖sourceShiftedLegendreL2HilbertEuclideanCompression e M high‖ ≤
+        ‖sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap e high‖ := by
+    rw [sourceShiftedLegendreL2HilbertEuclideanCompression_apply]
+    exact (shiftedLegendreL2HilbertSubspace r M).norm_orthogonalProjectionOnto_apply_le _
+  have hsource : tau * ‖high‖ ≤
+      ‖sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap e high‖ :=
+    (norm_sourceCompression_strictHighProjection_lower e tau xi).trans hcompression
+  have hhigh : ‖high‖ ≤ tau⁻¹ *
+      ‖sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap e high‖ := by
+    have hdiv : ‖high‖ ≤
+        ‖sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap e high‖ / tau := by
+      apply (le_div_iff₀ htau).2
+      simpa only [mul_comm] using hsource
+    simpa only [div_eq_mul_inv, mul_comm] using hdiv
+  change ‖T high‖ ≤ tau⁻¹ *
+    ‖sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap e high‖
+  exact houtput.trans hhigh
+
+/-- The output strict-high bad event is charged by the existing full-source
+and strict-complement source tails.  The post-kick feature map contributes no
+new width factor because its normalized Hilbert--Schmidt norm is at most one. -/
+theorem measure_initializationPostFirstKickOutputStrictHighField_badEvent_le
+    {n r M : ℕ} (target : RealTrigPolynomial) (hn : n ≠ 0) (eta tau : ℝ)
+    (htau : 0 < tau) (fullRadius complementRadius : ℝ) :
+    (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+      {z | (fullRadius + complementRadius) / tau <
+        ‖initializationPostFirstKickOutputStrictHighField target (M := M) eta tau z‖} ≤
+        (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+          (initializationSourceInitialAmplitudeL2HilbertTailEvent n r
+          fullRadius) +
+        (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+          (initializationActualStrictComplementSourceTailEvent n r M tau complementRadius) := by
+  have hsubset :
+      {z | (fullRadius + complementRadius) / tau <
+        ‖initializationPostFirstKickOutputStrictHighField target (M := M) eta tau z‖} ⊆
+        initializationActualStrictHighSourceTailEvent n r M tau
+          (fullRadius + complementRadius) := by
+    intro z hz
+    have houtput :=
+      norm_initializationPostFirstKickOutputStrictHighField_le_inv_tau_mul_sourceStrictHighField
+        (M := M) target hn eta tau htau z
+    change (fullRadius + complementRadius) / tau <
+      ‖initializationPostFirstKickOutputStrictHighField target (M := M) eta tau z‖ at hz
+    change fullRadius + complementRadius ≤
+      ‖sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap
+        (nonAmplitudeEnvironmentTuple n r z)
+        ((sourceActualCompressionStrictHighProjectionMatrix (M := M)
+          (nonAmplitudeEnvironmentTuple n r z) tau).toEuclideanLin
+          (initializationStandardizedOutputAmplitudeEuclideanVector n r z))‖
+    have hdiv : (fullRadius + complementRadius) / tau <
+        tau⁻¹ * ‖sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap
+          (nonAmplitudeEnvironmentTuple n r z)
+          ((sourceActualCompressionStrictHighProjectionMatrix (M := M)
+            (nonAmplitudeEnvironmentTuple n r z) tau).toEuclideanLin
+            (initializationStandardizedOutputAmplitudeEuclideanVector n r z))‖ :=
+      hz.trans_le houtput
+    have hdiv' : (fullRadius + complementRadius) / tau <
+        (‖sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap
+          (nonAmplitudeEnvironmentTuple n r z)
+          ((sourceActualCompressionStrictHighProjectionMatrix (M := M)
+            (nonAmplitudeEnvironmentTuple n r z) tau).toEuclideanLin
+            (initializationStandardizedOutputAmplitudeEuclideanVector n r z))‖) / tau := by
+      simpa only [div_eq_mul_inv, mul_comm] using hdiv
+    exact (le_of_lt ((div_lt_div_iff_of_pos_right htau).mp hdiv'))
+  calc
+    (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+        {z | (fullRadius + complementRadius) / tau <
+          ‖initializationPostFirstKickOutputStrictHighField target (M := M) eta tau z‖} ≤
+        (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+          (initializationActualStrictHighSourceTailEvent n r M tau
+            (fullRadius + complementRadius)) := measure_mono hsubset
+    _ ≤ _ := measure_initializationActualStrictHighSourceTailEvent_le
+      tau fullRadius complementRadius
+
 /-- The complement-energy event already carrying the global conditional
 Gaussian Chernoff tail supplies the frozen-energy component of the common
 half-ridge ledger event.  This is a deterministic bridge; when the reference

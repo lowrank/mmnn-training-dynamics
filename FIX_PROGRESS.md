@@ -999,3 +999,11 @@ The strict-reference ledger now also has a checked membership adapter at the
 same target budget: once full entry, frozen-complement energy, strict-high,
 and actual/reference-error bounds hold, the target-energy premise is supplied
 automatically by the uniform coefficient-sum estimate.
+
+The same ledger module now proves a width-correct strict-high output tail
+adapter.  The normalized post-kick feature synthesis is Hilbert--Schmidt
+contractive, and the cutoff high sector has source singular value at least
+`tau`; hence its output bad event is contained in the existing full-source
+union strict-complement tail.  Direct Lean and the scoped OLean build pass
+(4335 jobs).  This supplies a concrete strict-high probability charge once
+the existing source-tail parameters are calibrated.
