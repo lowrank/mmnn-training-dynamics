@@ -188,7 +188,8 @@ theorem eventually_diagonalGaussianChord_jointFailureCharge_lt_logarithmicTailTo
     calc
       4 * (K * (2 * (t : ℝ) * (t : ℝ) * Real.exp (-(3 * (t : ℝ) / 2)))) =
           (8 * K) * ((t : ℝ) ^ 2 * Real.exp (-((3 / 2) * (t : ℝ)))) := by ring
-      _ < logarithmicTailTolerance t D := hEnergyRate
+      _ < logarithmicTailTolerance t D := by
+        convert hEnergyRate using 1 <;> ring
   change K * (G *
       (uniformFixedBlockGaussianChordRelativeBandUniversalCharge t delta +
         2 * Real.exp (-(9 * rho * (t : ℝ)) ^ 2 /

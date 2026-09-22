@@ -17360,3 +17360,14 @@ The named failure charge now has a checked eight-component upper-bound
 interface and an equal-share `q / 8` specialization. This isolates the
 remaining quantitative work to the individual full-entry, row, small-ball,
 amplitude, source, complement, entry-Markov, and determinant estimates.
+
+### Diagonal determinant-tail calibration
+
+The determinant-side ledger is now connected to the diagonal Gaussian-chord
+schedule through the exact target-test variance identity. The squared mesh
+factor is absorbed by exponential rank decay, and the resulting determinant
+charge is eventually below any fixed inverse-logarithmic tolerance. The
+verification target builds in 4606 jobs under Lean 4.34.0-rc2. This is still
+a conditional calibration interface: the shared schedule and the other seven
+charge components remain to be instantiated before the final probability
+budget can be discharged.

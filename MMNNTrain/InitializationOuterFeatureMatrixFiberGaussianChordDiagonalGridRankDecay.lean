@@ -149,7 +149,8 @@ theorem eventually_diagonalMesh_gridSquared_mul_exp_neg_mul_lt_logarithmicTailTo
         (C ^ 2 * (t : ℝ) ^ 4) * (b * Real.exp (-(c * (t : ℝ)))) :=
       mul_le_mul_of_nonneg_right hgridSq (mul_nonneg hb (Real.exp_pos _).le)
     _ = (C ^ 2 * b) * ((t : ℝ) ^ 4 * Real.exp (-(c * (t : ℝ)))) := by ring
-    _ < logarithmicTailTolerance t D := hrate
+    _ < logarithmicTailTolerance t D := by
+      convert hrate using 1 <;> ring
 
 /-- Along the diagonal width-rank-cutoff choice, the squared explicit mesh
 cardinality times the relative-band universal rank charge tends to zero. -/

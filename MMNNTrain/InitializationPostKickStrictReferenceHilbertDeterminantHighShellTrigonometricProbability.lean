@@ -3,6 +3,8 @@ import MMNNTrain.InitializationTargetProjectionDirectTaylorHighShellFiveTailProb
 import MMNNTrain.InitializationFullEntryFactorialProbabilityCalibration
 import MMNNTrain.InitializationGeneralDeltaStrictComplementGlobalTailRate
 import MMNNTrain.InitializationSourceOutputMarkovTailRate
+import MMNNTrain.InitializationOuterFeatureMatrixFiberTargetBasisTestCenteredTailVariance
+import MMNNTrain.InitializationOuterFeatureMatrixFiberGaussianChordDiagonalGridRelativeBandTailDecay
 
 /-!
 The synchronized high-shell probability ledger with its projected-high charge
@@ -11,7 +13,7 @@ instantiated by the existing trigonometric-five row-Gram tail.
 
 namespace MMNNTrain
 
-open MeasureTheory Set
+open Filter MeasureTheory Set Topology
 open scoped ENNReal
 
 noncomputable section
@@ -235,6 +237,107 @@ theorem initializationPostKickStrictReferenceHilbertDeterminantHighShellCanonica
           sourceD tailD ≤
         q / 8 + q / 8 + q / 8 + q / 8 + q / 8 + q / 8 + q / 8 + q / 8 := hbound
     _ = q := by ring
+
+/-- The determinant-side component of the synchronized charge is dominated by
+the diagonal Gaussian-chord joint ledger after the exact target-test variance
+identity is substituted. -/
+theorem initializationPostKickStrictReferenceHilbertDeterminantHighShellDeterminantTail_le_of_diagonalLedger
+    (target : RealTrigPolynomial) {t N : ℕ} (ht : t ≠ 0)
+    (delta rho epsilon eta tau : ℝ) :
+    8 * Real.exp (-epsilon ^ 2 /
+      (2 * ∑ _q : Fin t, boundedIntervalSubgaussianVariance
+        (-target.outerFeatureMatrixFiberTargetBasisTestGramEntryEnvelope t)
+        (target.outerFeatureMatrixFiberTargetBasisTestGramEntryEnvelope t))) +
+      (((N + 1 : ℕ) : ℝ) ^ 2 *
+        initializationOuterFeatureMatrixFiberGaussianChordRelativeBandReferenceTailRankCharge
+          t t delta eta +
+        2 * (t : ℝ) * (t : ℝ) * Real.exp (-(3 * tau / 2))) ≤
+      (((N + 1 : ℕ) : ℝ) ^ 2 *
+        (initializationOuterFeatureMatrixFiberGaussianChordRelativeBandReferenceTailRankCharge
+          t t delta eta +
+          8 * Real.exp (-epsilon ^ 2 /
+            (2 * (target.centeredTargetL2BasisRepresentativeEnvelope ^ 4 / (t : ℝ)))))) +
+        2 * (t : ℝ) * (t : ℝ) * Real.exp (-(3 * tau / 2)) := by
+  have hvariance :
+      (↑(∑ _q : Fin t, boundedIntervalSubgaussianVariance
+        (-target.outerFeatureMatrixFiberTargetBasisTestGramEntryEnvelope t)
+        (target.outerFeatureMatrixFiberTargetBasisTestGramEntryEnvelope t)) : ℝ) =
+        target.centeredTargetL2BasisRepresentativeEnvelope ^ 4 / (t : ℝ) := by
+    simpa only [NNReal.coe_sum] using targetBasisTestGramEntry_varianceSum_eq target ht
+  have hrank : 0 ≤
+      initializationOuterFeatureMatrixFiberGaussianChordRelativeBandReferenceTailRankCharge
+        t t delta eta := by
+    unfold initializationOuterFeatureMatrixFiberGaussianChordRelativeBandReferenceTailRankCharge
+    exact add_nonneg
+      (uniformFixedBlockGaussianChordRelativeBandUniversalCharge_nonneg t delta)
+      (by positivity)
+  have hgrid : 1 ≤ ((N + 1 : ℕ) : ℝ) ^ 2 := by
+    have hN : (1 : ℝ) ≤ ((N + 1 : ℕ) : ℝ) := by
+      exact_mod_cast (Nat.succ_le_succ (Nat.zero_le N))
+    nlinarith [sq_nonneg (((N + 1 : ℕ) : ℝ) - 1)]
+  rw [hvariance]
+  calc
+    8 * Real.exp (-epsilon ^ 2 /
+        (2 * (target.centeredTargetL2BasisRepresentativeEnvelope ^ 4 / (t : ℝ)))) +
+        (((N + 1 : ℕ) : ℝ) ^ 2 *
+          initializationOuterFeatureMatrixFiberGaussianChordRelativeBandReferenceTailRankCharge
+            t t delta eta +
+          2 * (t : ℝ) * (t : ℝ) * Real.exp (-(3 * tau / 2))) =
+        1 * (8 * Real.exp (-epsilon ^ 2 /
+          (2 * (target.centeredTargetL2BasisRepresentativeEnvelope ^ 4 / (t : ℝ))))) +
+          (((N + 1 : ℕ) : ℝ) ^ 2 *
+            initializationOuterFeatureMatrixFiberGaussianChordRelativeBandReferenceTailRankCharge
+              t t delta eta +
+            2 * (t : ℝ) * (t : ℝ) * Real.exp (-(3 * tau / 2))) := by ring
+    _ ≤ ((N + 1 : ℕ) : ℝ) ^ 2 *
+          (8 * Real.exp (-epsilon ^ 2 /
+            (2 * (target.centeredTargetL2BasisRepresentativeEnvelope ^ 4 / (t : ℝ))))) +
+          (((N + 1 : ℕ) : ℝ) ^ 2 *
+            initializationOuterFeatureMatrixFiberGaussianChordRelativeBandReferenceTailRankCharge
+              t t delta eta +
+            2 * (t : ℝ) * (t : ℝ) * Real.exp (-(3 * tau / 2))) := by
+      gcongr
+    _ = (((N + 1 : ℕ) : ℝ) ^ 2 *
+          (initializationOuterFeatureMatrixFiberGaussianChordRelativeBandReferenceTailRankCharge
+            t t delta eta +
+            8 * Real.exp (-epsilon ^ 2 /
+              (2 * (target.centeredTargetL2BasisRepresentativeEnvelope ^ 4 / (t : ℝ)))))) +
+        2 * (t : ℝ) * (t : ℝ) * Real.exp (-(3 * tau / 2)) := by ring
+
+/-- Along the diagonal logarithmic-rank schedule, the determinant component
+of the synchronized charge is eventually below every fixed inverse-logarithmic
+budget. -/
+theorem eventually_initializationPostKickStrictReferenceHilbertDeterminantHighShellDeterminantTail_lt_logarithmicTailTolerance
+    (target : RealTrigPolynomial) {a delta rho epsilon D : ℝ}
+    (ha : 0 < a) (hdelta : 0 < delta) (hdelta_lt_one : delta < 1)
+    (hrho : 0 < rho) (hepsilon : 0 < epsilon) (hD : 0 ≤ D) :
+    ∀ᶠ t : ℕ in atTop,
+      8 * Real.exp (-epsilon ^ 2 /
+        (2 * ∑ _q : Fin t, boundedIntervalSubgaussianVariance
+          (-target.outerFeatureMatrixFiberTargetBasisTestGramEntryEnvelope t)
+          (target.outerFeatureMatrixFiberTargetBasisTestGramEntryEnvelope t))) +
+        ((initializationOuterFeatureMatrixFiberGaussianChordReferenceMeshResolutionChoice
+            t t (t : ℝ) a + 1 : ℕ) : ℝ) ^ 2 *
+          initializationOuterFeatureMatrixFiberGaussianChordRelativeBandReferenceTailRankCharge
+            t t delta (9 * rho * (t : ℝ)) +
+        2 * (t : ℝ) * (t : ℝ) * Real.exp (-(3 * (t : ℝ) / 2)) <
+      logarithmicTailTolerance t D := by
+  have hledger :=
+    eventually_diagonalGaussianChord_jointFailureCharge_lt_logarithmicTailTolerance
+      (K := 1) target ha hdelta hdelta_lt_one hrho hepsilon
+        (by norm_num : (0 : ℝ) ≤ 1) hD
+  have hlarge := (eventually_ge_atTop 1).and hledger
+  filter_upwards [hlarge] with t ht
+  have htge : 1 ≤ t := ht.1
+  have hledger := ht.2
+  have htne : t ≠ 0 := Nat.ne_of_gt (lt_of_lt_of_le Nat.zero_lt_one htge)
+  have hdet :=
+    initializationPostKickStrictReferenceHilbertDeterminantHighShellDeterminantTail_le_of_diagonalLedger
+      (N := initializationOuterFeatureMatrixFiberGaussianChordReferenceMeshResolutionChoice
+        t t (t : ℝ) a) target htne
+      delta rho epsilon (9 * rho * (t : ℝ)) (t : ℝ)
+  have hlt := hdet.trans_lt (by simpa only [one_mul] using hledger)
+  simpa only [add_assoc] using hlt
 
 /-- The trigonometric-five residual-shell tail, full-entry charge, and source
 tail charges give the centered-energy synchronized high-shell probability.

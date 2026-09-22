@@ -1326,3 +1326,19 @@ passes for the changed certificate dependency (`4584/4584`) and root import
 - Changed-file verification passes under Lean 4.34.0-rc2:
   `lake build MMNNTrain.InitializationPostKickStrictReferenceHilbertDeterminantHighShellTrigonometricProbability`
   (`4596/4596` jobs).
+
+## Verified diagonal determinant-tail calibration (2026-09-22)
+
+- The determinant component is now compared directly with the diagonal
+  Gaussian-chord ledger using the exact target-test variance-sum identity.
+- The diagonal mesh/rank charge is consequently shown eventually below every
+  fixed inverse-logarithmic tolerance, with the unit ledger coefficient made
+  explicit.
+- Two imported diagonal-grid tail lemmas received minimal exponential-sign
+  normalization fixes required by Lean 4.34.0-rc2.
+- Changed-file verification passes:
+  `lake build MMNNTrain.InitializationPostKickStrictReferenceHilbertDeterminantHighShellTrigonometricProbability`
+  (`4606/4606` jobs).
+- This closes one of the eight quantitative charge interfaces; common
+  logarithmic scheduling and the remaining seven component calibrations are
+  still open.
