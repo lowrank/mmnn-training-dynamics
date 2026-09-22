@@ -626,6 +626,88 @@ theorem measure_initializationPostFirstKickStrictComplementFieldError_badEvent_l
           add_le_add_left (measure_union_le _ _) _
         _ = _ := by rfl
 
+/- The three surviving pointwise exclusions now assemble directly into the
+canonical component event.  The target term is uniform, the strict-high term
+comes from the same two source tails, and the complement-energy exclusion is
+left in its natural conditional-Gaussian form. -/
+theorem mem_initializationPostFirstKickStrictReferenceHalfRidgeComponentEvent_of_fullEntry_sourceTails_not_frozenEnergy
+    {n r M : ℕ} {target : RealTrigPolynomial} {tau mu : ℝ} {hmu : 0 < mu}
+    {shell : Set (InitializationCoordinate n r → ℝ)}
+    {dimensionBound covarianceError : ℝ}
+    (expansion : ℝ)
+    (condition : InitializationPostFirstKickStrictReferenceCondition
+      target (etaKick n r expansion) M tau mu hmu shell dimensionBound covarianceError)
+    (hreference : condition.referenceFeatureMap =
+      initializationPostFirstKickStrictReferenceCandidateFeatureMap target
+        (etaKick n r expansion))
+    (hn : n ≠ 0) (B A W H fullRadius complementRadius threshold : ℝ)
+    (hA : 0 ≤ A) (hW : 0 ≤ W) (htau : 0 < tau)
+    {z : InitializationCoordinate n r → ℝ}
+    (hentry : z ∈ fullEntryEvent n r B A W H)
+    (hfullTail : z ∉ initializationSourceInitialAmplitudeL2HilbertTailEvent n r
+      fullRadius)
+    (hcomplementTail : z ∉
+      initializationActualStrictComplementSourceTailEvent n r M tau complementRadius)
+    (hfrozen : z ∉ initializationPostFirstKickStrictReferenceComplementRidgeEnergyEvent
+      condition (mu / 2) (by linarith) threshold) :
+    z ∈ initializationPostFirstKickStrictReferenceHalfRidgeComponentEvent condition
+      B A W H (2 * target.coefficientSum ^ 2) (mu * threshold)
+      ((fullRadius + complementRadius) / tau)
+      (((n : ℝ) * A) * ((r : ℝ) * W *
+        (Real.sqrt (r : ℝ) * |expansion| *
+          (2 * complementRadius *
+            (B + target.coefficientSum +
+              2 * (fullRadius + complementRadius) + complementRadius))))) := by
+  have hsourceHigh := norm_sourceInitialAmplitude_actualStrictHigh_lt_add_of_not_tails
+    tau fullRadius complementRadius z hfullTail hcomplementTail
+  have houtput :=
+    norm_initializationPostFirstKickOutputStrictHighField_le_inv_tau_mul_sourceStrictHighField
+      (M := M) target hn (etaKick n r expansion) tau htau z
+  have hstrictHigh :
+      ‖initializationPostFirstKickOutputStrictHighField target (M := M)
+          (etaKick n r expansion) tau z‖ ≤
+        (fullRadius + complementRadius) / tau := by
+    calc
+      ‖initializationPostFirstKickOutputStrictHighField target (M := M)
+          (etaKick n r expansion) tau z‖ ≤
+          tau⁻¹ * ‖sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap
+            (nonAmplitudeEnvironmentTuple n r z)
+            ((sourceActualCompressionStrictHighProjectionMatrix (M := M)
+              (nonAmplitudeEnvironmentTuple n r z) tau).toEuclideanLin
+              (initializationStandardizedOutputAmplitudeEuclideanVector n r z))‖ := houtput
+      _ ≤ tau⁻¹ * (fullRadius + complementRadius) :=
+        mul_le_mul_of_nonneg_left hsourceHigh.le (inv_nonneg.mpr htau.le)
+      _ = (fullRadius + complementRadius) / tau := by
+        simp only [div_eq_mul_inv, mul_comm]
+  have herror :=
+    norm_initializationPostFirstKickStrictComplementFieldError_le_of_fullEntry_sourceTails
+      expansion condition hreference hn B A W H fullRadius complementRadius hA hW z hentry
+      hfullTail hcomplementTail
+  have hfrozen_lt : inner ℝ
+      (finiteRankCovarianceResolvent
+        (initializationPostFirstKickStrictReferenceFeatureMapAt condition z)
+        (mu / 2) (by linarith)
+        (initializationPostFirstKickStrictReferenceComplementField condition z))
+        (initializationPostFirstKickStrictReferenceComplementField condition z) < threshold := by
+    apply lt_of_not_ge
+    intro hthreshold
+    apply hfrozen
+    change threshold ≤ _
+    exact hthreshold
+  have hfrozen_le : mu * inner ℝ
+      (finiteRankCovarianceResolvent
+        (initializationPostFirstKickStrictReferenceFeatureMapAt condition z)
+        (mu / 2) (by linarith)
+        (initializationPostFirstKickStrictReferenceComplementField condition z))
+        (initializationPostFirstKickStrictReferenceComplementField condition z) ≤
+      mu * threshold :=
+    mul_le_mul_of_nonneg_left hfrozen_lt.le hmu.le
+  simp only [initializationPostFirstKickStrictReferenceHalfRidgeComponentEvent,
+    Set.mem_inter_iff, Set.mem_setOf_eq]
+  exact ⟨⟨⟨⟨hentry,
+    initializationPostFirstKickStrictReference_targetRidgeEnergy_le_two_coefficientSum_sq
+      condition z⟩, hfrozen_le⟩, hstrictHigh⟩, herror⟩
+
 /-- The complement-energy event already carrying the global conditional
 Gaussian Chernoff tail supplies the frozen-energy component of the common
 half-ridge ledger event.  This is a deterministic bridge; when the reference

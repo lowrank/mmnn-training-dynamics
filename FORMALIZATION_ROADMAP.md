@@ -17105,3 +17105,16 @@ contained in full-entry failure, full-source failure, or strict-complement
 failure.  Direct Lean 4.34.0-rc2 verification passes with only pre-existing
 deprecation warnings.  No new pointwise error algebra or amplitude-tail
 charge is needed.
+
+### Verified common-event membership adapter (2026-09-22)
+
+`InitializationPostKickStrictReferenceLedgerFullEntryBounds.lean` now exports
+`mem_initializationPostFirstKickStrictReferenceHalfRidgeComponentEvent_of_fullEntry_sourceTails_not_frozenEnergy`.
+Given full entry, exclusion of the full Hilbert source tail and strict-
+complement source tail, and exclusion of the complement-energy event, it
+derives membership in the canonical component event.  The strict-high output
+bound follows from the source cutoff contraction, the actual/reference error
+bound is reused verbatim, and the target budget is the deterministic
+`2 * target.coefficientSum ^ 2`.  The edited module passes direct Lean and
+the scoped OLean build under Lean 4.34.0-rc2 (4338 jobs); quantitative tail
+calibration and stopped-trajectory transport remain open.

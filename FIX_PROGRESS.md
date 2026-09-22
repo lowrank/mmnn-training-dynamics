@@ -1022,3 +1022,16 @@ the existing source-tail parameters are calibrated.
   (existing deprecation warnings only).  This closes the deterministic error
   bookkeeping; the remaining inputs are only the already named full-source
   and strict-complement tail charges.
+
+## Verified common-event membership adapter
+
+- Added `mem_initializationPostFirstKickStrictReferenceHalfRidgeComponentEvent_of_fullEntry_sourceTails_not_frozenEnergy`.
+- The adapter combines full entry, the full Hilbert source-tail exclusion, and
+  the strict-complement source-tail exclusion.  It derives the strict-high
+  output bound, reuses the actual/reference error bound, and converts the
+  complement-energy exclusion directly into the component event.
+- The target term remains deterministic at `2 * target.coefficientSum ^ 2`;
+  the remaining component budgets are the explicit strict-high radius,
+  `mu * threshold`, and the three-factor error scalar.
+- Direct Lean and the scoped OLean build of the edited ledger module pass under
+  Lean 4.34.0-rc2 (4338 jobs; existing warnings only).
