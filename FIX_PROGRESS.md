@@ -2523,6 +2523,26 @@ passes for the changed certificate dependency (`4584/4584`) and root import
   singular value, charge the measurable threshold-event complement on the
   endpoint grid, and splice this event into the common-energy tail ledger.
 
+## Verified actual-section determinant and fifth singular margin (2026-09-22)
+
+- Applied five-by-five determinant stability directly to the literal
+  environment-dependent adapted Gram.  The total entry error is exactly the
+  previous empirical/reference error plus
+  `2 * (sectionEpsilon + 4 / sectionN) / 3`.
+- Preserved the initialized-amplitude determinant scaling `d / 3^5` and proved
+  a positive half-margin `d / (2 * 3^5)` under the displayed scalar budget.
+- Converted this determinant half-margin, the unit-frequency section bound,
+  and trace at most five into the quantitative fifth singular-value estimate
+  with `sigma^2 ≤ (d / (2 * 3^5)) / 5^4`.
+- Defined the raw sufficient event joining unit-frequency support, the source-
+  section tail complement, and the cosine-image/weighted-sine reference event;
+  its complement has an explicit sum of the three existing charges.
+- Every dedicated Lean 4.34.0-rc2 target passed and contains no `sorry` or
+  `admit`; no whole-project build was run.
+- Remaining: transfer the raw-event charge to the measurable determinant
+  threshold event, specialize the finite endpoint-grid common-energy theorem,
+  and finish the scalar probability and stopped-dynamics calibration.
+
 ## Verified strong population-image concentration bridge (2026-09-22)
 
 - Proved the exact second-moment identity and inverse-cardinality Markov bound
