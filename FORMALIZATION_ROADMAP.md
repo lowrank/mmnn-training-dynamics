@@ -17497,3 +17497,16 @@ proof is an explicit scalar budget: the reference term at zero expansion is
 positive, while both transport losses are linear in the absolute expansion.
 This removes the margin-sign choice as a free interface hypothesis, although
 the remaining shell scales and stopped-dynamics inequalities are still open.
+
+### Verified independent probability and entry bridges (2026-09-22)
+
+Three scoped bridges are now checked under Lean 4.34.0-rc2. The common-section
+atlas bridge converts its box estimate into a finite-row score-energy tail and
+charges only the conditioning-event complement. The fixed reference-cosine
+minor bridge transfers a prescribed injective five-row determinant tail through
+the measurable adaptive-minor and conditional-energy layers. The initialized
+entry/tail wrapper selects the post-entry rate from the strict-reference ball
+PL coefficient and packages the synchronized high-shell event as the exact
+entry certificate. These are genuine interface reductions; the common-energy
+probability, determinant/margin calibration, candidate-ball transport, and
+unconditional stopped-GD closure remain analytic obligations.

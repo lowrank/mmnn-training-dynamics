@@ -2,6 +2,37 @@
 
 Date: 2026-09-21
 
+## Verified common-section atlas tail bridge (2026-09-22)
+
+- Added `InitializationEnvironmentDependentFrozenHiddenTaylorCommonSectionVolumeAtlasTail.lean`.
+  Its two lemmas turn the existing common-section volume-atlas box estimate
+  into a finite-row score-energy tail, with the complement of the conditioning
+  event charged explicitly. The common-energy probability itself remains an
+  analytic input.
+- Direct checking and the targeted Lean 4.34.0-rc2 build pass (`4051/4051`;
+  warnings only).
+
+## Verified fixed reference-cosine minor tail bridge (2026-09-22)
+
+- Added `InitializationFrozenHiddenTaylorConditionalReferenceCosineFiveRowMinorFixedTailEnergy.lean`.
+  `measure_compactifiedEnergy_referenceCosineFixedMinorTail` composes the
+  prescribed injective five-row determinant tail with the measurable adaptive
+  event and conditional-energy estimate, retaining the exact bias, covariance,
+  envelope, and Gaussian charges.
+- Direct checking and the targeted Lean 4.34.0-rc2 build pass (`4114/4114`;
+  existing warnings/info only).
+
+## Verified initialized entry/tail certificate wrapper (2026-09-22)
+
+- Added `InitializationPostKickStrictReferenceHilbertDeterminantHighShellEntryTailCanonical.lean`.
+  The new wrapper selects `etaInfinity` from the strict-reference ball PL
+  coefficient, derives the positive full-entry energy cap, and packages the
+  synchronized high-shell event as `InitializedMMNNEntryTailCertificate`.
+  Probability, margin, transport, candidate-ball, and other analytic inputs
+  remain explicit.
+- Direct checking and the targeted Lean 4.34.0-rc2 build pass (`4587/4587`;
+  warnings only).
+
 ## Verified explicit-threshold canonical step selector (2026-09-22)
 
 - Added a strict-reference canonical stopped-radius selector that accepts the
