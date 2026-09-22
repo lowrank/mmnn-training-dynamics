@@ -17778,3 +17778,29 @@ allocate the resulting determinant perturbation below the new margin, and
 insert that event into the existing calibrated covariance/factorial and
 stopped-dynamics probability ledger.  The unconditional manuscript theorem is
 not yet claimed.
+
+### Verified uniform finite-width weighted determinant transfer (2026-09-22)
+
+The deterministic finite-width gap below the limiting compact-chart margin is
+now closed.  `InitializationUniformSineFeatureWeightedFiniteFiveMatrix.lean`
+defines the exact finite Gaussian-chord reference weighted by an arbitrary
+continuous source section.  Instead of proving a costly uniform pointwise
+kernel limit, it packages the kernel discrepancy into one normalized `L¹`
+error.  Dominated convergence sends that scalar error to zero, and every
+weighted matrix entry is bounded by four times the same error uniformly over
+the entire unit ball of continuous sections.
+
+`FiniteFiveMatrixDeterminantLipschitz.lean` gives the explicit perturbation
+bound `|det B - det A| ≤ 600 * rho * C^4`.  Together with unit bounds for the
+point and compactified-chord limiting sections, this transfers both limiting
+compact-chart floors to fixed positive finite-width determinant floors at all
+sufficiently large diagonal widths.  The point and full compactified endpoint
+charts, including the diagonal, are uniform in the resulting theorem.
+
+The next gap is stochastic rather than limiting: compare the literal
+environment-dependent `frozenResidualFiveRowGram` with this finite weighted
+reference on one measurable high-probability event.  This requires the
+weighted-test covariance identity, uniform finite section approximation, and
+an environment-dependent five-test covariance wrapper.  The existing
+determinant small-ball and common-energy transport then consume the resulting
+floor.  The unconditional manuscript theorem is not yet claimed.

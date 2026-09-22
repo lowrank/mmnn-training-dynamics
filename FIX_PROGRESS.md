@@ -2191,3 +2191,26 @@ passes for the changed certificate dependency (`4584/4584`) and root import
   this limiting margin, followed by its splice into the existing joint
   high-probability entry event and stopped-gradient-descent closure.  This
   checkpoint does not assert the unconditional final theorem.
+
+## Verified uniform finite-width weighted determinant transfer (2026-09-22)
+
+- Added `InitializationUniformSineFeatureWeightedFiniteFiveMatrix.lean`, the
+  exact finite-width analogue of the limiting weighted five-test matrix.
+- Proved the finite reference kernel converges in normalized source-square
+  `L¹`; this single error controls all 25 entries uniformly for every
+  continuous section of norm at most one.
+- Added `FiniteFiveMatrixDeterminantLipschitz.lean` with the explicit bound
+  `|det B - det A| ≤ 600 * rho * C^4`.
+- Added unit-norm bounds for both limiting point sections and the full
+  compactified-chord family, including its derivative-valued diagonal.
+- Combined these results in
+  `InitializationUniformSineFeatureWeightedFiniteFiveMatrixUniformMargin.lean`:
+  both compact charts now have a fixed positive determinant floor for all
+  sufficiently large diagonal widths.
+- Targeted Lean 4.34.0-rc2 verification passes for the four edited targets;
+  the combined build completed at `4102/4102`. No full-project build was run.
+- Remaining: transfer the finite deterministic floor to the literal
+  environment-dependent frozen residual Gram with a measurable probability
+  bound, then splice that event into the existing compactified small-ball,
+  high-shell, and stopped-dynamics ledger. This checkpoint does not claim the
+  unconditional final theorem.
