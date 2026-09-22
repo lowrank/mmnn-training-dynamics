@@ -17051,3 +17051,15 @@ left-associated fivefold intersection used by the strict-reference half-ridge
 ledger.  The edited module passes a direct Lean 4.34.0-rc2 check.  This is
 only the finite probability splice: the component measurability and four
 analytic lower bounds, followed by stopped-trajectory transport, remain open.
+
+### Verified real frozen-complement ridge tail (2026-09-21)
+
+`InitializationPostKickStrictReferenceComplementEnergyTail.lean` now exports
+the real-measure facade
+`measureReal_initializationPostFirstKickStrictReferenceComplementRidgeEnergyEvent_le_exp`.
+It converts the existing candidate Chernoff estimate from `ENNReal` to the
+real probability form consumed by the strict-reference common-event ledger,
+under the literal frozen-high reference-map equality.  Direct Lean and the
+scoped OLean build pass under Lean 4.34.0-rc2 (4334 jobs).  This discharges
+one of the four non-elementary ledger inputs; target-resolvent, strict-high,
+actual/reference-error tails, and stopped-trajectory transport remain open.

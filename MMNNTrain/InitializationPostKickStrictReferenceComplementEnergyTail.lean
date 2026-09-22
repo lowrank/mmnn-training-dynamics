@@ -232,6 +232,34 @@ theorem measure_initializationPostFirstKickStrictReferenceComplementRidgeEnergyE
   exact initializationPostFirstKickStrictReferenceCandidate_globalEnergyTail
     target hn eta tau hrho threshold
 
+/-- Real-probability form of the frozen-complement Chernoff tail, ready for
+the finite common-event union bound. -/
+theorem measureReal_initializationPostFirstKickStrictReferenceComplementRidgeEnergyEvent_le_exp
+    {n r M : ℕ} {target : RealTrigPolynomial} {eta tau mu : ℝ} {hmu : 0 < mu}
+    {shell : Set (InitializationCoordinate n r → ℝ)} {dimensionBound covarianceError : ℝ}
+    (condition : InitializationPostFirstKickStrictReferenceCondition
+      target eta M tau mu hmu shell dimensionBound covarianceError)
+    (hreference : condition.referenceFeatureMap =
+      initializationPostFirstKickStrictReferenceCandidateFeatureMap target eta)
+    (hn : n ≠ 0) (rho : ℝ) (hrho : 0 < rho) (threshold : ℝ) :
+    (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).real
+        (initializationPostFirstKickStrictReferenceComplementRidgeEnergyEvent
+          condition rho hrho threshold) ≤
+      Real.exp (-(rho * threshold / 2) + rho * rho⁻¹ / 3) := by
+  have hENN := measure_initializationPostFirstKickStrictReferenceComplementRidgeEnergyEvent_le_exp
+    condition hreference hn rho hrho threshold
+  change ((initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+      (initializationPostFirstKickStrictReferenceComplementRidgeEnergyEvent
+        condition rho hrho threshold)).toReal ≤ _
+  calc
+    ((initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+        (initializationPostFirstKickStrictReferenceComplementRidgeEnergyEvent
+          condition rho hrho threshold)).toReal ≤
+        (ENNReal.ofReal (Real.exp (-(rho * threshold / 2) + rho * rho⁻¹ / 3))).toReal :=
+      (ENNReal.toReal_le_toReal (measure_ne_top _ _) ENNReal.ofReal_ne_top).mpr hENN
+    _ = Real.exp (-(rho * threshold / 2) + rho * rho⁻¹ / 3) :=
+      ENNReal.toReal_ofReal (Real.exp_pos _).le
+
 end
 
 end MMNNTrain

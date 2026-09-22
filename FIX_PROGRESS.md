@@ -968,4 +968,17 @@ probability estimate remain open.
 - The edited module passes a direct Lean 4.34.0-rc2 check.  This closes the
   generic probability-bookkeeping step only; the four component lower bounds,
   their measurability proofs, and the stopped-trajectory transport remain
-  substantive inputs.
+substantive inputs.
+
+## Verified real frozen-complement ridge tail
+
+- Added the real-measure facade
+  `measureReal_initializationPostFirstKickStrictReferenceComplementRidgeEnergyEvent_le_exp`.
+- It converts the existing candidate Chernoff estimate from `ENNReal` to the
+  real probability form consumed by the common-event ledger, under the literal
+  frozen-high reference-map equality.
+- Direct Lean and the scoped OLean build of
+  `InitializationPostKickStrictReferenceComplementEnergyTail.lean` pass under
+  Lean 4.34.0-rc2 (4334 jobs; existing linter warnings only).  This discharges
+  one of the four non-elementary ledger inputs; target energy, strict-high, and
+  actual/reference-error tails still remain.
