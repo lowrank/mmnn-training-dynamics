@@ -13,6 +13,21 @@ Date: 2026-09-21
 - Direct checking and the targeted Lake build pass (`4476/4476`), with only
   pre-existing linter/info diagnostics.
 
+## Verified reverse determinant transfer (2026-09-22)
+
+- Added `InitializationActualTargetGramReverseDeterminantTransfer.lean` for
+  the reusable reverse `2 x 2` stability lemma, transferring a raw
+  direct-Taylor determinant lower bound to the literal actual target Gram.
+- Added `InitializationDirectTaylorActualReferenceTransfer.lean`, which
+  specializes this pathwise bridge to the source-map error and supplies an
+  explicit operator-norm cap, yielding a deterministic raw-event threshold.
+- Extended the H10 joint ledger with a raw-shell-first variant that retains
+  the raw event while intersecting the high-source, strict-complement, and
+  actual/reference determinant complements.  No definitional event equality
+  is used.
+- The three changed targets build together at `4480/4480`; only existing
+  linter/info diagnostics remain.
+
 ## Full-entry outer-row envelope (2026-09-22)
 
 - Added `fullEntryEvent_decoded_outerWeight_row_sum_le` to

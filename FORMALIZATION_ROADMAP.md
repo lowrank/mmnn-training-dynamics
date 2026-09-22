@@ -12,6 +12,16 @@ unsound definitional identification.  Its changed-file replay builds
 `4476/4476`.  The remaining work is calibration of the raw and reference
 analytic charges and the downstream stopped-dynamics closure.
 
+The pathwise gap is now also closed as an explicit reverse transfer: the raw
+direct-Taylor determinant plus the source-map error implies the literal actual
+target-test determinant after a finite `2 x 2` stability loss.  The capped
+version in `InitializationDirectTaylorActualReferenceTransfer.lean` uses the
+operator-norm covariance cap, so the threshold is deterministic rather than
+depending on random raw entries.  The raw-shell-first H10 ledger retains the
+raw event and charges the remaining high/complement/reference tails separately.
+This is a verified transfer layer, not yet the calibration of its analytic
+tail rates.
+
 The analytic tail repair has now compiled through 4266 of 4268 jobs in the
 targeted dependency replay.  The tensor-moment/Fubini bridge, compact
 coordinate transport, and five-test density module are verified under Lean
