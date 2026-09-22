@@ -17163,3 +17163,7 @@ full-entry, output-source, strict-complement, full-Hilbert, and existing
 Gaussian energy charges.  This is the complete finite probability splice for
 the canonical component event; only the quantitative charge calibration and
 stopped-trajectory transport remain outside this layer.
+
+An HSEvent-specialized wrapper now inserts the canonical fiber-Markov term
+`(1/3) * hilbertScale^2 / fullRadius^2` from one environment-event failure
+charge, keeping the Hilbert--Schmidt calibration boundary explicit.

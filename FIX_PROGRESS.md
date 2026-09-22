@@ -1082,3 +1082,7 @@ The same module now exports a ledger-facing lower bound that consumes the
 full-entry, output-source, strict-complement, and full-Hilbert charges together
 with the existing frozen-complement Gaussian energy tail.  It returns the
 canonical component-event probability in one theorem; no charge is hidden.
+
+The module also exports an HSEvent-specialized version that inserts the
+canonical fiber-Markov term `(1/3) * hilbertScale^2 / fullRadius^2` from a
+single environment-event failure charge.
