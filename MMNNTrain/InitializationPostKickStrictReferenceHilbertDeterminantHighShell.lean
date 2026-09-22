@@ -249,6 +249,105 @@ theorem measureReal_initializationPostKickStrictReferenceHilbertDeterminantHighS
                   target (2 + m) (1 + s)) (epsilon + rho))) := by
       simpa only [d, Nat.cast_add, Nat.cast_one] using hcombined
 
+/-- The centered-energy high-shell ledger can pay its Hilbert-tail charge from
+the ordinary full-entry failure budget and the canonical fibre Markov term.
+This removes the independent Hilbert-tail probability input. -/
+theorem measureReal_initializationPostKickStrictReferenceHilbertDeterminantHighShellGoodEvent_lower_of_centeredTargetEnergy_of_fullEntryCharge
+    (target : RealTrigPolynomial) (m s M N : ℕ) (k : Fin (2 + m))
+    (B A W H strictTau expansion fullRadius complementRadius : ℝ)
+    (delta sourceTau highRadius amplitudeRadius residualFloor : ℝ)
+    (henergy : 0 < target.centeredTargetL2Energy) (hN : 0 < N)
+    (hfullRadius : 0 < fullRadius)
+    (hB : 0 ≤ B) (hA : 0 ≤ A) (hW : 0 ≤ W) (hH : 0 ≤ H)
+    (hdelta : 0 ≤ delta) (hdelta_lt_one : delta < 1)
+    (hdelta_rank : 2 / (9 * ((1 + s : ℕ) : ℝ) + 2) ≤ delta)
+    (heta : 0 ≤ eta) (htau : 0 ≤ tau) (hepsilon : 0 ≤ epsilon)
+    (hbudget : target.centeredTargetL2BasisRepresentativeEnvelope ^ 2 *
+      (initializationOuterFeatureMatrixFiberGaussianChordRelativeBandProfileMeshDeviation
+          (2 + m) delta eta +
+        initializationOuterFeatureMatrixFiberGaussianChordReferenceAbsTailMeshExcess
+          (2 + m) (1 + s) N tau) ≤ rho)
+    {highFailure entryFailure fullFailure complementFailure : ℝ}
+    (hhigh : 1 - highFailure ≤
+      (initializationProbabilitySpace (2 + m) (1 + s) :
+        Measure (InitializationCoordinate (2 + m) (1 + s) → ℝ)).real
+        (fullEntryDirectTaylorHighResidualShellEvent target B A W H delta sourceTau
+          highRadius amplitudeRadius residualFloor))
+    (hentry : 1 - entryFailure ≤
+      (initializationProbabilitySpace (2 + m) (1 + s) :
+        Measure (InitializationCoordinate (2 + m) (1 + s) → ℝ)).real
+        (fullEntryEvent (2 + m) (1 + s) B A W H))
+    (hfull :
+      (initializationProbabilitySpace (2 + m) (1 + s) :
+        Measure (InitializationCoordinate (2 + m) (1 + s) → ℝ)).real
+        (initializationSourceInitialAmplitudeOutputL2NormTailEvent (2 + m) (1 + s)
+          fullRadius) ≤ fullFailure)
+    (hcomplement :
+      (initializationProbabilitySpace (2 + m) (1 + s) :
+        Measure (InitializationCoordinate (2 + m) (1 + s) → ℝ)).real
+        (initializationActualStrictComplementSourceTailEvent (2 + m) (1 + s) M strictTau
+          complementRadius) ≤ complementFailure) :
+    1 - (highFailure + fullFailure + complementFailure +
+      (entryFailure + (1 / 3 : ℝ) *
+        (Real.sqrt (1 + ((1 + s : ℕ) : ℝ) * W ^ 2) *
+          Real.sqrt ((2 + m : ℕ) : ℝ)) ^ 2 / fullRadius ^ 2) +
+      (8 * Real.exp (-epsilon ^ 2 /
+        (2 * ∑ _q : Fin (2 + m), boundedIntervalSubgaussianVariance
+          (-target.outerFeatureMatrixFiberTargetBasisTestGramEntryEnvelope (2 + m))
+          (target.outerFeatureMatrixFiberTargetBasisTestGramEntryEnvelope (2 + m)))) +
+        (((N + 1 : ℕ) : ℝ) ^ 2 *
+          initializationOuterFeatureMatrixFiberGaussianChordRelativeBandReferenceTailRankCharge
+            (2 + m) (1 + s) delta eta +
+          2 * ((1 + s : ℕ) : ℝ) * ((2 + m : ℕ) : ℝ) *
+            Real.exp (-(3 * tau / 2))))) ≤
+      (initializationProbabilitySpace (2 + m) (1 + s) :
+        Measure (InitializationCoordinate (2 + m) (1 + s) → ℝ)).real
+        (initializationPostKickStrictReferenceHilbertDeterminantHighShellGoodEvent target
+          (2 + m) (1 + s) M B A W H strictTau fullRadius complementRadius delta sourceTau
+            highRadius amplitudeRadius residualFloor
+            ((initializationOuterFeatureMatrixFiberTargetBasisTestPopulationReference
+              target (2 + m) (1 + s)).det / 2 -
+              finiteTwoDeterminantEntrywiseLoss
+                (initializationOuterFeatureMatrixFiberTargetBasisTestPopulationReference
+                  target (2 + m) (1 + s)) (epsilon + rho))) := by
+  let μ : Measure (InitializationCoordinate (2 + m) (1 + s) → ℝ) :=
+    initializationProbabilitySpace (2 + m) (1 + s)
+  let full := fullEntryEvent (2 + m) (1 + s) B A W H
+  have hfull_compl : μ.real fullᶜ ≤ entryFailure := by
+    have hsum : μ.real full + μ.real fullᶜ = 1 :=
+      probReal_add_probReal_compl (measurableSet_fullEntryEvent (2 + m) (1 + s) B A W H)
+    have hentry' : 1 - entryFailure ≤ μ.real full := by
+      simpa only [μ, full] using hentry
+    linarith
+  have hmap := measureReal_map_initializationSourceInitialAmplitudeL2HilbertHSEvent_compl_le_fullEntryEvent_compl
+    (n := 2 + m) (r := 1 + s) (by omega : 2 + m ≠ 0) B A W H hW
+  have hhsFailure :
+      (((initializationProbabilitySpace (2 + m) (1 + s) :
+        Measure (InitializationCoordinate (2 + m) (1 + s) → ℝ)).map
+        (nonAmplitudeEnvironmentTuple (2 + m) (1 + s))).real
+          (initializationSourceInitialAmplitudeL2HilbertHSEvent (2 + m) (1 + s)
+            (Real.sqrt (1 + ((1 + s : ℕ) : ℝ) * W ^ 2) *
+              Real.sqrt ((2 + m : ℕ) : ℝ)))ᶜ) ≤ entryFailure := by
+    exact hmap.trans (by simpa only [μ, full] using hfull_compl)
+  have hhilbert :
+      (initializationProbabilitySpace (2 + m) (1 + s) :
+        Measure (InitializationCoordinate (2 + m) (1 + s) → ℝ)).real
+        (initializationSourceInitialAmplitudeL2HilbertTailEvent (2 + m) (1 + s)
+          fullRadius) ≤
+      entryFailure + (1 / 3 : ℝ) *
+        (Real.sqrt (1 + ((1 + s : ℕ) : ℝ) * W ^ 2) *
+          Real.sqrt ((2 + m : ℕ) : ℝ)) ^ 2 / fullRadius ^ 2 := by
+    simpa only [μ] using
+      measureReal_initializationSourceInitialAmplitudeL2HilbertTailEvent_le_of_HSEvent
+        (n := 2 + m) (r := 1 + s) (by omega : 2 + m ≠ 0)
+        (Real.sqrt (1 + ((1 + s : ℕ) : ℝ) * W ^ 2) *
+          Real.sqrt ((2 + m : ℕ) : ℝ)) hfullRadius hhsFailure
+  simpa only [μ] using
+    measureReal_initializationPostKickStrictReferenceHilbertDeterminantHighShellGoodEvent_lower_of_centeredTargetEnergy
+      target m s M N k B A W H strictTau expansion fullRadius complementRadius
+      delta sourceTau highRadius amplitudeRadius residualFloor henergy hN hdelta hdelta_lt_one
+      hdelta_rank heta htau hepsilon hbudget hhigh hfull hcomplement hhilbert
+
 /-- The synchronized event discharges the high-field premise of the
 positive-margin first-kick PL certificate. -/
 theorem initializedMMNNPostEntry_pl_zero_of_hilbertDeterminantHighShellGoodEvent_of_calibration

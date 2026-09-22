@@ -1176,3 +1176,15 @@ synchronized event, removing that residual as a separate pointwise premise.
 - The edited module builds under Lean 4.34.0-rc2 (`4581/4581` jobs, warnings
   only). The root import is updated; scalar schedules and analytic tail
   charges remain explicit inputs.
+
+## Verified full-entry Hilbert-tail charge splice (2026-09-22)
+
+- The centered-energy synchronized high-shell ledger now derives its Hilbert
+  tail from the ordinary full-entry failure budget plus the canonical fibre
+  Markov term `(1/3) * (sqrt (1 + r W^2) * sqrt n)^2 / fullRadius^2`.
+- It reuses the existing full-entry-to-Hilbert--Schmidt pullback and
+  `measureReal_initializationSourceInitialAmplitudeL2HilbertTailEvent_le_of_HSEvent`;
+  no independent Hilbert-tail premise is introduced.
+- Direct verification and the root import build pass under Lean 4.34.0-rc2:
+  `lake build MMNNTrain.InitializationPostKickStrictReferenceHilbertDeterminantHighShell`
+  and `lake build MMNNTrain.lean:olean` (`4839/4839` jobs).

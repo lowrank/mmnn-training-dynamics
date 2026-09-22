@@ -17251,3 +17251,13 @@ event to the actual initialized paper-horizon hitting event. This is an
 interface reduction only: scalar schedules, analytic tail charges, determinant
 calibration, and the finite stopped-region estimates still need instantiation
 before the theorem is unconditional.
+
+### Full-entry Hilbert-tail charge splice
+
+The centered-energy synchronized high-shell ledger now derives its Hilbert
+tail from the ordinary full-entry failure budget and the canonical fibre
+Markov term. The full-entry-to-Hilbert--Schmidt pullback and existing real
+Markov conversion are reused directly, so the event probability no longer
+needs an independent Hilbert-tail hypothesis. The remaining boundary is
+quantitative: full-entry, direct-Taylor, complement, and determinant charges
+must still be calibrated together with the stopped-dynamics scalars.
