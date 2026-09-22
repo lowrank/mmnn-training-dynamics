@@ -948,3 +948,11 @@ amplification, compact anchor-block tail, and adaptive compact-tail modules.
 They are now exposed through `MMNNTrain.lean`.  These modules compose existing
 conditional-independence and compact-event estimates, but still require the
 uniform one-block anchor-margin charge that the analytic argument must supply.
+
+## Verified direct-anchor and score-margin layers
+
+Targeted Lean checks also pass for the direct-anchor determinant, energy-tail,
+tail facade, quantitative-margin, and compactified small-ball modules.  These
+checked layers now enter the aggregate import and complete the deterministic
+score-to-anchor composition; the width-uniform anchor margin and stopped-GD
+probability estimate remain open.

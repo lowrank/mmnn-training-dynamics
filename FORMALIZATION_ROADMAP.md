@@ -17024,6 +17024,14 @@ reachable from the aggregate import.  They provide the complete finite
 probability bookkeeping once a uniform one-block anchor-margin charge is
 available; they do not prove that charge or the stopped-dynamics closure.
 
+### Verified direct-anchor and score-margin layers (2026-09-21)
+
+The direct-anchor determinant/energy/tail facades and the quantitative-margin
+and compactified-small-ball modules pass targeted Lean 4.34rc2 checks and are
+now aggregate imports.  This completes the checked deterministic score-to-
+anchor composition, while the width-uniform anchor probability and stopped-GD
+transport remain analytic obligations.
+
 ### Verified mixed reference-cosine witness layer (2026-09-21)
 
 `InitializationReferenceCosineMixedWitness.lean` and
