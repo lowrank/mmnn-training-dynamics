@@ -408,3 +408,16 @@ milestone should be staged.
   passes under Lean 4.34.0-rc2 (4095 jobs).  This closes the deterministic
   compactness bridge; it does not supply the missing pointwise determinant
   positivity, its probability estimate, or the stopped-dynamics continuation.
+
+## Anchor determinant conditional tail transport
+
+- Added the verified complementary-row integrability, positive-semidefinite
+  population, quadratic-margin, and determinant-tail dependency chain for the
+  literal reference-cosine anchor Gram.  The initialization-law transport now
+  exposes the determinant-floor event, its measurable complement charge, and
+  the explicit Hoeffding term.
+- Direct Lean checks pass for the added dependency slice, and the scoped Lake
+  build of `InitializationReferenceCosineAnchorDeterminantTailTransport`
+  passes under Lean 4.34.0-rc2 (4112 jobs).  The determinant floor and its
+  probability estimate remain explicit inputs; this milestone does not claim
+  the missing analytic anchor positivity or stopped-dynamics conclusion.
