@@ -1,6 +1,7 @@
 import MMNNTrain.ConditionalKernelTailIntegrationOnEvent
 import MMNNTrain.InitializationCompactifiedChordConditionalAmplitudeNormalForm
-import MMNNTrain.InitializationCompactifiedScoreMeasurability
+import MMNNTrain.InitializationEnvironmentDependentFrozenHiddenTaylorCommonSectionEnergyEvent
+import MMNNTrain.InitializationEnvironmentDependentFrozenHiddenTaylorEnergyUpper
 import MMNNTrain.InitializationFrozenHiddenTaylorConditionalCovarianceEnergyBridge
 
 /-!
@@ -11,6 +12,7 @@ The fiberwise polynomial tail remains an explicit premise.
 namespace MMNNTrain
 
 open MeasureTheory ProbabilityTheory Set
+open scoped ENNReal
 
 noncomputable section
 
@@ -36,15 +38,6 @@ theorem frozenCommonSectionEnergy_compactifiedChord_amplitudeLift_eq_conditional
   rw [initializationEnvironmentDependentFrozenCompactifiedChordCoefficient_eq_raw]
   rw [outerWeightMatrixEnvironmentCompactifiedChordSection_amplitudeLift_eq_nonAmplitudeLift]
   rw [frozenHiddenTaylorCoefficient_amplitudeLift_eq_conditional]
-
-/-- The compactified-chord common coefficient energy as a function of the
-non-amplitude environment and a standardized amplitude coordinate. -/
-def compactifiedChordConditionalCoefficientEnergy (n r M : ℕ)
-    (target : RealTrigPolynomial) (x y : ℝ) (e : NonAmplitudeEnvironment n r)
-    (xi : InitialAmplitudeEuclideanSpace n) : ℝ :=
-  frozenHiddenTaylorConditionalCoefficientEnergy n r M e
-    (physicalInitialAmplitudeOfEuclidean xi) target.eval
-    (nonAmplitudeEnvironmentCompactifiedChordSection n r x y e)
 
 /-- The compactified conditional energy is the manuscript's exact
 `⟪R_ξ f_ξ, f_ξ⟫` quadratic form.  In particular, an operator lower bound may
@@ -72,6 +65,34 @@ theorem compactifiedChordConditionalCoefficientEnergy_eq_conditionalCosineCovari
   apply frozenHiddenTaylorConditionalCoefficientEnergy_eq_conditionalCosineCovariance
   exact hn
 
+/-- A standardized Euclidean coordinate cap bounds the compactified conditional energy by the
+square of the corresponding conditional residual-section norm. -/
+theorem compactifiedChordConditionalCoefficientEnergy_le_of_standardized_cap
+    {n r M : ℕ} (hn : n ≠ 0) (e : NonAmplitudeEnvironment n r)
+    (xi : InitialAmplitudeEuclideanSpace n) (target : RealTrigPolynomial) (x y : ℝ) {B : ℝ}
+    (hB : 0 ≤ B) (hcap : ∀ k, |EuclideanSpace.equiv (Fin n) ℝ xi k| ≤ B) :
+    compactifiedChordConditionalCoefficientEnergy n r M target x y e xi ≤
+      B ^ 2 * ‖frozenHiddenTaylorConditionalResidualSectionL2 n r M e xi target.eval
+        (nonAmplitudeEnvironmentCompactifiedChordSection n r x y e) target.continuous_eval
+        (by
+          unfold nonAmplitudeEnvironmentCompactifiedChordSection
+          exact continuous_outerWeightMatrixEnvironmentCompactifiedChordSection n r x y
+            (outerWeightMatrixEnvironmentTuple n r (nonAmplitudeEnvironmentLift n r e)))‖ ^ 2 := by
+  let v := nonAmplitudeEnvironmentCompactifiedChordSection n r x y e
+  have hv : Continuous v := by
+    unfold v nonAmplitudeEnvironmentCompactifiedChordSection
+    exact continuous_outerWeightMatrixEnvironmentCompactifiedChordSection n r x y
+      (outerWeightMatrixEnvironmentTuple n r (nonAmplitudeEnvironmentLift n r e))
+  have hphysicalCap : ∀ k, |Real.sqrt (n : ℝ) * physicalInitialAmplitudeOfEuclidean xi k| ≤ B := by
+    intro k
+    rw [← congrFun (euclideanAmplitude_eq_sqrt_physicalInitialAmplitudeOfEuclidean hn xi) k]
+    exact hcap k
+  unfold compactifiedChordConditionalCoefficientEnergy
+  simpa only [v, frozenHiddenTaylorConditionalResidualSectionL2] using
+    frozenHiddenTaylorConditionalCoefficientEnergy_le_of_standardized_cap
+      hn e (physicalInitialAmplitudeOfEuclidean xi) target.eval v target.continuous_eval hv hB
+      hphysicalCap
+
 /-- The literal common energy at initialization is the conditional energy at
 the standardized output amplitude. -/
 theorem initializationCommonSectionEnergy_compactifiedChord_eq_conditional
@@ -95,7 +116,8 @@ theorem initializationCommonSectionEnergy_compactifiedChord_eq_conditional
   have hsqrt : Real.sqrt (n : ℝ) ≠ 0 := ne_of_gt (Real.sqrt_pos.2 hpos)
   have hphysical : physicalInitialAmplitudeOfEuclidean xi = a := by
     unfold physicalInitialAmplitudeOfEuclidean
-    rw [xi, initializationStandardizedOutputAmplitudeEuclideanVector,
+    dsimp only [xi]
+    rw [initializationStandardizedOutputAmplitudeEuclideanVector,
       (EuclideanSpace.equiv (Fin n) ℝ).apply_symm_apply]
     simp [a, initializationStandardizedOutputAmplitudeVector,
       initialAmplitudeStandardizationContinuousLinearMap, smul_smul, hsqrt]
@@ -240,22 +262,22 @@ theorem initialization_compactifiedChordConditionalCoefficientEnergy_hasCondDist
         compactifiedChordConditionalCoefficientEnergy n r M target x y ex.1 ex.2)
       (measurable_uncurry_compactifiedChordConditionalCoefficientEnergy n r M target x y)
 
-/-- A fiberwise lower-tail estimate for the exact conditional compactified
-energy transports to initialization after charging only an environment event
-complement. -/
-theorem measure_compactifiedChordConditionalCoefficientEnergy_le_of_on
+/-- A fiberwise event estimate for the exact conditional compactified energy
+transports to initialization after charging only an environment-event complement. -/
+theorem measure_compactifiedChordConditionalCoefficientEnergy_preimage_le_of_on
     (target : RealTrigPolynomial) (n r M : ℕ) (x y : ℝ)
     (E : Set (NonAmplitudeEnvironment n r)) (hE : MeasurableSet E)
-    {u : ℝ} {c : ℝ≥0∞}
+    (B : Set ℝ) (hB : MeasurableSet B) {c : ℝ≥0∞}
     (hfiber : ∀ e ∈ E,
       ((initializationProbabilitySpace n r :
         Measure (InitializationCoordinate n r → ℝ)).map
         (initializationStandardizedOutputAmplitudeEuclideanVector n r))
-        {xi | compactifiedChordConditionalCoefficientEnergy n r M target x y e xi ≤ u} ≤ c) :
+        ((fun xi ↦
+          compactifiedChordConditionalCoefficientEnergy n r M target x y e xi) ⁻¹' B) ≤ c) :
     (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
-      {z | compactifiedChordConditionalCoefficientEnergy n r M target x y
+      ((fun z ↦ compactifiedChordConditionalCoefficientEnergy n r M target x y
         (nonAmplitudeEnvironmentTuple n r z)
-        (initializationStandardizedOutputAmplitudeEuclideanVector n r z) ≤ u} ≤
+        (initializationStandardizedOutputAmplitudeEuclideanVector n r z)) ⁻¹' B) ≤
       (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).map
         (nonAmplitudeEnvironmentTuple n r) Eᶜ + c := by
   let μ : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
@@ -264,7 +286,6 @@ theorem measure_compactifiedChordConditionalCoefficientEnergy_le_of_on
     compactifiedChordConditionalCoefficientEnergy n r M target x y
       (X z) (initializationStandardizedOutputAmplitudeEuclideanVector n r z)
   let κ := initializationCompactifiedChordConditionalCoefficientEnergyKernel target n r M x y
-  let B : Set ℝ := Iic u
   have hamp : Measurable (initializationStandardizedOutputAmplitudeEuclideanVector n r) := by
     have hphysical : Measurable (initializationOutputAmplitudeVector n r) := by
       change Measurable (fun z : InitializationCoordinate n r → ℝ ↦
@@ -292,10 +313,8 @@ theorem measure_compactifiedChordConditionalCoefficientEnergy_le_of_on
     exact Kernel.IsMarkovKernel.map _
       (measurable_uncurry_compactifiedChordConditionalCoefficientEnergy n r M target x y)
   let _ : IsSFiniteKernel κ := by infer_instance
-  have hB : MeasurableSet B := measurableSet_Iic
   have hkernel : ∀ e ∈ E, κ e B ≤ c := by
     intro e he
-    change κ e B ≤ c
     rw [hκdef, initializationCompactifiedChordConditionalCoefficientEnergyKernel,
       Kernel.map_apply' _
         (measurable_uncurry_compactifiedChordConditionalCoefficientEnergy n r M target x y)
@@ -305,13 +324,64 @@ theorem measure_compactifiedChordConditionalCoefficientEnergy_le_of_on
       Kernel.const_apply]
     change (μ.map (initializationStandardizedOutputAmplitudeEuclideanVector n r))
       ((fun xi ↦ compactifiedChordConditionalCoefficientEnergy n r M target x y e xi) ⁻¹'
-        Iic u) ≤ c
+        B) ≤ c
     exact hfiber e he
   have hmeasure :=
     HasCondDistrib.measure_preimage_le_measure_map_compl_add_of_forall_on hcond hE hB hkernel
-  change μ (Y ⁻¹' Iic u) ≤ μ.map X Eᶜ + c at hmeasure
-  change μ {z | Y z ≤ u} ≤ μ.map X Eᶜ + c at hmeasure
+  change μ (Y ⁻¹' B) ≤ μ.map X Eᶜ + c at hmeasure
   simpa only [Y, X, μ] using hmeasure
+
+/-- A fiberwise lower-tail estimate for the exact conditional compactified
+energy transports to initialization after charging only an environment-event complement. -/
+theorem measure_compactifiedChordConditionalCoefficientEnergy_le_of_on
+    (target : RealTrigPolynomial) (n r M : ℕ) (x y : ℝ)
+    (E : Set (NonAmplitudeEnvironment n r)) (hE : MeasurableSet E)
+    {u : ℝ} {c : ℝ≥0∞}
+    (hfiber : ∀ e ∈ E,
+      ((initializationProbabilitySpace n r :
+        Measure (InitializationCoordinate n r → ℝ)).map
+        (initializationStandardizedOutputAmplitudeEuclideanVector n r))
+        {xi | compactifiedChordConditionalCoefficientEnergy n r M target x y e xi ≤ u} ≤ c) :
+    (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+      {z | compactifiedChordConditionalCoefficientEnergy n r M target x y
+        (nonAmplitudeEnvironmentTuple n r z)
+        (initializationStandardizedOutputAmplitudeEuclideanVector n r z) ≤ u} ≤
+      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).map
+        (nonAmplitudeEnvironmentTuple n r) Eᶜ + c := by
+  change (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+    ((fun z ↦ compactifiedChordConditionalCoefficientEnergy n r M target x y
+      (nonAmplitudeEnvironmentTuple n r z)
+      (initializationStandardizedOutputAmplitudeEuclideanVector n r z)) ⁻¹' Iic u) ≤ _
+  apply measure_compactifiedChordConditionalCoefficientEnergy_preimage_le_of_on
+    target n r M x y E hE (Iic u) measurableSet_Iic
+  intro e he
+  exact hfiber e he
+
+/-- A fiberwise upper-tail estimate for the exact conditional compactified
+energy transports to initialization after charging only an environment-event complement. -/
+theorem measure_compactifiedChordConditionalCoefficientEnergy_lt_of_on
+    (target : RealTrigPolynomial) (n r M : ℕ) (x y : ℝ)
+    (E : Set (NonAmplitudeEnvironment n r)) (hE : MeasurableSet E)
+    {u : ℝ} {c : ℝ≥0∞}
+    (hfiber : ∀ e ∈ E,
+      ((initializationProbabilitySpace n r :
+        Measure (InitializationCoordinate n r → ℝ)).map
+        (initializationStandardizedOutputAmplitudeEuclideanVector n r))
+        {xi | u < compactifiedChordConditionalCoefficientEnergy n r M target x y e xi} ≤ c) :
+    (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+      {z | u < compactifiedChordConditionalCoefficientEnergy n r M target x y
+        (nonAmplitudeEnvironmentTuple n r z)
+        (initializationStandardizedOutputAmplitudeEuclideanVector n r z)} ≤
+      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).map
+        (nonAmplitudeEnvironmentTuple n r) Eᶜ + c := by
+  change (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+    ((fun z ↦ compactifiedChordConditionalCoefficientEnergy n r M target x y
+      (nonAmplitudeEnvironmentTuple n r z)
+      (initializationStandardizedOutputAmplitudeEuclideanVector n r z)) ⁻¹' Ioi u) ≤ _
+  apply measure_compactifiedChordConditionalCoefficientEnergy_preimage_le_of_on
+    target n r M x y E hE (Ioi u) measurableSet_Ioi
+  intro e he
+  exact hfiber e he
 
 /-- The preceding transport is the exact lower-tail ledger for the literal
 raw compactified-chord common coefficient energy. -/
@@ -338,7 +408,38 @@ theorem
   convert hconditional using 1
   congr 1
   ext z
-  rw [initializationCommonSectionEnergy_compactifiedChord_eq_conditional hn z]
+  change _ ≤ u ↔ _ ≤ u
+  exact iff_of_eq <| congrArg (· ≤ u)
+    (initializationCommonSectionEnergy_compactifiedChord_eq_conditional (M := M) hn z target x y)
+
+/-- The preceding transport is the exact upper-tail ledger for the literal
+raw compactified-chord common coefficient energy. -/
+theorem measure_initializationCommonSectionEnergy_compactifiedChord_lt_of_on
+    {n r M : ℕ} (hn : n ≠ 0) (target : RealTrigPolynomial) (x y : ℝ)
+    (E : Set (NonAmplitudeEnvironment n r)) (hE : MeasurableSet E)
+    {u : ℝ} {c : ℝ≥0∞}
+    (hfiber : ∀ e ∈ E,
+      ((initializationProbabilitySpace n r :
+        Measure (InitializationCoordinate n r → ℝ)).map
+        (initializationStandardizedOutputAmplitudeEuclideanVector n r))
+        {xi | u < compactifiedChordConditionalCoefficientEnergy n r M target x y e xi} ≤ c) :
+    (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+      {z | u <
+        initializationEnvironmentDependentFrozenCommonSectionCoefficientEnergy n r M target.eval
+        (outerWeightMatrixEnvironmentCompactifiedChordSectionFamily n r 5 x y)
+        (outerWeightMatrixEnvironmentTuple n r z,
+          (initializationOuterWeightMatrixEnvironmentHiddenTaylorProjectionPairFunctional
+            n r M z).fst)} ≤
+      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).map
+        (nonAmplitudeEnvironmentTuple n r) Eᶜ + c := by
+  have hconditional := measure_compactifiedChordConditionalCoefficientEnergy_lt_of_on
+    target n r M x y E hE hfiber
+  convert hconditional using 1
+  congr 1
+  ext z
+  change u < _ ↔ u < _
+  exact iff_of_eq <| congrArg (fun q : ℝ ↦ u < q)
+    (initializationCommonSectionEnergy_compactifiedChord_eq_conditional (M := M) hn z target x y)
 
 /-- Combining the conditional lower-tail transport with any upper-tail bound
 controls the literal compactified common-energy band complement. -/
@@ -381,7 +482,7 @@ theorem measure_preimage_compactifiedChordCommonEnergyBand_compl_le_of_on
     (fun z : InitializationCoordinate n r → ℝ ↦
       (outerWeightMatrixEnvironmentTuple n r z,
         (initializationOuterWeightMatrixEnvironmentHiddenTaylorProjectionPairFunctional
-          n r M z).fst) ⁻¹'
+          n r M z).fst)) ⁻¹'
     (initializationEnvironmentDependentFrozenCommonSectionEnergyBandEvent n r M target.eval
       (outerWeightMatrixEnvironmentCompactifiedChordSectionFamily n r 5 x y)
       energyFloor energyCeiling)
@@ -397,6 +498,7 @@ theorem measure_preimage_compactifiedChordCommonEnergyBand_compl_le_of_on
     change ¬ (energyFloor ≤ F z ∧ F z ≤ energyCeiling) at hz
     by_cases hfloor : energyFloor ≤ F z
     · right
+      change energyCeiling < F z
       apply lt_of_not_ge
       intro hceiling
       exact hz ⟨hfloor, hceiling⟩

@@ -15,6 +15,8 @@ not silently identified here.
 
 namespace MMNNTrain
 
+open MeasureTheory ProbabilityTheory
+
 noncomputable section
 
 /-- The small-sector part of the high-plus-small/reference feature-map
@@ -126,7 +128,7 @@ theorem norm_featureMap_sub_reference_apply_complement_threeWay_split_le
     _ ≤ (‖(intermediate - reference) small‖ +
           ‖(intermediate - reference) negligible‖) +
           ‖(actual - intermediate) complement‖ :=
-      add_le_add_right (norm_add_le _ _) _
+      add_le_add_left (norm_add_le _ _) _
     _ = _ := by ring
 
 /-- The literal strict-complement ledger error has the complementary
@@ -303,9 +305,10 @@ theorem sourceActualCompressionStrictHighComplement_apply_eq_cutoffBand_add_lowe
     (sourceActualCompressionStrictHighComplementMatrix (M := M) e tau).toEuclideanLin x =
       sourceActualCompressionStrictCutoffBandVector (M := M) e tau a x +
         sourceActualCompressionLowerCutoffComplementVector (M := M) e a x := by
-  unfold sourceActualCompressionStrictHighComplementMatrix,
-    sourceActualCompressionStrictCutoffBandVector,
-    sourceActualCompressionLowerCutoffComplementVector
+  rw [sourceActualCompressionStrictHighComplementMatrix, map_sub, Matrix.toLpLin_one,
+    LinearMap.sub_apply, LinearMap.id_apply]
+  unfold sourceActualCompressionStrictCutoffBandVector
+  unfold sourceActualCompressionLowerCutoffComplementVector
   rw [map_sub, Matrix.toLpLin_one, LinearMap.sub_apply, LinearMap.id_apply]
   abel
 

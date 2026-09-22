@@ -2,6 +2,7 @@ import MMNNTrain.InitializationFirstKickLinearSourceBridge
 import MMNNTrain.InitializationActualStrictReferenceConditional
 import MMNNTrain.InitializationPostKickStrictFrozenHighFixed
 import MMNNTrain.InitializationTargetProjectionSourceStandardization
+import MMNNTrain.InitializationFrozenHiddenTaylorConditionalAmplitudeFactorization
 import Mathlib.Tactic
 
 /-!
@@ -23,7 +24,7 @@ noncomputable section
 
 private theorem initialHiddenKickPointKernel_memLpTop {n r : ℕ} (hn : n ≠ 0)
     (fixed : FixedParameters n r) (x : ℝ) :
-    MemLp (innerKernel fixed x) ∞ normalizedIntervalMeasure := by
+    MemLp (innerKernel fixed x) ⊤ normalizedIntervalMeasure := by
   refine memLp_top_of_bound (continuous_innerKernel_right fixed x).aestronglyMeasurable 2
     (Filter.Eventually.of_forall fun y ↦ ?_)
   simpa only [Real.norm_eq_abs] using
@@ -78,7 +79,8 @@ private theorem integrable_mul_mul_innerKernel {n r : ℕ} (hn : n ≠ 0)
     (f g : Lp ℝ 2 normalizedIntervalMeasure) :
     Integrable (fun y ↦ f y * g y * innerKernel fixed x y) normalizedIntervalMeasure := by
   have hproduct : Integrable (fun y ↦ f y * g y) normalizedIntervalMeasure := by
-    simpa only [Pi.mul_apply] using (Lp.memLp f).integrable_mul (Lp.memLp g)
+    change Integrable ((fun y ↦ f y) * fun y ↦ g y) normalizedIntervalMeasure
+    exact (Lp.memLp f).integrable_mul (Lp.memLp g)
   exact hproduct.mul_bdd (continuous_innerKernel_right fixed x).aestronglyMeasurable
     (Filter.Eventually.of_forall fun y ↦ by
       simpa only [Real.norm_eq_abs] using
@@ -123,12 +125,6 @@ theorem initialResidualOffsetL2_coeFn_ae {n r : ℕ} (e : NonAmplitudeEnvironmen
       initialResidualOffset e target :=
   (initialResidualOffset_memLpTwo e target htarget).coeFn_toLp
 
-/-- The physical output-amplitude vector associated with a standardized
-Euclidean source coordinate. -/
-def physicalInitialAmplitudeOfEuclidean {n : ℕ} (xi : InitialAmplitudeEuclideanSpace n) :
-    Fin n → ℝ :=
-  (Real.sqrt (n : ℝ))⁻¹ • EuclideanSpace.equiv (Fin n) ℝ xi
-
 private theorem standardized_physicalInitialAmplitudeOfEuclidean_eq {n : ℕ} (hn : n ≠ 0)
     (xi : InitialAmplitudeEuclideanSpace n) :
     (EuclideanSpace.equiv (Fin n) ℝ).symm
@@ -137,7 +133,7 @@ private theorem standardized_physicalInitialAmplitudeOfEuclidean_eq {n : ℕ} (h
     exact_mod_cast Nat.pos_of_ne_zero hn
   have hsqrt : Real.sqrt (n : ℝ) ≠ 0 := ne_of_gt (Real.sqrt_pos.2 hpos)
   unfold physicalInitialAmplitudeOfEuclidean
-  rw [smul_smul, Real.mul_inv_cancel₀ hsqrt]
+  rw [smul_smul, mul_inv_cancel₀ hsqrt]
   simp
 
 private theorem initializationOutputAmplitudeVector_eq_physical_standardized {n r : ℕ}
@@ -170,7 +166,9 @@ private theorem integrable_initialHiddenKickScore_integrand_of_L2 {n r : ℕ}
     (Lp.memLp d).add (Lp.memLp output)
   have hproduct : Integrable (fun y ↦ (d y + output y) * response y)
       normalizedIntervalMeasure := by
-    simpa only using hsum.integrable_mul (Lp.memLp response)
+    change Integrable ((fun y ↦ d y + output y) * fun y ↦ response y)
+      normalizedIntervalMeasure
+    exact hsum.integrable_mul (Lp.memLp response)
   have hweighted : Integrable (fun y ↦
       (d y + output y) * response y * innerKernel fixed x y)
       normalizedIntervalMeasure :=
@@ -339,7 +337,7 @@ theorem initialHiddenKickPointScore_add_sub_eq_four_sourceTerms {n r : ℕ}
       initialHiddenResponseL2LinearMap_coeFn_ae e i aComplement] with y houtput hresponse
     rw [houtput, hresponse]
   unfold initialHiddenKickPointScore initialHiddenKickScore
-  rw [integral_sub hfull hhigh]
+  rw [← integral_sub hfull hhigh]
   calc
     ∫ y,
         (initialResidualOffset e target y + initialOutputAmplitudeLinearMap e y
@@ -373,8 +371,28 @@ theorem initialHiddenKickPointScore_add_sub_eq_four_sourceTerms {n r : ℕ}
             ∂normalizedIntervalMeasure) +
           ∫ y, outputComplement y * responseComplement y * innerKernel fixed x y
             ∂normalizedIntervalMeasure := by
-      rw [integral_add ((h1.add h2).add h3) h4, integral_add (h1.add h2) h3,
-        integral_add h1 h2]
+      calc
+        _ = ∫ y,
+            (((fun y ↦ d y * responseComplement y * innerKernel fixed x y) +
+                fun y ↦ outputHigh y * responseComplement y * innerKernel fixed x y) +
+              ((fun y ↦ outputComplement y * responseHigh y * innerKernel fixed x y) +
+                fun y ↦ outputComplement y * responseComplement y * innerKernel fixed x y)) y
+              ∂normalizedIntervalMeasure := by
+          apply integral_congr_ae
+          exact Filter.Eventually.of_forall fun y ↦ by
+            simp only [Pi.add_apply]
+            ring
+        _ = _ := by
+          change (∫ y,
+            ((fun y ↦ d y * responseComplement y * innerKernel fixed x y) +
+              fun y ↦ outputHigh y * responseComplement y * innerKernel fixed x y) y +
+              ((fun y ↦ outputComplement y * responseHigh y * innerKernel fixed x y) +
+                fun y ↦ outputComplement y * responseComplement y * innerKernel fixed x y) y
+              ∂normalizedIntervalMeasure) = _
+          rw [integral_add (h1.add h2) (h3.add h4)]
+          simp only [Pi.add_apply]
+          rw [integral_add h1 h2, integral_add h3 h4]
+          ring
     _ = _ := by
       rw [h1direct, h2direct, h3direct, h4direct]
 
@@ -482,9 +500,9 @@ theorem abs_initialHiddenKickPointScore_add_sub_le_of_sourceL2_bounds {n r : ℕ
     |term1 + term2 + term3 + term4| ≤ |term1 + term2 + term3| + |term4| :=
       abs_add_le _ _
     _ ≤ (|term1 + term2| + |term3|) + |term4| :=
-      add_le_add_right (abs_add_le _ _) _
+      by nlinarith [abs_add_le (term1 + term2) term3]
     _ ≤ ((|term1| + |term2|) + |term3|) + |term4| :=
-      add_le_add_right (add_le_add_right (abs_add_le _ _) _) _
+      by nlinarith [abs_add_le term1 term2]
     _ ≤ (2 * D * E + 2 * H * E + 2 * E * H) + 2 * E * E :=
       add_le_add (add_le_add (add_le_add hbound1 hbound2) hbound3) hbound4
     _ = 2 * E * (D + 2 * H + E) := by ring
@@ -551,6 +569,7 @@ theorem abs_hiddenCoordinate_etaKick_sub_frozenHigh_le_of_split_sourceL2_bounds
     dsimp only [frozen]
     rw [initializationPostFirstKickStrictFrozenHighSample,
       initializationOutputAmplitudeVector_nonAmplitudeEnvironmentAmplitudeLift]
+    rfl
   have hfrozenEnvironment : nonAmplitudeEnvironmentTuple n r frozen = e := by
     dsimp only [frozen]
     exact nonAmplitudeEnvironmentTuple_postFirstKickStrictFrozenHighSample e high

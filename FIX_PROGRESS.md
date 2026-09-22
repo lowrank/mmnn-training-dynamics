@@ -760,3 +760,14 @@ milestone should be staged.
   build of `InitializationPostKickStrictReferenceConditionFullEntryTailBounds`
   passes under Lean 4.34.0-rc2 (4172 jobs).  The resulting shell probability
   ledger remains conditional on the displayed tail hypotheses.
+
+## Adaptive complement error and amplitude-tail transport
+
+- Repaired the adaptive complement three-way split, first-kick complement
+  difference, compactified quadratic-remainder bound, and conditional
+  amplitude-tail transport.  The literal strict-complement error is now
+  decomposed with the correct source norms and existing conditional kernels.
+- Direct Lean checks pass for all four changed modules, and the scoped Lake
+  build of `InitializationAdaptiveComplementErrorThreeWaySplit` passes under
+  Lean 4.34.0-rc2 (4045 jobs; warnings only).  The quantitative adaptive tail
+  and common stopped-region probability remain open inputs.

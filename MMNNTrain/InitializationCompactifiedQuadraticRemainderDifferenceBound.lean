@@ -32,8 +32,28 @@ theorem initialHiddenKickCompactifiedChordQuadraticRemainder_add_sub_eq_bilinear
         initialHiddenKickCompactifiedChordQuadraticBilinear e fixed x y i b b := by
   unfold initialHiddenKickCompactifiedChordQuadraticRemainder
     initialHiddenKickQuadraticRemainder initialHiddenKickCompactifiedChordQuadraticBilinear
-  simp_rw [Pi.add_apply, add_mul, mul_add, Finset.sum_add_distrib]
-  ring
+  have hsum :
+      (∑ k, ∑ l, (a + b) k * (a + b) l *
+        initialHiddenKickScoreQuadraticCoefficient
+          e (innerKernelCompactifiedChord fixed x y) i k l) =
+        ∑ k, ∑ l, (
+          a k * a l * initialHiddenKickScoreQuadraticCoefficient
+              e (innerKernelCompactifiedChord fixed x y) i k l +
+            a k * b l * initialHiddenKickScoreQuadraticCoefficient
+              e (innerKernelCompactifiedChord fixed x y) i k l +
+            b k * a l * initialHiddenKickScoreQuadraticCoefficient
+              e (innerKernelCompactifiedChord fixed x y) i k l +
+            b k * b l * initialHiddenKickScoreQuadraticCoefficient
+              e (innerKernelCompactifiedChord fixed x y) i k l) := by
+    apply Finset.sum_congr rfl
+    intro k _
+    apply Finset.sum_congr rfl
+    intro l _
+    simp only [Pi.add_apply]
+    ring
+  rw [hsum]
+  simp_rw [Finset.sum_add_distrib]
+  abel
 
 /-- A compactified bilinear term is bounded by the unweighted first-block
 `ell¹` norm times the outer-weighted second-block `ell¹` norm. -/
@@ -128,8 +148,8 @@ theorem abs_initialHiddenKickCompactifiedChordQuadraticRemainder_add_sub_le
             |initialHiddenKickCompactifiedChordQuadraticBilinear e fixed x y i a b +
               initialHiddenKickCompactifiedChordQuadraticBilinear e fixed x y i b a| +
               |initialHiddenKickCompactifiedChordQuadraticBilinear e fixed x y i b b| :=
-          abs_add _ _
-        _ ≤ _ := add_le_add_right (abs_add _ _) _
+          abs_add_le _ _
+        _ ≤ _ := add_le_add (abs_add_le _ _) le_rfl
     _ ≤ _ := by linarith
 
 end
