@@ -486,3 +486,14 @@ milestone should be staged.
   `InitializationReferenceCosineAnchorDeterminantEnergyTail`; the scoped Lake
   build of the final target passes under Lean 4.34.0-rc2 (4124 jobs).  The
   anchor margin event and all scalar budget hypotheses remain explicit.
+
+## Anchor population energy-tail bridge
+
+- Added the population-adaptive-margin specialization of the anchor tail and
+  its compactified coefficient-energy transport.  The conditional population
+  determinant floor now feeds the same explicit covariance, envelope, bias,
+  and Gaussian small-ball ledger as the direct anchor route.
+- Direct Lean checks and the scoped Lake build of
+  `InitializationReferenceCosineAnchorPopulationEnergyTail` pass under Lean
+  4.34.0-rc2 (4115 jobs).  The population determinant margin and its
+  environment/event probability are still supplied as hypotheses.
