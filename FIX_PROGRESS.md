@@ -13,6 +13,21 @@ Date: 2026-09-21
   `lake build MMNNTrain.InitializationPostKickStrictReferenceHilbertDeterminantHighShellTrigonometricProbability` (`4665/4665` jobs).
 - This closes the row-floor/σ scalar handoff only; the mesh-to-shell parameter schedule, determinant-margin/PL calibration, candidate-ball transport, and unconditional stopped-GD certificate remain explicit.
 
+## Verified mesh-budget width control (2026-09-22)
+
+- Added `diagonalGaussianChord_mesh_delta_le_of_profile_budget` to
+  `InitializationOuterFeatureMatrixFiberGaussianChordDiagonalMeshTailEventually.lean`.
+- It uses only positivity of the profile's `2 * delta / 9` term and of the
+  compactified mesh excess to derive
+  `delta ≤ 9 * rho / (2 * C^2)` from the returned mesh budget, where `C` is
+  the centered-target envelope.
+- This exposes the strict-complement width control without changing the
+  existing eventual-selector API or duplicating its construction.
+- Changed-file verification passes under Lean 4.34.0-rc2:
+  `lake env lean MMNNTrain/InitializationOuterFeatureMatrixFiberGaussianChordDiagonalMeshTailEventually.lean` and
+  `lake build MMNNTrain.InitializationOuterFeatureMatrixFiberGaussianChordDiagonalMeshTailEventually`
+  (`4232/4232` jobs).
+
 ## Latest verified dependency-tail checkpoint (2026-09-22)
 
 - Repaired and directly verified the tensor-moment bridge in

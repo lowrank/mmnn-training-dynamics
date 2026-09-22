@@ -219,6 +219,55 @@ theorem eventually_diagonalGaussianChord_mesh_actualRelativeBandCalibration
     heta, hfailureBudget, hfailureBudget_le, hthreshold, ?_, hfailure⟩
   simpa only [C] using hbudget
 
+/-- A returned compactified mesh budget also controls the relative-band width.
+The profile deviation contains the nonnegative term `2 * delta / 9`, while
+the compactified mesh excess is nonnegative, so no internal choice of `delta`
+needs to be exposed by the eventual selector. -/
+theorem diagonalGaussianChord_mesh_delta_le_of_profile_budget
+    (target : RealTrigPolynomial) {t N : ℕ} {delta eta tau rho : ℝ}
+    (ht : 0 < t) (hN : 0 < N) (heta : 0 ≤ eta) (htau : 0 ≤ tau)
+    (hbudget : target.centeredTargetL2BasisRepresentativeEnvelope ^ 2 *
+      (initializationOuterFeatureMatrixFiberGaussianChordRelativeBandProfileMeshDeviation
+          t delta eta +
+        initializationOuterFeatureMatrixFiberGaussianChordReferenceAbsTailMeshExcess t t N tau) ≤
+      rho) :
+    delta ≤ 9 * rho /
+      (2 * target.centeredTargetL2BasisRepresentativeEnvelope ^ 2) := by
+  let C := target.centeredTargetL2BasisRepresentativeEnvelope
+  have hC : 0 < C := by
+    dsimp only [C]
+    exact target.centeredTargetL2BasisRepresentativeEnvelope_pos
+  have hC2 : 0 < C ^ 2 := sq_pos_of_pos hC
+  have htReal : 0 < (t : ℝ) := by exact_mod_cast ht
+  have hprofile : 2 * delta / 9 ≤
+      initializationOuterFeatureMatrixFiberGaussianChordRelativeBandProfileMeshDeviation
+        t delta eta := by
+    unfold initializationOuterFeatureMatrixFiberGaussianChordRelativeBandProfileMeshDeviation
+    have heta_term : 0 ≤ eta / (18 * (t : ℝ)) := by positivity
+    have hexp : 0 ≤ Real.exp (-eta ^ 2 / (2 * ∑ _j ∈ (Finset.univ : Finset (Fin t)),
+        boundedIntervalSubgaussianVariance 0 4)) := by positivity
+    nlinarith
+  have hmesh : 0 ≤
+      initializationOuterFeatureMatrixFiberGaussianChordReferenceAbsTailMeshExcess t t N tau := by
+    unfold initializationOuterFeatureMatrixFiberGaussianChordReferenceAbsTailMeshExcess
+    have hNReal : 0 < (N : ℝ) := by exact_mod_cast hN
+    positivity
+  have hsum : 2 * delta / 9 ≤
+      initializationOuterFeatureMatrixFiberGaussianChordRelativeBandProfileMeshDeviation
+          t delta eta +
+        initializationOuterFeatureMatrixFiberGaussianChordReferenceAbsTailMeshExcess t t N tau :=
+    hprofile.trans (le_add_of_nonneg_right hmesh)
+  have hscaled : C ^ 2 * (2 * delta / 9) ≤ rho := by
+    calc
+      C ^ 2 * (2 * delta / 9) ≤ C ^ 2 *
+          (initializationOuterFeatureMatrixFiberGaussianChordRelativeBandProfileMeshDeviation
+            t delta eta +
+            initializationOuterFeatureMatrixFiberGaussianChordReferenceAbsTailMeshExcess t t N tau) :=
+        mul_le_mul_of_nonneg_left hsum hC2.le
+      _ ≤ rho := by simpa only [C] using hbudget
+  apply (le_div_iff₀ (mul_pos (by norm_num) hC2)).2
+  nlinarith
+
 end RealTrigPolynomial
 
 end
