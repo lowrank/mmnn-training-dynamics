@@ -2458,6 +2458,27 @@ passes for the changed certificate dependency (`4584/4584`) and root import
   finite reference operator, then combine it with the empirical sine tail and
   the strong empirical cosine-image event.
 
+## Verified finite-width adapted-Gram stochastic transfer (2026-09-22)
+
+- Identified the bilinear form of the finite Gaussian-chord reference operator
+  with its symmetric double-kernel integral for arbitrary source `L2` vectors.
+- Proved a sharp constant-one transfer from a uniform frozen/reference kernel
+  error to the bilinear integral on deterministic weighted reference images;
+  after the initialized-amplitude factor the error is exactly divided by three.
+- Combined the deterministic comparison with the existing weighted sine
+  Hoeffding event and intersected it with the strong cosine-image reference
+  event, retaining the explicit sum of their failure charges.
+- Proved the decisive diagonal-width statement: on this joint event, every
+  entry of the literal empirical `K_c M_v K_s M_v K_c` Gram differs from one
+  third of the deterministic finite triple-kernel matrix by the displayed sum
+  of the two outer-image errors and the middle-covariance error.
+- The final composed Lean 4.34.0-rc2 target passed at `4395/4395`; only edited
+  targets were requested, and the new modules contain no `sorry` or `admit`.
+- Remaining: feed this entrywise estimate and the already verified uniform
+  finite determinant floor through determinant stability to obtain a charged
+  fifth singular-value event, then instantiate the existing common-energy
+  finite-grid score tail and final stopped-dynamics calibration.
+
 ## Verified strong population-image concentration bridge (2026-09-22)
 
 - Proved the exact second-moment identity and inverse-cardinality Markov bound
