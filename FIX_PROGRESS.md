@@ -2,6 +2,16 @@
 
 Date: 2026-09-21
 
+## Verified covariance-Hoeffding timeout repair (2026-09-22)
+
+- Repaired the deterministic `isDefEq` timeout in
+  `InitializationFrozenHiddenTaylorFiberCovarianceHoeffding.lean` by unfolding
+  the local row-feature wrapper explicitly before the continuity conversion.
+- Direct Lean 4.34.0-rc2 checking passes, and the changed-file Lake build passes
+  (`4106/4106`); only pre-existing linter/info messages were emitted.
+- This removes the reported kernel-timeout blocker without changing the
+  covariance statement or hiding any analytic hypothesis.
+
 ## Verified eventual stopped-horizon parameter adapter (2026-09-22)
 
 - Extended `InitializationStoppedDynamicsCalibrationLedger.lean` with

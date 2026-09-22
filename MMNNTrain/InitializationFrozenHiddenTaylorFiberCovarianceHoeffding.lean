@@ -97,7 +97,8 @@ theorem measurable_outerFeatureMatrixFiberFrozenHiddenTaylorCosineFeatureL2
     (continuous_nonAmplitudeEnvironmentOuterWeightData n r).comp hnonAmplitude
   have hcont := (continuous_outerWeightMatrixEnvironmentFrozenHiddenTaylorCosineFeatureL2
     (n := n) (r := r) (M := M) k).comp hdata
-  exact hcont
+  unfold outerFeatureMatrixFiberFrozenHiddenTaylorCosineFeatureL2
+  (convert hcont using 1; rfl)
 
 /-- The row-local frozen cosine feature has normalized-source norm at most one. -/
 theorem outerFeatureMatrixFiberFrozenHiddenTaylorCosineFeatureL2_norm_le_one

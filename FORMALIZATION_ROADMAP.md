@@ -17517,3 +17517,13 @@ Finally, the existential entry-tail certificate has a checked probability
 splice to the paper-horizon event. These additions reduce interface
 bookkeeping but leave the fibrewise lower tail, width-uniform margin, and
 stopped-dynamics closure explicit.
+
+### Verified covariance-Hoeffding timeout repair (2026-09-22)
+
+The reported `isDefEq` timeout in
+`InitializationFrozenHiddenTaylorFiberCovarianceHoeffding.lean` is repaired by
+an explicit local-wrapper unfolding before the continuity conversion. The
+edited target passes direct Lean 4.34.0-rc2 checking and a targeted
+`4106/4106` Lake build. This is a kernel/elaboration repair only; the
+finite-covariance theorem's analytic inputs and the later uniform
+fifth-singular-value calibration remain explicit.
