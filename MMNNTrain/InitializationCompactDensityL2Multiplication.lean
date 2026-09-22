@@ -43,6 +43,24 @@ theorem uniformSineFeatureCompactDensityLInf_coeFn_ae
       uniformSineFeatureCompactDensityExtension h :=
   (uniformSineFeatureCompactDensityExtension_memLpTop h).coeFn_toLp
 
+/-- The `L∞` norm of the compact-density representative is controlled by the
+uniform norm of the original continuous section. -/
+theorem norm_uniformSineFeatureCompactDensityLInf_le
+    (h : C(Set.Icc (-1 : ℝ) 1, ℝ)) :
+    ‖uniformSineFeatureCompactDensityLInf h‖ ≤ ‖h‖ := by
+  rw [uniformSineFeatureCompactDensityLInf, Lp.norm_toLp, eLpNorm_exponent_top]
+  have hess : eLpNormEssSup (uniformSineFeatureCompactDensityExtension h)
+      normalizedIntervalMeasure ≤ ENNReal.ofReal ‖h‖ :=
+    eLpNormEssSup_le_of_ae_bound <| Filter.Eventually.of_forall fun x ↦ by
+      simpa only [Real.norm_eq_abs] using
+        abs_uniformSineFeatureCompactDensityExtension_le_norm h x
+  calc
+    ENNReal.toReal
+        (eLpNormEssSup (uniformSineFeatureCompactDensityExtension h)
+          normalizedIntervalMeasure) ≤ ENNReal.toReal (ENNReal.ofReal ‖h‖) :=
+      ENNReal.toReal_mono ENNReal.ofReal_ne_top hess
+    _ = ‖h‖ := ENNReal.toReal_ofReal (norm_nonneg h)
+
 /-- A continuous compact density whose zero set is null induces an injective
 multiplication operator on normalized source `L²`. -/
 theorem sourceL2Multiplication_compactDensity_injective_of_ae_ne_zero
