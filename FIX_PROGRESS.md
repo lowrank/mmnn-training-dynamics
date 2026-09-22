@@ -2,6 +2,17 @@
 
 Date: 2026-09-21
 
+## Verified probability-to-hitting step-selection bridge (2026-09-22)
+
+- Added
+  `exists_etaInfinity_measureReal_initializedMMNNPaperFirstHittingEvent_lower_of_hilbertDeterminantHighShellGoodEvent_of_canonicalStepControls`.
+- Given the synchronized high-shell event lower bound, it selects a positive
+  post-entry step internally and transfers the `1 - failure` event mass to the
+  initialized first-hitting event.  The first-kick, determinant-margin,
+  transport, and PL-scale inequalities remain explicit analytic inputs.
+- Changed-file verification passes under Lean 4.34.0-rc2: direct checking and
+  the targeted build complete at `4585/4585` jobs, with warnings/info only.
+
 ## Verified canonical hitting step-selection bridge (2026-09-22)
 
 - Generalized `exists_etaInfinity_initializationPostKickStrictReferenceHighShell_canonicalStepControls`
