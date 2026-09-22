@@ -2353,3 +2353,16 @@ passes for the changed certificate dependency (`4584/4584`) and root import
 - Remaining on this chain: continuity and a uniform compact minimum for the
   limiting triple determinant, finite-width transfer/concentration, and the
   explicit fixed-node score-tail substitution into the new grid ledger.
+
+## Verified kernel-adapted common-energy score splice (2026-09-22)
+
+- Specialized the existing reference-cosine common-energy and normal-volume
+  score theorem to the kernel-adapted trigonometric row matrix.
+- The row-contraction premise is now discharged automatically by
+  orthonormality; the remaining environmental input is exactly a uniform
+  fifth singular-value margin for the finite empirical triple-kernel analysis
+  map.
+- This is the manuscript-faithful fixed-endpoint score route and does not use
+  the earlier global residual-observability comparison.
+- Targeted Lean 4.34.0-rc2 source verification passed with no `sorry` or
+  `admit`; no whole-project build was run.
