@@ -17402,6 +17402,10 @@ tolerance bound and the one-step-offset inequality to the selected
 logarithmic horizon.  This closes the scalar horizon interface; the eventwise
 trajectory and initialization probability estimates remain open.
 
+The companion theorem now rewrites the rate using the exact
+`manuscriptRidgeScale` definition, so the selected rate and horizon ledgers
+share one literal `mu` expression rather than two equivalent syntactic forms.
+
 ### Componentwise canonical-charge calibration
 
 The named failure charge now has a checked eight-component upper-bound

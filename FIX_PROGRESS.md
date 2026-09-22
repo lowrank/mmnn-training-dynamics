@@ -2005,3 +2005,8 @@ passes for the changed certificate dependency (`4584/4584`) and root import
   `lake env lean MMNNTrain/InitializationSelectedPaperHorizonBudget.lean` and
   `lake build MMNNTrain.InitializationSelectedPaperHorizonBudget`
   (`3886/3886` jobs).
+
+- Added the companion ridge-scale form, so the horizon theorem now consumes
+  the exact `manuscriptRidgeScale` used by the selected rate ledger rather
+  than relying on a syntactically separate inverse-power expression.
+- Rechecking the edited target succeeds at `3887/3887` jobs.
