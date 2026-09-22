@@ -17391,3 +17391,11 @@ source and strict-complement `q / 8` interfaces, with the deterministic
 quantile theorem to calibrate the full-entry component at `q / 8`. These are
 checked component interfaces; small-ball, amplitude, row, entry-Markov, and
 the common schedule/dynamical closure remain.
+
+### Small-ball shared-quantile module
+
+The fifth-power ENNReal small-ball charge now has an explicit scalar
+calibration. Choosing the residual floor so that the normalized one-coordinate
+radius is `q / 16` yields a checked bound by `q / 8`. This closes the
+small-ball component independently; the entry-Markov term still requires a
+width-aware radius schedule.

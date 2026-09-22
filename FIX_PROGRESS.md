@@ -1372,3 +1372,14 @@ passes for the changed certificate dependency (`4584/4584`) and root import
 - The legacy diagonal five-tail wrapper was not changed because rebuilding it
   exposes unrelated pre-existing uniform-sine instance failures and a
   diagonal-mesh timeout.
+
+## Verified small-ball shared-quantile module (2026-09-22)
+
+- Added `InitializationSmallBallBudgetCalibration.lean`.
+- The explicit residual floor normalizes the one-coordinate factor to `q/16`,
+  and the fifth-power ENNReal charge is proved to be at most `q/8`.
+- Changed-file verification passes under Lean 4.34.0-rc2:
+  `lake build MMNNTrain.InitializationSmallBallBudgetCalibration`
+  (`3855/3855` jobs).
+- Entry-Markov scaling and the common parameter schedule remain separate
+  quantitative obligations.
