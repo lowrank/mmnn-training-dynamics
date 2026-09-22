@@ -227,6 +227,55 @@ theorem measure_initializationSourceInitialAmplitudeL2HilbertTailEvent_le_of_HSE
   · intro e he
     exact he
 
+/- The real-probability form used by the strict-reference ledger.  The
+environment-event failure remains a supplied input; this theorem performs
+only the ENNReal-to-real conversion and the fiber Markov splice. -/
+theorem measureReal_initializationSourceInitialAmplitudeL2HilbertTailEvent_le_of_hsEvent
+    {n r : ℕ} (hn : n ≠ 0) (rho : ℝ) {radius : ℝ} (hradius : 0 < radius)
+    (E : Set (NonAmplitudeEnvironment n r)) (hE : MeasurableSet E)
+    (hhs : ∀ e ∈ E,
+      euclideanBasisHilbertSchmidtNorm
+        (sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap e) ≤ rho)
+    {failure : ℝ}
+    (hfailure :
+      (((initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).map
+        (nonAmplitudeEnvironmentTuple n r)).real Eᶜ) ≤ failure) :
+    (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).real
+        (initializationSourceInitialAmplitudeL2HilbertTailEvent n r radius) ≤
+      failure + (1 / 3 : ℝ) * rho ^ 2 / radius ^ 2 := by
+  have hENN := measure_initializationSourceInitialAmplitudeL2HilbertTailEvent_le_of_hsEvent
+    hn rho hradius E hE hhs
+  have htail_top :
+      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+          (initializationSourceInitialAmplitudeL2HilbertTailEvent n r radius) ≠ ∞ :=
+    measure_ne_top _ _
+  have hmap_top :
+      ((initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).map
+          (nonAmplitudeEnvironmentTuple n r) Eᶜ +
+        ENNReal.ofReal ((1 / 3 : ℝ) * rho ^ 2 / radius ^ 2)) ≠ ∞ := by
+    exact (ENNReal.add_ne_top).2 ⟨measure_ne_top _ _, ENNReal.ofReal_ne_top⟩
+  have hc : 0 ≤ (1 / 3 : ℝ) * rho ^ 2 / radius ^ 2 := by positivity
+  have hfailure' := hfailure
+  change (((initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).map
+      (nonAmplitudeEnvironmentTuple n r)) Eᶜ).toReal ≤ failure at hfailure'
+  change ((initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+      (initializationSourceInitialAmplitudeL2HilbertTailEvent n r radius)).toReal ≤ _
+  calc
+    ((initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+        (initializationSourceInitialAmplitudeL2HilbertTailEvent n r radius)).toReal ≤
+        ((initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).map
+            (nonAmplitudeEnvironmentTuple n r) Eᶜ +
+          ENNReal.ofReal ((1 / 3 : ℝ) * rho ^ 2 / radius ^ 2)).toReal :=
+      (ENNReal.toReal_le_toReal htail_top hmap_top).mpr hENN
+    _ = ((initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).map
+          (nonAmplitudeEnvironmentTuple n r) Eᶜ).toReal +
+        (1 / 3 : ℝ) * rho ^ 2 / radius ^ 2 := by
+      rw [ENNReal.toReal_add (measure_ne_top _ _) ENNReal.ofReal_ne_top,
+        ENNReal.toReal_ofReal hc]
+    _ ≤ failure + (1 / 3 : ℝ) * rho ^ 2 / radius ^ 2 :=
+      by simpa only [add_comm] using
+        (add_le_add_right hfailure' ((1 / 3 : ℝ) * rho ^ 2 / radius ^ 2))
+
 /-- The actual strict-high source field is at most the sum of the full source
 field and the strict-complement source field. -/
 theorem norm_sourceInitialAmplitude_actualStrictHigh_le_add_complement

@@ -17130,3 +17130,13 @@ membership in the canonical component event after excluding the frozen
 complement-energy event.  Direct Lean verification passes, and the module is
 now exposed by `MMNNTrain.lean`; the full-Hilbert tail calibration,
 effective-dimension charge, and stopped-trajectory transport remain open.
+
+### Verified real full-Hilbert source-tail facade (2026-09-22)
+
+`InitializationActualStrictHighSourceTail.lean` now exports
+`measureReal_initializationSourceInitialAmplitudeL2HilbertTailEvent_le_of_hsEvent`.
+It converts the existing ENNReal conditional Markov splice to a real-measure
+bound suitable for the strict-reference shell, while retaining the failure of
+the environment Hilbert--Schmidt event as an explicit hypothesis.  Direct
+Lean 4.34.0-rc2 verification passes; the environment Hilbert--Schmidt charge
+itself remains an analytic input.

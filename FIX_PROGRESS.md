@@ -1049,3 +1049,13 @@ the existing source-tail parameters are calibrated.
   bound).
 - Direct Lean verification passes for the new module; it is exposed through
   `MMNNTrain.lean`.
+
+## Verified real full-Hilbert source-tail facade
+
+- Added `measureReal_initializationSourceInitialAmplitudeL2HilbertTailEvent_le_of_hsEvent`.
+- The theorem converts the existing ENNReal conditional Markov bound into the
+  real-measure form consumed by the strict-reference shell.  The failure of
+  the environment Hilbert--Schmidt event remains an explicit hypothesis, so
+  this closes bookkeeping only and does not hide the missing analytic charge.
+- Direct Lean 4.34.0-rc2 verification passes for
+  `InitializationActualStrictHighSourceTail.lean`.
