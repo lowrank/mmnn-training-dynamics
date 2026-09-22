@@ -1007,3 +1007,18 @@ contractive, and the cutoff high sector has source singular value at least
 union strict-complement tail.  Direct Lean and the scoped OLean build pass
 (4335 jobs).  This supplies a concrete strict-high probability charge once
 the existing source-tail parameters are calibrated.
+
+## Verified full-entry/source-tail actual-reference error splice
+
+- Added `norm_initializationPostFirstKickStrictComplementFieldError_le_of_fullEntry_sourceTails`.
+  Full entry supplies the residual offset and outer-row envelope; exclusion of
+  the full Hilbert source tail and strict-complement source tail supplies the
+  high and complement source norms.  The remaining amplitude factor is kept as
+  an explicit bound, rather than silently replacing it by a source norm.
+- Added the corresponding four-way ENNReal failure splice.  Its bad event is
+  contained in full-entry failure, full-source failure, strict-complement
+  failure, or a caller-supplied amplitude tail, with no independence premise.
+- Direct Lean 4.34.0-rc2 verification passes for the edited ledger module
+  (existing deprecation warnings only).  This closes the deterministic error
+  bookkeeping and identifies the remaining probabilistic input exactly: a
+  calibrated bound for the strict-complement amplitude factor.

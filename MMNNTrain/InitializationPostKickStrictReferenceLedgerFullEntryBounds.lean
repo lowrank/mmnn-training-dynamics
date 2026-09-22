@@ -1,5 +1,8 @@
 import MMNNTrain.InitializationPostKickStrictReferenceComplementEnergyTail
 import MMNNTrain.InitializationFullEntryBounds
+import MMNNTrain.InitializationActualStrictHighSourceTail
+import MMNNTrain.InitializationPostKickStrictReferenceComplementErrorBound
+import MMNNTrain.InitializationResidualOffsetL2FullEntry
 
 /-!
 Full-entry bounds for the elementary terms of the strict-reference ridge
@@ -404,6 +407,228 @@ theorem measure_initializationPostFirstKickOutputStrictHighField_badEvent_le
             (fullRadius + complementRadius)) := measure_mono hsubset
     _ ≤ _ := measure_initializationActualStrictHighSourceTailEvent_le
       tau fullRadius complementRadius
+
+/- The actual/reference error has the same economical source-tail split as the
+strict-high field.  This adapter installs all pointwise inputs from full entry
+and the two Hilbert source-tail exclusions, leaving only the displayed scalar
+error budget for the later common-event ledger. -/
+theorem norm_initializationPostFirstKickStrictComplementFieldError_le_of_fullEntry_sourceTails
+    {n r M : ℕ} {target : RealTrigPolynomial} {tau mu : ℝ} {hmu : 0 < mu}
+    {shell : Set (InitializationCoordinate n r → ℝ)}
+    {dimensionBound covarianceError : ℝ}
+    (expansion : ℝ)
+    (condition : InitializationPostFirstKickStrictReferenceCondition
+      target (etaKick n r expansion) M tau mu hmu shell dimensionBound covarianceError)
+    (hreference : condition.referenceFeatureMap =
+      initializationPostFirstKickStrictReferenceCandidateFeatureMap target
+        (etaKick n r expansion))
+    (hn : n ≠ 0) (B A W H fullRadius complementRadius amplitudeRadius : ℝ)
+    (hW : 0 ≤ W) (z : InitializationCoordinate n r → ℝ)
+    (hentry : z ∈ fullEntryEvent n r B A W H)
+    (hfullTail : z ∉ initializationSourceInitialAmplitudeL2HilbertTailEvent n r
+      fullRadius)
+    (hcomplementTail : z ∉
+      initializationActualStrictComplementSourceTailEvent n r M tau complementRadius)
+    (hamplitude : ‖initializationActualStrictComplement (n := n) (r := r) M tau z‖ ≤
+      amplitudeRadius) :
+    ‖initializationPostFirstKickStrictComplementFieldError condition z‖ ≤
+      amplitudeRadius *
+        ((r : ℝ) * W *
+          (Real.sqrt (r : ℝ) * |expansion| *
+            (2 * complementRadius *
+              (B + target.coefficientSum +
+                2 * (fullRadius + complementRadius) + complementRadius)))) := by
+  have hD : ‖initialResidualOffsetL2 (nonAmplitudeEnvironmentTuple n r z)
+      target.eval target.continuous_eval‖ ≤ B + target.coefficientSum :=
+    target.norm_initialResidualOffsetL2_le_fullEntry B A W H z hentry
+  have hhigh_lt := norm_sourceInitialAmplitude_actualStrictHigh_lt_add_of_not_tails
+    tau fullRadius complementRadius z hfullTail hcomplementTail
+  have hH : ‖sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap
+      (nonAmplitudeEnvironmentTuple n r z)
+      (initializationActualStrictEnvironmentHigh (n := n) (r := r) M tau z).2‖ ≤
+      fullRadius + complementRadius := hhigh_lt.le
+  have hE : ‖sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap
+      (nonAmplitudeEnvironmentTuple n r z)
+      (initializationActualStrictComplement (n := n) (r := r) M tau z)‖ ≤
+      complementRadius := by
+    have htail := hcomplementTail
+    change ¬ complementRadius ≤
+      ‖sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap
+        (nonAmplitudeEnvironmentTuple n r z)
+        (initializationActualStrictComplement (n := n) (r := r) M tau z)‖ at htail
+    exact (lt_of_not_ge htail).le
+  have hL : 0 ≤ (r : ℝ) * W := mul_nonneg (Nat.cast_nonneg _) hW
+  have hrow : ∀ k : Fin n,
+      ∑ i, |(decodeInitialization z).1.outerWeight k i| ≤ (r : ℝ) * W := by
+    intro k
+    calc
+      (∑ i, |(decodeInitialization z).1.outerWeight k i|) ≤
+          ∑ _i : Fin r, W := by
+        apply Finset.sum_le_sum
+        intro i _
+        exact fullEntryEvent_decoded_outerWeight_bounds B A W H z hentry k i
+      _ = (r : ℝ) * W := by
+        simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+  have herr := norm_initializationPostFirstKickStrictComplementFieldError_le_of_candidate
+    expansion condition hreference hn z (B + target.coefficientSum)
+    (fullRadius + complementRadius) complementRadius ((r : ℝ) * W)
+    hD hH hE hL hrow
+  have hDnonneg : 0 ≤ B + target.coefficientSum := (norm_nonneg _).trans hD
+  have hHnonneg : 0 ≤ fullRadius + complementRadius := (norm_nonneg _).trans hH
+  have hEnonneg : 0 ≤ complementRadius := (norm_nonneg _).trans hE
+  have hfactor : 0 ≤ (r : ℝ) * W *
+      (Real.sqrt (r : ℝ) * |expansion| *
+        (2 * complementRadius *
+          (B + target.coefficientSum +
+            2 * (fullRadius + complementRadius) + complementRadius))) := by
+    positivity
+  calc
+    ‖initializationPostFirstKickStrictComplementFieldError condition z‖ ≤
+        ‖initializationActualStrictComplement (n := n) (r := r) M tau z‖ *
+          ((r : ℝ) * W *
+            (Real.sqrt (r : ℝ) * |expansion| *
+              (2 * complementRadius *
+                ((B + target.coefficientSum) +
+                  2 * (fullRadius + complementRadius) + complementRadius)))) := herr
+    _ ≤ amplitudeRadius *
+          ((r : ℝ) * W *
+            (Real.sqrt (r : ℝ) * |expansion| *
+              (2 * complementRadius *
+                ((B + target.coefficientSum) +
+                  2 * (fullRadius + complementRadius) + complementRadius)))) :=
+      mul_le_mul_of_nonneg_right hamplitude hfactor
+    _ = amplitudeRadius *
+          ((r : ℝ) * W *
+            (Real.sqrt (r : ℝ) * |expansion| *
+              (2 * complementRadius *
+                (B + target.coefficientSum +
+                  2 * (fullRadius + complementRadius) + complementRadius)))) := by ring
+
+/- The corresponding error failure event is contained in full-entry failure,
+the two source tails, or a separate amplitude tail.  This is an ENNReal
+measure splice; the four terms remain explicit so the caller can insert the
+calibrated charges without duplicating the pointwise error proof. -/
+theorem measure_initializationPostFirstKickStrictComplementFieldError_badEvent_le_of_fullEntry_sourceTails
+    {n r M : ℕ} {target : RealTrigPolynomial} {tau mu : ℝ} {hmu : 0 < mu}
+    {shell : Set (InitializationCoordinate n r → ℝ)}
+    {dimensionBound covarianceError : ℝ}
+    (expansion : ℝ)
+    (condition : InitializationPostFirstKickStrictReferenceCondition
+      target (etaKick n r expansion) M tau mu hmu shell dimensionBound covarianceError)
+    (hreference : condition.referenceFeatureMap =
+      initializationPostFirstKickStrictReferenceCandidateFeatureMap target
+        (etaKick n r expansion))
+    (hn : n ≠ 0) (B A W H fullRadius complementRadius amplitudeRadius : ℝ)
+    (hW : 0 ≤ W) (amplitudeTail : Set (InitializationCoordinate n r → ℝ))
+    (hamplitudeGood : ∀ z, z ∉ amplitudeTail →
+      ‖initializationActualStrictComplement (n := n) (r := r) M tau z‖ ≤ amplitudeRadius)
+    (errorBound : ℝ)
+    (herrorBound : errorBound = amplitudeRadius * ((r : ℝ) * W *
+        (Real.sqrt (r : ℝ) * |expansion| *
+          (2 * complementRadius *
+            (B + target.coefficientSum +
+              2 * (fullRadius + complementRadius) + complementRadius))))) :
+    (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+        {z | errorBound <
+          ‖initializationPostFirstKickStrictComplementFieldError condition z‖} ≤
+      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+        (fullEntryEvent n r B A W H)ᶜ +
+      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+        (initializationSourceInitialAmplitudeL2HilbertTailEvent n r fullRadius) +
+      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+        (initializationActualStrictComplementSourceTailEvent n r M tau complementRadius) +
+      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)) amplitudeTail := by
+  rw [herrorBound]
+  let bad : Set (InitializationCoordinate n r → ℝ) :=
+    {z | amplitudeRadius * ((r : ℝ) * W *
+      (Real.sqrt (r : ℝ) * |expansion| *
+        (2 * complementRadius *
+          (B + target.coefficientSum +
+            2 * (fullRadius + complementRadius) + complementRadius)))) <
+      ‖initializationPostFirstKickStrictComplementFieldError condition z‖}
+  let failure : Set (InitializationCoordinate n r → ℝ) :=
+    ((fullEntryEvent n r B A W H)ᶜ ∪
+      initializationSourceInitialAmplitudeL2HilbertTailEvent n r fullRadius) ∪
+        (initializationActualStrictComplementSourceTailEvent n r M tau complementRadius ∪
+          amplitudeTail)
+  have hsubset : bad ⊆ failure := by
+    intro z hz
+    change amplitudeRadius * ((r : ℝ) * W *
+      (Real.sqrt (r : ℝ) * |expansion| *
+        (2 * complementRadius *
+          (B + target.coefficientSum +
+            2 * (fullRadius + complementRadius) + complementRadius)))) <
+      ‖initializationPostFirstKickStrictComplementFieldError condition z‖ at hz
+    by_contra hnot
+    have hnot' : z ∉ ((fullEntryEvent n r B A W H)ᶜ ∪
+        initializationSourceInitialAmplitudeL2HilbertTailEvent n r fullRadius) ∧
+        z ∉ (initializationActualStrictComplementSourceTailEvent n r M tau complementRadius ∪
+          amplitudeTail) := by
+      simpa only [failure, Set.mem_union, not_or] using hnot
+    have hnotEntryOrFull : z ∉ (fullEntryEvent n r B A W H)ᶜ ∪
+        initializationSourceInitialAmplitudeL2HilbertTailEvent n r fullRadius := hnot'.1
+    have hnotEntry : z ∉ (fullEntryEvent n r B A W H)ᶜ := by
+      intro hzbad
+      exact hnotEntryOrFull (Or.inl hzbad)
+    have hentry : z ∈ fullEntryEvent n r B A W H := not_not.mp hnotEntry
+    have hnotFull : z ∉ initializationSourceInitialAmplitudeL2HilbertTailEvent n r fullRadius := by
+      intro hzbad
+      exact hnotEntryOrFull (Or.inr hzbad)
+    have hnotComplementOrAmplitude : z ∉
+        initializationActualStrictComplementSourceTailEvent n r M tau complementRadius ∪
+          amplitudeTail := hnot'.2
+    have hnotComplement : z ∉
+        initializationActualStrictComplementSourceTailEvent n r M tau complementRadius := by
+      intro hzbad
+      exact hnotComplementOrAmplitude (Or.inl hzbad)
+    have hnotAmplitude : z ∉ amplitudeTail := by
+      intro hzbad
+      exact hnotComplementOrAmplitude (Or.inr hzbad)
+    have herr := norm_initializationPostFirstKickStrictComplementFieldError_le_of_fullEntry_sourceTails
+      expansion condition hreference hn B A W H fullRadius complementRadius amplitudeRadius hW z hentry
+      hnotFull hnotComplement (hamplitudeGood z hnotAmplitude)
+    exact (not_lt_of_ge herr) hz
+  calc
+    (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+        {z | amplitudeRadius * ((r : ℝ) * W *
+          (Real.sqrt (r : ℝ) * |expansion| *
+            (2 * complementRadius *
+              (B + target.coefficientSum +
+                2 * (fullRadius + complementRadius) + complementRadius)))) <
+          ‖initializationPostFirstKickStrictComplementFieldError condition z‖} ≤
+        (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)) failure := by
+      exact measure_mono (by simpa only [bad] using hsubset)
+    _ ≤ (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+          ((fullEntryEvent n r B A W H)ᶜ ∪
+            initializationSourceInitialAmplitudeL2HilbertTailEvent n r fullRadius) +
+        (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+          (initializationActualStrictComplementSourceTailEvent n r M tau complementRadius ∪
+            amplitudeTail) := by
+      dsimp only [failure]
+      exact measure_union_le _ _
+    _ ≤ (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+          (fullEntryEvent n r B A W H)ᶜ +
+        (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+          (initializationSourceInitialAmplitudeL2HilbertTailEvent n r fullRadius) +
+        (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+          (initializationActualStrictComplementSourceTailEvent n r M tau complementRadius) +
+        (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)) amplitudeTail := by
+      calc
+        (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+            ((fullEntryEvent n r B A W H)ᶜ ∪
+              initializationSourceInitialAmplitudeL2HilbertTailEvent n r fullRadius) +
+          (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+            (initializationActualStrictComplementSourceTailEvent n r M tau complementRadius ∪
+              amplitudeTail) ≤
+          ((initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+              (fullEntryEvent n r B A W H)ᶜ +
+            (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+              (initializationSourceInitialAmplitudeL2HilbertTailEvent n r fullRadius)) +
+          ((initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+              (initializationActualStrictComplementSourceTailEvent n r M tau complementRadius) +
+            (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)) amplitudeTail) :=
+          add_le_add (measure_union_le _ _) (measure_union_le _ _)
+        _ = _ := by ring
 
 /-- The complement-energy event already carrying the global conditional
 Gaussian Chernoff tail supplies the frozen-energy component of the common
