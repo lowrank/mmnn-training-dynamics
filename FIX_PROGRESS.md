@@ -82,6 +82,29 @@ Date: 2026-09-21
 - Changed-file verification passes under Lean 4.34.0-rc2; targeted build:
   `4665/4665` jobs.
 
+## Verified strict-complement scale exponent (2026-09-22)
+
+- Added `initializationStrictComplementScaleExponent` and
+  `initializationStrictComplementScale_le_logPower`.
+- The exponent is constructed from the actual tolerance plus the
+  square-root rank/degree term, and the proof derives the exact `hscale`
+  inequality by the standard logarithmic-power comparison.
+- Changed-file verification passes under Lean 4.34.0-rc2; targeted build:
+  `4665/4665` jobs.
+
+## Verified probability-level mesh bridge (2026-09-22)
+
+- Added `exists_pos_eventually_measureReal_initializationPostKickStrictReferenceHilbertDeterminantHighShellGoodEvent_lower_one_sub_q_of_mesh_components`.
+- The theorem combines the shifted mesh data, the measurable trigonometric-five
+  row event, the width-aware source exponent, and the constructive
+  strict-complement scale exponent to obtain an eventual lower bound
+  `1 - q` for the actual high-shell good-event probability.
+- The proof keeps the target-energy assumption and all scalar calibration
+  conditions explicit; it does not claim stopped-trajectory closure or the
+  unconditional first-hitting theorem.
+- Changed-file verification passes under Lean 4.34.0-rc2; direct Lean check
+  and targeted build both complete successfully (`4665/4665` jobs).
+
 ## Latest verified dependency-tail checkpoint (2026-09-22)
 
 - Repaired and directly verified the tensor-moment bridge in

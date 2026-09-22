@@ -988,6 +988,48 @@ theorem exists_pos_eventually_diagonalCanonicalFailureCharge_le_q_of_mesh_compon
   refine ⟨N, delta, eta, hrow, ?_⟩
   simpa only [n, W, width, Nat.add_comm, Nat.add_left_comm, Nat.add_assoc] using hcharge
 
+/-- The strict-complement logarithmic scale can be chosen from the actual
+Hilbert--Schmidt budget, exactly as for the source-output radius. -/
+noncomputable def initializationStrictComplementScaleExponent
+    (n r : ℕ) (delta meshD tolerance tau : ℝ) : ℝ :=
+  max 0 (Real.log (tolerance + tau * Real.sqrt (((r + 1) *
+    (generalDeltaStrictTailDegree n r delta meshD tolerance + 1) : ℕ) : ℝ)) /
+    Real.log (Real.log (n : ℝ)))
+
+/-- The scale exponent makes the strict-complement `hscale` inequality true
+whenever the logarithmic base is above one and the tolerance is positive. -/
+theorem initializationStrictComplementScale_le_logPower
+    {n r : ℕ} {delta meshD tolerance tau : ℝ}
+    (hlog : 1 < Real.log (n : ℝ)) (htolerance : 0 < tolerance) (htau : 0 ≤ tau) :
+    tolerance + tau * Real.sqrt (((r + 1) *
+      (generalDeltaStrictTailDegree n r delta meshD tolerance + 1) : ℕ) : ℝ) ≤
+      (Real.log (n : ℝ)) ^ initializationStrictComplementScaleExponent
+        n r delta meshD tolerance tau := by
+  let u : ℝ := Real.log (n : ℝ)
+  let K : ℝ := tolerance + tau * Real.sqrt (((r + 1) *
+    (generalDeltaStrictTailDegree n r delta meshD tolerance + 1) : ℕ) : ℝ)
+  have hu : 1 < u := by simpa only [u] using hlog
+  have hu_pos : 0 < u := zero_lt_one.trans hu
+  have hlogu_pos : 0 < Real.log u := Real.log_pos hu
+  have hK : 0 < K := by
+    dsimp only [K]
+    have hsqrt : 0 ≤ Real.sqrt (((r + 1) *
+        (generalDeltaStrictTailDegree n r delta meshD tolerance + 1) : ℕ) : ℝ) :=
+      Real.sqrt_nonneg _
+    exact add_pos_of_pos_of_nonneg htolerance (mul_nonneg htau hsqrt)
+  have hquot : Real.log K / Real.log u ≤
+      max 0 (Real.log K / Real.log u) := le_max_right _ _
+  have hlogK : Real.log K ≤
+      max 0 (Real.log K / Real.log u) * Real.log u := by
+    exact (div_le_iff₀ hlogu_pos).mp hquot
+  have hpower : K ≤ u ^ (max 0 (Real.log K / Real.log u)) := by
+    exact Real.le_rpow_of_log_le hu_pos hlogK
+  have hdefinition : initializationStrictComplementScaleExponent
+      n r delta meshD tolerance tau = max 0 (Real.log K / Real.log u) := by
+    simp only [initializationStrictComplementScaleExponent, K, u]
+  rw [hdefinition]
+  simpa only [K] using hpower
+
 /-- The trigonometric-five residual-shell tail, full-entry charge, and source
 tail charges give the centered-energy synchronized high-shell probability.
 The projected-high failure is generated internally from the row-Gram tail. -/
@@ -1182,6 +1224,261 @@ theorem measureReal_initializationPostKickStrictReferenceHilbertDeterminantHighS
       residualFloor rowDetThreshold sigma rowTail eta tau epsilon rho henergy hN hfullRadius hB hA hW hH
       hdelta hdelta_lt_one hdelta_pos hsourceTau hdelta_rank heta htau hepsilon hsigma hsigma_lower
       hamplitudeCap hbudget hrowTail hentry hfull hcomplement
+
+/-- The mesh ledger now supplies an actual eventual high-shell probability
+bound, with the source and strict-complement radii chosen constructively.
+This is the probability-level bridge for the synchronized scalar schedule;
+the stopped-trajectory hypotheses are intentionally still separate. -/
+theorem exists_pos_eventually_measureReal_initializationPostKickStrictReferenceHilbertDeterminantHighShellGoodEvent_lower_one_sub_q_of_mesh_components
+    (target : RealTrigPolynomial) {q : ℝ} (hq : 0 < q) (hq_le_one : q ≤ 1)
+    (henergy : 0 < target.centeredTargetL2Energy) :
+    ∃ d sigma : ℝ, 0 < d ∧ 0 < sigma ∧
+      sigma ^ 2 ≤ (d / 2500) ^ 5 / 1875 ∧
+      ∀ᶠ t : ℕ in atTop, ∃ delta tau amplitudeCap residualFloor rho scaleA : ℝ,
+        1 - q ≤
+          (initializationProbabilitySpace (t + 2) (t + 2) :
+            Measure (InitializationCoordinate (t + 2) (t + 2) → ℝ)).real
+            (initializationPostKickStrictReferenceHilbertDeterminantHighShellGoodEvent
+              target (t + 2) (t + 2)
+              (generalDeltaStrictTailDegree (t + 2) (t + 2) delta 1 1)
+              (fullEntryGaussianTrainableThreshold (t + 2) (t + 2) (q / 16))
+              (fullEntryGaussianTrainableThreshold (t + 2) (t + 2) (q / 16))
+              (fullEntryGaussianOuterThreshold (t + 2) (t + 2) (q / 16))
+              (fullEntryGaussianTrainableThreshold (t + 2) (t + 2) (q / 16))
+              tau
+              (sourceOutputMarkovRadius (t + 2)
+                (initializationEntrySourceExponent (t + 2) (t + 2)
+                  (fullEntryGaussianOuterThreshold (t + 2) (t + 2) (q / 16)) q))
+              (strictComplementMarkovRadius (t + 2) scaleA 1) delta 1
+              ((1 + delta + 1) * ((Real.sqrt ((t + 2 : ℕ) : ℝ)) * amplitudeCap))
+              (Real.sqrt ((t + 2 : ℕ) : ℝ) * amplitudeCap)
+              residualFloor
+              ((initializationOuterFeatureMatrixFiberTargetBasisTestPopulationReference
+                target (t + 2) (t + 2)).det / 2 -
+                finiteTwoDeterminantEntrywiseLoss
+                  (initializationOuterFeatureMatrixFiberTargetBasisTestPopulationReference
+                  target (t + 2) (t + 2)) (1 + rho))) := by
+  obtain ⟨d, sigma, hd, hsigma, hsigma_sq, hcomponents⟩ :=
+    exists_pos_eventually_sourceTrigonometricFiveRowGramDetEvent_compl_le_q_div_eight_diagonal_with_sigma
+      target hq
+  have hmesh := eventually_diagonalMesh_hiddenEnergyDeterminant_component_lt_q_div_eight
+    target hq
+  have hmesh_shift : ∀ᶠ t : ℕ in atTop, ∃ N : ℕ, ∃ delta eta failureBudget : ℝ,
+      5 ≤ t + 2 ∧ 0 < N ∧ 0 < delta ∧ delta < 1 ∧
+      2 / (9 * ((t + 2 : ℕ) : ℝ) + 2) ≤ delta ∧ 0 ≤ eta ∧
+      0 < failureBudget ∧ failureBudget ≤ 4 * ((t + 2 : ℕ) : ℝ) * ((t + 2 : ℕ) : ℝ) ∧
+      initializationAllHiddenWeightRowEnergyThreshold (t + 2) (t + 2) failureBudget =
+        ((t + 2 : ℕ) : ℝ) ∧
+      target.centeredTargetL2BasisRepresentativeEnvelope ^ 2 *
+        (initializationOuterFeatureMatrixFiberGaussianChordRelativeBandProfileMeshDeviation
+          (t + 2) delta eta +
+        initializationOuterFeatureMatrixFiberGaussianChordReferenceAbsTailMeshExcess
+          (t + 2) (t + 2) N
+          (initializationAllHiddenWeightRowEnergyThreshold (t + 2) (t + 2) failureBudget)) ≤
+        (q / 8) * target.centeredTargetL2BasisRepresentativeEnvelope ^ 2 / 288 ∧
+      delta ≤ q / 64 ∧
+      8 * Real.exp (-1 ^ 2 /
+          (2 * ∑ _q : Fin (t + 2), boundedIntervalSubgaussianVariance
+            (-target.outerFeatureMatrixFiberTargetBasisTestGramEntryEnvelope (t + 2))
+            (target.outerFeatureMatrixFiberTargetBasisTestGramEntryEnvelope (t + 2)))) +
+        (((N + 1 : ℕ) : ℝ) ^ 2 *
+          initializationOuterFeatureMatrixFiberGaussianChordRelativeBandReferenceTailRankCharge
+            (t + 2) (t + 2) delta eta +
+          2 * ((t + 2 : ℕ) : ℝ) * ((t + 2 : ℕ) : ℝ) *
+            Real.exp (-(3 * initializationAllHiddenWeightRowEnergyThreshold
+              (t + 2) (t + 2) failureBudget / 2))) < q / 8 := by
+    simpa only [Function.comp_apply] using
+      (tendsto_add_atTop_nat 2).eventually hmesh
+  have hlog : ∀ᶠ t : ℕ in atTop, 1 < Real.log ((t + 2 : ℕ) : ℝ) := by
+    have hwidth : Tendsto (fun t : ℕ ↦ ((t + 2 : ℕ) : ℝ)) atTop atTop := by
+      exact tendsto_natCast_atTop_atTop.comp (tendsto_add_atTop_nat 2)
+    exact (Real.tendsto_log_atTop.comp hwidth).eventually (eventually_gt_atTop 1)
+  have hlarge : ∀ᶠ t : ℕ in atTop, 12 / q ≤ ((t + 2 : ℕ) : ℝ) := by
+    have hwidth : Tendsto (fun t : ℕ ↦ ((t + 2 : ℕ) : ℝ)) atTop atTop := by
+      exact tendsto_natCast_atTop_atTop.comp (tendsto_add_atTop_nat 2)
+    exact hwidth.eventually (eventually_ge_atTop (12 / q))
+  have hsource : ∀ᶠ t : ℕ in atTop,
+      logarithmicTailTolerance (t + 2)
+          (initializationEntrySourceExponent (t + 2) (t + 2)
+            (fullEntryGaussianOuterThreshold (t + 2) (t + 2) (q / 16)) q) ≤ q / 8 := by
+    filter_upwards [hlog, hlarge] with t htlog htlarge
+    exact logarithmicTailTolerance_entrySourceExponent_le_q_div_eight
+      (n := t + 2) (r := t + 2)
+      (W := fullEntryGaussianOuterThreshold (t + 2) (t + 2) (q / 16))
+      (q := q) (by omega) hq hq_le_one htlog htlarge
+  have htail : ∀ᶠ t : ℕ in atTop,
+      logarithmicTailTolerance (t + 2) 1 < q / 16 := by
+    have h := eventually_logarithmicTailTolerance_lt
+      (zeta := (1 : ℝ)) (q := q / 16) (by norm_num) (by positivity)
+    simpa only [Function.comp_apply] using (tendsto_add_atTop_nat 2).eventually h
+  refine ⟨d, sigma, hd, hsigma, hsigma_sq, ?_⟩
+  filter_upwards [hcomponents, hmesh_shift, hlog, hsource, htail] with t hrow hmesh
+    htlog hsource htail
+  rcases hmesh with ⟨N, delta, eta, failureBudget, ht, hN, hdelta, hdelta_lt_one,
+    hdelta_rank, heta, hfailureBudget, hfailureBudget_le, hthreshold, hbudget,
+    hdelta_small, hdet⟩
+  let n : ℕ := t + 2
+  let r : ℕ := t + 2
+  let B : ℝ := fullEntryGaussianTrainableThreshold n r (q / 16)
+  let A : ℝ := fullEntryGaussianTrainableThreshold n r (q / 16)
+  let W : ℝ := fullEntryGaussianOuterThreshold n r (q / 16)
+  let H : ℝ := fullEntryGaussianTrainableThreshold n r (q / 16)
+  let sourceD : ℝ := initializationEntrySourceExponent n r W q
+  let tau : ℝ := initializationAllHiddenWeightRowEnergyThreshold n r failureBudget
+  let amplitudeCap : ℝ := initializationAmplitudeCapSharedQuantile n q
+  let residualFloor : ℝ := initializationResidualFloorSharedQuantile sigma q
+  let rho : ℝ := target.centeredTargetL2BasisRepresentativeEnvelope ^ 2 *
+    (q / 8) / 288
+  let scaleA : ℝ := initializationStrictComplementScaleExponent n r delta 1 1 tau
+  have hn : n ≠ 0 := by dsimp only [n]; omega
+  have hr : r ≠ 0 := by dsimp only [r]; omega
+  have htau : 0 ≤ tau := by
+    dsimp only [tau]
+    exact (initializationAllHiddenWeight_rowEnergyThreshold_nonneg n r hn hr
+      hfailureBudget hfailureBudget_le)
+  have htau_eq : tau = (n : ℝ) := by
+    dsimp only [tau, n, r]
+    exact hthreshold
+  have hsourceD : 0 ≤ sourceD := by
+    dsimp only [sourceD, initializationEntrySourceExponent]
+    exact le_max_left _ _
+  have hB : 0 ≤ B := by dsimp only [B]; exact Real.sqrt_nonneg _
+  have hA : 0 ≤ A := by dsimp only [A]; exact Real.sqrt_nonneg _
+  have hW : 0 ≤ W := by dsimp only [W]; exact Real.sqrt_nonneg _
+  have hH : 0 ≤ H := by dsimp only [H]; exact Real.sqrt_nonneg _
+  have hamplitudeCap : 0 ≤ amplitudeCap := by
+    dsimp only [amplitudeCap]
+    exact Real.sqrt_nonneg _
+  have hrowTail :
+      ((initializationProbabilitySpace n r :
+        Measure (InitializationCoordinate n r → ℝ)).map
+        (nonAmplitudeEnvironmentTuple n r)).real
+        (sourceTrigonometricFiveOutputAnalysisRowGramDetEvent (n := n) (r := r)
+          ((d / 2500) ^ 5))ᶜ ≤ q / 8 := by
+    simpa only [n, r] using hrow
+  have hbudget' : target.centeredTargetL2BasisRepresentativeEnvelope ^ 2 *
+      (initializationOuterFeatureMatrixFiberGaussianChordRelativeBandProfileMeshDeviation
+          n delta eta +
+        initializationOuterFeatureMatrixFiberGaussianChordReferenceAbsTailMeshExcess
+          n r N tau) ≤ rho := by
+    simpa only [n, r, rho, tau] using (hbudget.trans_eq (by ring))
+  have hbudget'' : target.centeredTargetL2BasisRepresentativeEnvelope ^ 2 *
+      (initializationOuterFeatureMatrixFiberGaussianChordRelativeBandProfileMeshDeviation
+          (2 + t) delta eta +
+        initializationOuterFeatureMatrixFiberGaussianChordReferenceAbsTailMeshExcess
+          (2 + t) (1 + (t + 1)) N tau) ≤ rho := by
+    simpa [n, r, Nat.add_comm, Nat.add_left_comm, Nat.add_assoc] using hbudget'
+  have hradius : initializationEntryMarkovRadiusSharedQuantile n r W q ≤
+      sourceOutputMarkovRadius n sourceD := by
+    exact initializationEntryMarkovRadius_le_sourceOutputMarkovRadius_of_exponent
+      hn hq htlog
+  have hsource' : logarithmicTailTolerance n sourceD ≤ q / 8 := by
+    simpa only [n, r, W, sourceD] using hsource
+  have hsource'' : logarithmicTailTolerance (2 + t) sourceD ≤ q / 8 := by
+    have h2 : 2 + t = t + 2 := by omega
+    simpa only [h2] using hsource'
+  have hrowTail'' :
+      ((initializationProbabilitySpace (2 + t) (1 + (t + 1)) :
+        Measure (InitializationCoordinate (2 + t) (1 + (t + 1)) → ℝ)).map
+        (nonAmplitudeEnvironmentTuple (2 + t) (1 + (t + 1)))).real
+        (sourceTrigonometricFiveOutputAnalysisRowGramDetEvent (n := 2 + t)
+          (r := 1 + (t + 1)) ((d / 2500) ^ 5))ᶜ ≤ q / 8 := by
+    rw [show 2 + t = t + 2 by omega, show 1 + (t + 1) = t + 2 by omega]
+    exact hrowTail
+  have hcomplement : 2 * delta + logarithmicTailTolerance n 1 ≤ q / 8 := by
+    have hcomp : 2 * delta + logarithmicTailTolerance (t + 2) 1 < q / 8 := by
+      nlinarith [hdelta_small, htail]
+    exact hcomp.le
+  have hcomplement'' : 2 * delta + logarithmicTailTolerance (2 + t) 1 ≤ q / 8 := by
+    have h2 : 2 + t = t + 2 := by omega
+    simpa only [h2] using hcomplement
+  have hdet' :
+      8 * Real.exp (-1 ^ 2 /
+          (2 * ∑ _q : Fin (2 + t), boundedIntervalSubgaussianVariance
+            (-target.outerFeatureMatrixFiberTargetBasisTestGramEntryEnvelope (2 + t))
+            (target.outerFeatureMatrixFiberTargetBasisTestGramEntryEnvelope (2 + t)))) +
+        (((N + 1 : ℕ) : ℝ) ^ 2 *
+          initializationOuterFeatureMatrixFiberGaussianChordRelativeBandReferenceTailRankCharge
+            (2 + t) (1 + (t + 1)) delta eta +
+          2 * ((1 + (t + 1) : ℕ) : ℝ) * ((2 + t : ℕ) : ℝ) *
+            Real.exp (-(3 * tau / 2))) ≤ q / 8 := by
+    have hdet0 := hdet
+    rw [hthreshold] at hdet0
+    rw [show 2 + t = t + 2 by omega, show 1 + (t + 1) = t + 2 by omega]
+    simpa only [n, r, tau, hthreshold] using hdet0.le
+  have hscale : 1 + tau * Real.sqrt (((1 + (t + 1) + 1) *
+      (generalDeltaStrictTailDegree (2 + t) (1 + (t + 1)) delta 1 1 + 1) : ℕ) : ℝ) ≤
+      (Real.log ((2 + t : ℕ) : ℝ)) ^ scaleA := by
+    have hscale0 := initializationStrictComplementScale_le_logPower
+      (n := n) (r := r) (delta := delta) (meshD := (1 : ℝ))
+      (tolerance := (1 : ℝ)) (tau := tau) htlog (by norm_num) htau
+    simpa [n, r, scaleA, Nat.add_comm, Nat.add_left_comm, Nat.add_assoc] using hscale0
+  have hrho : 0 ≤ 1 + tau * Real.sqrt (((1 + (t + 1) + 1) *
+      (generalDeltaStrictTailDegree (2 + t) (1 + (t + 1)) delta 1 1 + 1) : ℕ) : ℝ) := by
+    have hsqrt : 0 ≤ Real.sqrt (((1 + (t + 1) + 1) *
+        (generalDeltaStrictTailDegree (2 + t) (1 + (t + 1)) delta 1 1 + 1) : ℕ) : ℝ) :=
+      Real.sqrt_nonneg _
+    nlinarith [mul_nonneg htau hsqrt]
+  have hfullRadius : 0 < sourceOutputMarkovRadius n sourceD :=
+    sourceOutputMarkovRadius_pos htlog
+  have htlog' : 1 < Real.log ((2 + t : ℕ) : ℝ) := by
+    have h2 : 2 + t = t + 2 := by omega
+    simpa only [h2] using htlog
+  have hdelta_rank' : 2 / (9 * ((1 + (t + 1) : ℕ) : ℝ) + 2) ≤ delta := by
+    simpa only [n, Nat.add_comm, Nat.add_left_comm, Nat.add_assoc] using hdelta_rank
+  have hsigma_lower : sigma ^ 2 ≤ ((d / 2500) ^ 5) / 1875 := hsigma_sq
+  have hradius'' :
+      initializationEntryMarkovRadiusSharedQuantile (2 + t) (1 + (t + 1))
+          (fullEntryGaussianOuterThreshold (2 + t) (1 + (t + 1)) (q / 16)) q ≤
+        sourceOutputMarkovRadius (2 + t) sourceD := by
+    have hrad := initializationEntryMarkovRadius_le_sourceOutputMarkovRadius_of_exponent
+      (n := 2 + t) (r := 1 + (t + 1))
+      (W := fullEntryGaussianOuterThreshold (2 + t) (1 + (t + 1)) (q / 16))
+      (q := q) (by omega) hq htlog'
+    simpa [n, r, W, Nat.add_comm, Nat.add_left_comm, Nat.add_assoc] using hrad
+  have hprob :=
+    measureReal_initializationPostKickStrictReferenceHilbertDeterminantHighShellGoodEvent_lower_of_centeredTargetEnergy_of_trigonometricFiveTail_canonicalSourceTails
+      target t (t + 1) N ⟨0, by omega⟩ B A W H 1
+      delta 1 amplitudeCap residualFloor ((d / 2500) ^ 5) sigma (q / 8) eta tau 1 rho
+      1 1 scaleA sourceD 1 henergy hN hB hA hW hH hdelta.le hdelta_lt_one
+      hdelta (by norm_num) hdelta_rank' heta htau (by norm_num) hsigma
+      hsigma_lower hamplitudeCap hbudget'' hrowTail'' hsourceD (by norm_num)
+      htlog' (by norm_num) (by norm_num) hrho hscale
+  have hcharge :=
+    initializationPostKickStrictReferenceHilbertDeterminantHighShellCanonicalFailureCharge_le_of_sharedQuantile_components_of_largerEntryRadius
+      target t (t + 1) N delta sigma (q / 8) eta tau 1 sourceD 1 q hq hq_le_one hsigma
+      (by exact le_rfl) hsource'' hcomplement'' hradius'' hdet'
+  have hcharge' :
+      initializationPostKickStrictReferenceHilbertDeterminantHighShellCanonicalFailureCharge
+        target t (t + 1) N B A W H delta amplitudeCap residualFloor sigma (q / 8) eta tau 1
+          sourceD 1 ≤ q := by
+    simpa only [B, A, W, H, n, r, Nat.add_comm, Nat.add_left_comm, Nat.add_assoc] using hcharge
+  have hlower : 1 - q ≤
+      (initializationProbabilitySpace (2 + t) (1 + (t + 1)) :
+        Measure (InitializationCoordinate (2 + t) (1 + (t + 1)) → ℝ)).real
+        (initializationPostKickStrictReferenceHilbertDeterminantHighShellGoodEvent
+          target (2 + t) (1 + (t + 1))
+          (generalDeltaStrictTailDegree (2 + t) (1 + (t + 1)) delta 1 1)
+          B A W H tau (sourceOutputMarkovRadius (2 + t) sourceD)
+          (strictComplementMarkovRadius (2 + t) scaleA 1) delta 1
+          ((1 + delta + 1) * (Real.sqrt ((2 + t : ℕ) : ℝ) * amplitudeCap))
+          (Real.sqrt ((2 + t : ℕ) : ℝ) * amplitudeCap) residualFloor
+          ((initializationOuterFeatureMatrixFiberTargetBasisTestPopulationReference
+            target (2 + t) (1 + (t + 1))).det / 2 -
+            finiteTwoDeterminantEntrywiseLoss
+              (initializationOuterFeatureMatrixFiberTargetBasisTestPopulationReference
+                target (2 + t) (1 + (t + 1))) (1 + rho))) := by
+    calc
+      1 - q ≤ 1 - initializationPostKickStrictReferenceHilbertDeterminantHighShellCanonicalFailureCharge
+        target t (t + 1) N B A W H delta amplitudeCap residualFloor sigma (q / 8) eta tau 1
+          sourceD 1 := by linarith [hcharge']
+      _ ≤ _ := hprob
+  refine ⟨delta, tau, amplitudeCap, residualFloor, rho, scaleA, ?_⟩
+  have h2 : 2 + t = t + 2 := by omega
+  have h1 : 1 + (t + 1) = t + 2 := by omega
+  rw [h2, h1] at hlower
+  simpa only [n, r, B, A, W, H, sourceD, amplitudeCap, residualFloor, rho, scaleA,
+    Nat.add_comm, Nat.add_left_comm, Nat.add_assoc] using hlower
 
 end RealTrigPolynomial
 
