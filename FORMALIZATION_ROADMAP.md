@@ -17118,3 +17118,15 @@ bound is reused verbatim, and the target budget is the deterministic
 `2 * target.coefficientSum ^ 2`.  The edited module passes direct Lean and
 the scoped OLean build under Lean 4.34.0-rc2 (4338 jobs); quantitative tail
 calibration and stopped-trajectory transport remain open.
+
+### Verified full-Hilbert strict-reference shell (2026-09-22)
+
+`InitializationPostKickStrictReferenceHilbertGoodEvent.lean` adds the shell
+obtained by intersecting the existing strict-reference good event with the
+complement of the full Hilbert source tail.  It provides a real-measure lower
+bound with that extra tail charge explicit, constructs the frozen-high
+strict-reference condition on the augmented shell, and packages pointwise
+membership in the canonical component event after excluding the frozen
+complement-energy event.  Direct Lean verification passes, and the module is
+now exposed by `MMNNTrain.lean`; the full-Hilbert tail calibration,
+effective-dimension charge, and stopped-trajectory transport remain open.

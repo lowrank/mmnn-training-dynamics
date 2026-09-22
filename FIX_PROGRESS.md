@@ -1035,3 +1035,17 @@ the existing source-tail parameters are calibrated.
   `mu * threshold`, and the three-factor error scalar.
 - Direct Lean and the scoped OLean build of the edited ledger module pass under
   Lean 4.34.0-rc2 (4338 jobs; existing warnings only).
+
+## Verified full-Hilbert strict-reference shell
+
+- Added `InitializationPostKickStrictReferenceHilbertGoodEvent.lean`.
+- The new shell intersects the existing strict-reference good event with the
+  complement of the full Hilbert source tail required by the actual/reference
+  error estimate.  Its measure lower bound charges that additional tail
+  explicitly, without assuming it away.
+- Added the corresponding frozen-high condition constructor and a pointwise
+  component-event adapter.  The only remaining probabilistic input at this
+  layer is the full-Hilbert tail charge (and the existing effective-dimension
+  bound).
+- Direct Lean verification passes for the new module; it is exposed through
+  `MMNNTrain.lean`.
