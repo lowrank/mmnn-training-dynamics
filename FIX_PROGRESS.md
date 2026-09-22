@@ -2,6 +2,17 @@
 
 Date: 2026-09-21
 
+## Verified joint raw/reference determinant ledger (2026-09-22)
+
+- Added `InitializationDirectTaylorH10ActualCovarianceHighShellJointRawReference.lean`.
+  It intersects the existing H10 actual/reference shell with an independent
+  raw direct-Taylor determinant event and charges the raw complement explicitly.
+- This closes the event-bookkeeping gap without identifying the raw and
+  actual/reference determinants definitionally; the analytic raw-tail and
+  reference-tail charges remain visible hypotheses.
+- Direct checking and the targeted Lake build pass (`4476/4476`), with only
+  pre-existing linter/info diagnostics.
+
 ## Full-entry outer-row envelope (2026-09-22)
 
 - Added `fullEntryEvent_decoded_outerWeight_row_sum_le` to

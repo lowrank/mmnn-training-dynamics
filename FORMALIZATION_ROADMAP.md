@@ -4,6 +4,14 @@
 
 ### Current fix status (2026-09-22)
 
+The H10 shell now has a verified joint-event ledger with the raw direct-Taylor
+determinant route.  `InitializationDirectTaylorH10ActualCovarianceHighShellJointRawReference.lean`
+adds the raw-complement charge to the existing actual/reference shell bound,
+so later first-kick arguments can consume both determinant events without an
+unsound definitional identification.  Its changed-file replay builds
+`4476/4476`.  The remaining work is calibration of the raw and reference
+analytic charges and the downstream stopped-dynamics closure.
+
 The analytic tail repair has now compiled through 4266 of 4268 jobs in the
 targeted dependency replay.  The tensor-moment/Fubini bridge, compact
 coordinate transport, and five-test density module are verified under Lean
