@@ -530,3 +530,14 @@ milestone should be staged.
   `InitializationHorizonBudgetAsymptotics` pass under Lean 4.34.0-rc2 (3885
   jobs).  This closes scalar horizon algebra only; it does not construct the
   common good event or prove its stopped-trajectory conditions.
+
+## Selected stopped-horizon conclusion
+
+- Added the eventual initialized stopped-region adapter.  Once a stopped
+  region certificate supplies its probability and entry-energy cap, the
+  selected logarithmic step/time exponents now produce the manuscript's
+  fixed-horizon first-hitting event with the exact initialized loss trace.
+- Direct Lean checking and the scoped Lake build of
+  `InitializationSelectedStoppedHorizon` pass under Lean 4.34.0-rc2 (3912
+  jobs).  The stopped-region certificate itself remains the unresolved
+  analytic/dynamical input.
