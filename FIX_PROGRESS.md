@@ -2479,6 +2479,26 @@ passes for the changed certificate dependency (`4584/4584`) and root import
   fifth singular-value event, then instantiate the existing common-energy
   finite-grid score tail and final stopped-dynamics calibration.
 
+## Verified adapted determinant and quantitative singular margin (2026-09-22)
+
+- Transferred the uniform finite triple-kernel determinant floor through the
+  initialized-amplitude normalization, including the exact factor `1 / 3^5`.
+- Combined entrywise Gram comparison with the explicit determinant stability
+  bound `600 * rho * (1 + rho)^4`, yielding a positive half-margin under the
+  displayed error budget.
+- Proved positivity, the exact `L * L† = Gram` identity, trace at most five,
+  and the quantitative determinant-to-fifth-singular-value implication for the
+  adapted analysis map.
+- Proved measurability of every adapted Gram entry, its determinant, and fixed
+  determinant-threshold events for deterministic compact sections.
+- All three dedicated Lean 4.34.0-rc2 targets passed; they contain no `sorry`
+  or `admit`, and no whole-project build was run.
+- Remaining analytic bridge: replace the deterministic compact section by the
+  actual environment-dependent compactified chord section on its uniform tail
+  event.  Then construct the measurable finite-grid environment event, sum its
+  probability charges, and invoke the existing common-energy and stopped-
+  dynamics tail theorems.
+
 ## Verified strong population-image concentration bridge (2026-09-22)
 
 - Proved the exact second-moment identity and inverse-cardinality Markov bound
