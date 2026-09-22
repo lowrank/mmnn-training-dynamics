@@ -17040,3 +17040,14 @@ transport remain analytic obligations.
 qualitative fixed-width witness and its width/rank padding reduction, but not a
 width-uniform neighbourhood mass, inverse-logarithmic anchor tail, or the
 stopped-GD closure.
+
+### Verified finite common-event probability splice (2026-09-21)
+
+`MeasureRealIntersectionLowerBound.lean` now exports
+`measureReal_five_inter_lower_of_lower`.  It iterates the existing binary
+intersection estimate for one entry event and four measurable component events,
+and returns the exact lower bound `1 - (f₁ + f₂ + f₃ + f₄ + f₅)` for the
+left-associated fivefold intersection used by the strict-reference half-ridge
+ledger.  The edited module passes a direct Lean 4.34.0-rc2 check.  This is
+only the finite probability splice: the component measurability and four
+analytic lower bounds, followed by stopped-trajectory transport, remain open.

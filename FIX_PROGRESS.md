@@ -956,3 +956,16 @@ tail facade, quantitative-margin, and compactified small-ball modules.  These
 checked layers now enter the aggregate import and complete the deterministic
 score-to-anchor composition; the width-uniform anchor margin and stopped-GD
 probability estimate remain open.
+
+## Verified finite common-event probability splice
+
+- Added `measureReal_five_inter_lower_of_lower` to
+  `MeasureRealIntersectionLowerBound.lean`.
+- The lemma iterates the existing binary union-bound estimate for one entry
+  event and four measurable component events, preserving the exact summed
+  failure charge and left-associated intersection used by the strict-reference
+  half-ridge ledger.
+- The edited module passes a direct Lean 4.34.0-rc2 check.  This closes the
+  generic probability-bookkeeping step only; the four component lower bounds,
+  their measurability proofs, and the stopped-trajectory transport remain
+  substantive inputs.
