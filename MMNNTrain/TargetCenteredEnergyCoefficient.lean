@@ -56,6 +56,20 @@ theorem exists_nonzero_positiveCoefficient_of_centeredTargetL2Energy_pos
   rw [centeredTargetL2Energy_eq_positiveFrequencyEnergy] at henergy
   simp [hcoeff] at henergy
 
+/-- Every target splits into the constant centered-energy branch or the
+positive-frequency branch.  This is the finite target-space case split used
+by later probability routes; it makes no covariance or training claim. -/
+theorem centeredTargetL2Energy_eq_zero_or_exists_nonzero_positiveCoefficient
+    (target : RealTrigPolynomial) :
+    target.centeredTargetL2Energy = 0 ∨
+      ∃ k : Fin target.degree,
+        target.cosine k.succ ≠ 0 ∨ target.sine k ≠ 0 := by
+  by_cases henergy : target.centeredTargetL2Energy = 0
+  · exact Or.inl henergy
+  · right
+    apply exists_nonzero_positiveCoefficient_of_centeredTargetL2Energy_pos
+    exact lt_of_le_of_ne real_inner_self_nonneg (Ne.symm henergy)
+
 /-- The preceding finite coefficient condition supplies the nonzero-energy
 hypothesis used by the diagonal Gram parametrix. -/
 theorem centeredTargetL2Energy_ne_zero_of_exists_nonzero_positiveCoefficient

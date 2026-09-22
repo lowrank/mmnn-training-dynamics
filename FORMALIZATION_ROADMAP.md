@@ -5164,6 +5164,12 @@ certificate; the constant branch needs a one-dimensional output or bias
 certificate.  It cannot be silently treated as a positive two-by-two
 determinant event.
 
+The finite target-space case split is now formalized: every target is proved
+to have either zero centered energy (the constant-mode branch) or a nonzero
+positive-frequency coefficient (the nonconstant branch).  This removes the
+case-analysis gap while preserving the separate analytic obligations for each
+branch.
+
 For the stopped path, the old high-shell wrappers used the same relative
 error at initialization and on the moving ball.  Their own scalar transport
 inequality forces a zero movement allowance at any positive radius, so that

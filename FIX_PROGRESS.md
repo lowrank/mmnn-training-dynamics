@@ -1977,3 +1977,15 @@ passes for the changed certificate dependency (`4584/4584`) and root import
 - Changed-file verification passes under Lean 4.34.0-rc2:
   `lake env lean MMNNTrain/ManuscriptExponentSchedule.lean` and
   `lake build MMNNTrain.ManuscriptExponentSchedule` (`3036/3036` jobs).
+
+## Verified target-energy branch split (2026-09-22)
+
+- Added `centeredTargetL2Energy_eq_zero_or_exists_nonzero_positiveCoefficient`
+  to the finite target-space coefficient module.
+- Every target is now explicitly split into the constant-mode branch or the
+  positive-frequency branch used by the nonconstant determinant route.
+- This closes a finite algebra/case-analysis gap only; it does not assert a
+  covariance lower tail, first-kick event, or training conclusion.
+- Changed-file verification passes under Lean 4.34.0-rc2:
+  `lake env lean MMNNTrain/TargetCenteredEnergyCoefficient.lean` and
+  `lake build MMNNTrain.TargetCenteredEnergyCoefficient` (`3524/3524` jobs).
