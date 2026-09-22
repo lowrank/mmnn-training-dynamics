@@ -45,12 +45,17 @@ theorem initializationPostFirstKickHiddenCurveCompactifiedDividedDifferenceEucli
             (nonAmplitudeEnvironmentTuple n r z) target
               (initializationOutputAmplitudeVector n r z) (decodeInitialization z).1 x y := by
   ext i
-  rw [hiddenCurveCompactifiedDividedDifferenceEuclideanVector_apply,
-    hiddenCurveCompactifiedDividedDifferenceEuclideanVector_apply,
-    initialHiddenKickCompactifiedChordScoreEuclideanVector_apply,
-    initializationPostFirstKickHiddenCoordinateCompactifiedDividedDifference_eq_score
-      z htarget hn expansion x y hfrequency i]
-  simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+  change hiddenCurveCompactifiedDividedDifference (decodeInitialization z).1
+      (simultaneousStep (decodeInitialization z).2
+        (populationGradient (decodeInitialization z).1 (decodeInitialization z).2 target)
+        (etaKick n r expansion)) x y i =
+    hiddenCurveCompactifiedDividedDifference (decodeInitialization z).1
+        (decodeInitialization z).2 x y i +
+      (-Real.sqrt (r : ℝ) * expansion) *
+        initialHiddenKickCompactifiedChordScore (nonAmplitudeEnvironmentTuple n r z) target
+          (initializationOutputAmplitudeVector n r z) (decodeInitialization z).1 x y i
+  exact initializationPostFirstKickHiddenCoordinateCompactifiedDividedDifference_eq_score
+    z htarget hn expansion x y hfrequency i
 
 /-- Subtracting the initialized compactified chord isolates exactly the score displacement. -/
 theorem initializationPostFirstKickHiddenCurveCompactifiedDividedDifferenceEuclideanVector_sub_eq
@@ -88,9 +93,8 @@ theorem norm_initializationPostFirstKickHiddenCurveCompactifiedDividedDifference
           (nonAmplitudeEnvironmentTuple n r z) target
             (initializationOutputAmplitudeVector n r z) (decodeInitialization z).1 x y‖ := by
   rw [initializationPostFirstKickHiddenCurveCompactifiedDividedDifferenceEuclideanVector_sub_eq
-    z htarget hn expansion x y hfrequency, norm_smul, Real.norm_eq_abs, abs_neg, abs_mul,
+    z htarget hn expansion x y hfrequency, norm_smul, Real.norm_eq_abs, abs_mul, abs_neg,
     abs_of_nonneg (Real.sqrt_nonneg _)]
-  ring
 
 /-- A compactified score lower bound transfers to a post-kick hidden-chord lower bound after
 paying only the initialized compactified-chord norm. -/

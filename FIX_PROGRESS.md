@@ -2283,3 +2283,23 @@ passes for the changed certificate dependency (`4584/4584`) and root import
   the moving compactified residual family, then calibrate the displayed
   charges and insert the resulting score tail into the stopped-dynamics
   first-hitting ledger.  No global reference-cosine coercivity is claimed.
+
+## Verified kernel-adapted and post-kick bridge checkpoint (2026-09-22)
+
+- Added the exact kernel-adapted cosine row matrix
+  `P_{i,k} = n^(-1/2) <cos_k, phi_i>` and proved that its normalized row
+  combination is the empirical cosine-covariance action `K_c phi_i`.
+- Added the fixed-pair post-first-kick chord-energy event and proved that the
+  intersection of the full-entry event with the strict score event is
+  contained in it. Its complement costs exactly the entry and score failure
+  charges, with no independence assertion.
+- Repaired three post-kick derivative/vector identities for Lean 4.34.0-rc2;
+  these are elaboration changes only and do not alter their statements.
+- Targeted builds of the two new endpoints passed at `4430/4430`; no
+  whole-project build was run, and the edited files contain no `sorry` or
+  `admit`.
+- The manuscript-faithful remaining analytic route is the three-factor Gram
+  `K_c M_v K_s M_v K_c`. Its limiting uniform determinant floor, finite-width
+  concentration, and a quantitative compactified endpoint modulus are still
+  required before the pointwise score tail can enter the uniform high-shell
+  stopped-dynamics ledger.

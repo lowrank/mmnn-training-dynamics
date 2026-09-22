@@ -171,16 +171,14 @@ theorem
       ‖initial + (-Real.sqrt (r : ℝ) * expansion) • score‖ ≤
           ‖initial‖ + ‖(-Real.sqrt (r : ℝ) * expansion) • score‖ := norm_add_le _ _
       _ = ‖initial‖ + Real.sqrt (r : ℝ) * |expansion| * ‖score‖ := by
-        rw [norm_smul, Real.norm_eq_abs, abs_neg, abs_mul,
+        rw [norm_smul, Real.norm_eq_abs, abs_mul, abs_neg,
           abs_of_nonneg (Real.sqrt_nonneg _)]
-        ring
   have hinitial' : ‖initial‖ ≤ initialBound := by
     simpa only [initial] using hinitial
   calc
     ‖post‖ ≤ ‖initial‖ + Real.sqrt (r : ℝ) * |expansion| * ‖score‖ := hpost
     _ ≤ initialBound + Real.sqrt (r : ℝ) * |expansion| * Real.sqrt q := by
       gcongr
-      exact hscoreRoot
 
 end
 

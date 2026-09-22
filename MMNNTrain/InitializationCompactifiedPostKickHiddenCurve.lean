@@ -35,8 +35,10 @@ theorem hasDerivAt_hiddenCoordinate {n r : ℕ} (fixed : FixedParameters n r)
           Real.cos (fixed.innerFrequency j * x + fixed.innerPhase j))) x := by
     exact HasDerivAt.fun_sum fun j _ ↦
       (hasDerivAt_innerFeature fixed j x).const_mul (trainable.hiddenWeight i j)
-  simpa only [hiddenCoordinate, zero_add] using
-    (hasDerivAt_const (c := trainable.hiddenBias i) x).add hsum
+  change HasDerivAt
+    (fun u ↦ trainable.hiddenBias i +
+      ∑ j, trainable.hiddenWeight i j * innerFeature fixed j u) _ x
+  exact hsum.const_add (trainable.hiddenBias i)
 
 /-- The coordinatewise compactified divided difference of the finite hidden
 curve. -/
@@ -90,7 +92,10 @@ theorem initializationPostFirstKickHiddenCoordinateCompactifiedDividedDifference
       simpa only [d] using hasDerivAt_hiddenCoordinate fixed initial i x
     have hdisplacement : HasDerivAt
         (fun u ↦ initialHiddenKickDisplacement z target expansion u i) (d post - d initial) x := by
-      rw [initialHiddenKickDisplacement_eq_post_sub_initial]
+      rw [show (fun u ↦ initialHiddenKickDisplacement z target expansion u i) =
+          fun u ↦ hiddenCoordinate fixed post i u - hiddenCoordinate fixed initial i u by
+        funext u
+        exact initialHiddenKickDisplacement_eq_post_sub_initial z target expansion u i]
       exact hpost.sub hinitial
     calc
       deriv (hiddenCoordinate fixed post i) x = d post := hpost.deriv

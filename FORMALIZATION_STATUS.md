@@ -6010,6 +6010,19 @@ lake build MMNNTrain.InitializationOuterFeatureMatrixFiberGaussianChordRelativeB
 The local axiom audit checked the module's four public declarations and found
 only `propext`, `Classical.choice`, and `Quot.sound`.
 
+## Kernel-adapted post-kick bridge checkpoint
+
+The normalized kernel-adapted cosine row matrix now realizes the empirical
+cosine-covariance action exactly.  Separately, the fixed-pair strict score and
+full-entry events now imply the literal post-first-kick compactified hidden
+chord-energy event, with the complement bounded by the sum of their two
+failure charges.  The two endpoint targets pass under Lean 4.34.0-rc2.
+
+This checkpoint does not establish the unconditional score tail.  The actual
+remaining analytic object is the manuscript's three-factor Gram
+`K_c M_v K_s M_v K_c`, followed by its uniform finite-width probability bound
+and a quantitative endpoint modulus for the compactified score.
+
 ## Literal compactified determinant and score-tail closure
 
 The compactified-chord route now has a complete explicit probability chain
