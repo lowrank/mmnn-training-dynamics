@@ -1,4 +1,5 @@
 import MMNNTrain.InitializationSmallBallBudgetCalibration
+import MMNNTrain.InitializationSourceOutputMarkovTailRate
 
 /-!
 An explicit width-aware calibration for the entry-side Markov term.  The
@@ -14,6 +15,39 @@ noncomputable section
 noncomputable def initializationEntryMarkovRadiusSharedQuantile
     (n r : ℕ) (W q : ℝ) : ℝ :=
   Real.sqrt (((1 / 3 : ℝ) * (1 + (r : ℝ) * W ^ 2) * (n : ℝ)) / (q / 16))
+
+/-- The logarithmic exponent that makes the source-output radius dominate the
+width-aware entry radius.  The `+1` already present in
+`sourceOutputMarkovRadius` supplies harmless slack. -/
+noncomputable def initializationEntrySourceExponent
+    (n r : ℕ) (W q : ℝ) : ℝ :=
+  max 0 (Real.log (initializationEntryMarkovRadiusSharedQuantile n r W q) /
+    Real.log (Real.log (n : ℝ)))
+
+/-- The constructive exponent choice dominates the width-aware entry radius. -/
+theorem initializationEntryMarkovRadius_le_sourceOutputMarkovRadius_of_exponent
+    {n r : ℕ} {W q : ℝ} (hn : n ≠ 0) (hq : 0 < q)
+    (hlog : 1 < Real.log (n : ℝ)) :
+    initializationEntryMarkovRadiusSharedQuantile n r W q ≤
+      sourceOutputMarkovRadius n (initializationEntrySourceExponent n r W q) := by
+  have hn_pos : 0 < (n : ℝ) := by
+    exact_mod_cast Nat.zero_lt_of_ne_zero hn
+  have hradius_pos : 0 < initializationEntryMarkovRadiusSharedQuantile n r W q := by
+    unfold initializationEntryMarkovRadiusSharedQuantile
+    positivity
+  have hu_pos : 0 < Real.log (n : ℝ) := zero_lt_one.trans hlog
+  have hlogu_pos : 0 < Real.log (Real.log (n : ℝ)) := Real.log_pos hlog
+  have hquot : Real.log (initializationEntryMarkovRadiusSharedQuantile n r W q) ≤
+      max 0 (Real.log (initializationEntryMarkovRadiusSharedQuantile n r W q) /
+        Real.log (Real.log (n : ℝ))) * Real.log (Real.log (n : ℝ)) := by
+    apply (div_le_iff₀ hlogu_pos).mp
+    exact le_max_right _ _
+  have hlog_bound : Real.log (initializationEntryMarkovRadiusSharedQuantile n r W q) ≤
+      (max 0 (Real.log (initializationEntryMarkovRadiusSharedQuantile n r W q) /
+        Real.log (Real.log (n : ℝ))) + 1) * Real.log (Real.log (n : ℝ)) := by
+    nlinarith [hlogu_pos.le]
+  simpa only [sourceOutputMarkovRadius, initializationEntrySourceExponent] using
+    (Real.le_rpow_of_log_le hu_pos hlog_bound)
 
 /-- The width-aware entry-side Markov charge is exactly `q / 16` at the
 shared radius. -/

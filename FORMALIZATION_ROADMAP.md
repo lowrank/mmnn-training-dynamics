@@ -17419,3 +17419,13 @@ premise.  The remaining hypothesis is the explicit domination of the
 width-aware radius by `sourceOutputMarkovRadius`; row-tail, determinant, and
 stopped-trajectory schedules are still separate obligations.  Both edited
 modules pass their targeted Lean 4.34.0-rc2 builds (3856 and 4611 jobs).
+
+### Constructive entry-radius exponent
+
+The entry module now defines `initializationEntrySourceExponent` from the
+logarithm of the width-aware radius and proves the resulting log-radius
+dominates it for `1 < log n`.  Thus the canonical entry bridge has a concrete
+source-exponent choice rather than a free radius-domination premise.  The
+remaining calibration is the source-tail budget at this width-dependent
+exponent; row-tail, determinant, and stopped-trajectory schedules remain
+independent.  The edited module passes its targeted build (3941 jobs).

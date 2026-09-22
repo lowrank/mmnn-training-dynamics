@@ -1412,3 +1412,16 @@ passes for the changed certificate dependency (`4584/4584`) and root import
 - The genuine remaining integration condition is now the displayed radius
   domination inequality, together with row-tail, determinant, and stopped-
   trajectory schedule choices; no unconditional analytic claim is hidden.
+
+## Verified constructive entry-radius exponent (2026-09-22)
+
+- Added `initializationEntrySourceExponent`, choosing the logarithmic source
+  exponent from the width-aware radius itself.
+- Proved that, whenever `1 < log n`, the resulting
+  `sourceOutputMarkovRadius` dominates the width-aware entry radius.  This
+  removes the radius-domination inequality as an independent premise; the
+  source-tail budget still has to be calibrated for this width-dependent
+  exponent.
+- Changed-file verification passes under Lean 4.34.0-rc2:
+  `lake build MMNNTrain.InitializationEntryMarkovBudgetCalibration`
+  (`3941/3941` jobs).
