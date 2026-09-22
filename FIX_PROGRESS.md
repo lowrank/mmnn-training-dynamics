@@ -28,6 +28,19 @@ Date: 2026-09-21
   `lake build MMNNTrain.InitializationOuterFeatureMatrixFiberGaussianChordDiagonalMeshTailEventually`
   (`4232/4232` jobs).
 
+## Verified strict-complement width selector (2026-09-22)
+
+- Added `eventually_diagonalGaussianChord_mesh_actualRelativeBandCalibration_with_delta_le_q_div_sixty_four`.
+- It chooses the existing diagonal mesh data with budget `q * C^2 / 288` and
+  uses the new budget inequality to obtain `delta ≤ q / 64`, while retaining
+  the rank admissibility, mesh, and hidden-energy failure bounds.
+- This is the exact width-side scalar needed to make the canonical complement
+  contribution `2 * delta` fit below `q / 16`; it does not assert the stopped
+  trajectory or unconditional main theorem.
+- Changed-file verification passes under Lean 4.34.0-rc2 with direct Lean and
+  `lake build MMNNTrain.InitializationOuterFeatureMatrixFiberGaussianChordDiagonalMeshTailEventually`
+  (`4232/4232` jobs).
+
 ## Latest verified dependency-tail checkpoint (2026-09-22)
 
 - Repaired and directly verified the tensor-moment bridge in

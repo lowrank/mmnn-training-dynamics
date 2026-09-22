@@ -268,6 +268,55 @@ theorem diagonalGaussianChord_mesh_delta_le_of_profile_budget
   apply (le_div_iff₀ (mul_pos (by norm_num) hC2)).2
   nlinarith
 
+/-- Choosing the mesh budget as `q * C^2 / 288` makes the selected relative
+band width small enough for the canonical `2 * delta` complement budget. -/
+theorem eventually_diagonalGaussianChord_mesh_actualRelativeBandCalibration_with_delta_le_q_div_sixty_four
+    (target : RealTrigPolynomial) {q : ℝ} (hq : 0 < q) :
+    ∀ᶠ t : ℕ in atTop, ∃ N : ℕ, ∃ delta eta failureBudget : ℝ,
+      5 ≤ t ∧ 0 < N ∧ 0 < delta ∧ delta < 1 ∧
+      2 / (9 * (t : ℝ) + 2) ≤ delta ∧ 0 ≤ eta ∧
+      0 < failureBudget ∧ failureBudget ≤ 4 * (t : ℝ) * (t : ℝ) ∧
+      initializationAllHiddenWeightRowEnergyThreshold t t failureBudget = (t : ℝ) ∧
+      target.centeredTargetL2BasisRepresentativeEnvelope ^ 2 *
+        (initializationOuterFeatureMatrixFiberGaussianChordRelativeBandProfileMeshDeviation
+          t delta eta +
+        initializationOuterFeatureMatrixFiberGaussianChordReferenceAbsTailMeshExcess t t N
+          (initializationAllHiddenWeightRowEnergyThreshold t t failureBudget)) ≤
+        q * target.centeredTargetL2BasisRepresentativeEnvelope ^ 2 / 288 ∧
+      delta ≤ q / 64 ∧
+      target.targetBasisTestPopulationReferenceRelativeBandHiddenEnergyFailure
+        t t N delta eta 1 failureBudget < q := by
+  let C := target.centeredTargetL2BasisRepresentativeEnvelope
+  have hC : 0 < C := by
+    dsimp only [C]
+    exact target.centeredTargetL2BasisRepresentativeEnvelope_pos
+  have hC2 : 0 < C ^ 2 := sq_pos_of_pos hC
+  let rho : ℝ := q * C ^ 2 / 288
+  have hrho : 0 < rho := by
+    dsimp only [rho]
+    positivity
+  have hbase := eventually_diagonalGaussianChord_mesh_actualRelativeBandCalibration
+    target hrho (show (0 : ℝ) < 1 by norm_num) hq
+  filter_upwards [hbase] with t hdata
+  rcases hdata with ⟨N, delta, eta, failureBudget, ht, hN, hdelta, hdelta_lt_one,
+    hdelta_rank, heta, hfailureBudget, hfailureBudget_le, hthreshold, hbudget, hfailure⟩
+  have htpos : 0 < t := lt_of_lt_of_le (by norm_num) ht
+  have htau : 0 ≤ initializationAllHiddenWeightRowEnergyThreshold t t failureBudget := by
+    rw [hthreshold]
+    exact Nat.cast_nonneg _
+  have hdelta_bound := diagonalGaussianChord_mesh_delta_le_of_profile_budget target htpos hN
+    heta htau hbudget
+  have hdelta_q : delta ≤ q / 64 := by
+    have hidentity : 9 * rho / (2 * C ^ 2) = q / 64 := by
+      dsimp only [rho]
+      field_simp [hC.ne']
+      ring
+    rw [hidentity] at hdelta_bound
+    exact hdelta_bound
+  exact ⟨N, delta, eta, failureBudget, ht, hN, hdelta, hdelta_lt_one, hdelta_rank,
+    heta, hfailureBudget, hfailureBudget_le, hthreshold, by simpa only [C] using hbudget,
+    hdelta_q, hfailure⟩
+
 end RealTrigPolynomial
 
 end
