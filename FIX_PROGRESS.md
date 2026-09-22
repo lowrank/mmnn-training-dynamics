@@ -1188,3 +1188,15 @@ synchronized event, removing that residual as a separate pointwise premise.
 - Direct verification and the root import build pass under Lean 4.34.0-rc2:
   `lake build MMNNTrain.InitializationPostKickStrictReferenceHilbertDeterminantHighShell`
   and `lake build MMNNTrain.lean:olean` (`4839/4839` jobs).
+
+## Verified trigonometric-five high-shell probability splice (2026-09-22)
+
+- Added `InitializationPostKickStrictReferenceHilbertDeterminantHighShellTrigonometricProbability.lean`.
+- The existing trigonometric-five row-Gram tail now instantiates the projected
+  direct-Taylor high-shell charge inside the synchronized centered-energy
+  ledger. The full-entry Gaussian, row-tail, Gaussian small-ball, amplitude,
+  output, complement, determinant, and Hilbert--Schmidt charges remain visible
+  as one explicit union bound.
+- The new module builds under Lean 4.34.0-rc2 (`4594/4594` jobs); the root
+  import is updated. This is a probability-ledger splice, not yet a claim that
+  the total charge is asymptotically subunit.

@@ -17261,3 +17261,12 @@ Markov conversion are reused directly, so the event probability no longer
 needs an independent Hilbert-tail hypothesis. The remaining boundary is
 quantitative: full-entry, direct-Taylor, complement, and determinant charges
 must still be calibrated together with the stopped-dynamics scalars.
+
+### Trigonometric-five high-shell probability splice
+
+The synchronized centered-energy ledger now consumes the existing
+trigonometric-five row-Gram tail directly. This instantiates the projected
+direct-Taylor high-shell charge and leaves the complete full-entry, row,
+small-ball, amplitude, output, complement, determinant, and Hilbert charges
+explicit in the resulting union bound. The remaining work is calibration of
+their total rate and the eventwise stopped-dynamics hypotheses.
