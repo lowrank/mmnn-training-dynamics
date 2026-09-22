@@ -1,5 +1,8 @@
 import MMNNTrain.InitializationPostKickStrictReferenceHilbertDeterminantHighShell
 import MMNNTrain.InitializationTargetProjectionDirectTaylorHighShellFiveTailProbability
+import MMNNTrain.InitializationFullEntryFactorialProbabilityCalibration
+import MMNNTrain.InitializationGeneralDeltaStrictComplementGlobalTailRate
+import MMNNTrain.InitializationSourceOutputMarkovTailRate
 
 /-!
 The synchronized high-shell probability ledger with its projected-high charge
@@ -9,6 +12,7 @@ instantiated by the existing trigonometric-five row-Gram tail.
 namespace MMNNTrain
 
 open MeasureTheory Set
+open scoped ENNReal
 
 noncomputable section
 
@@ -94,6 +98,136 @@ theorem measureReal_initializationPostKickStrictReferenceHilbertDeterminantHighS
       ((1 + delta + sourceTau) * (Real.sqrt ((2 + m : ℕ) : ℝ) * amplitudeCap))
       (Real.sqrt ((2 + m : ℕ) : ℝ) * amplitudeCap) residualFloor henergy hN hfullRadius hB hA hW hH
       hdelta hdelta_lt_one hdelta_rank heta htau hepsilon hbudget hhigh hentry hfull hcomplement
+
+/-- The trigonometric-five ledger with the standard inverse-logarithmic source
+and strict-complement radii filled in.  This removes the two ordinary tail
+probability hypotheses from the caller; mesh, logarithmic, and determinant
+calibration conditions remain explicit. -/
+theorem measureReal_initializationPostKickStrictReferenceHilbertDeterminantHighShellGoodEvent_lower_of_centeredTargetEnergy_of_trigonometricFiveTail_canonicalSourceTails
+    (target : RealTrigPolynomial) (m s N : ℕ) (k : Fin (2 + m))
+    (B A W H expansion : ℝ)
+    (delta sourceTau amplitudeCap residualFloor rowDetThreshold sigma rowTail eta tau epsilon rho : ℝ)
+    (meshD tolerance scaleA sourceD tailD : ℝ)
+    (henergy : 0 < target.centeredTargetL2Energy) (hN : 0 < N)
+    (hB : 0 ≤ B) (hA : 0 ≤ A) (hW : 0 ≤ W) (hH : 0 ≤ H)
+    (hdelta : 0 ≤ delta) (hdelta_lt_one : delta < 1)
+    (hdelta_pos : 0 < delta) (hsourceTau : 0 < sourceTau)
+    (hdelta_rank : 2 / (9 * ((1 + s : ℕ) : ℝ) + 2) ≤ delta)
+    (heta : 0 ≤ eta) (htau : 0 ≤ tau) (hepsilon : 0 ≤ epsilon)
+    (hsigma : 0 < sigma) (hsigma_lower : sigma ^ 2 ≤ rowDetThreshold / 1875)
+    (hamplitudeCap : 0 ≤ amplitudeCap)
+    (hbudget : target.centeredTargetL2BasisRepresentativeEnvelope ^ 2 *
+      (initializationOuterFeatureMatrixFiberGaussianChordRelativeBandProfileMeshDeviation
+          (2 + m) delta eta +
+        initializationOuterFeatureMatrixFiberGaussianChordReferenceAbsTailMeshExcess
+          (2 + m) (1 + s) N tau) ≤ rho)
+    (hrowTail :
+      ((initializationProbabilitySpace (2 + m) (1 + s) :
+        Measure (InitializationCoordinate (2 + m) (1 + s) → ℝ)).map
+        (nonAmplitudeEnvironmentTuple (2 + m) (1 + s))).real
+        (sourceTrigonometricFiveOutputAnalysisRowGramDetEvent (n := 2 + m) (r := 1 + s)
+          rowDetThreshold)ᶜ ≤ rowTail)
+    (hsourceD : 0 ≤ sourceD) (htailD : 0 ≤ tailD)
+    (hlog : 1 < Real.log ((2 + m : ℕ) : ℝ))
+    (hmeshD : 0 < meshD) (htolerance : 0 < tolerance)
+    (hrho : 0 ≤ tolerance + tau * Real.sqrt (((1 + s + 1) *
+      (generalDeltaStrictTailDegree (2 + m) (1 + s) delta meshD tolerance + 1) : ℕ) : ℝ))
+    (hscale : tolerance + tau * Real.sqrt (((1 + s + 1) *
+      (generalDeltaStrictTailDegree (2 + m) (1 + s) delta meshD tolerance + 1) : ℕ) : ℝ) ≤
+        (Real.log ((2 + m : ℕ) : ℝ)) ^ scaleA) :
+    1 - (fullEntryGaussianFailureBudget (2 + m) (1 + s) B A W H + rowTail +
+      ((ENNReal.ofReal ((√(2 * Real.pi) * sigma)⁻¹) *
+        ENNReal.ofReal (2 * residualFloor)) ^ 5).toReal +
+      ∑ _k : Fin (2 + m), 2 * Real.exp (-amplitudeCap ^ 2 / (2 * (1 / 3 : ℝ))) +
+      logarithmicTailTolerance (2 + m) sourceD +
+      (2 * delta + logarithmicTailTolerance (2 + m) tailD) +
+      (fullEntryGaussianFailureBudget (2 + m) (1 + s) B A W H +
+        (1 / 3 : ℝ) *
+          (Real.sqrt (1 + ((1 + s : ℕ) : ℝ) * W ^ 2) *
+            Real.sqrt ((2 + m : ℕ) : ℝ)) ^ 2 /
+          sourceOutputMarkovRadius (2 + m) sourceD ^ 2) +
+      (8 * Real.exp (-epsilon ^ 2 /
+        (2 * ∑ _q : Fin (2 + m), boundedIntervalSubgaussianVariance
+          (-target.outerFeatureMatrixFiberTargetBasisTestGramEntryEnvelope (2 + m))
+          (target.outerFeatureMatrixFiberTargetBasisTestGramEntryEnvelope (2 + m)))) +
+        (((N + 1 : ℕ) : ℝ) ^ 2 *
+          initializationOuterFeatureMatrixFiberGaussianChordRelativeBandReferenceTailRankCharge
+            (2 + m) (1 + s) delta eta +
+          2 * ((1 + s : ℕ) : ℝ) * ((2 + m : ℕ) : ℝ) *
+            Real.exp (-(3 * tau / 2))))) ≤
+      (initializationProbabilitySpace (2 + m) (1 + s) :
+        Measure (InitializationCoordinate (2 + m) (1 + s) → ℝ)).real
+        (initializationPostKickStrictReferenceHilbertDeterminantHighShellGoodEvent target
+          (2 + m) (1 + s)
+          (generalDeltaStrictTailDegree (2 + m) (1 + s) delta meshD tolerance)
+          B A W H tau (sourceOutputMarkovRadius (2 + m) sourceD)
+          (strictComplementMarkovRadius (2 + m) scaleA tailD) delta sourceTau
+          ((1 + delta + sourceTau) * (Real.sqrt ((2 + m : ℕ) : ℝ) * amplitudeCap))
+          (Real.sqrt ((2 + m : ℕ) : ℝ) * amplitudeCap) residualFloor
+          ((initializationOuterFeatureMatrixFiberTargetBasisTestPopulationReference
+            target (2 + m) (1 + s)).det / 2 -
+            finiteTwoDeterminantEntrywiseLoss
+              (initializationOuterFeatureMatrixFiberTargetBasisTestPopulationReference
+                target (2 + m) (1 + s)) (epsilon + rho))) := by
+  have hn : 2 + m ≠ 0 := by omega
+  have hr : 1 + s ≠ 0 := by omega
+  have hfullRadius : 0 < sourceOutputMarkovRadius (2 + m) sourceD :=
+    sourceOutputMarkovRadius_pos hlog
+  have hentry :
+      1 - fullEntryGaussianFailureBudget (2 + m) (1 + s) B A W H ≤
+        (initializationProbabilitySpace (2 + m) (1 + s) :
+          Measure (InitializationCoordinate (2 + m) (1 + s) → ℝ)).real
+          (fullEntryEvent (2 + m) (1 + s) B A W H) :=
+    initialization_fullEntry_measure_lower_bound_calibrated (2 + m) (1 + s) hB hA hW hH
+  have hfull :
+      (initializationProbabilitySpace (2 + m) (1 + s) :
+        Measure (InitializationCoordinate (2 + m) (1 + s) → ℝ)).real
+        (initializationSourceInitialAmplitudeOutputL2NormTailEvent (2 + m) (1 + s)
+          (sourceOutputMarkovRadius (2 + m) sourceD)) ≤
+      logarithmicTailTolerance (2 + m) sourceD :=
+    measureReal_initializationSourceInitialAmplitudeOutputL2NormTailEvent_le_logarithmic
+      (2 + m) (1 + s) sourceD hsourceD hn hlog
+      measurable_uncurry_sourceInitialAmplitudeOutputL2Norm
+  have hcomplementENN := generalDelta_logDegree_strictComplement_globalLogarithmicTail
+    (2 + m) (1 + s) hn hr hdelta_pos hdelta_lt_one.le hmeshD htolerance htau htailD hlog hrho hscale
+  have hdelta_nonneg : 0 ≤ 2 * delta := mul_nonneg (by norm_num) hdelta
+  have htail_nonneg : 0 ≤ (Real.log ((2 + m : ℕ) : ℝ)) ^ (-tailD) :=
+    Real.rpow_nonneg (le_trans (by norm_num) hlog.le) _
+  have hcomplement :
+      (initializationProbabilitySpace (2 + m) (1 + s) :
+        Measure (InitializationCoordinate (2 + m) (1 + s) → ℝ)).real
+        (initializationActualStrictComplementSourceTailEvent (2 + m) (1 + s)
+          (generalDeltaStrictTailDegree (2 + m) (1 + s) delta meshD tolerance) tau
+          (strictComplementMarkovRadius (2 + m) scaleA tailD)) ≤
+      2 * delta + logarithmicTailTolerance (2 + m) tailD := by
+    change ((initializationProbabilitySpace (2 + m) (1 + s) :
+      Measure (InitializationCoordinate (2 + m) (1 + s) → ℝ))
+        (initializationActualStrictComplementSourceTailEvent (2 + m) (1 + s)
+          (generalDeltaStrictTailDegree (2 + m) (1 + s) delta meshD tolerance) tau
+          (strictComplementMarkovRadius (2 + m) scaleA tailD))).toReal ≤ _
+    calc
+      ((initializationProbabilitySpace (2 + m) (1 + s) :
+          Measure (InitializationCoordinate (2 + m) (1 + s) → ℝ))
+          (initializationActualStrictComplementSourceTailEvent (2 + m) (1 + s)
+            (generalDeltaStrictTailDegree (2 + m) (1 + s) delta meshD tolerance) tau
+            (strictComplementMarkovRadius (2 + m) scaleA tailD))).toReal ≤
+          (ENNReal.ofReal (2 * delta) +
+            ENNReal.ofReal ((Real.log ((2 + m : ℕ) : ℝ)) ^ (-tailD))).toReal :=
+        (ENNReal.toReal_le_toReal (measure_ne_top _ _)
+          ((ENNReal.add_ne_top).2 ⟨ENNReal.ofReal_ne_top, ENNReal.ofReal_ne_top⟩)).mpr
+          hcomplementENN
+      _ = 2 * delta + logarithmicTailTolerance (2 + m) tailD := by
+        rw [ENNReal.toReal_add ENNReal.ofReal_ne_top ENNReal.ofReal_ne_top,
+          ENNReal.toReal_ofReal hdelta_nonneg, ENNReal.toReal_ofReal htail_nonneg]
+        rfl
+  simpa only [Nat.cast_add, Nat.cast_one] using
+    measureReal_initializationPostKickStrictReferenceHilbertDeterminantHighShellGoodEvent_lower_of_centeredTargetEnergy_of_trigonometricFiveTail
+      target m s (generalDeltaStrictTailDegree (2 + m) (1 + s) delta meshD tolerance) N k B A W H
+      tau expansion (sourceOutputMarkovRadius (2 + m) sourceD)
+      (strictComplementMarkovRadius (2 + m) scaleA tailD) delta sourceTau amplitudeCap
+      residualFloor rowDetThreshold sigma rowTail eta tau epsilon rho henergy hN hfullRadius hB hA hW hH
+      hdelta hdelta_lt_one hdelta_pos hsourceTau hdelta_rank heta htau hepsilon hsigma hsigma_lower
+      hamplitudeCap hbudget hrowTail hentry hfull hcomplement
 
 end RealTrigPolynomial
 

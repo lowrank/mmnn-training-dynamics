@@ -17279,3 +17279,11 @@ margin-versus-radius inequality. This removes a repeated unfolding at the
 schedule handoff while preserving the determinant-margin calibration as an
 explicit obligation. The analytic tail and global stopped-trajectory closure
 are unchanged.
+
+### Canonical source-tail splice
+
+The synchronized trigonometric-five probability ledger now instantiates the
+ordinary output and strict-complement radii from the existing inverse-logarithmic
+tail theorems.  The caller no longer supplies those two probability bounds
+separately; the mesh scale, determinant margin, total-charge calibration, and
+stopped-trajectory closure remain genuine obligations.

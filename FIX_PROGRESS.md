@@ -1211,3 +1211,14 @@ synchronized event, removing that residual as a separate pointwise premise.
 - Changed-file verification passes under Lean 4.34.0-rc2:
   `lake build MMNNTrain.InitializationPostKickStrictReferenceDeterminantHighShellTail`
   (`4448/4448` jobs).
+
+## Verified canonical source-tail splice (2026-09-22)
+
+- The trigonometric-five synchronized ledger now has a canonical-tail wrapper
+  using `sourceOutputMarkovRadius` and `strictComplementMarkovRadius`.
+- It derives the full-entry charge, source-output Markov charge, and
+  general-`delta` strict-complement charge internally; mesh, logarithmic, and
+  determinant calibration inputs remain visible.
+- Changed-file verification passes under Lean 4.34.0-rc2:
+  `lake build MMNNTrain.InitializationPostKickStrictReferenceHilbertDeterminantHighShellTrigonometricProbability`
+  (`4594/4594` jobs).
