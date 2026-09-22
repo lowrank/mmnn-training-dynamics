@@ -1059,3 +1059,16 @@ the existing source-tail parameters are calibrated.
   this closes bookkeeping only and does not hide the missing analytic charge.
 - Direct Lean 4.34.0-rc2 verification passes for
   `InitializationActualStrictHighSourceTail.lean`.
+
+## Verified finite half-ridge common-event splice
+
+- The full-Hilbert shell module now defines
+  `initializationPostKickStrictReferenceHalfRidgeGoodEvent`, obtained by
+  removing the frozen complementary-energy tail from the augmented source
+  shell.
+- Its real-measure lower bound is the existing source-shell charge minus the
+  supplied frozen-energy charge.  A monotonicity theorem transfers that bound
+  to the canonical half-ridge component event using the deterministic target,
+  strict-high, and actual/reference-error adapters.
+- Direct Lean verification of the edited module passes; all analytic charges
+  remain explicit hypotheses.

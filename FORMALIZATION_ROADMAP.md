@@ -17140,3 +17140,14 @@ bound suitable for the strict-reference shell, while retaining the failure of
 the environment Hilbert--Schmidt event as an explicit hypothesis.  Direct
 Lean 4.34.0-rc2 verification passes; the environment Hilbert--Schmidt charge
 itself remains an analytic input.
+
+### Verified finite half-ridge common-event splice (2026-09-22)
+
+The full-Hilbert shell module now defines
+`initializationPostKickStrictReferenceHalfRidgeGoodEvent`, the augmented
+source shell with the frozen complementary-energy event removed.  It proves a
+real-measure lower bound by subtracting the supplied energy charge and then
+transfers that bound to the canonical half-ridge component event by
+monotonicity.  The deterministic target, strict-high, and actual/reference
+error adapters are now connected in one finite event layer; quantitative tail
+charges and stopped-trajectory transport remain explicit analytic inputs.

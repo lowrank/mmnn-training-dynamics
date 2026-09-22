@@ -153,6 +153,143 @@ theorem mem_initializationPostFirstKickStrictReferenceHalfRidgeComponentEvent_of
     expansion condition hreference hn B A W H fullRadius complementRadius threshold hA hW htau
     hparts.1 hparts.2.2.1 hparts.2.2.2 hfrozen
 
+/-- The final finite common event is the augmented source shell with the
+frozen complementary-energy failure removed. -/
+noncomputable def initializationPostKickStrictReferenceHalfRidgeGoodEvent
+    {n r M : ℕ} {target : RealTrigPolynomial} {eta tau mu : ℝ} {hmu : 0 < mu}
+    {shell : Set (InitializationCoordinate n r → ℝ)} {dimensionBound covarianceError : ℝ}
+    (condition : InitializationPostFirstKickStrictReferenceCondition
+      target eta M tau mu hmu shell dimensionBound covarianceError)
+    (B A W H fullRadius complementRadius threshold : ℝ) :
+    Set (InitializationCoordinate n r → ℝ) :=
+  initializationPostKickStrictReferenceHilbertGoodEvent n r M B A W H tau
+    fullRadius complementRadius ∩
+      (initializationPostFirstKickStrictReferenceComplementRidgeEnergyEvent
+        condition (mu / 2) (by linarith) threshold)ᶜ
+
+/-- The augmented source shell and the frozen-energy tail splice into one
+real-measure lower bound.  The four source/entry charges and the Gaussian
+energy charge stay as explicit caller-provided quantities. -/
+theorem measureReal_initializationPostKickStrictReferenceHalfRidgeGoodEvent_lower
+    {n r M : ℕ} {target : RealTrigPolynomial} {eta tau mu : ℝ} {hmu : 0 < mu}
+    {shell : Set (InitializationCoordinate n r → ℝ)} {dimensionBound covarianceError : ℝ}
+    (condition : InitializationPostFirstKickStrictReferenceCondition
+      target eta M tau mu hmu shell dimensionBound covarianceError)
+    (B A W H fullRadius complementRadius threshold : ℝ)
+    {sourceFailure energyFailure : ℝ}
+    (hsource : 1 - sourceFailure ≤
+      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).real
+        (initializationPostKickStrictReferenceHilbertGoodEvent n r M B A W H tau
+          fullRadius complementRadius))
+    (henergy :
+      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).real
+        (initializationPostFirstKickStrictReferenceComplementRidgeEnergyEvent
+          condition (mu / 2) (by linarith) threshold) ≤ energyFailure) :
+    1 - (sourceFailure + energyFailure) ≤
+      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).real
+        (initializationPostKickStrictReferenceHalfRidgeGoodEvent condition B A W H
+          fullRadius complementRadius threshold) := by
+  have hinter := measureReal_inter_compl_lower_of_measure_le
+    (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+    (initializationPostKickStrictReferenceHilbertGoodEvent n r M B A W H tau
+      fullRadius complementRadius)
+    (initializationPostFirstKickStrictReferenceComplementRidgeEnergyEvent
+      condition (mu / 2) (by linarith) threshold)
+    hsource henergy
+  calc
+    1 - (sourceFailure + energyFailure) = (1 - sourceFailure) - energyFailure := by ring
+    _ ≤ (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).real
+        (initializationPostKickStrictReferenceHilbertGoodEvent n r M B A W H tau
+          fullRadius complementRadius ∩
+          (initializationPostFirstKickStrictReferenceComplementRidgeEnergyEvent
+            condition (mu / 2) (by linarith) threshold)ᶜ) := hinter
+    _ = (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).real
+        (initializationPostKickStrictReferenceHalfRidgeGoodEvent condition B A W H
+          fullRadius complementRadius threshold) := by rfl
+
+/-- Every point in the finite common event lies in the canonical component
+event at the deterministic target budget and the displayed source/error
+budgets, once the reference map is the literal frozen-high candidate. -/
+theorem mem_initializationPostFirstKickStrictReferenceHalfRidgeComponentEvent_of_mem_halfRidgeGoodEvent
+    {n r M : ℕ} {target : RealTrigPolynomial} {tau mu : ℝ} {hmu : 0 < mu}
+    {shell : Set (InitializationCoordinate n r → ℝ)} {dimensionBound covarianceError : ℝ}
+    (expansion : ℝ)
+    (condition : InitializationPostFirstKickStrictReferenceCondition
+      target (etaKick n r expansion) M tau mu hmu shell dimensionBound covarianceError)
+    (hreference : condition.referenceFeatureMap =
+      initializationPostFirstKickStrictReferenceCandidateFeatureMap target
+        (etaKick n r expansion))
+    (hn : n ≠ 0) (B A W H fullRadius complementRadius threshold : ℝ)
+    (hA : 0 ≤ A) (hW : 0 ≤ W) (htau : 0 < tau)
+    {z : InitializationCoordinate n r → ℝ}
+    (hz : z ∈ initializationPostKickStrictReferenceHalfRidgeGoodEvent condition B A W H
+      fullRadius complementRadius threshold) :
+    z ∈ initializationPostFirstKickStrictReferenceHalfRidgeComponentEvent condition
+      B A W H (2 * target.coefficientSum ^ 2) (mu * threshold)
+      ((fullRadius + complementRadius) / tau)
+      (((n : ℝ) * A) * ((r : ℝ) * W *
+        (Real.sqrt (r : ℝ) * |expansion| *
+          (2 * complementRadius *
+            (B + target.coefficientSum +
+              2 * (fullRadius + complementRadius) + complementRadius))))) := by
+  exact mem_initializationPostFirstKickStrictReferenceHalfRidgeComponentEvent_of_mem_hilbertGoodEvent_not_frozenEnergy
+    expansion condition hreference hn B A W H fullRadius complementRadius threshold hA hW htau
+    hz.1 hz.2
+
+/-- Transfer the finite common-event probability lower bound to the canonical
+component event by monotonicity. -/
+theorem measureReal_initializationPostFirstKickStrictReferenceHalfRidgeComponentEvent_lower_of_halfRidgeGoodEvent
+    {n r M : ℕ} {target : RealTrigPolynomial} {tau mu : ℝ} {hmu : 0 < mu}
+    {shell : Set (InitializationCoordinate n r → ℝ)} {dimensionBound covarianceError : ℝ}
+    (expansion : ℝ)
+    (condition : InitializationPostFirstKickStrictReferenceCondition
+      target (etaKick n r expansion) M tau mu hmu shell dimensionBound covarianceError)
+    (hreference : condition.referenceFeatureMap =
+      initializationPostFirstKickStrictReferenceCandidateFeatureMap target
+        (etaKick n r expansion))
+    (hn : n ≠ 0) (B A W H fullRadius complementRadius threshold : ℝ)
+    (hA : 0 ≤ A) (hW : 0 ≤ W) (htau : 0 < tau)
+    {sourceFailure energyFailure : ℝ}
+    (hsource : 1 - sourceFailure ≤
+      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).real
+        (initializationPostKickStrictReferenceHilbertGoodEvent n r M B A W H tau
+          fullRadius complementRadius))
+    (henergy :
+      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).real
+        (initializationPostFirstKickStrictReferenceComplementRidgeEnergyEvent
+          condition (mu / 2) (by linarith) threshold) ≤ energyFailure) :
+    1 - (sourceFailure + energyFailure) ≤
+      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).real
+        (initializationPostFirstKickStrictReferenceHalfRidgeComponentEvent condition
+          B A W H (2 * target.coefficientSum ^ 2) (mu * threshold)
+          ((fullRadius + complementRadius) / tau)
+          (((n : ℝ) * A) * ((r : ℝ) * W *
+            (Real.sqrt (r : ℝ) * |expansion| *
+              (2 * complementRadius *
+                (B + target.coefficientSum +
+                  2 * (fullRadius + complementRadius) + complementRadius)))))) := by
+  have hgood := measureReal_initializationPostKickStrictReferenceHalfRidgeGoodEvent_lower
+    condition B A W H fullRadius complementRadius threshold hsource henergy
+  calc
+    1 - (sourceFailure + energyFailure) ≤
+        (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).real
+          (initializationPostKickStrictReferenceHalfRidgeGoodEvent condition B A W H
+            fullRadius complementRadius threshold) := hgood
+    _ ≤ (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).real
+        (initializationPostFirstKickStrictReferenceHalfRidgeComponentEvent condition
+          B A W H (2 * target.coefficientSum ^ 2) (mu * threshold)
+          ((fullRadius + complementRadius) / tau)
+          (((n : ℝ) * A) * ((r : ℝ) * W *
+            (Real.sqrt (r : ℝ) * |expansion| *
+              (2 * complementRadius *
+                (B + target.coefficientSum +
+                  2 * (fullRadius + complementRadius) + complementRadius)))))) := by
+      apply measureReal_mono
+      intro z hz
+      exact mem_initializationPostFirstKickStrictReferenceHalfRidgeComponentEvent_of_mem_halfRidgeGoodEvent
+        expansion condition hreference hn B A W H fullRadius complementRadius threshold hA hW htau hz
+      exact measure_ne_top _ _
+
 end
 
 end MMNNTrain
