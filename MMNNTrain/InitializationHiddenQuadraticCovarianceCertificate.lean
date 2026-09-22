@@ -25,7 +25,7 @@ noncomputable section
 used by the finite-dimensional Gaussian small-ball estimate. -/
 structure HasSourceInitialHiddenKickQuadraticFiveCovarianceCertificateOn
     (n r : ℕ) (target : ℝ → ℝ) (v : Fin 5 → ℝ → ℝ) (a : Fin 5 → Fin r)
-    (E : Set (NonAmplitudeEnvironment n r)) (sigma delta eta : ℝ) : Prop where
+    (E : Set (NonAmplitudeEnvironment n r)) (sigma delta eta : ℝ) : Type where
   linear : NonAmplitudeEnvironment n r →
     InitialAmplitudeEuclideanSpace n →L[ℝ] EuclideanSpace ℝ (Fin 5)
   remainder : NonAmplitudeEnvironment n r →
@@ -47,6 +47,18 @@ structure HasSourceInitialHiddenKickQuadraticFiveCovarianceCertificateOn
               ((Real.sqrt (1 / 3 : ℝ) • linear e).toLinearMap).adjoint) (b i) =
             lambda i • b i) ∧
         ∀ i, sigma ^ 2 ≤ lambda i
+
+private theorem measurable_initializationStandardizedOutputAmplitudeEuclideanVector_for_covariance
+    (n r : ℕ) :
+    Measurable (initializationStandardizedOutputAmplitudeEuclideanVector n r) := by
+  have hphysical : Measurable (initializationOutputAmplitudeVector n r) := by
+    change Measurable (fun z : InitializationCoordinate n r → ℝ ↦
+      fun k ↦ z (.outputAmplitude k))
+    exact measurable_pi_lambda _ fun k ↦ measurable_pi_apply _
+  have hstandardized : Measurable (initializationStandardizedOutputAmplitudeVector n r) :=
+    (initialAmplitudeStandardizationContinuousLinearMap n).continuous.measurable.comp hphysical
+  exact (EuclideanSpace.equiv (Fin n) ℝ).symm.toContinuousLinearMap.continuous.measurable.comp
+    hstandardized
 
 /-- The standardized-amplitude covariance of a continuous linear map has the
 normalization used by the covariance-eigenfamily certificate. -/
@@ -122,11 +134,14 @@ theorem
       change ‖Y z‖ ≤ u + delta
       rw [show Y z = X z - R (xi z) by
         rw [show X z = L (xi z) + R (xi z) by exact hsplit]
-        simp]
+        simp [Y, L]]
       exact (norm_sub_le _ _).trans (add_le_add hz hremainder)
     · exact Or.inl hzG
   have htail : P Gᶜ ≤ ENNReal.ofReal eta := by
-    simpa only [P, G, xi, Set.mem_compl_iff, Set.mem_setOf_eq] using
+    rw [show Gᶜ = {z | xi z ∈ (certificate.good e)ᶜ} by
+      ext z
+      simp [G]]
+    simpa only [P, xi] using
       certificate.good_compl_measure_le e he
   calc
     P {z | ‖X z‖ ≤ u} ≤ P (Gᶜ ∪ {z | ‖Y z‖ ≤ u + delta}) := measure_mono hsubset
@@ -208,12 +223,18 @@ theorem measure_initializationActualHiddenKickScoreFamily_finFive_abs_le_of_cova
   let _ : IsProbabilityMeasure P := by
     dsimp [P]
     infer_instance
+  let _ : IsProbabilityMeasure
+      ((initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).map
+        (initializationStandardizedOutputAmplitudeEuclideanVector n r)) := by
+    apply Measure.isProbabilityMeasure_map
+    exact (measurable_initializationStandardizedOutputAmplitudeEuclideanVector_for_covariance
+      n r).aemeasurable
   have hcond : HasCondDistrib Y X kappa P := by
     simpa only [Y, X, kappa, P] using
       initialization_sourceInitialHiddenKickQuadraticScoreFamily_hasCondDistrib
         n r target v a hscoreMeasurable
   let _ : IsMarkovKernel kappa := by
-    rw [kappa, initializationSourceInitialHiddenKickQuadraticScoreFamilyConditionalKernel]
+    dsimp only [kappa, initializationSourceInitialHiddenKickQuadraticScoreFamilyConditionalKernel]
     exact Kernel.IsMarkovKernel.map _ hscoreMeasurable
   let _ : IsSFiniteKernel kappa := by infer_instance
   have hB : MeasurableSet B := by
@@ -232,11 +253,13 @@ theorem measure_initializationActualHiddenKickScoreFamily_finFive_abs_le_of_cova
         (fun xi : InitialAmplitudeEuclideanSpace n ↦
           sourceInitialHiddenKickQuadraticScoreFamily target v a e xi) :=
       hscoreMeasurable.comp (measurable_const.prodMk measurable_id)
-    rw [kappa,
-      initializationSourceInitialHiddenKickQuadraticScoreFamilyConditionalKernel_apply
+    change initializationSourceInitialHiddenKickQuadraticScoreFamilyConditionalKernel
+      n r target v a e B ≤ c
+    rw [initializationSourceInitialHiddenKickQuadraticScoreFamilyConditionalKernel_apply
         n r target v a hscoreMeasurable e,
+      Measure.map_apply hfixedMeasurable hB,
       Measure.map_apply
-        (measurable_initializationStandardizedOutputAmplitudeEuclideanVector_quadratic n r)
+        (measurable_initializationStandardizedOutputAmplitudeEuclideanVector_for_covariance n r)
         (hfixedMeasurable hB)]
     change P (finiteFiveAbsBoxEvent
       (fun z ↦ sourceInitialHiddenKickQuadraticScoreFamily target v a e
@@ -250,12 +273,15 @@ theorem measure_initializationActualHiddenKickScoreFamily_finFive_abs_le_of_cova
   have hY_actual : Y = initializationActualHiddenKickScoreFamily n r 5 target v a := by
     funext z
     exact sourceInitialHiddenKickQuadraticScoreFamily_initialized_eq_actual target v a hn z
-  simpa only [P, X, c, B, finiteFiveAbsBoxEvent, hY_actual] using hmeasure
+  rw [hY_actual] at hmeasure
+  change P (finiteFiveAbsBoxEvent (initializationActualHiddenKickScoreFamily n r 5 target v a) t) ≤
+    P.map X Eᶜ + c at hmeasure
+  simpa only [P, X, c] using hmeasure
 
 /-- Determinant and trace bounds for the literal row Gram instantiate the
 covariance certificate directly, eliminating the separate fifth-singular
 margin hypothesis. -/
-theorem hasSourceInitialHiddenKickQuadraticFiveCovarianceCertificateOn_of_literalLinearization
+noncomputable def hasSourceInitialHiddenKickQuadraticFiveCovarianceCertificateOn_of_literalLinearization
     {n r : ℕ} (target : ℝ → ℝ) (v : Fin 5 → ℝ → ℝ) (a : Fin 5 → Fin r)
     (E : Set (NonAmplitudeEnvironment n r)) (sigma delta eta d T : ℝ)
     (htarget : Continuous target) (hv : ∀ j, Continuous (v j))
@@ -294,7 +320,7 @@ theorem hasSourceInitialHiddenKickQuadraticFiveCovarianceCertificateOn_of_litera
 trace lower/upper bounds to give a fully explicit covariance certificate.
 Its remainder radius is intentionally the coarse box radius; the sharper
 Gaussian-chaos tail is a separate future replacement. -/
-theorem hasSourceInitialHiddenKickQuadraticFiveCovarianceCertificateOn_of_amplitudeBox
+noncomputable def hasSourceInitialHiddenKickQuadraticFiveCovarianceCertificateOn_of_amplitudeBox
     {n r : ℕ} (target : ℝ → ℝ) (v : Fin 5 → ℝ → ℝ) (a : Fin 5 → Fin r)
     (E : Set (NonAmplitudeEnvironment n r)) (sigma B K d T : ℝ)
     (hn : n ≠ 0) (hB : 0 ≤ B) (hK : 0 ≤ K)
@@ -327,7 +353,7 @@ theorem hasSourceInitialHiddenKickQuadraticFiveCovarianceCertificateOn_of_amplit
 /-- A selected environment event inside the measurable determinant-and-entry
 margin event supplies the covariance part of the certificate without a
 separate trace hypothesis. -/
-theorem hasSourceInitialHiddenKickQuadraticFiveCovarianceCertificateOn_of_quantitativeMargin
+noncomputable def hasSourceInitialHiddenKickQuadraticFiveCovarianceCertificateOn_of_quantitativeMargin
     {n r : ℕ} (target : ℝ → ℝ) (v : Fin 5 → ℝ → ℝ) (a : Fin 5 → Fin r)
     (E : Set (NonAmplitudeEnvironment n r)) (sigma delta eta d B : ℝ)
     (htarget : Continuous target) (hv : ∀ j, Continuous (v j))
@@ -364,7 +390,7 @@ certificate as soon as the selected environment is contained in the
 quantitative determinant-and-linear-coefficient event.  The two coefficient
 envelopes are intentionally separate: `B` controls the linear row Gram,
 while `K` controls the quadratic remainder. -/
-theorem
+noncomputable def
     hasSourceInitialHiddenKickQuadraticFiveCovarianceCertificateOn_of_amplitudeBox_on_margin
     {n r : ℕ} (target : ℝ → ℝ) (v : Fin 5 → ℝ → ℝ) (a : Fin 5 → Fin r)
     (E : Set (NonAmplitudeEnvironment n r)) (sigma A B K d : ℝ)

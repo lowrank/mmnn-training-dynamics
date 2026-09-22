@@ -27,53 +27,8 @@ theorem HasCondDistrib.measure_pair_preimage_le_measure_map_compl_add_of_forall_
     {E : Set 𝓧} {S : Set (𝓧 × 𝓨)} (hE : MeasurableSet E) (hS : MeasurableSet S)
     {c : ℝ≥0∞} (hκ : ∀ x ∈ E, κ x {y | (x, y) ∈ S} ≤ c) :
     P ((fun ω ↦ (X ω, Y ω)) ⁻¹' S) ≤ P.map X Eᶜ + c := by
-  let _ : IsProbabilityMeasure (P.map X) :=
-    Measure.isProbabilityMeasure_map h.aemeasurable_fst
-  let T : Set (𝓧 × 𝓨) := S ∩ (E ×ˢ Set.univ)
-  have hT : MeasurableSet T := hS.inter (hE.prod MeasurableSet.univ)
-  have hT_apply :
-      (P.map X ⊗ₘ κ) T = ∫⁻ x in E, κ x {y | (x, y) ∈ S} ∂P.map X := by
-    rw [Measure.compProd_apply hT]
-    rw [← lintegral_indicator hE]
-    apply lintegral_congr
-    intro x
-    by_cases hx : x ∈ E
-    · rw [Set.indicator_of_mem hx]
-      congr 1
-      ext y
-      simp only [T, Set.preimage_inter, Set.mem_preimage, Set.mem_inter_iff,
-        Set.mem_prod, Set.mem_univ, and_true, hx, and_self]
-    · rw [Set.indicator_of_not_mem hx]
-      have hpreimage : Prod.mk x ⁻¹' T = ∅ := by
-        ext y
-        simp only [T, Set.preimage_inter, Set.mem_preimage, Set.mem_inter_iff,
-          Set.mem_prod, Set.mem_univ, and_true, hx, false_and, Set.not_mem_empty]
-      rw [hpreimage, measure_empty]
-  have hT_bound : (P.map X ⊗ₘ κ) T ≤ c := by
-    calc
-      (P.map X ⊗ₘ κ) T = ∫⁻ x in E, κ x {y | (x, y) ∈ S} ∂P.map X := hT_apply
-      _ ≤ ∫⁻ _ in E, c ∂P.map X := setLIntegral_mono' hE hκ
-      _ = c * P.map X E := setLIntegral_const E c
-      _ ≤ c * 1 := by
-        gcongr
-        exact prob_le_one
-      _ = c := mul_one _
-  have hcomplement :
-      (P.map X ⊗ₘ κ) (Eᶜ ×ˢ Set.univ) = P.map X Eᶜ := by
-    rw [Measure.compProd_apply_prod hE.compl MeasurableSet.univ]
-    simp
-  calc
-    P ((fun ω ↦ (X ω, Y ω)) ⁻¹' S) = (P.map X ⊗ₘ κ) S := h.measure_eq hS
-    _ ≤ (P.map X ⊗ₘ κ) ((Eᶜ ×ˢ Set.univ) ∪ T) := by
-      apply measure_mono
-      intro p hp
-      by_cases hpE : p.1 ∈ E
-      · exact Or.inr ⟨hp, hpE, Set.mem_univ _⟩
-      · exact Or.inl ⟨hpE, Set.mem_univ _⟩
-    _ ≤ (P.map X ⊗ₘ κ) (Eᶜ ×ˢ Set.univ) + (P.map X ⊗ₘ κ) T :=
-      measure_union_le _ _
-    _ = P.map X Eᶜ + (P.map X ⊗ₘ κ) T := by rw [hcomplement]
-    _ ≤ P.map X Eᶜ + c := add_le_add_left hT_bound _
+  convert HasCondDistrib.measure_preimage_pair_le_measure_map_compl_add_of_ae_on
+      h hE hS (Filter.Eventually.of_forall fun x hx ↦ hκ x hx) using 1 <;> rfl
 
 /-- The literal initialized event that its point-kernel hidden-score row Gram belongs to a fixed
 set of `5 × 5` matrices. -/
@@ -117,6 +72,12 @@ theorem measure_initializationHiddenKickPointScoreLiteralRowGram_pairEvent_le_of
     dsimp only [μ]
     infer_instance
   let _ : IsProbabilityMeasure (outerFeatureMatrixFiberRowMeasure n r) := by
+    let _ : ∀ k : Fin n, IsProbabilityMeasure
+        ((initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).map
+          (initializationOuterFeatureRowPair n r k)) := fun k ↦
+      Measure.isProbabilityMeasure_map
+        ((measurable_pi_apply _).prodMk
+          (measurable_pi_lambda _ fun _ ↦ measurable_pi_apply _)).aemeasurable
     unfold outerFeatureMatrixFiberRowMeasure
     infer_instance
   let _ : IsMarkovKernel κ := by
@@ -136,9 +97,8 @@ theorem measure_initializationHiddenKickPointScoreLiteralRowGram_pairEvent_le_of
     rw [initializationOuterFeatureMatrixFiberInitialHiddenKickPointScoreLinearizationRowGram
       n r target fixed x a htarget e]
     exact hfiber e he
-  simpa only [μ, X, Y] using
-    HasCondDistrib.measure_pair_preimage_le_measure_map_compl_add_of_forall_on
-      hcond hE hS hkernel
+  convert HasCondDistrib.measure_pair_preimage_le_measure_map_compl_add_of_forall_on
+      hcond hE hS hkernel using 1 <;> rfl
 
 /-- The fixed-event specialization of the pair-event transport.  It is useful for a determinant
 threshold or entrywise neighborhood of a deterministic reference matrix. -/

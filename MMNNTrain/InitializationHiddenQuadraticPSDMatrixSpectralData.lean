@@ -76,7 +76,7 @@ theorem sourceInitialHiddenQuadraticPSDMatrix_toEuclideanLin_apply_eq_spectral
     exact sourceInitialHiddenQuadraticPSDMatrix_toEuclideanLin_apply_eigenbasis Q hQ i
   calc
     Q.toEuclideanLin xi = Q.toEuclideanLin (b.repr.symm (b.repr xi)) := by
-      rw [b.repr.apply_symm_apply]
+      rw [b.repr.symm_apply_apply]
     _ = Q.toEuclideanLin (∑ i, (b.repr xi) i • b i) := by
       rw [b.sum_repr_symm]
     _ = ∑ i, (b.repr xi) i • Q.toEuclideanLin (b i) := by
@@ -122,6 +122,7 @@ theorem sourceInitialHiddenQuadraticMatrixForm_eq_sum_PSDMatrixEigenvalue_sq
       (b.repr.inner_map_map xi (Q.toEuclideanLin xi)).symm
     _ = inner ℝ (b.repr xi) (WithLp.toLp 2 fun i ↦ lambda i * (b.repr xi) i) := by
       rw [himage, b.repr.apply_symm_apply]
+      rfl
     _ = ∑ i, lambda i * (b.repr xi) i ^ 2 := by
       rw [PiLp.inner_apply]
       simp only [Real.inner_apply, PiLp.toLp_apply]
@@ -146,15 +147,15 @@ matrix trace. -/
 theorem sourceInitialHiddenQuadraticPSDMatrixEigenvalue_sum_eq_trace
     {n : ℕ} (Q : Matrix (Fin n) (Fin n) ℝ) (hQ : Q.PosSemidef) :
     (∑ i, sourceInitialHiddenQuadraticPSDMatrixEigenvalue Q hQ i) = Q.trace := by
-  simpa only [sourceInitialHiddenQuadraticPSDMatrixEigenvalue] using
-    hQ.isHermitian.trace_eq_sum_eigenvalues.symm
+  change (∑ i, hQ.isHermitian.eigenvalues i) = Q.trace
+  exact hQ.isHermitian.trace_eq_sum_eigenvalues.symm
 
 /-- The spectral record produced from a PSD matrix retains its exact
 eigenvalue-sum-to-trace identity. -/
 theorem sourceInitialHiddenQuadraticPSDMatrixSpectralDiagonalization_eigenvalue_sum_eq_trace
     {n r : ℕ} (Q : Matrix (Fin n) (Fin n) ℝ) (hQ : Q.PosSemidef) (hn : n ≠ 0) :
     (∑ i,
-      (sourceInitialHiddenQuadraticPSDMatrixSpectralDiagonalization Q hQ hn).eigenvalue i) =
+      ((sourceInitialHiddenQuadraticPSDMatrixSpectralDiagonalization (r := r) Q hQ hn).eigenvalue i)) =
       Q.trace := by
   exact sourceInitialHiddenQuadraticPSDMatrixEigenvalue_sum_eq_trace Q hQ
 
@@ -175,8 +176,7 @@ theorem sourceInitialHiddenKickQuadraticEnergyMajorantSpectral_eigenvalue_sum_eq
     {n r : ℕ} (v : Fin 5 → ℝ → ℝ) (a : Fin 5 → Fin r)
     (e : NonAmplitudeEnvironment n r) (hn : n ≠ 0) :
     (∑ i,
-      (sourceInitialHiddenKickQuadraticEnergyMajorantSpectralDiagonalization v a e hn)
-        .eigenvalue i) =
+      ((sourceInitialHiddenKickQuadraticEnergyMajorantSpectralDiagonalization v a e hn).eigenvalue i)) =
       (sourceInitialHiddenKickQuadraticEnergyMajorantMatrix v a e).trace := by
   simpa only [sourceInitialHiddenKickQuadraticEnergyMajorantSpectralDiagonalization] using
     sourceInitialHiddenQuadraticPSDMatrixSpectralDiagonalization_eigenvalue_sum_eq_trace
@@ -189,13 +189,22 @@ theorem sourceInitialHiddenKickQuadraticEnergyMajorant_eigenvalue_sum_eq
     {n r : ℕ} (v : Fin 5 → ℝ → ℝ) (a : Fin 5 → Fin r)
     (e : NonAmplitudeEnvironment n r) (hn : n ≠ 0) :
     (∑ i,
-      (sourceInitialHiddenKickQuadraticEnergyMajorantSpectralDiagonalization v a e hn)
-        .eigenvalue i) =
+      ((sourceInitialHiddenKickQuadraticEnergyMajorantSpectralDiagonalization v a e hn).eigenvalue i)) =
       (Real.sqrt (n : ℝ))⁻¹ ^ 2 / 2 *
         (5 * (n : ℝ) + ∑ j, ∑ k, ∑ l,
           (sourceInitialHiddenKickQuadraticCoefficientMatrix v a e j l k) ^ 2) := by
-  rw [sourceInitialHiddenQuadraticPSDMatrixSpectralDiagonalization_eigenvalue_sum_eq_trace]
-  exact sourceInitialHiddenKickQuadraticEnergyMajorantMatrix_trace_eq v a e
+  calc
+    (∑ i,
+        ((sourceInitialHiddenKickQuadraticEnergyMajorantSpectralDiagonalization v a e hn).eigenvalue i)) =
+        (sourceInitialHiddenKickQuadraticEnergyMajorantMatrix v a e).trace := by
+      simpa only [sourceInitialHiddenKickQuadraticEnergyMajorantSpectralDiagonalization] using
+        sourceInitialHiddenQuadraticPSDMatrixSpectralDiagonalization_eigenvalue_sum_eq_trace
+          (sourceInitialHiddenKickQuadraticEnergyMajorantMatrix v a e)
+          (posSemidef_sourceInitialHiddenKickQuadraticEnergyMajorantMatrix v a e) hn
+    _ = (Real.sqrt (n : ℝ))⁻¹ ^ 2 / 2 *
+        (5 * (n : ℝ) + ∑ j, ∑ k, ∑ l,
+          (sourceInitialHiddenKickQuadraticCoefficientMatrix v a e j l k) ^ 2) :=
+      sourceInitialHiddenKickQuadraticEnergyMajorantMatrix_trace_eq v a e
 
 end
 

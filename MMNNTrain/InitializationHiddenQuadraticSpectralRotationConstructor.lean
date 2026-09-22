@@ -18,7 +18,7 @@ noncomputable section
 /-- Build a spectral quadratic hidden-kick certificate without separately
 assuming invariance of the standardized amplitude law under its diagonalizer.
 That invariance follows from the actual initialization law. -/
-theorem hasSourceInitialHiddenQuadraticSpectralDiagonalization_of_rotation
+noncomputable def hasSourceInitialHiddenQuadraticSpectralDiagonalization_of_rotation
     {n r : ℕ} (hn : n ≠ 0) (Q : Matrix (Fin n) (Fin n) ℝ)
     (diagonalizer :
       InitialAmplitudeEuclideanSpace n ≃ₗᵢ[ℝ] InitialAmplitudeEuclideanSpace n)

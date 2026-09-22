@@ -98,7 +98,7 @@ theorem abs_sourceInitialHiddenKickQuadraticLiteralRemainder_apply_le_of_coeffic
         exact hterm k l
     _ = _ := by
         rw [hfactor]
-        rfl
+        
 
 /-- The entrywise coefficient envelope bounds the Euclidean norm of the
 entire five-coordinate literal quadratic remainder on the amplitude box. -/
@@ -121,19 +121,26 @@ theorem norm_sourceInitialHiddenKickQuadraticLiteralRemainder_le_of_coefficient_
         target v a e xi hB hK hxi hcoeff j
   have hright : 0 ≤ Real.sqrt (5 : ℝ) * Q :=
     mul_nonneg (Real.sqrt_nonneg _) hQ
-  apply (sq_le_sq₀ (norm_nonneg _) hright).mp
-  rw [EuclideanSpace.real_norm_sq_eq]
+  have hnorm : ‖sourceInitialHiddenKickQuadraticLiteralRemainder target v a e xi‖ ≤
+      Real.sqrt (5 : ℝ) * Q := by
+    apply (sq_le_sq₀ (norm_nonneg _) hright).mp
+    rw [EuclideanSpace.real_norm_sq_eq]
+    calc
+      ∑ j, (sourceInitialHiddenKickQuadraticLiteralRemainder target v a e xi j) ^ 2 ≤
+          ∑ _j : Fin 5, Q ^ 2 := by
+        apply Finset.sum_le_sum
+        intro j _
+        rw [← sq_abs]
+        exact (sq_le_sq₀ (abs_nonneg _) hQ).mpr (hcoordinate j)
+      _ = (Real.sqrt (5 : ℝ) * Q) ^ 2 := by
+        rw [Finset.sum_const, Finset.card_fin, nsmul_eq_mul]
+        conv_rhs => rw [mul_pow]
+        rw [Real.sq_sqrt (by norm_num : 0 ≤ (5 : ℝ))]
+        ring
   calc
-    ∑ j, (sourceInitialHiddenKickQuadraticLiteralRemainder target v a e xi j) ^ 2 ≤
-        ∑ _j : Fin 5, Q ^ 2 := by
-      apply Finset.sum_le_sum
-      intro j _
-      rw [← sq_abs]
-      exact (sq_le_sq₀ (abs_nonneg _) hQ).mpr (hcoordinate j)
-    _ = (Real.sqrt (5 : ℝ) * Q) ^ 2 := by
-      rw [mul_pow, Real.sq_sqrt (by norm_num : 0 ≤ (5 : ℝ))]
-      norm_num
-    _ = sourceInitialHiddenKickQuadraticAmplitudeBoxRemainderBound n B K ^ 2 := by
+    ‖sourceInitialHiddenKickQuadraticLiteralRemainder target v a e xi‖ ≤
+        Real.sqrt (5 : ℝ) * Q := hnorm
+    _ = sourceInitialHiddenKickQuadraticAmplitudeBoxRemainderBound n B K := by
       unfold sourceInitialHiddenKickQuadraticAmplitudeBoxRemainderBound
       dsimp only [Q]
       ring
@@ -188,7 +195,7 @@ theorem initializationStandardizedOutputAmplitude_quadraticAmplitudeBox_compl_me
 /-- A uniform coefficient envelope and a uniform fifth-singular-value margin
 produce the literal rank-five certificate, with the amplitude-box tail as
 its explicit quadratic-remainder failure budget. -/
-theorem hasSourceInitialHiddenKickQuadraticFiveRankCertificateOn_of_amplitudeBox
+noncomputable def hasSourceInitialHiddenKickQuadraticFiveRankCertificateOn_of_amplitudeBox
     {n r : ℕ} (target : ℝ → ℝ) (v : Fin 5 → ℝ → ℝ) (a : Fin 5 → Fin r)
     (E : Set (NonAmplitudeEnvironment n r)) (sigma B K : ℝ)
     (hn : n ≠ 0) (hB : 0 ≤ B) (hK : 0 ≤ K)

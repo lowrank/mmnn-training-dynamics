@@ -62,7 +62,7 @@ theorem sourceInitialHiddenKickQuadraticLiteralRemainder_apply_eq_quadraticForm
   rw [Finset.mul_sum]
   apply Finset.sum_congr rfl
   intro k _
-  rw [Finset.mul_sum]
+  rw [Finset.sum_mul, Finset.mul_sum]
   apply Finset.sum_congr rfl
   intro l _
   ring
@@ -104,10 +104,38 @@ theorem sourceInitialHiddenQuadraticMatrixForm_transpose_mul_eq_norm_sq
     sourceInitialHiddenQuadraticMatrixForm (C.transpose * C) xi =
       ‖C.toEuclideanLin xi‖ ^ 2 := by
   unfold sourceInitialHiddenQuadraticMatrixForm
-  rw [← LinearMap.apply_norm_sq_eq_inner_adjoint_right]
-  rw [← Matrix.toEuclideanLin_conjTranspose_eq_adjoint]
-  rw [← Matrix.toLpLin_mul]
-  rw [Matrix.conjTranspose_eq_transpose_of_trivial]
+  rw [← Matrix.coe_toEuclideanCLM_eq_toEuclideanLin]
+  let A : InitialAmplitudeEuclideanSpace n →L[ℝ] InitialAmplitudeEuclideanSpace n :=
+    (Matrix.toEuclideanCLM (𝕜 := ℝ) (n := Fin n)) C
+  have hadj : A.adjoint =
+      (Matrix.toEuclideanCLM (𝕜 := ℝ) (n := Fin n)) C.transpose := by
+    apply ContinuousLinearMap.coe_injective
+    rw [← ContinuousLinearMap.adjoint_toLinearMap]
+    change LinearMap.adjoint (Matrix.toEuclideanLin C) = Matrix.toEuclideanLin C.transpose
+    exact (Matrix.toEuclideanLin_conjTranspose_eq_adjoint C).symm
+  have hmul : (Matrix.toEuclideanCLM (𝕜 := ℝ) (n := Fin n)) (C.transpose * C) =
+      A.adjoint.comp A := by
+    rw [hadj]
+    apply ContinuousLinearMap.coe_injective
+    ext x i
+    change (Matrix.mulVec (C.transpose * C) x.ofLp) i =
+      (Matrix.mulVec C.transpose (Matrix.mulVec C x.ofLp)) i
+    simp only [Matrix.mulVec, Matrix.mul_apply]
+    change (∑ k, (∑ l, C l i * C l k) * x.ofLp k) =
+      ∑ k, C k i * (∑ l, C k l * x.ofLp l)
+    simp_rw [Finset.sum_mul, Finset.mul_sum]
+    rw [Finset.sum_comm]
+    apply Finset.sum_congr rfl
+    intro l _
+    apply Finset.sum_congr rfl
+    intro k _
+    ring
+  change inner ℝ xi
+      (((Matrix.toEuclideanCLM (𝕜 := ℝ) (n := Fin n)) (C.transpose * C)) xi) =
+    ‖A xi‖ ^ 2
+  rw [hmul]
+  simpa using
+    (ContinuousLinearMap.apply_norm_sq_eq_inner_adjoint_right A xi).symm
 
 /-- The coefficient-energy majorant has the exact five-row energy form. -/
 theorem sourceInitialHiddenKickQuadraticEnergyMajorantMatrixForm_eq
@@ -125,7 +153,6 @@ theorem sourceInitialHiddenKickQuadraticEnergyMajorantMatrixForm_eq
     sourceInitialHiddenQuadraticMatrixForm_one,
     sourceInitialHiddenQuadraticMatrixForm_sum]
   simp_rw [sourceInitialHiddenQuadraticMatrixForm_transpose_mul_eq_norm_sq]
-  ring
 
 /-- The coefficient-energy matrix is positive semidefinite without any
 coefficient envelope: it is a nonnegative scalar times `5 I + ∑ C_jᵀ C_j`. -/
@@ -157,8 +184,8 @@ theorem abs_sourceInitialHiddenKickQuadraticLiteralRemainder_apply_le_coefficien
           ((sourceInitialHiddenKickQuadraticCoefficientMatrix v a e j).toEuclideanLin xi)| ≤
         ‖xi‖ *
           ‖(sourceInitialHiddenKickQuadraticCoefficientMatrix v a e j).toEuclideanLin xi‖ := by
-    simpa only [Real.norm_eq_abs] using
-      (norm_inner_le_norm xi
+      simpa only [Real.norm_eq_abs] using
+      (norm_inner_le_norm (𝕜 := ℝ) xi
         ((sourceInitialHiddenKickQuadraticCoefficientMatrix v a e j).toEuclideanLin xi))
   calc
     (Real.sqrt (n : ℝ))⁻¹ ^ 2 *
@@ -176,7 +203,9 @@ theorem abs_sourceInitialHiddenKickQuadraticLiteralRemainder_apply_le_coefficien
         (‖xi‖ ^ 2 +
           ‖(sourceInitialHiddenKickQuadraticCoefficientMatrix v a e j).toEuclideanLin xi‖ ^ 2) := by
       apply mul_le_mul_of_nonneg_left
-      · exact two_mul_le_add_sq _ _
+      · simpa [mul_assoc] using
+          (two_mul_le_add_sq
+            (‖xi‖) (‖(sourceInitialHiddenKickQuadraticCoefficientMatrix v a e j).toEuclideanLin xi‖))
       · positivity
 
 /-- The exact Euclidean norm of the literal five-score quadratic remainder is
@@ -216,14 +245,21 @@ theorem norm_sourceInitialHiddenKickQuadraticLiteralRemainder_le_energyMajorant
         intro j _
         exact (sq_le_sq₀ (abs_nonneg _) (hq_nonneg j)).mpr (hcoordinate j)
       _ ≤ (∑ j, q j) ^ 2 :=
-        sum_sq_le_sq_sum_of_nonneg fun j _ ↦ hq_nonneg j
+        by simpa using
+          (Finset.sum_sq_le_sq_sum_of_nonneg
+            (s := (Finset.univ : Finset (Fin 5))) (fun j _ ↦ hq_nonneg j))
   calc
     ‖sourceInitialHiddenKickQuadraticLiteralRemainder target v a e xi‖ ≤ ∑ j, q j := hnorm
     _ = sourceInitialHiddenQuadraticMatrixForm
         (sourceInitialHiddenKickQuadraticEnergyMajorantMatrix v a e) xi := by
       symm
-      simpa only [q] using
-        sourceInitialHiddenKickQuadraticEnergyMajorantMatrixForm_eq v a e xi
+      rw [sourceInitialHiddenKickQuadraticEnergyMajorantMatrixForm_eq]
+      simp only [q]
+      rw [mul_add, Finset.mul_sum]
+      simp_rw [mul_add]
+      rw [Finset.sum_add_distrib]
+      simp only [Finset.sum_const, Finset.card_fin, nsmul_eq_mul]
+      ring
 
 /-- The trace of one transpose-times-self coefficient matrix is its literal
 coefficient-square energy. -/
@@ -233,7 +269,7 @@ theorem sourceInitialHiddenKickQuadraticCoefficientMatrix_transpose_mul_trace_eq
     ((sourceInitialHiddenKickQuadraticCoefficientMatrix v a e j).transpose *
       sourceInitialHiddenKickQuadraticCoefficientMatrix v a e j).trace =
       ∑ k, ∑ l, (sourceInitialHiddenKickQuadraticCoefficientMatrix v a e j l k) ^ 2 := by
-  simp only [Matrix.trace, Matrix.mul_apply, Matrix.transpose_apply]
+  simp only [Matrix.trace, Matrix.diag_apply, Matrix.mul_apply, Matrix.transpose_apply]
   apply Finset.sum_congr rfl
   intro k _
   apply Finset.sum_congr rfl
@@ -256,7 +292,6 @@ theorem sourceInitialHiddenKickQuadraticEnergyMajorantMatrix_trace_eq
     Matrix.trace_sum]
   simp only [smul_eq_mul, Fintype.card_fin]
   simp_rw [sourceInitialHiddenKickQuadraticCoefficientMatrix_transpose_mul_trace_eq_sum_sq]
-  ring
 
 /-- The spectral tail for the literal quadratic remainder with its concrete
 coefficient-energy majorant.  Unlike the generic route, this theorem has no

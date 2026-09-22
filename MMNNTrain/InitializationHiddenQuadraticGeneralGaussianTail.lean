@@ -22,6 +22,7 @@ or probability estimate is claimed here.
 namespace MMNNTrain
 
 open MeasureTheory ProbabilityTheory
+open scoped ENNReal
 
 noncomputable section
 
@@ -37,7 +38,7 @@ remainder.  `diagonalizes` uses an orthogonal coordinate map, while
 `invariant` records its Gaussian rotation invariance in the actual
 initialization probability space. -/
 structure HasSourceInitialHiddenQuadraticSpectralDiagonalization
-    (n r : ℕ) (Q : Matrix (Fin n) (Fin n) ℝ) : Prop where
+    (n r : ℕ) (Q : Matrix (Fin n) (Fin n) ℝ) : Type where
   posSemidef : Q.PosSemidef
   diagonalizer :
     InitialAmplitudeEuclideanSpace n ≃ₗᵢ[ℝ] InitialAmplitudeEuclideanSpace n
@@ -86,7 +87,7 @@ theorem measureReal_norm_quadraticGaussianImage_ge_chernoff_of_spectralDiagonali
   have hxiLaw : HasLaw xi (P.map xi) P := ⟨hxi.aemeasurable, rfl⟩
   have hrotatedLaw : HasLaw (fun z ↦ spectral.diagonalizer (xi z)) (P.map xi) P := by
     simpa only [P, xi] using spectral.invariant
-  have hcoordinate (k : Fin n) : Measurable (fun x : InitialAmplitudeEuclideanSpace n ↦ x k) :=
+  have hcoordinate (k : Fin n) : Measurable (fun x : InitialAmplitudeEuclideanSpace n ↦ x k) := by
     exact (PiLp.continuous_apply 2 (fun _ : Fin n ↦ ℝ) k).measurable
   have henergy : Measurable (fun x : InitialAmplitudeEuclideanSpace n ↦
       ∑ k, spectral.eigenvalue k * x k ^ 2) := by
@@ -117,7 +118,9 @@ theorem measureReal_norm_quadraticGaussianImage_ge_chernoff_of_spectralDiagonali
         {z | threshold ≤ ∑ k,
           spectral.eigenvalue k * (spectral.diagonalizer (xi z)) k ^ 2} := by
     ext z
+    change (threshold ≤ sourceInitialHiddenQuadraticMatrixForm Q (xi z)) ↔ _
     rw [spectral.diagonalizes]
+    simp only [Set.mem_setOf_eq]
   calc
     P.real {z | threshold ≤ ‖R (xi z)‖} ≤
         P.real {z | threshold ≤ sourceInitialHiddenQuadraticMatrixForm Q (xi z)} :=

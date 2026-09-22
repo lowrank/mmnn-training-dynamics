@@ -727,3 +727,14 @@ milestone should be staged.
   build of `FiniteSourceRidgeEffectiveDimensionHilbertSchmidt` passes (3940
   jobs).  They provide reusable deterministic inputs; no new probability or
   dynamical claim is made here.
+
+## Hidden quadratic covariance route
+
+- Repaired the hidden quadratic covariance certificate, energy majorant,
+  Gaussian tail, PSD spectral data, row-Gram covariance, spectral remainder
+  family/rotation, point-kernel tail transport, amplitude tail, and
+  quantitative rank-margin modules.
+- Direct Lean checks pass for all ten changed modules, and the scoped Lake
+  build of `InitializationHiddenQuadraticQuantitativeRankMargin` passes under
+  Lean 4.34.0-rc2 (3935 jobs).  This closes the finite hidden-quadratic
+  analytic route's interfaces; the final width-uniform event assembly remains.

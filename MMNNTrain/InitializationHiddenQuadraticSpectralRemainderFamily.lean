@@ -34,7 +34,7 @@ direct five-dimensional covariance certificate as a fixed majorant.  The
 only extra input is a uniform envelope for the fiberwise Chernoff charges;
 the Chernoff-domain condition, literal majorant, and literal row-Gram
 determinant/trace estimates all remain explicit analytic hypotheses. -/
-theorem
+noncomputable def
     hasSourceInitialHiddenKickQuadraticFiveCovarianceCertificateOn_of_spectralRemainderFamily
     {n r : ℕ} (target : ℝ → ℝ) (v : Fin 5 → ℝ → ℝ) (a : Fin 5 → Fin r)
     (E : Set (NonAmplitudeEnvironment n r)) (sigma delta eta d T c : ℝ)

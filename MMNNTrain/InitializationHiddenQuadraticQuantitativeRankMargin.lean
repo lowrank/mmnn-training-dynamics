@@ -63,17 +63,18 @@ theorem measurableSet_sourceInitialHiddenKickQuadraticLiteralLinearizationQuanti
     (d B : ℝ) (htarget : Measurable target) (hv : ∀ j, Measurable (v j)) :
     MeasurableSet
       (sourceInitialHiddenKickQuadraticLiteralLinearizationQuantitativeMarginEvent
-        target v a d B) := by
+        (n := n) (r := r) target v a d B) := by
   apply MeasurableSet.inter
   · exact measurableSet_sourceInitialHiddenKickQuadraticLiteralLinearizationRowGramDetEvent
-      target v a d htarget hv
+      (n := n) (r := r) target v a d htarget hv
   · apply MeasurableSet.iInter
     intro j
     apply MeasurableSet.iInter
     intro k
     exact measurableSet_le
-      (measurable_sourceInitialHiddenKickQuadraticLiteralLinearizationMatrix_apply
-        target v a htarget hv j k).abs measurable_const
+      (continuous_abs.measurable.comp
+        (measurable_sourceInitialHiddenKickQuadraticLiteralLinearizationMatrix_apply
+          target v a htarget hv j k)) measurable_const
 
 /-- The trace of the literal row Gram is the sum of the squared literal
 coefficient-matrix entries. -/
@@ -84,7 +85,7 @@ theorem sourceInitialHiddenKickQuadraticLiteralLinearizationRowGram_trace_eq_sum
       ∑ j : Fin 5, ∑ k : Fin n,
         (sourceInitialHiddenKickQuadraticLiteralLinearizationMatrix target v a e j k) ^ 2 := by
   simp only [sourceInitialHiddenKickQuadraticLiteralLinearizationRowGram,
-    Matrix.trace, Matrix.mul_apply, Matrix.transpose_apply]
+    Matrix.trace, Matrix.diag_apply, Matrix.mul_apply, Matrix.transpose_apply]
   apply Finset.sum_congr rfl
   intro j _
   apply Finset.sum_congr rfl
@@ -130,8 +131,9 @@ theorem scaledLiteralLinearization_covarianceEigenvalue_lower_on_quantitativeMar
       target v a d B) (i : Fin 5) :
     (1 / 3 : ℝ) * (d / (5 * (n : ℝ) * B ^ 2) ^ 4) ≤
       (1 / 3 : ℝ) *
-        (posSemidef_sourceInitialHiddenKickQuadraticLiteralLinearizationRowGram target v a e)
-          .isHermitian.eigenvalues i := by
+        Matrix.IsHermitian.eigenvalues
+          (Matrix.PosSemidef.isHermitian
+            (posSemidef_sourceInitialHiddenKickQuadraticLiteralLinearizationRowGram target v a e)) i := by
   rcases (mem_sourceInitialHiddenKickQuadraticLiteralLinearizationQuantitativeMarginEvent_iff
     target v a d B e).mp he with ⟨hdet, hentry⟩
   exact scaledLiteralLinearization_covarianceEigenvalue_lower_of_det_lower_trace_upper
@@ -148,8 +150,9 @@ theorem scaledLiteralLinearization_covarianceEigenvalue_pos_on_quantitativeMargi
     (he : e ∈ sourceInitialHiddenKickQuadraticLiteralLinearizationQuantitativeMarginEvent
       target v a d B) (i : Fin 5) :
     0 < (1 / 3 : ℝ) *
-      (posSemidef_sourceInitialHiddenKickQuadraticLiteralLinearizationRowGram target v a e)
-        .isHermitian.eigenvalues i := by
+      Matrix.IsHermitian.eigenvalues
+        (Matrix.PosSemidef.isHermitian
+          (posSemidef_sourceInitialHiddenKickQuadraticLiteralLinearizationRowGram target v a e)) i := by
   have hfloor : 0 < (1 / 3 : ℝ) * (d / (5 * (n : ℝ) * B ^ 2) ^ 4) := by
     exact mul_pos (by norm_num) (div_pos hd (pow_pos hT 4))
   exact hfloor.trans_le
@@ -172,8 +175,8 @@ theorem exists_scaledLiteralLinearization_covarianceEigenfamily_on_quantitativeM
           (((Real.sqrt (1 / 3 : ℝ) •
             sourceInitialHiddenKickQuadraticLiteralLinearization target v a e).toLinearMap) ∘ₗ
               ((Real.sqrt (1 / 3 : ℝ) •
-                sourceInitialHiddenKickQuadraticLiteralLinearization target v a e).toLinearMap)
-                .adjoint) (b i) = lambda i • b i) ∧
+                sourceInitialHiddenKickQuadraticLiteralLinearization target v a e).adjoint).toLinearMap)
+            (b i) = lambda i • b i) ∧
         ∀ i, (1 / 3 : ℝ) * (d / (5 * (n : ℝ) * B ^ 2) ^ 4) ≤ lambda i := by
   intro e he
   obtain ⟨b, lambda, hb, heigen, hlower⟩ :=

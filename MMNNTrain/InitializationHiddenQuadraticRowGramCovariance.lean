@@ -26,8 +26,8 @@ theorem sourceInitialHiddenKickQuadraticLiteralLinearization_toEuclideanLin
     {n r : ℕ} (target : ℝ → ℝ) (v : Fin 5 → ℝ → ℝ) (a : Fin 5 → Fin r)
     (e : NonAmplitudeEnvironment n r) :
     (sourceInitialHiddenKickQuadraticLiteralLinearization target v a e).toLinearMap =
-      (sourceInitialHiddenKickQuadraticLiteralLinearizationMatrix target v a e)
-        .toEuclideanLin := by
+      Matrix.toEuclideanLin
+        (sourceInitialHiddenKickQuadraticLiteralLinearizationMatrix target v a e) := by
   rfl
 
 /-- The literal coefficient row Gram is positive semidefinite at every
@@ -47,8 +47,8 @@ theorem sourceInitialHiddenKickQuadraticLiteralLinearization_comp_adjoint_eq_row
     (e : NonAmplitudeEnvironment n r) :
     (sourceInitialHiddenKickQuadraticLiteralLinearization target v a e).toLinearMap ∘ₗ
         (sourceInitialHiddenKickQuadraticLiteralLinearization target v a e).toLinearMap.adjoint =
-      (sourceInitialHiddenKickQuadraticLiteralLinearizationRowGram target v a e)
-        .toEuclideanLin := by
+      Matrix.toEuclideanLin
+        (sourceInitialHiddenKickQuadraticLiteralLinearizationRowGram target v a e) := by
   rw [sourceInitialHiddenKickQuadraticLiteralLinearization_toEuclideanLin,
     ← Matrix.toEuclideanLin_conjTranspose_eq_adjoint]
   rw [← Matrix.toLpLin_mul]
@@ -65,8 +65,8 @@ theorem scaledLiteralLinearization_comp_adjoint_eq_one_third_rowGram
         ((Real.sqrt (1 / 3 : ℝ) •
           sourceInitialHiddenKickQuadraticLiteralLinearization target v a e).toLinearMap).adjoint =
       (1 / 3 : ℝ) •
-        (sourceInitialHiddenKickQuadraticLiteralLinearizationRowGram target v a e)
-          .toEuclideanLin := by
+        Matrix.toEuclideanLin
+          (sourceInitialHiddenKickQuadraticLiteralLinearizationRowGram target v a e) := by
   let s : ℝ := Real.sqrt (1 / 3 : ℝ)
   let L := (sourceInitialHiddenKickQuadraticLiteralLinearization target v a e).toLinearMap
   have hs : s * s = 1 / 3 := by
@@ -79,8 +79,8 @@ theorem scaledLiteralLinearization_comp_adjoint_eq_one_third_rowGram
       ext x
       simp [LinearMap.comp_apply, mul_smul]
     _ = (1 / 3 : ℝ) •
-        (sourceInitialHiddenKickQuadraticLiteralLinearizationRowGram target v a e)
-          .toEuclideanLin := by
+        Matrix.toEuclideanLin
+          (sourceInitialHiddenKickQuadraticLiteralLinearizationRowGram target v a e) := by
       rw [hs]
       exact congrArg ((1 / 3 : ℝ) • ·)
         (sourceInitialHiddenKickQuadraticLiteralLinearization_comp_adjoint_eq_rowGram
@@ -95,28 +95,35 @@ theorem scaledLiteralLinearization_comp_adjoint_apply_eigenvectorBasis
       sourceInitialHiddenKickQuadraticLiteralLinearization target v a e).toLinearMap) ∘ₗ
         ((Real.sqrt (1 / 3 : ℝ) •
           sourceInitialHiddenKickQuadraticLiteralLinearization target v a e).toLinearMap).adjoint)
-        ((posSemidef_sourceInitialHiddenKickQuadraticLiteralLinearizationRowGram target v a e)
-          .isHermitian.eigenvectorBasis i) =
+        (Matrix.IsHermitian.eigenvectorBasis
+          (Matrix.PosSemidef.isHermitian
+            (posSemidef_sourceInitialHiddenKickQuadraticLiteralLinearizationRowGram target v a e)) i) =
       ((1 / 3 : ℝ) *
-        (posSemidef_sourceInitialHiddenKickQuadraticLiteralLinearizationRowGram target v a e)
-          .isHermitian.eigenvalues i) •
-        ((posSemidef_sourceInitialHiddenKickQuadraticLiteralLinearizationRowGram target v a e)
-          .isHermitian.eigenvectorBasis i) := by
+        (Matrix.IsHermitian.eigenvalues
+          (Matrix.PosSemidef.isHermitian
+            (posSemidef_sourceInitialHiddenKickQuadraticLiteralLinearizationRowGram target v a e)) i)) •
+        (Matrix.IsHermitian.eigenvectorBasis
+          (Matrix.PosSemidef.isHermitian
+            (posSemidef_sourceInitialHiddenKickQuadraticLiteralLinearizationRowGram target v a e)) i) := by
   rw [scaledLiteralLinearization_comp_adjoint_eq_one_third_rowGram,
     LinearMap.smul_apply]
   have heigen :
-      (sourceInitialHiddenKickQuadraticLiteralLinearizationRowGram target v a e).toEuclideanLin
-        ((posSemidef_sourceInitialHiddenKickQuadraticLiteralLinearizationRowGram target v a e)
-          .isHermitian.eigenvectorBasis i) =
-        ((posSemidef_sourceInitialHiddenKickQuadraticLiteralLinearizationRowGram target v a e)
-          .isHermitian.eigenvalues i) •
-          ((posSemidef_sourceInitialHiddenKickQuadraticLiteralLinearizationRowGram target v a e)
-            .isHermitian.eigenvectorBasis i) := by
+      Matrix.toEuclideanLin
+        (sourceInitialHiddenKickQuadraticLiteralLinearizationRowGram target v a e)
+        (Matrix.IsHermitian.eigenvectorBasis
+          (Matrix.PosSemidef.isHermitian
+            (posSemidef_sourceInitialHiddenKickQuadraticLiteralLinearizationRowGram target v a e)) i) =
+        (Matrix.IsHermitian.eigenvalues
+          (Matrix.PosSemidef.isHermitian
+            (posSemidef_sourceInitialHiddenKickQuadraticLiteralLinearizationRowGram target v a e)) i) •
+          (Matrix.IsHermitian.eigenvectorBasis
+            (Matrix.PosSemidef.isHermitian
+              (posSemidef_sourceInitialHiddenKickQuadraticLiteralLinearizationRowGram target v a e)) i) := by
     rw [Matrix.toLpLin_apply, ← WithLp.toLp_smul]
     congr 1
     exact Matrix.IsHermitian.mulVec_eigenvectorBasis
-      (posSemidef_sourceInitialHiddenKickQuadraticLiteralLinearizationRowGram target v a e)
-        .isHermitian i
+      (Matrix.PosSemidef.isHermitian
+        (posSemidef_sourceInitialHiddenKickQuadraticLiteralLinearizationRowGram target v a e)) i
   rw [heigen, smul_smul]
 
 /-- A determinant lower bound and an explicit trace upper bound put the
@@ -128,8 +135,9 @@ theorem literalLinearizationRowGram_eigenvalue_lower_of_det_lower_trace_upper
     (htrace : (sourceInitialHiddenKickQuadraticLiteralLinearizationRowGram target v a e).trace ≤ T)
     (hT : 0 < T) (i : Fin 5) :
     d / T ^ 4 ≤
-      (posSemidef_sourceInitialHiddenKickQuadraticLiteralLinearizationRowGram target v a e)
-        .isHermitian.eigenvalues i := by
+      Matrix.IsHermitian.eigenvalues
+        (Matrix.PosSemidef.isHermitian
+          (posSemidef_sourceInitialHiddenKickQuadraticLiteralLinearizationRowGram target v a e)) i := by
   exact Matrix.eigenvalue_lower_fin_five_of_posSemidef_det_lower_trace_upper
     (sourceInitialHiddenKickQuadraticLiteralLinearizationRowGram target v a e)
     (posSemidef_sourceInitialHiddenKickQuadraticLiteralLinearizationRowGram target v a e)
@@ -145,8 +153,9 @@ theorem scaledLiteralLinearization_covarianceEigenvalue_lower_of_det_lower_trace
     (hT : 0 < T) (i : Fin 5) :
     (1 / 3 : ℝ) * (d / T ^ 4) ≤
       (1 / 3 : ℝ) *
-        (posSemidef_sourceInitialHiddenKickQuadraticLiteralLinearizationRowGram target v a e)
-          .isHermitian.eigenvalues i := by
+        Matrix.IsHermitian.eigenvalues
+          (Matrix.PosSemidef.isHermitian
+            (posSemidef_sourceInitialHiddenKickQuadraticLiteralLinearizationRowGram target v a e)) i := by
   exact mul_le_mul_of_nonneg_left
     (literalLinearizationRowGram_eigenvalue_lower_of_det_lower_trace_upper
       target v a e hdet htrace hT i) (by norm_num)
@@ -166,8 +175,8 @@ theorem exists_scaledLiteralLinearization_covarianceEigenfamily_of_det_lower_tra
           (((Real.sqrt (1 / 3 : ℝ) •
             sourceInitialHiddenKickQuadraticLiteralLinearization target v a e).toLinearMap) ∘ₗ
               ((Real.sqrt (1 / 3 : ℝ) •
-                sourceInitialHiddenKickQuadraticLiteralLinearization target v a e).toLinearMap)
-                .adjoint) (b i) = lambda i • b i) ∧
+                sourceInitialHiddenKickQuadraticLiteralLinearization target v a e).toLinearMap).adjoint) (b i) =
+                  lambda i • b i) ∧
         ∀ i, (1 / 3 : ℝ) * (d / T ^ 4) ≤ lambda i := by
   let hG := posSemidef_sourceInitialHiddenKickQuadraticLiteralLinearizationRowGram target v a e
   refine ⟨fun i ↦ hG.isHermitian.eigenvectorBasis i,
