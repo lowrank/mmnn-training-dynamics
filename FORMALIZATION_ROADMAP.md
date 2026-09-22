@@ -17371,3 +17371,14 @@ verification target builds in 4606 jobs under Lean 4.34.0-rc2. This is still
 a conditional calibration interface: the shared schedule and the other seven
 charge components remain to be instantiated before the final probability
 budget can be discharged.
+
+### Source/complement rate and full-entry calibration
+
+The tail-rate library now proves that positive inverse-logarithmic tolerances
+vanish along the width parameter and provides eventual fixed-budget forms.
+The synchronized high-shell module uses these facts to expose shifted-width
+source and strict-complement `q / 8` interfaces, with the deterministic
+`2 * delta` term kept visible. It also reuses the existing shared Gaussian
+quantile theorem to calibrate the full-entry component at `q / 8`. These are
+checked component interfaces; small-ball, amplitude, row, entry-Markov, and
+the common schedule/dynamical closure remain.

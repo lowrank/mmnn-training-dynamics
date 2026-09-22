@@ -1342,3 +1342,19 @@ passes for the changed certificate dependency (`4584/4584`) and root import
 - This closes one of the eight quantitative charge interfaces; common
   logarithmic scheduling and the remaining seven component calibrations are
   still open.
+
+## Verified source/complement rate and full-entry calibrations (2026-09-22)
+
+- Added the reusable fact that every positive inverse-logarithmic tolerance
+  tends to zero, together with its eventual fixed-budget form.
+- Added shifted-width source and strict-complement `q / 8` interfaces; the
+  latter makes the deterministic `2 * delta` budget explicit.
+- Added a full-entry `q / 8` theorem reusing the existing shared Gaussian
+  quantile calibration.
+- Changed-file verification passes under Lean 4.34.0-rc2:
+  `lake build MMNNTrain.InitializationFullEntryTailRate` (`3879/3879` jobs)
+  and
+  `lake build MMNNTrain.InitializationPostKickStrictReferenceHilbertDeterminantHighShellTrigonometricProbability`
+  (`4608/4608` jobs).
+- The remaining open components are small-ball, amplitude, row, entry-Markov,
+  and the common schedule/dynamical closure.

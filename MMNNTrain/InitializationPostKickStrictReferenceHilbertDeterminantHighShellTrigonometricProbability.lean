@@ -1,6 +1,7 @@
 import MMNNTrain.InitializationPostKickStrictReferenceHilbertDeterminantHighShell
 import MMNNTrain.InitializationTargetProjectionDirectTaylorHighShellFiveTailProbability
 import MMNNTrain.InitializationFullEntryFactorialProbabilityCalibration
+import MMNNTrain.InitializationFullEntryGaussianBudgetCalibration
 import MMNNTrain.InitializationGeneralDeltaStrictComplementGlobalTailRate
 import MMNNTrain.InitializationSourceOutputMarkovTailRate
 import MMNNTrain.InitializationOuterFeatureMatrixFiberTargetBasisTestCenteredTailVariance
@@ -238,6 +239,20 @@ theorem initializationPostKickStrictReferenceHilbertDeterminantHighShellCanonica
         q / 8 + q / 8 + q / 8 + q / 8 + q / 8 + q / 8 + q / 8 + q / 8 := hbound
     _ = q := by ring
 
+/-- The full-entry component is calibrated directly by the existing shared
+Gaussian quantile, with no re-expansion of the finite coordinate union bound. -/
+theorem initializationPostKickStrictReferenceHilbertDeterminantHighShell_fullEntryComponent_le_q_div_eight_of_sharedQuantile
+    (m s : ℕ) (q : ℝ) (hq : 0 < q)
+    (hbudget : q / 8 ≤
+      2 * (fullEntryGaussianCoordinateCount (2 + m) (1 + s) : ℝ)) :
+    fullEntryGaussianFailureBudget (2 + m) (1 + s)
+      (fullEntryGaussianTrainableThreshold (2 + m) (1 + s) (q / 8))
+      (fullEntryGaussianTrainableThreshold (2 + m) (1 + s) (q / 8))
+      (fullEntryGaussianOuterThreshold (2 + m) (1 + s) (q / 8))
+      (fullEntryGaussianTrainableThreshold (2 + m) (1 + s) (q / 8)) ≤ q / 8 := by
+  exact fullEntryGaussianFailureBudget_le_sharedQuantile
+    (2 + m) (1 + s) (by omega) (by omega) (by positivity) hbudget
+
 /-- The determinant-side component of the synchronized charge is dominated by
 the diagonal Gaussian-chord joint ledger after the exact target-test variance
 identity is substituted. -/
@@ -338,6 +353,42 @@ theorem eventually_initializationPostKickStrictReferenceHilbertDeterminantHighSh
       delta rho epsilon (9 * rho * (t : ℝ)) (t : ℝ)
   have hlt := hdet.trans_lt (by simpa only [one_mul] using hledger)
   simpa only [add_assoc] using hlt
+
+/-- The ordinary source-output component of the canonical charge can be
+allocated any fixed positive share of a width-independent budget once its
+logarithmic exponent is positive. -/
+theorem eventually_initializationPostKickStrictReferenceHilbertDeterminantHighShell_sourceTail_lt_q_div_eight
+    {sourceD q : ℝ} (hsourceD : 0 < sourceD) (hq : 0 < q) :
+    ∀ᶠ m : ℕ in atTop,
+      logarithmicTailTolerance (2 + m) sourceD < q / 8 := by
+  have hbase := eventually_logarithmicTailTolerance_lt
+    (zeta := sourceD) (q := q / 8) hsourceD (by positivity)
+  have hshift : ∀ᶠ m : ℕ in atTop,
+      logarithmicTailTolerance (m + 2) sourceD < q / 8 := by
+    simpa only [Function.comp_apply] using
+      (tendsto_add_atTop_nat 2).eventually hbase
+  simpa only [Nat.add_comm] using hshift
+
+/-- The strict-complement component has the same fixed-budget calibration once
+the deterministic `2 * delta` contribution is assigned a small enough share. -/
+theorem eventually_initializationPostKickStrictReferenceHilbertDeterminantHighShell_complementTail_lt_q_div_eight
+    {delta tailD q : ℝ} (htailD : 0 < tailD) (hq : 0 < q)
+    (hdelta_budget : 2 * delta < q / 16) :
+    ∀ᶠ m : ℕ in atTop,
+      2 * delta + logarithmicTailTolerance (2 + m) tailD < q / 8 := by
+  have hbase := eventually_logarithmicTailTolerance_lt
+    (zeta := tailD) (q := q / 16) htailD (by positivity)
+  have hshift : ∀ᶠ m : ℕ in atTop,
+      logarithmicTailTolerance (m + 2) tailD < q / 16 := by
+    simpa only [Function.comp_apply] using
+      (tendsto_add_atTop_nat 2).eventually hbase
+  filter_upwards [hshift] with m hm
+  have hsum : 2 * delta + logarithmicTailTolerance (m + 2) tailD <
+      q / 16 + q / 16 := add_lt_add hdelta_budget hm
+  have hsum' : 2 * delta + logarithmicTailTolerance (2 + m) tailD <
+      q / 16 + q / 16 := by
+    simpa only [Nat.add_comm] using hsum
+  nlinarith
 
 /-- The trigonometric-five residual-shell tail, full-entry charge, and source
 tail charges give the centered-energy synchronized high-shell probability.

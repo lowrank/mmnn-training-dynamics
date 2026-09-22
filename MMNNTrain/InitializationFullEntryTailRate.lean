@@ -26,6 +26,23 @@ theorem logarithmicTailTolerance_pos {n : ℕ} (hn : 1 < n) (zeta : ℝ) :
   apply Real.rpow_pos_of_pos
   exact Real.log_pos (by exact_mod_cast hn)
 
+/-- A positive inverse-logarithmic tolerance vanishes along the width
+parameter.  This is the basic scalar fact used to turn the componentwise
+charge interface into a fixed `q / 8` budget. -/
+theorem tendsto_logarithmicTailTolerance_zero {zeta : ℝ} (hzeta : 0 < zeta) :
+    Tendsto (fun n : ℕ ↦ logarithmicTailTolerance n zeta) atTop (𝓝 0) := by
+  unfold logarithmicTailTolerance
+  exact (tendsto_rpow_neg_atTop hzeta).comp
+    (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop)
+
+/-- Every positive fixed budget eventually dominates the inverse-logarithmic
+tolerance. -/
+theorem eventually_logarithmicTailTolerance_lt {zeta q : ℝ}
+    (hzeta : 0 < zeta) (hq : 0 < q) :
+    ∀ᶠ n : ℕ in atTop, logarithmicTailTolerance n zeta < q := by
+  exact (tendsto_logarithmicTailTolerance_zero hzeta).eventually
+    (Iio_mem_nhds hq)
+
 /-- A fixed polynomial times a positive exponential decay beats every inverse
 logarithmic tolerance along the width parameter. -/
 theorem eventually_natCast_pow_mul_exp_neg_mul_lt_logarithmicTailTolerance
