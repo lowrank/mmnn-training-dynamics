@@ -1,4 +1,5 @@
 import MMNNTrain.InitializationPostEntryTailCapture
+import MMNNTrain.MeasureRealProbabilityLowerBound
 
 /-!
 The certificate-to-probability bridge with the first-kick entry condition
@@ -31,6 +32,40 @@ structure InitializedMMNNEntryTailCertificate {n r : ℕ}
       (initializedMMNNPostEntryLoss target etaKick etaInfinity z)
       (initializedMMNNPostEntryGradientSq target etaKick etaInfinity z)
       etaKick etaInfinity hessianBound nmu
+
+/-- Package an entry-tail certificate from a real-valued probability ledger.
+The conversion to the ENNReal field is centralized here so downstream
+probability splices only need to prove `0 ≤ failure` and a real measure lower
+bound. -/
+noncomputable def initializedMMNNEntryTailCertificate_of_real_good_probability
+    {n r : ℕ} (target : RealTrigPolynomial)
+    (etaKick etaInfinity hessianBound nmu epsilon : ℝ)
+    (good : Set (InitializationCoordinate n r → ℝ)) (failure : ℝ)
+    (hfailure : 0 ≤ failure)
+    (hgood : 1 - failure ≤
+      (initializationProbabilitySpace n r :
+        Measure (InitializationCoordinate n r → ℝ)).real good)
+    (hepsilon : 0 < epsilon) (hnmu : 0 < nmu)
+    (hentry : ∀ z ∈ good,
+      initializedMMNNPostEntryLoss target etaKick etaInfinity z 0 ≤ epsilon ∨
+        nmu * initializedMMNNPostEntryLoss target etaKick etaInfinity z 0 ≤
+          initializedMMNNPostEntryGradientSq target etaKick etaInfinity z 0)
+    (htail : ∀ z ∈ good,
+      ScheduledTrajectoryTailConditions
+        (initializedMMNNPostEntryLoss target etaKick etaInfinity z)
+        (initializedMMNNPostEntryGradientSq target etaKick etaInfinity z)
+        etaKick etaInfinity hessianBound nmu) :
+    InitializedMMNNEntryTailCertificate (n := n) (r := r) target etaKick etaInfinity
+      hessianBound nmu epsilon where
+  good := good
+  failure := ENNReal.ofReal failure
+  good_probability := one_sub_ofReal_le_measure_of_one_sub_le_measureReal
+    (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)) good
+    hfailure hgood
+  epsilon_pos := hepsilon
+  nmu_pos := hnmu
+  entry := hentry
+  tail := htail
 
 /-- The exact paper-horizon hitting event for the initialized post-entry run. -/
 def initializedMMNNPaperFirstHittingEvent {n r : ℕ}

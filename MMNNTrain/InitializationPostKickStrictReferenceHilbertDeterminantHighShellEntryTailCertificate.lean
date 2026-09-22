@@ -26,9 +26,9 @@ noncomputable def initializedMMNNEntryTailCertificate_of_hilbertDeterminantHighS
     (hepsilon : 0 < epsilon) (hpl_pos : 0 <
       initializationPostKickStrictReferenceDeterminantHighShellBallPLConstant
         target n r B W fullRadius complementRadius expansion d beta radius)
-    (failure : ENNReal)
+    (failure : ℝ) (hfailure : 0 ≤ failure)
     (hgood : 1 - failure ≤
-      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).real
         (initializationPostKickStrictReferenceHilbertDeterminantHighShellGoodEvent
           target n r M B A W H strictTau fullRadius complementRadius delta sourceTau highRadius
             amplitudeRadius residualFloor d))
@@ -87,8 +87,10 @@ noncomputable def initializedMMNNEntryTailCertificate_of_hilbertDeterminantHighS
     good := initializationPostKickStrictReferenceHilbertDeterminantHighShellGoodEvent
       target n r M B A W H strictTau fullRadius complementRadius delta sourceTau highRadius
         amplitudeRadius residualFloor d
-    failure := failure
-    good_probability := hgood
+    failure := ENNReal.ofReal failure
+    good_probability := one_sub_ofReal_le_measure_of_one_sub_le_measureReal
+      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)) _
+      hfailure hgood
     epsilon_pos := hepsilon
     nmu_pos := hpl_pos
     entry := ?_

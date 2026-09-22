@@ -17307,3 +17307,8 @@ bridge.  Its entry alternative is obtained from the checked first-kick PL
 certificate and the ball-to-entry scalar comparison; its tail field is the
 checked scheduled-tail theorem.  The probability ledger and the remaining
 analytic candidate-ball/margin calibrations are still explicit.
+
+The real-valued probability ledger is now converted to the certificate's
+ENNReal field in one generic helper. This removes repeated measure-conversion
+boilerplate; nonnegativity and asymptotic subunit bounds for the total failure
+charge remain to be calibrated.

@@ -1246,3 +1246,10 @@ tail (`4449/4449`).
   remain explicit inputs; no unconditional analytic claim is introduced.
 - Changed-file verification passes (`4583/4583` jobs), and the root import
   builds under Lean 4.34.0-rc2 (`4857/4857` jobs).
+
+The certificate layer now centralizes real-to-ENNReal probability conversion
+with `initializedMMNNEntryTailCertificate_of_real_good_probability`. The
+synchronized constructor accepts a real failure charge and real measure lower
+bound, then stores the corresponding `ENNReal.ofReal` charge. Verification
+passes for the changed certificate dependency (`4584/4584`) and root import
+(`4858/4858`).
