@@ -2035,3 +2035,19 @@ passes for the changed certificate dependency (`4584/4584`) and root import
   repeating finite bookkeeping at each caller.
 - Changed-file verification passes under Lean 4.34.0-rc2:
   `lake env lean MMNNTrain/InitializationDirectTaylorPositiveReferenceCapTail.lean`.
+
+## Verified positive-reference H10 shell wrapper and probability-ledger repair (2026-09-22)
+
+- Added `InitializationDirectTaylorH10PositiveReferenceHighShellTail.lean`.
+- On the positive centered-energy branch, the shell-first H10 covariance ledger
+  now derives the strict population-reference determinant premise and exposes a
+  named determinant charge.
+- Repaired two elaboration/parser defects in
+  `InitializationDirectTaylorH10ActualCovarianceHighShellProbability.lean`:
+  the shell's implicit dimensions are now explicit, and the nested event
+  intersection is constructed without the malformed tuple syntax. The scalar
+  subtraction steps are also normalized explicitly.
+- Changed-file verification passes under Lean 4.34.0-rc2:
+  direct checking of the repaired ledger and the new wrapper, plus targeted
+  `lake build MMNNTrain.InitializationDirectTaylorH10PositiveReferenceHighShellTail`
+  (`4506/4506` jobs).

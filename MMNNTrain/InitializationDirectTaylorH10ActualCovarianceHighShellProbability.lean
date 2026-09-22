@@ -49,7 +49,7 @@ theorem measureReal_initializationDirectTaylorH10ActualCovarianceHighShellGoodEv
           B A W H strictTau covarianceHighRadius covarianceComplementRadius d delta sourceTau
             projectionHighRadius amplitudeRadius residualFloor) := by
   let μ : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
-  let shell := fullEntryDirectTaylorHighResidualShellEvent target B A W H delta sourceTau
+  let shell := fullEntryDirectTaylorHighResidualShellEvent (n := n) (r := r) target B A W H delta sourceTau
     projectionHighRadius amplitudeRadius residualFloor
   let highTail := initializationDirectTaylorH10StrictHighSourceTailEvent n r M strictTau
     covarianceHighRadius
@@ -58,12 +58,17 @@ theorem measureReal_initializationDirectTaylorH10ActualCovarianceHighShellGoodEv
   let determinant := initializationOuterFeatureMatrixFiberTargetBasisTestReferenceDetLowerEvent
     target n r d
   have hfirst : 1 - (residualFailure + highFailure) ≤ μ.real (shell ∩ highTailᶜ) := by
-    exact measureReal_inter_compl_lower_of_measure_le μ shell highTail
+    have h := measureReal_inter_compl_lower_of_measure_le μ shell highTail
+      (a := 1 - residualFailure) (b := highFailure)
       (by simpa only [μ, shell] using hresidual)
       (by simpa only [μ, highTail] using hhigh)
+    calc
+      1 - (residualFailure + highFailure) = (1 - residualFailure) - highFailure := by ring
+      _ ≤ μ.real (shell ∩ highTailᶜ) := h
   have hsecond : 1 - (residualFailure + highFailure + complementFailure) ≤
       μ.real ((shell ∩ highTailᶜ) ∩ complementTailᶜ) := by
     have h := measureReal_inter_compl_lower_of_measure_le μ (shell ∩ highTailᶜ) complementTail
+      (a := 1 - (residualFailure + highFailure)) (b := complementFailure)
       hfirst (by simpa only [μ, complementTail] using hcomplement)
     calc
       1 - (residualFailure + highFailure + complementFailure) =
@@ -74,7 +79,11 @@ theorem measureReal_initializationDirectTaylorH10ActualCovarianceHighShellGoodEv
     have h := measureReal_inter_compl_lower_of_measure_le μ
       ((shell ∩ highTailᶜ) ∩ complementTailᶜ) determinantᶜ hsecond
       (by simpa only [μ, determinant] using hdeterminant)
-    simpa only [compl_compl] using h
+    calc
+      1 - (residualFailure + highFailure + complementFailure + determinantFailure) =
+          (1 - (residualFailure + highFailure + complementFailure)) - determinantFailure := by ring
+      _ ≤ μ.real (((shell ∩ highTailᶜ) ∩ complementTailᶜ) ∩ determinant) := by
+        simpa only [compl_compl] using h
   calc
     1 - (residualFailure + highFailure + complementFailure + determinantFailure) ≤
         μ.real (((shell ∩ highTailᶜ) ∩ complementTailᶜ) ∩ determinant) := hthird
@@ -83,7 +92,8 @@ theorem measureReal_initializationDirectTaylorH10ActualCovarianceHighShellGoodEv
           projectionHighRadius amplitudeRadius residualFloor) := by
       apply measureReal_mono _ (measure_ne_top _ _)
       rintro z ⟨⟨⟨hshell, hhighTail⟩, hcomplementTail⟩, hdet⟩
-      exact ⟨⟨⟨hshell.1, hhighTail⟩, hcomplementTail⟩, hdet⟩, hshell⟩
+      refine ⟨?_, hshell⟩
+      exact ⟨⟨⟨hshell.1, hhighTail⟩, hcomplementTail⟩, hdet⟩
     _ = (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).real
         (initializationDirectTaylorH10ActualCovarianceHighShellGoodEvent target n r M
           B A W H strictTau covarianceHighRadius covarianceComplementRadius d delta sourceTau

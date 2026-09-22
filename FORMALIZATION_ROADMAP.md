@@ -17645,3 +17645,14 @@ cap. Its named `directTaylorTargetBasisTestReferenceTransferFailure` charge
 keeps the three genuine analytic transfer failures explicit. The stopped-path
 relative residual, scalar calibration, and joint probability ledger remain
 open.
+
+### Positive-reference H10 shell wrapper and ledger repair (2026-09-22)
+
+`InitializationDirectTaylorH10PositiveReferenceHighShellTail.lean` now
+specializes the shell-first H10 covariance ledger to `n = 2 + m`, `r = 1 + s`
+and derives its strict reference determinant from positive centered target
+energy. While verifying this dependency, two pre-existing defects in
+`InitializationDirectTaylorH10ActualCovarianceHighShellProbability.lean` were
+fixed: implicit shell dimensions are supplied explicitly, and the nested event
+intersection is built with a well-formed pair. The remaining H10 shell tail,
+first-kick calibration, and stopped-dynamics obligations remain analytic.
