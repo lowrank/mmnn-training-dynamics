@@ -25,6 +25,16 @@ Date: 2026-09-21
 - Direct checking and the targeted Lake build pass (`3964/3964`); the only
   output is a pre-existing unused-variable warning in an imported module.
 
+## Full-entry strict-reference tail wrapper (2026-09-22)
+
+- Added a wrapper in `InitializationPostKickStrictReferenceConditionFullEntryTailBounds.lean`
+  deriving the high-field norm bound directly from the full-source and strict-
+  complement tail exclusions.
+- The original constructor remains unchanged; the new variant removes only a
+  duplicated premise and keeps both tail events explicit.
+- Direct checking and the targeted Lake build pass (`4220/4220`); only a
+  pre-existing unused-variable warning in an imported module was emitted.
+
 ## Verified covariance-Hoeffding timeout repair (2026-09-22)
 
 - Repaired the deterministic `isDefEq` timeout in

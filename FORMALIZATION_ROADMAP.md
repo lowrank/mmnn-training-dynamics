@@ -17518,6 +17518,15 @@ splice to the paper-horizon event. These additions reduce interface
 bookkeeping but leave the fibrewise lower tail, width-uniform margin, and
 stopped-dynamics closure explicit.
 
+### Verified full-entry strict-reference tail wrapper (2026-09-22)
+
+The full-entry strict-reference constructor now has a wrapper that derives its
+high-field norm directly from the two explicit Hilbert source-tail exclusions;
+the original constructor and both tail-event interfaces remain unchanged.
+The targeted edited-file replay passes `4220/4220`. This removes duplicated
+scalar plumbing but does not close the remaining scale-sensitive covariance,
+candidate-ball, or stopped-dynamics obligations.
+
 ### Verified covariance-Hoeffding timeout repair (2026-09-22)
 
 The reported `isDefEq` timeout in
