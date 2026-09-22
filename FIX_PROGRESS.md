@@ -541,3 +541,13 @@ milestone should be staged.
   `InitializationSelectedStoppedHorizon` pass under Lean 4.34.0-rc2 (3912
   jobs).  The stopped-region certificate itself remains the unresolved
   analytic/dynamical input.
+
+## Anchor-column energy-tail specialization
+
+- Added the direct conditional anchor-column energy-tail target.  It combines
+  the literal anchor Gram margin event with the coefficient-energy ledger and
+  retains the exact Gaussian small-ball and envelope charges.
+- Direct Lean checking and the scoped Lake build of
+  `InitializationReferenceCosineAnchorColumnEnergyTail` pass under Lean
+  4.34.0-rc2 (4128 jobs).  The anchor-column margin probability remains an
+  explicit analytic input.
