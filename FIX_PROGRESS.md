@@ -2319,3 +2319,17 @@ passes for the changed certificate dependency (`4584/4584`) and root import
 - Remaining on this route: the limiting triple-kernel uniform determinant
   floor, its finite-width stochastic transfer, and the resulting singular
   margin in the existing fifth-power small-ball theorem.
+
+## Verified exact-score endpoint modulus (2026-09-22)
+
+- Proved a full-entry coordinatewise Lipschitz bound for the literal nonlinear
+  compactified score in both endpoints, including the diagonal chart.
+- Lifted it to the Euclidean score vector with the explicit factor `sqrt r`.
+- Proved that the existing endpoint grid covers the entire compactified chart
+  with score inflation
+  `sqrt r * ((B + n*A + coefficientSum) * (n*A*W)) * (4/N)`.
+- Converted an arbitrary-endpoint small-score witness into a finite union of
+  inflated fixed-grid-node events.  The targeted build passed at `3914/3914`
+  with no whole-project replay.
+- The next probability step is finite: union-bound the fixed-pair score tail
+  over this grid and add the full-entry complement charge.
