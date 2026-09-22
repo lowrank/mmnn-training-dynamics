@@ -17656,3 +17656,22 @@ energy. While verifying this dependency, two pre-existing defects in
 fixed: implicit shell dimensions are supplied explicitly, and the nested event
 intersection is built with a well-formed pair. The remaining H10 shell tail,
 first-kick calibration, and stopped-dynamics obligations remain analytic.
+
+### Deterministic-reference direct-Taylor splice (2026-09-22)
+
+`InitializationOuterFeatureMatrixFiberDirectTaylorDeterministicReferenceTail.lean`
+composes the verified random-center determinant bridge with the explicit
+truncated-mean reference tail. For the population reference, the caller no
+longer supplies the truncated-mean event as an independent probability
+premise; it is replaced by the common-environment and compactified
+Gaussian-chord charges. The determinant floor, chord-kernel comparison, and
+remaining stopped-dynamics/covariance calibration remain explicit.
+
+### Verified selected stopped-rate controls (2026-09-22)
+
+`InitializationSelectedStoppedRateControls.lean` proves the selected
+logarithmic schedule eventually has positive limiting step size and scaled
+sample count, lies below the kick size, and satisfies both stopped-rate budget
+inequalities. This is a scalar closure that reduces one repeated schedule
+premise; candidate-ball transport and the analytic event estimates remain
+separate obligations.

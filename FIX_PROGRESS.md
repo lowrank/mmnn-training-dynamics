@@ -2051,3 +2051,32 @@ passes for the changed certificate dependency (`4584/4584`) and root import
   direct checking of the repaired ledger and the new wrapper, plus targeted
   `lake build MMNNTrain.InitializationDirectTaylorH10PositiveReferenceHighShellTail`
   (`4506/4506` jobs).
+
+## Verified deterministic-reference direct-Taylor splice (2026-09-22)
+
+- Added `InitializationOuterFeatureMatrixFiberDirectTaylorDeterministicReferenceTail.lean`.
+- The mapped raw determinant bridge now consumes the existing explicit
+  truncated-mean reference radius and replaces the external mean-reference
+  event premise by the common-environment and compactified Gaussian-chord
+  charges.
+- The reference is specialized to the existing target-basis population
+  reference, matching the available deterministic mean-tail theorem; the
+  determinant floor and scalar profile assumptions remain explicit.
+- Changed-file verification passes under Lean 4.34.0-rc2:
+  `lake env lean MMNNTrain/InitializationOuterFeatureMatrixFiberDirectTaylorDeterministicReferenceTail.lean`
+  and `lake build MMNNTrain.InitializationOuterFeatureMatrixFiberDirectTaylorDeterministicReferenceTail`
+  (`4321/4321` jobs).
+
+## Verified selected stopped-rate controls (2026-09-22)
+
+- Added `InitializationSelectedStoppedRateControls.lean`.
+- The selected schedule now proves eventual positivity of the limiting step
+  size and scaled sample count, the strict kick-size comparison, and the two
+  budget inequalities used by the stopped-rate ledger.
+- These bounds reduce the selected product to
+  `(log n)^(-(selectedStepExponent + Q + lambda))`; candidate-ball transport
+  and the analytic initialization/stopped-path events remain explicit.
+- Changed-file verification passes under Lean 4.34.0-rc2:
+  `lake env lean MMNNTrain/InitializationSelectedStoppedRateControls.lean`
+  and `lake build MMNNTrain.InitializationSelectedStoppedRateControls`
+  (`3035/3035` jobs).
