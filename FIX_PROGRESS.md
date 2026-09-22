@@ -2,6 +2,18 @@
 
 Date: 2026-09-21
 
+## Replayed six reported CI targets (2026-09-22)
+
+- Rechecked the previously reported hosted failures
+  `ConditionalKernelTailIntegrationOnEvent`,
+  `InitializationActualCompressionSpectralCutoff`,
+  `InitializationSourceOutputSecondMoment`, `ParametricL2Icc`,
+  `InitializationFullEntryTailRate`, and `PositiveRidgeLowFilter`.
+- Each targeted Lean 4.34.0-rc2 Lake build completed successfully (2946,
+  3794, 3874, 3261, 3879, and 3473 replayed jobs respectively); only
+  pre-existing linter/info diagnostics remain.  These results are local
+  replays, not a replacement for a fresh hosted CI run.
+
 ## Verified compactified common-energy upper-tail closure (2026-09-22)
 
 - Added `InitializationReferenceCosineCommonEnergyScoreTailConcrete.lean`.
