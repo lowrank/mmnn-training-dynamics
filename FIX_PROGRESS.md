@@ -589,3 +589,14 @@ milestone should be staged.
   `InitializationOuterFeatureMatrixFiberDirectTaylorMarginCalibration` passes
   under Lean 4.34.0-rc2 (4320 jobs).  The scalar margin hypothesis remains
   explicit; no probability estimate is silently introduced.
+
+## Adaptive minor support and compact base
+
+- Added the support-level adaptive-minor witness reduction and its compact
+  positive-mass base-set version.  A single interior positive selected minor
+  now yields a positive adaptive determinant event and a compact environment
+  subset with a common determinant floor.
+- Direct Lean checks and the scoped Lake build of
+  `AdaptiveMinorCompactBase` pass under Lean 4.34.0-rc2 (4099 jobs).  The
+  interior witness and any width-uniform mass lower bound remain explicit
+  analytic inputs.
