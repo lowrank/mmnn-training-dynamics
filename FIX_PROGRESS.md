@@ -2,6 +2,13 @@
 
 Date: 2026-09-21
 
+## Verified umbrella API integration (2026-09-22)
+
+- Exported the new common-energy, fixed-minor, entry-tail certificate, and
+  entry-tail probability modules through `MMNNTrain.lean`.
+- The edited umbrella file passes direct Lean 4.34.0-rc2 verification; no
+  project-wide build was run.
+
 ## Verified frequency-unit common-energy tail closure (2026-09-22)
 
 - Added `InitializationCompactifiedChordCommonEnergyFrequencyUnitTailConcrete.lean`.
