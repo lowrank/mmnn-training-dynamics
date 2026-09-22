@@ -16,6 +16,14 @@ open MeasureTheory Set
 
 noncomputable section
 
+private instance : IsFiniteMeasure normalizedIntervalMeasure := ⟨by
+  rw [normalizedIntervalMeasure_univ]
+  norm_num⟩
+
+private instance : IsProbabilityMeasure normalizedIntervalMeasure := ⟨by
+  rw [normalizedIntervalMeasure_univ]
+  ⟩
+
 /-- A compact frequency/phase box contained in the interior of the two
 uniform initialization coordinates. -/
 def uniformSineFeatureCoordinateBox : Set (Fin 2 → ℝ) :=
@@ -26,8 +34,8 @@ def uniformSineFeatureCoordinateBox : Set (Fin 2 → ℝ) :=
 theorem measurableSet_uniformSineFeatureCoordinateBox :
     MeasurableSet uniformSineFeatureCoordinateBox := by
   unfold uniformSineFeatureCoordinateBox
-  exact ((measurable_pi_apply 0).measurableSet_preimage isClosed_Icc.measurableSet).inter
-    ((measurable_pi_apply 1).measurableSet_preimage isClosed_Icc.measurableSet)
+  exact (isClosed_Icc.measurableSet.preimage (measurable_pi_apply 0)).inter
+    (isClosed_Icc.measurableSet.preimage (measurable_pi_apply 1))
 
 /-- An open box around the interior witness, used to transfer positivity from
 measure-theoretic support to the sine-feature coordinate. -/
@@ -144,7 +152,13 @@ private theorem integrable_uniformSineFeatureBoxCoordinate_difference_integrand 
   · rw [Set.indicator_of_mem hu, Real.norm_eq_abs]
     calc
       |Real.sin (u 0 * y + u 1) - Real.sin (u 0 * x + u 1)| ≤
-          |Real.sin (u 0 * y + u 1)| + |Real.sin (u 0 * x + u 1)| := abs_sub_le _ _
+          |Real.sin (u 0 * y + u 1)| + |Real.sin (u 0 * x + u 1)| := by
+            calc
+              |Real.sin (u 0 * y + u 1) - Real.sin (u 0 * x + u 1)| ≤
+                  |Real.sin (u 0 * y + u 1) - 0| +
+                    |0 - Real.sin (u 0 * x + u 1)| := abs_sub_le _ 0 _
+              _ = |Real.sin (u 0 * y + u 1)| +
+                    |Real.sin (u 0 * x + u 1)| := by simp
       _ ≤ 1 + 1 := add_le_add (Real.abs_sin_le_one _) (Real.abs_sin_le_one _)
       _ = 2 := by norm_num
   · rw [Set.indicator_of_notMem hu]
@@ -166,9 +180,9 @@ theorem strictMonoOn_uniformSineFeatureBoxCoordinate :
     dsimp only [F]
     by_cases hu : u ∈ uniformSineFeatureCoordinateBox
     · rw [Set.indicator_of_mem hu]
-      exact (sineFeature_lt_of_mem_uniformSineFeatureCoordinateBox hu hx hy hxy).le
+      exact sub_nonneg.mpr
+        (sineFeature_lt_of_mem_uniformSineFeatureCoordinateBox hu hx hy hxy).le
     · rw [Set.indicator_of_notMem hu]
-      exact le_rfl
   have hsupport : 0 < μ (Function.support F) := by
     apply lt_of_lt_of_le (by
       simpa only [μ] using measure_uniformSineFeatureCoordinateWitnessBox_pos)
@@ -178,8 +192,8 @@ theorem strictMonoOn_uniformSineFeatureBoxCoordinate :
     dsimp only [F]
     rw [Set.indicator_of_mem
       (uniformSineFeatureCoordinateWitnessBox_subset_coordinateBox hu)]
-    exact ne_of_gt (sineFeature_lt_of_mem_uniformSineFeatureCoordinateBox
-      (uniformSineFeatureCoordinateWitnessBox_subset_coordinateBox hu) hx hy hxy)
+    exact (sub_pos.mpr (sineFeature_lt_of_mem_uniformSineFeatureCoordinateBox
+      (uniformSineFeatureCoordinateWitnessBox_subset_coordinateBox hu) hx hy hxy)).ne'
   have hpositive : 0 < ∫ u, F u ∂μ :=
     (MeasureTheory.integral_pos_iff_support_of_nonneg hnonneg hFintegrable).mpr hsupport
   have hcoordinate_difference : uniformSineFeatureBoxCoordinate y -
@@ -193,7 +207,6 @@ theorem strictMonoOn_uniformSineFeatureBoxCoordinate :
     dsimp only [F, μ]
     by_cases hu : u ∈ uniformSineFeatureCoordinateBox
     · simp only [Set.indicator_of_mem hu]
-      ring
     · simp only [Set.indicator_of_notMem hu]
       ring
   apply sub_pos.mp
@@ -245,7 +258,6 @@ theorem abs_sub_uniformSineFeatureBoxCoordinate_le (x y : ℝ) :
     dsimp only [F, μ]
     by_cases hu : u ∈ uniformSineFeatureCoordinateBox
     · simp only [Set.indicator_of_mem hu]
-      ring
     · simp only [Set.indicator_of_notMem hu]
       ring
   calc
@@ -283,8 +295,7 @@ theorem uniformSineFeatureBoxCoordinateUnitInterval_apply (x : Set.Icc (-1 : ℝ
 points of the compact training interval. -/
 theorem uniformSineFeatureBoxCoordinateUnitInterval_adjoin_separatesPoints :
     (Algebra.adjoin ℝ
-      ({uniformSineFeatureBoxCoordinateUnitInterval} : Set C(Set.Icc (-1 : ℝ) 1, ℝ))).
-      SeparatesPoints := by
+      ({uniformSineFeatureBoxCoordinateUnitInterval} : Set C(Set.Icc (-1 : ℝ) 1, ℝ))).SeparatesPoints := by
   intro x y hxy
   refine ⟨(uniformSineFeatureBoxCoordinateUnitInterval : Set.Icc (-1 : ℝ) 1 → ℝ),
     ⟨uniformSineFeatureBoxCoordinateUnitInterval,

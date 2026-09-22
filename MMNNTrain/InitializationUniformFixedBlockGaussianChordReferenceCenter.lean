@@ -46,7 +46,11 @@ theorem abs_initializationOuterFeatureMatrixFiberGaussianChordReferenceKernel_su
   change |initializationOuterFeatureMatrixFiberGaussianChordReferenceKernel n r x y -
       initializationUniformFixedBlockGaussianChordProfileFactor n r m| ≤ D
   apply abs_le.mpr
-  constructor <;> dsimp only [D] <;> linarith
+  constructor
+  · dsimp only [D]
+    nlinarith [hL, hU, href.1]
+  · dsimp only [D]
+    nlinarith [hL, hU, href.2]
 
 end
 

@@ -1426,6 +1426,24 @@ passes for the changed certificate dependency (`4584/4584`) and root import
   `lake build MMNNTrain.InitializationEntryMarkovBudgetCalibration`
   (`3941/3941` jobs).
 
+## Verified Lean 4.34 dependency-chain repairs (2026-09-22)
+
+- Repaired twelve local Lean 4.34.0-rc2 compatibility/dependency blockers
+  across the diagonal five-tail chain: Hoeffding decay algebra, uniform sine
+  coordinate/support, sine moment algebra and density, Gaussian profile mean
+  and limit, Gaussian reference centering/radius, fixed-block profile mean,
+  compact source functional, and the diagonal mesh-tail ledger.
+- Every edited source target passes changed-file verification, with replay
+  sizes from `3694/3694` through `4233/4233` jobs; no full-project build was
+  used.
+- The dependent `InitializationTrigonometricFiveDiagonalTailEventually`
+  replay now reaches `4254/4268` jobs. Its remaining failures are isolated
+  to two next modules not edited in this checkpoint:
+  `InitializationUniformFixedBlockGaussianChordReferenceLimit` and
+  `InitializationUniformSineFeatureCompactSupport`.
+- This removes the original timeout/API failures but does not yet claim the
+  complete five-diagonal tail theorem or the unconditional main theorem.
+
 ## Verified constructive source-tail budget (2026-09-22)
 
 - Proved that the same width-dependent source exponent spends at most `q / 8`

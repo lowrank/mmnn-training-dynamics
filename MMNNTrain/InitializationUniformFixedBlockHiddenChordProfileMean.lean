@@ -77,7 +77,7 @@ theorem initializationUniformFixedBlockHiddenChordProfileMean_eq_width_mul
           intro j _
           exact integral_initializationUniformFixedBlockHiddenChordProfileSummand_eq n r x y j
     _ = (n : ℝ) * uniformSineChordSqMean x y := by
-      simp only [Finset.sum_const_zero, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+      simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
 
 end
 

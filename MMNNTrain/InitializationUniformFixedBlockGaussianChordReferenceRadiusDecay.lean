@@ -12,6 +12,7 @@ Hoeffding contribution exponentially small.
 namespace MMNNTrain
 
 open Filter Topology
+open scoped NNReal
 
 noncomputable section
 
@@ -40,8 +41,8 @@ theorem eventually_forall_diagonalGaussianChordProfileReferenceTailRadius_lt
   have heta : 0 ≤ eta := by
     dsimp only [eta]
     positivity
-  have hsum : (∑ _j : Fin t,
-      boundedIntervalSubgaussianVariance 0 4) = (4 * t : ℝ≥0) := by
+  have hsum : (∑ _j ∈ (Finset.univ : Finset (Fin t)),
+      boundedIntervalSubgaussianVariance 0 4) = (4 : ℝ≥0) * (t : ℝ≥0) := by
     norm_num [boundedIntervalSubgaussianVariance, Finset.sum_const, nsmul_eq_mul]
     ring
   have hlinear : eta / (18 * (t : ℝ)) = rho / 2 := by
@@ -50,7 +51,8 @@ theorem eventually_forall_diagonalGaussianChordProfileReferenceTailRadius_lt
     field_simp
     ring
   have hquadratic : eta ^ 2 /
-      (2 * (↑(∑ _j : Fin t, boundedIntervalSubgaussianVariance 0 4) : ℝ)) =
+      (2 * (↑(∑ _j ∈ (Finset.univ : Finset (Fin t)),
+        boundedIntervalSubgaussianVariance 0 4) : ℝ)) =
         c * (t : ℝ) := by
     rw [hsum]
     dsimp only [eta, c]
@@ -59,7 +61,8 @@ theorem eventually_forall_diagonalGaussianChordProfileReferenceTailRadius_lt
     field_simp
     ring
   have hquadratic_neg : -eta ^ 2 /
-      (2 * (↑(∑ _j : Fin t, boundedIntervalSubgaussianVariance 0 4) : ℝ)) =
+      (2 * (↑(∑ _j ∈ (Finset.univ : Finset (Fin t)),
+        boundedIntervalSubgaussianVariance 0 4) : ℝ)) =
         -(c * (t : ℝ)) := by
     rw [show -eta ^ 2 /
         (2 * (↑(∑ _j : Fin t, boundedIntervalSubgaussianVariance 0 4) : ℝ)) =
@@ -91,7 +94,7 @@ theorem eventually_forall_abs_diagonalGaussianChordReferenceKernel_sub_profileMe
     with t htpos ht x y
   let k : Fin t := ⟨0, htpos⟩
   have hbound := abs_initializationOuterFeatureMatrixFiberGaussianChordReferenceKernel_sub_profileMean_le
-    k x y (9 * rho * (t : ℝ)) (by positivity)
+    (n := t) (r := t) k x y (9 * rho * (t : ℝ)) (by positivity)
   exact hbound.trans_lt (ht x y)
 
 end

@@ -42,7 +42,6 @@ theorem tendsto_diagonal_trigonometricFiveHoeffdingCharge_zero {d : ℝ} (hd : 0
   have hsum : (∑ _k : Fin t,
       boundedIntervalSubgaussianVariance (-1) 1) = (1 : NNReal) * (t : NNReal) := by
     norm_num [boundedIntervalSubgaussianVariance, Finset.sum_const, nsmul_eq_mul]
-    ring
   have hquadratic : ((t : ℝ) * d / 12500) ^ 2 /
       (2 * (↑(∑ _k : Fin t, boundedIntervalSubgaussianVariance (-1) 1) : ℝ)) =
         c * (t : ℝ) := by
@@ -50,7 +49,6 @@ theorem tendsto_diagonal_trigonometricFiveHoeffdingCharge_zero {d : ℝ} (hd : 0
     dsimp only [c]
     push_cast
     field_simp
-    ring
   have hquadratic_neg : -((t : ℝ) * d / 12500) ^ 2 /
       (2 * (↑(∑ _k : Fin t, boundedIntervalSubgaussianVariance (-1) 1) : ℝ)) =
         -(c * (t : ℝ)) := by
@@ -92,7 +90,6 @@ theorem eventually_diagonal_trigonometricFiveHoeffdingCharge_lt_logarithmicTailT
   have hsum : (∑ _k : Fin t,
       boundedIntervalSubgaussianVariance (-1) 1) = (1 : NNReal) * (t : NNReal) := by
     norm_num [boundedIntervalSubgaussianVariance, Finset.sum_const, nsmul_eq_mul]
-    ring
   have hquadratic : ((t : ℝ) * d / 12500) ^ 2 /
       (2 * (↑(∑ _k : Fin t, boundedIntervalSubgaussianVariance (-1) 1) : ℝ)) =
         c * (t : ℝ) := by
@@ -100,7 +97,6 @@ theorem eventually_diagonal_trigonometricFiveHoeffdingCharge_lt_logarithmicTailT
     dsimp only [c]
     push_cast
     field_simp
-    ring
   have hquadratic_neg : -((t : ℝ) * d / 12500) ^ 2 /
       (2 * (↑(∑ _k : Fin t, boundedIntervalSubgaussianVariance (-1) 1) : ℝ)) =
         -(c * (t : ℝ)) := by
@@ -109,7 +105,8 @@ theorem eventually_diagonal_trigonometricFiveHoeffdingCharge_lt_logarithmicTailT
         -(((t : ℝ) * d / 12500) ^ 2 /
           (2 * (↑(∑ _k : Fin t, boundedIntervalSubgaussianVariance (-1) 1) : ℝ))) by ring]
     rw [hquadratic]
-  simpa only [hquadratic_neg] using hrate
+  rw [hquadratic_neg]
+  convert hrate using 1 <;> ring
 
 /-- Twice the five-row entrywise Hoeffding charge still obeys every prescribed
 inverse-logarithmic budget, leaving half the budget for the mesh ledger. -/
@@ -131,7 +128,6 @@ theorem eventually_two_mul_diagonal_trigonometricFiveHoeffdingCharge_lt_logarith
   have hsum : (∑ _k : Fin t,
       boundedIntervalSubgaussianVariance (-1) 1) = (1 : NNReal) * (t : NNReal) := by
     norm_num [boundedIntervalSubgaussianVariance, Finset.sum_const, nsmul_eq_mul]
-    ring
   have hquadratic : ((t : ℝ) * d / 12500) ^ 2 /
       (2 * (↑(∑ _k : Fin t, boundedIntervalSubgaussianVariance (-1) 1) : ℝ)) =
         c * (t : ℝ) := by
@@ -139,7 +135,6 @@ theorem eventually_two_mul_diagonal_trigonometricFiveHoeffdingCharge_lt_logarith
     dsimp only [c]
     push_cast
     field_simp
-    ring
   have hquadratic_neg : -((t : ℝ) * d / 12500) ^ 2 /
       (2 * (↑(∑ _k : Fin t, boundedIntervalSubgaussianVariance (-1) 1) : ℝ)) =
         -(c * (t : ℝ)) := by
@@ -148,7 +143,8 @@ theorem eventually_two_mul_diagonal_trigonometricFiveHoeffdingCharge_lt_logarith
         -(((t : ℝ) * d / 12500) ^ 2 /
           (2 * (↑(∑ _k : Fin t, boundedIntervalSubgaussianVariance (-1) 1) : ℝ))) by ring]
     rw [hquadratic]
-  simpa only [hquadratic_neg] using hrate
+  rw [hquadratic_neg]
+  convert hrate using 1 <;> ring
 
 end
 

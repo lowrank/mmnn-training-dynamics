@@ -38,7 +38,6 @@ theorem initializationUniformFixedBlockGaussianChordProfileFactor_profileMean_eq
       trainableVariance_coe]
     have hscaled : 1 / (3 * (t : ℝ)) * ((t : ℝ) * q) = q / 3 := by
       field_simp [htReal]
-      ring
     rw [hscaled, Real.coe_toNNReal]
     exact div_nonneg hq (by norm_num)
   unfold initializationUniformFixedBlockGaussianChordProfileFactor

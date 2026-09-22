@@ -37,7 +37,7 @@ def uniformSineFeatureCompactFunctional (h : C(Set.Icc (-1 : ℝ) 1, ℝ)) :
     infer_instance
   have hintegrable (f : C(Set.Icc (-1 : ℝ) 1, ℝ)) :
       Integrable (fun x ↦ h x * f x) μ := by
-    exact (ContinuousMap.mkOfCompact (h * f)).integrable μ
+    exact (BoundedContinuousFunction.mkOfCompact (h * f)).integrable μ
   refine LinearMap.mkContinuous
     { toFun := fun f ↦ ∫ x, h x * f x ∂μ
       map_add' := fun f g ↦ by
@@ -51,12 +51,13 @@ def uniformSineFeatureCompactFunctional (h : C(Set.Icc (-1 : ℝ) 1, ℝ)) :
           funext x
           simp only [ContinuousMap.smul_apply, smul_eq_mul]
           ring]
-        simpa only [smul_eq_mul] using integral_const_mul c (fun x ↦ h x * f x) }
+        simpa only [RingHom.id_apply, smul_eq_mul] using
+          integral_const_mul c (fun x ↦ h x * f x) }
     (μ.real Set.univ * ‖h‖) fun f ↦ by
       calc
         ‖∫ x, h x * f x ∂μ‖ ≤
-            μ.real Set.univ * ‖ContinuousMap.mkOfCompact (h * f)‖ :=
-          (ContinuousMap.mkOfCompact (h * f)).norm_integral_le_mul_norm μ
+            μ.real Set.univ * ‖BoundedContinuousFunction.mkOfCompact (h * f)‖ :=
+          (BoundedContinuousFunction.mkOfCompact (h * f)).norm_integral_le_mul_norm μ
         _ ≤ μ.real Set.univ * (‖h‖ * ‖f‖) := by
           gcongr
           exact norm_mul_le h f

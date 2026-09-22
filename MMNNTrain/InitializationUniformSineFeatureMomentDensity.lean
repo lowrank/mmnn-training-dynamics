@@ -26,13 +26,17 @@ theorem ContinuousLinearMap.apply_eq_zero_of_apply_eq_zero_on_uniformSineFeature
   by_cases hLzero : L = 0
   · simp [hLzero]
   by_contra hLf
-  have hLnormpos : 0 < ‖L‖ := norm_pos_iff.mpr hLzero
+  have hLnormpos : 0 < ‖L‖ := by
+    have hnormne : ‖L‖ ≠ 0 := by
+      intro hnorm
+      exact hLzero ((ContinuousLinearMap.opNorm_zero_iff L).mp hnorm)
+    exact lt_of_le_of_ne (norm_nonneg L) (Ne.symm hnormne)
   have hLfnormpos : 0 < ‖L f‖ := norm_pos_iff.mpr hLf
   let epsilon : ℝ := ‖L f‖ / (2 * ‖L‖)
   have hepsilon : 0 < epsilon := by
     dsimp only [epsilon]
     positivity
-  obtain ⟨g, hg, hnear⟩ :=
+  obtain ⟨g, hnear⟩ :=
     exists_mem_uniformSineFeatureBoxCoordinateUnitInterval_adjoin_near f hepsilon
   have hLg : L (g : C(Set.Icc (-1 : ℝ) 1, ℝ)) = 0 := hvanish g g.property
   have hnear' : ‖f - (g : C(Set.Icc (-1 : ℝ) 1, ℝ))‖ < epsilon := by
@@ -47,10 +51,9 @@ theorem ContinuousLinearMap.apply_eq_zero_of_apply_eq_zero_on_uniformSineFeature
       _ = ‖L f‖ / 2 := by
         dsimp only [epsilon]
         field_simp [hLnormpos.ne']
-        ring
   have hrewrite : ‖L f‖ = ‖L (f - (g : C(Set.Icc (-1 : ℝ) 1, ℝ)) )‖ := by
     rw [L.map_sub, hLg, sub_zero]
-  rw [hrewrite] at hbound
+  rw [← hrewrite] at hbound
   linarith
 
 /-- Vanishing of every tensor power of the compact-box coordinate forces a
@@ -60,9 +63,9 @@ theorem ContinuousLinearMap.apply_eq_zero_of_apply_pow_eq_zero_uniformSineFeatur
     (hpow : ∀ m : ℕ, L (uniformSineFeatureBoxCoordinateUnitInterval ^ m) = 0)
     (f : C(Set.Icc (-1 : ℝ) 1, ℝ)) :
     L f = 0 := by
-  apply L.apply_eq_zero_of_apply_eq_zero_on_uniformSineFeatureBoxCoordinate_adjoin
+  apply MMNNTrain.ContinuousLinearMap.apply_eq_zero_of_apply_eq_zero_on_uniformSineFeatureBoxCoordinate_adjoin L
   intro g hg
-  exact LinearMap.apply_eq_zero_on_uniformSineFeatureBoxCoordinate_adjoin_of_apply_pow_eq_zero
+  exact MMNNTrain.LinearMap.apply_eq_zero_on_uniformSineFeatureBoxCoordinate_adjoin_of_apply_pow_eq_zero
     L.toLinearMap hpow g hg
 
 end

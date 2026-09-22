@@ -29,12 +29,14 @@ theorem tendsto_diagonalGaussianChordInverseProduct (q : ℝ) :
     have htReal : (t : ℝ) ≠ 0 := by exact_mod_cast ht
     congr 2
     field_simp [htReal]
-    ring
   have hpower : Tendsto (fun t : ℕ ↦
       (1 + q / (9 * (t : ℝ))) ^ t) atTop (𝓝 (Real.exp (q / 9))) :=
     hbase.congr' hrewrite
   have hinverse := hpower.inv₀ (Real.exp_ne_zero _)
-  simpa only [inv_pow, Real.exp_neg] using hinverse
+  convert hinverse using 1
+  · funext t
+    rw [inv_pow]
+  · rw [show -q / 9 = -(q / 9) by ring, Real.exp_neg]
 
 /-- The square of the normalized diagonal Gaussian product has the matching
 exponential limit, with the literal covariance factor `1 / 4`. -/
@@ -51,8 +53,8 @@ theorem tendsto_diagonalGaussianChordSqrtInverseProduct {q : ℝ} (hq : 0 ≤ q)
       (Real.sqrt (1 + q / (9 * (t : ℝ))))⁻¹ ^ t / 2) atTop
       (𝓝 (Real.exp (-q / 18) / 2)) := by
   have hbase_nonneg (t : ℕ) : 0 ≤ 1 + q / (9 * (t : ℝ)) := by
-    exact le_add_of_nonneg_right
-      (div_nonneg hq (by positivity))
+    have hquot : 0 ≤ q / (9 * (t : ℝ)) := by positivity
+    linarith
   have hsqrt (t : ℕ) :
       (Real.sqrt (1 + q / (9 * (t : ℝ))))⁻¹ ^ t =
         Real.sqrt ((1 + q / (9 * (t : ℝ)))⁻¹ ^ t) := by
@@ -67,11 +69,14 @@ theorem tendsto_diagonalGaussianChordSqrtInverseProduct {q : ℝ} (hq : 0 ≤ q)
         simp only [Real.sqrt_inv, Finset.prod_const, Finset.card_univ, Fintype.card_fin]
   rw [show (fun t : ℕ ↦
       (Real.sqrt (1 + q / (9 * (t : ℝ))))⁻¹ ^ t / 2) =
-      fun t ↦ Real.sqrt ((1 + q / (9 * (t : ℝ)))⁻¹ ^ t) / 2 by
+      (fun t : ℕ ↦ Real.sqrt ((1 + q / (9 * (t : ℝ)))⁻¹ ^ t) / 2) by
         funext t
         rw [hsqrt t]]
   convert (tendsto_diagonalGaussianChordInverseProduct q).sqrt.div_const 2 using 1
-  rw [show -q / 9 / 2 = -q / 18 by ring, ← Real.exp_half]
+  congr 2
+  rw [← Real.exp_half (-q / 9)]
+  congr 1
+  ring
 
 /-- The exact diagonal profile factor at its finite mean has the limiting
 Gaussian chord value. -/
@@ -90,7 +95,7 @@ theorem tendsto_initializationUniformFixedBlockGaussianChordProfileFactor_profil
     filter_upwards [eventually_ne_atTop 0] with t ht
     simpa only [q] using
       initializationUniformFixedBlockGaussianChordProfileFactor_profileMean_eq ht x y
-  exact (tendsto_diagonalGaussianChordSqrtInverseProduct hq).congr' hfactor
+  exact (tendsto_diagonalGaussianChordSqrtInverseProduct hq).congr' hfactor.symm
 
 end
 

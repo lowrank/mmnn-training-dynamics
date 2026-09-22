@@ -17,6 +17,14 @@ open Filter MeasureTheory ProbabilityTheory Set
 
 noncomputable section
 
+private instance : IsFiniteMeasure normalizedIntervalMeasure := ⟨by
+  rw [normalizedIntervalMeasure_univ]
+  norm_num⟩
+
+private instance : IsProbabilityMeasure normalizedIntervalMeasure := ⟨by
+  rw [normalizedIntervalMeasure_univ]
+  ⟩
+
 /-- Distinct source points have a strictly positive common squared
 sine-chord mean under the two-coordinate uniform initialization law. -/
 theorem uniformSineChordSqMean_pos_of_ne_of_mem_unitInterval {x y : ℝ}
@@ -36,12 +44,18 @@ theorem uniformSineChordSqMean_pos_of_ne_of_mem_unitInterval {x y : ℝ}
   have hFintegrable : Integrable F μ := by
     refine Integrable.of_bound hFmeas 4 ?_
     filter_upwards with v
+    dsimp only [F]
     rw [Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _)]
     have hbound : |Real.sin (v 0 * x + v 1) - Real.sin (v 0 * y + v 1)| ≤ 2 := by
       calc
         |Real.sin (v 0 * x + v 1) - Real.sin (v 0 * y + v 1)| ≤
             |Real.sin (v 0 * x + v 1)| + |Real.sin (v 0 * y + v 1)| :=
-          abs_sub_le _ _
+          calc
+            |Real.sin (v 0 * x + v 1) - Real.sin (v 0 * y + v 1)| ≤
+                |Real.sin (v 0 * x + v 1) - 0| +
+                  |0 - Real.sin (v 0 * y + v 1)| := abs_sub_le _ 0 _
+            _ = |Real.sin (v 0 * x + v 1)| +
+                |Real.sin (v 0 * y + v 1)| := by simp
         _ ≤ 1 + 1 := add_le_add (Real.abs_sin_le_one _) (Real.abs_sin_le_one _)
         _ = 2 := by norm_num
     rw [← sq_abs]
@@ -54,7 +68,7 @@ theorem uniformSineChordSqMean_pos_of_ne_of_mem_unitInterval {x y : ℝ}
     apply mem_support_pi_of_mem_support
     intro q
     apply mem_support_normalizedIntervalMeasure
-    fin_cases q <;> simp [u]
+    fin_cases q <;> norm_num [u]
   have hu_coord (z : ℝ) : u 0 * z + u 1 = z / 2 := by
     change (1 / 2 : ℝ) * z + 0 = z / 2
     ring
@@ -83,8 +97,7 @@ theorem uniformSineChordSqMean_eq_zero_iff_of_mem_unitInterval {x y : ℝ}
     exact (ne_of_gt (uniformSineChordSqMean_pos_of_ne_of_mem_unitInterval hx hy hxy)) hmean
   · intro hxy
     subst y
-    simp only [uniformSineChordSqMean, sub_self, zero_pow]
-    exact integral_zero
+    simp [uniformSineChordSqMean]
 
 /-- The common squared sine-chord mean is symmetric in its two source
 arguments. -/
@@ -97,9 +110,7 @@ theorem uniformSineChordSqMean_comm (x y : ℝ) :
 
 /-- The common squared sine-chord mean vanishes on the source diagonal. -/
 theorem uniformSineChordSqMean_self (x : ℝ) : uniformSineChordSqMean x x = 0 := by
-  unfold uniformSineChordSqMean
-  simp only [sub_self, zero_pow]
-  exact integral_zero
+  simp [uniformSineChordSqMean]
 
 end
 

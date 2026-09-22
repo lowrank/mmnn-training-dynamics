@@ -223,7 +223,16 @@ theorem
   refine ⟨N, delta, eta, failureBudget, ht, hN, hdelta, hdelta_lt_one, htRank,
     heta, hfailureBudget, hfailureBudget_le, hthreshold, ?_, ?_⟩
   · simpa only [C] using hbudget
-  · nlinarith [hfailure]
+  have hfailureEta :
+      target.targetBasisTestPopulationReferenceRelativeBandHiddenEnergyFailure
+        t t N delta eta epsilon failureBudget < logarithmicTailTolerance t D / 2 := by
+    simpa only [eta] using hfailure
+  · calc
+      target.targetBasisTestPopulationReferenceRelativeBandHiddenEnergyFailure
+          t t N delta eta epsilon failureBudget * 2 <
+        (logarithmicTailTolerance t D / 2) * 2 :=
+        mul_lt_mul_of_pos_right hfailureEta (show (0 : ℝ) < 2 by norm_num)
+      _ = logarithmicTailTolerance t D := by ring
 
 end RealTrigPolynomial
 

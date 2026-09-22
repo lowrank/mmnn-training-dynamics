@@ -25,7 +25,7 @@ theorem LinearMap.apply_aeval_eq_zero_of_apply_pow_eq_zero
       simpa only [map_add, hp, hq, add_zero]
   | monomial n a =>
       rw [Polynomial.aeval_monomial]
-      change L (a • c ^ n) = 0
+      rw [← Algebra.smul_def]
       rw [L.map_smul, hpow]
       exact smul_zero _
 
@@ -40,9 +40,10 @@ theorem LinearMap.apply_eq_zero_on_uniformSineFeatureBoxCoordinate_adjoin_of_app
     L g = 0 := by
   have hsingleton : g ∈ Algebra.adjoin ℝ {uniformSineFeatureBoxCoordinateUnitInterval} := by
     simpa using hg
-  obtain ⟨p, hp⟩ := Algebra.adjoin_mem_exists_aeval hsingleton
+  obtain ⟨p, hp⟩ := Algebra.adjoin_mem_exists_aeval ℝ
+    uniformSineFeatureBoxCoordinateUnitInterval hsingleton
   rw [← hp]
-  exact L.apply_aeval_eq_zero_of_apply_pow_eq_zero
+  exact MMNNTrain.LinearMap.apply_aeval_eq_zero_of_apply_pow_eq_zero L
     uniformSineFeatureBoxCoordinateUnitInterval hpow p
 
 end

@@ -17438,3 +17438,14 @@ under `q ≤ 1` and `12 / q ≤ n`. Thus the width-aware radius and its
 inverse-log source failure charge are calibrated together; no separate
 existential source exponent is needed for this component. The targeted
 Lean 4.34.0-rc2 build remains green (3941 jobs).
+
+### Lean 4.34 dependency-chain repairs
+
+Twelve local compatibility blockers in the diagonal five-tail dependency
+chain are now repaired and each edited target is green under changed-file
+verification. The dependent five-diagonal tail replay reaches 4254/4268 jobs;
+the next two unedited blockers are
+`InitializationUniformFixedBlockGaussianChordReferenceLimit` and
+`InitializationUniformSineFeatureCompactSupport`. This is a verified
+dependency checkpoint, not completion of the full tail theorem or of the
+unconditional main theorem.
