@@ -551,3 +551,16 @@ milestone should be staged.
   `InitializationReferenceCosineAnchorColumnEnergyTail` pass under Lean
   4.34.0-rc2 (4128 jobs).  The anchor-column margin probability remains an
   explicit analytic input.
+
+## Positive anchor witness to margin event
+
+- Added the finite-row rank-to-determinant reduction and the support/continuity
+  witness lemmas.  An interior linear-independent anchor witness now yields a
+  positive-measure literal anchor-column margin event, and the population
+  determinant floor follows from the anchor determinant plus the trace ceiling.
+- Direct Lean checks pass for `InitializationReferenceCosineAnchorColumnRank`,
+  `InitializationReferenceCosineAnchorColumnWitness`, and
+  `InitializationReferenceCosineAnchorPopulationDeterminant`; the latter's
+  scoped dependency build passes under Lean 4.34.0-rc2 (4100 jobs).  The
+  remaining gap is to construct such an interior witness on a charged,
+  width-uniform environment event.
