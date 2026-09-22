@@ -36,40 +36,40 @@ theorem finiteFive_hadamard_gram_quadratic_margin
     (hdiag : ∀ i, b ≤ ‖q i‖ ^ 2) :
     ∀ x : Fin 5 → ℝ,
       a * b * dotProduct x x ≤
-        dotProduct x (Matrix.mulVec (A ⊙ Matrix.gram ℝ q) x) := by
+        dotProduct x (Matrix.mulVec (Matrix.hadamard A (Matrix.gram ℝ q)) x) := by
   let B : Matrix (Fin 5) (Fin 5) ℝ := Matrix.gram ℝ q
   let D : Matrix (Fin 5) (Fin 5) ℝ :=
     Matrix.diagonal fun i ↦ B i i - b
   let R : Matrix (Fin 5) (Fin 5) ℝ :=
-    (A - a • (1 : Matrix (Fin 5) (Fin 5) ℝ)) ⊙ B + a • D
+    Matrix.hadamard (A - a • (1 : Matrix (Fin 5) (Fin 5) ℝ)) B + a • D
   have hB : B.PosSemidef := by
     exact Matrix.posSemidef_gram ℝ q
   have hD : D.PosSemidef := by
     apply Matrix.PosSemidef.diagonal
     intro i
     apply sub_nonneg.mpr
-    simpa only [B, Matrix.gram, real_inner_self_eq_norm_sq] using hdiag i
+    change b ≤ B i i
+    simpa only [B, Matrix.gram_apply, real_inner_self_eq_norm_sq] using hdiag i
   have hR : R.PosSemidef := by
     exact (hA.hadamard hB).add (hD.smul ha)
   have hdecomposition :
-      A ⊙ B = (a * b) • (1 : Matrix (Fin 5) (Fin 5) ℝ) + R := by
+      Matrix.hadamard A B = (a * b) • (1 : Matrix (Fin 5) (Fin 5) ℝ) + R := by
     ext i j
     by_cases hij : i = j
     · subst j
       simp [R, D, Matrix.hadamard_apply]
       ring
     · simp [R, D, Matrix.hadamard_apply, hij]
-      ring
   intro x
   calc
     a * b * dotProduct x x =
         dotProduct x (Matrix.mulVec ((a * b) • (1 : Matrix (Fin 5) (Fin 5) ℝ)) x) := by
-      simp only [smul_mulVec, Matrix.one_mulVec, dotProduct_smul, smul_eq_mul]
+      simp only [Matrix.smul_mulVec, Matrix.one_mulVec, dotProduct_smul, smul_eq_mul]
     _ ≤ dotProduct x
         (Matrix.mulVec ((a * b) • (1 : Matrix (Fin 5) (Fin 5) ℝ) + R) x) := by
       rw [Matrix.add_mulVec, dotProduct_add]
       exact le_add_of_nonneg_right (hR.dotProduct_mulVec_nonneg x)
-    _ = dotProduct x (Matrix.mulVec (A ⊙ B) x) := by
+    _ = dotProduct x (Matrix.mulVec (Matrix.hadamard A B) x) := by
       rw [hdecomposition]
 
 /-- The same Schur mechanism gives the determinant lower bound required by
@@ -81,7 +81,8 @@ theorem finiteFive_hadamard_gram_det_lower_of_margin
     (hsigma : 0 ≤ sigma) (ha : 0 ≤ a) (hb : 0 ≤ b)
     (hA : (A - a • (1 : Matrix (Fin 5) (Fin 5) ℝ)).PosSemidef)
     (hdiag : ∀ i, b ≤ ‖q i‖ ^ 2) :
-    (sigma * a * b) ^ 5 ≤ (sigma • (A ⊙ Matrix.gram ℝ q)).det := by
+    (sigma * a * b) ^ 5 ≤
+      (sigma • (Matrix.hadamard A (Matrix.gram ℝ q))).det := by
   let B : Matrix (Fin 5) (Fin 5) ℝ := Matrix.gram ℝ q
   have hApos : A.PosSemidef := by
     have hscalar : (a • (1 : Matrix (Fin 5) (Fin 5) ℝ)).PosSemidef :=
@@ -91,22 +92,22 @@ theorem finiteFive_hadamard_gram_det_lower_of_margin
     simpa only [sub_add_cancel] using hsum
   have hB : B.PosSemidef := by
     exact Matrix.posSemidef_gram ℝ q
-  have hhadamard : (A ⊙ B).PosSemidef := hApos.hadamard hB
-  have hcovariance : (sigma • (A ⊙ B)).PosSemidef := hhadamard.smul hsigma
+  have hhadamard : (Matrix.hadamard A B).PosSemidef := hApos.hadamard hB
+  have hcovariance : (sigma • (Matrix.hadamard A B)).PosSemidef := hhadamard.smul hsigma
   have hquadratic : ∀ x : Fin 5 → ℝ,
       sigma * a * b * dotProduct x x ≤
-        dotProduct x (Matrix.mulVec (sigma • (A ⊙ B)) x) := by
+        dotProduct x (Matrix.mulVec (sigma • (Matrix.hadamard A B)) x) := by
     intro x
     calc
       sigma * a * b * dotProduct x x =
           sigma * (a * b * dotProduct x x) := by ring
-      _ ≤ sigma * dotProduct x (Matrix.mulVec (A ⊙ B) x) :=
+      _ ≤ sigma * dotProduct x (Matrix.mulVec (Matrix.hadamard A B) x) :=
         mul_le_mul_of_nonneg_left
           (finiteFive_hadamard_gram_quadratic_margin A q ha hb hA hdiag x) hsigma
-      _ = dotProduct x (Matrix.mulVec (sigma • (A ⊙ B)) x) := by
-        simp only [smul_mulVec, dotProduct_smul, smul_eq_mul]
+      _ = dotProduct x (Matrix.mulVec (sigma • (Matrix.hadamard A B)) x) := by
+        simp only [Matrix.smul_mulVec, dotProduct_smul, smul_eq_mul]
   exact finiteFiveGram_det_lower_of_quadratic_margin
-    (sigma • (A ⊙ B)) hcovariance
+    (sigma • (Matrix.hadamard A B)) hcovariance
     (mul_nonneg (mul_nonneg hsigma ha) hb) hquadratic
 
 /-- A quadratic lower margin is equivalently a positive-semidefinite lower
@@ -123,7 +124,8 @@ theorem finiteFive_posSemidef_sub_smul_one_of_quadratic_margin
   · intro x
     rw [Matrix.sub_mulVec, Matrix.smul_mulVec, Matrix.one_mulVec,
       dotProduct_sub, dotProduct_smul]
-    exact sub_nonneg.mpr (by simpa only [smul_eq_mul] using hquadratic x)
+    exact sub_nonneg.mpr (by
+      simpa only [smul_eq_mul, TrivialStar.star_trivial] using hquadratic x)
 
 /-- The five literal coefficient rows of the environment-selected frozen
 candidate covariance. -/
@@ -154,8 +156,8 @@ theorem initializationEnvironmentDependentFrozenCandidateCoefficientGram_eq_matr
     (ep : OuterWeightMatrixEnvironment n r × (Fin n → Fin r → ℝ)) :
     initializationEnvironmentDependentFrozenCandidateCoefficientGram n r M target v ep =
       initializationEnvironmentDependentFrozenCandidateCoefficientMatrix n r M target v ep *
-        (initializationEnvironmentDependentFrozenCandidateCoefficientMatrix n r M target v ep)
-          .transpose := by
+        Matrix.transpose
+          (initializationEnvironmentDependentFrozenCandidateCoefficientMatrix n r M target v ep) := by
   rfl
 
 /-- The literal coefficient row Gram is positive semidefinite before any
@@ -214,11 +216,16 @@ theorem initializationEnvironmentDependentFrozenCandidateCovarianceMatrix_eq_smu
     (ep : OuterWeightMatrixEnvironment n r × (Fin n → Fin r → ℝ)) :
     initializationEnvironmentDependentFrozenCandidateCovarianceMatrix n r M target v u ep =
       (outerWeightVariance r : ℝ) •
-        (initializationEnvironmentDependentFrozenCandidateCoefficientGram n r M target v ep ⊙
-          Matrix.gram ℝ
-            (initializationEnvironmentDependentFrozenCandidateNormalCovectors n r M u ep)) := by
+        (Matrix.hadamard
+          (initializationEnvironmentDependentFrozenCandidateCoefficientGram n r M target v ep)
+          (Matrix.gram ℝ
+            (initializationEnvironmentDependentFrozenCandidateNormalCovectors n r M u ep))) := by
   ext i j
-  rfl
+  simp only [initializationEnvironmentDependentFrozenCandidateCovarianceMatrix,
+    initializationEnvironmentDependentFrozenCandidateCoefficientGram,
+    initializationEnvironmentDependentFrozenCandidateNormalCovectors,
+    Matrix.smul_apply, Matrix.hadamard_apply, Matrix.gram_apply, smul_eq_mul]
+  ring
 
 /-- A coefficient-Gram spectral floor together with five normal-projection
 diagonal floors lower-bounds the determinant of the *literal* adaptive
@@ -245,6 +252,91 @@ theorem initializationEnvironmentDependentFrozenCandidateCovarianceMatrix_det_lo
     (initializationEnvironmentDependentFrozenCandidateCoefficientGram n r M target v ep)
     (initializationEnvironmentDependentFrozenCandidateNormalCovectors n r M u ep)
     hvariance ha hb hcoefficient hnormal
+
+/- A Schur margin also gives the quadratic form estimate directly.  Keeping
+this form avoids passing through a determinant when the downstream argument
+only needs covariance coercivity. -/
+theorem
+    initializationEnvironmentDependentFrozenCandidateCovariance_quadratic_lower_of_schur_margin
+    (n r M : ℕ) (target : ℝ → ℝ)
+    (v : OuterWeightMatrixEnvironment n r → Fin 5 → ℝ → ℝ)
+    (u : Fin 5 → Fin r → ℝ)
+    (ep : OuterWeightMatrixEnvironment n r × (Fin n → Fin r → ℝ))
+    {a b : ℝ}
+    (ha : 0 ≤ a) (hb : 0 ≤ b)
+    (hcoefficient :
+      (initializationEnvironmentDependentFrozenCandidateCoefficientGram n r M target v ep -
+        a • (1 : Matrix (Fin 5) (Fin 5) ℝ)).PosSemidef)
+    (hnormal : ∀ i,
+      b ≤ ‖initializationEnvironmentDependentFrozenCandidateNormalCovectors n r M u ep i‖ ^ 2) :
+    ∀ x : Fin 5 → ℝ,
+      ((outerWeightVariance r : ℝ) * a * b) * dotProduct x x ≤
+        dotProduct x (Matrix.mulVec
+          (initializationEnvironmentDependentFrozenCandidateCovarianceMatrix
+            n r M target v u ep) x) := by
+  intro x
+  rw [initializationEnvironmentDependentFrozenCandidateCovarianceMatrix_eq_smul_hadamard]
+  have hvariance : 0 ≤ (outerWeightVariance r : ℝ) := by positivity
+  have hmargin := finiteFive_hadamard_gram_quadratic_margin
+    (initializationEnvironmentDependentFrozenCandidateCoefficientGram n r M target v ep)
+    (initializationEnvironmentDependentFrozenCandidateNormalCovectors n r M u ep)
+    ha hb hcoefficient hnormal x
+  calc
+    ((outerWeightVariance r : ℝ) * a * b) * dotProduct x x =
+        (outerWeightVariance r : ℝ) * (a * b * dotProduct x x) := by ring
+    _ ≤ (outerWeightVariance r : ℝ) *
+        dotProduct x (Matrix.mulVec
+          (Matrix.hadamard
+            (initializationEnvironmentDependentFrozenCandidateCoefficientGram n r M target v ep)
+            (Matrix.gram ℝ
+              (initializationEnvironmentDependentFrozenCandidateNormalCovectors n r M u ep))) x) :=
+      mul_le_mul_of_nonneg_left hmargin hvariance
+    _ = dotProduct x (Matrix.mulVec
+        ((outerWeightVariance r : ℝ) •
+          (Matrix.hadamard
+            (initializationEnvironmentDependentFrozenCandidateCoefficientGram n r M target v ep)
+            (Matrix.gram ℝ
+              (initializationEnvironmentDependentFrozenCandidateNormalCovectors n r M u
+                ep)))) x) := by
+      simp only [Matrix.smul_mulVec, dotProduct_smul, smul_eq_mul]
+
+/- The same estimate is a literal positive-semidefinite lower bound on the
+covariance matrix, which is the finite-dimensional spectral input used by a
+future singular-value or eigenfamily argument. -/
+theorem
+    initializationEnvironmentDependentFrozenCandidateCovariance_shift_posSemidef_of_schur_margin
+    (n r M : ℕ) (target : ℝ → ℝ)
+    (v : OuterWeightMatrixEnvironment n r → Fin 5 → ℝ → ℝ)
+    (u : Fin 5 → Fin r → ℝ)
+    (ep : OuterWeightMatrixEnvironment n r × (Fin n → Fin r → ℝ))
+    {a b : ℝ}
+    (ha : 0 ≤ a) (hb : 0 ≤ b)
+    (hcoefficient :
+      (initializationEnvironmentDependentFrozenCandidateCoefficientGram n r M target v ep -
+        a • (1 : Matrix (Fin 5) (Fin 5) ℝ)).PosSemidef)
+    (hnormal : ∀ i,
+      b ≤ ‖initializationEnvironmentDependentFrozenCandidateNormalCovectors n r M u ep i‖ ^ 2) :
+    (initializationEnvironmentDependentFrozenCandidateCovarianceMatrix
+        n r M target v u ep -
+      ((outerWeightVariance r : ℝ) * a * b) • (1 : Matrix (Fin 5) (Fin 5) ℝ)).PosSemidef := by
+  rw [initializationEnvironmentDependentFrozenCandidateCovarianceMatrix_eq_smul_hadamard]
+  have hvariance : 0 ≤ (outerWeightVariance r : ℝ) := by positivity
+  have hA := posSemidef_initializationEnvironmentDependentFrozenCandidateCoefficientGram
+    n r M target v ep
+  have hB : (Matrix.gram ℝ
+      (initializationEnvironmentDependentFrozenCandidateNormalCovectors n r M u ep)).PosSemidef :=
+    Matrix.posSemidef_gram ℝ _
+  apply finiteFive_posSemidef_sub_smul_one_of_quadratic_margin
+    ((outerWeightVariance r : ℝ) •
+      (Matrix.hadamard
+        (initializationEnvironmentDependentFrozenCandidateCoefficientGram n r M target v ep)
+        (Matrix.gram ℝ
+          (initializationEnvironmentDependentFrozenCandidateNormalCovectors n r M u ep))))
+    ((hA.hadamard hB).smul hvariance)
+    ((outerWeightVariance r : ℝ) * a * b)
+  simpa only [initializationEnvironmentDependentFrozenCandidateCovarianceMatrix_eq_smul_hadamard] using
+    (initializationEnvironmentDependentFrozenCandidateCovariance_quadratic_lower_of_schur_margin
+      n r M target v u ep ha hb hcoefficient hnormal)
 
 /-- The coefficient side of the Schur margin needs only the familiar finite
 Gram determinant/trace certificate. The remaining lower input is therefore

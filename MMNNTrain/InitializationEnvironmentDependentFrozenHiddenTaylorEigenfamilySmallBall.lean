@@ -30,8 +30,6 @@ private theorem basisFun_inner_matrix_toEuclideanLin_basisFun
     (C : Matrix (Fin 5) (Fin 5) ℝ) (i j : Fin 5) :
     inner ℝ (EuclideanSpace.basisFun (Fin 5) ℝ i)
       (C.toEuclideanLin (EuclideanSpace.basisFun (Fin 5) ℝ j)) = C i j := by
-  change inner ℝ (EuclideanSpace.basisFun (Fin 5) ℝ i)
-      (C.toEuclideanLin (EuclideanSpace.basisFun (Fin 5) ℝ j)) = C i j
   rw [EuclideanSpace.basisFun_inner, EuclideanSpace.basisFun_apply, Matrix.ofLp_toLpLin,
     PiLp.ofLp_single, Matrix.toLin'_apply', Matrix.mulVecLin_apply,
     Matrix.mulVec_single_one]
@@ -44,14 +42,13 @@ private theorem inner_matrix_toEuclideanLin_eq_sum
     (x y : EuclideanSpace ℝ (Fin 5)) :
     inner ℝ x (C.toEuclideanLin y) =
       ∑ i, ∑ j, x i * y j * C i j := by
-  rw [← (EuclideanSpace.basisFun (Fin 5) ℝ).sum_repr x,
-    ← (EuclideanSpace.basisFun (Fin 5) ℝ).sum_repr y]
-  simp_rw [map_sum, map_smul, sum_inner, inner_smul_left, inner_smul_right]
+  rw [EuclideanSpace.inner_eq_star_dotProduct, Matrix.toLpLin_apply]
+  simp only [star_trivial, dotProduct, Matrix.mulVec]
   apply Finset.sum_congr rfl
   intro i _
+  rw [Finset.sum_mul]
   apply Finset.sum_congr rfl
   intro j _
-  rw [basisFun_inner_matrix_toEuclideanLin_basisFun]
   ring
 
 /-- For a Gaussian Euclidean five-vector, its coordinate covariance matrix
@@ -70,21 +67,23 @@ private theorem covariance_inner_euclidean_eq_matrix_toEuclideanLin
   let X : Fin 5 → Ω → ℝ := fun i ω ↦ Y ω i
   have hX : ∀ i, MemLp (X i) 2 P := by
     intro i
-    simpa only [X] using (hGaussian.eval i).memLp_two
+    simpa only [X, EuclideanSpace.coe_proj] using
+      (hGaussian.map_fun (EuclideanSpace.proj i)).memLp_two
   let _ : IsProbabilityMeasure P := hGaussian.isProbabilityMeasure
   have hmem : MemLp id 2 (P.map Y) :=
     (memLp_map_measure_iff aestronglyMeasurable_id hGaussian.aemeasurable).2
       hGaussian.memLp_two
   have hleft : AEStronglyMeasurable (fun x : EuclideanSpace ℝ (Fin 5) ↦
       inner ℝ a x) (P.map Y) :=
-    (measurable_const.inner measurable_id).aestronglyMeasurable
+    (continuous_inner.measurable2 measurable_const measurable_id).aestronglyMeasurable
   have hright : AEStronglyMeasurable (fun x : EuclideanSpace ℝ (Fin 5) ↦
       inner ℝ b x) (P.map Y) :=
-    (measurable_const.inner measurable_id).aestronglyMeasurable
+    (continuous_inner.measurable2 measurable_const measurable_id).aestronglyMeasurable
   have hmap : (fun ω ↦ (EuclideanSpace.equiv (Fin 5) ℝ).symm (X · ω)) = Y := by
     funext ω
-    apply (EuclideanSpace.equiv (Fin 5) ℝ).injective
-    simp only [X, Equiv.apply_symm_apply]
+    change (EuclideanSpace.equiv (Fin 5) ℝ).symm
+      ((EuclideanSpace.equiv (Fin 5) ℝ) (Y ω)) = Y ω
+    exact (EuclideanSpace.equiv (Fin 5) ℝ).symm_apply_apply _
   calc
     cov[fun ω ↦ inner ℝ a (Y ω), fun ω ↦ inner ℝ b (Y ω); P] =
         cov[(fun x ↦ inner ℝ a x), (fun x ↦ inner ℝ b x); P.map Y] :=
@@ -128,9 +127,10 @@ private theorem posSemidef_matrix_of_gaussian_covariance_representation
       _ = inner ℝ a (C.toEuclideanLin b) := hcovariance a b
   · intro a
     change 0 ≤ inner ℝ (C.toEuclideanLin a) a
-    rw [real_inner_comm, ← hcovariance a a,
-      covariance_self ((measurable_const.inner measurable_id).aemeasurable.comp_aemeasurable
-        hGaussian.aemeasurable)]
+    have hinner : AEMeasurable (fun ω ↦ inner ℝ a (Y ω)) P :=
+      (continuous_inner.measurable2 measurable_const measurable_id).aemeasurable.comp_aemeasurable
+        hGaussian.aemeasurable
+    rw [real_inner_comm, ← hcovariance a a, covariance_self hinner]
     exact variance_nonneg _ _
 
 /-- A fixed covector's normal component is measurable in the exposed
@@ -158,8 +158,11 @@ private theorem measurable_outerWeightMatrixEnvironmentHiddenTaylorNormalProject
         ((EuclideanSpace.equiv (Fin r) ℝ).symm u)) =
       fun e ↦ (EuclideanSpace.equiv (Fin r) ℝ).symm (f e) := by
     funext e
+    change outerWeightNormalProjection r
+        (outerWeightMatrixEnvironmentHiddenTaylorSubspace n r M e)
+        ((EuclideanSpace.equiv (Fin r) ℝ).symm u) =
+      (EuclideanSpace.equiv (Fin r) ℝ).symm ((N e).mulVec u)
     apply (EuclideanSpace.equiv (Fin r) ℝ).injective
-    simp only [Equiv.apply_symm_apply]
     change (EuclideanSpace.equiv (Fin r) ℝ)
         (outerWeightNormalProjection r
           (outerWeightMatrixEnvironmentHiddenTaylorSubspace n r M e)
@@ -273,11 +276,25 @@ theorem measurable_initializationEnvironmentDependentFrozenCandidateCovarianceMa
       measurable_fst
   refine Measurable.of_eval_matrix _ fun i j ↦ ?_
   unfold initializationEnvironmentDependentFrozenCandidateCovarianceMatrix
-  apply (measurable_const.mul ?_).mul
+  change Measurable (fun ep : OuterWeightMatrixEnvironment n r × (Fin n → Fin r → ℝ) ↦
+    (outerWeightVariance r : ℝ) *
+        (∑ k : Fin n,
+          outerWeightMatrixEnvironmentDependentFrozenHiddenTaylorCoefficient n r M 5 ep.1 ep.2
+              target v i k *
+            outerWeightMatrixEnvironmentDependentFrozenHiddenTaylorCoefficient n r M 5 ep.1 ep.2
+              target v j k) *
+      inner ℝ
+        (outerWeightNormalProjection r
+          (outerWeightMatrixEnvironmentHiddenTaylorSubspace n r M ep.1)
+          ((EuclideanSpace.equiv (Fin r) ℝ).symm (u i)))
+        (outerWeightNormalProjection r
+          (outerWeightMatrixEnvironmentHiddenTaylorSubspace n r M ep.1)
+          ((EuclideanSpace.equiv (Fin r) ℝ).symm (u j))))
+  refine (measurable_const.mul ?_).mul ?_
   · apply Finset.measurable_sum
     intro k _
     exact (hcoefficient i k).mul (hcoefficient j k)
-  · exact (hnormal i).inner (hnormal j)
+  · exact continuous_inner.measurable2 (hnormal i) (hnormal j)
 
 /-- The determinant of the displayed covariance matrix is measurable. -/
 theorem measurable_initializationEnvironmentDependentFrozenCandidateCovarianceMatrix_det
@@ -298,7 +315,7 @@ theorem measurable_initializationEnvironmentDependentFrozenCandidateCovarianceMa
   apply Finset.measurable_sum
   intro sigma _
   exact measurable_const.mul <|
-    Finset.measurable_prod _ fun i _ ↦ hG.eval_matrix (i := i) (j := sigma i)
+    Finset.measurable_prod _ fun i _ ↦ hG.eval_matrix (i := sigma i) (j := i)
 
 /-- The trace of the displayed covariance matrix is measurable. -/
 theorem measurable_initializationEnvironmentDependentFrozenCandidateCovarianceMatrix_trace
@@ -379,7 +396,9 @@ theorem initializationEnvironmentDependentFrozenCandidateCovarianceMatrix_trace_
       apply Finset.sum_le_sum
       intro i _
       exact hdiagonal i
-    _ = T := by norm_num
+    _ = T := by
+      rw [Finset.sum_const, Finset.card_fin, nsmul_eq_mul]
+      ring
 
 /-- Orthogonal projection onto the normal complement never increases the
 Euclidean norm.  Keeping this as a named lemma removes the moving subspace
@@ -396,9 +415,9 @@ theorem norm_sq_initializationCoordinateCovectorFamily
     {r q : ℕ} (a : Fin q → Fin r) (i : Fin q) :
     ‖(EuclideanSpace.equiv (Fin r) ℝ).symm
       (initializationCoordinateCovectorFamily a i)‖ ^ 2 = 1 := by
+  classical
   rw [EuclideanSpace.real_norm_sq_eq]
-  simp only [Equiv.apply_symm_apply, initializationCoordinateCovectorFamily]
-  simp
+  simp [initializationCoordinateCovectorFamily, Finset.sum_ite_eq']
 
 /-- A deterministic bound on the five coefficient energies and the selected
 covectors gives a trace ceiling.  In particular, the moving normal subspace
@@ -504,17 +523,15 @@ theorem
   · exact measurableSet_le measurable_const
       (measurable_initializationEnvironmentDependentFrozenCandidateCovarianceMatrix_det
         n r M v htarget hvmeas u)
-  · rw [show {ep | ∀ i,
-        (outerWeightVariance r : ℝ) *
-          (∑ k, outerWeightMatrixEnvironmentDependentFrozenHiddenTaylorCoefficient n r M 5 ep.1
-            ep.2 target v i k ^ 2) *
-          ‖(EuclideanSpace.equiv (Fin r) ℝ).symm (u i)‖ ^ 2 ≤ T / 5} =
-        ⋂ i, {ep | (outerWeightVariance r : ℝ) *
-          (∑ k, outerWeightMatrixEnvironmentDependentFrozenHiddenTaylorCoefficient n r M 5 ep.1
-            ep.2 target v i k ^ 2) *
-          ‖(EuclideanSpace.equiv (Fin r) ℝ).symm (u i)‖ ^ 2 ≤ T / 5} by
-      ext ep
-      simp only [Set.mem_setOf_eq, Set.mem_iInter]]
+  · change MeasurableSet
+      ({ep : OuterWeightMatrixEnvironment n r × (Fin n → Fin r → ℝ) |
+        ∀ i : Fin 5,
+          (outerWeightVariance r : ℝ) *
+              (∑ k,
+                outerWeightMatrixEnvironmentDependentFrozenHiddenTaylorCoefficient
+                  n r M 5 ep.1 ep.2 target v i k ^ 2) *
+            ‖(EuclideanSpace.equiv (Fin r) ℝ).symm (u i)‖ ^ 2 ≤ T / 5} : Set _)
+    rw [← Set.iInter_ofPred]
     apply MeasurableSet.iInter
     intro i
     have henergy : Measurable (fun ep :
@@ -524,7 +541,7 @@ theorem
       apply Finset.measurable_sum
       intro k _
       exact (measurable_outerWeightMatrixEnvironmentDependentFrozenHiddenTaylorCoefficient
-        n r M 5 v htarget hvmeas i k).pow 2
+        n r M 5 v htarget hvmeas i k).pow_const 2
     exact measurableSet_le ((measurable_const.mul henergy).mul measurable_const)
       measurable_const
 
@@ -546,7 +563,7 @@ theorem mem_initializationEnvironmentDependentFrozenCandidateDetEnergyEvent_of_c
   refine ⟨hdet, ?_⟩
   intro i
   rw [norm_sq_initializationCoordinateCovectorFamily]
-  exact henergy i
+  simpa using henergy i
 
 /-- A standardized-amplitude cap and five residual-section energy ceilings
 place the literal selected-coordinate covariance in the determinant-energy
@@ -584,7 +601,7 @@ theorem mem_initializationEnvironmentDependentFrozenCandidateDetEnergyEvent_of_a
           hn r M v htarget hv ep i hB hxi)
       exact NNReal.zero_le_coe
     _ ≤ T / 5 := by
-      exact hsection i
+      simpa only [mul_assoc] using hsection i
 
 /-- Uniform physical amplitude, bias, target, and section envelopes discharge
 the five residual-section ceilings.  Thus only the determinant lower bound is
@@ -631,7 +648,6 @@ theorem mem_initializationEnvironmentDependentFrozenCandidateDetEnergyEvent_of_e
             target (v ep.1 i) htargetCont (hvCont ep.1 i)‖ ^ 2 ≤
           (outerWeightVariance r : ℝ) * B ^ 2 * C ^ 2 := by
         gcongr
-        exact (sq_le_sq₀ (norm_nonneg _) hC).mpr hnorm
       _ ≤ T / 5 := by
         simpa only [C] using htrace
 
@@ -850,7 +866,7 @@ theorem
     μ (X ⁻¹' Eᶜ) ≤ μ (A ∪ Dᶜ) := measure_mono hsubset
     _ ≤ μ A + μ Dᶜ := measure_union_le _ _
     _ ≤ ENNReal.ofReal (∑ _k : Fin n, 2 * Real.exp (-B ^ 2 / (2 * (1 / 3 : ℝ)))) +
-        μ Dᶜ := add_le_add_right htail _
+        μ Dᶜ := add_le_add htail le_rfl
 
 /-- A positive semidefinite dynamic covariance matrix with a determinant and
 trace margin has a concrete orthonormal eigenfamily with the standard
@@ -916,8 +932,24 @@ noncomputable def initializationEnvironmentDependentFrozenCandidateEuclideanCond
     Kernel.deterministic
       (fun ex : (OuterWeightMatrixEnvironment n r × (Fin n → Fin r → ℝ)) ×
         (Fin 5 → ℝ) ↦ (EuclideanSpace.equiv (Fin 5) ℝ).symm ex.2)
-      ((EuclideanSpace.equiv (Fin 5) ℝ).symm.toContinuousLinearMap.continuous.measurable.comp
-        measurable_snd)).snd
+      (by fun_prop)).snd
+
+theorem initializationEnvironmentDependentFrozenCandidateEuclideanConditionalKernel_isMarkovKernel
+    (n r M : ℕ) (target : ℝ → ℝ)
+    (v : OuterWeightMatrixEnvironment n r → Fin 5 → ℝ → ℝ)
+    (htarget : Continuous target)
+    (hvmeas : ∀ j,
+      Measurable (fun ex : OuterWeightMatrixEnvironment n r × ℝ ↦ v ex.1 j ex.2))
+    (u : Fin 5 → Fin r → ℝ) :
+    IsMarkovKernel
+      (initializationEnvironmentDependentFrozenCandidateEuclideanConditionalKernel
+        n r M target v htarget hvmeas u) := by
+  let _ : IsMarkovKernel
+      (initializationOuterWeightMatrixEnvironmentHiddenTaylorNormalConditionalKernel n r M) :=
+    initializationOuterWeightMatrixEnvironmentHiddenTaylorNormalConditionalKernel_isMarkovKernel
+      n r M
+  dsimp [initializationEnvironmentDependentFrozenCandidateEuclideanConditionalKernel]
+  infer_instance
 
 /-- A general covariance certificate for the dynamic five-score fiber.  The
 covariance representation is stated in Euclidean coordinates, exactly as
@@ -1008,14 +1040,25 @@ theorem initializationEnvironmentDependentFrozenCandidateEuclidean_hasCondDistri
       (initializationEnvironmentDependentFrozenCandidateEuclideanConditionalKernel
         n r M target v htarget hvmeas u)
       (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)) := by
-  simpa only [initializationEnvironmentDependentFrozenHiddenTaylorCandidateEuclidean,
-    initializationEnvironmentDependentFrozenCandidateEuclideanConditionalKernel] using
-    (initializationEnvironmentDependentFrozenCandidate_hasCondDistrib
+  have hEuclidean :
+      initializationEnvironmentDependentFrozenHiddenTaylorCandidateEuclidean n r M target v u =
+        (fun ω ↦ WithLp.toLp 2
+          (initializationEnvironmentDependentFrozenHiddenTaylorCandidateScoreFamilyWithCovectors
+            n r M 5 target v u ω)) := by
+    funext z
+    ext i
+    exact initializationEnvironmentDependentFrozenHiddenTaylorCandidateEuclidean_apply
+      n r M target v u z i
+  convert (initializationEnvironmentDependentFrozenCandidate_hasCondDistrib
       n r M 5 v htarget hvcont hvmeas u).parametric_map
       (fun ex : (OuterWeightMatrixEnvironment n r × (Fin n → Fin r → ℝ)) ×
         (Fin 5 → ℝ) ↦ (EuclideanSpace.equiv (Fin 5) ℝ).symm ex.2)
       ((EuclideanSpace.equiv (Fin 5) ℝ).symm.toContinuousLinearMap.continuous.measurable.comp
-        measurable_snd)
+        measurable_snd) using 1 <;>
+      simp [initializationEnvironmentDependentFrozenHiddenTaylorCandidateEuclidean,
+        initializationEnvironmentDependentFrozenCandidateEuclideanConditionalKernel,
+        Function.comp_def]
+  · exact hEuclidean
 
 /-- Every Euclidean dynamic-candidate fiber is Gaussian.  This is a formal
 consequence of the normal-response-plus-translation factorization, so it is
@@ -1045,7 +1088,8 @@ theorem initializationEnvironmentDependentFrozenCandidateEuclideanConditionalKer
           n r M 5 v htarget hvmeas u)).snd
   let L : (Fin 5 → ℝ) →L[ℝ] EuclideanSpace ℝ (Fin 5) :=
     (EuclideanSpace.equiv (Fin 5) ℝ).symm.toContinuousLinearMap
-  change HasGaussianLaw id ((κ ep).map L)
+  rw [initializationEnvironmentDependentFrozenCandidateEuclideanConditionalKernel,
+    Kernel.compProd_deterministic_snd_apply]
   have hGaussian : HasGaussianLaw id (κ ep) := by
     simpa only [κ] using
       initializationEnvironmentDependentFrozenHiddenTaylorParametricScoreFamilyKernel_hasGaussianLaw
@@ -1085,15 +1129,17 @@ initializationEnvironmentDependentFrozenCandidateEuclideanKernel_coordinate_cova
           n r M 5 v htarget hvmeas u)).snd
   let L : (Fin 5 → ℝ) →L[ℝ] EuclideanSpace ℝ (Fin 5) :=
     (EuclideanSpace.equiv (Fin 5) ℝ).symm.toContinuousLinearMap
-  change cov[(fun x : EuclideanSpace ℝ (Fin 5) ↦ x i),
-    (fun x : EuclideanSpace ℝ (Fin 5) ↦ x j); (κ ep).map L] = _
+  rw [initializationEnvironmentDependentFrozenCandidateEuclideanConditionalKernel,
+    Kernel.compProd_deterministic_snd_apply]
   calc
     cov[(fun x : EuclideanSpace ℝ (Fin 5) ↦ x i),
         (fun x : EuclideanSpace ℝ (Fin 5) ↦ x j); (κ ep).map L] =
         cov[(fun y : Fin 5 → ℝ ↦ (L y) i),
           (fun y : Fin 5 → ℝ ↦ (L y) j); κ ep] :=
-      covariance_map (measurable_pi_apply i).aestronglyMeasurable
-        (measurable_pi_apply j).aestronglyMeasurable L.measurable.aemeasurable
+      covariance_map
+        ((PiLp.continuous_apply 2 (fun _ : Fin 5 ↦ ℝ) i).measurable.aestronglyMeasurable)
+        ((PiLp.continuous_apply 2 (fun _ : Fin 5 ↦ ℝ) j).measurable.aestronglyMeasurable)
+        L.measurable.aemeasurable
     _ = cov[(fun y : Fin 5 → ℝ ↦ y i), (fun y : Fin 5 → ℝ ↦ y j); κ ep] := by
       rfl
     _ = initializationEnvironmentDependentFrozenCandidateCovarianceMatrix
@@ -1319,8 +1365,8 @@ theorem measure_initializationEnvironmentDependentFrozenCandidateEuclidean_norm_
     initializationOuterWeightMatrixEnvironmentHiddenTaylorNormalConditionalKernel_isMarkovKernel
       n r M
   let _ : IsMarkovKernel κ := by
-    dsimp [κ]
-    infer_instance
+    exact initializationEnvironmentDependentFrozenCandidateEuclideanConditionalKernel_isMarkovKernel
+      n r M target v htarget hvmeas u
   have hcond : HasCondDistrib Y X κ μ := by
     simpa only [Y, X, κ, μ] using
       (initializationEnvironmentDependentFrozenCandidateEuclidean_hasCondDistrib
@@ -1331,7 +1377,7 @@ theorem measure_initializationEnvironmentDependentFrozenCandidateEuclidean_norm_
     intro ep hep
     obtain ⟨K, b, lambda, hcovariance, hb, heigen, hlower⟩ :=
       hcertificate.covariance_eigenfamily ep hep
-    simpa only [κ, B, c, zero_add] using
+    simpa only [κ, B, c, zero_add, id_eq] using
       measure_norm_const_add_le_of_hilbertGaussian_eigenfamily
         (0 : EuclideanSpace ℝ (Fin 5))
         (initializationEnvironmentDependentFrozenCandidateEuclideanConditionalKernel_hasGaussianLaw
@@ -1384,8 +1430,8 @@ theorem measure_environmentDependentFrozenCandidateEuclidean_norm_inter_le_of_co
     initializationOuterWeightMatrixEnvironmentHiddenTaylorNormalConditionalKernel_isMarkovKernel
       n r M
   let _ : IsMarkovKernel κ := by
-    dsimp [κ]
-    infer_instance
+    exact initializationEnvironmentDependentFrozenCandidateEuclideanConditionalKernel_isMarkovKernel
+      n r M target v htarget hvmeas u
   have hcond : HasCondDistrib Y X κ μ := by
     simpa only [Y, X, κ, μ] using
       (initializationEnvironmentDependentFrozenCandidateEuclidean_hasCondDistrib
@@ -1396,7 +1442,7 @@ theorem measure_environmentDependentFrozenCandidateEuclidean_norm_inter_le_of_co
     intro ep hep
     obtain ⟨K, b, lambda, hcovariance, hb, heigen, hlower⟩ :=
       hcertificate.covariance_eigenfamily ep hep
-    simpa only [κ, B, c, zero_add] using
+    simpa only [κ, B, c, zero_add, id_eq] using
       measure_norm_const_add_le_of_hilbertGaussian_eigenfamily
         (0 : EuclideanSpace ℝ (Fin 5))
         (initializationEnvironmentDependentFrozenCandidateEuclideanConditionalKernel_hasGaussianLaw

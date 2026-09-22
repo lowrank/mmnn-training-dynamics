@@ -648,3 +648,15 @@ milestone should be staged.
   passes under Lean 4.34.0-rc2 (4287 jobs).  This supplies a deterministic
   stopped-ball interface; the eventwise radius and global trajectory budget
   remain separate inputs.
+
+## Environment-dependent frozen Schur margin
+
+- Repaired the environment-dependent frozen hidden-Taylor eigenfamily,
+  weighted small-ball, energy upper bound, and Schur-margin interfaces.  The
+  candidate covariance route now has a checked finite-dimensional spectral
+  margin and conditional small-ball plumbing.
+- Direct Lean checks pass for all four changed modules, and the scoped Lake
+  build of `InitializationEnvironmentDependentFrozenHiddenTaylorSchurMargin`
+  passes under Lean 4.34.0-rc2 (3952 jobs; warnings only).  The event's
+  probability charge and its connection to the final stopped certificate
+  remain explicit.

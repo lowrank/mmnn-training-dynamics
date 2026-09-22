@@ -1,4 +1,5 @@
 import MMNNTrain.InitializationEnvironmentDependentFrozenHiddenTaylorConditionalLaw
+import MMNNTrain.InitializationFrozenHiddenTaylorConditionalAmplitudeFactorization
 import MMNNTrain.InitializationFrozenWeightedCosineCovarianceContraction
 import MMNNTrain.InitializationStandardizedOutputAmplitudeTails
 
@@ -83,6 +84,41 @@ theorem sum_sq_outerWeightMatrixEnvironmentDependentFrozenHiddenTaylorCoefficien
     _ = ‖C‖ * ‖f‖ ^ 2 := by ring
     _ ≤ B ^ 2 * ‖f‖ ^ 2 :=
       mul_le_mul_of_nonneg_right hC (sq_nonneg _)
+
+/-- A standardized coordinate cap bounds the conditional coefficient energy by the corresponding
+raw residual-section energy on the fixed non-amplitude fibre. -/
+theorem frozenHiddenTaylorConditionalCoefficientEnergy_le_of_standardized_cap
+    {n r M : ℕ} (hn : n ≠ 0) (e : NonAmplitudeEnvironment n r) (a : Fin n → ℝ)
+    (target v : ℝ → ℝ) (htarget : Continuous target) (hv : Continuous v) {B : ℝ}
+    (hB : 0 ≤ B) (hcap : ∀ k, |Real.sqrt (n : ℝ) * a k| ≤ B) :
+    frozenHiddenTaylorConditionalCoefficientEnergy n r M e a target v ≤
+      B ^ 2 * ‖outerWeightMatrixEnvironmentFrozenHiddenTaylorResidualSectionL2 n r M
+        (outerWeightMatrixEnvironmentTuple n r (nonAmplitudeEnvironmentAmplitudeLift n r e a))
+        (initializationOuterWeightMatrix n r (nonAmplitudeEnvironmentAmplitudeLift n r e a))
+        target v
+        htarget hv‖ ^ 2 := by
+  let z : InitializationCoordinate n r → ℝ := nonAmplitudeEnvironmentAmplitudeLift n r e a
+  let e0 : OuterWeightMatrixEnvironment n r := outerWeightMatrixEnvironmentTuple n r z
+  let A0 : Fin n → Fin r → ℝ := initializationOuterWeightMatrix n r z
+  let V : OuterWeightMatrixEnvironment n r → Fin 5 → ℝ → ℝ := fun _ _ ↦ v
+  have hamplitude (k : Fin n) : |Real.sqrt (n : ℝ) *
+      outerWeightMatrixEnvironmentOutputAmplitude n r e0 k| ≤ B := by
+    simpa only [e0, z, frozenOutputAmplitude_amplitudeLift] using hcap k
+  have hraw := sum_sq_outerWeightMatrixEnvironmentDependentFrozenHiddenTaylorCoefficient_le
+    hn r M V htarget (fun _ _ ↦ hv) (e0, A0) 0 hB hamplitude
+  calc
+    frozenHiddenTaylorConditionalCoefficientEnergy n r M e a target v =
+        ∑ k, outerWeightMatrixEnvironmentFrozenHiddenTaylorCoefficient n r M e0 A0 target v k ^ 2 :=
+      (frozenHiddenTaylorCoefficientEnergy_amplitudeLift_eq_conditional e a M target v).symm
+    _ = ∑ k, outerWeightMatrixEnvironmentDependentFrozenHiddenTaylorCoefficient n r M 5 e0 A0
+        target V 0 k ^ 2 := by rfl
+    _ ≤ B ^ 2 * ‖outerWeightMatrixEnvironmentFrozenHiddenTaylorResidualSectionL2 n r M e0 A0
+        target v htarget hv‖ ^ 2 := hraw
+    _ = B ^ 2 * ‖outerWeightMatrixEnvironmentFrozenHiddenTaylorResidualSectionL2 n r M
+        (outerWeightMatrixEnvironmentTuple n r (nonAmplitudeEnvironmentAmplitudeLift n r e a))
+        (initializationOuterWeightMatrix n r (nonAmplitudeEnvironmentAmplitudeLift n r e a))
+        target v
+        htarget hv‖ ^ 2 := by rfl
 
 end
 
