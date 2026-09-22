@@ -17887,3 +17887,30 @@ The project is estimated at about 94 percent by proof volume.  This estimate
 does not promote the remaining parametrix, shell, or reconstruction inputs to
 proved statements; the unconditional manuscript theorem remains open until
 those steps and the final rate audit compile.
+
+### Verified first post-kick shell and population-kernel layer (2026-09-22)
+
+Four targeted modules now implement the first part of items 1 and 2 above:
+
+1. `InitializationPostKickShellScalarBounds.lean` isolates the manuscript's
+   dominance algebra for entry geometry, old--new separation, and derivative
+   normalization.
+2. `InitializationPostKickFiniteDerivativeShell.lean` derives the full
+   order-two-through-eight derivative envelope directly from the literal
+   gradient step and full-entry coordinate bounds, on the existing rescaled
+   source chart.
+3. `InitializationPostKickPointScoreSeparation.lean` supplies exact point
+   vectors, post-kick norm bounds, and uniform old--new separation once the
+   explicit uniform point-score lower certificate is present.
+4. `InitializationPostKickPopulationGaussianCovarianceParametrix.lean`
+   identifies the exact population kernel
+   `exp (-||Theta(x)-Theta(y)||^2 / (6 r)) / 2` and its integral action and
+   parametrix defect, with no surrogate covariance assumption.
+
+Every named target passes its targeted Lean `4.34.0-rc2` build.  The next
+economical dependencies are now precise: convert the derivative shell back to
+the physical source chart, construct the uniform point-score lower event,
+derive Gaussian off-diagonal localization and the local-mass approximation,
+then build the small population-parametrix defect.  Renewal and empirical
+covariance transfer remain subsequent steps; the abstract parametrix and
+stopped-dynamics interfaces are not counted as their proofs.

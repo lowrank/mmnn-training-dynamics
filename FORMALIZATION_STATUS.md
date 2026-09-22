@@ -8398,3 +8398,38 @@ post-kick derivative/renewal shell, the concrete population parametrix and
 empirical covariance transfer on that shell, the adaptive residual/ridge
 reconstruction estimate, and the final probability/rate instantiation of the
 already-compiled stopped-gradient-descent conclusion.
+
+## Verified post-kick shell geometry and population kernel (2026-09-22)
+
+The first deterministic part of the manuscript shell package is now explicit.
+`InitializationPostKickShellScalarBounds.lean` proves the four dominance
+inequalities used to turn a kick in `[Lambda / s, Lambda * s]` and an initialized
+envelope `s` into lower and upper entry geometry, old--new separation, and the
+normalized derivative envelope.
+
+`InitializationPostKickFiniteDerivativeShell.lean` bounds every positive
+source-rescaled derivative of the literal post-kick hidden curve and packages
+orders two through eight in one event.  The current presentation is on the
+existing `[0,1]` Taylor chart and therefore displays the affine factor `2^m`;
+the physical `[-1,1]` presentation is only a chain-rule bridge, not a missing
+probabilistic estimate.  `InitializationPostKickPointScoreSeparation.lean`
+adds exact Euclidean point-score identities, full-entry lower and upper point
+bounds, and the uniform old--new separation consequence at the manuscript
+shell scale.  Its remaining input is the uniform point-score lower event.
+
+The population side now begins with the literal operator rather than an
+abstract interface.  `InitializationPostKickPopulationGaussianCovarianceParametrix.lean`
+proves that full-period phase and Gaussian-row averaging gives exactly
+`exp (-||Theta(x)-Theta(y)||^2 / (6 r)) / 2`, specializes the formula to the
+learned hidden curve, and defines its integral action and pointwise parametrix
+defect.  Positivity, symmetry, the sharp one-half bound, and unconditional
+action/defect estimates are proved.  The logarithmically small defect still
+requires the manuscript localization argument from shell chord and derivative
+geometry.
+
+All four modules passed targeted Lean `4.34.0-rc2` source checks and individual
+module builds.  The source tree now has 235,434 Lean lines.  The conservative
+completion estimate remains approximately 94 percent: the deterministic shell
+front has advanced substantially, but population localization, empirical
+stopped-shell covariance, adaptive reconstruction, renewal, and the final
+unconditional theorem are not yet complete.
