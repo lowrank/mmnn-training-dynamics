@@ -575,3 +575,17 @@ milestone should be staged.
   `InitializationDirectTaylorPositivePopulationReference` pass under Lean
   4.34.0-rc2 (4028 jobs).  The remaining work is the quantitative event and
   stopped-dynamics assembly around this baseline.
+
+## Direct-Taylor mean-reference tail calibration
+
+- Repaired and verified the direct-Taylor truncated-mean reference tail.  The
+  tail event now uses the full deterministic mean-reference radius (including
+  direct-Taylor and row-truncation terms), the mesh excess is proved
+  nonnegative explicitly, and all hidden width/rank parameters are supplied
+  where Lean cannot infer them.
+- Repaired the associated finite `2 x 2` determinant calibration with explicit
+  `(n, r, N)` parameters.  Direct Lean checks pass for both new modules, and
+  the scoped Lake build of
+  `InitializationOuterFeatureMatrixFiberDirectTaylorMarginCalibration` passes
+  under Lean 4.34.0-rc2 (4320 jobs).  The scalar margin hypothesis remains
+  explicit; no probability estimate is silently introduced.
