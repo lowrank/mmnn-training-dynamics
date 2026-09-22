@@ -184,6 +184,40 @@ theorem exists_etaInfinity_initializationPostKickStrictReferenceHighShell_canoni
   refine ⟨etaInfinity, heta, hlt, hrate, hstep, hstep_radius, ?_⟩
   exact ⟨hcurvature, hRpos⟩
 
+/-- The canonical stopped-radius selector with the logarithmic budget
+discharged from an explicit threshold comparison. -/
+theorem exists_etaInfinity_initializationPostKickStrictReferenceHighShell_canonicalStepControls_of_explicitThreshold
+    (target : RealTrigPolynomial) {n r : ℕ}
+    (B A W expansion E nmu epsilon : ℝ)
+    (hB : 0 ≤ B) (hA : 0 ≤ A)
+    (hkick : 0 < etaKick n r expansion) (hnmu : 0 < nmu)
+    (hE : 0 < E) (hepsilon : 0 < epsilon)
+    (hthreshold : Real.exp (1 / 2 : ℝ) * epsilon ≤ 2 * E) :
+    ∃ etaInfinity : ℝ, 0 < etaInfinity ∧
+      etaInfinity < etaKick n r expansion ∧
+      etaInfinity * nmu / 2 ≤ 1 ∧
+      etaInfinity * nmu ≤ 1 / 4 ∧
+      4 * etaInfinity ^ 2 *
+          (2 * fullEntryPostEntryTangentDiagonalCap target n r B A W
+            (etaKick n r expansion) (paperStoppedRadius E epsilon nmu) * E) ≤
+        (paperStoppedRadius E epsilon nmu / 10) ^ 2 ∧
+      2 * etaInfinity *
+          populationLossLineUniformCurvatureQuadraticConstant n
+            (B + (etaKick n r expansion *
+              Real.sqrt (fullEntryGradientNormSqCap target n r B A W) +
+              paperStoppedRadius E epsilon nmu) +
+              (n : ℝ) * (A + (etaKick n r expansion *
+                Real.sqrt (fullEntryGradientNormSqCap target n r B A W) +
+                paperStoppedRadius E epsilon nmu)) + target.coefficientSum)
+            (A + (etaKick n r expansion *
+              Real.sqrt (fullEntryGradientNormSqCap target n r B A W) +
+              paperStoppedRadius E epsilon nmu))
+            ((r : ℝ) * W ^ 2) ≤ 1 ∧
+      0 < paperStoppedRadius E epsilon nmu := by
+  exact exists_etaInfinity_initializationPostKickStrictReferenceHighShell_canonicalStepControls
+    target B A W expansion E nmu epsilon hB hA hkick hnmu hE hepsilon
+    (logarithmic_budget_of_exp_half_mul_epsilon_le hE hepsilon hthreshold)
+
 /-- The four-charge high-shell event supplies the entire scheduled trajectory
 tail once every actual post-entry candidate segment lies in the declared
 ball.  Its descent and positive-time PL fields are derived, not assumed. -/

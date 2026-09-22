@@ -2,6 +2,15 @@
 
 Date: 2026-09-21
 
+## Verified explicit-threshold canonical step selector (2026-09-22)
+
+- Added a strict-reference canonical stopped-radius selector that accepts the
+  concrete threshold `exp(1/2) * epsilon ≤ 2 * E` and derives the logarithmic
+  budget internally.  This removes another scalar bookkeeping premise while
+  preserving the first-kick, PL, transport, and curvature interfaces.
+- Changed-file verification passes under Lean 4.34.0-rc2: direct checking and
+  the targeted Lake build complete at `4455/4455` jobs, with warnings only.
+
 ## Verified explicit positive stopped-radius bridge (2026-09-22)
 
 - Added `paperStoppedRadius_pos_of_exp_half_mul_epsilon_le`, deriving strict
