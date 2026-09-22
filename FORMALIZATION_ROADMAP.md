@@ -17488,3 +17488,12 @@ actual event corresponding to the row slot in the canonical charge, rather
 than an abstract caller-supplied row bound.  The shifted-width specialization
 passes direct Lean 4.34.0-rc2 verification; the parameter-to-shell and
 stopped-trajectory transports remain open.
+
+### Verified strict-reference margin calibration (2026-09-22)
+
+`InitializationPostKickStrictReferenceDeterminantEntry.lean` now constructs a
+positive expansion with strictly positive first-kick determinant margin. The
+proof is an explicit scalar budget: the reference term at zero expansion is
+positive, while both transport losses are linear in the absolute expansion.
+This removes the margin-sign choice as a free interface hypothesis, although
+the remaining shell scales and stopped-dynamics inequalities are still open.

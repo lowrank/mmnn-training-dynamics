@@ -53,6 +53,18 @@ Date: 2026-09-21
 - The row-event theorem and the scalar-ledger theorem are both covered by the
   changed-file Lean check above; no project-wide verification was run.
 
+## Latest verified margin calibration (2026-09-22)
+
+- Added
+  `exists_pos_expansion_initializationPostKickReferenceDeterminantMargin_pos`
+  to `InitializationPostKickStrictReferenceDeterminantEntry.lean`. It chooses
+  an explicit sufficiently small positive expansion and proves the strict
+  determinant margin positive from positive centered target energy and
+  nonnegative envelope/radius inputs.
+- The edited module passes:
+  `lake env lean MMNNTrain/InitializationPostKickStrictReferenceDeterminantEntry.lean`
+  under Lean 4.34.0-rc2; only pre-existing linter warnings remain.
+
 ## Completed in this fix
 
 - Repaired the finite-source Gram-ridge measurability bridge in

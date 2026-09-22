@@ -149,6 +149,76 @@ theorem initializedMMNNPostEntry_pl_zero_of_referenceDetGoodEvent_relativeResidu
         2 * epsilon))) etaInfinity
     hepsilon_nonneg hepsilon hmargin.le (by rfl) hresidual
 
+/-- A sufficiently small positive first-kick expansion makes the displayed
+determinant margin strictly positive.  This is a purely scalar choice: the
+positive reference term is fixed at expansion zero and the two transport
+losses are linear in `|expansion|`. -/
+theorem exists_pos_expansion_initializationPostKickReferenceDeterminantMargin_pos
+    (target : RealTrigPolynomial) {n r : ℕ} (hr : 0 < r)
+    {B W fullRadius complementRadius d : ℝ}
+    (hB : 0 ≤ B) (hW : 0 ≤ W) (hfullRadius : 0 ≤ fullRadius)
+    (hcomplementRadius : 0 ≤ complementRadius) (hd : 0 < d)
+    (henergy : 0 < target.centeredTargetL2Energy) :
+    ∃ expansion : ℝ, 0 < expansion ∧
+      0 < initializationPostKickReferenceDeterminantMargin target n r B W
+        fullRadius complementRadius expansion d := by
+  let E : ℝ := target.centeredTargetL2Energy
+  let C : ℝ := (1 + E) * max 1 E
+  let P : ℝ := 2 * ((r : ℝ) * W * (Real.sqrt (r : ℝ) *
+    (2 * (fullRadius + complementRadius) *
+      (B + target.coefficientSum + (fullRadius + complementRadius)))))
+  let Q : ℝ := 2 * ((r : ℝ) * W * (Real.sqrt (r : ℝ) *
+    (2 * complementRadius *
+      (B + target.coefficientSum + 2 * (fullRadius + complementRadius) +
+        complementRadius))))
+  let K : ℝ := P + Q + 1
+  have hE : 0 ≤ E := by
+    dsimp only [E]
+    exact henergy.le
+  have hC : 0 < C := by
+    dsimp only [C]
+    exact mul_pos (by linarith) (lt_of_lt_of_le (by norm_num) (le_max_left _ _))
+  have hr' : 0 ≤ (r : ℝ) := by exact_mod_cast (Nat.zero_le r)
+  have hrpos : 0 < (r : ℝ) := by exact_mod_cast hr
+  have hcoeff : 0 ≤ target.coefficientSum := target.coefficientSum_nonneg
+  have hP : 0 ≤ P := by
+    dsimp only [P]
+    positivity
+  have hQ : 0 ≤ Q := by
+    dsimp only [Q]
+    positivity
+  have hK : 0 < K := by
+    dsimp only [K]
+    nlinarith
+  let expansion : ℝ := d / (2 * C * K)
+  have hexpansion : 0 < expansion := by
+    dsimp only [expansion]
+    exact div_pos hd (mul_pos (mul_pos (by norm_num) hC) hK)
+  refine ⟨expansion, hexpansion, ?_⟩
+  have hmargin : d / C - P * expansion - Q * expansion > 0 := by
+    have hPQ : P + Q < 2 * K := by
+      dsimp only [K]
+      nlinarith
+    dsimp only [expansion]
+    field_simp [ne_of_gt hC, ne_of_gt hK]
+    nlinarith
+  rw [initializationPostKickReferenceDeterminantMargin]
+  rw [abs_of_pos hexpansion]
+  have heq : d / C - P * expansion - Q * expansion =
+      d / ((1 + target.centeredTargetL2Energy) *
+        max 1 target.centeredTargetL2Energy) -
+        2 * ((r : ℝ) * W * (Real.sqrt (r : ℝ) * expansion *
+          (2 * (fullRadius + complementRadius) *
+            (B + target.coefficientSum + (fullRadius + complementRadius))))) -
+        2 * ((r : ℝ) * W * (Real.sqrt (r : ℝ) * expansion *
+          (2 * complementRadius *
+            (B + target.coefficientSum + 2 * (fullRadius + complementRadius) +
+              complementRadius)))) := by
+    dsimp only [C, E, P, Q]
+    ring
+  rw [← heq]
+  exact hmargin
+
 end RealTrigPolynomial
 
 end
