@@ -2,6 +2,26 @@
 
 Date: 2026-09-21
 
+## Verified frequency-unit common-energy tail closure (2026-09-22)
+
+- Added `InitializationCompactifiedChordCommonEnergyFrequencyUnitTailConcrete.lean`.
+  Its frequency-unit score-energy theorem instantiates the literal
+  compactified-chord output-bias/amplitude/residual upper tail, removing the
+  abstract common-energy upper-tail premise. The fibrewise lower-tail and
+  volume-atlas calibration remain explicit analytic inputs.
+- Direct checking and the targeted Lean 4.34.0-rc2 build pass (`4111/4111`;
+  warnings only).
+
+## Verified initialized entry-tail probability splice (2026-09-22)
+
+- Added `InitializationPostKickStrictReferenceHilbertDeterminantHighShellEntryTailProbability.lean`.
+  `exists_etaInfinity_initializedMMNNEntryTailCertificate_and_paperFirstHitting`
+  composes the existential initialized entry-tail certificate with the generic
+  paper-horizon probability theorem. It adds no analytic assumptions and does
+  not weaken the certificate boundary.
+- Direct checking and the targeted Lean 4.34.0-rc2 build pass (`4588/4588`;
+  warnings/info only).
+
 ## Verified common-section atlas tail bridge (2026-09-22)
 
 - Added `InitializationEnvironmentDependentFrozenHiddenTaylorCommonSectionVolumeAtlasTail.lean`.

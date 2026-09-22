@@ -17510,3 +17510,10 @@ PL coefficient and packages the synchronized high-shell event as the exact
 entry certificate. These are genuine interface reductions; the common-energy
 probability, determinant/margin calibration, candidate-ball transport, and
 unconditional stopped-GD closure remain analytic obligations.
+
+The frequency-unit variant now also substitutes the literal compactified-chord
+output-bias/amplitude/residual upper tail for its abstract common-energy charge.
+Finally, the existential entry-tail certificate has a checked probability
+splice to the paper-horizon event. These additions reduce interface
+bookkeeping but leave the fibrewise lower tail, width-uniform margin, and
+stopped-dynamics closure explicit.
