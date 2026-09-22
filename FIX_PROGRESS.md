@@ -1288,3 +1288,18 @@ passes for the changed certificate dependency (`4584/4584`) and root import
   only nonnegativity and the deterministic entry cap.
 - Changed-file verification passes under Lean 4.34.0-rc2:
   lake build MMNNTrain.InitializationPaperStoppedRadiusBudget (3711/3711 jobs).
+
+## Verified named canonical failure charge (2026-09-22)
+
+- Named the synchronized Hilbert/determinant failure ledger as
+  `initializationPostKickStrictReferenceHilbertDeterminantHighShellCanonicalFailureCharge`.
+- Proved its nonnegativity from the row-tail measure bound, finite Gaussian
+  charge, nonnegative Markov/rpow terms, and finite rank-tail charge.
+- Replaced the expanded conclusion of the canonical trigonometric-five source-tail
+  theorem with this named charge, without changing its hypotheses or event.
+- Changed-file verification passes under Lean 4.34.0-rc2:
+  `lake build MMNNTrain.InitializationPostKickStrictReferenceHilbertDeterminantHighShellTrigonometricProbability`
+  (`4596/4596` jobs).
+- The earlier hosted private-constant failure is not reproduced locally: the
+  source measurability target passes (`3993/3993`) and its dependent joint target
+  passes (`3994/3994`); a hosted rerun is still required.

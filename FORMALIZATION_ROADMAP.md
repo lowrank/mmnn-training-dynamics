@@ -17336,3 +17336,12 @@ the captured and nontrivial branches.
 The synchronized high-shell canonical route now exports this budget directly,
 leaving the entry PL scale, stopped curvature schedule, and probability-charge
 calibration as the remaining quantitative inputs.
+
+### Named canonical probability charge
+
+The synchronized canonical probability ledger now has a named failure charge
+with a checked nonnegativity theorem. The canonical trigonometric-five
+source-tail lower bound exposes that charge directly, so downstream ENNReal
+conversion and calibration can use one stable expression. This removes a
+bookkeeping blocker, but the charge is not yet proved asymptotically subunit,
+and the determinant/margin and stopped-dynamics scalar choices remain explicit.
