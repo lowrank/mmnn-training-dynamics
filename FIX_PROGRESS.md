@@ -1886,6 +1886,17 @@ passes for the changed certificate dependency (`4584/4584`) and root import
 - This removes the original timeout/API failures but does not yet claim the
   complete five-diagonal tail theorem or the unconditional main theorem.
 
+## Verified diagonal five-tail replay completion (2026-09-22)
+
+- Replayed `MMNNTrain.InitializationTrigonometricFiveDiagonalTailEventually`
+  after the dependency repairs; the target now completes at `4268/4268`.
+- The two previously isolated replay gaps,
+  `InitializationUniformFixedBlockGaussianChordReferenceLimit` and
+  `InitializationUniformSineFeatureCompactSupport`, both replay successfully.
+- The result is a clean Lean 4.34.0-rc2 dependency checkpoint; it does not by
+  itself provide the remaining width-uniform analytic tail calibration or the
+  unconditional main theorem.
+
 ## Verified constructive source-tail budget (2026-09-22)
 
 - Proved that the same width-dependent source exponent spends at most `q / 8`

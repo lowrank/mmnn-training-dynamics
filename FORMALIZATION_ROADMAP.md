@@ -17478,6 +17478,15 @@ the next two unedited blockers are
 dependency checkpoint, not completion of the full tail theorem or of the
 unconditional main theorem.
 
+### Diagonal five-tail replay completion (2026-09-22)
+
+After the two dependency modules were replayed, the dependent target
+`InitializationTrigonometricFiveDiagonalTailEventually` now completes at
+`4268/4268` under Lean 4.34.0-rc2. This removes the earlier compiler/replay
+blocker in that dependency chain. The theorem remains an analytic tail
+component: width-uniform chart calibration, stopped-dynamics transport, and
+the unconditional main theorem are still open.
+
 ### Verified diagonal canonical-charge assembly (2026-09-22)
 
 The synchronized probability module now proves an eventual scalar assembly
