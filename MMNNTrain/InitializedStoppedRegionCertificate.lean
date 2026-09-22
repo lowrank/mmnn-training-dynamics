@@ -287,6 +287,56 @@ theorem highProbability_initializedMMNN_boundedFirstHitting_of_stoppedRegion
         obtain ⟨t, ht, hlt⟩ := hpaper
         exact ⟨t, ht.trans (hhorizon z hz), hlt⟩
 
+/-- The fixed-horizon stopped-region conclusion can retain the geometric
+decay statement on the same certificate event. -/
+theorem highProbability_initializedMMNN_boundedFirstHitting_and_geometric_of_stoppedRegion
+    {n r : ℕ} (target : RealTrigPolynomial) (etaKick etaInfinity nmu epsilon : ℝ)
+    (certificate : InitializedMMNNStoppedRegionCertificate (n := n) (r := r)
+      target etaKick etaInfinity nmu epsilon)
+    (horizon : ℕ)
+    (hhorizon : ∀ z ∈ certificate.good,
+      paperHorizon
+        (initializedMMNNPostEntryLoss target etaKick etaInfinity z 0) epsilon
+        (etaInfinity * nmu / 2) ≤ horizon) :
+    1 - certificate.failure ≤
+      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+        ({z | HitsBy (initializedMMNNPostEntryLoss target etaKick etaInfinity z) epsilon
+            horizon} ∩
+          initializedMMNNPostEntryPaperGeometricEvent target etaKick etaInfinity nmu epsilon) := by
+  calc
+    1 - certificate.failure ≤
+        (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+          certificate.good := certificate.good_probability
+    _ ≤ (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+          ({z | HitsBy (initializedMMNNPostEntryLoss target etaKick etaInfinity z) epsilon
+              horizon} ∩
+            initializedMMNNPostEntryPaperGeometricEvent target etaKick etaInfinity nmu epsilon) := by
+      apply measure_mono
+      intro z hz
+      constructor
+      · by_cases hcaptured :
+            initializedMMNNPostEntryLoss target etaKick etaInfinity z 0 ≤ epsilon
+        · exact ⟨0, Nat.zero_le _, hcaptured⟩
+        · have hpaper :
+              HitsBy (initializedMMNNPostEntryLoss target etaKick etaInfinity z) epsilon
+                (paperHorizon
+                  (initializedMMNNPostEntryLoss target etaKick etaInfinity z 0) epsilon
+                  (etaInfinity * nmu / 2)) := by
+            simpa only [initializedMMNNPaperHorizon] using
+              initializedMMNNPostEntry_captureBy_paperHorizon_of_local_stoppedRegion_and_entry
+                target etaKick etaInfinity nmu epsilon z (certificate.energy z)
+                (certificate.radius z) certificate.etaInfinity_pos
+                certificate.etaInfinity_lt_kick certificate.nmu_pos certificate.rate_le_one
+                certificate.epsilon_pos (certificate.entry_upper z hz)
+                (certificate.radius_nonneg z hz) (certificate.radius_budget z hz)
+                (certificate.entry z hz) (certificate.half_descent z hz)
+                (certificate.pl_succ z hz)
+          obtain ⟨t, ht, hlt⟩ := hpaper
+          exact ⟨t, ht.trans (hhorizon z hz), hlt⟩
+      · intro t ht hentryAbove
+        exact certificate.exponential_bound target etaKick etaInfinity nmu epsilon hz
+          hentryAbove ht
+
 end
 
 end MMNNTrain

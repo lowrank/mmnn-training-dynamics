@@ -894,3 +894,9 @@ milestone should be staged.
   now extends the stopped-region hit to the common logarithmic horizon without
   adding analytic hypotheses.  The full aggregate rebuild passes under Lean
   4.34.0-rc2 (4685 jobs).
+
+- Added the combined fixed-horizon/geometric-decay stopped-region theorem.
+  It transports both conclusions from the same good event using the existing
+  paper-horizon capture and exponential-bound lemmas; direct Lean verification
+  and the scoped OLean build of `InitializedStoppedRegionCertificate` pass
+  (3708 jobs).
