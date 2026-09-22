@@ -940,3 +940,11 @@ unchanged.
 - These witnesses remain qualitative: their neighbourhood mass is not yet
   bounded uniformly in width/rank, so they do not close block amplification or
   the stopped-dynamics certificate.
+
+## Verified anchor amplification interfaces
+
+Direct Lean checks also pass for the direct adaptive-tail, finite anchor-block
+amplification, compact anchor-block tail, and adaptive compact-tail modules.
+They are now exposed through `MMNNTrain.lean`.  These modules compose existing
+conditional-independence and compact-event estimates, but still require the
+uniform one-block anchor-margin charge that the analytic argument must supply.

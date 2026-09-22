@@ -17016,6 +17016,14 @@ ranks `1 + s`.  It requires `0 < N` explicitly and leaves the entrywise
 Taylor/chord budget visible.  Direct Lean and OLean-only verification pass;
 this is an interface-level specialization, not the missing analytic tail.
 
+### Verified anchor amplification interfaces (2026-09-21)
+
+The direct adaptive-tail, anchor-block-family, compact-anchor-block, and
+adaptive compact-tail modules pass targeted Lean 4.34rc2 checks and are now
+reachable from the aggregate import.  They provide the complete finite
+probability bookkeeping once a uniform one-block anchor-margin charge is
+available; they do not prove that charge or the stopped-dynamics closure.
+
 ### Verified mixed reference-cosine witness layer (2026-09-21)
 
 `InitializationReferenceCosineMixedWitness.lean` and
