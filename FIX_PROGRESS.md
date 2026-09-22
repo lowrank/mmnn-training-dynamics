@@ -2169,3 +2169,25 @@ passes for the changed certificate dependency (`4584/4584`) and root import
   compact point/chord chart by source-specific positive cross-minor patches
   with a width-uniform margin and a high-probability failure bound. Separate
   sine/cosine covariance determinant bounds do not imply this cross-minor.
+
+## Verified limiting analytic tail and uniform five-test margin (2026-09-22)
+
+- Added the generic strict quadratic-form route for the literal limiting
+  Gaussian-chord kernel and injective `L∞` multiplication on source `L²`.
+- Added the exact normalized cosine transform, global analyticity of
+  `Real.sinc`, and the closed sinc expression for the uniform sine-feature
+  inner product.
+- Proved the point, off-diagonal, and diagonal compactified limiting sections
+  are nontrivial and nonzero almost everywhere.  The diagonal proof uses
+  dominated differentiation and a supported positive witness.
+- Proved the compactified family is jointly continuous across the diagonal via
+  its interval-average representation.
+- Added the weighted limiting five-test matrix, strict positive definiteness,
+  determinant continuity, and compactness arguments giving positive uniform
+  determinant floors for both the point and compactified-chord charts.
+- Verification is intentionally scoped to the edited modules under Lean
+  4.34.0-rc2; no whole-project replay is used.
+- Remaining: a uniform finite-width approximation/concentration theorem below
+  this limiting margin, followed by its splice into the existing joint
+  high-probability entry event and stopped-gradient-descent closure.  This
+  checkpoint does not assert the unconditional final theorem.

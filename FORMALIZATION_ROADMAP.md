@@ -17748,3 +17748,33 @@ margin, and combine the resulting event with the now-calibrated finite
 covariance and factorial charges. Positivity of the sine and cosine
 covariance determinants separately is insufficient because it does not imply
 invertibility of their cross interaction.
+
+### Verified limiting compact-chart determinant margin (2026-09-22)
+
+The analytic limiting-kernel obstruction is now closed without introducing
+unavailable infinite-dimensional singular values.  The economical replacement
+uses the existing five orthonormal trigonometric tests.  The new modules prove:
+
+- nonnegative and strictly positive quadratic forms for the literal limiting
+  Gaussian-chord kernel on every nonzero compact continuous density;
+- the exact sinc formula for `uniformSineFeatureInner`, global real
+  analyticity of `Real.sinc`, and Mathlib's isolated-zero conclusion for every
+  nontrivial limiting section;
+- nontriviality of point, off-diagonal divided-difference, and diagonal
+  derivative sections, including the dominated differentiation identity
+  `integral w^2 * cos^2 (w*x+b)`;
+- joint continuity across the compactified chord diagonal through the
+  manuscript's interval-average identity;
+- positive definiteness and positive determinant of the literal weighted
+  limiting five-test matrix; and
+- one strictly positive determinant floor on the full compact point chart and
+  one on the full compactified endpoint chart.
+
+This is stronger than a collection of local witness patches at the limiting
+level: compactness produces a single global margin.  The next gap is the
+quantitative finite-width transfer.  It must compare the initialized
+finite-width five-test matrices uniformly to these literal limiting matrices,
+allocate the resulting determinant perturbation below the new margin, and
+insert that event into the existing calibrated covariance/factorial and
+stopped-dynamics probability ledger.  The unconditional manuscript theorem is
+not yet claimed.
