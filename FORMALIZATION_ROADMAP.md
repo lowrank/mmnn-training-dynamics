@@ -17382,6 +17382,13 @@ This closes the concrete logarithmic-rate bookkeeping; it does not discharge
 the independent first-kick curvature, transport, PL-scale, determinant-margin,
 or joint initialization-event estimates.
 
+`ManuscriptExponentSchedule.lean` now instantiates that bridge with the
+selected exponents from `ExponentLedger.lean`.  Positivity of `Q` and
+`lambda`, and nonnegativity of the selected step exponent, are proved from
+the ledger's nonnegative base exponents and positive slack.  The selected
+schedule target builds at `3036/3036`; all geometric and probability
+calibrations remain explicit.
+
 ### Componentwise canonical-charge calibration
 
 The named failure charge now has a checked eight-component upper-bound

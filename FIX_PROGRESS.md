@@ -1963,3 +1963,17 @@ passes for the changed certificate dependency (`4584/4584`) and root import
 - Changed-file verification passes under Lean 4.34.0-rc2:
   `lake env lean MMNNTrain/ManuscriptScalarCandidate.lean` and
   `lake build MMNNTrain.ManuscriptScalarCandidate` (`3034/3034` jobs).
+
+## Verified selected-exponent schedule instantiation (2026-09-22)
+
+- Added `ManuscriptExponentSchedule.lean`, which proves positivity of the
+  selected `Q` and `lambda` exponents and nonnegativity of the selected
+  post-entry step exponent under the scalar ledger hypotheses.
+- Its eventual theorem instantiates the concrete ridge-scale schedule with
+  those selected exponents, yielding both finite-horizon rate inequalities.
+- The assumptions remain explicit (`zeta`, effective/target/shell/anchor
+  exponents nonnegative and positive slack); no analytic tail premise is
+  silently discharged.
+- Changed-file verification passes under Lean 4.34.0-rc2:
+  `lake env lean MMNNTrain/ManuscriptExponentSchedule.lean` and
+  `lake build MMNNTrain.ManuscriptExponentSchedule` (`3036/3036` jobs).
