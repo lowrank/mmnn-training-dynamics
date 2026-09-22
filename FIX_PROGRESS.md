@@ -2,6 +2,17 @@
 
 Date: 2026-09-21
 
+## Verified row-floor/charge synchronization (2026-09-22)
+
+- Added `exists_pos_eventually_sourceTrigonometricFiveRowGramDetEvent_compl_le_q_div_eight_diagonal_with_sigma` to the synchronized probability module.  It pairs the positive diagonal determinant floor with an explicit positive
+  `sigma := sqrt(((d / 2500)^5) / 1875) / 2`, proving the exact
+  `sigma^2 ≤ (d / 2500)^5 / 1875` relation required by the high-shell theorem.
+- Added `exists_pos_eventually_diagonalCanonicalFailureCharge_le_q_and_row_event`, which selects one fixed determinant floor and small-ball scale for both the measurable row event and the eventual eight-component charge bound.
+- Changed-file verification passes under Lean 4.34.0-rc2:
+  `lake env lean MMNNTrain/InitializationPostKickStrictReferenceHilbertDeterminantHighShellTrigonometricProbability.lean` and
+  `lake build MMNNTrain.InitializationPostKickStrictReferenceHilbertDeterminantHighShellTrigonometricProbability` (`4665/4665` jobs).
+- This closes the row-floor/σ scalar handoff only; the mesh-to-shell parameter schedule, determinant-margin/PL calibration, candidate-ball transport, and unconditional stopped-GD certificate remain explicit.
+
 ## Latest verified dependency-tail checkpoint (2026-09-22)
 
 - Repaired and directly verified the tensor-moment bridge in

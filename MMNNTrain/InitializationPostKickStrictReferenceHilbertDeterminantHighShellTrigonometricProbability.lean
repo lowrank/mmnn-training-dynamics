@@ -692,6 +692,76 @@ theorem exists_pos_eventually_sourceTrigonometricFiveRowGramDetEvent_compl_le_q_
   filter_upwards [hdetShift, htol] with t hdet htol
   exact (hdet.trans htol).le
 
+/- The row floor can be paired with a positive small-ball scale satisfying the
+   exact lower-bound relation consumed by the high-shell theorem. -/
+theorem exists_pos_eventually_sourceTrigonometricFiveRowGramDetEvent_compl_le_q_div_eight_diagonal_with_sigma
+    (target : RealTrigPolynomial) {q : ℝ} (hq : 0 < q) :
+    ∃ d sigma : ℝ, 0 < d ∧ 0 < sigma ∧
+      sigma ^ 2 ≤ (d / 2500) ^ 5 / 1875 ∧
+      ∀ᶠ t : ℕ in atTop,
+        ((initializationProbabilitySpace (t + 2) (t + 2) :
+          Measure (InitializationCoordinate (t + 2) (t + 2) → ℝ)).map
+          (nonAmplitudeEnvironmentTuple (t + 2) (t + 2))).real
+          (sourceTrigonometricFiveOutputAnalysisRowGramDetEvent (n := t + 2) (r := t + 2)
+            ((d / 2500) ^ 5))ᶜ ≤ q / 8 := by
+  obtain ⟨d, hd, hrow⟩ :=
+    exists_pos_eventually_sourceTrigonometricFiveRowGramDetEvent_compl_le_q_div_eight_diagonal
+      target hq
+  let x : ℝ := (d / 2500) ^ 5
+  let sigma : ℝ := Real.sqrt (x / 1875) / 2
+  have hx : 0 < x := by
+    dsimp only [x]
+    positivity
+  have hsigma : 0 < sigma := by
+    dsimp only [sigma]
+    positivity
+  have hsigma_sq : sigma ^ 2 ≤ x / 1875 := by
+    have hx_nonneg : 0 ≤ x / 1875 := by positivity
+    have hsqrt : (Real.sqrt (x / 1875)) ^ 2 = x / 1875 :=
+      Real.sq_sqrt hx_nonneg
+    dsimp only [sigma]
+    nlinarith
+  refine ⟨d, sigma, hd, hsigma, ?_, ?_⟩
+  · simpa only [x] using hsigma_sq
+  · exact hrow
+
+/- The row event and the scalar eight-slot charge can be selected with the
+   same fixed determinant floor and small-ball scale. -/
+theorem exists_pos_eventually_diagonalCanonicalFailureCharge_le_q_and_row_event
+    (target : RealTrigPolynomial) {q : ℝ} (hq : 0 < q) (hq_le_one : q ≤ 1) :
+    ∃ d sigma : ℝ, 0 < d ∧ 0 < sigma ∧
+      sigma ^ 2 ≤ (d / 2500) ^ 5 / 1875 ∧
+      (∀ᶠ t : ℕ in atTop,
+        ((initializationProbabilitySpace (t + 2) (t + 2) :
+          Measure (InitializationCoordinate (t + 2) (t + 2) → ℝ)).map
+          (nonAmplitudeEnvironmentTuple (t + 2) (t + 2))).real
+          (sourceTrigonometricFiveOutputAnalysisRowGramDetEvent (n := t + 2) (r := t + 2)
+            ((d / 2500) ^ 5))ᶜ ≤ q / 8) ∧
+      (∀ᶠ t : ℕ in atTop,
+        initializationPostKickStrictReferenceHilbertDeterminantHighShellCanonicalFailureCharge
+          target t (t + 1)
+          (initializationOuterFeatureMatrixFiberGaussianChordReferenceMeshResolutionChoice
+            (2 + t) (2 + t) ((2 + t : ℕ) : ℝ) 1)
+          (fullEntryGaussianTrainableThreshold (2 + t) (2 + t) (q / 16))
+          (fullEntryGaussianTrainableThreshold (2 + t) (2 + t) (q / 16))
+          (fullEntryGaussianOuterThreshold (2 + t) (2 + t) (q / 16))
+          (fullEntryGaussianTrainableThreshold (2 + t) (2 + t) (q / 16))
+          (q / 64)
+          (initializationAmplitudeCapSharedQuantile (2 + t) q)
+          (initializationResidualFloorSharedQuantile sigma q) sigma (q / 8)
+          (9 * ((2 + t : ℕ) : ℝ)) ((2 + t : ℕ) : ℝ) 1
+          (initializationEntrySourceExponent (2 + t) (2 + t)
+            (fullEntryGaussianOuterThreshold (2 + t) (2 + t) (q / 16)) q) 1 ≤ q) := by
+  obtain ⟨d, sigma, hd, hsigma, hsigma_sq, hrow⟩ :=
+    exists_pos_eventually_sourceTrigonometricFiveRowGramDetEvent_compl_le_q_div_eight_diagonal_with_sigma
+      target hq
+  have hcharge :=
+    eventually_initializationPostKickStrictReferenceHilbertDeterminantHighShellCanonicalFailureCharge_le_q_diagonal
+      target hq hq_le_one hsigma
+  refine ⟨d, sigma, hd, hsigma, hsigma_sq, ?_, ?_⟩
+  · exact hrow
+  · exact hcharge
+
 /-- The trigonometric-five residual-shell tail, full-entry charge, and source
 tail charges give the centered-energy synchronized high-shell probability.
 The projected-high failure is generated internally from the row-Gram tail. -/
