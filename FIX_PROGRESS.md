@@ -1274,5 +1274,7 @@ passes for the changed certificate dependency (`4584/4584`) and root import
   and the nontrivial entry branch.
 - This removes the need to assume epsilon < loss at time zero when comparing
   a sample-dependent paper horizon with a deterministic energy cap.
+- The corresponding initialized stopped-radius budget theorem now consumes
+  only nonnegativity and the deterministic entry cap.
 - Changed-file verification passes under Lean 4.34.0-rc2:
   lake build MMNNTrain.InitializationPaperStoppedRadiusBudget (3711/3711 jobs).

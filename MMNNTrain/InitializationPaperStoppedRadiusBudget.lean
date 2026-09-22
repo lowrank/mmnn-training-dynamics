@@ -83,6 +83,32 @@ theorem initializedMMNNPaperHorizon_budget_of_entry_le_and_paperStoppedRadius
   have hscaled := mul_le_mul_of_nonneg_left hhorizon_real hfactor
   exact hscaled.trans (manuscript_strict_candidate_radius_budget hE hetaInfinity hnmu hstep hlog)
 
+/-- The deterministic stopped-radius budget also holds on the time-zero
+captured branch, using only nonnegativity of the actual entry loss. -/
+theorem initializedMMNNPaperHorizon_budget_of_nonneg_entry_le_and_paperStoppedRadius
+    (target : RealTrigPolynomial) {n r : ℕ}
+    (etaKick etaInfinity E nmu epsilon : ℝ) (z : InitializationCoordinate n r → ℝ)
+    (hentry_nonneg : 0 ≤ initializedMMNNPostEntryLoss target etaKick etaInfinity z 0)
+    (hentry_upper : initializedMMNNPostEntryLoss target etaKick etaInfinity z 0 ≤ E)
+    (hE : 0 < E) (hepsilon : 0 < epsilon) (hetaInfinity : 0 < etaInfinity)
+    (hnmu : 0 < nmu) (hstep : etaInfinity * nmu ≤ 1 / 4)
+    (hlog : 1 / 2 ≤ Real.log (2 * E / epsilon)) :
+    4 * E * etaInfinity *
+        initializedMMNNPaperHorizon target etaKick etaInfinity nmu epsilon z ≤
+      (3 * paperStoppedRadius E epsilon nmu / 4) ^ 2 := by
+  have hrate : 0 < etaInfinity * nmu / 2 := by positivity
+  have hhorizon : initializedMMNNPaperHorizon target etaKick etaInfinity nmu epsilon z ≤
+      paperHorizon E epsilon (etaInfinity * nmu / 2) := by
+    unfold initializedMMNNPaperHorizon
+    exact paperHorizon_mono_of_nonneg_of_le hentry_nonneg hentry_upper hepsilon hrate
+  have hhorizon_real :
+      (initializedMMNNPaperHorizon target etaKick etaInfinity nmu epsilon z : ℝ) ≤
+        paperHorizon E epsilon (etaInfinity * nmu / 2) := by
+    exact_mod_cast hhorizon
+  have hfactor : 0 ≤ 4 * E * etaInfinity := by positivity
+  have hscaled := mul_le_mul_of_nonneg_left hhorizon_real hfactor
+  exact hscaled.trans (manuscript_strict_candidate_radius_budget hE hetaInfinity hnmu hstep hlog)
+
 end
 
 end MMNNTrain

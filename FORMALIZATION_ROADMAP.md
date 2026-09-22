@@ -17328,6 +17328,10 @@ The paper-horizon budget now has a monotonicity lemma for nonnegative entry
 energies, including the branch where the target is already met at time zero.
 This supports a uniform deterministic energy-cap certificate without adding a
 spurious strict lower bound on every sample's initial loss.
+
+The initialized stopped-radius budget now has a direct nonnegative-entry
+variant, so the finite certificate can use one deterministic cap across both
+the captured and nontrivial branches.
 ENNReal field in one generic helper. This removes repeated measure-conversion
 boilerplate; nonnegativity and asymptotic subunit bounds for the total failure
 charge remain to be calibrated.
