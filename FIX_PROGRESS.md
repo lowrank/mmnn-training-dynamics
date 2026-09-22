@@ -2499,6 +2499,30 @@ passes for the changed certificate dependency (`4584/4584`) and root import
   probability charges, and invoke the existing common-energy and stopped-
   dynamics tail theorems.
 
+## Verified actual compactified-section adapted-Gram transfer (2026-09-22)
+
+- Restricted the environment-dependent compactified chord section to a
+  continuous map on the source interval and proved its unit norm and uniform
+  distance to the limiting compact section outside the existing source-tail
+  event.
+- Proved that normalized-source sine-section columns, adapted analysis
+  matrices, and adapted Grams are invariant under almost-everywhere changes of
+  a continuous real-line representative.  This identifies the literal actual
+  section with the canonical extension of its compact restriction.
+- Established the constant-one Lipschitz bound for compact-section `L∞`
+  multipliers and the resulting sharp adapted-Gram perturbation
+  `2 * ‖v - w‖ / 3`.
+- Combined this section perturbation with the verified stochastic triple-
+  kernel comparison.  The literal environment-dependent adapted Gram is now
+  entrywise close to the scaled finite triple matrix, with the sole added loss
+  `2 * (sectionEpsilon + 4 / sectionN) / 3`.
+- Proved measurability of the literal environment-dependent adapted Gram
+  determinant and its threshold event.  All dedicated Lean 4.34.0-rc2 targets
+  passed and contain no `sorry` or `admit`; no whole-project build was run.
+- Remaining: transfer the entrywise bound to the actual determinant and fifth
+  singular value, charge the measurable threshold-event complement on the
+  endpoint grid, and splice this event into the common-energy tail ledger.
+
 ## Verified strong population-image concentration bridge (2026-09-22)
 
 - Proved the exact second-moment identity and inverse-cardinality Markov bound
