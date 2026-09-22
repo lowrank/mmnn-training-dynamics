@@ -1,4 +1,5 @@
 import MMNNTrain.HorizonComparison
+import MMNNTrain.InitializationHorizonBudgetAsymptotics
 import MMNNTrain.InitializedStoppedRegionCertificate
 
 /-!
@@ -103,6 +104,57 @@ theorem initializedMMNN_mem_selectedLogarithmicHorizon_of_stoppedRegion_of_energ
       exact paperHorizon_le_logarithmicHorizon_of_pos certificate.epsilon_pos henergy hrate
         horizon_budget
     exact hpaper.trans hfixed
+
+/- The displayed parameter choices discharge the stopped-region horizon
+budget eventually. This adapter leaves the certificate and its entry-energy
+cap explicit, while removing the repeated logarithmic budget premise from
+probability-level callers. -/
+theorem eventually_highProbability_initializedMMNN_selectedLogarithmicHorizon_of_selectedStoppedParameters
+    {r : ℕ} (target : RealTrigPolynomial)
+    (expansion Kanc Q lambda deltaExp zeta energyCap : ℝ)
+    (hKanc : 0 ≤ Kanc) (hQ : 0 < Q) (hlambda : 0 < lambda)
+    (hdelta : 0 < deltaExp) (henergyCap : 0 < energyCap) :
+    ∀ᶠ n : ℕ in Filter.atTop,
+      ∀ (certificate : InitializedMMNNStoppedRegionCertificate (n := n) (r := r)
+        target (etaKick n r expansion)
+          (etaInfinity n (selectedStepExponent Kanc deltaExp))
+          ((n : ℝ) * (Real.log (n : ℝ)) ^ (-(Q + lambda)))
+          (logarithmicTailTolerance n zeta)),
+        (∀ z ∈ certificate.good,
+          initializedMMNNPostEntryLoss target (etaKick n r expansion)
+              (etaInfinity n (selectedStepExponent Kanc deltaExp)) z 0 ≤ energyCap) →
+        1 - certificate.failure ≤
+          (initializationProbabilitySpace n r :
+            Measure (InitializationCoordinate n r → ℝ))
+            {z | HitsBy
+              (initializedMMNNPostEntryLoss target (etaKick n r expansion)
+                (etaInfinity n (selectedStepExponent Kanc deltaExp)) z)
+              (logarithmicTailTolerance n zeta)
+              (logarithmicHorizon n
+                (selectedTimeExponent Kanc Q lambda deltaExp))} := by
+  filter_upwards [eventually_selected_stopped_horizon_budget_parameters
+    Kanc Q lambda deltaExp zeta energyCap hKanc hQ hlambda hdelta henergyCap] with n hbudget
+  intro certificate hentry_upper
+  calc
+    1 - certificate.failure ≤
+        (initializationProbabilitySpace n r :
+          Measure (InitializationCoordinate n r → ℝ)) certificate.good :=
+      certificate.good_probability
+    _ ≤ (initializationProbabilitySpace n r :
+          Measure (InitializationCoordinate n r → ℝ))
+          {z | HitsBy
+            (initializedMMNNPostEntryLoss target (etaKick n r expansion)
+              (etaInfinity n (selectedStepExponent Kanc deltaExp)) z)
+            (logarithmicTailTolerance n zeta)
+            (logarithmicHorizon n
+              (selectedTimeExponent Kanc Q lambda deltaExp))} := by
+      apply measure_mono
+      intro z hz
+      exact initializedMMNN_mem_selectedLogarithmicHorizon_of_stoppedRegion_of_energyCap
+        target (etaKick n r expansion) (etaInfinity n (selectedStepExponent Kanc deltaExp))
+        ((n : ℝ) * (Real.log (n : ℝ)) ^ (-(Q + lambda)))
+        (logarithmicTailTolerance n zeta) energyCap Kanc Q lambda deltaExp certificate
+        hentry_upper hbudget z hz
 
 /-- A stopped-region certificate gives the selected fixed logarithmic
 post-entry horizon once its scalar budget holds on the same good event.  The

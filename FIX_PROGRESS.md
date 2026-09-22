@@ -2,6 +2,18 @@
 
 Date: 2026-09-21
 
+## Verified eventual stopped-horizon parameter adapter (2026-09-22)
+
+- Extended `InitializationStoppedDynamicsCalibrationLedger.lean` with
+  `eventually_highProbability_initializedMMNN_selectedLogarithmicHorizon_of_selectedStoppedParameters`.
+  For the manuscript's explicit choices of `etaInfinity`, `nmu`, and
+  `logarithmicTailTolerance`, the existing horizon asymptotics now discharge
+  the scalar stopped-region horizon budget eventually.  The stopped-region
+  certificate and its entry-energy cap remain explicit; no trajectory
+  containment or analytic probability claim is hidden.
+- Direct Lean 4.34.0-rc2 checking and the targeted build pass (`3912/3912`);
+  only pre-existing tactic/info messages were emitted.
+
 ## Verified umbrella API integration (2026-09-22)
 
 - Exported the new common-energy, fixed-minor, entry-tail certificate, and
