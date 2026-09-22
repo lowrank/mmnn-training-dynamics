@@ -1924,3 +1924,14 @@ passes for the changed certificate dependency (`4584/4584`) and root import
   direct checking and
   `lake build MMNNTrain.InitializationPostKickStrictReferenceHilbertDeterminantHighShellCanonicalHitting`
   (`4585/4585` jobs; only pre-existing linter/info messages).
+
+## Verified coupled post-entry rate ledger (2026-09-22)
+
+- Added `etaInfinity_mul_width_mu_schedule_bounds` to
+  `ManuscriptScalarCandidate.lean`.
+- For the manuscript normalization `nmu = n * mu`, `mu ≤ 1/4`, and the
+  explicit logarithmic-rate hypotheses, it derives both
+  `etaInfinity * nmu ≤ 1/4` and `etaInfinity * nmu / 2 ≤ 1` in one theorem.
+- Changed-file verification passes under Lean 4.34.0-rc2:
+  direct checking and `lake build MMNNTrain.ManuscriptScalarCandidate`
+  (`3034/3034` jobs).

@@ -17572,3 +17572,12 @@ edited dependency target passes `4585/4585` under Lean 4.34.0-rc2.  This
 removes one repeated scalar premise while leaving the first-kick curvature,
 transport, determinant-margin, PL-scale, and analytic event calibration
 visible.
+
+### Verified coupled post-entry rate ledger (2026-09-22)
+
+`ManuscriptScalarCandidate.lean` now packages the two post-entry rate
+conditions used by the stopped-horizon theorem when `nmu = n * mu` and
+`mu ≤ 1/4`: the budget `etaInfinity * nmu ≤ 1/4` and the rate bound
+`etaInfinity * nmu / 2 ≤ 1`.  The edited target passes `3034/3034` under Lean
+4.34.0-rc2.  This is scalar schedule closure only; first-kick curvature,
+transport, margin, PL scale, and the analytic probability event remain open.

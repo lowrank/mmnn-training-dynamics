@@ -64,4 +64,19 @@ theorem etaInfinity_mul_width_mu_le_quarter
     _ = mu := by ring
     _ ≤ 1 / 4 := hmuQuarter
 
+/-/ The manuscript's spectral normalization supplies both finite-horizon rate
+conditions at once when the PL scale is `n * mu`. -/
+theorem etaInfinity_mul_width_mu_schedule_bounds
+    {n : ℕ} {stepExponent mu : ℝ} (hn : 0 < n)
+    (hlog : 1 ≤ Real.log (n : ℝ)) (hstepExponent : 0 ≤ stepExponent)
+    (hmu : 0 ≤ mu) (hmuQuarter : mu ≤ 1 / 4) :
+    etaInfinity n stepExponent * ((n : ℝ) * mu) ≤ 1 / 4 ∧
+      etaInfinity n stepExponent * ((n : ℝ) * mu) / 2 ≤ 1 := by
+  refine ⟨?_, ?_⟩
+  · simpa only [mul_assoc] using
+      etaInfinity_mul_width_mu_le_quarter hn hlog hstepExponent hmu hmuQuarter
+  · have hquarter := etaInfinity_mul_width_mu_le_quarter
+      hn hlog hstepExponent hmu hmuQuarter
+    nlinarith
+
 end MMNNTrain
