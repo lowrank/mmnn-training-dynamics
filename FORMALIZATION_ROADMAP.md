@@ -17287,3 +17287,8 @@ ordinary output and strict-complement radii from the existing inverse-logarithmi
 tail theorems.  The caller no longer supplies those two probability bounds
 separately; the mesh scale, determinant margin, total-charge calibration, and
 stopped-trajectory closure remain genuine obligations.
+
+The ballwise PL coefficient is also related monotonically to the first-kick
+entry coefficient.  This is the scalar handoff needed to combine the
+synchronized tail with the entry PL certificate; it does not discharge the
+margin, candidate-ball, or stopped-dynamics hypotheses.

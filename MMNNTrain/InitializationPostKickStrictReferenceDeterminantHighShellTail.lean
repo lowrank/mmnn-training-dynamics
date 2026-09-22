@@ -53,6 +53,23 @@ theorem initializationPostKickStrictReferenceDeterminantHighShellBallPLConstant_
   have hn : 0 ≤ (n : ℝ) := Nat.cast_nonneg n
   nlinarith
 
+/-- The ballwise PL coefficient is bounded by the entry coefficient used by
+the first-kick certificate.  The only loss is the nonnegative candidate-ball
+transport penalty. -/
+theorem initializationPostKickStrictReferenceDeterminantHighShellBallPLConstant_le_entryCoefficient
+    (target : RealTrigPolynomial) (n r : ℕ)
+    (B W fullRadius complementRadius expansion d beta radius : ℝ)
+    (hW : 0 ≤ W) (hradius : 0 ≤ radius) :
+    initializationPostKickStrictReferenceDeterminantHighShellBallPLConstant
+      target n r B W fullRadius complementRadius expansion d beta radius ≤
+      (n : ℝ) * (2 * (initializationPostKickReferenceDeterminantMargin
+        target n r B W fullRadius complementRadius expansion d * (1 - beta) ^ 2 - 2 * beta)) := by
+  unfold initializationPostKickStrictReferenceDeterminantHighShellBallPLConstant
+  have hn : 0 ≤ (n : ℝ) := Nat.cast_nonneg n
+  have hpenalty : 0 ≤ 2 * ((r : ℝ) * W * ((n : ℝ) + 1) * radius) := by
+    positivity
+  nlinarith
+
 /-- The four-charge high-shell event supplies the entire scheduled trajectory
 tail once every actual post-entry candidate segment lies in the declared
 ball.  Its descent and positive-time PL fields are derived, not assumed. -/

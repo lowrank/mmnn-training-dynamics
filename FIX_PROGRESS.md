@@ -1222,3 +1222,8 @@ synchronized event, removing that residual as a separate pointwise premise.
 - Changed-file verification passes under Lean 4.34.0-rc2:
   `lake build MMNNTrain.InitializationPostKickStrictReferenceHilbertDeterminantHighShellTrigonometricProbability`
   (`4594/4594` jobs).
+
+The same tail module now also proves that the ballwise PL coefficient is at
+most the first-kick entry coefficient (the difference is exactly the
+nonnegative candidate-ball transport penalty).  The changed module remains
+verified (`4448/4448` jobs).
