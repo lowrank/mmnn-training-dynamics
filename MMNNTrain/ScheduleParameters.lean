@@ -1,5 +1,6 @@
 import MMNNTrain.Schedule
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import Mathlib.Tactic
 
 /-!
@@ -12,6 +13,8 @@ then reuses the generic schedule lemmas once that comparison is available.
 -/
 
 namespace MMNNTrain
+
+open Filter Topology
 
 /-- The first-update rate `sqrt r * Lambda / n`. -/
 noncomputable def etaKick (n r : ℕ) (expansion : ℝ) : ℝ :=
@@ -66,6 +69,46 @@ theorem etaInfinity_pos {n : ℕ} {stepExponent : ℝ} (hn : 1 < n) :
   apply one_div_pos.mpr
   refine mul_pos (by exact_mod_cast (Nat.zero_lt_of_lt hn)) ?_
   exact Real.rpow_pos_of_pos (Real.log_pos (by exact_mod_cast hn)) _
+
+/-- The explicit logarithmic post-entry rate is eventually smaller than the
+manuscript's positive first-kick rate.  This discharges the schedule
+comparison from the displayed formulas for fixed positive rank, expansion,
+and step exponent; later analytic modules may still impose a concrete finite
+width threshold. -/
+theorem eventually_etaInfinity_lt_etaKick
+    {r : ℕ} {expansion stepExponent : ℝ}
+    (hr : 0 < r) (hexpansion : 0 < expansion)
+    (hstepExponent : 0 < stepExponent) :
+    ∀ᶠ n : ℕ in Filter.atTop,
+      1 < n ∧ 0 < etaInfinity n stepExponent ∧
+        etaInfinity n stepExponent < etaKick n r expansion := by
+  have hlog : Tendsto (fun n : ℕ => Real.log (n : ℝ)) Filter.atTop Filter.atTop :=
+    Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
+  have hpow : Tendsto (fun n : ℕ => (Real.log (n : ℝ)) ^ stepExponent)
+      Filter.atTop Filter.atTop :=
+    (tendsto_rpow_atTop hstepExponent).comp hlog
+  have hpowInv : Tendsto (fun n : ℕ => ((Real.log (n : ℝ)) ^ stepExponent)⁻¹)
+      Filter.atTop (𝓝 0) := hpow.inv_tendsto_atTop
+  have hconstant : 0 < Real.sqrt (r : ℝ) * expansion := by
+    exact mul_pos (Real.sqrt_pos.2 (by exact_mod_cast hr)) hexpansion
+  have hsmall : ∀ᶠ n : ℕ in Filter.atTop,
+      ((Real.log (n : ℝ)) ^ stepExponent)⁻¹ < Real.sqrt (r : ℝ) * expansion :=
+    hpowInv.eventually (Iio_mem_nhds hconstant)
+  filter_upwards [hsmall, eventually_gt_atTop (1 : ℕ)] with n hsmall hn
+  refine ⟨hn, etaInfinity_pos hn, ?_⟩
+  unfold etaInfinity etaKick
+  have hnreal : 0 < (n : ℝ) := by exact_mod_cast (Nat.zero_lt_of_lt hn)
+  have hlogpos : 0 < Real.log (n : ℝ) :=
+    Real.log_pos (by exact_mod_cast hn)
+  have hpowpos : 0 < (Real.log (n : ℝ)) ^ stepExponent :=
+    Real.rpow_pos_of_pos hlogpos _
+  have hrewrite :
+      1 / ((n : ℝ) * (Real.log (n : ℝ)) ^ stepExponent) =
+        (1 / (Real.log (n : ℝ)) ^ stepExponent) / (n : ℝ) := by
+    field_simp [ne_of_gt hnreal, ne_of_gt hpowpos]
+  rw [hrewrite]
+  apply (div_lt_div_iff_of_pos_right hnreal).2
+  simpa only [one_div] using hsmall
 
 /-- The interpolation ratio is positive under the concrete positivity
 conditions. -/

@@ -2,6 +2,16 @@
 
 Date: 2026-09-21
 
+## Verified eventual concrete schedule comparison (2026-09-22)
+
+- Added `eventually_etaInfinity_lt_etaKick` to `ScheduleParameters.lean`.
+  For fixed positive rank, expansion, and step exponent, it derives the
+  eventual positivity and strict comparison of the explicit rates from
+  `log n ^ stepExponent → ∞`; the proof uses Mathlib's standard asymptotic
+  power/logarithm lemmas rather than an opaque schedule hypothesis.
+- Changed-file verification passes under Lean 4.34.0-rc2: direct checking and
+  the targeted Lake build complete at `3033/3033` jobs.
+
 ## Eliminated frozen-covariance measurability timeout (2026-09-22)
 
 - Simplified the row-local frozen cosine-feature measurability proof in
