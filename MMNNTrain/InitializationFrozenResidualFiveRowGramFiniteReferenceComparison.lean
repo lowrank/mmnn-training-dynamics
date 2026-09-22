@@ -20,7 +20,7 @@ noncomputable section
 /-- A section approximation and a fixed-test covariance comparison combine
 additively into an entrywise frozen-row-Gram comparison. -/
 theorem abs_frozenResidualFiveRowGram_sub_finiteReference_le
-    {n r M t : ℕ} (hn : n ≠ 0) (e : NonAmplitudeEnvironment n r)
+    {n r M nRef rRef : ℕ} (hn : n ≠ 0) (e : NonAmplitudeEnvironment n r)
     (v : ℝ → ℝ) (hv : Continuous v)
     (w : C(Set.Icc (-1 : ℝ) 1, ℝ))
     (hvunit : ∀ x ∈ Set.Icc (-1 : ℝ) 1, |v x| ≤ 1) (hwunit : ‖w‖ ≤ 1)
@@ -37,10 +37,10 @@ theorem abs_frozenResidualFiveRowGram_sub_finiteReference_le
           (weightedTrigonometricFiveTestL2
             (uniformSineFeatureCompactDensityExtension w)
             (continuous_uniformSineFeatureCompactDensityExtension w) j) -
-        initializationGaussianChordReferenceWeightedFiveTestMatrix t t w i j| ≤
+        initializationGaussianChordReferenceWeightedFiveTestMatrix nRef rRef w i j| ≤
           covarianceError) :
     |frozenResidualFiveRowGram (M := M) e v hv i j -
-        initializationGaussianChordReferenceWeightedFiveTestMatrix t t w i j| ≤
+        initializationGaussianChordReferenceWeightedFiveTestMatrix nRef rRef w i j| ≤
       8 * sectionError + covarianceError := by
   have hwextensionUnit : ∀ x ∈ Set.Icc (-1 : ℝ) 1,
       |uniformSineFeatureCompactDensityExtension w x| ≤ 1 := by
@@ -57,7 +57,7 @@ theorem abs_frozenResidualFiveRowGram_sub_finiteReference_le
 /-- Uniform fixed-test covariance comparisons put the frozen row Gram in any
 strict entrywise neighborhood wider than their combined error. -/
 theorem finiteFiveMatrixEntrywiseClose_finiteReference_frozenResidualFiveRowGram
-    {n r M t : ℕ} (hn : n ≠ 0) (e : NonAmplitudeEnvironment n r)
+    {n r M nRef rRef : ℕ} (hn : n ≠ 0) (e : NonAmplitudeEnvironment n r)
     (v : ℝ → ℝ) (hv : Continuous v)
     (w : C(Set.Icc (-1 : ℝ) 1, ℝ))
     (hvunit : ∀ x ∈ Set.Icc (-1 : ℝ) 1, |v x| ≤ 1) (hwunit : ‖w‖ ≤ 1)
@@ -73,12 +73,12 @@ theorem finiteFiveMatrixEntrywiseClose_finiteReference_frozenResidualFiveRowGram
           (weightedTrigonometricFiveTestL2
             (uniformSineFeatureCompactDensityExtension w)
             (continuous_uniformSineFeatureCompactDensityExtension w) j) -
-        initializationGaussianChordReferenceWeightedFiveTestMatrix t t w i j| ≤
+        initializationGaussianChordReferenceWeightedFiveTestMatrix nRef rRef w i j| ≤
           covarianceError)
     (rho : Matrix (Fin 5) (Fin 5) ℝ)
     (hrho : ∀ i j, 8 * sectionError + covarianceError < rho i j) :
     finiteFiveMatrixEntrywiseClose
-      (initializationGaussianChordReferenceWeightedFiveTestMatrix t t w)
+      (initializationGaussianChordReferenceWeightedFiveTestMatrix nRef rRef w)
       (frozenResidualFiveRowGram (M := M) e v hv) rho := by
   intro i j
   exact (abs_frozenResidualFiveRowGram_sub_finiteReference_le hn e v hv w hvunit hwunit

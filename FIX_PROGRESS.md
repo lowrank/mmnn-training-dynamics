@@ -2236,3 +2236,23 @@ passes for the changed certificate dependency (`4584/4584`) and root import
 - Remaining: uniform-in-source chord concentration, the weighted fibre-mean
   comparison, and the measurable intersection event feeding the determinant
   and stopped-dynamics ledgers.
+
+## Verified literal determinant-event assembly (2026-09-22)
+
+- Proved fixed-endpoint compactified-chord concentration uniformly over the
+  source variable using `N + 1` grid points and mesh correction `4 / N`.
+- Converted the uniform raw event into the exact non-amplitude compactified
+  section approximation required by the weighted Gram comparison.
+- Proved the weighted frozen sine fibre mean equals its Gaussian-chord double
+  integral and transfers a uniform kernel error with loss `4 * epsilon`.
+- Combined centered covariance, fibre-mean, section, entrywise determinant,
+  and finite-reference estimates into a literal frozen-Gram determinant floor.
+- Defined the four-component raw determinant good event and proved it is
+  contained in the pullback of the exact non-amplitude determinant event.
+- Generalized the finite-reference comparison interface from a needlessly
+  diagonal reference `t,t` to independent reference widths.
+- Targeted Lean 4.34.0-rc2 builds pass through
+  `InitializationFrozenResidualCompactifiedChordDeterminantEvent`; no
+  full-project replay was used.
+- Remaining: determinant-event measurability, the explicit four-way union
+  charge, and its conditional-energy/stopped-dynamics splice.

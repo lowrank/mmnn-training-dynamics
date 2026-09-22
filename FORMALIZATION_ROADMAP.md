@@ -17830,3 +17830,31 @@ section event, compare the deterministic weighted-test fibre mean with the
 finite reference on the common-environment good event, and combine those two
 charges with the centered covariance tail.  This checkpoint does not claim
 the unconditional manuscript theorem.
+
+### Verified literal determinant-event assembly (2026-09-22)
+
+The fixed-endpoint compactified chord now concentrates uniformly over its
+entire source section.  A one-dimensional grid of size `N + 1` suffices, with
+mesh loss `4 / N`; this is substantially cheaper than a three-dimensional
+endpoint/source grid because the downstream conditional energy theorem fixes
+the two endpoints.
+
+The complete-row fibre mean for the section-weighted five tests is identified
+exactly with the frozen Gaussian-chord double integral.  A uniform kernel
+error `epsilon` therefore contributes at most `4 * epsilon` to every weighted
+matrix entry.  Together with the centered covariance and section errors, the
+literal frozen Gram is within
+`8 * sectionError + centeredError + 4 * kernelError` of its finite weighted
+reference.
+
+These inputs are assembled into one raw initialization good event consisting
+of unit frequencies, source-uniform chord concentration, weighted centered
+covariance concentration, and the existing factorial/reference-kernel event.
+Membership in this event is now proved to imply membership of the projected
+non-amplitude environment in the exact literal determinant event consumed by
+the conditional-amplitude five-Gram tail.
+
+Remaining in this probability milestone: prove measurability of the literal
+determinant event, total the four complement charges, and feed that bound into
+the compactified conditional-energy theorem.  The unconditional manuscript
+theorem is not yet claimed.
