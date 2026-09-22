@@ -448,3 +448,17 @@ milestone should be staged.
   build of the final target passes under Lean 4.34.0-rc2 (4100 jobs).
   This is still conditional on the anchor determinant floor and does not
   discharge the analytic positivity or probability estimate.
+
+## Independent anchor-block amplification
+
+- Added and verified the disjoint-anchor block-family independence, direct
+  anchor-tail adapter, two-block compact-tail composition, and finite product
+  amplification.  The resulting adaptive five-row minor complement is bounded
+  by the common environment complement plus the product of the conditional
+  block charges.
+- Direct Lean checks pass for all ten newly added dependency modules, and the
+  scoped Lake build of
+  `InitializationReferenceCosineAnchorBlockFamilyAdaptiveTail` passes under
+  Lean 4.34.0-rc2 (4126 jobs).  This is the exact finite amplification
+  endpoint; compact-event mass, width-uniform charge, and analytic stopped-
+  dynamics inputs remain explicit.
