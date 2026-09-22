@@ -2,6 +2,16 @@
 
 Date: 2026-09-21
 
+## Verified compactified common-energy upper-tail closure (2026-09-22)
+
+- Added `InitializationReferenceCosineCommonEnergyScoreTailConcrete.lean`.
+  It specializes the reference-cosine row-combination score tail to the
+  literal compactified-chord/output-bias upper-energy estimate, removing the
+  separate common-energy charge premise while retaining the genuine
+  fifth-singular-value and fibrewise lower-tail inputs.
+- Changed-file verification passes under Lean 4.34.0-rc2: direct checking and
+  the targeted Lake build complete at `4137/4137` jobs.
+
 ## Verified eventual concrete schedule comparison (2026-09-22)
 
 - Added `eventually_etaInfinity_lt_etaKick` to `ScheduleParameters.lean`.
