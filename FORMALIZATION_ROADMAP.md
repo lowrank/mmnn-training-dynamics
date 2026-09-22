@@ -17015,3 +17015,12 @@ determinant positivity theorem into the joint splice for widths `5 + m` and
 ranks `1 + s`.  It requires `0 < N` explicitly and leaves the entrywise
 Taylor/chord budget visible.  Direct Lean and OLean-only verification pass;
 this is an interface-level specialization, not the missing analytic tail.
+
+### Verified mixed reference-cosine witness layer (2026-09-21)
+
+`InitializationReferenceCosineMixedWitness.lean` and
+`InitializationReferenceCosineMixedWidthWitness.lean` now pass direct Lean
+4.34rc2 checks.  The aggregate import exposes both modules.  This verifies the
+qualitative fixed-width witness and its width/rank padding reduction, but not a
+width-uniform neighbourhood mass, inverse-logarithmic anchor tail, or the
+stopped-GD closure.

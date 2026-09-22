@@ -929,3 +929,14 @@ trajectory certificate.
 The wrapper and its imported generic splice pass direct Lean 4.34.0-rc2 and
 OLean-only checks.  The remaining analytic budget and global event closure are
 unchanged.
+
+## Verified mixed reference-cosine witnesses
+
+- Direct checks now pass for `InitializationReferenceCosineMixedWitness.lean`
+  and `InitializationReferenceCosineMixedWidthWitness.lean`.
+- The fixed-width witness and its padded width/rank extension are therefore
+  checked Lean interfaces, including the finite coefficient/Gram reduction and
+  positive-minor base event statements.
+- These witnesses remain qualitative: their neighbourhood mass is not yet
+  bounded uniformly in width/rank, so they do not close block amplification or
+  the stopped-dynamics certificate.
