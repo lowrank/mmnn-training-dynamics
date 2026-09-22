@@ -2303,3 +2303,19 @@ passes for the changed certificate dependency (`4584/4584`) and root import
   concentration, and a quantitative compactified endpoint modulus are still
   required before the pointwise score tail can enter the uniform high-shell
   stopped-dynamics ledger.
+
+## Verified kernel-adapted domination and exact triple-Gram algebra (2026-09-22)
+
+- Proved that normalized frozen-cosine synthesis is contractive and that the
+  kernel-adapted row matrix contracts squared Euclidean energy for every
+  orthonormal finite test family.
+- Specialized this to the five trigonometric tests, removing the earlier
+  invalid global observability premise from the reference-energy small-ball
+  route.
+- Defined the exact kernel-adapted residual-analysis matrix and proved that
+  its row Gram has the empirical `K_c M_v K_s M_v K_c` entry formula.
+- The combined targeted build passed at `4077/4077`; neither new module uses
+  `sorry` or `admit`, and no whole-project build was run.
+- Remaining on this route: the limiting triple-kernel uniform determinant
+  floor, its finite-width stochastic transfer, and the resulting singular
+  margin in the existing fifth-power small-ball theorem.

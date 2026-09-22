@@ -6010,6 +6010,20 @@ lake build MMNNTrain.InitializationOuterFeatureMatrixFiberGaussianChordRelativeB
 The local axiom audit checked the module's four public declarations and found
 only `propext`, `Classical.choice`, and `Quot.sound`.
 
+## Kernel-adapted triple-Gram checkpoint (2026-09-22)
+
+The normalized cosine-kernel row construction now has a proved contraction
+for every orthonormal finite test family.  Hence the five trigonometric tests
+satisfy the exact reference-cosine finite-test domination required by the
+conditional small-ball theorem, without any global residual observability
+assumption.
+
+The corresponding amplitude-linear analysis map is identified with its
+literal coefficient matrix, and its row Gram is proved entrywise equal to the
+finite empirical `K_c M_v K_s M_v K_c` form.  Both edited targets pass under
+Lean 4.34.0-rc2.  The limiting uniform determinant floor and finite-width
+probability transfer for this triple Gram remain open.
+
 ## Kernel-adapted post-kick bridge checkpoint
 
 The normalized kernel-adapted cosine row matrix now realizes the empirical
