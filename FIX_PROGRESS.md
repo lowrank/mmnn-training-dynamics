@@ -600,3 +600,14 @@ milestone should be staged.
   `AdaptiveMinorCompactBase` pass under Lean 4.34.0-rc2 (4099 jobs).  The
   interior witness and any width-uniform mass lower bound remain explicit
   analytic inputs.
+
+## Adaptive compact energy-band transport
+
+- Added the compact-rank-to-common-energy-band transport.  A compact
+  pointwise-positive adaptive minor now feeds the literal compactified energy
+  band with the existing bias, covariance, envelope, amplitude, and Gaussian
+  charges.
+- Direct Lean checking and the scoped Lake build of
+  `AdaptiveCompactEnergyBand` pass under Lean 4.34.0-rc2 (4100 jobs).  The
+  compact environment complement and pointwise minor witness remain the
+  explicit analytic inputs.
