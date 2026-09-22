@@ -1,3 +1,4 @@
+import MMNNTrain.FiniteFiveGramEntrywisePerturbation
 import Mathlib.Analysis.Matrix.PosDef
 
 /-!
@@ -51,6 +52,25 @@ theorem eigenvalue_lower_fin_five_of_posSemidef_det_lower_trace_upper
   have heig_lower : d / T ^ 4 ≤ eig i :=
     (div_le_iff₀ (pow_pos hT 4)).mpr (by simpa [mul_comm] using hprod)
   simpa only [eig, RCLike.ofReal_real_eq_id, id_eq] using heig_lower
+
+/-- A positive-semidefinite shift gives the same explicit eigenvalue floor
+without requiring a determinant or trace estimate. -/
+theorem eigenvalue_lower_fin_five_of_posSemidef_shift
+    (G : Matrix (Fin 5) (Fin 5) ℝ) (hG : G.PosSemidef) {gamma : ℝ}
+    (hshift : (G - gamma • (1 : Matrix (Fin 5) (Fin 5) ℝ)).PosSemidef)
+    (i : Fin 5) :
+    gamma ≤ hG.isHermitian.eigenvalues i := by
+  have hmargin : ∀ x : Fin 5 → ℝ,
+      gamma * dotProduct x x ≤ dotProduct x (Matrix.mulVec G x) := by
+    intro x
+    have hnonneg := hshift.dotProduct_mulVec_nonneg x
+    rw [Matrix.sub_mulVec, Matrix.smul_mulVec, Matrix.one_mulVec,
+      dotProduct_sub, dotProduct_smul] at hnonneg
+    exact sub_nonneg.mp hnonneg
+  simpa only [mul_zero, sub_zero] using
+    (eigenvalue_lower_finFive_of_entrywise_abs_sub_le G G hG (epsilon := 0) hmargin
+      (by norm_num)
+      (fun _ _ ↦ by simp) i)
 
 /-- A positive semidefinite real `5 × 5` matrix with determinant at least
 `d` and trace at most `T` has the corresponding quadratic-form margin. -/

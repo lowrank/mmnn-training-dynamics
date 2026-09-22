@@ -48,6 +48,52 @@ theorem integral_sin_add_mul_sin_add_prod_fullPeriodUniformMeasure
       filter_upwards with u
       exact integral_sin_add_mul_sin_add_fullPeriodUniformMeasure (a u) (b u)
 
+/-- Full-period cosine averaging commutes with integration over the same
+independent finite base measure. -/
+theorem integral_cos_add_mul_cos_add_prod_fullPeriodUniformMeasure
+    {α : Type*} [MeasurableSpace α] (μ : Measure α) [IsFiniteMeasure μ]
+    (a b : α → ℝ) (ha : Measurable a) (hb : Measurable b) :
+    (∫ z : α × ℝ, Real.cos (a z.1 + z.2) * Real.cos (b z.1 + z.2)
+      ∂μ.prod fullPeriodUniformMeasure) =
+      ∫ u, Real.cos (a u - b u) / 2 ∂μ := by
+  let f : α × ℝ → ℝ := fun z =>
+    Real.cos (a z.1 + z.2) * Real.cos (b z.1 + z.2)
+  have hf_meas : Measurable f := by
+    dsimp [f]
+    fun_prop
+  have hf_integrable : Integrable f (μ.prod fullPeriodUniformMeasure) := by
+    apply Integrable.of_bound hf_meas.aestronglyMeasurable 1
+    filter_upwards with z
+    rw [Real.norm_eq_abs, abs_mul]
+    calc
+      |Real.cos (a z.1 + z.2)| * |Real.cos (b z.1 + z.2)| ≤
+          1 * |Real.cos (b z.1 + z.2)| :=
+        mul_le_mul_of_nonneg_right (Real.abs_cos_le_one _) (abs_nonneg _)
+      _ ≤ 1 * 1 :=
+        mul_le_mul_of_nonneg_left (Real.abs_cos_le_one _) (by norm_num)
+      _ = 1 := by norm_num
+  calc
+    (∫ z : α × ℝ, Real.cos (a z.1 + z.2) * Real.cos (b z.1 + z.2)
+      ∂μ.prod fullPeriodUniformMeasure) =
+        ∫ u, ∫ φ, f (u, φ) ∂fullPeriodUniformMeasure ∂μ := by
+          exact integral_prod f hf_integrable
+    _ = ∫ u, Real.cos (a u - b u) / 2 ∂μ := by
+      apply integral_congr_ae
+      filter_upwards with u
+      exact integral_cos_add_mul_cos_add_fullPeriodUniformMeasure (a u) (b u)
+
+/-- Sine and cosine products have identical full-period correlation after
+averaging their common phase. -/
+theorem integral_sin_add_mul_sin_add_prod_fullPeriodUniformMeasure_eq_cos
+    {α : Type*} [MeasurableSpace α] (μ : Measure α) [IsFiniteMeasure μ]
+    (a b : α → ℝ) (ha : Measurable a) (hb : Measurable b) :
+    (∫ z : α × ℝ, Real.sin (a z.1 + z.2) * Real.sin (b z.1 + z.2)
+      ∂μ.prod fullPeriodUniformMeasure) =
+      ∫ z : α × ℝ, Real.cos (a z.1 + z.2) * Real.cos (b z.1 + z.2)
+        ∂μ.prod fullPeriodUniformMeasure := by
+  rw [integral_sin_add_mul_sin_add_prod_fullPeriodUniformMeasure μ a b ha hb,
+    integral_cos_add_mul_cos_add_prod_fullPeriodUniformMeasure μ a b ha hb]
+
 end
 
 end MMNNTrain

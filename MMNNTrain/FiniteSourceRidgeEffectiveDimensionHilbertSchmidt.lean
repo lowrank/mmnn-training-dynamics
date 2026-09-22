@@ -1,6 +1,7 @@
 import MMNNTrain.FiniteRankCovarianceRidgeEnergy
 import MMNNTrain.FiniteSourceRidgeEffectiveDimension
 import MMNNTrain.InitializationStrictComplementHilbertSchmidtReduction
+import Mathlib.Analysis.Normed.Lp.PiLp
 
 /-!
 The Hilbert--Schmidt bound for finite-source ridge effective dimension.
@@ -14,6 +15,8 @@ particular reference feature map.
 -/
 
 namespace MMNNTrain
+
+open MeasureTheory
 
 noncomputable section
 
@@ -35,7 +38,7 @@ theorem finiteRankGramResolvent_apply_intertwines_covarianceResolvent
     change T ((ContinuousLinearMap.adjoint T)
       (T (finiteRankGramResolvent T mu hmu x))) +
         mu • T (finiteRankGramResolvent T mu hmu x) = T x
-    rw [← map_add, ← map_smul, hgram]
+    simpa only [map_add, map_smul] using congrArg T hgram
   have hleft : finiteRankCovarianceResolvent T mu hmu
       (finiteRankCovarianceShift T mu (T (finiteRankGramResolvent T mu hmu x))) =
       T (finiteRankGramResolvent T mu hmu x) := by

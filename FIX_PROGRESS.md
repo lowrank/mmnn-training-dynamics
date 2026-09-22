@@ -716,3 +716,14 @@ milestone should be staged.
   build of `InitializationCenteredCovarianceMatrixSecondMoment` passes under
   Lean 4.34.0-rc2 (3726 jobs).  This is finite-rank covariance infrastructure;
   the global event calibration remains open.
+
+## Finite Gram/ridge analytic utilities
+
+- Repaired the finite five-Gram eigenvalue lower bound, source-ridge
+  effective-dimension Hilbert--Schmidt estimate, bounded-interval Sobolev
+  algebra, and conditional phase-product utilities.  These standard finite
+  lemmas now compile against the current Lean 4.34.0-rc2 interfaces.
+- Direct Lean checks pass for all four changed modules, and the scoped Lake
+  build of `FiniteSourceRidgeEffectiveDimensionHilbertSchmidt` passes (3940
+  jobs).  They provide reusable deterministic inputs; no new probability or
+  dynamical claim is made here.

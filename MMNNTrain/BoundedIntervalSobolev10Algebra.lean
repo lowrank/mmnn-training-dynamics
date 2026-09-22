@@ -20,13 +20,16 @@ theorem normalizedIntervalH10JetOfContDiff_zero :
     normalizedIntervalH10JetOfContDiff (0 : ℝ → ℝ) contDiff_const = 0 := by
   apply PiLp.ext
   intro m
+  rw [normalizedIntervalH10JetOfContDiff_apply]
   apply Lp.ext
   unfold normalizedIntervalIteratedDerivL2
   filter_upwards [
-    (normalizedInterval_iteratedDeriv_memLpTwo (0 : ℝ → ℝ) contDiff_const m).coeFn_toLp] with
-      x hzero
+    (normalizedInterval_iteratedDeriv_memLpTwo (0 : ℝ → ℝ) contDiff_const m).coeFn_toLp,
+    Lp.coeFn_zero ℝ 2 normalizedIntervalMeasure] with x hzero hzeroLp
   rw [hzero]
-  simp
+  rw [iteratedDeriv_const_zero]
+  simp only [WithLp.ofLp_zero, Pi.zero_apply]
+  exact hzeroLp.symm
 
 /-- The smooth-core bounded-interval `H^10` norm of zero vanishes. -/
 theorem normalizedIntervalH10Norm_zero :
