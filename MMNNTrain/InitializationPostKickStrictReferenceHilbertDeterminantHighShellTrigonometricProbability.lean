@@ -839,6 +839,56 @@ theorem eventually_diagonalMesh_determinant_and_complement_components_lt_q_div_e
     nlinarith
   exact ⟨N, delta, eta, failureBudget, hdelta, hdet, hcomplement⟩
 
+/-- The measurable row event, determinant ledger, and strict-complement
+budget can be synchronized at one shifted diagonal width. -/
+theorem exists_pos_eventually_diagonalRowDeterminantComplementComponents_lt_q_div_eight
+    (target : RealTrigPolynomial) {q : ℝ} (hq : 0 < q) :
+    ∃ d sigma : ℝ, 0 < d ∧ 0 < sigma ∧
+      sigma ^ 2 ≤ (d / 2500) ^ 5 / 1875 ∧
+      ∀ᶠ t : ℕ in atTop, ∃ N : ℕ, ∃ delta eta failureBudget : ℝ,
+        ((initializationProbabilitySpace (t + 2) (t + 2) :
+          Measure (InitializationCoordinate (t + 2) (t + 2) → ℝ)).map
+          (nonAmplitudeEnvironmentTuple (t + 2) (t + 2))).real
+          (sourceTrigonometricFiveOutputAnalysisRowGramDetEvent (n := t + 2) (r := t + 2)
+            ((d / 2500) ^ 5))ᶜ ≤ q / 8 ∧
+        delta ≤ q / 64 ∧
+        8 * Real.exp (-1 ^ 2 /
+            (2 * ∑ _q : Fin (t + 2), boundedIntervalSubgaussianVariance
+              (-target.outerFeatureMatrixFiberTargetBasisTestGramEntryEnvelope (t + 2))
+              (target.outerFeatureMatrixFiberTargetBasisTestGramEntryEnvelope (t + 2)))) +
+          (((N + 1 : ℕ) : ℝ) ^ 2 *
+            initializationOuterFeatureMatrixFiberGaussianChordRelativeBandReferenceTailRankCharge
+              (t + 2) (t + 2) delta eta +
+            2 * ((t + 2 : ℕ) : ℝ) * ((t + 2 : ℕ) : ℝ) *
+              Real.exp (-(3 * initializationAllHiddenWeightRowEnergyThreshold
+                (t + 2) (t + 2) failureBudget / 2))) < q / 8 ∧
+        2 * delta + logarithmicTailTolerance (t + 2) 1 < q / 8 := by
+  obtain ⟨d, sigma, hd, hsigma, hsigma_sq, hrow⟩ :=
+    exists_pos_eventually_sourceTrigonometricFiveRowGramDetEvent_compl_le_q_div_eight_diagonal_with_sigma
+      target hq
+  have hcomponents := eventually_diagonalMesh_determinant_and_complement_components_lt_q_div_eight
+    target hq
+  have hcomponents_shift : ∀ᶠ t : ℕ in atTop,
+      ∃ N : ℕ, ∃ delta eta failureBudget : ℝ,
+        delta ≤ q / 64 ∧
+        8 * Real.exp (-1 ^ 2 /
+            (2 * ∑ _q : Fin (t + 2), boundedIntervalSubgaussianVariance
+              (-target.outerFeatureMatrixFiberTargetBasisTestGramEntryEnvelope (t + 2))
+              (target.outerFeatureMatrixFiberTargetBasisTestGramEntryEnvelope (t + 2)))) +
+          (((N + 1 : ℕ) : ℝ) ^ 2 *
+            initializationOuterFeatureMatrixFiberGaussianChordRelativeBandReferenceTailRankCharge
+              (t + 2) (t + 2) delta eta +
+            2 * ((t + 2 : ℕ) : ℝ) * ((t + 2 : ℕ) : ℝ) *
+              Real.exp (-(3 * initializationAllHiddenWeightRowEnergyThreshold
+                (t + 2) (t + 2) failureBudget / 2))) < q / 8 ∧
+        2 * delta + logarithmicTailTolerance (t + 2) 1 < q / 8 := by
+    simpa only [Function.comp_apply] using
+      (tendsto_add_atTop_nat 2).eventually hcomponents
+  refine ⟨d, sigma, hd, hsigma, hsigma_sq, ?_⟩
+  filter_upwards [hrow, hcomponents_shift] with t hrow hcomponents
+  rcases hcomponents with ⟨N, delta, eta, failureBudget, hdelta, hdet, hcomplement⟩
+  exact ⟨N, delta, eta, failureBudget, hrow, hdelta, hdet, hcomplement⟩
+
 /-- The trigonometric-five residual-shell tail, full-entry charge, and source
 tail charges give the centered-energy synchronized high-shell probability.
 The projected-high failure is generated internally from the row-Gram tail. -/

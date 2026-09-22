@@ -60,6 +60,15 @@ Date: 2026-09-21
 - Changed-file verification passes under Lean 4.34.0-rc2; the targeted build
   remains green at `4665/4665` jobs.
 
+## Verified row/determinant/complement synchronization (2026-09-22)
+
+- Added `exists_pos_eventually_diagonalRowDeterminantComplementComponents_lt_q_div_eight`.
+- It combines the measurable row-Gram event, the determinant component, and
+  the strict-complement component at the common shifted width `t + 2`, with a
+  single positive determinant floor and compatible `σ`.
+- Changed-file verification passes under Lean 4.34.0-rc2; the targeted build
+  completes at `4665/4665` jobs.
+
 ## Latest verified dependency-tail checkpoint (2026-09-22)
 
 - Repaired and directly verified the tensor-moment bridge in
