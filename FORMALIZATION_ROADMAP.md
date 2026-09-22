@@ -17684,3 +17684,11 @@ perturbation into the projected-high shell/raw determinant intersection
 ledger. This removes another repeated probability-premise interface. The
 remaining entrywise concentration, covariance transport, first-kick, and
 stopped-dynamics estimates are still analytic obligations.
+
+### H10 covariance-tail dependency repair (2026-09-22)
+
+The H10 covariance-rate ledger and its high-shell wrapper now compile under
+the current Lean 4.34.0-rc2 environment.  The repair supplies missing imports,
+explicit dimension arguments, and current `ENNReal` conversion syntax.  This
+removes a build/interface blocker only; the quantitative covariance tail and
+the stopped-dynamics calibration remain explicit analytic inputs.

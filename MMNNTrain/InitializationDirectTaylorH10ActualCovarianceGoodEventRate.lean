@@ -18,8 +18,18 @@ noncomputable section
 
 namespace RealTrigPolynomial
 
-private abbrev directTaylorH10StrictHighTailBound :=
- measure_initializationDirectTaylorH10StrictHighSourceTailEvent_le
+private theorem directTaylorH10StrictHighTailBound
+    {n r M : ℕ} (tau fullRadius complementRadius : ℝ) :
+    (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+        (initializationDirectTaylorH10StrictHighSourceTailEvent n r M tau
+          (fullRadius + complementRadius)) ≤
+      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+        (initializationSourceInitialAmplitudeOutputL2NormTailEvent n r fullRadius) +
+        (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+          (initializationDirectTaylorH10StrictComplementSourceTailEvent
+            n r M tau complementRadius) := by
+  exact measure_initializationDirectTaylorH10StrictHighSourceTailEvent_le
+    (n := n) (r := r) (M := M) tau fullRadius complementRadius
 
 /-- The four-charge direct-Taylor covariance event has a concrete lower
 probability once the Cauchy scale and determinant failure are supplied. -/
@@ -74,22 +84,23 @@ theorem measureReal_initializationDirectTaylorH10ActualCovarianceGoodEvent_lower
       hnodeBudget henergyBudget hbiasBudget houtputBudget houterBudget scaleA tailD htailD hlog
       hscale
   have hdelta_nonneg : 0 ≤ 2 * delta := mul_nonneg (by norm_num) hdelta.le
-  have htail_nonneg : 0 ≤ (Real.log (n : ℝ)) ^ (-tailD) :=
-    Real.rpow_nonneg (le_trans (by norm_num) hlog.le) _
+  have htail_nonneg : 0 ≤ logarithmicTailTolerance n tailD := by
+    unfold logarithmicTailTolerance
+    exact Real.rpow_nonneg (le_trans (by norm_num) hlog.le) _
   have hcomplement : μ.real complementTail ≤ 2 * delta + logarithmicTailTolerance n tailD := by
     change (μ complementTail).toReal ≤ _
     calc
       (μ complementTail).toReal ≤
           (ENNReal.ofReal (2 * delta) + ENNReal.ofReal (logarithmicTailTolerance n tailD)).toReal :=
         (ENNReal.toReal_le_toReal (measure_ne_top _ _)
-          (ENNReal.add_ne_top ENNReal.ofReal_ne_top ENNReal.ofReal_ne_top)).mpr
+          (ENNReal.add_ne_top.mpr ⟨ENNReal.ofReal_ne_top, ENNReal.ofReal_ne_top⟩)).mpr
           (by simpa only [μ, complementTail, complementRadius] using hcomplementENN)
       _ = 2 * delta + logarithmicTailTolerance n tailD := by
         rw [ENNReal.toReal_add ENNReal.ofReal_ne_top ENNReal.ofReal_ne_top,
           ENNReal.toReal_ofReal hdelta_nonneg, ENNReal.toReal_ofReal htail_nonneg]
-        rfl
   have hhighENN :=
-    directTaylorH10StrictHighTailBound tau sourceRadius complementRadius
+    directTaylorH10StrictHighTailBound (n := n) (r := r) (M := M)
+      tau sourceRadius complementRadius
   have hhigh : μ.real highTail ≤
       logarithmicTailTolerance n sourceD + 2 * delta + logarithmicTailTolerance n tailD := by
     change (μ highTail).toReal ≤ _
@@ -97,10 +108,11 @@ theorem measureReal_initializationDirectTaylorH10ActualCovarianceGoodEvent_lower
       (μ highTail).toReal ≤
           (μ sourceTail + μ complementTail).toReal :=
         (ENNReal.toReal_le_toReal (measure_ne_top _ _)
-          (ENNReal.add_ne_top (measure_ne_top _ _) (measure_ne_top _ _))).mpr
+          (ENNReal.add_ne_top.mpr ⟨measure_ne_top _ _, measure_ne_top _ _⟩)).mpr
           (by simpa only [μ, highTail, sourceTail, complementTail, highRadius] using hhighENN)
       _ = μ.real sourceTail + μ.real complementTail := by
         rw [ENNReal.toReal_add (measure_ne_top _ _) (measure_ne_top _ _)]
+        rfl
       _ ≤ logarithmicTailTolerance n sourceD +
           (2 * delta + logarithmicTailTolerance n tailD) := add_le_add hsource hcomplement
       _ = logarithmicTailTolerance n sourceD + 2 * delta + logarithmicTailTolerance n tailD := by

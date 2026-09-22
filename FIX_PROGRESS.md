@@ -2093,3 +2093,17 @@ passes for the changed certificate dependency (`4584/4584`) and root import
   `lake env lean MMNNTrain/InitializationOuterFeatureMatrixFiberDirectTaylorTruncatedReferenceShell.lean`
   and `lake build MMNNTrain.InitializationOuterFeatureMatrixFiberDirectTaylorTruncatedReferenceShell`
   (`4322/4322` jobs).
+
+## Verified H10 covariance-tail dependency repair (2026-09-22)
+
+- Repaired `InitializationDirectTaylorH10ActualCovarianceGoodEventRate.lean`:
+  the strict-high tail adapter now has explicit dimensions, and the
+  `ENNReal` sum/to-real conversions use the current Mathlib interfaces.
+- Repaired `InitializationDirectTaylorH10ActualCovarianceHighShellTail.lean`:
+  all rate/envelope definitions are imported explicitly, shell dimensions are
+  explicit in the measurability premise, and the same finite probability
+  conversions are normalized.
+- Changed-file verification passes under Lean 4.34.0-rc2:
+  direct checks of both edited files and
+  `lake build MMNNTrain.InitializationDirectTaylorH10ActualCovarianceHighShellTail`
+  (`4571/4571` jobs).
