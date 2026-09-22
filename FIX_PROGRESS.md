@@ -2080,3 +2080,16 @@ passes for the changed certificate dependency (`4584/4584`) and root import
   `lake env lean MMNNTrain/InitializationSelectedStoppedRateControls.lean`
   and `lake build MMNNTrain.InitializationSelectedStoppedRateControls`
   (`3035/3035` jobs).
+
+## Verified shell-level deterministic-reference splice (2026-09-22)
+
+- Added `InitializationOuterFeatureMatrixFiberDirectTaylorTruncatedReferenceShell.lean`.
+- The explicit truncated-mean radius and determinant perturbation threshold
+  now feed directly into the projected-high residual-shell/raw-determinant
+  intersection ledger. The shell theorem consumes one named
+  deterministic-reference failure charge instead of a separate mapped-tail
+  premise.
+- Changed-file verification passes under Lean 4.34.0-rc2:
+  `lake env lean MMNNTrain/InitializationOuterFeatureMatrixFiberDirectTaylorTruncatedReferenceShell.lean`
+  and `lake build MMNNTrain.InitializationOuterFeatureMatrixFiberDirectTaylorTruncatedReferenceShell`
+  (`4322/4322` jobs).

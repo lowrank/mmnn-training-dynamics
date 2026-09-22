@@ -17675,3 +17675,12 @@ sample count, lies below the kick size, and satisfies both stopped-rate budget
 inequalities. This is a scalar closure that reduces one repeated schedule
 premise; candidate-ball transport and the analytic event estimates remain
 separate obligations.
+
+### Shell-level deterministic-reference splice (2026-09-22)
+
+`InitializationOuterFeatureMatrixFiberDirectTaylorTruncatedReferenceShell.lean`
+feeds the explicit truncated-mean radius and its six-term determinant
+perturbation into the projected-high shell/raw determinant intersection
+ledger. This removes another repeated probability-premise interface. The
+remaining entrywise concentration, covariance transport, first-kick, and
+stopped-dynamics estimates are still analytic obligations.
