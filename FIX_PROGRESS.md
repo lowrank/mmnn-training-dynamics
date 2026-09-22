@@ -1425,3 +1425,14 @@ passes for the changed certificate dependency (`4584/4584`) and root import
 - Changed-file verification passes under Lean 4.34.0-rc2:
   `lake build MMNNTrain.InitializationEntryMarkovBudgetCalibration`
   (`3941/3941` jobs).
+
+## Verified constructive source-tail budget (2026-09-22)
+
+- Proved that the same width-dependent source exponent spends at most `q / 8`
+  on `logarithmicTailTolerance` once `12 / q ≤ n` and `q ≤ 1`.
+- This turns the entry-radius/source-tail pair into a single explicit scalar
+  schedule.  The remaining charge slots and stopped-dynamics conditions are
+  unchanged.
+- Changed-file verification passes under Lean 4.34.0-rc2:
+  `lake build MMNNTrain.InitializationEntryMarkovBudgetCalibration`
+  (`3941/3941` jobs).

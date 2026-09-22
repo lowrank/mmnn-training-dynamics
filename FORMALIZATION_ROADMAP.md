@@ -17429,3 +17429,12 @@ source-exponent choice rather than a free radius-domination premise.  The
 remaining calibration is the source-tail budget at this width-dependent
 exponent; row-tail, determinant, and stopped-trajectory schedules remain
 independent.  The edited module passes its targeted build (3941 jobs).
+
+### Constructive source-tail budget
+
+The entry module now also proves the explicit bound
+`logarithmicTailTolerance n (initializationEntrySourceExponent n r W q) ≤ q / 8`
+under `q ≤ 1` and `12 / q ≤ n`. Thus the width-aware radius and its
+inverse-log source failure charge are calibrated together; no separate
+existential source exponent is needed for this component. The targeted
+Lean 4.34.0-rc2 build remains green (3941 jobs).
