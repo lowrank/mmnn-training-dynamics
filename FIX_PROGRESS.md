@@ -1072,3 +1072,8 @@ the existing source-tail parameters are calibrated.
   strict-high, and actual/reference-error adapters.
 - Direct Lean verification of the edited module passes; all analytic charges
   remain explicit hypotheses.
+
+The same module now exports a ledger-facing lower bound that consumes the
+full-entry, output-source, strict-complement, and full-Hilbert charges together
+with the existing frozen-complement Gaussian energy tail.  It returns the
+canonical component-event probability in one theorem; no charge is hidden.

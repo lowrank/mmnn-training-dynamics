@@ -17151,3 +17151,9 @@ transfers that bound to the canonical half-ridge component event by
 monotonicity.  The deterministic target, strict-high, and actual/reference
 error adapters are now connected in one finite event layer; quantitative tail
 charges and stopped-trajectory transport remain explicit analytic inputs.
+
+The same module also exports a single ledger-facing lower bound consuming the
+full-entry, output-source, strict-complement, full-Hilbert, and existing
+Gaussian energy charges.  This is the complete finite probability splice for
+the canonical component event; only the quantitative charge calibration and
+stopped-trajectory transport remain outside this layer.

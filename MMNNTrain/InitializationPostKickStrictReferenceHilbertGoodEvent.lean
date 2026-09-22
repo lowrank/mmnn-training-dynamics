@@ -290,6 +290,65 @@ theorem measureReal_initializationPostFirstKickStrictReferenceHalfRidgeComponent
         expansion condition hreference hn B A W H fullRadius complementRadius threshold hA hW htau hz
       exact measure_ne_top _ _
 
+/-- A single ledger-facing theorem collecting the four source/entry charges
+and the existing Gaussian complementary-energy charge. -/
+theorem measureReal_initializationPostFirstKickStrictReferenceHalfRidgeComponentEvent_lower_of_explicit_charges
+    {n r M : ℕ} {target : RealTrigPolynomial} {tau mu : ℝ} {hmu : 0 < mu}
+    {shell : Set (InitializationCoordinate n r → ℝ)} {dimensionBound covarianceError : ℝ}
+    (expansion : ℝ)
+    (condition : InitializationPostFirstKickStrictReferenceCondition
+      target (etaKick n r expansion) M tau mu hmu shell dimensionBound covarianceError)
+    (hreference : condition.referenceFeatureMap =
+      initializationPostFirstKickStrictReferenceCandidateFeatureMap target
+        (etaKick n r expansion))
+    (hn : n ≠ 0) (B A W H fullRadius complementRadius threshold : ℝ)
+    (hA : 0 ≤ A) (hW : 0 ≤ W) (htau : 0 < tau)
+    {entryFailure outputFailure complementFailure hilbertFailure : ℝ}
+    (hentry : 1 - entryFailure ≤
+      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).real
+        (fullEntryEvent n r B A W H))
+    (houtput :
+      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).real
+        (initializationSourceInitialAmplitudeOutputL2NormTailEvent n r fullRadius) ≤
+      outputFailure)
+    (hcomplement :
+      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).real
+        (initializationActualStrictComplementSourceTailEvent n r M tau complementRadius) ≤
+      complementFailure)
+    (hhilbert :
+      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).real
+        (initializationSourceInitialAmplitudeL2HilbertTailEvent n r fullRadius) ≤
+      hilbertFailure) :
+    1 - (entryFailure + outputFailure + complementFailure + hilbertFailure +
+      Real.exp (-((mu / 2) * threshold / 2) + (mu / 2) * (mu / 2)⁻¹ / 3)) ≤
+      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).real
+        (initializationPostFirstKickStrictReferenceHalfRidgeComponentEvent condition
+          B A W H (2 * target.coefficientSum ^ 2) (mu * threshold)
+          ((fullRadius + complementRadius) / tau)
+          (((n : ℝ) * A) * ((r : ℝ) * W *
+            (Real.sqrt (r : ℝ) * |expansion| *
+              (2 * complementRadius *
+                (B + target.coefficientSum +
+                  2 * (fullRadius + complementRadius) + complementRadius)))))) := by
+  have hgood := measureReal_initializationPostKickStrictReferenceGoodEvent_lower
+    B A W H tau fullRadius complementRadius hentry houtput hcomplement
+  have hsource := measureReal_initializationPostKickStrictReferenceHilbertGoodEvent_lower
+    B A W H tau fullRadius complementRadius hgood hhilbert
+  have henergy := measureReal_initializationPostFirstKickStrictReferenceComplementRidgeEnergyEvent_le_exp
+    condition hreference hn (mu / 2) (by linarith) threshold
+  have hcomponent :=
+    measureReal_initializationPostFirstKickStrictReferenceHalfRidgeComponentEvent_lower_of_halfRidgeGoodEvent
+      expansion condition hreference hn B A W H fullRadius complementRadius threshold hA hW htau
+      (energyFailure :=
+        Real.exp (-((mu / 2) * threshold / 2) + (mu / 2) * (mu / 2)⁻¹ / 3))
+      hsource henergy
+  calc
+    1 - (entryFailure + outputFailure + complementFailure + hilbertFailure +
+        Real.exp (-((mu / 2) * threshold / 2) + (mu / 2) * (mu / 2)⁻¹ / 3)) =
+        1 - ((entryFailure + outputFailure + complementFailure + hilbertFailure) +
+          Real.exp (-((mu / 2) * threshold / 2) + (mu / 2) * (mu / 2)⁻¹ / 3)) := by ring
+    _ ≤ _ := hcomponent
+
 end
 
 end MMNNTrain
