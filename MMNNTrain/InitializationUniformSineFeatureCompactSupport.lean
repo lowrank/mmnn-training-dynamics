@@ -32,17 +32,18 @@ theorem dense_uniformSineFeatureCompactInterior :
       exact hy
     · intro hx
       exact ⟨⟨x, ⟨hx.1.le, hx.2.le⟩⟩, hx, rfl⟩]
-  simpa only [closure_Ioo (by norm_num : (-1 : ℝ) ≠ 1)]
+  rw [closure_Ioo (by norm_num : (-1 : ℝ) ≠ 1)]
 
 /-- The transported normalized source law has positive mass on every
 nonempty relative open subset of the compact interval. -/
 theorem isOpenPosMeasure_uniformSineFeatureCompactMeasure :
     Measure.IsOpenPosMeasure uniformSineFeatureCompactMeasure where
   open_pos U hU hUne := by
-    obtain ⟨y, hyInterior, hyU⟩ :=
+    obtain ⟨y, hyU, hyInterior⟩ :=
       dense_uniformSineFeatureCompactInterior.inter_open_nonempty U hU hUne
     obtain ⟨V, hV, rfl⟩ := Topology.IsInducing.subtypeVal.isOpen_iff.mp hU
-    have hyV : (y : ℝ) ∈ V := hyU
+    have hyV : (y : ℝ) ∈ V := by exact hyU
+    change (y : ℝ) ∈ Set.Ioo (-1 : ℝ) 1 at hyInterior
     have hVinterior_pos : 0 < volume (V ∩ Set.Ioo (-1 : ℝ) 1) :=
       (hV.inter isOpen_Ioo).measure_pos volume ⟨y, hyV, hyInterior⟩
     have hvolume : volume (V ∩ Set.Icc (-1 : ℝ) 1) ≠ 0 := by
@@ -52,8 +53,10 @@ theorem isOpenPosMeasure_uniformSineFeatureCompactMeasure :
     rw [uniformSineFeatureCompactMeasure,
       (MeasurableEmbedding.subtype_coe measurableSet_Icc).comap_apply,
       Subtype.image_preimage_coe, normalizedIntervalMeasure, Measure.smul_apply,
-      Measure.restrict_apply (hV.inter isClosed_Icc).measurableSet]
-    refine ENNReal.mul_ne_zero (by norm_num) ?_
+      Measure.restrict_apply (isClosed_Icc.measurableSet.inter hV.measurableSet)]
+    simp only [smul_eq_mul]
+    rw [show Set.Icc (-1 : ℝ) 1 ∩ V = V ∩ Set.Icc (-1 : ℝ) 1 by ac_rfl]
+    apply mul_ne_zero (by norm_num)
     simpa only [inter_assoc, inter_self] using hvolume
 
 end

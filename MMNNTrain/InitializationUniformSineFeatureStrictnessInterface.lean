@@ -28,6 +28,12 @@ theorem uniformSineFeatureCompactDensity_eq_zero_of_coordinate_powers
       uniformSineFeatureCompactFunctional h
         (uniformSineFeatureBoxCoordinateUnitInterval ^ m) = 0) :
     h = 0 := by
+  let _ : IsFiniteMeasure normalizedIntervalMeasure := ⟨by
+    rw [normalizedIntervalMeasure_univ]
+    norm_num⟩
+  let _ : IsFiniteMeasure uniformSineFeatureCompactMeasure := by
+    dsimp only [uniformSineFeatureCompactMeasure]
+    infer_instance
   have hfunctional : uniformSineFeatureCompactFunctional h h = 0 :=
     uniformSineFeatureCompactFunctional_apply_eq_zero_of_coordinate_powers h h hpow
   have hsquare_zero : ∫ x, h x * h x ∂uniformSineFeatureCompactMeasure = 0 := by
@@ -41,7 +47,8 @@ theorem uniformSineFeatureCompactDensity_eq_zero_of_coordinate_powers
     exact hzero y
   have hsquare_integrable :
       Integrable (fun y ↦ h y * h y) uniformSineFeatureCompactMeasure := by
-    exact (ContinuousMap.mkOfCompact (h * h)).integrable uniformSineFeatureCompactMeasure
+    exact (BoundedContinuousFunction.mkOfCompact (h * h)).integrable
+      uniformSineFeatureCompactMeasure
   have hsquare_pos : 0 < ∫ y, h y * h y ∂uniformSineFeatureCompactMeasure := by
     apply integral_pos_of_integrable_nonneg_nonzero
       (h.continuous.mul h.continuous) hsquare_integrable

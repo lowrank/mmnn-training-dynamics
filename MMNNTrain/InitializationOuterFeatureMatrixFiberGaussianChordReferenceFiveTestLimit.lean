@@ -72,8 +72,9 @@ theorem tendsto_diagonalGaussianChordReferenceFiveTestMatrix_apply
       (trigonometricFiveTest i p.1)).mul_const (trigonometricFiveTest j p.2)
   have hintegral : Tendsto (fun t : ℕ ↦ ∫ p, F t p ∂ν.prod ν) atTop
       (𝓝 (∫ p, f p ∂ν.prod ν)) := by
-    apply tendsto_integral_of_dominated_convergence 2 hmeas hDint
-    · exact Eventually.of_forall fun t p ↦ hbound t p
+    apply tendsto_integral_of_dominated_convergence (fun _ ↦ (2 : ℝ)) hmeas hDint
+    · intro t
+      exact Eventually.of_forall fun p ↦ hbound t p
     · exact Eventually.of_forall hlim
   simpa only [initializationOuterFeatureMatrixFiberGaussianChordReferenceFiveTestMatrix,
     diagonalGaussianChordReferenceFiveTestMatrixLimit, F, f, ν] using hintegral
@@ -84,9 +85,9 @@ theorem tendsto_diagonalGaussianChordReferenceFiveTestMatrix :
     Tendsto (fun t : ℕ ↦
       initializationOuterFeatureMatrixFiberGaussianChordReferenceFiveTestMatrix t t)
       atTop (𝓝 diagonalGaussianChordReferenceFiveTestMatrixLimit) := by
-  rw [tendsto_pi_nhds]
+  apply tendsto_pi_nhds.2
   intro i
-  rw [tendsto_pi_nhds]
+  apply tendsto_pi_nhds.2
   intro j
   exact tendsto_diagonalGaussianChordReferenceFiveTestMatrix_apply i j
 
@@ -96,8 +97,16 @@ theorem tendsto_diagonalGaussianChordReferenceFiveTestMatrix_det :
     Tendsto (fun t : ℕ ↦
       (initializationOuterFeatureMatrixFiberGaussianChordReferenceFiveTestMatrix t t).det)
       atTop (𝓝 diagonalGaussianChordReferenceFiveTestMatrixLimit.det) := by
-  exact (continuous_id.matrix_det.tendsto _).comp
-    tendsto_diagonalGaussianChordReferenceFiveTestMatrix
+  have hdet : Continuous
+      (fun M : Matrix (Fin 5) (Fin 5) ℝ ↦ M.det) :=
+    Continuous.matrix_det continuous_id
+  have hdet_at : Tendsto
+      (fun M : Matrix (Fin 5) (Fin 5) ℝ ↦ M.det)
+      (𝓝 diagonalGaussianChordReferenceFiveTestMatrixLimit)
+      (𝓝 diagonalGaussianChordReferenceFiveTestMatrixLimit.det) :=
+    hdet.tendsto diagonalGaussianChordReferenceFiveTestMatrixLimit
+  apply hdet_at.comp
+  exact tendsto_diagonalGaussianChordReferenceFiveTestMatrix
 
 /-- Any strict lower bound for the limit determinant is eventually a lower
 bound for the literal diagonal normalized five-test determinant. -/

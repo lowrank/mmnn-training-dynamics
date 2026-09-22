@@ -41,7 +41,8 @@ private theorem integrable_uniformSineFeatureNormSq_integrand (x : ℝ) :
   refine Integrable.of_bound hmeas.aestronglyMeasurable 1 ?_
   filter_upwards with u
   rw [Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _), ← sq_abs]
-  exact (sq_le_sq₀ (abs_nonneg _) (by norm_num)).mpr (Real.abs_sin_le_one _)
+  simpa only [one_pow] using
+    (sq_le_sq₀ (abs_nonneg _) (by norm_num)).mpr (Real.abs_sin_le_one _)
 
 private theorem integrable_uniformSineFeatureInner_integrand (x y : ℝ) :
     Integrable (fun u : Fin 2 → ℝ ↦
@@ -86,8 +87,14 @@ theorem uniformSineChordSqMean_eq_normSq_add_normSq_sub_two_inner (x y : ℝ) :
           ring
     _ = (∫ u, fx u ^ 2 ∂μ) + (∫ u, fy u ^ 2 ∂μ) -
           2 * (∫ u, fx u * fy u ∂μ) := by
-            rw [integral_sub (hxx.add hyy) (hxy.const_mul 2), integral_add,
-              integral_const_mul]
+            calc
+              _ = (∫ u, fx u ^ 2 + fy u ^ 2 ∂μ) -
+                    ∫ u, 2 * (fx u * fy u) ∂μ := by
+                      simpa only [Pi.add_apply, Pi.mul_apply] using
+                        (integral_sub (hxx.add hyy) (hxy.const_mul 2))
+              _ = (∫ u, fx u ^ 2 ∂μ) + (∫ u, fy u ^ 2 ∂μ) -
+                    2 * (∫ u, fx u * fy u ∂μ) := by
+                      rw [integral_add hxx hyy, integral_const_mul]
     _ = uniformSineFeatureNormSq x + uniformSineFeatureNormSq y -
           2 * uniformSineFeatureInner x y := by
             rfl

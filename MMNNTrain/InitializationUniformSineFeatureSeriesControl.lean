@@ -1,5 +1,6 @@
 import MMNNTrain.InitializationUniformSineFeatureWeightContinuity
 import Mathlib.Topology.Algebra.InfiniteSum.TsumUniformlyOn
+import Mathlib.Analysis.SpecialFunctions.Exponential
 
 /-!
 Uniform control of the exponential series in the sine-feature kernel.
@@ -63,35 +64,37 @@ theorem continuous_uniformSineFeatureInner :
 
 /-- The `m`-th scalar term in the radial-free Gaussian sine-feature expansion. -/
 def uniformSineFeatureExponentialTerm (m : ℕ) (x y : ℝ) : ℝ :=
-  (uniformSineFeatureInner x y / 9) ^ m / m!
+  (uniformSineFeatureInner x y / 9) ^ m / (Nat.factorial m : ℝ)
 
 /-- Each scalar exponential-series term is continuous jointly in the two source points. -/
 theorem continuous_uniformSineFeatureExponentialTerm (m : ℕ) :
     Continuous (fun p : ℝ × ℝ ↦ uniformSineFeatureExponentialTerm m p.1 p.2) := by
   unfold uniformSineFeatureExponentialTerm
-  exact ((continuous_uniformSineFeatureInner.div_const 9).pow m).div_const _
+  exact ((continuous_uniformSineFeatureInner.div_const 9).pow m).div_const
+    (Nat.factorial m : ℝ)
 
 /-- Each term is controlled by the factorial majorant at the fixed argument `1 / 9`. -/
 theorem norm_uniformSineFeatureExponentialTerm_le (m : ℕ) (x y : ℝ) :
-    ‖uniformSineFeatureExponentialTerm m x y‖ ≤ (1 / 9 : ℝ) ^ m / m! := by
+    ‖uniformSineFeatureExponentialTerm m x y‖ ≤
+      (1 / 9 : ℝ) ^ m / (Nat.factorial m : ℝ) := by
   have hratio : |uniformSineFeatureInner x y / 9| ≤ (1 / 9 : ℝ) := by
     rw [abs_div, abs_of_pos (by norm_num : (0 : ℝ) < 9)]
-    exact (div_le_div_iff₀ (by norm_num : (0 : ℝ) < 9)).mpr
-      (abs_uniformSineFeatureInner_le_one x y)
+    gcongr
+    exact abs_uniformSineFeatureInner_le_one x y
   calc
     ‖uniformSineFeatureExponentialTerm m x y‖ =
-        |uniformSineFeatureInner x y / 9| ^ m / m! := by
-      simp only [uniformSineFeatureExponentialTerm, Real.norm_eq_abs, abs_div, abs_pow,
-        abs_of_nonneg (Nat.cast_nonneg _)]
-    _ ≤ (1 / 9 : ℝ) ^ m / m! := by
+        |uniformSineFeatureInner x y / 9| ^ m / (Nat.factorial m : ℝ) := by
+      simp only [uniformSineFeatureExponentialTerm, Real.norm_eq_abs, abs_div, abs_pow]
+      rw [abs_of_nonneg (by positivity : (0 : ℝ) ≤ (Nat.factorial m : ℝ))]
+    _ ≤ (1 / 9 : ℝ) ^ m / (Nat.factorial m : ℝ) := by
       gcongr
-      exact pow_le_pow_left₀ (abs_nonneg _) hratio _
 
 /-- The exponential series equals the radial-free sine-feature factor pointwise. -/
 theorem uniformSineFeatureExponentialTerm_hasSum (x y : ℝ) :
     HasSum (fun m ↦ uniformSineFeatureExponentialTerm m x y)
       (Real.exp (uniformSineFeatureInner x y / 9)) := by
-  exact NormedSpace.expSeries_div_hasSum_exp (uniformSineFeatureInner x y / 9)
+  simpa only [uniformSineFeatureExponentialTerm, Real.exp_eq_exp_ℝ] using
+    (NormedSpace.expSeries_div_hasSum_exp (uniformSineFeatureInner x y / 9))
 
 /-- The radial-free exponential series converges uniformly on all source pairs. -/
 theorem hasSumUniformlyOn_uniformSineFeatureExponentialTerm :
@@ -100,9 +103,9 @@ theorem hasSumUniformlyOn_uniformSineFeatureExponentialTerm :
   have huniform := HasSumUniformlyOn.of_norm_le_summable
     (Real.summable_pow_div_factorial (1 / 9 : ℝ))
     (s := Set.univ)
-    (fun m p _ ↦ norm_uniformSineFeatureExponentialTerm_le m p.1 p.2)
-  convert huniform using 1
-  ext p
+    (fun m (p : ℝ × ℝ) _ ↦ norm_uniformSineFeatureExponentialTerm_le m p.1 p.2)
+  apply huniform.congr_right
+  intro p hp
   exact (uniformSineFeatureExponentialTerm_hasSum p.1 p.2).tsum_eq
 
 end

@@ -65,7 +65,7 @@ theorem abs_uniformSineFeatureTrigonometricFiveDensity_le_bound
     uniformSineFeatureGaussianWeight x * |∑ i, a i * trigonometricFiveTest i x| ≤
         1 * uniformSineFeatureTrigonometricFiveDensityBound a :=
       mul_le_mul (uniformSineFeatureGaussianWeight_le_one x) hsum (abs_nonneg _)
-        (uniformSineFeatureTrigonometricFiveDensityBound_nonneg a)
+        (by norm_num)
     _ = uniformSineFeatureTrigonometricFiveDensityBound a := one_mul _
 
 /-- The compact continuous density induced by a five-test coefficient vector. -/
@@ -88,12 +88,15 @@ theorem uniformSineFeatureCompactFunctional_trigonometricFiveDensity_coordinate_
       uniformSineFeatureBoxCoordinate x ^ m ∂uniformSineFeatureCompactMeasure) = _
   calc
     (∫ x : Set.Icc (-1 : ℝ) 1,
-      uniformSineFeatureTrigonometricFiveDensity a x *
+        uniformSineFeatureTrigonometricFiveDensity a x *
         uniformSineFeatureBoxCoordinate x ^ m ∂uniformSineFeatureCompactMeasure) =
         ∫ x in Set.Icc (-1 : ℝ) 1,
-          uniformSineFeatureTrigonometricFiveDensity a x *
+            uniformSineFeatureTrigonometricFiveDensity a x *
             uniformSineFeatureBoxCoordinate x ^ m ∂normalizedIntervalMeasure := by
-          exact integral_subtype_comap measurableSet_Icc _
+          exact integral_subtype_comap (μ := normalizedIntervalMeasure)
+            measurableSet_Icc
+            (fun x : ℝ ↦ uniformSineFeatureTrigonometricFiveDensity a x *
+              uniformSineFeatureBoxCoordinate x ^ m)
     _ = ∫ x, uniformSineFeatureTrigonometricFiveDensity a x *
           uniformSineFeatureBoxCoordinate x ^ m ∂normalizedIntervalMeasure := by
           rw [Measure.restrict_eq_self_of_ae_mem]
@@ -130,6 +133,7 @@ theorem uniformSineFeatureCompactTrigonometricFiveDensity_ne_zero
       ∑ i, a i * trigonometricFiveTest i x = 0 := by
     have hcompact : uniformSineFeatureCompactTrigonometricFiveDensity a ⟨x, hx⟩ = 0 := by
       rw [hdensity]
+      change (0 : ℝ) = 0
       rfl
     change uniformSineFeatureGaussianWeight x *
       (∑ i, a i * trigonometricFiveTest i x) = 0 at hcompact
@@ -145,6 +149,8 @@ theorem uniformSineFeatureCompactTrigonometricFiveDensity_ne_zero
         exact Measure.ae_smul_measure (ae_restrict_mem measurableSet_Icc) (1 / 2 : ENNReal)]
       with x hx
     rw [hsum_on_interval x hx, zero_mul]
+    change (0 : ℝ) = 0
+    rfl
   have hcoefficient (j : Fin 5) : a j = 0 := by
     have hintegrable (i : Fin 5) : Integrable (fun x : ℝ ↦
         a i * (trigonometricFiveTest i x * trigonometricFiveTest j x))
@@ -166,6 +172,9 @@ theorem uniformSineFeatureCompactTrigonometricFiveDensity_ne_zero
               apply integral_congr_ae
               filter_upwards with x
               rw [Finset.sum_mul]
+              apply Finset.sum_congr rfl
+              intro i _
+              ring
         _ = ∑ i, ∫ x, a i * (trigonometricFiveTest i x * trigonometricFiveTest j x)
               ∂normalizedIntervalMeasure :=
           integral_finsetSum Finset.univ fun i _ ↦ hintegrable i
@@ -175,8 +184,7 @@ theorem uniformSineFeatureCompactTrigonometricFiveDensity_ne_zero
           intro i _
           rw [integral_const_mul]
         _ = a j := by simp [integral_trigonometricFiveTest_mul]
-    rw [hrewrite] at hprojection
-    exact hprojection j
+    simpa only [hrewrite] using hprojection j
   apply ha
   funext j
   exact hcoefficient j

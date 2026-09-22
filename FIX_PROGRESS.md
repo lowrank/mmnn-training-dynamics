@@ -2,6 +2,27 @@
 
 Date: 2026-09-21
 
+## Latest verified dependency-tail checkpoint (2026-09-22)
+
+- Repaired and directly verified the tensor-moment bridge in
+  `InitializationUniformSineFeatureTensorMoment.lean`, including explicit
+  finite-measure instances, bounded product integrability, Fubini
+  factorization, factorial-series normalization, and the square-integrability
+  consequences.
+- Repaired and directly verified `InitializationUniformSineFeatureTensorCoordinate.lean`
+  and `InitializationUniformSineFeatureCompactMomentTransport.lean`.
+- Repaired and directly verified
+  `InitializationUniformSineFeatureTrigonometricFiveDensity.lean`, including
+  its finite envelope, compact transport, and five-test orthogonality route.
+- The dependency replay reached **4266/4268** successfully.  The current
+  next failing target is
+  `InitializationOuterFeatureMatrixFiberGaussianChordReferenceFiveTestLimitStrict`;
+  its remaining issues are a missing/nonnegative kernel lemma, a finite-sum
+  commutation identity, and the final matrix quadratic-form transport.
+- Changed-file verification used only `lake env lean` for the four edited
+  modules above plus the targeted dependency replay; no project-wide build was
+  run.  No `sorry` was introduced in these repaired modules.
+
 ## Completed in this fix
 
 - Repaired the finite-source Gram-ridge measurability bridge in

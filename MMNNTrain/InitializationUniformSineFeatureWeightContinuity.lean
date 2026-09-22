@@ -47,7 +47,8 @@ theorem continuous_uniformSineFeatureNormSq : Continuous uniformSineFeatureNormS
   · intro x
     filter_upwards with u
     rw [Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _), ← sq_abs]
-    exact (sq_le_sq₀ (abs_nonneg _) (by norm_num)).mpr (Real.abs_sin_le_one _)
+    simpa only [one_pow] using
+      (sq_le_sq₀ (abs_nonneg _) (by norm_num)).mpr (Real.abs_sin_le_one _)
   · exact integrable_const _
   · filter_upwards with u
     fun_prop
@@ -115,9 +116,9 @@ theorem abs_uniformSineFeatureTargetDensity_le_bound
   calc
     uniformSineFeatureGaussianWeight x *
         |∑ i, a i * target.centeredTargetL2BasisRepresentative i x| ≤
-        1 * uniformSineFeatureTargetDensityBound target a :=
+      1 * uniformSineFeatureTargetDensityBound target a :=
       mul_le_mul (uniformSineFeatureGaussianWeight_le_one x) hsum (abs_nonneg _)
-        (uniformSineFeatureTargetDensityBound_nonneg target a)
+        (by norm_num)
     _ = uniformSineFeatureTargetDensityBound target a := one_mul _
 
 /-- The radial factor restricted to the compact training interval. -/

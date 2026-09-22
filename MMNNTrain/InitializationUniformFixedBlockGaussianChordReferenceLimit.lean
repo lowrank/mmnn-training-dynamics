@@ -30,9 +30,11 @@ theorem tendsto_diagonalGaussianChordReferenceKernel_sub_profileMean_zero
       atTop (𝓝 0) := by
   apply Metric.tendsto_atTop.2
   intro epsilon hepsilon
-  filter_upwards [eventually_forall_abs_diagonalGaussianChordReferenceKernel_sub_profileMean_lt
-    hepsilon] with t ht
-  simpa only [Real.dist_eq, sub_zero] using ht x y
+  rcases eventually_atTop.1
+      (eventually_forall_abs_diagonalGaussianChordReferenceKernel_sub_profileMean_lt
+        hepsilon) with ⟨N, hN⟩
+  refine ⟨N, fun t ht => ?_⟩
+  simpa only [Real.dist_eq, sub_zero] using hN t ht x y
 
 /-- The actual deterministic diagonal Gaussian-chord reference kernel has the
 explicit pointwise limiting kernel. -/
@@ -45,15 +47,16 @@ theorem tendsto_diagonalGaussianChordReferenceKernel
     x y
   have herror := tendsto_diagonalGaussianChordReferenceKernel_sub_profileMean_zero x y
   have hsum := hfactor.add herror
-  rw [show (fun t : ℕ ↦
+  have hrewrite : (fun t : ℕ ↦
       initializationOuterFeatureMatrixFiberGaussianChordReferenceKernel t t x y) =
       fun t ↦ initializationUniformFixedBlockGaussianChordProfileFactor t t
           (initializationUniformFixedBlockHiddenChordProfileMean t t x y) +
-        (initializationOuterFeatureMatrixFiberGaussianChordReferenceKernel t t x y -
-          initializationUniformFixedBlockGaussianChordProfileFactor t t
-            (initializationUniformFixedBlockHiddenChordProfileMean t t x y)) by
+          (initializationOuterFeatureMatrixFiberGaussianChordReferenceKernel t t x y -
+            initializationUniformFixedBlockGaussianChordProfileFactor t t
+            (initializationUniformFixedBlockHiddenChordProfileMean t t x y)) := by
         funext t
-        ring] at hsum
+        ring
+  rw [← hrewrite] at hsum
   simpa only [diagonalGaussianChordReferenceLimitKernel, add_zero] using hsum
 
 end

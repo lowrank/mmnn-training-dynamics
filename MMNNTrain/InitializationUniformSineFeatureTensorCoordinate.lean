@@ -44,7 +44,9 @@ theorem abs_uniformSineFeatureCoordinateTensorIndicator_le_one
   · intro q _
     by_cases hq : u q ∈ uniformSineFeatureCoordinateBox
     · simp only [Set.indicator_of_mem hq, abs_one]
+      norm_num
     · simp only [Set.indicator_of_notMem hq, abs_zero]
+      norm_num
 
 /-- Each power of the compact separating coordinate is the tensor integral
 against the finite box indicator. -/
@@ -111,15 +113,21 @@ theorem integral_mul_uniformSineFeatureBoxCoordinate_pow_eq_zero_of_tensorMoment
     infer_instance
   have hFmeas : Measurable F := by
     dsimp only [F]
+    have htensor : Measurable (fun q : ℝ × (Fin m → Fin 2 → ℝ) ↦
+        uniformSineFeatureTensorProduct m q.2 q.1) := by
+      simpa only [Function.comp_def] using
+        (continuous_uniformSineFeatureTensorProduct m).measurable.comp
+          (measurable_snd.prodMk measurable_fst)
     exact
       ((hh.comp measurable_fst).mul
         ((measurable_uniformSineFeatureCoordinateTensorIndicator m).comp measurable_snd)).mul
-        ((continuous_uniformSineFeatureTensorProduct m).measurable.comp
-          (measurable_snd.prodMk measurable_fst))
+        htensor
   have hFint : Integrable F (ν.prod μ) := by
     refine Integrable.of_bound hFmeas.aestronglyMeasurable B ?_
     filter_upwards with q
-    rw [Real.norm_eq_abs, F, abs_mul, abs_mul]
+    rw [Real.norm_eq_abs]
+    dsimp only [F]
+    rw [abs_mul, abs_mul]
     calc
       |h q.1| * |uniformSineFeatureCoordinateTensorIndicator m q.2| *
           |uniformSineFeatureTensorProduct m q.2 q.1| ≤ (B * 1) * 1 := by
@@ -168,7 +176,7 @@ theorem integral_mul_uniformSineFeatureBoxCoordinate_pow_eq_zero_of_tensorMoment
         _ = uniformSineFeatureCoordinateTensorIndicator m u *
               uniformSineFeatureTensorMoment h m u := by
                 rfl
-        _ = 0 := by rw [hu, mul_zero]
+        _ = 0 := by simp only [hu, Pi.zero_apply, mul_zero]
 
 /-- If the bounded exponential sine-feature kernel form vanishes, all powers
 of the compact separating coordinate have zero moment against the density. -/

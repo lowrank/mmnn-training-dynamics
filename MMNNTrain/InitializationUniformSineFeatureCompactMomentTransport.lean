@@ -40,7 +40,10 @@ theorem uniformSineFeatureCompactFunctional_targetDensity_coordinate_pow_eq_inte
         ∫ x in Set.Icc (-1 : ℝ) 1,
           uniformSineFeatureTargetDensity target a x *
             uniformSineFeatureBoxCoordinate x ^ m ∂normalizedIntervalMeasure := by
-              exact integral_subtype_comap measurableSet_Icc _
+              exact integral_subtype_comap (μ := normalizedIntervalMeasure)
+                measurableSet_Icc
+                (fun x : ℝ ↦ uniformSineFeatureTargetDensity target a x *
+                  uniformSineFeatureBoxCoordinate x ^ m)
     _ = ∫ x, uniformSineFeatureTargetDensity target a x *
           uniformSineFeatureBoxCoordinate x ^ m ∂normalizedIntervalMeasure := by
           rw [Measure.restrict_eq_self_of_ae_mem ae_mem_uniformSineFeatureTrainingInterval]

@@ -2,6 +2,17 @@
 
 ## Scope and source boundary
 
+### Current fix status (2026-09-22)
+
+The analytic tail repair has now compiled through 4266 of 4268 jobs in the
+targeted dependency replay.  The tensor-moment/Fubini bridge, compact
+coordinate transport, and five-test density module are verified under Lean
+4.34.0-rc2.  The next gap is
+`InitializationOuterFeatureMatrixFiberGaussianChordReferenceFiveTestLimitStrict`;
+it is a local kernel-positivity/matrix-rewrite issue, not evidence that the
+global main theorem is complete.  The final theorem remains separated from
+the still-conditional analytic event and stopped-dynamics interfaces.
+
 This project targets Theorem `thm: main` (``Finite-width first hitting'')
 in [MMNN_GD.tex](MMNN_GD.tex), especially equations `main hitting
 conclusion`, `main geometric conclusion`, and `main explicit horizon`.
