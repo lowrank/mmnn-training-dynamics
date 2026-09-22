@@ -2407,3 +2407,19 @@ passes for the changed certificate dependency (`4584/4584`) and root import
   whole-project build was run.
 - Remaining: construct the grid environment events from finite-width
   triple-kernel concentration and calibrate the summed charges.
+
+## Verified finite triple-kernel objects and dependence audit (2026-09-22)
+
+- Defined the deterministic finite-width four-variable
+  `K_t M_v K_t M_v K_t` five matrix, its expanded limiting counterpart, and
+  the natural `L1` three-kernel-product error.
+- Added the exact fibre-mean comparison interface and determinant-ready
+  entrywise/quadratic perturbation bounds for the adapted analysis Gram.
+- The combined targeted build passed at `4317/4317`; neither module contains
+  `sorry` or `admit`.
+- The audit exposed a necessary probabilistic correction: the empirical
+  cosine-kernel images depend on the same sampled rows used by the sine
+  covariance.  Therefore the existing fixed-test Hoeffding theorem cannot be
+  applied to them directly.  The remaining proof must use direct concentration
+  for the triple statistic (or a mathematically justified decoupling), plus
+  the deterministic identification with the finite triple-kernel matrix.
