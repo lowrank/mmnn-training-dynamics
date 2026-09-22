@@ -17216,3 +17216,17 @@ bound from the two source-tail exclusions.  A two-event real-measure splice
 keeps the source-shell and determinant failure charges visible.  The uniform
 positive determinant/margin calibration and stopped-trajectory transport are
 still genuine analytic inputs.
+
+The Hilbert/determinant module also exports the corresponding first-kick PL
+adapters, including the positive-margin form.  These reuse the checked
+determinant-to-PL conversion while deriving the high-field bound internally
+from the augmented source-tail shell.  The uniform determinant margin,
+relative-residual charge, and later stopped-trajectory transport remain
+explicit.
+
+The next synchronization layer intersects that shell with the direct-Taylor
+high event and excludes the full Hilbert tail.  Its lower-probability theorem
+adds only the Hilbert-tail charge, and its PL/scheduled-tail adapters derive
+the strict-high field estimate from the event itself.  This removes the
+repeated high-field interface at the entry-to-tail handoff; the candidate-ball
+containment and quantitative determinant calibration are still explicit.

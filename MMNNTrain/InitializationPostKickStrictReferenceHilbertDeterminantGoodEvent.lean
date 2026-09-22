@@ -1,5 +1,6 @@
 import MMNNTrain.InitializationPostKickStrictReferenceHilbertGoodEvent
 import MMNNTrain.InitializationPostKickStrictReferenceDeterminantGoodEvent
+import MMNNTrain.InitializationPostKickStrictReferenceDeterminantEntry
 
 /-!
 The target-determinant event synchronized with the augmented strict-reference
@@ -99,6 +100,69 @@ theorem measureReal_initializationPostKickStrictReferenceHilbertDeterminantGoodE
     _ = (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).real
         (initializationPostKickStrictReferenceHilbertDeterminantGoodEvent target n r M
           B A W H tau fullRadius complementRadius d) := by rfl
+
+/-- The Hilbert-augmented determinant event supplies the high-field premise of
+the checked first-kick PL certificate automatically. -/
+theorem initializedMMNNPostEntry_pl_zero_of_hilbertReferenceDetGoodEvent_relativeResidual
+    (target : RealTrigPolynomial) {n r M : ℕ} (hn : n ≠ 0)
+    (B A W H tau expansion fullRadius complementRadius : ℝ) {d : ℝ} (hd : 0 ≤ d)
+    (hW : 0 ≤ W)
+    {z : InitializationCoordinate n r → ℝ}
+    (hz : z ∈ initializationPostKickStrictReferenceHilbertDeterminantGoodEvent target n r M
+      B A W H tau fullRadius complementRadius d)
+    (epsilon nmu etaInfinity : ℝ) (hepsilon_nonneg : 0 ≤ epsilon) (hepsilon : epsilon < 1)
+    (hmargin_nonneg : 0 ≤ initializationPostKickReferenceDeterminantMargin
+      target n r B W fullRadius complementRadius expansion d)
+    (hnmu : nmu ≤ (n : ℝ) *
+      (2 * ((initializationPostKickReferenceDeterminantMargin
+        target n r B W fullRadius complementRadius expansion d) * (1 - epsilon) ^ 2 -
+        2 * epsilon)))
+    (hresidual : HasInitializationPostKickRelativeTargetResidual
+      target n r expansion epsilon z) :
+    nmu * initializedMMNNPostEntryLoss target (etaKick n r expansion) etaInfinity z 0 ≤
+      initializedMMNNPostEntryGradientSq target (etaKick n r expansion) etaInfinity z 0 := by
+  have hparts := mem_initializationPostKickStrictReferenceHilbertGoodEvent
+    B A W H tau fullRadius complementRadius hz.1
+  have hhighFull :
+      ‖sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap
+        (nonAmplitudeEnvironmentTuple n r z)
+        (initializationActualStrictEnvironmentHigh (n := n) (r := r) M tau z).2‖ ≤
+        fullRadius + complementRadius :=
+    (norm_sourceInitialAmplitude_actualStrictHigh_lt_add_of_not_tails
+      tau fullRadius complementRadius z hparts.2.2.1 hparts.2.2.2).le
+  exact initializedMMNNPostEntry_pl_zero_of_referenceDetGoodEvent_relativeResidual
+    target hn B A W H tau expansion fullRadius complementRadius hd hW
+    (⟨hz.1.1, hz.2⟩ :
+      z ∈ initializationPostKickStrictReferenceDeterminantGoodEvent target n r M
+        B A W H tau fullRadius complementRadius d)
+    hhighFull epsilon nmu etaInfinity hepsilon_nonneg hepsilon hmargin_nonneg hnmu hresidual
+
+/-- Positive-margin specialization of the preceding Hilbert-augmented PL
+certificate. -/
+theorem initializedMMNNPostEntry_pl_zero_of_hilbertReferenceDetGoodEvent_relativeResidual_of_margin_pos
+    (target : RealTrigPolynomial) {n r M : ℕ} (hn : n ≠ 0)
+    (B A W H tau expansion fullRadius complementRadius : ℝ) {d : ℝ} (hd : 0 ≤ d)
+    (hW : 0 ≤ W)
+    {z : InitializationCoordinate n r → ℝ}
+    (hz : z ∈ initializationPostKickStrictReferenceHilbertDeterminantGoodEvent target n r M
+      B A W H tau fullRadius complementRadius d)
+    (epsilon etaInfinity : ℝ) (hepsilon_nonneg : 0 ≤ epsilon) (hepsilon : epsilon < 1)
+    (hmargin : 0 < initializationPostKickReferenceDeterminantMargin
+      target n r B W fullRadius complementRadius expansion d)
+    (hresidual : HasInitializationPostKickRelativeTargetResidual
+      target n r expansion epsilon z) :
+    ((n : ℝ) *
+      (2 * ((initializationPostKickReferenceDeterminantMargin
+        target n r B W fullRadius complementRadius expansion d) * (1 - epsilon) ^ 2 -
+        2 * epsilon))) *
+        initializedMMNNPostEntryLoss target (etaKick n r expansion) etaInfinity z 0 ≤
+      initializedMMNNPostEntryGradientSq target (etaKick n r expansion) etaInfinity z 0 := by
+  apply initializedMMNNPostEntry_pl_zero_of_hilbertReferenceDetGoodEvent_relativeResidual
+    target hn B A W H tau expansion fullRadius complementRadius hd hW hz epsilon
+    ((n : ℝ) *
+      (2 * ((initializationPostKickReferenceDeterminantMargin
+        target n r B W fullRadius complementRadius expansion d) * (1 - epsilon) ^ 2 -
+        2 * epsilon))) etaInfinity hepsilon_nonneg hepsilon hmargin.le (by rfl) hresidual
 
 end RealTrigPolynomial
 

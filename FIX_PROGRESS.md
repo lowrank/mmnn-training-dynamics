@@ -1131,3 +1131,23 @@ the exact side condition needed by the ridge-resolvent comparison.
   source-shell and determinant failure charges remain explicit.  This does not
   assert a uniform positive determinant or hide its analytic calibration.
 - The new module is exposed by `MMNNTrain.lean`; direct verification passes.
+
+The same module now exports first-kick PL adapters for the Hilbert/determinant
+event (including the positive-margin specialization).  They derive the
+strict-high field bound from the augmented shell and reuse the existing
+determinant-to-PL theorem, so the entry certificate no longer takes that
+high-field estimate as a separate premise.
+
+## Verified Hilbert/determinant high-shell synchronization
+
+- Added `InitializationPostKickStrictReferenceHilbertDeterminantHighShell.lean`.
+- The new event intersects the existing direct-Taylor high shell with the
+  full Hilbert-tail complement, while retaining the determinant and strict
+  source conditions already present in that shell.
+- Its measure splice charges only the additional Hilbert-tail failure, and its
+  pointwise adapters derive the high-field norm internally.
+- The positive-margin first-kick PL certificate and the scheduled-tail
+  certificate now accept this synchronized event without a separate
+  `hhighFull` premise.  Candidate-ball containment remains the explicit
+  dynamic input.
+- Direct Lean verification passes; root import verification is next.

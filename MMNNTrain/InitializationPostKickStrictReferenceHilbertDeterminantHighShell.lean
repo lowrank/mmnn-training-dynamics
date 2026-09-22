@@ -1,0 +1,212 @@
+import MMNNTrain.InitializationPostKickStrictReferenceHilbertDeterminantGoodEvent
+import MMNNTrain.InitializationPostKickStrictReferenceDeterminantHighShellGoodEvent
+import MMNNTrain.InitializationPostKickStrictReferenceDeterminantHighShellTail
+
+/-!
+The direct-Taylor high shell synchronized with the full Hilbert/determinant
+strict-reference event.  The Hilbert-tail exclusion is kept as a separate
+charge, while the resulting event feeds the existing entry and scheduled-tail
+certificates without a repeated high-field premise.
+-/
+
+namespace MMNNTrain
+
+open MeasureTheory Set
+
+noncomputable section
+
+namespace RealTrigPolynomial
+
+/-- The direct-Taylor high shell with the full Hilbert source tail excluded. -/
+def initializationPostKickStrictReferenceHilbertDeterminantHighShellGoodEvent
+    (target : RealTrigPolynomial) (n r M : ℕ)
+    (B A W H strictTau fullRadius complementRadius : ℝ)
+    (delta sourceTau highRadius amplitudeRadius residualFloor d : ℝ) :
+    Set (InitializationCoordinate n r → ℝ) :=
+  initializationPostKickStrictReferenceDeterminantHighShellGoodEvent target n r M
+    B A W H strictTau fullRadius complementRadius delta sourceTau highRadius amplitudeRadius
+      residualFloor d ∩
+    (initializationSourceInitialAmplitudeL2HilbertTailEvent n r fullRadius)ᶜ
+
+/-- The synchronized event is contained in the previously checked
+Hilbert/determinant event. -/
+theorem mem_initializationPostKickStrictReferenceHilbertDeterminantGoodEvent_of_highShell
+    (target : RealTrigPolynomial) {n r M : ℕ}
+    (B A W H strictTau fullRadius complementRadius : ℝ)
+    (delta sourceTau highRadius amplitudeRadius residualFloor d : ℝ)
+    {z : InitializationCoordinate n r → ℝ}
+    (hz : z ∈ initializationPostKickStrictReferenceHilbertDeterminantHighShellGoodEvent
+      target n r M B A W H strictTau fullRadius complementRadius delta sourceTau highRadius
+        amplitudeRadius residualFloor d) :
+    z ∈ initializationPostKickStrictReferenceHilbertDeterminantGoodEvent target n r M
+      B A W H strictTau fullRadius complementRadius d := by
+  rcases hz with ⟨⟨⟨⟨hhigh, hfull⟩, hcomplement⟩, hdet⟩, hhilbert⟩
+  have hstrict : z ∈ initializationPostKickStrictReferenceGoodEvent n r M B A W H
+      strictTau fullRadius complementRadius :=
+    ⟨⟨hhigh.1, hfull⟩, hcomplement⟩
+  exact ⟨⟨hstrict, hhilbert⟩, hdet⟩
+
+/-- The synchronized event supplies the high-field norm used by the strict
+reference covariance transport. -/
+theorem norm_sourceInitialAmplitude_actualStrictHigh_le_of_hilbertDeterminantHighShellGoodEvent
+    (target : RealTrigPolynomial) {n r M : ℕ}
+    (B A W H strictTau fullRadius complementRadius : ℝ)
+    (delta sourceTau highRadius amplitudeRadius residualFloor d : ℝ)
+    {z : InitializationCoordinate n r → ℝ}
+    (hz : z ∈ initializationPostKickStrictReferenceHilbertDeterminantHighShellGoodEvent
+      target n r M B A W H strictTau fullRadius complementRadius delta sourceTau highRadius
+        amplitudeRadius residualFloor d) :
+    ‖sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap
+        (nonAmplitudeEnvironmentTuple n r z)
+        (initializationActualStrictEnvironmentHigh (n := n) (r := r) M strictTau z).2‖ ≤
+      fullRadius + complementRadius := by
+  have hdet := mem_initializationPostKickStrictReferenceHilbertDeterminantGoodEvent_of_highShell
+    target B A W H strictTau fullRadius complementRadius delta sourceTau highRadius
+      amplitudeRadius residualFloor d hz
+  have hhilbert : z ∈ initializationPostKickStrictReferenceHilbertGoodEvent n r M B A W H
+      strictTau fullRadius complementRadius := hdet.1
+  have hparts := mem_initializationPostKickStrictReferenceHilbertGoodEvent
+    B A W H strictTau fullRadius complementRadius hhilbert
+  exact (norm_sourceInitialAmplitude_actualStrictHigh_lt_add_of_not_tails
+    strictTau fullRadius complementRadius z hparts.2.2.1 hparts.2.2.2).le
+
+/-- The Hilbert/determinant high-shell event loses only the displayed
+Hilbert-tail charge in addition to the direct-Taylor high-shell charges. -/
+theorem measureReal_initializationPostKickStrictReferenceHilbertDeterminantHighShellGoodEvent_lower
+    (target : RealTrigPolynomial) {n r M : ℕ}
+    (B A W H strictTau fullRadius complementRadius : ℝ)
+    (delta sourceTau highRadius amplitudeRadius residualFloor d : ℝ)
+    {highFailure hilbertFailure : ℝ}
+    (hhigh : 1 - highFailure ≤
+      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).real
+        (initializationPostKickStrictReferenceDeterminantHighShellGoodEvent target n r M
+          B A W H strictTau fullRadius complementRadius delta sourceTau highRadius
+            amplitudeRadius residualFloor d))
+    (hhilbert :
+      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).real
+        (initializationSourceInitialAmplitudeL2HilbertTailEvent n r fullRadius) ≤
+      hilbertFailure) :
+    1 - (highFailure + hilbertFailure) ≤
+      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).real
+        (initializationPostKickStrictReferenceHilbertDeterminantHighShellGoodEvent target n r M
+          B A W H strictTau fullRadius complementRadius delta sourceTau highRadius amplitudeRadius
+            residualFloor d) := by
+  have h := measureReal_inter_compl_lower_of_measure_le
+    (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+    (initializationPostKickStrictReferenceDeterminantHighShellGoodEvent target n r M
+      B A W H strictTau fullRadius complementRadius delta sourceTau highRadius amplitudeRadius
+        residualFloor d)
+    (initializationSourceInitialAmplitudeL2HilbertTailEvent n r fullRadius)
+    hhigh hhilbert
+  calc
+    1 - (highFailure + hilbertFailure) = 1 - highFailure - hilbertFailure := by ring
+    _ ≤ (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).real
+        (initializationPostKickStrictReferenceDeterminantHighShellGoodEvent target n r M
+          B A W H strictTau fullRadius complementRadius delta sourceTau highRadius amplitudeRadius
+            residualFloor d ∩
+          (initializationSourceInitialAmplitudeL2HilbertTailEvent n r fullRadius)ᶜ) := by
+      simpa only [initializationPostKickStrictReferenceHilbertDeterminantHighShellGoodEvent] using h
+
+/-- The synchronized event discharges the high-field premise of the
+positive-margin first-kick PL certificate. -/
+theorem initializedMMNNPostEntry_pl_zero_of_hilbertDeterminantHighShellGoodEvent_of_calibration
+    (target : RealTrigPolynomial) {n r M : ℕ} (hn : n ≠ 0)
+    (B A W H strictTau expansion fullRadius complementRadius : ℝ) {d : ℝ} (hd : 0 ≤ d)
+    (delta sourceTau highRadius amplitudeRadius residualFloor beta etaInfinity : ℝ)
+    (hB : 0 ≤ B) (hA : 0 ≤ A) (hW : 0 ≤ W) (hH : 0 ≤ H)
+    (hdelta : 0 < delta) (hsourceTau : 0 < sourceTau)
+    (hbeta : 0 ≤ beta) (hbeta_lt_one : beta < 1)
+    (hetaKick : 0 ≤ etaKick n r expansion)
+    (hhigh_budget : highRadius + (delta + sourceTau) * amplitudeRadius ≤
+      (beta / 2) * residualFloor)
+    (hceiling : B + (n : ℝ) * A + target.coefficientSum ≤ 3 * residualFloor / 2)
+    (hmovement : 12 * fullEntryResidualL2StoppedBallMovementCap n r A W
+      (etaKick n r expansion * Real.sqrt (fullEntryGradientNormSqCap target n r B A W)) ≤
+        beta * residualFloor)
+    (hmargin : 0 < initializationPostKickReferenceDeterminantMargin
+      target n r B W fullRadius complementRadius expansion d)
+    {z : InitializationCoordinate n r → ℝ}
+    (hz : z ∈ initializationPostKickStrictReferenceHilbertDeterminantHighShellGoodEvent
+      target n r M B A W H strictTau fullRadius complementRadius delta sourceTau highRadius
+        amplitudeRadius residualFloor d) :
+    ((n : ℝ) *
+      (2 * (initializationPostKickReferenceDeterminantMargin
+        target n r B W fullRadius complementRadius expansion d * (1 - beta) ^ 2 - 2 * beta))) *
+        initializedMMNNPostEntryLoss target (etaKick n r expansion) etaInfinity z 0 ≤
+      initializedMMNNPostEntryGradientSq target (etaKick n r expansion) etaInfinity z 0 := by
+  exact initializationPostKickStrictReferenceDeterminantHighShellGoodEvent_entry_pl_of_calibration
+    target hn B A W H strictTau expansion fullRadius complementRadius hd
+    delta sourceTau highRadius amplitudeRadius residualFloor beta etaInfinity
+    hB hA hW hH hdelta hsourceTau hbeta hbeta_lt_one hetaKick hhigh_budget hceiling hmovement
+    hmargin hz.1
+    (norm_sourceInitialAmplitude_actualStrictHigh_le_of_hilbertDeterminantHighShellGoodEvent
+      target B A W H strictTau fullRadius complementRadius delta sourceTau highRadius
+        amplitudeRadius residualFloor d hz)
+
+/-- The synchronized event supplies the deterministic scheduled-tail field;
+only the candidate-ball containment remains a dynamic input. -/
+theorem initializationPostKickStrictReferenceHilbertDeterminantHighShellGoodEvent_scheduledTail
+    (target : RealTrigPolynomial) {n r M : ℕ} (hn : n ≠ 0)
+    (B A W H strictTau expansion fullRadius complementRadius : ℝ) {d : ℝ} (hd : 0 ≤ d)
+    (delta sourceTau highRadius amplitudeRadius residualFloor alpha beta radius etaInfinity : ℝ)
+    (hB : 0 ≤ B) (hA : 0 ≤ A) (hW : 0 ≤ W) (hH : 0 ≤ H)
+    (hdelta : 0 < delta) (hsourceTau : 0 < sourceTau)
+    (halpha : 0 ≤ alpha) (hbeta : 0 ≤ beta) (hbeta_lt_one : beta < 1)
+    (hetaInfinity : 0 < etaInfinity) (hetaInfinity_lt_kick : etaInfinity < etaKick n r expansion)
+    (hradius : 0 ≤ radius)
+    (hinitial_budget : highRadius + (delta + sourceTau) * amplitudeRadius ≤
+      alpha * residualFloor)
+    (htransport :
+      alpha * (B + (n : ℝ) * A + target.coefficientSum) +
+          2 * fullEntryResidualL2StoppedBallMovementCap n r A W
+            (etaKick n r expansion * Real.sqrt (fullEntryGradientNormSqCap target n r B A W) +
+              radius) ≤
+        beta * (residualFloor -
+          fullEntryResidualL2StoppedBallMovementCap n r A W
+            (etaKick n r expansion * Real.sqrt (fullEntryGradientNormSqCap target n r B A W) +
+              radius)))
+    (hmargin : 0 ≤ initializationPostKickReferenceDeterminantMargin
+      target n r B W fullRadius complementRadius expansion d)
+    (hcurvature : 0 ≤ initializationPostKickStrictReferenceDeterminantHighShellBallCurvature
+      target n r B A W expansion radius)
+    (hstability : 2 * etaInfinity *
+      initializationPostKickStrictReferenceDeterminantHighShellBallCurvature
+        target n r B A W expansion radius ≤ 1)
+    (hrate : etaInfinity *
+      initializationPostKickStrictReferenceDeterminantHighShellBallPLConstant
+        target n r B W fullRadius complementRadius expansion d beta radius / 2 ≤ 1)
+    (hconstant : 0 ≤
+      initializationPostKickStrictReferenceDeterminantHighShellBallPLConstant
+        target n r B W fullRadius complementRadius expansion d beta radius)
+    {z : InitializationCoordinate n r → ℝ}
+    (hz : z ∈ initializationPostKickStrictReferenceHilbertDeterminantHighShellGoodEvent
+      target n r M B A W H strictTau fullRadius complementRadius delta sourceTau highRadius
+        amplitudeRadius residualFloor d)
+    (hcandidate : ∀ t : ℕ, ∀ s ∈ Set.Icc 0 1,
+      trainableEuclideanDistance
+        ((initializedPopulationGradientRun target (etaKick n r expansion) etaInfinity z).postEntryTrajectory 0)
+        ((initializedPopulationGradientRun target (etaKick n r expansion) etaInfinity z).postEntryCandidateSegment t s) ≤ radius) :
+    ScheduledTrajectoryTailConditions
+      (initializedMMNNPostEntryLoss target (etaKick n r expansion) etaInfinity z)
+      (initializedMMNNPostEntryGradientSq target (etaKick n r expansion) etaInfinity z)
+      (etaKick n r expansion) etaInfinity
+      (initializationPostKickStrictReferenceDeterminantHighShellBallCurvature
+        target n r B A W expansion radius)
+      (initializationPostKickStrictReferenceDeterminantHighShellBallPLConstant
+        target n r B W fullRadius complementRadius expansion d beta radius) := by
+  exact initializationPostKickStrictReferenceDeterminantHighShellGoodEvent_scheduledTail
+    target hn B A W H strictTau expansion fullRadius complementRadius hd
+    delta sourceTau highRadius amplitudeRadius residualFloor alpha beta radius etaInfinity
+    hB hA hW hH hdelta hsourceTau halpha hbeta hbeta_lt_one hetaInfinity
+    hetaInfinity_lt_kick hradius hinitial_budget htransport hmargin hcurvature hstability hrate
+    hconstant hz.1
+    (norm_sourceInitialAmplitude_actualStrictHigh_le_of_hilbertDeterminantHighShellGoodEvent
+      target B A W H strictTau fullRadius complementRadius delta sourceTau highRadius
+        amplitudeRadius residualFloor d hz)
+    hcandidate
+
+end RealTrigPolynomial
+
+end
+
+end MMNNTrain
