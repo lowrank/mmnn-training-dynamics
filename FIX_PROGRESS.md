@@ -1163,3 +1163,16 @@ It also exports `hasInitializationPostKickRelativeTargetResidual_of_`
 `hilbertDeterminantHighShellGoodEvent`.  The direct-Taylor projection shell
 and its movement budget now discharge the post-kick relative residual on the
 synchronized event, removing that residual as a separate pointwise premise.
+
+## Verified synchronized canonical hitting bridge (2026-09-22)
+
+- Added `InitializationPostKickStrictReferenceHilbertDeterminantHighShellCanonicalHitting.lean`.
+- The synchronized Hilbert/determinant high-shell event now feeds the existing
+  canonical finite stopped-prefix hitting theorem directly. Its high-source
+  field norm is derived from the event, so the wrapper has no duplicated
+  `hhighFull` premise.
+- Added the corresponding real-measure monotonicity bridge from a synchronized
+  event lower bound to the actual initialized paper-horizon hitting event.
+- The edited module builds under Lean 4.34.0-rc2 (`4581/4581` jobs, warnings
+  only). The root import is updated; scalar schedules and analytic tail
+  charges remain explicit inputs.

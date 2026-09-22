@@ -17240,3 +17240,14 @@ adds only the Hilbert-tail charge, and its PL/scheduled-tail adapters derive
 the strict-high field estimate from the event itself.  This removes the
 repeated high-field interface at the entry-to-tail handoff; the candidate-ball
 containment and quantitative determinant calibration are still explicit.
+
+### Synchronized canonical hitting handoff
+
+`InitializationPostKickStrictReferenceHilbertDeterminantHighShellCanonicalHitting.lean`
+now wraps the existing finite stopped-prefix canonical hitting theorem at the
+synchronized Hilbert/determinant event. The event supplies the high-source norm
+bound, and a real-measure monotonicity lemma transfers any lower bound for that
+event to the actual initialized paper-horizon hitting event. This is an
+interface reduction only: scalar schedules, analytic tail charges, determinant
+calibration, and the finite stopped-region estimates still need instantiation
+before the theorem is unconditional.
