@@ -2379,3 +2379,17 @@ passes for the changed certificate dependency (`4584/4584`) and root import
 - The targeted build passed at `4100/4100`; no whole-project replay was used.
 - The remaining triple-kernel analytic step is finite-width approximation and
   concentration below this fixed limiting margin.
+
+## Verified explicit fixed-node-to-uniform score ledger (2026-09-22)
+
+- Instantiated the exact-score endpoint net with the existing explicit
+  determinant-event fixed-pair tail at every grid node.
+- Proved the exact norm-square identity needed to convert the Euclidean score
+  sublevel to the fixed-pair sum-of-squares theorem.
+- The resulting bound is the full-entry complement plus `(N+1)^2` times the
+  explicit inflated-radius node charge.
+- This remains a conditional secondary route: its grid-indexed
+  residual-to-coefficient lower comparison and amplitude good-set hypotheses
+  are not supplied here.  The kernel-adapted triple-Gram route is the intended
+  mechanism for replacing those premises.
+- The targeted build passed at `4429/4429`; no whole-project build was run.
