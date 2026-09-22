@@ -1158,3 +1158,8 @@ supplies the determinant failure charge.  The resulting lower bound consumes
 only the direct high-shell, output-tail, strict-complement, and Hilbert-tail
 charges.  A latent parenthesis error in the imported determinant-probability
 ledger was corrected and that dependency now builds cleanly.
+
+It also exports `hasInitializationPostKickRelativeTargetResidual_of_`
+`hilbertDeterminantHighShellGoodEvent`.  The direct-Taylor projection shell
+and its movement budget now discharge the post-kick relative residual on the
+synchronized event, removing that residual as a separate pointwise premise.

@@ -17230,6 +17230,10 @@ the synchronized high-shell event.  This removes the determinant failure as a
 free-standing interface on that route; the remaining inputs are the source
 tail calibrations, Hilbert charge, and finite stopped-trajectory closure.
 
+The synchronized event also discharges the post-kick relative target residual
+from the direct-Taylor projection shell plus the explicit movement budget.  The
+relative-residual premise is therefore no longer independent on this route.
+
 The next synchronization layer intersects that shell with the direct-Taylor
 high event and excludes the full Hilbert tail.  Its lower-probability theorem
 adds only the Hilbert-tail charge, and its PL/scheduled-tail adapters derive

@@ -71,6 +71,35 @@ theorem norm_sourceInitialAmplitude_actualStrictHigh_le_of_hilbertDeterminantHig
   exact (norm_sourceInitialAmplitude_actualStrictHigh_lt_add_of_not_tails
     strictTau fullRadius complementRadius z hparts.2.2.1 hparts.2.2.2).le
 
+/-- The direct-Taylor shell inside the synchronized event supplies the
+post-kick relative target residual after the explicit movement calibration. -/
+theorem hasInitializationPostKickRelativeTargetResidual_of_hilbertDeterminantHighShellGoodEvent
+    (target : RealTrigPolynomial) {n r M : ℕ}
+    (B A W H strictTau expansion fullRadius complementRadius : ℝ) {d : ℝ}
+    (delta sourceTau highRadius amplitudeRadius residualFloor alpha beta etaInfinity : ℝ)
+    (hB : 0 ≤ B) (hA : 0 ≤ A) (hW : 0 ≤ W) (hH : 0 ≤ H) (hn : n ≠ 0)
+    (hdelta : 0 < delta) (hsourceTau : 0 < sourceTau)
+    (halpha : 0 ≤ alpha) (hbeta : 0 ≤ beta)
+    (hetaKick : 0 ≤ etaKick n r expansion)
+    (hinitial_budget : highRadius + (delta + sourceTau) * amplitudeRadius ≤
+      alpha * residualFloor)
+    (htransport :
+      alpha * (B + (n : ℝ) * A + target.coefficientSum) +
+          2 * fullEntryResidualL2StoppedBallMovementCap n r A W
+            (etaKick n r expansion * Real.sqrt (fullEntryGradientNormSqCap target n r B A W)) ≤
+        beta * (residualFloor -
+          fullEntryResidualL2StoppedBallMovementCap n r A W
+            (etaKick n r expansion * Real.sqrt (fullEntryGradientNormSqCap target n r B A W))))
+    {z : InitializationCoordinate n r → ℝ}
+    (hz : z ∈ initializationPostKickStrictReferenceHilbertDeterminantHighShellGoodEvent
+      target n r M B A W H strictTau fullRadius complementRadius delta sourceTau highRadius
+        amplitudeRadius residualFloor d) :
+    HasInitializationPostKickRelativeTargetResidual target n r expansion beta z := by
+  exact fullEntryDirectTaylorHighResidualShell_hasInitializationPostKickRelativeTargetResidual
+    target B A W H delta sourceTau highRadius amplitudeRadius residualFloor alpha beta expansion
+    etaInfinity hB hA hW hH hn hdelta hsourceTau halpha hbeta hetaKick hinitial_budget htransport
+    hz.1.1.1.1
+
 /-- The Hilbert/determinant high-shell event loses only the displayed
 Hilbert-tail charge in addition to the direct-Taylor high-shell charges. -/
 theorem measureReal_initializationPostKickStrictReferenceHilbertDeterminantHighShellGoodEvent_lower
