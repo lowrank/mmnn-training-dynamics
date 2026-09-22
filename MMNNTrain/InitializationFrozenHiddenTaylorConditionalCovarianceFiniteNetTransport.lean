@@ -34,8 +34,12 @@ theorem quadratic_lower_of_normalized_vector_lower
     dsimp only [g]
     rw [smul_smul, mul_inv_cancel₀ (norm_ne_zero_iff.mpr hf), one_smul]
   have hquadratic : inner ℝ (C f) f = ‖f‖ ^ 2 * inner ℝ (C g) g := by
-    rw [hscale, map_smul, real_inner_smul_left, real_inner_smul_right]
-    ring
+    calc
+      inner ℝ (C f) f = inner ℝ (C (‖f‖ • g)) (‖f‖ • g) :=
+        congrArg (fun x : E ↦ inner ℝ (C x) x) hscale
+      _ = ‖f‖ ^ 2 * inner ℝ (C g) g := by
+        rw [map_smul, real_inner_smul_left, real_inner_smul_right]
+        ring
   calc
     kappa * ‖f‖ ^ 2 = ‖f‖ ^ 2 * kappa := by ring
     _ ≤ ‖f‖ ^ 2 * inner ℝ (C g) g :=
@@ -118,7 +122,7 @@ theorem measurableSet_frozenHiddenTaylorConditionalStandardizedCosineCovarianceF
     apply measurable_const.mul
     apply Finset.measurable_sum
     intro k _
-    exact ((measurable_euclideanInitialAmplitude_coordinate k).mul measurable_const).pow 2
+    exact ((measurable_euclideanInitialAmplitude_coordinate k).mul measurable_const).pow_const 2
   unfold frozenHiddenTaylorConditionalStandardizedCosineCovarianceFiniteBadEvent
   apply MeasurableSet.iUnion
   intro i
@@ -137,10 +141,22 @@ theorem preimage_frozenHiddenTaylorConditionalStandardizedCosineCovarianceFinite
         (outerWeightMatrixEnvironmentTuple n r (nonAmplitudeEnvironmentLift n r e))
         (initializationOuterWeightMatrix n r (nonAmplitudeEnvironmentLift n r e)) f threshold := by
   ext z
-  simp [frozenHiddenTaylorConditionalStandardizedCosineCovarianceFiniteBadEvent,
-    frozenHiddenTaylorConditionalStandardizedCosineCovariance,
-    initializationStandardizedOutputAmplitudeEuclideanVector,
-    initializationFrozenHiddenTaylorStandardizedCosineCovarianceFiniteBadEvent]
+  have hcoordinates :
+      EuclideanSpace.equiv (Fin n) ℝ
+        (initializationStandardizedOutputAmplitudeEuclideanVector n r z) =
+      initializationStandardizedOutputAmplitudeVector n r z := rfl
+  simp only [Set.mem_preimage,
+    frozenHiddenTaylorConditionalStandardizedCosineCovarianceFiniteBadEvent,
+    initializationFrozenHiddenTaylorStandardizedCosineCovarianceFiniteBadEvent,
+    Set.mem_iUnion, Set.mem_ofPred_eq]
+  rw [show frozenHiddenTaylorConditionalStandardizedCosineCovariance n r M e
+      (initializationStandardizedOutputAmplitudeEuclideanVector n r z) =
+      outerWeightMatrixEnvironmentFrozenHiddenTaylorStandardizedCosineCovariance n r M
+        (outerWeightMatrixEnvironmentTuple n r (nonAmplitudeEnvironmentLift n r e))
+        (initializationOuterWeightMatrix n r (nonAmplitudeEnvironmentLift n r e))
+        (EuclideanSpace.equiv (Fin n) ℝ
+          (initializationStandardizedOutputAmplitudeEuclideanVector n r z)) by rfl]
+  rw [hcoordinates]
 
 /-- The existing finite-net Chernoff product bound holds in every frozen
 non-amplitude fibre after Euclidean reindexing.  Measurability of the concrete
@@ -225,14 +241,26 @@ theorem preimage_frozenHiddenTaylorConditionalCosineCovarianceNetAmplitudeBadEve
         (initializationOuterWeightMatrix n r (nonAmplitudeEnvironmentLift n r e))
         f threshold B := by
   ext z
-  simp [frozenHiddenTaylorConditionalCosineCovarianceNetAmplitudeBadEvent,
-    frozenHiddenTaylorConditionalStandardizedCosineCovarianceFiniteBadEvent,
-    frozenHiddenTaylorConditionalStandardizedCosineCovariance,
-    initializationStandardizedOutputAmplitudeEuclideanVector,
-    initializationFrozenHiddenTaylorStandardizedCosineCovarianceFiniteBadEvent,
+  have hcoordinates :
+      EuclideanSpace.equiv (Fin n) ℝ
+        (initializationStandardizedOutputAmplitudeEuclideanVector n r z) =
+      initializationStandardizedOutputAmplitudeVector n r z := rfl
+  simp only [Set.mem_preimage,
+    frozenHiddenTaylorConditionalCosineCovarianceNetAmplitudeBadEvent,
     initializationFrozenHiddenTaylorStandardizedCosineCovarianceNetAmplitudeBadEvent,
+    frozenHiddenTaylorConditionalStandardizedCosineCovarianceFiniteBadEvent,
+    initializationFrozenHiddenTaylorStandardizedCosineCovarianceFiniteBadEvent,
     initializationAllStandardizedOutputAmplitudeAbsTailEvent,
-    initializationStandardizedOutputAmplitudeAbsTailEvent]
+    initializationStandardizedOutputAmplitudeAbsTailEvent, Set.mem_union,
+    Set.mem_iUnion, Set.mem_ofPred_eq]
+  rw [show frozenHiddenTaylorConditionalStandardizedCosineCovariance n r M e
+      (initializationStandardizedOutputAmplitudeEuclideanVector n r z) =
+      outerWeightMatrixEnvironmentFrozenHiddenTaylorStandardizedCosineCovariance n r M
+        (outerWeightMatrixEnvironmentTuple n r (nonAmplitudeEnvironmentLift n r e))
+        (initializationOuterWeightMatrix n r (nonAmplitudeEnvironmentLift n r e))
+        (EuclideanSpace.equiv (Fin n) ℝ
+          (initializationStandardizedOutputAmplitudeEuclideanVector n r z)) by rfl]
+  rw [hcoordinates]
 
 /-- The frozen conditional joint bad event has the existing covariance-net
 Chernoff charge plus the literal standardized-coordinate cap charge. -/
@@ -280,8 +308,10 @@ theorem initializationStandardizedOutputAmplitudeEuclideanVector_amplitudeLift
       (nonAmplitudeEnvironmentAmplitudeLift n r e (physicalInitialAmplitudeOfEuclidean xi)) =
         EuclideanSpace.equiv (Fin n) ℝ xi
   rw [initializationStandardizedOutputAmplitudeVector_nonAmplitudeEnvironmentAmplitudeLift]
-  simpa only [Pi.smul_apply] using
-    (euclideanAmplitude_eq_sqrt_physicalInitialAmplitudeOfEuclidean hn xi).symm
+  funext k
+  change Real.sqrt (n : ℝ) * physicalInitialAmplitudeOfEuclidean xi k =
+    EuclideanSpace.equiv (Fin n) ℝ xi k
+  exact congrFun (euclideanAmplitude_eq_sqrt_physicalInitialAmplitudeOfEuclidean hn xi).symm k
 
 /-- Membership in the fibre joint bad event is equivalent to membership in
 the raw joint event after reconstructing the same frozen environment. -/
@@ -326,8 +356,11 @@ theorem conditionalCosineCovariance_quadratic_lower_of_not_mem_netAmplitudeBadEv
   have hcoordinates : initializationStandardizedOutputAmplitudeVector n r z =
       EuclideanSpace.equiv (Fin n) ℝ xi := by
     have h := congrArg (EuclideanSpace.equiv (Fin n) ℝ) hstandardized
-    simpa only [initializationStandardizedOutputAmplitudeEuclideanVector,
-      Equiv.apply_symm_apply] using h
+    change EuclideanSpace.equiv (Fin n) ℝ
+      ((EuclideanSpace.equiv (Fin n) ℝ).symm
+        (initializationStandardizedOutputAmplitudeVector n r z)) =
+      EuclideanSpace.equiv (Fin n) ℝ xi
+    exact h
   have hgoodRaw : z ∉
       initializationFrozenHiddenTaylorStandardizedCosineCovarianceNetAmplitudeBadEvent n r M
         (outerWeightMatrixEnvironmentTuple n r (nonAmplitudeEnvironmentLift n r e))
@@ -371,8 +404,11 @@ theorem conditionalCosineCovariance_quadratic_lower_on_set_of_not_mem_netAmplitu
   have hcoordinates : initializationStandardizedOutputAmplitudeVector n r z =
       EuclideanSpace.equiv (Fin n) ℝ xi := by
     have h := congrArg (EuclideanSpace.equiv (Fin n) ℝ) hstandardized
-    simpa only [initializationStandardizedOutputAmplitudeEuclideanVector,
-      Equiv.apply_symm_apply] using h
+    change EuclideanSpace.equiv (Fin n) ℝ
+      ((EuclideanSpace.equiv (Fin n) ℝ).symm
+        (initializationStandardizedOutputAmplitudeVector n r z)) =
+      EuclideanSpace.equiv (Fin n) ℝ xi
+    exact h
   have hgoodRaw : z ∉
       initializationFrozenHiddenTaylorStandardizedCosineCovarianceNetAmplitudeBadEvent n r M
         (outerWeightMatrixEnvironmentTuple n r (nonAmplitudeEnvironmentLift n r e))

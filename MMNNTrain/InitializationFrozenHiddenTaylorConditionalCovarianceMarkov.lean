@@ -73,12 +73,12 @@ theorem measurable_frozenHiddenTaylorConditionalCenteredCosineCoordinateEnergy
   intro i _
   apply Finset.measurable_sum
   intro j _
-  apply Measurable.pow
+  apply Measurable.pow_const
   apply measurable_const.mul
   apply Finset.measurable_sum
   intro k _
   exact
-    ((((measurable_euclideanInitialAmplitude_coordinate k).pow 2).sub measurable_const).mul
+    ((((measurable_euclideanInitialAmplitude_coordinate k).pow_const 2).sub measurable_const).mul
       measurable_const).mul measurable_const
 
 /-- The coordinate-energy good event in a fixed non-amplitude fibre. -/
@@ -127,7 +127,7 @@ theorem preimage_frozenHiddenTaylorConditionalCenteredCosineCoordinateEnergy_ge
             (outerWeightMatrixEnvironmentTuple n r (nonAmplitudeEnvironmentLift n r e))
             (initializationOuterWeightMatrix n r (nonAmplitudeEnvironmentLift n r e))) z} := by
   ext z
-  simp only [Set.mem_preimage, Set.mem_setOf_eq]
+  simp only [Set.mem_preimage, Set.mem_ofPred_eq]
   rw [frozenHiddenTaylorConditionalCenteredCosineCoordinateEnergy_eq_raw]
 
 /-- The literal frozen coordinate-energy bad event has the dimension-free
@@ -178,8 +178,11 @@ theorem opNorm_frozenHiddenTaylorConditionalCenteredCosineCovariance_le_of_mem_g
   have hcoordinates : initializationStandardizedOutputAmplitudeVector n r z =
       EuclideanSpace.equiv (Fin n) ℝ xi := by
     have h := congrArg (EuclideanSpace.equiv (Fin n) ℝ) hstandardized
-    simpa only [initializationStandardizedOutputAmplitudeEuclideanVector,
-      Equiv.apply_symm_apply] using h
+    change EuclideanSpace.equiv (Fin n) ℝ
+      ((EuclideanSpace.equiv (Fin n) ℝ).symm
+        (initializationStandardizedOutputAmplitudeVector n r z)) =
+      EuclideanSpace.equiv (Fin n) ℝ xi
+    exact h
   have henergy :
       initializationStandardizedOutputAmplitudeCenteredCovarianceMatrixEnergy n r
         (Module.finrank ℝ
@@ -191,6 +194,7 @@ theorem opNorm_frozenHiddenTaylorConditionalCenteredCosineCovariance_le_of_mem_g
           (initializationOuterWeightMatrix n r (nonAmplitudeEnvironmentLift n r e))) z ≤
         radius ^ 2 := by
     rw [← frozenHiddenTaylorConditionalCenteredCosineCoordinateEnergy_eq_raw n r M e z]
+    rw [hstandardized]
     exact hgood
   have hresult := opNorm_frozenCenteredCosineCovariance_le_of_coordinateMatrixEnergy_le
     n r M
@@ -212,7 +216,10 @@ theorem measureReal_frozenHiddenTaylorConditionalCenteredCosineCoordinateGoodEve
       (initializationStandardizedOutputAmplitudeEuclideanVector n r)).real
       (frozenHiddenTaylorConditionalCenteredCosineCoordinateGoodEvent n r M e radius)ᶜ ≤
       ((2 / 9 : ℝ) * (n : ℝ)⁻¹) / radius ^ 2 := by
-  refine (measureReal_mono ?_ (measure_ne_top _ _)).trans ?_
+  refine (measureReal_mono
+    (s₂ := {xi | radius ^ 2 ≤
+      frozenHiddenTaylorConditionalCenteredCosineCoordinateEnergy n r M e xi})
+    ?_ (measure_ne_top _ _)).trans ?_
   · intro xi hxi
     change ¬ frozenHiddenTaylorConditionalCenteredCosineCoordinateEnergy n r M e xi ≤
       radius ^ 2 at hxi
@@ -288,7 +295,7 @@ theorem measure_frozenHiddenTaylorConditionalCoefficientEnergy_le_of_coordinateM
               radius *
                 ‖frozenHiddenTaylorConditionalResidualSectionL2 n r M e xi
                   target v htarget hv‖ ^ 2 ≤ u} :=
-      add_le_add_right hgood _
+      add_le_add hgood le_rfl
 
 /-- Adding a residual envelope converts the reference-minus-error event into
 the manuscript's three-term common-energy tail: covariance Markov charge,
@@ -340,12 +347,16 @@ theorem measure_frozenHiddenTaylorConditionalCoefficientEnergy_le_of_coordinateM
     · exact Or.inl henvelope
     · right
       have hnorm : residualNorm xi ≤ L := le_of_not_gt henvelope
+      have hresidual : 0 ≤ residualNorm xi := by
+        dsimp [residualNorm]
+        exact norm_nonneg _
+      have hL : 0 ≤ L := hresidual.trans hnorm
       have hsq : residualNorm xi ^ 2 ≤ L ^ 2 :=
-        (sq_le_sq₀ (norm_nonneg _) (by linarith [norm_nonneg
-          (frozenHiddenTaylorConditionalResidualSectionL2 n r M e xi target v htarget hv)])).mpr
-          hnorm
+        (sq_le_sq₀ hresidual hL).mpr hnorm
       have herror : radius * residualNorm xi ^ 2 ≤ radius * L ^ 2 :=
         mul_le_mul_of_nonneg_left hsq hradius.le
+      change referenceEnergy xi - radius * residualNorm xi ^ 2 ≤ u at hxi
+      change referenceEnergy xi ≤ u + radius * L ^ 2
       linarith
   have hcomparisonMeasure : μ comparison ≤ μ envelopeBad + μ referenceBad := by
     calc
@@ -353,14 +364,14 @@ theorem measure_frozenHiddenTaylorConditionalCoefficientEnergy_le_of_coordinateM
       _ ≤ μ envelopeBad + μ referenceBad := measure_union_le _ _
   have hmarkov :=
     measure_frozenHiddenTaylorConditionalCoefficientEnergy_le_of_coordinateMarkov
-      hn e target v htarget hv hradius (u := u)
+      (n := n) (r := r) (M := M) hn e target v htarget hv hradius (u := u)
   calc
     μ {xi | frozenHiddenTaylorConditionalCoefficientEnergy n r M e
         (physicalInitialAmplitudeOfEuclidean xi) target v ≤ u} ≤
         ENNReal.ofReal (((2 / 9 : ℝ) * (n : ℝ)⁻¹) / radius ^ 2) + μ comparison := by
           simpa only [μ, comparison, referenceEnergy, residualNorm] using hmarkov
     _ ≤ ENNReal.ofReal (((2 / 9 : ℝ) * (n : ℝ)⁻¹) / radius ^ 2) +
-        (μ envelopeBad + μ referenceBad) := add_le_add_left hcomparisonMeasure _
+        (μ envelopeBad + μ referenceBad) := add_le_add le_rfl hcomparisonMeasure
     _ = ENNReal.ofReal (((2 / 9 : ℝ) * (n : ℝ)⁻¹) / radius ^ 2) + μ envelopeBad +
         μ referenceBad := by rw [add_assoc]
     _ = ENNReal.ofReal (((2 / 9 : ℝ) * (n : ℝ)⁻¹) / radius ^ 2) +

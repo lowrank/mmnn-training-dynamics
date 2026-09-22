@@ -34,18 +34,20 @@ coefficient matrix. -/
 noncomputable def frozenHiddenTaylorConditionalAllCosineResidualAnalysisEuclideanLinearMap
     {n r M : ℕ} (e : NonAmplitudeEnvironment n r) (v : ℝ → ℝ) (hv : Continuous v) :
     InitialAmplitudeEuclideanSpace n →ₗ[ℝ] EuclideanSpace ℝ (Fin n) :=
-  (EuclideanSpace.equiv (Fin n) ℝ).symm.toLinearMap.comp
-    ((Matrix.toLin' (frozenHiddenTaylorConditionalAllCosineResidualAnalysisMatrix n r M e v hv))
-      .comp (EuclideanSpace.equiv (Fin n) ℝ).toLinearMap)
+  (frozenHiddenTaylorConditionalAllCosineResidualAnalysisMatrix
+    (n := n) (r := r) (M := M) e v hv).toEuclideanLin
 
 /-- Coordinate formula for the finite all-cosine analysis map. -/
 theorem frozenHiddenTaylorConditionalAllCosineResidualAnalysisEuclideanLinearMap_apply
     {n r M : ℕ} (e : NonAmplitudeEnvironment n r) (v : ℝ → ℝ) (hv : Continuous v)
     (xi : InitialAmplitudeEuclideanSpace n) (i : Fin n) :
-    frozenHiddenTaylorConditionalAllCosineResidualAnalysisEuclideanLinearMap n r M e v hv xi i =
+    frozenHiddenTaylorConditionalAllCosineResidualAnalysisEuclideanLinearMap
+      (n := n) (r := r) (M := M) e v hv xi i =
       ∑ k,
-        frozenHiddenTaylorConditionalAllCosineResidualAnalysisMatrix n r M e v hv i k * xi k := by
-  change (Matrix.toLin' (frozenHiddenTaylorConditionalAllCosineResidualAnalysisMatrix n r M e v hv)
+        frozenHiddenTaylorConditionalAllCosineResidualAnalysisMatrix
+          (n := n) (r := r) (M := M) e v hv i k * xi k := by
+  change (Matrix.toLin' (frozenHiddenTaylorConditionalAllCosineResidualAnalysisMatrix
+    (n := n) (r := r) (M := M) e v hv)
     ((EuclideanSpace.equiv (Fin n) ℝ) xi)) i = _
   rw [Matrix.toLin'_apply]
   simp only [Matrix.mulVec]
@@ -71,38 +73,39 @@ theorem inner_frozenHiddenTaylorConditionalCosineFeature_amplitudeLinearMap_appl
           (frozenHiddenTaylorConditionalSineSectionL2 n r M e v hv k) := by
   rw [frozenHiddenTaylorConditionalResidualSectionAmplitudeLinearMap_apply, inner_smul_right,
     inner_sum]
-  simp only [inner_smul_right, starRingEnd_apply, star_trivial]
-  rw [Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro k _
-  ring
+  simp only [inner_smul_right]
 
 /-- The finite all-cosine matrix is exactly the covariance-scaled map in the
 reference-cosine fifth-small-ball calculation. -/
 theorem frozenHiddenTaylorConditionalAllCosineResidualAnalysisEuclideanLinearMap_eq_exact
     {n r M : ℕ} (e : NonAmplitudeEnvironment n r) (v : ℝ → ℝ) (hv : Continuous v) :
-    frozenHiddenTaylorConditionalAllCosineResidualAnalysisEuclideanLinearMap n r M e v hv =
-      ((Real.sqrt (1 / 3 : ℝ) •
+    frozenHiddenTaylorConditionalAllCosineResidualAnalysisEuclideanLinearMap
+      (n := n) (r := r) (M := M) e v hv =
+      (Real.sqrt (1 / 3 : ℝ) •
         (RealTrigPolynomial.sourceInitialAmplitudeOutputFiniteTestPostcompose
-          (frozenHiddenTaylorConditionalReferenceCosineAllTests n r M e)).comp
-          (frozenHiddenTaylorConditionalResidualSectionAmplitudeLinearMap n r M e v hv))
-          .toLinearMap := by
+          (frozenHiddenTaylorConditionalReferenceCosineAllTests
+            (n := n) (r := r) (M := M) e)).comp
+          (frozenHiddenTaylorConditionalResidualSectionAmplitudeLinearMap
+            n r M e v hv)).toLinearMap := by
   apply LinearMap.ext
   intro xi
   ext i
   rw [frozenHiddenTaylorConditionalAllCosineResidualAnalysisEuclideanLinearMap_apply]
+  symm
   change Real.sqrt (1 / 3 : ℝ) *
       RealTrigPolynomial.sourceInitialAmplitudeOutputFiniteTestPostcompose
-        (frozenHiddenTaylorConditionalReferenceCosineAllTests n r M e)
+        (frozenHiddenTaylorConditionalReferenceCosineAllTests (n := n) (r := r) (M := M) e)
         (frozenHiddenTaylorConditionalResidualSectionAmplitudeLinearMap n r M e v hv xi) i = _
   rw [frozenHiddenTaylorConditionalReferenceCosineAllTests,
     sourceInitialAmplitudeOutputFiniteTestPostcompose_referenceCosineRowCombination_apply]
-  simp only [Matrix.one_apply, ite_mul, Finset.sum_ite_eq, Finset.mem_univ, if_true]
+  simp only [Matrix.one_apply, ite_mul, one_mul, zero_mul, Finset.sum_ite_eq, Finset.mem_univ,
+    ite_true]
   rw [inner_frozenHiddenTaylorConditionalCosineFeature_amplitudeLinearMap_apply]
   unfold frozenHiddenTaylorConditionalAllCosineResidualAnalysisMatrix
-  rw [Finset.mul_sum]
+  rw [Finset.mul_sum, Finset.mul_sum, Finset.mul_sum]
   apply Finset.sum_congr rfl
   intro k _
+  change _ = _ * (EuclideanSpace.equiv (Fin n) ℝ xi k)
   ring
 
 /-- The common-event tail with the full cosine family can be stated directly
@@ -120,7 +123,8 @@ theorem
     (hbudget : q + covarianceRadius *
       (biasCap + target.coefficientSum + envelopeRadius) ^ 2 ≤ u ^ 2 / 3)
     (hsingular : ∀ e ∈ E, sigma ≤ LinearMap.singularValues
-      (frozenHiddenTaylorConditionalAllCosineResidualAnalysisEuclideanLinearMap n r M e
+      (frozenHiddenTaylorConditionalAllCosineResidualAnalysisEuclideanLinearMap
+        (n := n) (r := r) (M := M) e
         (nonAmplitudeEnvironmentCompactifiedChordSection n r x y e)
         (continuous_nonAmplitudeEnvironmentCompactifiedChordSection n r x y e)) 4) :
     (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))

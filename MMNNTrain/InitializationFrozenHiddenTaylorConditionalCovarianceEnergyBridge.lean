@@ -353,6 +353,8 @@ theorem measure_frozenHiddenTaylorConditionalCoefficientEnergy_le_of_reference_s
           ε *
             ‖frozenHiddenTaylorConditionalResidualSectionL2 n r M e xi target v htarget hv‖ ^ 2)
   intro xi hxi
+  rw [← frozenHiddenTaylorConditionalCoefficientEnergy_eq_conditionalCosineCovariance
+    hn e xi target v htarget hv]
   exact frozenHiddenTaylorConditionalCoefficientEnergy_reference_sub_opNorm_le
     hn e xi target v htarget hv reference ε (hperturb xi hxi)
 

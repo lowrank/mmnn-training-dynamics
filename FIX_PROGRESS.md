@@ -682,3 +682,15 @@ milestone should be staged.
   pass under Lean 4.34.0-rc2 (4046 jobs).  This remains a conditional
   small-ball estimate; the global determinant-tail and stopped certificate are
   not asserted here.
+
+## Frozen conditional covariance transport
+
+- Repaired the frozen conditional covariance energy bridge, finite-net
+  transport, Markov kernel, reference-cosine finite margin, residual envelope,
+  and residual-section Gaussian interfaces.  The finite-net lower-tail route
+  now composes with the literal conditional covariance law without duplicate
+  residual-field assumptions.
+- Direct Lean checks pass for all six changed modules, and the scoped Lake
+  build of `InitializationFrozenHiddenTaylorConditionalCovarianceFiniteNetTransport`
+  passes under Lean 4.34.0-rc2 (3922 jobs).  The resulting probability
+  charge is still an input to the global common event.
