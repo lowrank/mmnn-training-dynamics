@@ -1253,3 +1253,17 @@ synchronized constructor accepts a real failure charge and real measure lower
 bound, then stores the corresponding `ENNReal.ofReal` charge. Verification
 passes for the changed certificate dependency (`4584/4584`) and root import
 (`4858/4858`).
+
+## Verified finite candidate-ball bridge (2026-09-22)
+
+- The synchronized strict-reference high-shell event now exposes the finite
+  candidate-segment bridge
+  initializationPostKickStrictReferenceDeterminantHighShellGoodEvent_candidateSegment_distance_le_of_manuscriptBudget.
+- It transports the existing full-entry stopped-prefix induction through the
+  direct-Taylor shell's literal full-entry component, giving candidate
+  containment for every t < N and s in Icc 0 1.
+- This is the finite paper-horizon bridge; it deliberately does not claim
+  post-horizon infinite containment.
+- Changed-file verification passes under Lean 4.34.0-rc2:
+  lake build MMNNTrain.InitializationPostKickStrictReferenceDeterminantHighShellHitting
+  (4577/4577 jobs).

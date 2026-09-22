@@ -17309,6 +17309,18 @@ checked scheduled-tail theorem.  The probability ledger and the remaining
 analytic candidate-ball/margin calibrations are still explicit.
 
 The real-valued probability ledger is now converted to the certificate's
+`ENNReal` field in one generic helper. This removes repeated measure-conversion
+boilerplate; nonnegativity and asymptotic subunit bounds for the total failure
+charge remain to be calibrated.
+
+### Finite candidate-ball bridge
+
+The synchronized high-shell event now exports finite candidate-segment
+containment by reusing the full-entry manuscript stopped-prefix induction.
+The bridge applies for t < N and s in Icc 0 1, exactly the range needed by
+the paper-horizon stopped-region argument. Infinite post-horizon containment
+is intentionally not asserted; the remaining work is to instantiate the
+canonical energy/radius budget, entry PL scale, and scalar asymptotic ledger.
 ENNReal field in one generic helper. This removes repeated measure-conversion
 boilerplate; nonnegativity and asymptotic subunit bounds for the total failure
 charge remain to be calibrated.

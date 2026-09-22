@@ -1,6 +1,7 @@
 import MMNNTrain.InitializationFullEntryManuscriptBudgetPrefix
 import MMNNTrain.InitializationPostKickStrictReferenceDeterminantHighShellTail
 import MMNNTrain.InitializedStoppedRegionCertificate
+import MMNNTrain.InitializationPostKickStrictReferenceHilbertDeterminantHighShell
 
 /-!
 Finite paper-horizon closure of the strict-reference/direct-Taylor route.
@@ -142,6 +143,50 @@ theorem initializationPostKickStrictReferenceDeterminantHighShellGoodEvent_captu
         populationLossTrace, Nat.add_assoc, Nat.add_comm, Nat.add_left_comm,
         learningRate_zero, populationGradientTrajectory] using hpl
     exact hscale.trans hpl'
+
+/-- The finite stopped-prefix induction also supplies literal candidate-ball
+containment on the synchronized high-shell event.  This is the finite
+version needed by the paper-horizon certificate; it does not assert
+containment after the selected horizon. -/
+theorem initializationPostKickStrictReferenceDeterminantHighShellGoodEvent_candidateSegment_distance_le_of_manuscriptBudget
+    (target : RealTrigPolynomial) {n r M : ℕ}
+    (B A W H strictTau expansion fullRadius complementRadius : ℝ) {d : ℝ}
+    (delta sourceTau highRadius amplitudeRadius residualFloor : ℝ)
+    (etaInfinity E rho : ℝ)
+    (hB : 0 ≤ B) (hA : 0 ≤ A) (hW : 0 ≤ W)
+    (hInfinity : 0 < etaInfinity)
+    (hKick : etaInfinity < etaKick n r expansion)
+    (hrho : 0 ≤ rho)
+    {z : InitializationCoordinate n r → ℝ}
+    (hz : z ∈ initializationPostKickStrictReferenceHilbertDeterminantHighShellGoodEvent
+      target n r M B A W H strictTau fullRadius complementRadius delta sourceTau highRadius
+        amplitudeRadius residualFloor d)
+    (N : ℕ)
+    (hentry_upper :
+      initializedMMNNPostEntryLoss target (etaKick n r expansion) etaInfinity z 0 ≤ E)
+    (hbudget : 4 * E * etaInfinity * N ≤ (3 * rho / 4) ^ 2)
+    (hstep_margin : 4 * etaInfinity ^ 2 *
+      (2 * stoppedBallTangentKernelDiagonalEnvelope (decodeInitialization z).1
+        ((initializedPopulationGradientRun target (etaKick n r expansion) etaInfinity z).postEntryTrajectory 0)
+        rho * E) ≤ (rho / 10) ^ 2)
+    (hstable : ∀ t < N, learningRate (etaKick n r expansion) etaInfinity (t + 1) *
+      populationLossLineUniformCurvatureQuadraticConstant n
+        (B + (etaKick n r expansion *
+          Real.sqrt (fullEntryGradientNormSqCap target n r B A W) + rho) +
+          (n : ℝ) *
+            (A + (etaKick n r expansion *
+              Real.sqrt (fullEntryGradientNormSqCap target n r B A W) + rho)) +
+          target.coefficientSum)
+        (A + (etaKick n r expansion *
+          Real.sqrt (fullEntryGradientNormSqCap target n r B A W) + rho))
+        ((r : ℝ) * W ^ 2) ≤ 1) :
+    ∀ t < N, ∀ s ∈ Set.Icc 0 1,
+      trainableEuclideanDistance
+        ((initializedPopulationGradientRun target (etaKick n r expansion) etaInfinity z).postEntryTrajectory 0)
+        ((initializedPopulationGradientRun target (etaKick n r expansion) etaInfinity z).postEntryCandidateSegment t s) ≤ rho := by
+  exact fullEntryEvent_initializedPopulationGradientRun_postEntry_candidateSegment_distance_le_of_manuscriptBudget
+    target B A W H (etaKick n r expansion) etaInfinity E rho hB hA hW hInfinity hKick z
+    hz.1.1.1.1.1 N hentry_upper hrho hbudget hstep_margin hstable
 
 end RealTrigPolynomial
 
