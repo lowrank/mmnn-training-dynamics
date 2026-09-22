@@ -508,3 +508,14 @@ milestone should be staged.
   `InitializationReferenceCosineAnchorDirectEnergyTail` pass under Lean
   4.34.0-rc2 (4125 jobs).  The measurable anchor-margin event and its
   probability remain explicit inputs.
+
+## Product-charge decay lemma
+
+- Added the finite independent-amplification decay estimate used by the
+  anchor-block route: a uniform one-block conditional failure charge produces
+  the exact exponential/product decay after the selected number of disjoint
+  blocks.
+- Direct Lean checking and the scoped Lake build of
+  `FiniteIndependentAmplificationDecay` pass under Lean 4.34.0-rc2 (2948
+  jobs).  This is a standard finite probability lemma and introduces no new
+  analytic assumption.
