@@ -18,6 +18,7 @@ premise for the selected-reference kernel.
 namespace MMNNTrain
 
 open MeasureTheory ProbabilityTheory
+open scoped ENNReal
 
 noncomputable section
 
@@ -76,12 +77,22 @@ theorem measurable_initializationActualStrictEnvironmentHigh
   have henvironment : Measurable (nonAmplitudeEnvironmentTuple n r) := by
     unfold nonAmplitudeEnvironmentTuple
     exact measurable_pi_lambda _ fun j ↦ measurable_pi_apply (j : InitializationCoordinate n r)
+  let g : NonAmplitudeEnvironment n r × InitialAmplitudeEuclideanSpace n →
+      InitialAmplitudeEuclideanSpace n × InitialAmplitudeEuclideanSpace n := fun ex ↦
+    sourceActualCompressionStrictProjectedAmplitudePair ex.1 M tau ex.2
+  have hg : Measurable g :=
+    measurable_sourceActualCompressionStrictProjectedAmplitudePair n r M tau
+  have hinput : Measurable (fun z : InitializationCoordinate n r → ℝ ↦
+      (nonAmplitudeEnvironmentTuple n r z,
+        initializationStandardizedOutputAmplitudeEuclideanVector n r z)) :=
+    henvironment.prodMk (measurable_initializationStandardizedAmplitudeEuclidean n r)
   have hpair : Measurable (fun z : InitializationCoordinate n r → ℝ ↦
-      sourceActualCompressionStrictProjectedAmplitudePair
-        (nonAmplitudeEnvironmentTuple n r z) M tau
-        (initializationStandardizedOutputAmplitudeEuclideanVector n r z)) :=
-    (measurable_sourceActualCompressionStrictProjectedAmplitudePair n r M tau).comp
-      (henvironment.prodMk (measurable_initializationStandardizedAmplitudeEuclidean n r))
+      g (nonAmplitudeEnvironmentTuple n r z,
+        initializationStandardizedOutputAmplitudeEuclideanVector n r z)) := by
+    change Measurable (g ∘ fun z : InitializationCoordinate n r → ℝ ↦
+      (nonAmplitudeEnvironmentTuple n r z,
+        initializationStandardizedOutputAmplitudeEuclideanVector n r z))
+    exact hg.comp hinput
   exact henvironment.prodMk hpair.fst
 
 /-- Every generic measurable strict reference is measurable at initialization. -/
@@ -112,19 +123,30 @@ theorem initialization_actualStrictComplement_hasCondDistrib_given_environment_h
       (initializationActualStrictEnvironmentHighComplementKernel n r M tau)
       (initializationProbabilitySpace n r :
         Measure (InitializationCoordinate n r → ℝ)) := by
-  simpa only [initializationActualStrictComplement,
-    initializationActualStrictEnvironmentHigh,
-    initializationActualStrictEnvironmentHighComplementKernel] using
-    initialization_sourceActualCompressionStrictHighComplement_hasCondDistrib_given_environment_high
-      hn M tau
+  change HasCondDistrib
+    (fun z : InitializationCoordinate n r → ℝ ↦
+      (sourceActualCompressionStrictProjectedAmplitudePair
+        (nonAmplitudeEnvironmentTuple n r z) M tau
+        (initializationStandardizedOutputAmplitudeEuclideanVector n r z)).snd)
+    (fun z : InitializationCoordinate n r → ℝ ↦
+      (nonAmplitudeEnvironmentTuple n r z,
+        (sourceActualCompressionStrictProjectedAmplitudePair
+          (nonAmplitudeEnvironmentTuple n r z) M tau
+          (initializationStandardizedOutputAmplitudeEuclideanVector n r z)).fst))
+    (Kernel.prodMkRight (InitialAmplitudeEuclideanSpace n)
+      (initializationSourceActualCompressionStrictProjectedAmplitudePairConditionalKernel
+        n r M tau).snd)
+    (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+  exact initialization_sourceActualCompressionStrictHighComplement_hasCondDistrib_given_environment_high
+    hn M tau
 
 /-- A tail or small-ball estimate for a selected reference must be supplied
 fiberwise.  Nothing in the reference-selection layer infers such a bound or
 a dimension/rank margin. -/
 def ActualStrictReferenceComplementFiberBound {n r : ℕ} {R : Type*}
     [MeasurableSpace R] (eta : Kernel R (InitialAmplitudeEuclideanSpace n))
-    (good : Set R) (event : Set (InitialAmplitudeEuclideanSpace n)) (bound : ℝ≥0∞) : Prop :=
-  ∀ reference ∈ good, eta reference event ≤ bound
+    (good : Set R) (bad : Set (InitialAmplitudeEuclideanSpace n)) (charge : ℝ≥0∞) : Prop :=
+  ∀ reference ∈ good, eta reference bad ≤ charge
 
 /-- If the full environment/high complement kernel factors through a
 measurable reference selector, then conditioning monotonicity transports the

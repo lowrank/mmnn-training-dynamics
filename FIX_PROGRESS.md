@@ -624,3 +624,15 @@ milestone should be staged.
   of `InitializationFrozenHiddenTaylorConditionalSineCosineFactorization`
   passes under Lean 4.34.0-rc2 (4073 jobs).  This is analytic vocabulary and
   measurability infrastructure; the global determinant tail remains open.
+
+## Actual strict-reference conditional kernel
+
+- Verified the actual post-kick strict-reference kernel, its split bridge, the
+  eventwise strict-reference condition, the concrete full-entry/common-tail
+  shell, and the stopped-dynamics scalar ledger.  The finite-dimensional
+  basis expansion supplies joint measurability before pushing the existing
+  complementary conditional kernel through the reference map.
+- Direct Lean checks pass for all five changed modules, and the scoped Lake
+  build of `InitializationActualPostKickStrictReferenceKernel` passes under
+  Lean 4.34.0-rc2 (3910 jobs).  Effective-dimension, strict-complement tail,
+  and trajectory certificate hypotheses remain explicit.

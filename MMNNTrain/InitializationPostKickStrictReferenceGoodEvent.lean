@@ -84,6 +84,12 @@ noncomputable def initializationPostKickStrictReferenceCondition_of_goodEvent
     (tau expansion mu : ℝ) (hmu : 0 < mu)
     (B A W H : ℝ) (hW : 0 ≤ W)
     (dimensionBound fullRadius complementRadius : ℝ)
+    (hhigh : ∀ z, z ∈ initializationPostKickStrictReferenceGoodEvent n r M B A W H tau
+      fullRadius complementRadius →
+      ‖sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap
+        (nonAmplitudeEnvironmentTuple n r z)
+        (initializationActualStrictEnvironmentHigh (n := n) (r := r) M tau z).2‖ ≤
+        fullRadius + complementRadius)
     (heffectiveDimension : ∀ (e : NonAmplitudeEnvironment n r)
       (high : InitialAmplitudeEuclideanSpace n),
       finiteSourceRidgeEffectiveDimension
@@ -105,6 +111,7 @@ noncomputable def initializationPostKickStrictReferenceCondition_of_goodEvent
     dimensionBound fullRadius complementRadius
     (fun z hz ↦ (mem_initializationPostKickStrictReferenceGoodEvent
       B A W H tau fullRadius complementRadius hz).1)
+    hhigh
     (fun z hz ↦ (mem_initializationPostKickStrictReferenceGoodEvent
       B A W H tau fullRadius complementRadius hz).2.1)
     (fun z hz ↦ (mem_initializationPostKickStrictReferenceGoodEvent

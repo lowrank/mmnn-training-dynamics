@@ -1,6 +1,7 @@
 import MMNNTrain.InitializationActualCompressionStrictGaussianConditional
 import MMNNTrain.InitializationFirstKickLocalCovarianceEnergy
 import MMNNTrain.FiniteRankRidgeResolvent
+import Mathlib.Analysis.Normed.Lp.MeasurableSpace
 
 /-!
 The honest interface between the measurable strict amplitude split and the
@@ -22,6 +23,11 @@ namespace MMNNTrain
 open MeasureTheory ProbabilityTheory
 
 noncomputable section
+
+noncomputable instance : MeasurableSpace (Lp ℝ 2 normalizedIntervalMeasure) :=
+  borel (Lp ℝ 2 normalizedIntervalMeasure)
+
+noncomputable instance : BorelSpace (Lp ℝ 2 normalizedIntervalMeasure) := ⟨rfl⟩
 
 /-- The literal output-feature covariance after one simultaneous
 population-gradient kick.  This is the post-first-kick operator denoted by
@@ -142,7 +148,7 @@ two measurable variables whose conditional law has already been constructed
 in `InitializationActualCompressionStrictGaussianConditional`. -/
 noncomputable def initializationPostFirstKickStrictReferenceComplementField
     (condition : InitializationPostFirstKickStrictReferenceCondition
-      target eta M tau mu hmu shell dimensionBound covarianceError)
+      (n := n) (r := r) target eta M tau mu hmu shell dimensionBound covarianceError)
     (z : InitializationCoordinate n r → ℝ) : Lp ℝ 2 normalizedIntervalMeasure :=
   initializationStrictHighReferenceComplementField condition.referenceFeatureMap
     (nonAmplitudeEnvironmentTuple n r z) M tau
@@ -152,7 +158,7 @@ noncomputable def initializationPostFirstKickStrictReferenceComplementField
 complementary amplitudes explicitly. -/
 theorem initializationPostFirstKickStrictReferenceComplementField_apply
     (condition : InitializationPostFirstKickStrictReferenceCondition
-      target eta M tau mu hmu shell dimensionBound covarianceError)
+      (n := n) (r := r) target eta M tau mu hmu shell dimensionBound covarianceError)
     (z : InitializationCoordinate n r → ℝ) :
     initializationPostFirstKickStrictReferenceComplementField condition z =
       condition.referenceFeatureMap (nonAmplitudeEnvironmentTuple n r z)
@@ -169,7 +175,7 @@ operator comparison between the literal first-kick covariance and the
 high-conditioned reference covariance. -/
 theorem InitializationPostFirstKickStrictReferenceCondition.covarianceApproximation_on
     (condition : InitializationPostFirstKickStrictReferenceCondition
-      target eta M tau mu hmu shell dimensionBound covarianceError)
+      (n := n) (r := r) target eta M tau mu hmu shell dimensionBound covarianceError)
     {z : InitializationCoordinate n r → ℝ} (hz : z ∈ shell) :
     ‖initializationPostFirstKickOutputFeatureCovariance target eta z -
         finiteSourceFeatureCovariance
@@ -187,7 +193,7 @@ is still required after the conditional kernel is pushed through the
 reference feature map. -/
 theorem InitializationPostFirstKickStrictReferenceCondition.effectiveDimension_le
     (condition : InitializationPostFirstKickStrictReferenceCondition
-      target eta M tau mu hmu shell dimensionBound covarianceError)
+      (n := n) (r := r) target eta M tau mu hmu shell dimensionBound covarianceError)
     (e : NonAmplitudeEnvironment n r) (high : InitialAmplitudeEuclideanSpace n) :
     finiteSourceRidgeEffectiveDimension (condition.referenceFeatureMap e high) mu hmu ≤
       dimensionBound :=
