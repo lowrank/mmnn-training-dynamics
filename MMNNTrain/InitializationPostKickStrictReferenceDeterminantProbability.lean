@@ -44,7 +44,7 @@ theorem measureReal_initializationPostKickStrictReferenceDeterminantGoodEvent_lo
           initializationOuterFeatureMatrixFiberGaussianChordRelativeBandReferenceTailRankCharge
             (2 + m) (1 + s) delta eta +
           2 * ((1 + s : ℕ) : ℝ) * ((2 + m : ℕ) : ℝ) *
-            Real.exp (-(3 * tau / 2)))) ≤
+            Real.exp (-(3 * tau / 2))))) ≤
       (initializationProbabilitySpace (2 + m) (1 + s) :
         Measure (InitializationCoordinate (2 + m) (1 + s) → ℝ)).real
         (initializationPostKickStrictReferenceDeterminantGoodEvent target (2 + m) (1 + s) M

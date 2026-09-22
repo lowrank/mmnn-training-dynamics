@@ -1,6 +1,7 @@
 import MMNNTrain.InitializationPostKickStrictReferenceHilbertDeterminantGoodEvent
 import MMNNTrain.InitializationPostKickStrictReferenceDeterminantHighShellGoodEvent
 import MMNNTrain.InitializationPostKickStrictReferenceDeterminantHighShellTail
+import MMNNTrain.InitializationPostKickStrictReferenceDeterminantProbability
 
 /-!
 The direct-Taylor high shell synchronized with the full Hilbert/determinant
@@ -106,6 +107,118 @@ theorem measureReal_initializationPostKickStrictReferenceHilbertDeterminantHighS
             residualFloor d ∩
           (initializationSourceInitialAmplitudeL2HilbertTailEvent n r fullRadius)ᶜ) := by
       simpa only [initializationPostKickStrictReferenceHilbertDeterminantHighShellGoodEvent] using h
+
+/-- Positive centered target energy supplies the deterministic reference
+determinant needed to charge the synchronized event. -/
+theorem measureReal_initializationPostKickStrictReferenceHilbertDeterminantHighShellGoodEvent_lower_of_centeredTargetEnergy
+    (target : RealTrigPolynomial) (m s M N : ℕ) (k : Fin (2 + m))
+    (B A W H strictTau expansion fullRadius complementRadius : ℝ)
+    (delta sourceTau highRadius amplitudeRadius residualFloor : ℝ)
+    (henergy : 0 < target.centeredTargetL2Energy) (hN : 0 < N)
+    (hdelta : 0 ≤ delta) (hdelta_lt_one : delta < 1)
+    (hdelta_rank : 2 / (9 * ((1 + s : ℕ) : ℝ) + 2) ≤ delta)
+    (heta : 0 ≤ eta) (htau : 0 ≤ tau) (hepsilon : 0 ≤ epsilon)
+    (hbudget : target.centeredTargetL2BasisRepresentativeEnvelope ^ 2 *
+      (initializationOuterFeatureMatrixFiberGaussianChordRelativeBandProfileMeshDeviation
+          (2 + m) delta eta +
+        initializationOuterFeatureMatrixFiberGaussianChordReferenceAbsTailMeshExcess
+          (2 + m) (1 + s) N tau) ≤ rho)
+    {highFailure fullFailure complementFailure hilbertFailure : ℝ}
+    (hhigh : 1 - highFailure ≤
+      (initializationProbabilitySpace (2 + m) (1 + s) :
+        Measure (InitializationCoordinate (2 + m) (1 + s) → ℝ)).real
+        (fullEntryDirectTaylorHighResidualShellEvent target B A W H delta sourceTau
+          highRadius amplitudeRadius residualFloor))
+    (hfull :
+      (initializationProbabilitySpace (2 + m) (1 + s) :
+        Measure (InitializationCoordinate (2 + m) (1 + s) → ℝ)).real
+        (initializationSourceInitialAmplitudeOutputL2NormTailEvent (2 + m) (1 + s)
+          fullRadius) ≤ fullFailure)
+    (hcomplement :
+      (initializationProbabilitySpace (2 + m) (1 + s) :
+        Measure (InitializationCoordinate (2 + m) (1 + s) → ℝ)).real
+        (initializationActualStrictComplementSourceTailEvent (2 + m) (1 + s) M strictTau
+          complementRadius) ≤ complementFailure)
+    (hhilbert :
+      (initializationProbabilitySpace (2 + m) (1 + s) :
+        Measure (InitializationCoordinate (2 + m) (1 + s) → ℝ)).real
+        (initializationSourceInitialAmplitudeL2HilbertTailEvent (2 + m) (1 + s)
+          fullRadius) ≤ hilbertFailure) :
+    1 - (highFailure + fullFailure + complementFailure + hilbertFailure +
+      (8 * Real.exp (-epsilon ^ 2 /
+        (2 * ∑ _q : Fin (2 + m), boundedIntervalSubgaussianVariance
+          (-target.outerFeatureMatrixFiberTargetBasisTestGramEntryEnvelope (2 + m))
+          (target.outerFeatureMatrixFiberTargetBasisTestGramEntryEnvelope (2 + m)))) +
+        (((N + 1 : ℕ) : ℝ) ^ 2 *
+          initializationOuterFeatureMatrixFiberGaussianChordRelativeBandReferenceTailRankCharge
+            (2 + m) (1 + s) delta eta +
+          2 * ((1 + s : ℕ) : ℝ) * ((2 + m : ℕ) : ℝ) *
+            Real.exp (-(3 * tau / 2))))) ≤
+      (initializationProbabilitySpace (2 + m) (1 + s) :
+        Measure (InitializationCoordinate (2 + m) (1 + s) → ℝ)).real
+        (initializationPostKickStrictReferenceHilbertDeterminantHighShellGoodEvent target
+          (2 + m) (1 + s) M B A W H strictTau fullRadius complementRadius delta sourceTau
+            highRadius amplitudeRadius residualFloor
+            ((initializationOuterFeatureMatrixFiberTargetBasisTestPopulationReference
+              target (2 + m) (1 + s)).det / 2 -
+              finiteTwoDeterminantEntrywiseLoss
+                (initializationOuterFeatureMatrixFiberTargetBasisTestPopulationReference
+                  target (2 + m) (1 + s)) (epsilon + rho))) := by
+  have hreference : 0 <
+      (initializationOuterFeatureMatrixFiberTargetBasisTestPopulationReference
+        target (2 + m) (1 + s)).det :=
+    target.det_targetBasisTestPopulationReference_pos_of_centeredTargetL2Energy_pos m s henergy
+  let d : ℝ :=
+    (initializationOuterFeatureMatrixFiberTargetBasisTestPopulationReference
+      target (2 + m) (1 + s)).det / 2 -
+      finiteTwoDeterminantEntrywiseLoss
+        (initializationOuterFeatureMatrixFiberTargetBasisTestPopulationReference
+          target (2 + m) (1 + s)) (epsilon + rho)
+  have hdet :=
+    measureReal_targetBasisTestReferenceDetLowerEvent_compl_le_of_reference_det_pos
+      k (by omega : 2 + m ≠ 0) (by positivity : 0 < (1 + s : ℕ)) hN
+      target delta eta tau epsilon rho hdelta hdelta_lt_one hdelta_rank heta htau hepsilon
+      hbudget hreference
+  have hhighDet :=
+    measureReal_initializationPostKickStrictReferenceDeterminantHighShellGoodEvent_lower
+      target (n := 2 + m) (r := 1 + s) (M := M) B A W H strictTau fullRadius complementRadius
+      delta sourceTau highRadius amplitudeRadius residualFloor d hhigh hfull hcomplement hdet
+  have hcombined :=
+    measureReal_initializationPostKickStrictReferenceHilbertDeterminantHighShellGoodEvent_lower
+      target (n := 2 + m) (r := 1 + s) (M := M) B A W H strictTau fullRadius complementRadius
+      delta sourceTau highRadius amplitudeRadius residualFloor d hhighDet hhilbert
+  calc
+    1 - (highFailure + fullFailure + complementFailure + hilbertFailure +
+        (8 * Real.exp (-epsilon ^ 2 /
+          (2 * ∑ _q : Fin (2 + m), boundedIntervalSubgaussianVariance
+            (-target.outerFeatureMatrixFiberTargetBasisTestGramEntryEnvelope (2 + m))
+            (target.outerFeatureMatrixFiberTargetBasisTestGramEntryEnvelope (2 + m)))) +
+          (((N + 1 : ℕ) : ℝ) ^ 2 *
+            initializationOuterFeatureMatrixFiberGaussianChordRelativeBandReferenceTailRankCharge
+              (2 + m) (1 + s) delta eta +
+            2 * ((1 + s : ℕ) : ℝ) * ((2 + m : ℕ) : ℝ) *
+              Real.exp (-(3 * tau / 2))))) =
+        1 - (highFailure + fullFailure + complementFailure +
+          (8 * Real.exp (-epsilon ^ 2 /
+            (2 * ∑ _q : Fin (2 + m), boundedIntervalSubgaussianVariance
+              (-target.outerFeatureMatrixFiberTargetBasisTestGramEntryEnvelope (2 + m))
+              (target.outerFeatureMatrixFiberTargetBasisTestGramEntryEnvelope (2 + m)))) +
+            (((N + 1 : ℕ) : ℝ) ^ 2 *
+              initializationOuterFeatureMatrixFiberGaussianChordRelativeBandReferenceTailRankCharge
+                (2 + m) (1 + s) delta eta +
+            2 * ((1 + s : ℕ) : ℝ) * ((2 + m : ℕ) : ℝ) *
+                Real.exp (-(3 * tau / 2)))) + hilbertFailure) := by ring
+    _ ≤ (initializationProbabilitySpace (2 + m) (1 + s) :
+        Measure (InitializationCoordinate (2 + m) (1 + s) → ℝ)).real
+        (initializationPostKickStrictReferenceHilbertDeterminantHighShellGoodEvent target
+          (2 + m) (1 + s) M B A W H strictTau fullRadius complementRadius delta sourceTau
+            highRadius amplitudeRadius residualFloor
+            ((initializationOuterFeatureMatrixFiberTargetBasisTestPopulationReference
+              target (2 + m) (1 + s)).det / 2 -
+              finiteTwoDeterminantEntrywiseLoss
+                (initializationOuterFeatureMatrixFiberTargetBasisTestPopulationReference
+                  target (2 + m) (1 + s)) (epsilon + rho))) := by
+      simpa only [d, Nat.cast_add, Nat.cast_one] using hcombined
 
 /-- The synchronized event discharges the high-field premise of the
 positive-margin first-kick PL certificate. -/

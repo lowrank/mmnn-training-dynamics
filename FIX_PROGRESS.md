@@ -1151,3 +1151,10 @@ high-field estimate as a separate premise.
   `hhighFull` premise.  Candidate-ball containment remains the explicit
   dynamic input.
 - Direct Lean verification passes; root import verification is next.
+
+The same module now has a centered-energy specialization: when the target's
+centered energy is positive, the existing positive-reference determinant tail
+supplies the determinant failure charge.  The resulting lower bound consumes
+only the direct high-shell, output-tail, strict-complement, and Hilbert-tail
+charges.  A latent parenthesis error in the imported determinant-probability
+ledger was corrected and that dependency now builds cleanly.

@@ -17224,6 +17224,12 @@ from the augmented source-tail shell.  The uniform determinant margin,
 relative-residual charge, and later stopped-trajectory transport remain
 explicit.
 
+The centered-energy specialization now instantiates the determinant charge
+from the existing positive-reference Gaussian-chord tail and splices it into
+the synchronized high-shell event.  This removes the determinant failure as a
+free-standing interface on that route; the remaining inputs are the source
+tail calibrations, Hilbert charge, and finite stopped-trajectory closure.
+
 The next synchronization layer intersects that shell with the direct-Taylor
 high event and excludes the full Hilbert tail.  Its lower-probability theorem
 adds only the Hilbert-tail charge, and its PL/scheduled-tail adapters derive
