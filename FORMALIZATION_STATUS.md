@@ -5,6 +5,23 @@
 The modules below compile with Lean `v4.34.0-rc2` and Mathlib
 `v4.34.0-rc2`.
 
+### Population Gaussian parametrix milestone (2026-09-22)
+
+The manuscript's population-parametrix construction is now proved for the
+literal post-first-kick hidden curve on the compactified chord lower/upper
+events.  The new `InitializationPostKickPopulationGaussian*` modules prove
+the exact covariance rescaling and `1/4` normalization, reciprocal tangent
+mass, hard-cutoff measurability and `MemLp 2`, local Taylor/profile error,
+uniform Gaussian moments and tails, endpoint-layer control, the concrete
+interior pointwise defect, and finally
+`norm_initializationPostFirstKick_affineHardCutoffParametrixDefectL2_le`.
+The final bound has explicit local-moment, two-sided-tail, and boundary-layer
+terms and contains no abstract covariance-defect premise.  Targeted builds of
+the edited leaf modules pass under Lean `v4.34.0-rc2`; this is not a full-project
+build.  The next theorem-level gap is the empirical stopped-shell covariance
+transfer which turns this population right inverse into the finite-width ridge
+used by the adaptive reconstruction and stopped-dynamics argument.
+
 | Manuscript component | Lean artifact | Status |
 | --- | --- | --- |
 | Fixed/trainable MMNN architecture and rank factorization | `Architecture.lean`, `outerPhase_expanded` | proved |
@@ -26,6 +43,7 @@ The modules below compile with Lean `v4.34.0-rc2` and Mathlib
 | Concrete scheduled MMNN population-gradient run | `ConcreteRun.lean`, `concreteScheduledMMNNRun_gradient_interface` | proved at every iterate |
 | Exact first population-gradient update and induced hidden kick | `FirstStepAlgebra.lean`, `outerPhase_populationGradientStep` | proved algebraically; shell estimates remain open |
 | Exact finite-feature hidden kick kernel identity | `FirstStepKernel.lean`, `hiddenCoordinate_populationGradientStep_eq_integral_innerKernel` | proved for nonzero width; shell estimates remain open |
+| Literal post-kick population Gaussian parametrix | `InitializationPostKickPopulationGaussianConcreteInteriorDefect.lean`, `InitializationPostKickPopulationGaussianConcreteL2Defect.lean`, `norm_initializationPostFirstKick_affineHardCutoffParametrixDefectL2_le` | proved on the concrete full-entry and uniform compactified-chord events, with explicit local, Gaussian-tail, and boundary errors; empirical finite-width covariance transfer remains open |
 | Finite inner-feature kernel Gram structure and sine bounds | `InnerKernel.lean`, `innerKernel_gram_nonneg` | proved; includes `|innerKernel| ≤ 2` at positive width |
 | Inner-kernel source chord control | `InnerKernelCrossBounds.lean`, `abs_innerKernel_sub_left_le_of_abs_innerFrequency_le_one` | proved as a one-Lipschitz bound in either source variable under unit-bounded frequencies |
 | Inner-feature chord control | `InnerFeatureLipschitz.lean`, `abs_innerFeature_sub_le_of_abs_innerFrequency_le_one` | proved from Mathlib's sine Lipschitz bound |

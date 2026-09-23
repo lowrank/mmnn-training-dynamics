@@ -4,6 +4,24 @@
 
 ### Current fix status (2026-09-22)
 
+The literal population Gaussian parametrix is now a verified Lean theorem.
+The new module chain from covariance rescaling through
+`InitializationPostKickPopulationGaussianConcreteL2Defect.lean` constructs
+the hard-cutoff affine-target candidate, proves its measurability and
+normalized-source `MemLp 2` membership, controls the nonlinear/tangent local
+comparison and both rescaled Gaussian tails uniformly on the actual chord
+events, pays the doubled endpoint layer, and concludes an explicit `Lp ℝ 2`
+defect bound.  This closes the analytic population-tail gap described in the
+manuscript; it does not yet identify the empirical initialized covariance
+with that population operator.  The economical next path is therefore:
+
+1. transfer the population action to the stopped empirical outer-feature
+   covariance on the existing finite chart and shell events;
+2. combine that transfer with the concrete population defect to obtain the
+   target-subspace empirical ridge;
+3. feed the ridge into adaptive reconstruction/shell renewal; and
+4. discharge the remaining stopped-region PL and final probability ledger.
+
 The H10 shell now has a verified joint-event ledger with the raw direct-Taylor
 determinant route.  `InitializationDirectTaylorH10ActualCovarianceHighShellJointRawReference.lean`
 adds the raw-complement charge to the existing actual/reference shell bound,
