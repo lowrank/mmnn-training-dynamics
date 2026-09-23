@@ -334,7 +334,29 @@ environment-failure charges, one inverse-log residual charge, and the
 reference-field small-ball charge. The named target builds under Lean
 4.34.0-rc2 and the theorem uses only standard axioms.
 
-An eventual width-dependent choice of `radius`, `t`, and `u` satisfying this
-compatibility while keeping all five charges below the requested tolerance
-is still required. The literal-score and stopped-dynamics bridges also remain
-open.
+The next module supplies an eventual width-dependent choice of `radius`,
+`t`, and `u` satisfying this compatibility. Allocating all probability
+charges at one common choice remains open, as do the literal-score and
+stopped-dynamics bridges.
+
+## Quarter-power covariance and exact-energy threshold schedule
+
+`InitializationFullEntryGaussianTrainableUniformBound.lean` proves that the
+shared trainable-coordinate Gaussian quantile is eventually at most `2` at
+logarithmic hidden rank. `InitializationFullEntryResidualLogarithmicRadiusBound.lean`
+then bounds the full residual radius by
+`(3 + target.coefficientSum + D₂) * log n`.
+`InitializationKernelAdaptedChordCovarianceRate.lean` proves that the global
+covariance Markov charge at radius `n⁻¹ᐟ⁴` beats any fixed inverse-logarithmic
+tolerance and establishes the scalar field-threshold budget from that
+logarithmic radius envelope.
+`InitializationKernelAdaptedChordExactEnergySchedule.lean` combines them:
+with `u = (log n)⁻ᴰ / (8 * (1 + L))` and `t = u²/6`, eventually
+`3 * (t + n⁻¹ᐟ⁴ * L²) ≤ u²`. The named target builds under Lean 4.34.0-rc2;
+the four audited headline declarations use only standard axioms.
+
+This supplies the missing *threshold compatibility*, not yet the final
+inverse-log probability bound: the field small-ball choice of `M`, the
+scheduled environment charge for that same `M`, and the separate residual
+charge still need one common budget allocation. The literal-score and
+stopped-dynamics bridges remain open.
