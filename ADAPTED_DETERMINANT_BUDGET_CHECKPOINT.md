@@ -71,7 +71,10 @@ The mesh-cardinality module also needed an explicit radius-envelope import
 and two algebraic `convert` steps for a reproducible targeted build.
 
 Both named targets build under Lean 4.34.0-rc2, and the new theorems use only
-standard axioms. The remaining connector is to transfer this scalar bound
-to the `ENNReal` grid-event probability, then combine that event with the
-positive reference determinant floor and scheduled singular-margin theorem.
+standard axioms. The same module now transfers the scalar rate to the exact
+`ENNReal` node charge multiplied by the endpoint-grid cardinality; its
+targeted build and axiom audit pass. The remaining connector is to discharge
+the grid-event probability theorem's deterministic hypotheses at the
+scheduled parameters, then combine that event with the positive reference
+determinant floor and the singular-margin theorem.
 This checkpoint does not prove the unconditional manuscript theorem.

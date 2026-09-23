@@ -167,6 +167,44 @@ theorem eventually_scaledFactorialAdaptedChordGridNodeFailureChargeReal_fixedGri
     logarithmicTailTolerance n D
   exact hreal.trans hscale
 
+/-- The complete calibrated grid charge has the same inverse-logarithmic
+rate in the extended nonnegative reals used by probability estimates. -/
+theorem eventually_scaledFactorialAdaptedChordGridNodeFailureCharge_fixedGrid_lt
+    (N sourceMesh : ℕ) {R a delta rho sectionEpsilon cosineEpsilon sineEpsilon D : ℝ}
+    (hR : 2 ≤ R) (ha : 0 < a)
+    (hdelta : 0 < delta) (hdelta_lt_one : delta < 1) (hrho : 0 < rho)
+    (hsection : 0 < sectionEpsilon) (hcosine : 0 < cosineEpsilon)
+    (hsine : 0 < sineEpsilon) (hD : 0 ≤ D) :
+    ∀ᶠ n : ℕ in atTop,
+      ((N + 1) ^ 2 : ℕ) *
+        scaledFactorialAdaptedChordGridNodeFailureCharge n
+          (logarithmicHiddenRank R n) sourceMesh
+          (initializationOuterFeatureMatrixFiberGaussianChordReferenceMeshResolutionChoice
+            n (logarithmicHiddenRank R n) (n : ℝ) a)
+          (fullEntryGaussianTrainableThreshold n (logarithmicHiddenRank R n)
+            (logarithmicTailTolerance n (D + 1)))
+          (fullEntryGaussianTrainableThreshold n (logarithmicHiddenRank R n)
+            (logarithmicTailTolerance n (D + 1)))
+          (fullEntryGaussianOuterThreshold n (logarithmicHiddenRank R n)
+            (logarithmicTailTolerance n (D + 1)))
+          (fullEntryGaussianTrainableThreshold n (logarithmicHiddenRank R n)
+            (logarithmicTailTolerance n (D + 1)))
+          (logarithmicTailTolerance n (D + 1)) delta (9 * rho * (n : ℝ))
+          (n : ℝ) sectionEpsilon cosineEpsilon sineEpsilon <
+        ENNReal.ofReal (logarithmicTailTolerance n D) := by
+  have hreal := eventually_scaledFactorialAdaptedChordGridNodeFailureChargeReal_fixedGrid_lt
+    N sourceMesh hR ha hdelta hdelta_lt_one hrho hsection hcosine hsine hD
+  filter_upwards [hreal, eventually_gt_atTop 1] with n hreal hn
+  have hq : 0 ≤ logarithmicTailTolerance n (D + 1) :=
+    (logarithmicTailTolerance_pos hn (D + 1)).le
+  have hnpos : 0 < n := Nat.zero_lt_of_lt hn
+  rw [scaledFactorialAdaptedChordGridNodeFailureCharge_eq_ofReal
+    _ _ _ _ _ _ _ _ _ _ _ hq hnpos hcosine]
+  rw [← ENNReal.ofReal_natCast ((N + 1) ^ 2), ← ENNReal.ofReal_mul (by positivity :
+    0 ≤ (((N + 1) ^ 2 : ℕ) : ℝ))]
+  exact (ENNReal.ofReal_lt_ofReal_iff
+    (logarithmicTailTolerance_pos hn D)).mpr hreal
+
 end
 
 end MMNNTrain
