@@ -1,5 +1,6 @@
 import MMNNTrain.InitializationFullEntryTailRate
 import MMNNTrain.LogarithmicHiddenRank
+import MMNNTrain.PolynomialExponentialNatDecay
 
 /-!
 Scalar decay estimates for the manuscript logarithmic hidden-rank schedule.
@@ -21,10 +22,12 @@ private theorem tendsto_logarithmicPower_mul_exp_neg_log_sq
   have hlog : Tendsto (fun n : ℕ ↦ Real.log (n : ℝ)) atTop atTop :=
     Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
   have hsquare : Tendsto (fun n : ℕ ↦ (Real.log (n : ℝ)) ^ 2) atTop atTop :=
-    (tendsto_pow_atTop (by norm_num : 0 < (2 : ℕ))).comp hlog
+    (tendsto_pow_atTop (by norm_num : (2 : ℕ) ≠ 0)).comp hlog
   have hbase : Tendsto (fun x : ℝ ↦ x ^ (D / 2) * Real.exp (-(c / 2 * x)))
       atTop (𝓝 0) :=
-    tendsto_rpow_mul_exp_neg_mul_atTop_nhds_zero (D / 2) (c / 2) (by linarith)
+    by
+      simpa only [neg_mul] using
+        tendsto_rpow_mul_exp_neg_mul_atTop_nhds_zero (D / 2) (c / 2) (by linarith)
   apply (hbase.comp hsquare).congr'
   filter_upwards [hlog.eventually (eventually_ge_atTop 0)] with n hn
   have hpow : ((Real.log (n : ℝ)) ^ 2) ^ (D / 2) = (Real.log (n : ℝ)) ^ D := by
@@ -35,6 +38,8 @@ private theorem tendsto_logarithmicPower_mul_exp_neg_log_sq
       _ = (Real.log (n : ℝ)) ^ D := by
         congr 1
         ring
+  change ((Real.log (n : ℝ)) ^ 2) ^ (D / 2) *
+      Real.exp (-(c / 2 * (Real.log (n : ℝ)) ^ 2)) = _
   rw [hpow]
 
 /-- A polynomial width factor times a square-log exponential charge obeys
@@ -62,13 +67,14 @@ theorem eventually_natCast_pow_mul_exp_neg_log_sq_lt_logarithmicTailTolerance
   have hlinear : 2 * (k : ℝ) / c ≤ Real.log (n : ℝ) :=
     (le_max_right _ _).trans hlarge
   have hscaled : 2 * (k : ℝ) ≤ c * Real.log (n : ℝ) :=
-    (div_le_iff₀ hc).mp hlinear
+    by simpa only [mul_comm] using (div_le_iff₀ hc).mp hlinear
   have hscaledLog := mul_le_mul_of_nonneg_right hscaled hlogNonneg
   have hquadratic : (k : ℝ) * Real.log (n : ℝ) ≤
       c / 2 * (Real.log (n : ℝ)) ^ 2 := by
     nlinarith
   have hpow : (n : ℝ) ^ k = Real.exp ((k : ℝ) * Real.log (n : ℝ)) := by
     rw [← Real.exp_log hnReal, ← Real.exp_nat_mul]
+    rw [Real.log_exp]
   have hcharge : (n : ℝ) ^ k * Real.exp (-(c * (Real.log (n : ℝ)) ^ 2)) ≤
       Real.exp (-(c / 2 * (Real.log (n : ℝ)) ^ 2)) := by
     rw [hpow, ← Real.exp_add]
@@ -96,7 +102,6 @@ theorem eventually_natCast_pow_mul_exp_neg_log_sq_lt_logarithmicTailTolerance
       _ ≤ K * ((Real.log (n : ℝ)) ^ D *
           Real.exp (-(c / 2 * (Real.log (n : ℝ)) ^ 2))) := by
         gcongr
-        · exact hcharge
       _ < 1 := hKtail
   unfold logarithmicTailTolerance
   rw [Real.rpow_neg hlogNonneg, ← one_div]
@@ -130,11 +135,14 @@ theorem eventually_logarithmicHiddenRank_cast_le_two_mul {R : ℝ} :
     ∀ᶠ n : ℕ in atTop,
       (logarithmicHiddenRank R n : ℝ) ≤ 2 * (n : ℝ) := by
   have hsmall :=
-    (Real.isLittleO_log_rpow_rpow_atTop R (by norm_num : (0 : ℝ) < 1)).comp_tendsto
+    (isLittleO_log_rpow_rpow_atTop R (by norm_num : (0 : ℝ) < 1)).comp_tendsto
       tendsto_natCast_atTop_atTop
   have hbound : ∀ᶠ n : ℕ in atTop, |(Real.log (n : ℝ)) ^ R| ≤ (n : ℝ) := by
-    filter_upwards [hsmall.eventuallyLE, eventually_ge_atTop 0] with n hn hnonneg
-    simpa only [Function.comp_apply, Real.norm_eq_abs, abs_of_nonneg hnonneg] using hn
+    filter_upwards [hsmall.eventuallyLE] with n hn
+    calc
+      |(Real.log (n : ℝ)) ^ R| ≤ |((n : ℝ) ^ (1 : ℝ))| := by
+        simpa only [Function.comp_apply, Real.norm_eq_abs] using hn
+      _ = (n : ℝ) := by rw [Real.rpow_one, abs_of_nonneg (Nat.cast_nonneg n)]
   filter_upwards [eventually_ge_atTop 1, hbound] with n hn hbound
   have hnReal : 1 ≤ (n : ℝ) := by exact_mod_cast hn
   have hlog : 0 ≤ Real.log (n : ℝ) := Real.log_nonneg hnReal
@@ -170,7 +178,7 @@ theorem eventually_logarithmicHiddenRank_widthEnergyCharge_lt_logarithmicTailTol
         (4 * (n : ℝ) ^ 2) * Real.exp (-(3 * (n : ℝ) / 2)) :=
       mul_le_mul_of_nonneg_right hscale (Real.exp_pos _).le
     _ = 4 * ((n : ℝ) ^ 2 * Real.exp (-(3 / 2 * (n : ℝ)))) := by ring
-    _ < logarithmicTailTolerance n D := hrate
+    _ < logarithmicTailTolerance n D := by simpa only [neg_mul] using hrate
 
 /-- A fixed nonnegative prefactor is absorbed by the logarithmic-rank
 width-cutoff all-hidden-row energy charge. -/
@@ -195,7 +203,7 @@ theorem eventually_const_mul_logarithmicHiddenRank_widthEnergyCharge_lt
     _ ≤ (4 * K * (n : ℝ) ^ 2) * Real.exp (-(3 * (n : ℝ) / 2)) :=
       mul_le_mul_of_nonneg_right hscale (Real.exp_pos _).le
     _ = (4 * K) * ((n : ℝ) ^ 2 * Real.exp (-(3 / 2 * (n : ℝ)))) := by ring
-    _ < logarithmicTailTolerance n D := hrate
+    _ < logarithmicTailTolerance n D := by simpa only [neg_mul] using hrate
 
 /-- At every fixed logarithmic rank exponent, the width-cutoff all-hidden-row
 energy charge tends to zero. -/
@@ -242,8 +250,8 @@ theorem eventually_const_mul_logarithmicTailTolerance_succ_lt
     rw [show K * (Real.log (n : ℝ))⁻¹ = K / Real.log (n : ℝ) by ring]
     exact (div_lt_one₀ hlogPos).mpr hKlt
   unfold logarithmicTailTolerance
-  rw [show -(D + 1) = -D + (-1 : ℝ) by ring, Real.rpow_add hlogPos.le,
-    Real.rpow_neg hlogPos.le, Real.rpow_one]
+  rw [show -(D + 1) = -D + (-1 : ℝ) by ring, Real.rpow_add hlogPos,
+    Real.rpow_neg_one]
   calc
     K * ((Real.log (n : ℝ)) ^ (-D) * (Real.log (n : ℝ))⁻¹) =
         (Real.log (n : ℝ)) ^ (-D) * (K * (Real.log (n : ℝ))⁻¹) := by ring
