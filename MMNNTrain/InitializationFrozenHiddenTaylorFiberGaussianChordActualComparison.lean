@@ -33,7 +33,7 @@ def initializationFrozenHiddenTaylorGaussianChordUniformError
       (2 * initializationFrozenHiddenTaylorUniformRemainder n M H +
         4 * (n : ℝ) * H)
 
-private theorem abs_sum_sq_sub_le_of_abs_sub_le_and_abs_le
+theorem abs_sum_sq_sub_le_of_abs_sub_le_and_abs_le
     {r : ℕ} (u v : Fin r → ℝ) {delta C : ℝ}
     (hdelta : 0 ≤ delta) (hC : 0 ≤ C)
     (herror : ∀ i, |u i - v i| ≤ delta)
