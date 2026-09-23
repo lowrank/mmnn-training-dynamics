@@ -42,3 +42,9 @@ endpoint-grid cardinality is a fixed factor: the per-node `20 / n` cosine
 charge is not inflated by an `n²` grid. The named target builds and both
 declarations use only standard axioms. Probability-rate calibration remains
 open.
+
+`InitializationKernelAdaptedChordGridCosineRate.lean` separately proves that
+the exact fixed-grid cosine-image charge, including its `((N+1)^2)` factor,
+is eventually below every inverse-logarithmic tail tolerance. This removes
+the only `1/n` term from the unresolved rate ledger. Its named target builds
+and both declarations use only standard axioms.
