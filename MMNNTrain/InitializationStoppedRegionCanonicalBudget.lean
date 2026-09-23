@@ -21,7 +21,7 @@ noncomputable section
 
 /-- Full entry plus the canonical scalar manuscript-budget data gives the
 stopped-region certificate with its Gaussian coordinate failure charge. -/
-theorem initializedMMNNStoppedRegionCertificate_of_fullEntryCanonicalBudget
+def initializedMMNNStoppedRegionCertificate_of_fullEntryCanonicalBudget
     (target : RealTrigPolynomial) {n r : ℕ}
     (B A W H etaKick etaInfinity rho nmu epsilon : ℝ)
     (hB : 0 ≤ B) (hA : 0 ≤ A) (hW : 0 ≤ W) (hH : 0 ≤ H)
@@ -52,7 +52,8 @@ theorem initializedMMNNStoppedRegionCertificate_of_fullEntryCanonicalBudget
       ProductTangentKernelEnergyLowerOnTrainableBall (decodeInitialization z).1
         ((initializedPopulationGradientRun target etaKick etaInfinity z).postEntryTrajectory 0)
         target.eval (3 * rho / 4) nmu) :
-    InitializedMMNNStoppedRegionCertificate target etaKick etaInfinity nmu epsilon := by
+    InitializedMMNNStoppedRegionCertificate (n := n) (r := r)
+      target etaKick etaInfinity nmu epsilon := by
   apply initializedMMNNStoppedRegionCertificate_of_fullEntryManuscriptBudget_explicitTail
     target B A W H etaKick etaInfinity (fullEntryPostEntryEnergyCap target n B A) rho nmu epsilon
     hB hA hW hH hInfinity hKick hnmu hrate hepsilon hrho

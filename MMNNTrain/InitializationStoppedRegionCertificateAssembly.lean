@@ -1,5 +1,6 @@
 import MMNNTrain.InitializationFullEntryManuscriptBudgetPrefix
 import MMNNTrain.InitializedStoppedRegionPL
+import MMNNTrain.InitializedStoppedRegionCertificate
 
 /-!
 Assembly of the actual full-entry stopped-region certificate.
@@ -23,7 +24,7 @@ certificate used by the initialized paper-horizon hitting theorem.
 The finite-prefix lemma supplies descent without assuming it as a certificate
 field.  The only analytic input left in the assembled certificate is the
 genuine product-tangent lower bound on the declared post-entry ball. -/
-theorem initializedMMNNStoppedRegionCertificate_of_fullEntryManuscriptBudget
+def initializedMMNNStoppedRegionCertificate_of_fullEntryManuscriptBudget
     (target : RealTrigPolynomial) {n r : ℕ}
     (B A W H etaKick etaInfinity E rho nmu epsilon : ℝ) (failure : ENNReal)
     (hgood_probability : 1 - failure ≤
@@ -63,7 +64,8 @@ theorem initializedMMNNStoppedRegionCertificate_of_fullEntryManuscriptBudget
       ProductTangentKernelEnergyLowerOnTrainableBall (decodeInitialization z).1
         ((initializedPopulationGradientRun target etaKick etaInfinity z).postEntryTrajectory 0)
         target.eval (3 * rho / 4) nmu) :
-    InitializedMMNNStoppedRegionCertificate target etaKick etaInfinity nmu epsilon := by
+    InitializedMMNNStoppedRegionCertificate (n := n) (r := r)
+      target etaKick etaInfinity nmu epsilon := by
   refine
     { good := fullEntryEvent n r B A W H
       failure := failure
@@ -92,7 +94,7 @@ theorem initializedMMNNStoppedRegionCertificate_of_fullEntryManuscriptBudget
   · intro z hz t ht _ _
     exact fullEntryManuscriptBudgetPrefix target B A W H etaKick etaInfinity E rho hB hA hW
       hInfinity hKick z hz (initializedMMNNPaperHorizon target etaKick etaInfinity nmu epsilon z)
-      (hentry_upper z hz) hrho (hbudget z hz) (hmargin z hz) (hstable z hz t ht)
+      (hentry_upper z hz) hrho (hbudget z hz) (hmargin z hz) (hstable z hz) t ht
   · intro z hz t _ hdistance _
     exact initializedPopulationGradientRun_postEntry_pl_of_productTangentKernelEnergyLowerOnBall
       target etaKick etaInfinity z (3 * rho / 4) nmu (hpl z hz) (t + 1) hdistance

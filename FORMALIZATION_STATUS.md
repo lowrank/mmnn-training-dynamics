@@ -8520,3 +8520,55 @@ the adaptive first-kick curve.  A leave-one-out route would additionally need
 a ghost-sample or block-decoupling argument.  Renewal calibration and final
 probability/rate assembly remain after this uniform covariance transfer.  The
 unconditional main theorem is not yet claimed.
+
+## Verified deterministic analytic-net and core-event closure (2026-09-22)
+
+The adaptive empirical-covariance obstruction is now closed by the
+manuscript's deterministic Taylor-jet net.  The implementation constructs the
+finite coefficient grid before initialization, proves Taylor and grid
+interpolation estimates, union-bounds fixed-curve Hoeffding over the finite
+curve/source grid, and upgrades it to a literal operator-norm bound for the
+sample-adaptive post-kick curve.  No fixed-test concentration theorem is
+applied after selecting a curve from the same outer-row sample.
+
+The operator estimate feeds the concrete hard-cutoff population parametrix,
+normalized output-covariance ridge, and stopped-ball product-tangent energy
+field.  A safe parametrix variant uses the automatic positive norm constant
+`1 + B`, eliminating the former positivity premise at the cost of the honest
+stronger smallness budget.  The measurable core good event packages the net,
+lower residual shell, exact source-output projection, and both chord bounds.
+Its direct stopped-region certificate extracts these memberships internally;
+the time-zero PL alternative follows from the same stopped-ball estimate at
+the ball center.
+
+The probability ledger is concrete.  The score failure is the kernel-adapted
+common-energy finite-net charge, the shell failure is the trigonometric-five
+singular-margin charge, and source alignment pays the displayed Markov term.
+The independent-width actual-section determinant event now has its explicit
+source-section, cosine-image, and weighted-sine complement ledger.  For the
+manuscript Taylor degree, coefficient grid, and rank
+`ceil((log n)^R)`, the analytic-net entropy charge is eventually at most
+`exp(-n/4)`.  Shared full-entry Gaussian quantiles at the same rank cost at
+most an arbitrary inverse-log budget; together these two charges eventually
+cost at most twice that budget.
+
+The exact headline wiring is compiled as well: it shifts post-entry time to
+the manuscript iterate, retains the entry-energy and geometric-decay claims
+on one event, and applies the selected logarithmic horizon uniformly in the
+hidden rank.
+
+Targeted Lean 4.34.0-rc2 checks pass for all modules named in this milestone,
+and their sources contain no `sorry` or `admit`.  The unconditional main
+theorem is not yet proved.  Remaining genuine work is (i) the measurable
+intersection of the actual determinant margin, frequency support, and output
+bias cap needed by the concrete score event, followed by its inverse-log
+charge; (ii) residual-shell/source-radius calibration; (iii) the explicit
+parametrix smallness, transport, and selected PL-strength inequalities; and
+(iv) varying-rank first-kick curvature, width/tangent, and post-entry
+curvature estimates.  The existing fixed-rank eventual rate theorem cannot be
+used directly at `r = ceil((log n)^R)`.  The scalar audit also proves that the
+current sufficient first-kick curvature condition is impossible when the
+expansion is greater than `1/4`; since the manuscript expansion grows, the
+endgame must replace that coarse descent-based entry-energy estimate by a
+direct bound for the exact first update rather than attempt to calibrate the
+impossible condition.

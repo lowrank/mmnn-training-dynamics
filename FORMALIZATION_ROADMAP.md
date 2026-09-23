@@ -17997,3 +17997,34 @@ The next economical sequence is:
 Fixed-test Hoeffding is not to be evaluated directly at the trained curve.
 The analytic-net uniformization, or a fully completed ghost-sample
 decoupling, is the required closure mechanism.
+
+### Current endgame after analytic-net closure (2026-09-22)
+
+The analytic-net route is complete through the adaptive covariance operator
+bound, concrete target ridge, stopped-ball energy field, measurable core good
+event, and direct stopped-region certificate.  Source-index conversion and
+the selected logarithmic headline horizon are also compiled.  The remaining
+path is:
+
+1. intersect the independent-width actual-section determinant event with
+   frequency support and the output-bias cap required by the common-energy
+   score theorem, then calibrate this score charge and the residual-shell and
+   source-output charges to `c_g (log n)^(-D)`;
+2. choose the hard-cutoff scale/window and analytic-net accuracy so the safe
+   explicit defect-plus-operator-error budget is below one;
+3. choose residual/source/stopped radii so transport and the selected `nmu`
+   lower bound hold; and
+4. prove the varying-rank first-kick curvature, width/tangent margin, and
+   post-entry curvature estimates at the ordered exponents, then invoke the
+   compiled headline assembly.
+
+The full-entry Gaussian and analytic-net entropy components of item 1 are
+already calibrated at `r = ceil((log n)^R)` and together cost at most twice an
+arbitrary inverse-log budget eventually.  The radius budget follows from the
+existing `paperStoppedRadius` theorem after a radius choice.  The three
+varying-rank curvature/width estimates in item 4 are not currently present in
+the library and must be proved rather than hidden behind a fixed-rank
+eventual theorem.  Moreover, the existing first-kick curvature condition has
+now been proved to fail whenever the expansion exceeds `1/4`.  Item 4 must
+therefore use a direct exact-first-update energy cap; extending the coarse
+first-step descent estimate cannot close the manuscript schedule.

@@ -92,7 +92,7 @@ theorem fullEntryEvent_productTangentKernelEnergyLowerOnTrainableBall_of_residua
 into the exact stopped-region certificate.  This replaces its abstract
 product-tangent lower-field premise by a determinant certificate and the one
 remaining moving-feature relative-residual estimate. -/
-theorem initializedMMNNStoppedRegionCertificate_of_fullEntryResidualLocalDet_explicitTail
+def initializedMMNNStoppedRegionCertificate_of_fullEntryResidualLocalDet_explicitTail
     (target : RealTrigPolynomial) {n r : ℕ}
     (B A W H etaKick etaInfinity E rho q epsilon : ℝ)
     (hB : 0 ≤ B) (hA : 0 ≤ A) (hW : 0 ≤ W) (hH : 0 ≤ H)
@@ -152,7 +152,7 @@ theorem initializedMMNNStoppedRegionCertificate_of_fullEntryResidualLocalDet_exp
           target.targetL2StarProjection
             (residualL2 (decodeInitialization z).1 parameters target.continuous_eval)‖ ≤
         relativeError * ‖residualL2 (decodeInitialization z).1 parameters target.continuous_eval‖) :
-    InitializedMMNNStoppedRegionCertificate target etaKick etaInfinity
+    InitializedMMNNStoppedRegionCertificate (n := n) (r := r) target etaKick etaInfinity
       (fullEntryResidualLocalStoppedBallPLConstant target n r B A W etaKick rho q) epsilon := by
   apply initializedMMNNStoppedRegionCertificate_of_fullEntryManuscriptBudget_explicitTail
     target B A W H etaKick etaInfinity E rho

@@ -56,7 +56,7 @@ theorem one_sub_fullEntryTailBound_le_measure_fullEntryEvent
 coordinate failure charge installed.  This eliminates only bookkeeping: the
 remaining hypotheses are exactly the entry, curvature, and stopped-ball PL
 estimates that cannot be obtained from a union bound. -/
-theorem initializedMMNNStoppedRegionCertificate_of_fullEntryManuscriptBudget_explicitTail
+def initializedMMNNStoppedRegionCertificate_of_fullEntryManuscriptBudget_explicitTail
     (target : RealTrigPolynomial) {n r : ℕ}
     (B A W H etaKick etaInfinity E rho nmu epsilon : ℝ)
     (hB : 0 ≤ B) (hA : 0 ≤ A) (hW : 0 ≤ W) (hH : 0 ≤ H)
@@ -93,7 +93,8 @@ theorem initializedMMNNStoppedRegionCertificate_of_fullEntryManuscriptBudget_exp
       ProductTangentKernelEnergyLowerOnTrainableBall (decodeInitialization z).1
         ((initializedPopulationGradientRun target etaKick etaInfinity z).postEntryTrajectory 0)
         target.eval (3 * rho / 4) nmu) :
-    InitializedMMNNStoppedRegionCertificate target etaKick etaInfinity nmu epsilon := by
+    InitializedMMNNStoppedRegionCertificate (n := n) (r := r)
+      target etaKick etaInfinity nmu epsilon := by
   apply initializedMMNNStoppedRegionCertificate_of_fullEntryManuscriptBudget
     target B A W H etaKick etaInfinity E rho nmu epsilon
     (ENNReal.ofReal (fullEntryTailBound n r B A W H))

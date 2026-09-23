@@ -59,6 +59,24 @@ theorem initializedPopulationGradientRun_postEntry_pl_of_productTangentKernelEne
       (decodeInitialization z).1 target etaKick etaInfinity (decodeInitialization z).2 radius nmu
       hlower t ht
 
+/-- A stopped-ball product-energy estimate already supplies the entry-time PL
+alternative required by the stopped-prefix certificate: the center belongs to
+every ball of nonnegative radius.  Thus callers need not assume entry PL as a
+separate analytic input. -/
+theorem initializedMMNNPostEntry_entryAlternative_of_productTangentKernelEnergyLowerOnBall
+    {n r : ℕ} (target : RealTrigPolynomial) (etaKick etaInfinity epsilon radius nmu : ℝ)
+    (z : InitializationCoordinate n r → ℝ) (hradius : 0 ≤ radius)
+    (hlower : ProductTangentKernelEnergyLowerOnTrainableBall (decodeInitialization z).1
+      ((initializedPopulationGradientRun target etaKick etaInfinity z).postEntryTrajectory 0)
+      target.eval radius nmu) :
+    initializedMMNNPostEntryLoss target etaKick etaInfinity z 0 ≤ epsilon ∨
+      nmu * initializedMMNNPostEntryLoss target etaKick etaInfinity z 0 ≤
+        initializedMMNNPostEntryGradientSq target etaKick etaInfinity z 0 := by
+  right
+  apply initializedPopulationGradientRun_postEntry_pl_of_productTangentKernelEnergyLowerOnBall
+    target etaKick etaInfinity z radius nmu hlower 0
+  simpa only [trainableEuclideanDistance, dist_self] using hradius
+
 end
 
 end MMNNTrain
