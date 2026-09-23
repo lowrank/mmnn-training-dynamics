@@ -297,7 +297,26 @@ charge for the entire continuum overflow event. The named target builds
 under Lean 4.34.0-rc2; both declarations use only standard axioms.
 
 This closes the residual-overflow charge in the preceding exact-energy
-cover. Its covariance-good-event failure charge still needs a jointly
-measurable global bound, or the argument must be reorganized through the
-already-established fixed-fibre conditional Markov tail. The literal-score
-and stopped-dynamics bridges remain open.
+cover. The covariance-good-event failure charge is handled by the next
+module. The literal-score and stopped-dynamics bridges remain open.
+
+## Global centered-covariance failure charge
+
+`InitializationFrozenCenteredCovarianceGramEnergy.lean` replaces the
+environment-dependent orthonormal-basis matrix energy by a finite Gram sum
+of pairwise frozen-cosine inner products. It proves equality with the
+existing coordinate energy and joint measurability in the non-amplitude
+environment and standardized output amplitude.
+`InitializationFrozenCenteredCovarianceGramGlobalTail.lean` identifies each
+fibre of the measurable Gram bad event with the existing covariance-good
+event complement. Conditional independence and the fixed-fibre Markov bound
+then give the full-initialization failure charge
+`ENNReal.ofReal (((2 / 9) * n⁻¹) / radius²)` for positive `radius` and
+nonzero `n`. Both named targets build under Lean 4.34.0-rc2, and the
+measurability, energy-equivalence, and global-tail declarations use only
+standard axioms.
+
+This closes the remaining *individual charge* in the exact-energy continuum
+cover, but the charges have not yet been assembled with one width-dependent
+parameter schedule satisfying the field threshold condition. In particular,
+this is not yet an unconditional literal-score tail or stopped-dynamics proof.
