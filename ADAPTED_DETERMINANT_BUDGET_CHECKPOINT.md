@@ -173,3 +173,20 @@ measurable; an economical route is to bound it by a measurable finite-net
 cover together with the residual-norm tail, then apply the conditional law to
 those measurable components. This module does not claim the global small-ball
 estimate or the final manuscript theorem.
+
+## Global finite-net conditional transport
+
+`InitializationKernelAdaptedChordFiniteNetGlobalSmallBall.lean` applies the
+existing constant conditional law of standardized amplitudes to the jointly
+measurable finite-net event. On the scheduled good-environment set, every
+finite-net event is contained in the continuum fiber event already bounded by
+the calibrated cubic small-ball theorem. The resulting global initialization
+bound charges the good-environment complement once and then adds the same
+inverse-log residual-norm charge and cubic term. The named target builds and
+the theorem uses only standard axioms.
+
+The continuum existential event is still outside this theorem. The remaining
+bridge is a measurable finite-net cover of that event on a residual-norm cap,
+with a separately measurable and controlled residual-norm failure event;
+then the finite-net theorem can be applied without claiming measurability of
+the continuum event itself.
