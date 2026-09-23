@@ -125,3 +125,17 @@ builds, and both new theorem declarations use only standard axioms.
 The margin event is not separately proved measurable here; the proof bounds
 its complement as a measurable grid failure plus an almost-sure null set.
 The stopped-dynamics and final manuscript-theorem connectors remain open.
+
+## Fixed-grid conditional uniform small ball
+
+`InitializationKernelAdaptedChordScheduledGridSmallBall.lean` applies the
+uniform reference-cosine small-ball theorem on the arbitrary fixed grid
+selected by the calibrated schedule. It uses the grid determinant event for
+the fifth singular margin and derives the zero-amplitude residual-offset cap
+from the exposed output-bias bound and the target coefficient envelope. Its
+named target builds and the new declaration uses only standard axioms.
+
+This is a fixed-environment conditional amplitude estimate, not yet the
+joint initialization probability. The latter needs a measurable joint
+small-ball event and transport through the established environment/amplitude
+conditional law, plus a calibrated output-bias event charge.
