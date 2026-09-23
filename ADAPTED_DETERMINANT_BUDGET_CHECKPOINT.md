@@ -12,3 +12,22 @@ use only standard axioms. This is not the unconditional manuscript theorem.
 The next quantitative step is to prove the profile-deviation and energy-tail
 bounds simultaneously at logarithmic rank, with a failure budget small enough
 to survive the endpoint-grid cardinality factor.
+
+## Logarithmic-rank slack follow-up
+
+`InitializationLogarithmicRankSourceProfileSlack.lean` now gives fixed positive
+relative-band parameters whose profile deviation is eventually below any
+specified positive tolerance. The new
+`InitializationKernelAdaptedChordGridScaledFactorialLogarithmicSlack.lean`
+combines this with the compiled width-energy decay and the mesh/degree
+selector above. For every positive reference determinant floor and every
+sufficiently large width, finite meshes and a Taylor degree satisfy the
+adapted determinant comparison budget. The amplitude functions may vary with
+width.
+
+Both named targets build and their five declarations use only standard
+axioms. The remaining probability problem is to choose the Gaussian entry
+budget and relative-band charge so that the endpoint-grid union bound has
+the manuscript inverse-logarithmic rate. The reference determinant floor
+must also be inserted into this schedule theorem; the unconditional main
+theorem remains open.
