@@ -111,3 +111,17 @@ only standard axioms.
 This closes the adapted determinant grid-event probability ledger, not the
 manuscript theorem. The next step is to transport the event to a uniform
 fifth singular-value margin and then through the stopped dynamics argument.
+
+## Width-independent continuum fifth margin
+
+`InitializationKernelAdaptedChordGridScheduledSingularMargin.lean` applies the
+existing grid-to-continuum determinant theorem on the almost-sure unit inner-
+frequency support event. A positive fifth singular-value floor can be chosen
+independently of width; at every sufficiently large logarithmic-rank width,
+some finite Taylor degree has uniform compactified-chart margin failure
+probability below any prescribed inverse-logarithmic target. The named target
+builds, and both new theorem declarations use only standard axioms.
+
+The margin event is not separately proved measurable here; the proof bounds
+its complement as a measurable grid failure plus an almost-sure null set.
+The stopped-dynamics and final manuscript-theorem connectors remain open.
