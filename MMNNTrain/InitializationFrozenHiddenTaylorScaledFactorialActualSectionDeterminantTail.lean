@@ -191,6 +191,84 @@ theorem measure_map_scaledFactorialActualSectionDetEvent_compl_le
           kernelMesh M B A W H L deviation tau x y sectionEpsilon
             cosineEpsilon sineEpsilon hn hsourceMesh hsectionEpsilon
 
+/-- The fixed-node determinant failure charge after substituting the
+calibrated factorial, relative-band, image, source, and sine estimates. -/
+theorem measure_map_scaledFactorialActualSectionDetEvent_compl_le_relativeBand
+    {n r kernelMesh sourceMesh : ℕ} (k : Fin n) (hn : n ≠ 0)
+    (hr : r ≠ 0) (hkernelMesh : 0 < kernelMesh) (M : ℕ)
+    (B A W H delta eta tau x y sectionEpsilon cosineEpsilon sineEpsilon d : ℝ)
+    {q : ℝ} (hq : 0 < q) (hq_le_one : q ≤ 1)
+    (hsourceMesh : 0 < sourceMesh) (hsectionEpsilon : 0 ≤ sectionEpsilon)
+    (hsineEpsilon : 0 ≤ sineEpsilon) (hcosineEpsilon : 0 < cosineEpsilon)
+    (hB : 0 ≤ B) (hA : 0 ≤ A) (hW : 0 ≤ W) (hH : 0 ≤ H)
+    (hdelta : 0 ≤ delta) (hdelta_lt_one : delta < 1)
+    (hdelta_rank : 2 / (9 * (r : ℝ) + 2) ≤ delta)
+    (heta : 0 ≤ eta) (htau : 0 ≤ tau)
+    (hcenter : 1 ≤ ((n : ℝ) + 1) * H)
+    (hsmall : initializationFrozenHiddenTaylorScaledGaussianChordUniformError
+      n r M H (factorialCauchyAllOrderCalibrationAmplitude r (q / 8)) ≤ 1)
+    (hdet : d ≤
+      (initializationGaussianChordReferenceTripleKernelFiveTestMatrixGeneral n r
+        (uniformSineFeatureLimitCompactifiedChordCompactSection x y)).det)
+    (hbudget :
+      let L := factorialCauchyAllOrderCalibrationAmplitude r (q / 8)
+      let deviation :=
+        initializationOuterFeatureMatrixFiberGaussianChordRelativeBandProfileMeshDeviation
+          n delta eta
+      let rho :=
+        2 * (sectionEpsilon + 4 / (sourceMesh : ℝ)) / 3 +
+          (2 * (cosineEpsilon + 2 *
+              (initializationFrozenHiddenTaylorScaledGaussianChordUniformError n r M H L +
+                (deviation +
+                  initializationOuterFeatureMatrixFiberGaussianChordReferenceAbsTailMeshExcess
+                    n r kernelMesh tau))) +
+            (sineEpsilon +
+              (initializationFrozenHiddenTaylorScaledGaussianChordUniformError n r M H L +
+                (deviation +
+                  initializationOuterFeatureMatrixFiberGaussianChordReferenceAbsTailMeshExcess
+                    n r kernelMesh tau)))) / 3
+      600 * rho * (1 + rho) ^ 4 ≤ d / (2 * 3 ^ 5)) :
+    ((initializationProbabilitySpace n r :
+        Measure (InitializationCoordinate n r → ℝ)).map
+      (nonAmplitudeEnvironmentTuple n r))
+      (frozenHiddenTaylorConditionalCosineKernelAdaptedAnalysisGramCompactifiedDetEvent
+        (n := n) (r := r) (M := M) x y (d / (2 * 3 ^ 5))
+          trigonometricFiveTests)ᶜ ≤
+      ENNReal.ofReal (((sourceMesh + 1 : ℕ) : ℝ) *
+        (2 * Real.exp (-((n : ℝ) * sectionEpsilon) ^ 2 /
+          (2 * ∑ _j ∈ (Finset.univ : Finset (Fin n)),
+            boundedIntervalSubgaussianVariance (-1) 1)))) +
+      ((ENNReal.ofReal (fullEntryGaussianFailureBudget n r B A W H + q / 8) +
+        ENNReal.ofReal
+          (((kernelMesh + 1 : ℕ) : ℝ) ^ 2 *
+              initializationOuterFeatureMatrixFiberGaussianChordRelativeBandReferenceTailRankCharge
+                n r delta eta +
+            2 * (r : ℝ) * (n : ℝ) * Real.exp (-(3 * tau / 2))) +
+        ENNReal.ofReal (20 / ((n : ℝ) * cosineEpsilon ^ 2))) +
+      ENNReal.ofReal (∑ _ij : Fin 5 × Fin 5,
+        4 * Real.exp (-(2 * sineEpsilon) ^ 2 /
+          (2 * ∑ _k : Fin n,
+            boundedIntervalSubgaussianVariance 0 ((n : ℝ)⁻¹ * (2 * 1) ^ 2))))) := by
+  let L := factorialCauchyAllOrderCalibrationAmplitude r (q / 8)
+  let deviation :=
+    initializationOuterFeatureMatrixFiberGaussianChordRelativeBandProfileMeshDeviation
+      n delta eta
+  have hL : 1 ≤ L :=
+    one_le_factorialCauchyAllOrderCalibrationAmplitude hr (by positivity)
+      (eighthFailureBudget_le_twenty_mul_hiddenWidth hr hq_le_one)
+  have hnode := measure_map_scaledFactorialActualSectionDetEvent_compl_le
+    hn M B A W H L deviation tau x y sectionEpsilon cosineEpsilon sineEpsilon d
+      hsourceMesh hsectionEpsilon hL hcenter hsmall hdet hbudget
+  have hv : ‖uniformSineFeatureLimitCompactifiedChordCompactSection x y‖ ≤ 1 :=
+    norm_uniformSineFeatureLimitCompactifiedChordCompactSection_le_one x y
+  have hjoint := measure_scaledReferenceWeightedJointGoodEvent_compl_le_relativeBand
+    (M := M)
+    k B A W H delta eta tau cosineEpsilon
+      (uniformSineFeatureLimitCompactifiedChordCompactSection x y) hv
+      hn hr hkernelMesh hq hq_le_one hB hA hW hH
+      hdelta hdelta_lt_one hdelta_rank heta htau hcosineEpsilon hsineEpsilon
+  exact hnode.trans (add_le_add le_rfl hjoint)
+
 end
 
 end MMNNTrain

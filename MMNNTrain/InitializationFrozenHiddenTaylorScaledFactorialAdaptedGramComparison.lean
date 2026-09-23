@@ -49,6 +49,43 @@ theorem measure_scaledReferenceWeightedJointGoodEvent_compl_le
       (measure_initializationFrozenHiddenTaylorGeneralReferenceWeightedSineCovarianceBadEvent_le
         M v hv hsineEpsilon) _)
 
+/-- Fully calibrated joint-event failure ledger. The factorial contribution
+is `q / 8`, while the reference term uses the rank-relative band. -/
+theorem measure_scaledReferenceWeightedJointGoodEvent_compl_le_relativeBand
+    {n r N M : ℕ} (k : Fin n) (B A W H delta eta tau cosineEpsilon : ℝ)
+    (v : C(Set.Icc (-1 : ℝ) 1, ℝ)) (hv : ‖v‖ ≤ 1)
+    {sineEpsilon q : ℝ}
+    (hn : n ≠ 0) (hr : r ≠ 0) (hN : 0 < N)
+    (hq : 0 < q) (hq_le_one : q ≤ 1)
+    (hB : 0 ≤ B) (hA : 0 ≤ A) (hW : 0 ≤ W) (hH : 0 ≤ H)
+    (hdelta : 0 ≤ delta) (hdelta_lt_one : delta < 1)
+    (hdelta_rank : 2 / (9 * (r : ℝ) + 2) ≤ delta)
+    (heta : 0 ≤ eta) (htau : 0 ≤ tau)
+    (hcosineEpsilon : 0 < cosineEpsilon) (hsineEpsilon : 0 ≤ sineEpsilon) :
+    (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+      (initializationFrozenHiddenTaylorScaledReferenceWeightedJointGoodEvent
+        n r N M B A W H (factorialCauchyAllOrderCalibrationAmplitude r (q / 8))
+        (initializationOuterFeatureMatrixFiberGaussianChordRelativeBandProfileMeshDeviation
+          n delta eta) tau v cosineEpsilon sineEpsilon)ᶜ ≤
+      (ENNReal.ofReal (fullEntryGaussianFailureBudget n r B A W H + q / 8) +
+        ENNReal.ofReal
+          (((N + 1 : ℕ) : ℝ) ^ 2 *
+              initializationOuterFeatureMatrixFiberGaussianChordRelativeBandReferenceTailRankCharge
+                n r delta eta +
+            2 * (r : ℝ) * (n : ℝ) * Real.exp (-(3 * tau / 2))) +
+        ENNReal.ofReal (20 / ((n : ℝ) * cosineEpsilon ^ 2))) +
+      ENNReal.ofReal (∑ _ij : Fin 5 × Fin 5,
+        4 * Real.exp (-(2 * sineEpsilon) ^ 2 /
+          (2 * ∑ _k : Fin n,
+            boundedIntervalSubgaussianVariance 0 ((n : ℝ)⁻¹ * (2 * 1) ^ 2)))) := by
+  exact (measure_scaledReferenceWeightedJointGoodEvent_compl_le
+    M B A W H _ _ _ v hv cosineEpsilon hsineEpsilon).trans
+    (add_le_add
+      (measure_scaledFactorialCosineImageGoodEvent_compl_le_relativeBand
+        k B A W H delta eta tau cosineEpsilon hn hr hN hq hq_le_one
+          hB hA hW hH hdelta hdelta_lt_one hdelta_rank heta htau hcosineEpsilon)
+      le_rfl)
+
 /-- The empirical adapted Gram is close to the general finite triple-kernel
 reference under the calibrated factorial event. -/
 theorem abs_frozenHiddenTaylorAdaptedGram_sub_generalTriple_le_of_scaledGoodEvent
