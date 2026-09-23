@@ -8486,3 +8486,37 @@ quantitative: integrate the local Taylor error and Gaussian tails to obtain a
 small population-parametrix defect, transfer that operator estimate to the
 empirical stopped shell, prove adaptive reconstruction and renewal, and insert
 the resulting event into the final probability/rate theorem.
+
+## Concrete target-ridge and pre-adaptive concentration checkpoint (2026-09-22)
+
+The integrated population-parametrix defect is now packaged in the operator
+form needed downstream.  The literal constant and centered-target candidates
+define a rank-two continuous linear parametrix on normalized source `L²`, and
+its action on the target subspace is identified exactly with the concrete
+hard-cutoff construction.  Deterministic transfer theorems now combine its
+population defect with either a candidate-action error or a full operator-norm
+empirical/population error.  A separate bridge converts the resulting target
+ridge at the literal first-kick center into the uniform stopped-ball product
+tangent energy field used by the existing descent certificate.
+
+The stochastic transfer has advanced without applying fixed-test
+concentration to a sample-adaptive candidate.  For every deterministic hidden
+curve and deterministic source pair, the empirical outer-row kernel is proved
+to have the exact Gaussian population center and the explicit two-sided tail
+`2 exp (-epsilon^2 n / 2)`.  This is union-bounded over an arbitrary finite
+curve family and the explicit `(N+1)^2` endpoint grid.  Independently, a
+deterministic row-replacement theorem bounds the action error between the
+literal same-sample covariance and any leave-one-out covariance by
+`2 delta * ‖f‖`, even when `f` depends on the full sample.
+
+All modules in this checkpoint pass individual Lean `4.34.0-rc2` source
+checks and the combined changed-target build; their 34 public declarations use
+only the standard axioms and contain no `sorry` or `admit`.  The source tree
+has 244,094 Lean lines.  The remaining
+probabilistic gap is now exact: construct the manuscript's deterministic
+analytic curve net with its entropy bound, interpolate the finite curve/source
+grid estimate to a uniform operator estimate on the shell, and then substitute
+the adaptive first-kick curve.  A leave-one-out route would additionally need
+a ghost-sample or block-decoupling argument.  Renewal calibration and final
+probability/rate assembly remain after this uniform covariance transfer.  The
+unconditional main theorem is not yet claimed.

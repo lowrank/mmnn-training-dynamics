@@ -17964,3 +17964,36 @@ wrapper.  It is the integrated population defect:
 
 Only after this quantitative defect and its empirical transfer compile can the
 renewal and final paper-horizon probability/rate assembly be claimed.
+
+### Verified concrete target bridge and fixed-curve concentration front (2026-09-22)
+
+The concrete population defect now reaches the existing stopped-dynamics
+interfaces through literal operators.  The hard-cutoff candidates generate a
+rank-two continuous linear target parametrix, empirical and population errors
+add in the target-ridge estimate, and a target ridge at the first-kick center
+produces the exact stopped-ball product-tangent energy field.
+
+The probability argument now starts at the manuscript-correct side of the
+adaptivity boundary.  At any fixed deterministic curve and source pair, the
+complete outer rows are independent, their empirical sine-product kernel has
+the exact Gaussian population mean, and the two-sided Hoeffding failure is
+`2 exp (-epsilon^2 n / 2)`.  An arbitrary finite curve family and the explicit
+endpoint grid cost exactly the corresponding finite cardinality.  A separate
+row-decoupling lemma is valid for full-sample adaptive test vectors and costs
+`2 delta` in action norm.
+
+The next economical sequence is:
+
+1. formalize the deterministic analytic-curve net from the Taylor-jet proof,
+   including the manuscript entropy bound;
+2. prove row-event Lipschitz interpolation from the curve/source grid to the
+   whole shell and convert uniform kernel control to operator norm;
+3. specialize the resulting event to the literal adaptive first-kick curve,
+   calibrate its error below the ridge scale, and discharge the concrete
+   target-ridge hypotheses; and
+4. combine that ridge with the stopped-ball bridge, renewal ledger, descent
+   certificate, and final rate choices.
+
+Fixed-test Hoeffding is not to be evaluated directly at the trained curve.
+The analytic-net uniformization, or a fully completed ghost-sample
+decoupling, is the required closure mechanism.
