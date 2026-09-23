@@ -70,7 +70,7 @@ theorem abs_sum_sq_sub_le_of_abs_sub_le_and_abs_le
       simp only [Finset.sum_const, nsmul_eq_mul, Finset.card_univ, Fintype.card_fin]
       ring
 
-private theorem abs_exp_neg_sub_exp_neg_le_two_abs
+theorem abs_exp_neg_sub_exp_neg_le_two_abs
     (a b : ℝ) (hb : 0 ≤ b) (hclose : |a - b| ≤ 1) :
     |Real.exp (-a) - Real.exp (-b)| ≤ 2 * |a - b| := by
   have hfactor :
@@ -96,6 +96,46 @@ private theorem abs_exp_neg_sub_exp_neg_le_two_abs
     _ = 2 * |a - b| := by
       rw [abs_sub_comm]
       ring
+
+/-- A quadratic-energy error controls the corresponding half-Gaussian kernel
+in the unit regime. The two chord-kernel comparisons use the same estimate. -/
+theorem abs_half_exp_neg_quadratic_sub_le
+    {r : ℕ} (sigma : ℝ) (u v : Fin r → ℝ) {E : ℝ}
+    (hsigma : 0 ≤ sigma) (henergy : |(∑ i, (u i) ^ 2) - ∑ i, (v i) ^ 2| ≤ E)
+    (hsmall : sigma / 2 * E ≤ 1) :
+    |Real.exp (-(sigma * (∑ i, (u i) ^ 2) / 2)) / 2 -
+      Real.exp (-(sigma * (∑ i, (v i) ^ 2) / 2)) / 2| ≤ sigma / 2 * E := by
+  have hsigma_half : 0 ≤ sigma / 2 := by positivity
+  have hscaled :
+      |sigma * (∑ i, (u i) ^ 2) / 2 - sigma * (∑ i, (v i) ^ 2) / 2| ≤
+        sigma / 2 * E := by
+    calc
+      |sigma * (∑ i, (u i) ^ 2) / 2 - sigma * (∑ i, (v i) ^ 2) / 2| =
+          |(sigma / 2) * ((∑ i, (u i) ^ 2) - ∑ i, (v i) ^ 2)| := by
+        congr 1
+        ring
+      _ = sigma / 2 * |(∑ i, (u i) ^ 2) - ∑ i, (v i) ^ 2| := by
+        rw [abs_mul, abs_of_nonneg hsigma_half]
+      _ ≤ sigma / 2 * E := mul_le_mul_of_nonneg_left henergy hsigma_half
+  have hactual_nonneg : 0 ≤ sigma * (∑ i, (v i) ^ 2) / 2 := by
+    exact div_nonneg (mul_nonneg hsigma (Finset.sum_nonneg fun i _ ↦ sq_nonneg _))
+      (by norm_num)
+  have hlocal := abs_exp_neg_sub_exp_neg_le_two_abs
+    (sigma * (∑ i, (u i) ^ 2) / 2)
+    (sigma * (∑ i, (v i) ^ 2) / 2)
+    hactual_nonneg (hscaled.trans hsmall)
+  calc
+    |Real.exp (-(sigma * (∑ i, (u i) ^ 2) / 2)) / 2 -
+        Real.exp (-(sigma * (∑ i, (v i) ^ 2) / 2)) / 2| =
+        |Real.exp (-(sigma * (∑ i, (u i) ^ 2) / 2)) -
+          Real.exp (-(sigma * (∑ i, (v i) ^ 2) / 2))| / 2 := by
+      rw [← sub_div, abs_div, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 2)]
+    _ ≤ (2 * |sigma * (∑ i, (u i) ^ 2) / 2 -
+        sigma * (∑ i, (v i) ^ 2) / 2|) / 2 := by
+      exact div_le_div_of_nonneg_right hlocal (by norm_num)
+    _ = |sigma * (∑ i, (u i) ^ 2) / 2 -
+        sigma * (∑ i, (v i) ^ 2) / 2| := by ring
+    _ ≤ sigma / 2 * E := hscaled
 
 /-- On the factorial-Cauchy good event, the canonical fibre Taylor
 polynomial at a source-rescaled point is close to the literal hidden

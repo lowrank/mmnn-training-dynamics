@@ -22,6 +22,15 @@ def initializationFrozenHiddenTaylorScaledUniformRemainder
     (n M : ℕ) (H L : ℝ) : ℝ :=
   L * initializationFrozenHiddenTaylorUniformRemainder n M H
 
+/-- The source-square Gaussian chord error induced by the calibrated
+factorial remainder. -/
+def initializationFrozenHiddenTaylorScaledGaussianChordUniformError
+    (n r M : ℕ) (H L : ℝ) : ℝ :=
+  (outerWeightVariance r : ℝ) / 2 * (r : ℝ) *
+    (2 * initializationFrozenHiddenTaylorScaledUniformRemainder n M H L) *
+      (2 * initializationFrozenHiddenTaylorScaledUniformRemainder n M H L +
+        4 * (n : ℝ) * H)
+
 /-- On the scaled factorial good event, each literal hidden coordinate is
 approximated by its canonical frozen Taylor polynomial. -/
 theorem abs_frozenHiddenTaylorPolynomial_sub_hiddenCoordinate_le_of_scaledFactorial
@@ -121,6 +130,148 @@ theorem abs_frozenHiddenTaylorChordEnergy_sub_hiddenChordEnergy_le_of_scaledFact
       B A W H hL hcenter hz i M hx hy
   · intro i
     exact fullEntryEvent_abs_decoded_hiddenCoordinate_sub_le B A W H hH z hz.1 i x y
+
+/-- Pointwise comparison of the frozen and actual Gaussian chord kernels
+under the budget-scaled factorial event. -/
+theorem abs_frozenHiddenTaylorGaussianChordKernel_sub_actual_le_of_scaledFactorial
+    {n r : ℕ} (B A W H : ℝ) {L : ℝ} {z : InitializationCoordinate n r → ℝ}
+    (hL : 1 ≤ L) (hcenter : 1 ≤ ((n : ℝ) + 1) * H)
+    (hz : z ∈ initializationFullEntryScaledFactorialCauchyHiddenGoodEvent n r B A W H L)
+    (M : ℕ) {x y : ℝ}
+    (hx : x ∈ Icc (-1 : ℝ) 1) (hy : y ∈ Icc (-1 : ℝ) 1)
+    (hsmall : (outerWeightVariance r : ℝ) / 2 * (r : ℝ) *
+      (2 * initializationFrozenHiddenTaylorScaledUniformRemainder n M H L) *
+        (2 * initializationFrozenHiddenTaylorScaledUniformRemainder n M H L +
+          2 * ((n : ℝ) * H * |x - y|)) ≤ 1) :
+    |outerFeatureMatrixFiberFrozenHiddenTaylorGaussianChordKernel M
+        (outerFeatureMatrixEnvironmentTuple n r z) x y -
+      outerFeatureMatrixFiberGaussianChordKernel
+        (outerFeatureMatrixEnvironmentTuple n r z) x y| ≤
+      (outerWeightVariance r : ℝ) / 2 * (r : ℝ) *
+        (2 * initializationFrozenHiddenTaylorScaledUniformRemainder n M H L) *
+          (2 * initializationFrozenHiddenTaylorScaledUniformRemainder n M H L +
+            2 * ((n : ℝ) * H * |x - y|)) := by
+  let P : Fin r → ℝ := fun i ↦
+    outerFeatureMatrixFiberFrozenHiddenTaylorPolynomial M
+      (outerFeatureMatrixEnvironmentTuple n r z) i ((x + 1) / 2) -
+      outerFeatureMatrixFiberFrozenHiddenTaylorPolynomial M
+        (outerFeatureMatrixEnvironmentTuple n r z) i ((y + 1) / 2)
+  let Q : Fin r → ℝ :=
+    outerFeatureMatrixFiberHiddenCoordinateChord
+      (outerFeatureMatrixEnvironmentTuple n r z) x y
+  let G : ℝ := (r : ℝ) *
+    (2 * initializationFrozenHiddenTaylorScaledUniformRemainder n M H L) *
+      (2 * initializationFrozenHiddenTaylorScaledUniformRemainder n M H L +
+        2 * ((n : ℝ) * H * |x - y|))
+  let sigma : ℝ := outerWeightVariance r
+  have henergy : |(∑ i, (P i) ^ 2) - ∑ i, (Q i) ^ 2| ≤ G := by
+    dsimp only [P, Q, G]
+    rw [outerFeatureMatrixFiberHiddenCoordinateChord_apply_environment]
+    exact abs_frozenHiddenTaylorChordEnergy_sub_hiddenChordEnergy_le_of_scaledFactorial
+      B A W H hL hcenter hz M hx hy
+  have hkernel := abs_half_exp_neg_quadratic_sub_le sigma P Q
+    (by dsimp only [sigma]; positivity) henergy
+    (by simpa only [sigma, G, mul_assoc] using hsmall)
+  convert hkernel using 1
+  · congr 1
+    unfold outerFeatureMatrixFiberFrozenHiddenTaylorGaussianChordKernel
+      outerFeatureMatrixFiberGaussianChordKernel
+    simp only [P, Q, sigma]
+    congr 1 <;> congr 1 <;> congr 1 <;> congr 1
+    · rw [← Finset.sum_div]
+      ring
+    · rw [← Finset.sum_div]
+      ring
+  · ring
+
+/-- Uniform frozen-to-actual Gaussian kernel comparison on the source square. -/
+theorem abs_frozenHiddenTaylorGaussianChordKernel_sub_actual_le_uniform_of_scaledFactorial
+    {n r : ℕ} (B A W H : ℝ) {L : ℝ} {z : InitializationCoordinate n r → ℝ}
+    (hL : 1 ≤ L) (hcenter : 1 ≤ ((n : ℝ) + 1) * H)
+    (hz : z ∈ initializationFullEntryScaledFactorialCauchyHiddenGoodEvent n r B A W H L)
+    (M : ℕ)
+    (hsmall : initializationFrozenHiddenTaylorScaledGaussianChordUniformError
+      n r M H L ≤ 1) :
+    ∀ x ∈ Icc (-1 : ℝ) 1, ∀ y ∈ Icc (-1 : ℝ) 1,
+      |outerFeatureMatrixFiberFrozenHiddenTaylorGaussianChordKernel M
+          (outerFeatureMatrixEnvironmentTuple n r z) x y -
+        outerFeatureMatrixFiberGaussianChordKernel
+          (outerFeatureMatrixEnvironmentTuple n r z) x y| ≤
+        initializationFrozenHiddenTaylorScaledGaussianChordUniformError n r M H L := by
+  intro x hx y hy
+  have hH : 0 ≤ H := by
+    have hn : 0 < (n : ℝ) + 1 := by positivity
+    nlinarith
+  have hxy : |x - y| ≤ 2 := by
+    rw [abs_le]
+    constructor
+    · linarith [hx.1, hy.2]
+    · linarith [hx.2, hy.1]
+  have hrem : 0 ≤ initializationFrozenHiddenTaylorScaledUniformRemainder n M H L := by
+    unfold initializationFrozenHiddenTaylorScaledUniformRemainder
+      initializationFrozenHiddenTaylorUniformRemainder
+    positivity
+  have hinside :
+      2 * initializationFrozenHiddenTaylorScaledUniformRemainder n M H L +
+          2 * ((n : ℝ) * H * |x - y|) ≤
+        2 * initializationFrozenHiddenTaylorScaledUniformRemainder n M H L +
+          4 * (n : ℝ) * H := by
+    have hprod : (n : ℝ) * H * |x - y| ≤ (n : ℝ) * H * 2 :=
+      mul_le_mul_of_nonneg_left hxy (by positivity)
+    nlinarith
+  have hcoef : 0 ≤ (outerWeightVariance r : ℝ) / 2 * (r : ℝ) *
+      (2 * initializationFrozenHiddenTaylorScaledUniformRemainder n M H L) := by
+    rw [outerWeightVariance_coe]
+    positivity
+  have hpoint_bound :
+      (outerWeightVariance r : ℝ) / 2 * (r : ℝ) *
+        (2 * initializationFrozenHiddenTaylorScaledUniformRemainder n M H L) *
+          (2 * initializationFrozenHiddenTaylorScaledUniformRemainder n M H L +
+            2 * ((n : ℝ) * H * |x - y|)) ≤
+        initializationFrozenHiddenTaylorScaledGaussianChordUniformError
+          n r M H L := by
+    unfold initializationFrozenHiddenTaylorScaledGaussianChordUniformError
+    exact mul_le_mul_of_nonneg_left hinside hcoef
+  exact (abs_frozenHiddenTaylorGaussianChordKernel_sub_actual_le_of_scaledFactorial
+    B A W H hL hcenter hz M hx hy (hpoint_bound.trans hsmall)).trans hpoint_bound
+
+/-- A literal-to-reference comparison completes the scaled-factorial
+frozen-to-reference kernel estimate. -/
+theorem abs_frozenHiddenTaylorGaussianChordKernel_sub_reference_le_uniform_of_scaledFactorial
+    {n r : ℕ} (B A W H : ℝ) {L : ℝ} {z : InitializationCoordinate n r → ℝ}
+    (hL : 1 ≤ L) (hcenter : 1 ≤ ((n : ℝ) + 1) * H)
+    (hz : z ∈ initializationFullEntryScaledFactorialCauchyHiddenGoodEvent n r B A W H L)
+    (M : ℕ) {epsilon : ℝ}
+    (hsmall : initializationFrozenHiddenTaylorScaledGaussianChordUniformError
+      n r M H L ≤ 1)
+    (hreference : ∀ x ∈ Icc (-1 : ℝ) 1, ∀ y ∈ Icc (-1 : ℝ) 1,
+      |outerFeatureMatrixFiberGaussianChordKernel
+          (outerFeatureMatrixEnvironmentTuple n r z) x y -
+        initializationOuterFeatureMatrixFiberGaussianChordReferenceKernel n r x y| ≤ epsilon) :
+    ∀ x ∈ Icc (-1 : ℝ) 1, ∀ y ∈ Icc (-1 : ℝ) 1,
+      |outerFeatureMatrixFiberFrozenHiddenTaylorGaussianChordKernel M
+          (outerFeatureMatrixEnvironmentTuple n r z) x y -
+        initializationOuterFeatureMatrixFiberGaussianChordReferenceKernel n r x y| ≤
+        initializationFrozenHiddenTaylorScaledGaussianChordUniformError n r M H L +
+          epsilon := by
+  intro x hx y hy
+  calc
+    |outerFeatureMatrixFiberFrozenHiddenTaylorGaussianChordKernel M
+          (outerFeatureMatrixEnvironmentTuple n r z) x y -
+        initializationOuterFeatureMatrixFiberGaussianChordReferenceKernel n r x y| ≤
+        |outerFeatureMatrixFiberFrozenHiddenTaylorGaussianChordKernel M
+            (outerFeatureMatrixEnvironmentTuple n r z) x y -
+          outerFeatureMatrixFiberGaussianChordKernel
+            (outerFeatureMatrixEnvironmentTuple n r z) x y| +
+          |outerFeatureMatrixFiberGaussianChordKernel
+            (outerFeatureMatrixEnvironmentTuple n r z) x y -
+          initializationOuterFeatureMatrixFiberGaussianChordReferenceKernel n r x y| :=
+      abs_sub_le _ _ _
+    _ ≤ initializationFrozenHiddenTaylorScaledGaussianChordUniformError n r M H L +
+          epsilon := add_le_add
+            (abs_frozenHiddenTaylorGaussianChordKernel_sub_actual_le_uniform_of_scaledFactorial
+              B A W H hL hcenter hz M hsmall x hx y hy)
+            (hreference x hx y hy)
 
 end
 
