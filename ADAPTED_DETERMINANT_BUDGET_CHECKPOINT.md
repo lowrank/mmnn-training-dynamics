@@ -284,3 +284,20 @@ The failure charges still need width-uniform global estimates, and the
 coefficient-energy-to-literal-score comparison must then be scheduled with
 the nonlinear remainder and post-kick dynamics. This module does not claim
 those steps are complete.
+
+## Continuum compactified residual overflow
+
+`InitializationKernelAdaptedChordResidualOverflow.lean` proves that unit
+inner-frequency support makes every compactified chord section an `L²`
+contraction of the unmultiplied frozen residual. Consequently, an overflow
+at any continuum endpoint is covered by the scheduled environment failure
+or the unmultiplied residual-norm failure. The existing global inverse-log
+tail bounds the latter, giving two environment charges plus one inverse-log
+charge for the entire continuum overflow event. The named target builds
+under Lean 4.34.0-rc2; both declarations use only standard axioms.
+
+This closes the residual-overflow charge in the preceding exact-energy
+cover. Its covariance-good-event failure charge still needs a jointly
+measurable global bound, or the argument must be reorganized through the
+already-established fixed-fibre conditional Markov tail. The literal-score
+and stopped-dynamics bridges remain open.
