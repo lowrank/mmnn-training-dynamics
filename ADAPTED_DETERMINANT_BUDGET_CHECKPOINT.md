@@ -208,3 +208,25 @@ on the residual-norm cap and frequency-support event, a small field value
 at any endpoint implies a small value at a node of the canonical finite
 grid. Combining that inclusion with the two global charges requires care
 with the endpoint threshold and with avoiding duplicate environment charges.
+
+## Continuum weighted-field small-ball bound
+
+`InitializationKernelAdaptedChordContinuumFiniteNetCover.lean` applies the
+existing pathwise compactified-grid covering lemma to the actual finite
+reference-cosine field. It keeps the determinant grid resolution and the
+small-ball covering resolution independent. On the good environment and
+residual-norm cap, a value at most `u` anywhere in the continuum chart forces
+a value at most `3u/2` on an explicit finite node. The resulting global
+initialization probability is bounded by three good-environment failure
+charges, two inverse-log residual charges, and the calibrated cubic term at
+`3u/2`. This is a valid continuum-event measure bound even though the
+continuum event itself has not been proved Borel measurable. The named target
+builds and both new theorems use only standard axioms.
+
+The three environment charges are proof bookkeeping from separate conditional
+transports; they can be absorbed by the scheduled inverse-log budget after
+choosing slack, or reduced by a later single-transport refactor. The next
+connector should instantiate the canonical chart mesh and the scheduled
+good-environment failure rate, then transfer this field bound to the exact
+manuscript score and stopped dynamics. None of those final steps is claimed
+here.
