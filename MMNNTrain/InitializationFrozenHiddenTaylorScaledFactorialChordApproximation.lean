@@ -31,6 +31,64 @@ def initializationFrozenHiddenTaylorScaledGaussianChordUniformError
       (2 * initializationFrozenHiddenTaylorScaledUniformRemainder n M H L +
         4 * (n : ℝ) * H)
 
+/-- At fixed width, rank, envelope, and calibration amplitude, the scaled
+Gaussian chord error vanishes as the frozen Taylor degree grows. -/
+theorem tendsto_scaledGaussianChordUniformError_atTop
+    (n r : ℕ) (H L : ℝ) :
+    Filter.Tendsto
+      (fun M : ℕ ↦ initializationFrozenHiddenTaylorScaledGaussianChordUniformError
+        n r M H L) Filter.atTop (nhds 0) := by
+  have hhalf : Filter.Tendsto (fun M : ℕ ↦ (1 / 2 : ℝ) ^ M)
+      Filter.atTop (nhds 0) :=
+    tendsto_pow_atTop_nhds_zero_of_lt_one (by positivity) (by norm_num)
+  have hrem : Filter.Tendsto
+      (fun M : ℕ ↦ initializationFrozenHiddenTaylorScaledUniformRemainder n M H L)
+      Filter.atTop (nhds 0) := by
+    have heq :
+        (fun M : ℕ ↦ initializationFrozenHiddenTaylorScaledUniformRemainder n M H L) =
+          fun M ↦ (L * (((n : ℝ) + 1) * H)) * (1 / 2 : ℝ) ^ M := by
+      funext M
+      unfold initializationFrozenHiddenTaylorScaledUniformRemainder
+        initializationFrozenHiddenTaylorUniformRemainder
+      rw [pow_succ]
+      ring
+    rw [heq]
+    simpa only [mul_zero] using hhalf.const_mul (L * (((n : ℝ) + 1) * H))
+  let R : ℕ → ℝ := fun M ↦ initializationFrozenHiddenTaylorScaledUniformRemainder n M H L
+  have htwice : Filter.Tendsto (fun M : ℕ ↦ 2 * R M)
+      Filter.atTop (nhds 0) := by
+    simpa only [R, mul_zero] using hrem.const_mul (2 : ℝ)
+  have hsum : Filter.Tendsto (fun M : ℕ ↦ 2 * R M + 4 * (n : ℝ) * H)
+      Filter.atTop (nhds (4 * (n : ℝ) * H)) := by
+    simpa only [zero_add] using htwice.add tendsto_const_nhds
+  have hproduct : Filter.Tendsto
+      (fun M : ℕ ↦ (2 * R M) * (2 * R M + 4 * (n : ℝ) * H))
+      Filter.atTop (nhds 0) := by
+    simpa only [zero_mul] using htwice.mul hsum
+  let K : ℝ := (outerWeightVariance r : ℝ) / 2 * (r : ℝ)
+  have hscaled : Filter.Tendsto
+      (fun M : ℕ ↦ K * ((2 * R M) * (2 * R M + 4 * (n : ℝ) * H)))
+      Filter.atTop (nhds 0) := by
+    simpa only [mul_zero] using hproduct.const_mul K
+  convert hscaled using 1
+  funext M
+  unfold initializationFrozenHiddenTaylorScaledGaussianChordUniformError
+  dsimp only [K, R]
+  ring
+
+/-- A degree exists for every positive scaled kernel-error budget, and it
+can simultaneously enter the unit regime of the exponential comparison. -/
+theorem exists_scaledGaussianChordUniformError_lt_and_le_one
+    (n r : ℕ) (H L : ℝ) {epsilon : ℝ} (hepsilon : 0 < epsilon) :
+    ∃ M : ℕ,
+      initializationFrozenHiddenTaylorScaledGaussianChordUniformError n r M H L <
+        epsilon ∧
+      initializationFrozenHiddenTaylorScaledGaussianChordUniformError n r M H L ≤ 1 := by
+  have h := (tendsto_scaledGaussianChordUniformError_atTop n r H L).eventually
+    (Iio_mem_nhds (lt_min hepsilon (by norm_num : (0 : ℝ) < 1)))
+  obtain ⟨M, hM⟩ := h.exists
+  exact ⟨M, hM.trans_le (min_le_left _ _), hM.le.trans (min_le_right _ _)⟩
+
 /-- On the scaled factorial good event, each literal hidden coordinate is
 approximated by its canonical frozen Taylor polynomial. -/
 theorem abs_frozenHiddenTaylorPolynomial_sub_hiddenCoordinate_le_of_scaledFactorial
