@@ -317,6 +317,24 @@ measurability, energy-equivalence, and global-tail declarations use only
 standard axioms.
 
 This closes the remaining *individual charge* in the exact-energy continuum
-cover, but the charges have not yet been assembled with one width-dependent
-parameter schedule satisfying the field threshold condition. In particular,
-this is not yet an unconditional literal-score tail or stopped-dynamics proof.
+cover. The next module assembles the charges, while the width-dependent
+parameter schedule remains open. In particular, this is not yet an
+unconditional literal-score tail or stopped-dynamics proof.
+
+## Assembled exact-energy continuum charge
+
+`InitializationKernelAdaptedChordExactEnergyGlobalTail.lean` now combines
+those three charges in a single full-initialization bound for the exact
+compactified coefficient-energy sublevel. Its hypotheses expose the sole
+threshold compatibility needed for the field reduction:
+`3 * (t + radius * L²) ≤ u²`, with
+`L = B + target.coefficientSum + frozenResidualNormLogarithmicRadius n D`.
+The resulting bound is the covariance Markov charge plus two scheduled
+environment-failure charges, one inverse-log residual charge, and the
+reference-field small-ball charge. The named target builds under Lean
+4.34.0-rc2 and the theorem uses only standard axioms.
+
+An eventual width-dependent choice of `radius`, `t`, and `u` satisfying this
+compatibility while keeping all five charges below the requested tolerance
+is still required. The literal-score and stopped-dynamics bridges also remain
+open.
