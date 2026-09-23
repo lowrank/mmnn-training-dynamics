@@ -114,6 +114,15 @@ private theorem measurableSet_initializationComplexDiskLatticeFullHiddenGoodEven
       n r R N nodeBound energyBound).inter
       (measurableSet_allHiddenBiasAbsTailEvent n r biasBound).compl
 
+/-- Public measurability interface for the calibrated full-hidden disk event. -/
+theorem measurableSet_initializationComplexDiskLatticeFullHiddenGoodEvent_public
+    (n r : ℕ) (R : ℝ) (N : ℕ) (nodeBound energyBound biasBound : ℝ) :
+    MeasurableSet
+      (initializationComplexDiskLatticeFullHiddenGoodEvent
+        n r R N nodeBound energyBound biasBound) :=
+  measurableSet_initializationComplexDiskLatticeFullHiddenGoodEvent
+    n r R N nodeBound energyBound biasBound
+
 private theorem measurable_complexHiddenCoordinate_decode
     (n r : ℕ) (i : Fin r) (ζ : ℂ) :
     Measurable (fun z : InitializationCoordinate n r → ℝ ↦
