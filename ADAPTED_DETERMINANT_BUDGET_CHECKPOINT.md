@@ -155,3 +155,21 @@ The remaining global small-ball step is joint measurability of the uniform
 weighted-field bad event and transport of the fixed-environment bound through
 the already-proved environment/amplitude conditional law. No stopped-path
 conclusion follows yet.
+
+## Joint measurability of finite weighted-field nets
+
+`InitializationFrozenReferenceCosineCompactifiedFieldMeasurability.lean`
+identifies each coordinate of the exact finite reference-cosine field with a
+literal source integral. Its integrand is jointly measurable in the exposed
+non-amplitude environment and standardized output amplitude. Consequently,
+the field and its norm sublevel are jointly measurable at each fixed chord
+endpoint, as is the union over any finite endpoint net. The named target
+builds under Lean 4.34.0-rc2 and the new coordinate identity and finite-net
+event use only standard axioms.
+
+This is the measurable event needed for a finite-net conditional-law
+transport. The continuum existential small-ball event is not yet proved
+measurable; an economical route is to bound it by a measurable finite-net
+cover together with the residual-norm tail, then apply the conditional law to
+those measurable components. This module does not claim the global small-ball
+estimate or the final manuscript theorem.
