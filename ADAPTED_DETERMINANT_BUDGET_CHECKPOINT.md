@@ -230,3 +230,22 @@ connector should instantiate the canonical chart mesh and the scheduled
 good-environment failure rate, then transfer this field bound to the exact
 manuscript score and stopped dynamics. None of those final steps is claimed
 here.
+
+## Canonical chart mesh and scheduled continuum tail
+
+`InitializationKernelAdaptedChordContinuumCanonicalMesh.lean` removes the
+auxiliary chart-grid parameter by using the standard
+`ceil (8 * residualRadius / u)` mesh. It then combines the scheduled
+good-environment theorem at one extra inverse-log power with the continuum
+bound above. At logarithmic rank, a positive fifth-margin parameter is
+independent of width; for all sufficiently large widths there is a finite
+Taylor degree for which the continuum weighted-field small-ball probability
+is at most the requested inverse-log tolerance plus its explicit cubic
+term. The three good-environment and two residual charges are absorbed by
+the extra inverse-log power. The named target builds under Lean 4.34.0-rc2;
+both new declarations use only standard axioms.
+
+This is still a weighted-field statement, not the exact score or a stopped-
+dynamics theorem. An explicit shrinking `u(n)` and bound on the displayed
+cubic coefficient are needed before claiming a pure inverse-log small-ball
+rate. The score comparison and the final dynamical bridge also remain open.
