@@ -39,19 +39,28 @@ theorem measureReal_norm_sq_standardizedOutputAmplitude_synthesis_ge_exp
   have henergy := measureReal_finiteSourceCovarianceResolventEnergy_ge_exp_trace_of_half_domain
     (r := r) T S (by norm_num : (0 : ℝ) < 1) threshold 1 1 hn (by norm_num)
     htrace (by norm_num)
+  have hresolvent : finiteRankCovarianceResolvent T 1 (by norm_num) =
+      ContinuousLinearMap.id ℝ H := by
+    have hshift : finiteRankCovarianceShift T 1 = ContinuousLinearMap.id ℝ H := by
+      ext y
+      simp [T, finiteRankCovarianceShift]
+    have h := finiteRankCovarianceShift_mul_resolvent T (by norm_num : (0 : ℝ) < 1)
+    rw [hshift] at h
+    apply ContinuousLinearMap.ext
+    intro y
+    have hy := congrArg (fun R : H →L[ℝ] H ↦ R y) h
+    simpa only [mul_apply_eq_comp, ContinuousLinearMap.id_apply,
+      one_apply_eq_self] using hy
   have hsubset :
       {z | threshold ≤
         ‖S (initializationStandardizedOutputAmplitudeEuclideanVector n r z)‖ ^ 2} ⊆
       {z | threshold ≤ inner ℝ
         (finiteRankCovarianceResolvent T 1 (by norm_num)
           (S (initializationStandardizedOutputAmplitudeEuclideanVector n r z)))
-        (S (initializationStandardizedOutputAmplitudeEuclideanVector n r z))} := by
+          (S (initializationStandardizedOutputAmplitudeEuclideanVector n r z))} := by
     intro z hz
-    exact hz.trans (by
-      simpa only [zero_add, one_mul] using
-        norm_sq_le_covarianceBound_add_mul_finiteRankCovarianceResolvent_quadratic
-          T (covarianceBound := 0) (by norm_num : (0 : ℝ) < 1) (by simp [T])
-          (S (initializationStandardizedOutputAmplitudeEuclideanVector n r z)))
+    simpa only [hresolvent, ContinuousLinearMap.id_apply,
+      real_inner_self_eq_norm_sq] using hz
   exact (measureReal_mono hsubset).trans (by simpa only [one_mul] using henergy)
 
 end
