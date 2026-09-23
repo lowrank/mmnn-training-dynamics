@@ -93,3 +93,21 @@ declarations use only standard axioms.
 
 The next connector must apply the grid-event tail theorem using this schedule,
 including its Gaussian-threshold, rank, and reference-floor side conditions.
+
+## Scheduled grid-event probability
+
+`InitializationKernelAdaptedChordGridGaussianQuantileAdmissibility.lean`
+proves the shared trainable Gaussian quantile satisfies the centered-amplitude
+condition `(n+1)H ≥ 1`; it also packages eventual positivity, rank, and
+small-budget facts. `InitializationKernelAdaptedChordGridScaledFactorialScheduledTail.lean`
+then combines those facts with the fixed positive reference determinant floor,
+the matched explicit mesh-and-degree schedule, and the calibrated `ENNReal`
+failure rate. For every inverse-logarithmic exponent, the actual-section
+adapted determinant endpoint-grid event has failure probability below that
+rate at all sufficiently large widths, with an existential finite Taylor
+degree at each width. Both named targets build and all new declarations use
+only standard axioms.
+
+This closes the adapted determinant grid-event probability ledger, not the
+manuscript theorem. The next step is to transport the event to a uniform
+fifth singular-value margin and then through the stopped dynamics argument.
