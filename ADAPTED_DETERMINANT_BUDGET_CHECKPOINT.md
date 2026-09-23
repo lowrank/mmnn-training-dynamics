@@ -48,3 +48,12 @@ the exact fixed-grid cosine-image charge, including its `((N+1)^2)` factor,
 is eventually below every inverse-logarithmic tail tolerance. This removes
 the only `1/n` term from the unresolved rate ledger. Its named target builds
 and both declarations use only standard axioms.
+
+`InitializationKernelAdaptedChordGridScaledFactorialHoeffdingRate.lean`
+normalizes the exact source and weighted-sine terms in the calibrated
+factorial node charge to their exponential-width forms. By reusing the
+earlier adapted-grid rate theorem, it proves their sum remains below every
+inverse-logarithmic tolerance after multiplication by the fixed endpoint-
+grid cardinality. The named target builds and all three declarations use
+only standard axioms. The full combined failure budget, including Gaussian
+entry and relative-band charges, has not yet been closed.
