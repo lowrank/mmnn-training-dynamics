@@ -78,15 +78,19 @@ theorem frozenReferenceCosineCompactifiedField_apply_eq_coordinateIntegral
   unfold outerWeightMatrixEnvironmentFrozenHiddenTaylorResidualSection
   ring
 
-/-- The literal coordinate integral is jointly measurable in the environment and amplitude. -/
-theorem measurable_uncurry_frozenReferenceCosineCompactifiedFieldCoordinateIntegral
-    {n r M : ℕ} (target : RealTrigPolynomial) (x y : ℝ) (k : Fin n) :
-    Measurable (fun ex : NonAmplitudeEnvironment n r × InitialAmplitudeEuclideanSpace n ↦
-      frozenReferenceCosineCompactifiedFieldCoordinateIntegral (M := M)
-        target x y ex.1 ex.2 k) := by
-  let _ : IsFiniteMeasure normalizedIntervalMeasure := ⟨by
-    rw [normalizedIntervalMeasure_univ]
-    norm_num⟩
+/-- The raw frozen residual is jointly measurable in the exposed environment,
+standardized amplitude, and source coordinate. -/
+theorem measurable_uncurry_frozenHiddenTaylorConditionalRawResidual
+    {n r M : ℕ} (target : RealTrigPolynomial) :
+    Measurable (fun ext :
+      (NonAmplitudeEnvironment n r × InitialAmplitudeEuclideanSpace n) × ℝ ↦
+      outerWeightMatrixEnvironmentFrozenHiddenTaylorResidual n r M
+        (outerWeightMatrixEnvironmentTuple n r
+          (nonAmplitudeEnvironmentAmplitudeLift n r ext.1.1
+            (physicalInitialAmplitudeOfEuclidean ext.1.2)))
+        (initializationOuterWeightMatrix n r
+          (nonAmplitudeEnvironmentAmplitudeLift n r ext.1.1
+            (physicalInitialAmplitudeOfEuclidean ext.1.2))) target.eval ext.2) := by
   have hlift : Measurable (fun ex : NonAmplitudeEnvironment n r ×
       InitialAmplitudeEuclideanSpace n ↦
       nonAmplitudeEnvironmentAmplitudeLift n r ex.1
@@ -106,6 +110,18 @@ theorem measurable_uncurry_frozenReferenceCosineCompactifiedFieldCoordinateInteg
       (hlift.comp measurable_fst)).prodMk
       ((measurable_initializationOuterWeightMatrix n r).comp
         (hlift.comp measurable_fst))).prodMk measurable_snd
+  exact (measurable_uncurry_outerWeightMatrixEnvironmentFrozenHiddenTaylorResidual
+    n r M target.continuous_eval).comp hrawData
+
+/-- The literal coordinate integral is jointly measurable in the environment and amplitude. -/
+theorem measurable_uncurry_frozenReferenceCosineCompactifiedFieldCoordinateIntegral
+    {n r M : ℕ} (target : RealTrigPolynomial) (x y : ℝ) (k : Fin n) :
+    Measurable (fun ex : NonAmplitudeEnvironment n r × InitialAmplitudeEuclideanSpace n ↦
+      frozenReferenceCosineCompactifiedFieldCoordinateIntegral (M := M)
+        target x y ex.1 ex.2 k) := by
+  let _ : IsFiniteMeasure normalizedIntervalMeasure := ⟨by
+    rw [normalizedIntervalMeasure_univ]
+    norm_num⟩
   have hfixedData : Measurable (fun et : NonAmplitudeEnvironment n r × ℝ ↦
       ((outerWeightMatrixEnvironmentTuple n r
         (nonAmplitudeEnvironmentLift n r et.1),
@@ -116,17 +132,8 @@ theorem measurable_uncurry_frozenReferenceCosineCompactifiedFieldCoordinateInteg
       ((measurable_initializationOuterWeightMatrix n r).comp
         ((measurable_nonAmplitudeEnvironmentLift n r).comp measurable_fst))).prodMk
       measurable_snd
-  have hraw : Measurable (fun ext :
-      (NonAmplitudeEnvironment n r × InitialAmplitudeEuclideanSpace n) × ℝ ↦
-      outerWeightMatrixEnvironmentFrozenHiddenTaylorResidual n r M
-        (outerWeightMatrixEnvironmentTuple n r
-          (nonAmplitudeEnvironmentAmplitudeLift n r ext.1.1
-            (physicalInitialAmplitudeOfEuclidean ext.1.2)))
-        (initializationOuterWeightMatrix n r
-          (nonAmplitudeEnvironmentAmplitudeLift n r ext.1.1
-            (physicalInitialAmplitudeOfEuclidean ext.1.2))) target.eval ext.2) := by
-    exact (measurable_uncurry_outerWeightMatrixEnvironmentFrozenHiddenTaylorResidual
-      n r M target.continuous_eval).comp hrawData
+  have hraw := measurable_uncurry_frozenHiddenTaylorConditionalRawResidual
+    (n := n) (r := r) (M := M) target
   have hcos : Measurable (fun ext :
       (NonAmplitudeEnvironment n r × InitialAmplitudeEuclideanSpace n) × ℝ ↦
       outerWeightMatrixEnvironmentFrozenHiddenTaylorCosineFeature n r M

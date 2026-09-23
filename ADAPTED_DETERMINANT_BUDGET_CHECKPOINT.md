@@ -190,3 +190,21 @@ bridge is a measurable finite-net cover of that event on a residual-norm cap,
 with a separately measurable and controlled residual-norm failure event;
 then the finite-net theorem can be applied without claiming measurability of
 the continuum event itself.
+
+## Joint residual-norm event and global failure charge
+
+`InitializationFrozenResidualNormJointMeasurability.lean` expresses the exact
+unmultiplied residual `L²` norm squared as the source integral of the raw
+frozen residual squared. A reusable raw-residual measurability lemma was
+extracted into the preceding field-measurability module. This proves joint
+Borel measurability of the residual-norm cap in environment and standardized
+amplitude. The existing fixed-fiber inverse-log norm tail now transports
+through the constant amplitude conditional law, charging the scheduled good-
+environment complement once. Both edited targets build under Lean 4.34.0-rc2;
+the new event and global tail declarations use only standard axioms.
+
+The remaining continuum connector is the deterministic chart covering:
+on the residual-norm cap and frequency-support event, a small field value
+at any endpoint implies a small value at a node of the canonical finite
+grid. Combining that inclusion with the two global charges requires care
+with the endpoint threshold and with avoiding duplicate environment charges.
