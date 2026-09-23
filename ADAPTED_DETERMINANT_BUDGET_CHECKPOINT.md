@@ -139,3 +139,19 @@ This is a fixed-environment conditional amplitude estimate, not yet the
 joint initialization probability. The latter needs a measurable joint
 small-ball event and transport through the established environment/amplitude
 conditional law, plus a calibrated output-bias event charge.
+
+## Measurable good-environment ledger
+
+`InitializationKernelAdaptedChordScheduledGoodEnvironment.lean` defines the
+measurable intersection of the scheduled determinant grid event, unit inner-
+frequency support, and a strict output-bias cap. The full-entry shared
+quantile controls the bias failure, while frequency support has zero failure
+charge. With one inverse-logarithmic exponent of budget slack, the complete
+good-environment failure probability is eventually below any prescribed
+inverse-logarithmic target. The named target builds and all three new
+declarations use only standard axioms.
+
+The remaining global small-ball step is joint measurability of the uniform
+weighted-field bad event and transport of the fixed-environment bound through
+the already-proved environment/amplitude conditional law. No stopped-path
+conclusion follows yet.
