@@ -249,3 +249,19 @@ This is still a weighted-field statement, not the exact score or a stopped-
 dynamics theorem. An explicit shrinking `u(n)` and bound on the displayed
 cubic coefficient are needed before claiming a pure inverse-log small-ball
 rate. The score comparison and the final dynamical bridge also remain open.
+
+## Radius-normalized pure inverse-log continuum tail
+
+`InitializationKernelAdaptedChordCubicCalibration.lean` chooses the
+deterministic threshold `u = q / (8 * (1 + radius))`, where `q` is the
+inverse-log tolerance at exponent `D + 1` and `radius` is the explicit
+Gaussian-bias-plus-residual radius. The residual radius is at least one half
+eventually, so this threshold lies in the admissible range and the cubic
+factor `radius² * (3u/2)³` is at most `q`. A final one-power inverse-log
+absorption yields a strict pure inverse-log probability bound for the
+continuum weighted-field event. The named target builds under Lean 4.34.0-rc2;
+the headline theorem uses only standard axioms.
+
+This closes the explicit cubic-coefficient calibration for the weighted
+reference field. It does not yet transfer the bound to the exact manuscript
+score or establish the stopped-dynamics conclusion.
