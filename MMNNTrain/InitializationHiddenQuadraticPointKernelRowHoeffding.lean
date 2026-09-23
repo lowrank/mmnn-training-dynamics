@@ -259,8 +259,9 @@ theorem measurable_outerFeatureMatrixFiberPointScoreGramEntrySummand
   exact (measurable_const.mul
     (measurable_outerFeatureMatrixFiberInitialHiddenKickPointScoreLinearCoefficient
       e target fixed (x i) (a i) k htarget)).mul
-    (measurable_outerFeatureMatrixFiberInitialHiddenKickPointScoreLinearCoefficient
-      e target fixed (x j) (a j) k htarget)
+    (measurable_const.mul
+      (measurable_outerFeatureMatrixFiberInitialHiddenKickPointScoreLinearCoefficient
+        e target fixed (x j) (a j) k htarget))
 
 /-- The retained-row replacement of one point-kernel hidden-score row-Gram
 summand. -/
@@ -370,7 +371,7 @@ theorem iIndepFun_outerFeatureMatrixFiberPointScoreGramEntryOuterWeightTruncated
           e target fixed x a W i j k (rows k))
       (outerFeatureMatrixFiberRowMeasure n r) := by
   let _ : ∀ k : Fin n, IsProbabilityMeasure
-      ((initializationProbabilitySpace n r : Measure (InitializationCoordinate n r)).map
+      ((initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).map
         (initializationOuterFeatureRowPair n r k)) := fun k ↦
     Measure.isProbabilityMeasure_map
       ((measurable_pi_apply _).prodMk
@@ -399,8 +400,9 @@ theorem measurable_uncurry_outerFeatureMatrixFiberPointScoreGramEntrySummand
   exact (measurable_const.mul
     (measurable_uncurry_outerFeatureMatrixFiberInitialHiddenKickPointScoreLinearCoefficient
       target fixed (x i) (a i) k htarget)).mul
-    (measurable_uncurry_outerFeatureMatrixFiberInitialHiddenKickPointScoreLinearCoefficient
-      target fixed (x j) (a j) k htarget)
+    (measurable_const.mul
+      (measurable_uncurry_outerFeatureMatrixFiberInitialHiddenKickPointScoreLinearCoefficient
+        target fixed (x j) (a j) k htarget))
 
 /-- The outer-weight-truncated point-kernel row-Gram summand is jointly
 measurable in its common environment and one complete outer row. -/
@@ -457,7 +459,7 @@ theorem measurable_outerFeatureMatrixFiberPointScoreGramEntryOuterWeightTruncate
       outerFeatureMatrixFiberPointScoreGramEntryOuterWeightTruncatedMean
         e target fixed x a W i j) := by
   let _ : ∀ k : Fin n, IsProbabilityMeasure
-      ((initializationProbabilitySpace n r : Measure (InitializationCoordinate n r)).map
+      ((initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).map
         (initializationOuterFeatureRowPair n r k)) := fun k ↦
     Measure.isProbabilityMeasure_map
       ((measurable_pi_apply _).prodMk
@@ -510,7 +512,7 @@ theorem
           outerFeatureMatrixFiberPointScoreGramEntryOuterWeightTruncatedSummand
             e target fixed x a W i j k (rows k)]) := by
   let _ : ∀ k : Fin n, IsProbabilityMeasure
-      ((initializationProbabilitySpace n r : Measure (InitializationCoordinate n r)).map
+      ((initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).map
         (initializationOuterFeatureRowPair n r k)) := fun k ↦
     Measure.isProbabilityMeasure_map
       ((measurable_pi_apply _).prodMk
@@ -560,7 +562,7 @@ theorem
           (-outerFeatureMatrixFiberPointScoreGramEntryEnvelope n R W)
           (outerFeatureMatrixFiberPointScoreGramEntryEnvelope n R W))) := by
   let _ : ∀ k : Fin n, IsProbabilityMeasure
-      ((initializationProbabilitySpace n r : Measure (InitializationCoordinate n r)).map
+      ((initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).map
         (initializationOuterFeatureRowPair n r k)) := fun k ↦
     Measure.isProbabilityMeasure_map
       ((measurable_pi_apply _).prodMk
@@ -573,7 +575,7 @@ theorem
       hn e target fixed x a W i j R hresidual hW htarget] using
     measureReal_sum_centered_ge_le_of_iIndepFun_mem_Icc
       (Measure.pi fun k ↦
-        (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r)).map
+        (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).map
           (initializationOuterFeatureRowPair n r k))
       (fun k rows ↦
         outerFeatureMatrixFiberPointScoreGramEntryOuterWeightTruncatedSummand
@@ -607,7 +609,7 @@ theorem
           (-outerFeatureMatrixFiberPointScoreGramEntryEnvelope n R W)
           (outerFeatureMatrixFiberPointScoreGramEntryEnvelope n R W))) := by
   let _ : ∀ k : Fin n, IsProbabilityMeasure
-      ((initializationProbabilitySpace n r : Measure (InitializationCoordinate n r)).map
+      ((initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).map
         (initializationOuterFeatureRowPair n r k)) := fun k ↦
     Measure.isProbabilityMeasure_map
       ((measurable_pi_apply _).prodMk
@@ -620,7 +622,7 @@ theorem
       hn e target fixed x a W i j R hresidual hW htarget] using
     measureReal_sum_centered_le_neg_le_of_iIndepFun_mem_Icc
       (Measure.pi fun k ↦
-        (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r)).map
+        (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).map
           (initializationOuterFeatureRowPair n r k))
       (fun k rows ↦
         outerFeatureMatrixFiberPointScoreGramEntryOuterWeightTruncatedSummand

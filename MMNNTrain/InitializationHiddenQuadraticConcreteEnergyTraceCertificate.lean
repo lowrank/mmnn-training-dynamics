@@ -27,9 +27,11 @@ theorem sourceInitialHiddenKickQuadraticEnergyMajorant_eigenvalue_le_traceBound
     (htraceBound :
       (sourceInitialHiddenKickQuadraticEnergyMajorantMatrix v a e).trace ≤ traceBound e)
     (k : Fin n) :
-    (sourceInitialHiddenKickQuadraticEnergyMajorantSpectralDiagonalization v a e hn)
-      .eigenvalue k ≤ traceBound e := by
-  let spectral := sourceInitialHiddenKickQuadraticEnergyMajorantSpectralDiagonalization v a e hn
+    (sourceInitialHiddenKickQuadraticEnergyMajorantSpectralDiagonalization v a e hn).eigenvalue k ≤
+      traceBound e := by
+  let spectral : HasSourceInitialHiddenQuadraticSpectralDiagonalization n r
+      (sourceInitialHiddenKickQuadraticEnergyMajorantMatrix v a e) :=
+    sourceInitialHiddenKickQuadraticEnergyMajorantSpectralDiagonalization v a e hn
   change spectral.eigenvalue k ≤ traceBound e
   have hnonneg (i : Fin n) : 0 ≤ spectral.eigenvalue i := spectral.eigenvalue_nonneg i
   have hsum : (∑ i, spectral.eigenvalue i) =
@@ -52,15 +54,15 @@ theorem sourceInitialHiddenKickQuadraticEnergyMajorant_half_domain_of_traceBound
       (sourceInitialHiddenKickQuadraticEnergyMajorantMatrix v a e).trace ≤ traceBound e)
     (htraceHalf : c * traceBound e / 3 ≤ 1 / 2) (k : Fin n) :
     0 ≤ c *
-        (sourceInitialHiddenKickQuadraticEnergyMajorantSpectralDiagonalization v a e hn)
-          .eigenvalue k *
+        (sourceInitialHiddenKickQuadraticEnergyMajorantSpectralDiagonalization v a e hn).eigenvalue k *
           (1 / 3 : ℝ) ∧
       c *
-          (sourceInitialHiddenKickQuadraticEnergyMajorantSpectralDiagonalization v a e hn)
-            .eigenvalue k *
+          (sourceInitialHiddenKickQuadraticEnergyMajorantSpectralDiagonalization v a e hn).eigenvalue k *
           (1 / 3 : ℝ) ≤
         1 / 2 := by
-  let spectral := sourceInitialHiddenKickQuadraticEnergyMajorantSpectralDiagonalization v a e hn
+  let spectral : HasSourceInitialHiddenQuadraticSpectralDiagonalization n r
+      (sourceInitialHiddenKickQuadraticEnergyMajorantMatrix v a e) :=
+    sourceInitialHiddenKickQuadraticEnergyMajorantSpectralDiagonalization v a e hn
   have heigen_nonneg : 0 ≤ spectral.eigenvalue k := spectral.eigenvalue_nonneg k
   have heigen_le : spectral.eigenvalue k ≤ traceBound e := by
     exact sourceInitialHiddenKickQuadraticEnergyMajorant_eigenvalue_le_traceBound
@@ -79,7 +81,7 @@ theorem sourceInitialHiddenKickQuadraticEnergyMajorant_half_domain_of_traceBound
 /-- The concrete coefficient-energy majorant and its Hermitian spectral data
 give the five-score covariance certificate.  The only tail calibration left
 is a literal majorant-trace bound and its scalar Chernoff half-domain. -/
-theorem
+noncomputable def
     hasSourceInitialHiddenKickQuadraticFiveCovarianceCertificateOn_of_concreteEnergyTrace
     {n r : ℕ} (target : ℝ → ℝ) (v : Fin 5 → ℝ → ℝ) (a : Fin 5 → Fin r)
     (E : Set (NonAmplitudeEnvironment n r)) (sigma delta eta d T c : ℝ)
@@ -100,7 +102,10 @@ theorem
       eta := by
   apply hasSourceInitialHiddenKickQuadraticFiveCovarianceCertificateOn_of_energyTraceRemainderFamily
     target v a E sigma delta eta d T c
-    (fun e _ ↦ sourceInitialHiddenKickQuadraticEnergyMajorantSpectralDiagonalization v a e hn)
+    (fun e (_he : e ∈ E) ↦
+      (sourceInitialHiddenKickQuadraticEnergyMajorantSpectralDiagonalization v a e hn :
+        HasSourceInitialHiddenQuadraticSpectralDiagonalization n r
+          (sourceInitialHiddenKickQuadraticEnergyMajorantMatrix v a e)))
     traceBound hn hc htarget hv
   · intro e he k
     exact sourceInitialHiddenKickQuadraticEnergyMajorant_half_domain_of_traceBound

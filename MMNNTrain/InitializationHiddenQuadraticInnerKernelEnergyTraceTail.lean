@@ -38,7 +38,7 @@ theorem sourceInitialHiddenKickQuadraticEnergyMajorantMatrix_trace_le_of_innerKe
   rw [sourceInitialHiddenKickQuadraticEnergyMajorantMatrix_trace_eq]
   unfold sourceInitialHiddenKickQuadraticInnerKernelEnergyTraceBound
   apply mul_le_mul_of_nonneg_left
-  · apply add_le_add_left
+  · refine add_le_add_right ?_ (5 * (n : ℝ))
     apply Finset.sum_le_sum
     intro j _
     apply Finset.sum_le_sum
@@ -182,12 +182,22 @@ theorem measureReal_map_sourceInitialHiddenKickQuadraticConcreteEnergyEvent_comp
     ν.real (D ∩ R ∩ E)ᶜ ≤ ν.real ((Dᶜ ∪ Rᶜ) ∪ Eᶜ) := measureReal_mono hsubset
     _ ≤ ν.real (Dᶜ ∪ Rᶜ) + ν.real Eᶜ := measureReal_union_le _ _
     _ ≤ (ν.real Dᶜ + ν.real Rᶜ) + ν.real Eᶜ := by
-      apply add_le_add_right
-      exact measureReal_union_le _ _
+      exact add_le_add_left (measureReal_union_le _ _) (ν.real Eᶜ)
     _ ≤ ν.real Dᶜ + ν.real Rᶜ +
         ∑ _k : Fin n, ∑ _i : Fin r,
           2 * Real.exp (-W ^ 2 / (2 * (outerWeightVariance r : ℝ))) := by
-      exact add_le_add_left henergy _
+      calc
+        (ν.real Dᶜ + ν.real Rᶜ) + ν.real Eᶜ =
+            ν.real Dᶜ + (ν.real Rᶜ + ν.real Eᶜ) :=
+          add_assoc _ _ _
+        _ ≤ ν.real Dᶜ + (ν.real Rᶜ +
+            ∑ _k : Fin n, ∑ _i : Fin r,
+              2 * Real.exp (-W ^ 2 / (2 * (outerWeightVariance r : ℝ)))) :=
+          add_le_add_right (add_le_add_right henergy (ν.real Rᶜ)) (ν.real Dᶜ)
+        _ = (ν.real Dᶜ + ν.real Rᶜ) +
+            ∑ _k : Fin n, ∑ _i : Fin r,
+              2 * Real.exp (-W ^ 2 / (2 * (outerWeightVariance r : ℝ))) :=
+          (add_assoc _ _ _).symm
 
 end
 

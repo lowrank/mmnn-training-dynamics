@@ -26,7 +26,7 @@ remainder, together with literal row-Gram determinant and trace bounds,
 constructs the direct five-dimensional covariance certificate.  The failure
 budget is the finite spectral Gaussian Chernoff bound at the requested
 remainder radius. -/
-theorem
+noncomputable def
     hasSourceInitialHiddenKickQuadraticFiveCovarianceCertificateOn_of_spectralRemainder
     {n r : ℕ} (target : ℝ → ℝ) (v : Fin 5 → ℝ → ℝ) (a : Fin 5 → Fin r)
     (E : Set (NonAmplitudeEnvironment n r)) (sigma delta d T c : ℝ)

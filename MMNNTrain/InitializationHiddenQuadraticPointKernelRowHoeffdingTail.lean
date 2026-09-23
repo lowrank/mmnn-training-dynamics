@@ -58,6 +58,15 @@ theorem measureReal_outerFeatureMatrixFiberPointScoreTruncatedDeviationBadEvent_
         (2 * ∑ _k : Fin n, boundedIntervalSubgaussianVariance
           (-outerFeatureMatrixFiberPointScoreGramEntryEnvelope n R W)
           (outerFeatureMatrixFiberPointScoreGramEntryEnvelope n R W))) := by
+  let _ : ∀ k : Fin n, IsProbabilityMeasure
+      ((initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).map
+        (initializationOuterFeatureRowPair n r k)) := fun k ↦
+    Measure.isProbabilityMeasure_map
+      ((measurable_pi_apply _).prodMk
+        (measurable_pi_lambda _ fun _ ↦ measurable_pi_apply _)).aemeasurable
+  let _ : IsProbabilityMeasure (outerFeatureMatrixFiberRowMeasure n r) := by
+    unfold outerFeatureMatrixFiberRowMeasure
+    infer_instance
   let mu : Measure (Fin n → ℝ × (Fin r → ℝ)) := outerFeatureMatrixFiberRowMeasure n r
   let q : ℝ := Real.exp (-epsilon ^ 2 /
     (2 * ∑ _k : Fin n, boundedIntervalSubgaussianVariance
@@ -79,8 +88,16 @@ theorem measureReal_outerFeatureMatrixFiberPointScoreTruncatedDeviationBadEvent_
           mu.real {rows | epsilon ≤
             outerFeatureMatrixFiberPointScoreGramEntryOuterWeightTruncatedCenteredDeviation
               e target fixed x a W rows i j} := by
-            apply measureReal_mono
+            refine measureReal_mono ?_ (measure_ne_top _ _)
             intro rows hrows
+            change epsilon <
+              outerFeatureMatrixFiberPointScoreGramEntryOuterWeightTruncatedRowSum
+                  e target fixed x a W rows i j -
+                outerFeatureMatrixFiberPointScoreGramEntryOuterWeightTruncatedMean
+                  e target fixed x a W i j at hrows
+            change epsilon ≤
+              outerFeatureMatrixFiberPointScoreGramEntryOuterWeightTruncatedCenteredDeviation
+                e target fixed x a W rows i j
             exact hrows.le
       _ ≤ q := by
         simpa only [mu, q,
@@ -102,8 +119,16 @@ theorem measureReal_outerFeatureMatrixFiberPointScoreTruncatedDeviationBadEvent_
           mu.real {rows |
             outerFeatureMatrixFiberPointScoreGramEntryOuterWeightTruncatedCenteredDeviation
               e target fixed x a W rows i j ≤ -epsilon} := by
-            apply measureReal_mono
+            refine measureReal_mono ?_ (measure_ne_top _ _)
             intro rows hrows
+            change
+              outerFeatureMatrixFiberPointScoreGramEntryOuterWeightTruncatedRowSum
+                  e target fixed x a W rows i j -
+                outerFeatureMatrixFiberPointScoreGramEntryOuterWeightTruncatedMean
+                  e target fixed x a W i j < -epsilon at hrows
+            change
+              outerFeatureMatrixFiberPointScoreGramEntryOuterWeightTruncatedCenteredDeviation
+                e target fixed x a W rows i j ≤ -epsilon
             exact hrows.le
       _ ≤ q := by
         simpa only [mu, q,
@@ -136,6 +161,16 @@ theorem finiteFiveGramEntryDeviationBadEvent_subset_outerWeightTruncation_union
       Set.mem_iUnion, Set.mem_ofPred_eq] at hrows ⊢
     obtain ⟨i, j, hij⟩ := hrows
     refine ⟨i, j, ?_⟩
+    change epsilon <
+      |outerFeatureMatrixFiberInitialHiddenKickPointScoreLinearizationRowGram
+          e target fixed x a rows i j -
+        outerFeatureMatrixFiberPointScoreGramEntryOuterWeightTruncatedMean
+          e target fixed x a W i j| at hij
+    change epsilon <
+      |outerFeatureMatrixFiberPointScoreGramEntryOuterWeightTruncatedRowSum
+          e target fixed x a W rows i j -
+        outerFeatureMatrixFiberPointScoreGramEntryOuterWeightTruncatedMean
+          e target fixed x a W i j|
     rw [← outerFeatureMatrixFiberPointScoreRowGram_eq_truncatedSum
       e target fixed x a W rows i j htrunc]
     exact hij
@@ -161,6 +196,15 @@ theorem measureReal_outerFeatureMatrixFiberPointScoreDeviationBadEvent_le
           (2 * ∑ _k : Fin n, boundedIntervalSubgaussianVariance
             (-outerFeatureMatrixFiberPointScoreGramEntryEnvelope n R W)
             (outerFeatureMatrixFiberPointScoreGramEntryEnvelope n R W))) := by
+  let _ : ∀ k : Fin n, IsProbabilityMeasure
+      ((initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).map
+        (initializationOuterFeatureRowPair n r k)) := fun k ↦
+    Measure.isProbabilityMeasure_map
+      ((measurable_pi_apply _).prodMk
+        (measurable_pi_lambda _ fun _ ↦ measurable_pi_apply _)).aemeasurable
+  let _ : IsProbabilityMeasure (outerFeatureMatrixFiberRowMeasure n r) := by
+    unfold outerFeatureMatrixFiberRowMeasure
+    infer_instance
   let mu : Measure (Fin n → ℝ × (Fin r → ℝ)) := outerFeatureMatrixFiberRowMeasure n r
   let G : (Fin n → ℝ × (Fin r → ℝ)) → Matrix (Fin 5) (Fin 5) ℝ := fun rows ↦
     outerFeatureMatrixFiberInitialHiddenKickPointScoreLinearizationRowGram
@@ -174,7 +218,7 @@ theorem measureReal_outerFeatureMatrixFiberPointScoreDeviationBadEvent_le
   calc
     mu.real (finiteFiveGramEntryDeviationBadEvent G A epsilon) ≤
         mu.real (T ∪ finiteFiveGramEntryDeviationBadEvent H A epsilon) := by
-          apply measureReal_mono
+          refine measureReal_mono ?_ (measure_ne_top _ _)
           simpa only [G, A, H, T] using
             finiteFiveGramEntryDeviationBadEvent_subset_outerWeightTruncation_union
               e target fixed x a W epsilon
@@ -192,7 +236,7 @@ theorem measureReal_outerFeatureMatrixFiberPointScoreDeviationBadEvent_le
             (n := n) (r := r) hW
       · simpa only [mu, H, A] using
           measureReal_outerFeatureMatrixFiberPointScoreTruncatedDeviationBadEvent_le
-            hn e target fixed x a R W hresidual hW htarget hepsilon
+            hn e target fixed x a R W epsilon hresidual hW htarget hepsilon
 
 end
 

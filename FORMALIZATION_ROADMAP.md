@@ -17914,3 +17914,35 @@ derive Gaussian off-diagonal localization and the local-mass approximation,
 then build the small population-parametrix defect.  Renewal and empirical
 covariance transfer remain subsequent steps; the abstract parametrix and
 stopped-dynamics interfaces are not counted as their proofs.
+
+### Verified physical shell, point-score grid, and tangent-parametrix front (2026-09-22)
+
+The first three dependencies named above are now closed by literal compiled
+objects.  The affine chain-rule bridge gives the order-two-through-eight shell
+on the manuscript's physical source interval.  A concrete finite-grid theorem
+combines the one-point point-kernel determinant tail, full-entry point-score
+Lipschitz control, and deterministic mesh transport into the uniform lower
+event required by post-kick separation.  Its targeted build also validates the
+repaired concrete quadratic-energy probability chain under Lean 4.34.0-rc2.
+
+On the population side, the exact Gaussian covariance kernel now defines a
+bounded `L²` operator with the sharp `1/2` bound, symmetric bilinear form, and
+nonnegative quadratic form.  Gaussian off-diagonal localization follows from
+the shell chord lower bound.  The tangent Gaussian has an exact local-mass
+normalizer, and the physical second-derivative shell yields coordinate Taylor
+remainders, their Euclidean vector aggregation, a literal chord-square error,
+and a pointwise nonlinear-kernel comparison.
+
+The next economical milestone is therefore no longer another geometric shell
+wrapper.  It is the integrated population defect:
+
+1. split the normalized source integral into a local window and Gaussian tail;
+2. integrate the verified chord-square Taylor error on the local window;
+3. control profile variation and endpoint truncation;
+4. choose the window/scale so the reciprocal local-mass parametrix has small
+   operator defect; and
+5. feed that concrete defect into the existing ridge-transfer layer before
+   starting empirical stopped-shell covariance concentration.
+
+Only after this quantitative defect and its empirical transfer compile can the
+renewal and final paper-horizon probability/rate assembly be claimed.

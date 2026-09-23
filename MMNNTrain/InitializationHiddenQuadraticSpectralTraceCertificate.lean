@@ -22,7 +22,7 @@ constructs the direct five-dimensional covariance certificate.  The explicit
 half-domain both supplies the trace-effective product estimate and implies the
 strict Chernoff integrability condition required by the underlying family
 certificate. -/
-theorem
+noncomputable def
     hasSourceInitialHiddenKickQuadraticFiveCovarianceCertificateOn_of_spectralTraceRemainderFamily
     {n r : ℕ} (target : ℝ → ℝ) (v : Fin 5 → ℝ → ℝ) (a : Fin 5 → Fin r)
     (E : Set (NonAmplitudeEnvironment n r)) (sigma delta eta d T c : ℝ)
@@ -55,7 +55,7 @@ theorem
     exact (hhalf_domain e he k).2.trans_lt (by norm_num)
   · intro e he
     exact (sourceInitialHiddenQuadraticSpectralChernoffTail_le_exp_trace_of_half_domain
-      (spectral e he) delta c (traceBound e) hc (hhalf_domain e he)
+      (Q e) (spectral e he) delta c (traceBound e) hc (hhalf_domain e he)
       (heigenvalue_sum e he)).trans (hexp_tail e he)
   · exact hdet
   · exact htrace

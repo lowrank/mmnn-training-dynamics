@@ -173,7 +173,7 @@ measureReal_map_sourceInitialHiddenKickQuadraticInnerKernelRowGramTraceGoodEvent
         (sourceInitialHiddenKickQuadraticLiteralLinearizationRowGram target
           (fun j ↦ innerKernel fixed (x j)) a e).trace ≤
           sourceInitialHiddenKickQuadraticInnerKernelRowGramTraceBound n (B + T) W}ᶜ ≤
-      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r)).real
+      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).real
         (fullEntryEvent n r B A W H)ᶜ := by
   let μ : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
   let R : Set (NonAmplitudeEnvironment n r) := {e |
@@ -289,8 +289,7 @@ theorem
         fullEntryGaussianFailureBudget n r B A W H +
           ∑ _k : Fin n, ∑ _i : Fin r,
             2 * Real.exp (-W ^ 2 / (2 * (outerWeightVariance r : ℝ))) := by
-      apply add_le_add_right
-      exact add_le_add_left htrace _
+      exact add_le_add_left (add_le_add_right htrace _) _
 
 /-- On full entry, the same outer-weight envelope controls both the literal
 linear row-Gram trace and the quadratic coefficient-energy trace.  Therefore
@@ -410,7 +409,15 @@ theorem
   have htail : μ.real (fullEntryEvent n r B A W H)ᶜ ≤
       fullEntryGaussianFailureBudget n r B A W H := by
     linarith
-  exact hfailure.trans (add_le_add_left (by simpa only [μ] using htail) _)
+  calc
+    _ ≤ ((initializationProbabilitySpace n r :
+          Measure (InitializationCoordinate n r → ℝ)).map
+        (nonAmplitudeEnvironmentTuple n r)).real
+          (sourceInitialHiddenKickQuadraticLiteralLinearizationRowGramDetEvent target
+            (fun j ↦ innerKernel fixed (x j)) a d)ᶜ +
+        μ.real (fullEntryEvent n r B A W H)ᶜ := by
+      simpa only [μ] using hfailure
+    _ ≤ _ := add_le_add_right htail _
 
 end
 

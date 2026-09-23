@@ -1,4 +1,5 @@
 import MMNNTrain.InitializationHiddenQuadraticSpectralRemainderCertificate
+import MMNNTrain.InitializationHiddenQuadraticEnergyMajorant
 import Mathlib.Algebra.Order.Chebyshev
 import Mathlib.Analysis.Matrix.PosDef
 
@@ -61,7 +62,10 @@ theorem sourceInitialHiddenKickQuadraticIdentityMajorantMatrix_apply
     sourceInitialHiddenKickQuadraticIdentityMajorantMatrix n K k l =
       if k = l then sourceInitialHiddenKickQuadraticIdentityMajorantScalar n K else 0 := by
   classical
-  simp [sourceInitialHiddenKickQuadraticIdentityMajorantMatrix]
+  by_cases hkl : k = l
+  · subst l
+    simp [sourceInitialHiddenKickQuadraticIdentityMajorantMatrix]
+  · simp [sourceInitialHiddenKickQuadraticIdentityMajorantMatrix, hkl]
 
 /-- The identity majorant has the expected scalar action.  This is the
 trivial diagonal spectral data used below. -/
@@ -79,12 +83,9 @@ theorem sourceInitialHiddenQuadraticMatrixForm_identityMajorant_eq
     sourceInitialHiddenQuadraticMatrixForm
       (sourceInitialHiddenKickQuadraticIdentityMajorantMatrix n K) xi =
       sourceInitialHiddenKickQuadraticIdentityMajorantScalar n K * ‖xi‖ ^ 2 := by
-  unfold sourceInitialHiddenQuadraticMatrixForm
-  rw [EuclideanSpace.inner_eq_star_dotProduct, Matrix.toLpLin_apply]
-  simp only [WithLp.ofLp_toLp, Matrix.smul_mulVec, Matrix.one_mulVec, Pi.smul_apply,
-    star_trivial, dotProduct]
-  rw [← EuclideanSpace.real_norm_sq_eq]
-  ring
+  unfold sourceInitialHiddenKickQuadraticIdentityMajorantMatrix
+  rw [sourceInitialHiddenQuadraticMatrixForm_smul,
+    sourceInitialHiddenQuadraticMatrixForm_one]
 
 /-- In diagonal coordinates, the identity majorant is the sum of one common
 eigenvalue times the coordinate squares. -/
@@ -138,7 +139,9 @@ theorem abs_sourceInitialHiddenKickQuadraticLiteralRemainder_apply_le_identityEn
       _ = ((∑ k, s * |xi k|) * ∑ l, s * |xi l|) * K := by
         rw [Fintype.sum_mul_sum]
       _ = (s * ∑ k, |xi k|) * (s * ∑ l, |xi l|) * K := by
-        rw [← Finset.mul_sum, ← Finset.mul_sum]
+        have hsum : (∑ k : Fin n, s * |xi k|) = s * ∑ k, |xi k| := by
+          rw [Finset.mul_sum]
+        simp only [hsum]
       _ = K * s ^ 2 * (∑ k, |xi k|) ^ 2 := by ring
   rw [sourceInitialHiddenKickQuadraticLiteralRemainder_apply]
   calc
@@ -202,8 +205,11 @@ theorem norm_sourceInitialHiddenKickQuadraticLiteralRemainder_le_identityMajoran
         rw [← sq_abs]
         exact (sq_le_sq₀ (abs_nonneg _) hQ).mpr (hcoordinate j)
       _ = (Real.sqrt (5 : ℝ) * Q) ^ 2 := by
-        rw [mul_pow, Real.sq_sqrt (by norm_num : 0 ≤ (5 : ℝ))]
-        norm_num
+        simp only [Fin.sum_univ_five]
+        conv_rhs =>
+          rw [mul_pow, Real.sq_sqrt (by norm_num : 0 ≤ (5 : ℝ))]
+        dsimp only [Q]
+        ring
   calc
     ‖sourceInitialHiddenKickQuadraticLiteralRemainder target v a e xi‖ ≤
         Real.sqrt (5 : ℝ) * Q := hnorm
@@ -220,9 +226,8 @@ theorem sourceInitialHiddenKickQuadraticIdentityMajorantScalar_eq_sqrt_five_mul_
     (n : ℕ) {K : ℝ} (hn : n ≠ 0) :
     sourceInitialHiddenKickQuadraticIdentityMajorantScalar n K = Real.sqrt (5 : ℝ) * K := by
   have hn_real : 0 < (n : ℝ) := by exact_mod_cast Nat.pos_of_ne_zero hn
-  have hsqrt_ne : Real.sqrt (n : ℝ) ≠ 0 := ne_of_gt (Real.sqrt_pos.2 hn_real)
   have hscale : (Real.sqrt (n : ℝ))⁻¹ ^ 2 * (n : ℝ) = 1 := by
-    rw [← Real.sq_sqrt hn_real.le, ← mul_pow, inv_mul_cancel₀ hsqrt_ne, one_pow]
+    rw [inv_pow, Real.sq_sqrt hn_real.le, inv_mul_cancel₀ (ne_of_gt hn_real)]
   unfold sourceInitialHiddenKickQuadraticIdentityMajorantScalar
   calc
     Real.sqrt (5 : ℝ) * K * (Real.sqrt (n : ℝ))⁻¹ ^ 2 * (n : ℝ) =
@@ -277,7 +282,7 @@ noncomputable def sourceInitialHiddenKickQuadraticIdentityMajorantSpectralDiagon
 certificate.  Consequently a uniform entrywise coefficient envelope, the
 finite row-Gram determinant/trace inputs, and a Chernoff-domain choice are
 the only premises left for this route. -/
-theorem
+noncomputable def
     hasSourceInitialHiddenKickQuadraticFiveCovarianceCertificateOn_of_identityMajorant
     {n r : ℕ} (target : ℝ → ℝ) (v : Fin 5 → ℝ → ℝ) (a : Fin 5 → Fin r)
     (E : Set (NonAmplitudeEnvironment n r)) (sigma delta d T c K : ℝ)

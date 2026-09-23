@@ -130,8 +130,8 @@ theorem measurable_sourceInitialHiddenKickQuadraticEnergyMajorantMatrix_trace
   intro k _
   apply Finset.measurable_sum
   intro l _
-  exact (measurable_sourceInitialHiddenKickQuadraticCoefficientMatrix_apply v a hv j l k)
-    .pow_const 2
+  exact
+    (measurable_sourceInitialHiddenKickQuadraticCoefficientMatrix_apply v a hv j l k).pow_const 2
 
 /-- The literal determinant--trace--energy environment event is measurable.
 The energy term is reduced to a finite sum of squares rather than assuming a
@@ -139,7 +139,8 @@ black-box matrix-valued measurability fact. -/
 theorem measurableSet_sourceInitialHiddenKickQuadraticConcreteEnergyEvent
     {n r : ℕ} (target : ℝ → ℝ) (v : Fin 5 → ℝ → ℝ) (a : Fin 5 → Fin r)
     (d T L : ℝ) (htarget : Measurable target) (hv : ∀ j, Measurable (v j)) :
-    MeasurableSet (sourceInitialHiddenKickQuadraticConcreteEnergyEvent target v a d T L) := by
+    MeasurableSet (sourceInitialHiddenKickQuadraticConcreteEnergyEvent
+      (n := n) (r := r) target v a d T L) := by
   apply MeasurableSet.inter
   · apply MeasurableSet.inter
     · exact measurableSet_sourceInitialHiddenKickQuadraticLiteralLinearizationRowGramDetEvent
@@ -154,7 +155,7 @@ theorem measurableSet_sourceInitialHiddenKickQuadraticConcreteEnergyEvent
 /-- On the concrete event, the literal covariance certificate has no remaining
 environment-indexed analytic interfaces.  The assumptions left here are only
 the scalar covariance and Chernoff calibrations. -/
-theorem hasSourceInitialHiddenKickQuadraticFiveCovarianceCertificateOn_of_concreteEnergyEvent
+noncomputable def hasSourceInitialHiddenKickQuadraticFiveCovarianceCertificateOn_of_concreteEnergyEvent
     {n r : ℕ} (target : ℝ → ℝ) (v : Fin 5 → ℝ → ℝ) (a : Fin 5 → Fin r)
     (sigma delta eta d T L c : ℝ) (hn : n ≠ 0) (hc : 0 ≤ c)
     (htarget : Continuous target) (hv : ∀ j, Continuous (v j))

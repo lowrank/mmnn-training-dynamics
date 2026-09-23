@@ -23,7 +23,8 @@ private theorem measurable_matrixFinFive_det :
   apply Finset.measurable_sum
   intro sigma _
   exact measurable_const.mul <|
-    Finset.measurable_prod _ fun i _ ↦ measurable_pi_apply (sigma i)
+    Finset.measurable_prod _ fun i _ ↦
+      (measurable_pi_apply i).comp (measurable_pi_apply (sigma i))
 
 /-- On one common-environment fiber, a uniform determinant-stability margin
 reduces literal determinant failure to the concrete `25`-entry deviation
@@ -89,6 +90,15 @@ theorem measure_initialHiddenKickPointScoreDetEvent_compl_le_of_truncatedFiberMa
               (2 * ∑ _k : Fin n, boundedIntervalSubgaussianVariance
                 (-outerFeatureMatrixFiberPointScoreGramEntryEnvelope n R W)
                 (outerFeatureMatrixFiberPointScoreGramEntryEnvelope n R W)))) := by
+  let _ : ∀ k : Fin n, IsProbabilityMeasure
+      ((initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).map
+        (initializationOuterFeatureRowPair n r k)) := fun k ↦
+    Measure.isProbabilityMeasure_map
+      ((measurable_pi_apply _).prodMk
+        (measurable_pi_lambda _ fun _ ↦ measurable_pi_apply _)).aemeasurable
+  let _ : IsProbabilityMeasure (outerFeatureMatrixFiberRowMeasure n r) := by
+    unfold outerFeatureMatrixFiberRowMeasure
+    infer_instance
   let B : Set (Matrix (Fin 5) (Fin 5) ℝ) := {G | G.det < d}
   let D : Set (NonAmplitudeEnvironment n r) :=
     sourceInitialHiddenKickQuadraticLiteralLinearizationRowGramDetEvent target
@@ -131,14 +141,23 @@ theorem measure_initialHiddenKickPointScoreDetEvent_compl_le_of_truncatedFiberMa
                 (fun rows ↦ outerFeatureMatrixFiberInitialHiddenKickPointScoreLinearizationRowGram
                   e target fixed x a rows)
                 (outerFeatureMatrixFiberPointScoreTruncatedMeanMatrix e target fixed x a W) rho) :=
-          measureReal_mono hsubset
+          measureReal_mono hsubset (measure_ne_top _ _)
         _ ≤ c := by
           simpa only [c] using
             measureReal_outerFeatureMatrixFiberPointScoreDeviationBadEvent_le
               hn e target fixed x a R W rho (hresidual e he) hW htarget hrho
+    have hgram : Measurable (fun rows ↦
+        outerFeatureMatrixFiberInitialHiddenKickPointScoreLinearizationRowGram
+          e target fixed x a rows) := by
+      simpa only [
+        outerFeatureMatrixFiberInitialHiddenKickPointScoreLinearizationRowGramUncurry,
+        Function.comp_def, id_eq] using
+        (measurable_outerFeatureMatrixFiberInitialHiddenKickPointScoreLinearizationRowGramUncurry
+          target fixed x a htarget).comp (measurable_const.prodMk measurable_id)
+    rw [Measure.map_apply hgram hB]
+    change (outerFeatureMatrixFiberRowMeasure n r) bad ≤ ENNReal.ofReal c
     have hfinite : (outerFeatureMatrixFiberRowMeasure n r) bad ≠ ∞ :=
       measure_ne_top _ _
-    change (outerFeatureMatrixFiberRowMeasure n r) bad ≤ ENNReal.ofReal c
     rw [← ENNReal.ofReal_toReal hfinite]
     exact ENNReal.ofReal_le_ofReal (by simpa only [Measure.real] using hreal)
   have hintegrated :=
@@ -147,9 +166,16 @@ theorem measure_initialHiddenKickPointScoreDetEvent_compl_le_of_truncatedFiberMa
   change ((initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).map
       (nonAmplitudeEnvironmentTuple n r)) Dᶜ ≤ _
   rw [Measure.map_apply hEnvironment hD.compl]
-  simpa only [D, B, initializationHiddenKickPointScoreLiteralRowGramEvent,
-    sourceInitialHiddenKickQuadraticLiteralLinearizationRowGramDetEvent,
-    Set.mem_preimage, Set.mem_compl_iff, not_le] using hintegrated
+  have hpre : (nonAmplitudeEnvironmentTuple n r) ⁻¹' Dᶜ =
+      {z | (sourceInitialHiddenKickQuadraticLiteralLinearizationRowGram target
+        (fun j ↦ innerKernel fixed (x j)) a (nonAmplitudeEnvironmentTuple n r z)).det < d} := by
+    ext z
+    change (¬ d ≤ (sourceInitialHiddenKickQuadraticLiteralLinearizationRowGram target
+      (fun j ↦ innerKernel fixed (x j)) a (nonAmplitudeEnvironmentTuple n r z)).det) ↔ _
+    exact not_le
+  rw [hpre]
+  simpa only [c, B, initializationHiddenKickPointScoreLiteralRowGramEvent,
+    Set.mem_setOf_eq] using hintegrated
 
 end
 

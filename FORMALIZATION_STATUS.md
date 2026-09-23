@@ -8433,3 +8433,38 @@ completion estimate remains approximately 94 percent: the deterministic shell
 front has advanced substantially, but population localization, empirical
 stopped-shell covariance, adaptive reconstruction, renewal, and the final
 unconditional theorem are not yet complete.
+
+## Verified point-score grid and population-parametrix geometry (2026-09-22)
+
+The uniform point-score input to the post-kick separation theorem is now a
+literal finite-grid probability certificate rather than an interface.
+`InitializationPointScoreFiniteGridLowerCertificate.lean` combines the
+concrete one-point determinant/small-box tail over a finite grid, proves the
+full-entry point-score Lipschitz estimate, and upgrades grid lower bounds to a
+uniform source lower bound with the explicit mesh loss.  Its complete targeted
+build passes.  Rebuilding that target also exposed and repaired stale Lean
+4.34 API uses in the concrete quadratic-energy and point-kernel tail chain;
+certificate-producing declarations are now correctly definitions because the
+certificate records live in `Type`, and all repaired dependencies rebuild on
+the target path.
+
+The deterministic population-parametrix front is substantially more concrete.
+The physical source-coordinate derivative shell, Gaussian off-diagonal
+localization, and shell localization all compile.  The literal population
+Gaussian covariance is now a bounded operator on normalized source `L²`, with
+norm at most `1/2`; its bilinear form is symmetric and nonnegative, the latter
+proved through the exact Gaussian-row covariance representation rather than
+from pointwise kernel nonnegativity.  The tangent Gaussian has its exact
+full-line mass and reciprocal normalization.  Finally, coordinate Taylor
+estimates are aggregated into the literal Euclidean chord, yielding a
+second-order chord-square error and the resulting pointwise nonlinear-versus-
+tangent Gaussian bound.
+
+Every new module in this checkpoint passed a targeted Lean `4.34.0-rc2` file
+check and individual module build, and the edited scope has no `sorry` or
+`admit`.  The source tree now has 237,412 Lean lines.  The conservative overall
+estimate remains about 94 percent because the hard theorem boundary is still
+quantitative: integrate the local Taylor error and Gaussian tails to obtain a
+small population-parametrix defect, transfer that operator estimate to the
+empirical stopped shell, prove adaptive reconstruction and renewal, and insert
+the resulting event into the final probability/rate theorem.

@@ -23,7 +23,7 @@ noncomputable section
 environment-indexed spectral trace tail, constructs the direct five-dimensional
 hidden-score covariance certificate.  No separate PSD or norm-majorization
 premise appears: both are built into the chosen energy-majorant matrix. -/
-theorem
+noncomputable def
     hasSourceInitialHiddenKickQuadraticFiveCovarianceCertificateOn_of_energyTraceRemainderFamily
     {n r : ℕ} (target : ℝ → ℝ) (v : Fin 5 → ℝ → ℝ) (a : Fin 5 → Fin r)
     (E : Set (NonAmplitudeEnvironment n r)) (sigma delta eta d T c : ℝ)

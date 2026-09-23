@@ -85,9 +85,14 @@ theorem
   have hfailure : ν Eᶜ ≤ ENNReal.ofReal (ν.real Dᶜ) +
       ENNReal.ofReal (fullEntryGaussianFailureBudget n r B A W H) := by
     rw [← ENNReal.ofReal_toReal (measure_ne_top _ _)]
-    rw [ENNReal.ofReal_add ENNReal.toReal_nonneg
-      (fullEntryGaussianFailureBudget_nonneg n r B A W H)]
-    exact ENNReal.ofReal_le_ofReal hreal
+    calc
+      ENNReal.ofReal (ν.real Eᶜ) ≤ ENNReal.ofReal
+          (ν.real Dᶜ + fullEntryGaussianFailureBudget n r B A W H) :=
+        ENNReal.ofReal_le_ofReal hreal
+      _ = ENNReal.ofReal (ν.real Dᶜ) +
+          ENNReal.ofReal (fullEntryGaussianFailureBudget n r B A W H) :=
+        ENNReal.ofReal_add ENNReal.toReal_nonneg
+          (fullEntryGaussianFailureBudget_nonneg n r B A W H)
   calc
     (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
         (finiteFiveAbsBoxEvent
@@ -105,7 +110,7 @@ theorem
           (ENNReal.ofReal eta +
             (ENNReal.ofReal ((√(2 * Real.pi) * sigma)⁻¹) *
               ENNReal.ofReal (2 * (Real.sqrt (5 : ℝ) * t + delta))) ^ 5) :=
-      add_le_add_right hfailure _
+      add_le_add_left hfailure _
     _ = ENNReal.ofReal
           (((initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).map
             (nonAmplitudeEnvironmentTuple n r)).real
@@ -116,7 +121,6 @@ theorem
             (ENNReal.ofReal ((√(2 * Real.pi) * sigma)⁻¹) *
               ENNReal.ofReal (2 * (Real.sqrt (5 : ℝ) * t + delta))) ^ 5) := by
       simp only [ν, μ, D]
-      ac_rfl
 
 end
 

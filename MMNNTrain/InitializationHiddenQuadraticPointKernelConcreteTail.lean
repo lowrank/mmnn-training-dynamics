@@ -97,7 +97,7 @@ theorem measure_hiddenKickFiveBox_le_innerKernel_concreteFiberDeterminantLedger
           (ENNReal.ofReal eta +
             (ENNReal.ofReal ((√(2 * Real.pi) * sigma)⁻¹) *
               ENNReal.ofReal (2 * (Real.sqrt (5 : ℝ) * t + delta))) ^ 5) := by
-          rw [← ENNReal.ofReal_toReal hfinite]
+          rw [Measure.real, ENNReal.ofReal_toReal hfinite]
     _ ≤ (μ.map (outerFeatureMatrixEnvironmentTuple n r) Eᶜ + ENNReal.ofReal q) +
           ENNReal.ofReal (fullEntryGaussianFailureBudget n r B A W H) +
           (ENNReal.ofReal eta +
@@ -112,7 +112,6 @@ theorem measure_hiddenKickFiveBox_le_innerKernel_concreteFiberDeterminantLedger
             (ENNReal.ofReal ((√(2 * Real.pi) * sigma)⁻¹) *
               ENNReal.ofReal (2 * (Real.sqrt (5 : ℝ) * t + delta))) ^ 5) := by
           simp only [μ]
-          ac_rfl
     _ = _ := by rfl
 
 end
