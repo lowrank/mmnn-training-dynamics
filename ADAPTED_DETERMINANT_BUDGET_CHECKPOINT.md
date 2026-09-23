@@ -317,9 +317,8 @@ measurability, energy-equivalence, and global-tail declarations use only
 standard axioms.
 
 This closes the remaining *individual charge* in the exact-energy continuum
-cover. The next module assembles the charges, while the width-dependent
-parameter schedule remains open. In particular, this is not yet an
-unconditional literal-score tail or stopped-dynamics proof.
+cover. The following modules assemble and schedule these charges. This is
+not yet an unconditional literal-score tail or stopped-dynamics proof.
 
 ## Assembled exact-energy continuum charge
 
@@ -335,9 +334,9 @@ reference-field small-ball charge. The named target builds under Lean
 4.34.0-rc2 and the theorem uses only standard axioms.
 
 The next module supplies an eventual width-dependent choice of `radius`,
-`t`, and `u` satisfying this compatibility. Allocating all probability
-charges at one common choice remains open, as do the literal-score and
-stopped-dynamics bridges.
+`t`, and `u` satisfying this compatibility; the subsequent modules allocate
+all probability charges at one common choice. The literal-score and
+stopped-dynamics bridges remain open.
 
 ## Quarter-power covariance and exact-energy threshold schedule
 
@@ -355,8 +354,41 @@ with `u = (log n)⁻ᴰ / (8 * (1 + L))` and `t = u²/6`, eventually
 `3 * (t + n⁻¹ᐟ⁴ * L²) ≤ u²`. The named target builds under Lean 4.34.0-rc2;
 the four audited headline declarations use only standard axioms.
 
-This supplies the missing *threshold compatibility*, not yet the final
-inverse-log probability bound: the field small-ball choice of `M`, the
-scheduled environment charge for that same `M`, and the separate residual
-charge still need one common budget allocation. The literal-score and
+This supplies the missing *threshold compatibility*. The next two modules
+allocate the field, environment, residual, and covariance charges at one
+common index. The literal-score and stopped-dynamics bridges remain open.
+
+## Common-index exact-energy budget interface
+
+`InitializationKernelAdaptedChordExactEnergyBudget.lean` proves that, for all
+sufficiently large widths, any one index `M` carrying both the scheduled
+environment failure bound at exponent `D + 3` and the reference-field
+small-ball bound at exponent `D + 1` yields an exact compactified
+coefficient-energy sublevel tail strictly below `(log n)⁻ᴰ` at threshold
+`u²/6`. It uses the quarter-power covariance schedule, the residual tail at
+exponent `D + 3`, and one-power inverse-log absorption for five charges.
+The named target builds under Lean 4.34.0-rc2 and the theorem uses only
+standard axioms.
+
+The next module supplies the same `M` for both bounds. The literal-score and
 stopped-dynamics bridges remain open.
+
+## Unconditional exact-energy continuum tail
+
+`InitializationKernelAdaptedChordSharedLogarithmicTail.lean` obtains one
+fixed grid and, eventually, one common index `M` carrying both the
+scheduled environment failure bound and the continuum weighted-field
+small-ball bound at the budget-interface exponents.
+`InitializationKernelAdaptedChordExactEnergyUnconditionalTail.lean` composes
+this witness with the exact-energy budget theorem. For every `R ≥ 2`,
+`D ≥ 0`, and trigonometric target, it proves that eventually some `M` has
+full-initialization probability strictly below `(log n)⁻ᴰ` for an exact
+compactified coefficient-energy sublevel at the explicit threshold
+`u²/6`, where
+`u = (log n)⁻⁽ᴰ⁺²⁾ / (8 * (1 + L))` and `L` is the scheduled full-entry
+residual radius. Both named targets build under Lean 4.34.0-rc2; the two
+audited headline theorems use only standard axioms.
+
+This is an unconditional coefficient-energy tail, not yet a theorem for the
+literal initialization score, the actual post-kick geometry, or the stopped
+training trajectory. Those transfers remain separate proof obligations.
