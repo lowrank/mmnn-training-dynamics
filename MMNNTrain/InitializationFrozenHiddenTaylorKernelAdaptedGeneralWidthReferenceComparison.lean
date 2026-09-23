@@ -483,7 +483,7 @@ private theorem abs_frozenKernelIntegral_generalReferenceWeighted_sub_reference_
             _ = epsilon := by ring)
     _ = epsilon := by simp [Measure.real]
 
-private theorem abs_generalReferenceWeighted_sineCovariance_sub_referenceOperator_le
+theorem abs_generalReferenceWeighted_sineCovariance_sub_referenceOperator_le
     {n r : ℕ} (hn : n ≠ 0) (M : ℕ)
     (v : C(Set.Icc (-1 : ℝ) 1, ℝ)) (hv : ‖v‖ ≤ 1)
     {sineEpsilon kernelError : ℝ} (hkernelError : 0 ≤ kernelError)
