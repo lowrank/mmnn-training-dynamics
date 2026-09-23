@@ -78,3 +78,18 @@ the grid-event probability theorem's deterministic hypotheses at the
 scheduled parameters, then combine that event with the positive reference
 determinant floor and the singular-margin theorem.
 This checkpoint does not prove the unconditional manuscript theorem.
+
+## Matched explicit deterministic schedule
+
+`InitializationKernelAdaptedChordGridScaledFactorialExplicitBudget.lean`
+strengthens the deterministic budget construction without changing the
+earlier theorem: it exposes the constant source mesh
+`ceil(8/a)+1` and the explicit width-dependent reference kernel mesh.
+At logarithmic rank, fixed admissible relative-band parameters eventually
+admit a Taylor degree meeting the determinant comparison budget with exactly
+these mesh choices. These are the choices already covered by the calibrated
+fixed-grid failure-rate theorem. The named target builds and all new theorem
+declarations use only standard axioms.
+
+The next connector must apply the grid-event tail theorem using this schedule,
+including its Gaussian-threshold, rank, and reference-floor side conditions.
