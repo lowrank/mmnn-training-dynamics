@@ -31,3 +31,14 @@ budget and relative-band charge so that the endpoint-grid union bound has
 the manuscript inverse-logarithmic rate. The reference determinant floor
 must also be inserted into this schedule theorem; the unconditional main
 theorem remains open.
+
+## Fixed endpoint grid
+
+`InitializationKernelAdaptedChordGridFixedResolution.lean` now selects the
+endpoint grid from the uniform positive reference determinant floor. Its
+resolution is independent of width and satisfies the exact `1600 / N` mesh
+condition in the compactified fifth-singular-margin theorem. Therefore the
+endpoint-grid cardinality is a fixed factor: the per-node `20 / n` cosine
+charge is not inflated by an `n²` grid. The named target builds and both
+declarations use only standard axioms. Probability-rate calibration remains
+open.
