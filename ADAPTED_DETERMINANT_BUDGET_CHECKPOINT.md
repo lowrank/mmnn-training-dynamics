@@ -265,3 +265,22 @@ the headline theorem uses only standard axioms.
 This closes the explicit cubic-coefficient calibration for the weighted
 reference field. It does not yet transfer the bound to the exact manuscript
 score or establish the stopped-dynamics conclusion.
+
+## Conditional coefficient-energy to reference-field bridge
+
+`InitializationKernelAdaptedChordEnergyToFieldBridge.lean` makes the
+covariance perturbation comparison usable at every compactified chord
+endpoint. On the existing centered-covariance good event and a residual norm
+cap `L`, literal conditional coefficient energy at most `t` implies weighted
+reference-field norm squared at most `3 * (t + radius * L²)`. A continuum
+measure inequality covers an existential coefficient-energy sublevel by the
+covariance-failure event, residual-norm overflow, and the corresponding
+reference-field small-ball event. The same endpoint and amplitude are used
+throughout; no independence or Borel measurability of a continuum existential
+event is assumed. The named target builds under Lean 4.34.0-rc2 and both new
+theorems use only standard axioms.
+
+The failure charges still need width-uniform global estimates, and the
+coefficient-energy-to-literal-score comparison must then be scheduled with
+the nonlinear remainder and post-kick dynamics. This module does not claim
+those steps are complete.
