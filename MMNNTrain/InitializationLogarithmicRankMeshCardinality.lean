@@ -1,6 +1,7 @@
 import
   MMNNTrain.InitializationOuterFeatureMatrixFiberGaussianChordReferenceTailMeshExplicitResolution
 import MMNNTrain.InitializationRelativeBandLogarithmicRankDecay
+import MMNNTrain.InitializationOuterFeatureMatrixFiberGaussianChordRelativeBandRadiusEnvelopeGrid
 
 /-!
 The explicit compactified mesh remains quadratic in the width when its
@@ -223,7 +224,8 @@ theorem eventually_logarithmicRankMesh_gridSquared_mul_natCast_pow_mul_exp_neg_w
         ((n : ℝ) ^ (k + 4) * Real.exp (-(c * (n : ℝ)))) := by
       rw [pow_add]
       ring
-    _ < logarithmicTailTolerance n D := hrate
+    _ < logarithmicTailTolerance n D := by
+      convert hrate using 1 <;> ring
 
 /-- Any fixed width-exponential charge remains below an inverse-logarithmic
 budget after multiplication by the squared explicit mesh cardinality. -/
@@ -266,7 +268,8 @@ theorem eventually_logarithmicRankMesh_gridSquared_mul_exp_neg_mul_lt
         (C ^ 2 * (n : ℝ) ^ 4) * (b * Real.exp (-(c * (n : ℝ)))) :=
       mul_le_mul_of_nonneg_right hgridSq (mul_nonneg hb (Real.exp_pos _).le)
     _ = (C ^ 2 * b) * ((n : ℝ) ^ 4 * Real.exp (-(c * (n : ℝ)))) := by ring
-    _ < logarithmicTailTolerance n D := hrate
+    _ < logarithmicTailTolerance n D := by
+      convert hrate using 1 <;> ring
 
 /-- With `eta = 9 rho n`, the global profile Hoeffding charge is controlled
 at the squared explicit mesh cardinality for the manuscript rank schedule. -/

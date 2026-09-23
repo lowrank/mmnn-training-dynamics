@@ -57,3 +57,21 @@ inverse-logarithmic tolerance after multiplication by the fixed endpoint-
 grid cardinality. The named target builds and all three declarations use
 only standard axioms. The full combined failure budget, including Gaussian
 entry and relative-band charges, has not yet been closed.
+
+## Combined real-valued failure budget
+
+`InitializationKernelAdaptedChordGridScaledFactorialChargeReal.lean` identifies
+the exact extended-real node ledger with the `ofReal` of one nonnegative
+scalar expression. At logarithmic rank and fixed endpoint resolution, it
+combines the shared Gaussian-entry quantile, logarithmic-rank reference-mesh
+relative-band estimate, hidden-row width-energy charge, and the earlier
+cosine and local Hoeffding rates. The complete scalar node charge times the
+fixed grid cardinality is eventually below any inverse-logarithmic target.
+The mesh-cardinality module also needed an explicit radius-envelope import
+and two algebraic `convert` steps for a reproducible targeted build.
+
+Both named targets build under Lean 4.34.0-rc2, and the new theorems use only
+standard axioms. The remaining connector is to transfer this scalar bound
+to the `ENNReal` grid-event probability, then combine that event with the
+positive reference determinant floor and scheduled singular-margin theorem.
+This checkpoint does not prove the unconditional manuscript theorem.
