@@ -26,6 +26,12 @@ claim that the manuscript's main theorem is formalized.
 - A finite Hilbert Gaussian Chernoff result converts column mass at most
   `3K` and covariance operator norm at most `K/r` into a `6K` squared-norm
   tail of at most `exp(-r)`.
+- The concrete finite chart-`L²` synthesis has an exact column-energy identity
+  of `r` times the coefficient chart energy; multiplying by the raw variance
+  `1/(3r)` gives the unprojected covariance trace `E_chart/3`. Its coordinate
+  action is compatible with the environment's normal projection. A separate
+  smooth-core rectangle theorem bounds the field and both first derivatives
+  by `9` times the ten-jet chart Hilbert norm.
 
 The named Lean targets for these additions passed local targeted `lake build`
 checks without `sorry`; printed axiom audits for the new principal results
@@ -33,12 +39,11 @@ show only `propext`, `Classical.choice`, and `Quot.sound`.
 
 ## Remaining closure path
 
-1. Construct the actual finite synthesis from the normal outer-weight matrix
-   into the chart `L²` ten-jet and prove its exact column-energy identity and
-   conditional covariance bound in that Hilbert space.
-2. Instantiate the rectangle estimate on that concrete jet, including both
-   first-derivative fields, to obtain the deterministic `H³ → C¹` inequality
-   with a dimension-independent constant.
+1. Identify the *projected* chart-`L²` covariance operator and its trace and
+   `1/r` operator bounds from the concrete finite synthesis. The unprojected
+   trace and finite-point projected operator calculations are already proved.
+2. Instantiate the proved rectangle estimate on the actual Gaussian chart
+   jet, including the sampled first-derivative fields and their `L²` norms.
 3. Transfer the finite Chernoff tail from the independent Gaussian source to
    the actual conditional normal field, then combine it with the chart
    embedding and the manuscript's endpoint interpolation.
