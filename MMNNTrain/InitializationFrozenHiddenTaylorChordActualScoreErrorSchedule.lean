@@ -23,7 +23,7 @@ theorem eventually_scaledFactorialChordActualScoreError_le_scheduledNodeMargin
       Real.sqrt (r : ℝ) *
         initializationFullEntryScaledFactorialCauchyHiddenTaylorScoreComparisonEnvelope
           n r (r / 4) B L W B (B + target.coefficientSum) 1 ≤
-        Real.sqrt ((u ^ 2 / 6) / 100) / 4 := by
+        Real.sqrt ((u ^ 2 / 6) / 100) / 8 := by
   let C : ℝ := 7 + target.coefficientSum + D
   have hC : 0 < C := by
     dsimp [C]
@@ -94,8 +94,14 @@ theorem eventually_scaledFactorialChordActualScoreError_le_scheduledNodeMargin
   calc
     Real.sqrt (r : ℝ) * err ≤ 32 * (n : ℝ) ^ 11 * E := herror
     _ ≤ u / 1000 := (hsmall.le).trans hfloor'
-    _ ≤ u / 100 := by nlinarith
-    _ ≤ Real.sqrt ((u ^ 2 / 6) / 100) / 4 := hquarter
+    _ ≤ (u / 100) / 10 := by
+      have heq : u / 1000 = (u / 100) / 10 := by ring
+      exact heq.le
+    _ ≤ (Real.sqrt ((u ^ 2 / 6) / 100) / 4) / 10 := by
+      exact div_le_div_of_nonneg_right hquarter (by norm_num)
+    _ ≤ Real.sqrt ((u ^ 2 / 6) / 100) / 8 := by
+      have hs := Real.sqrt_nonneg ((u ^ 2 / 6) / 100)
+      nlinarith
 
 #print axioms eventually_scaledFactorialChordActualScoreError_le_scheduledNodeMargin
 
