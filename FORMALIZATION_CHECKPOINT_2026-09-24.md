@@ -74,6 +74,16 @@ claim that the manuscript's main theorem is formalized.
   no output-width factor. A conditional `exp(-r)` uniform chart-field event
   and its logarithmic vector bound are proved under the resulting energy
   calibration. The extra cap is charged only once in the global ledger.
+- The actual phase-exposed conditional normal-response kernel is centered,
+  has isotropic covariance in an orthonormal basis of the Taylor normal
+  complement, and satisfies the fixed-chord `exp(-r/32)` lower-tail estimate
+  at the common-section energy floor. The mean-zero statement is derived
+  from the centered raw outer-weight law. Parseval identifies the normal
+  complement coordinates with its projected-vector norm.
+- On the chart good event and a finite-grid normal margin, the grid
+  interpolation and scaled-factorial Taylor comparison now give a uniform
+  lower margin for the **literal actual chord score**, with the explicit
+  `sqrt r` Taylor-envelope subtraction.
 
 The named Lean targets for these additions passed local targeted `lake build`
 checks without `sorry`; printed axiom audits for the new principal results
@@ -81,13 +91,11 @@ show only `propext`, `Classical.choice`, and `Quot.sound`.
 
 ## Remaining closure path
 
-1. Specialize the verified rank-dimensional Gaussian lower tail to the
-   environment/phase-conditioned chord-node normal law. This still needs an
-   orthonormal basis of the selected normal complement and an exact
-   covariance/mean identification. A candidate implementation is being
-   checked; it is not counted as verified here. Combine its `exp (-r/32)` node charge with
-   the already proved width-free `C¹` grid interpolation and shared energy
-   floor.
+1. Identify the normal-basis response coordinates under the conditional
+   kernel with the inner products of the sampled normal chord vector, and
+   transfer the fixed-node `exp(-r/32)` bound to its norm event. Take a finite
+   union over chart-grid nodes and combine with the verified width-free
+   `C¹` interpolation and shared energy floor.
 2. Combine the uniform sampled-normal lower margin, orthogonal score
    projection, and literal-versus-frozen Taylor error into one actual-score
    event. Calibrate the energy floor, chart-Hilbert budget, mesh size, and
