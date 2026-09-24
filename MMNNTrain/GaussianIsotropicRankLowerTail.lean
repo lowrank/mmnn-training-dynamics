@@ -1,4 +1,5 @@
-import MMNNTrain.InitializationSignedQuadraticGaussianChernoff
+import MMNNTrain.GaussianQuadraticLaplace
+import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Independence
 
 /-!
 # Rank-dimensional lower tail for an isotropic Gaussian family
@@ -43,11 +44,7 @@ theorem integral_exp_neg_gaussian_sq_sum_div_two
           ∫ x : ℝ, Real.exp (-(c * x ^ 2 / 2)) ∂gaussianReal 0 v := by
         simpa only [Q, Function.comp_apply] using (hlaw i).integral_comp htransform
       _ = (Real.sqrt (1 + c * (v : ℝ)))⁻¹ := by
-        have hav : (-c) * (v : ℝ) < 1 := by
-          have hv : 0 ≤ (v : ℝ) := v.property
-          nlinarith
-        convert integral_exp_signed_mul_sq_div_two_gaussianReal_zero (-c) v hav using 1 <;>
-          ring_nf
+        exact integral_exp_neg_mul_sq_div_two_gaussianReal_zero c hc v
   calc
     ∫ ω, Real.exp (-(c * ∑ i, (X i ω) ^ 2 / 2)) ∂P =
         ∫ ω, ∏ i, Real.exp (Q i ω) ∂P := by
