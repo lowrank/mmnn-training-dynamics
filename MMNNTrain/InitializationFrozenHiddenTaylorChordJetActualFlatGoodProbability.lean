@@ -112,7 +112,7 @@ theorem measure_chordJetActualScoreFlatGoodSourceEvent_compl_le_of_gridUnion
   exact (measure_union_le _ _).trans (add_le_add hchart hnode)
 
 /-- For a positive shared coefficient floor and separated normal rank, the
-literal flat-source good event has the combined unconditional Gaussian charge. -/
+literal flat-source good event has the combined conditional Gaussian charge. -/
 theorem measure_chordJetActualScoreFlatGoodSourceEvent_compl_le
     {n r M N : ℕ} (hn : 0 < n) (hr : 0 < r)
     (hN : 0 < N) (hrank : 2 * (M + 3) < r)
