@@ -149,6 +149,16 @@ claim that the manuscript's main theorem is formalized.
   fixed polylogarithmic first kick is eventually at most `1/16`. This uses
   its one-step-size factor directly, avoiding the obsolete combined bound's
   extra width factor. The exact output-amplitude correction remains separate.
+- The exact initial residual has a measurable `L²` cap event. Its complement
+  is bounded by the full-entry Gaussian charge plus the source-output Markov
+  charge `(1/3)/sourceOutputCap²`. A conditional mixed-net adapter then bounds
+  the exact amplitude correction on the physical interval, charging the
+  established mixed-net failure plus one explicitly unproved point-score
+  failure; no new custom axiom is introduced.
+- The literal point kernel and point score are unchanged when the unexposed
+  outer rows in the fixed-parameter block are set to zero. This permits the
+  point test function to be selected from the exposed environment before
+  outer-row resampling, but does not yet prove a determinant margin.
 - A scalar obstruction theorem shows that the current equal Gaussian
   trainable caps cannot satisfy both the post-kick chord margin and the
   first-kick correction budget when the requested score radius is at most
@@ -171,10 +181,13 @@ show only `propext`, `Classical.choice`, and `Quot.sound`.
    error estimate or a different calibration. A candidate replacement would
    charge a high-probability event controlling the **exact combined post-kick
    bias and amplitude corrections** by `1/8`. The bias half is now proved;
-   the tracked mixed-kernel bound could supply the amplitude half if a
-   high-probability uniform mixed-kernel event were established. The available
-   population-decay theorem requires a uniform **point-score** lower bound,
-   which the chord divided-difference theorem does not supply. Audit the final
+   the tracked mixed-net bound could supply the amplitude half if a
+   high-probability interval-uniform mixed-kernel event were established.
+   Population decay requires a uniform **point-score** lower bound,
+   which the chord divided-difference theorem does not supply. The existing
+   finite-grid point-score theorem still assumes a stable exposed five-by-five
+   determinant margin and a fixed-parameter conditional law; an exposed-kernel
+   identity is now available for the latter transfer. Audit the final
    theorem for remaining conditional hypotheses and nonstandard axioms.
 
 The earlier polynomial-grid union bound does not close the desired
