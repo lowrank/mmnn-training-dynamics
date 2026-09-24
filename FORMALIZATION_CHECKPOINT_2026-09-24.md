@@ -135,6 +135,11 @@ claim that the manuscript's main theorem is formalized.
   shared-event complement is eventually at most seven copies of the requested
   inverse-logarithmic tolerance; the chart/grid Gaussian charge costs fewer
   than two more copies.
+- Under explicit chart, mesh, Taylor, and rank premises, the exact
+  compactified score-small event has an unconditional probability bound by
+  the augmented shared-event complement plus the two Gaussian charges.
+  This uses a restricted conditional integration so the shared complement is
+  still paid only once.
 - A scalar obstruction theorem shows that the current equal Gaussian
   trainable caps cannot satisfy both the post-kick chord margin and the
   first-kick correction budget when the requested score radius is at most
@@ -147,10 +152,9 @@ show only `propext`, `Classical.choice`, and `Quot.sound`.
 
 ## Remaining closure path
 
-1. Use the one-charge chart/grid union bound, the pathwise selected-good
-   bridge, and scheduled mesh/Taylor bounds to obtain a single uniform
-   literal-score initialization event, including its inverse-logarithmic
-   probability charge.
+1. Specialize the generic one-charge exact-score small-event tail to the
+   logarithmic-rank schedule and absorb the displayed terms into an explicit
+   inverse-logarithmic probability charge.
 2. Integrate that uniform actual-score event into the existing
    fixed-endpoint score, post-kick, and stopped-dynamics ledgers. The post-kick
    chord adapter requires both `scoreRadius < scoreMargin` to exclude its
