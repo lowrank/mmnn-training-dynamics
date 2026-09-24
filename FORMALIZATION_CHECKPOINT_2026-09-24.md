@@ -80,10 +80,23 @@ claim that the manuscript's main theorem is formalized.
   at the common-section energy floor. The mean-zero statement is derived
   from the centered raw outer-weight law. Parseval identifies the normal
   complement coordinates with its projected-vector norm.
+- The normal-basis response is identified pointwise with the sampled normal
+  chord vector, and its conditional law is proved equal to the pushforward of
+  the independent flat outer-weight Gaussian. Thus the actual sampled-vector
+  fixed-node small-ball event has the same `exp(-r/32)` bound. On the shared
+  initialization band, a concrete finite-grid union has total charge at most
+  `(N+1)² exp(-r/32)`; no independence across nodes is assumed.
 - On the chart good event and a finite-grid normal margin, the grid
   interpolation and scaled-factorial Taylor comparison now give a uniform
   lower margin for the **literal actual chord score**, with the explicit
   `sqrt r` Taylor-envelope subtraction.
+- A checked flat-source good event intersects chart `C¹` control with
+  avoidance of all concrete node-small-ball events. It implies a uniform
+  literal-score lower bound under explicit mesh and Taylor-envelope
+  inequalities. The scheduled width-cutoff mesh satisfies the required
+  interpolation slack at the inverse-logarithmic energy floor. The physical
+  amplitude-energy charge `exp(-n/4)` is eventually smaller than every fixed
+  inverse-logarithmic tolerance.
 
 The named Lean targets for these additions passed local targeted `lake build`
 checks without `sorry`; printed axiom audits for the new principal results
@@ -91,17 +104,14 @@ show only `propext`, `Classical.choice`, and `Quot.sound`.
 
 ## Remaining closure path
 
-1. Identify the normal-basis response coordinates under the conditional
-   kernel with the inner products of the sampled normal chord vector, and
-   transfer the fixed-node `exp(-r/32)` bound to its norm event. Take a finite
-   union over chart-grid nodes and combine with the verified width-free
-   `C¹` interpolation and shared energy floor.
-2. Combine the uniform sampled-normal lower margin, orthogonal score
-   projection, and literal-versus-frozen Taylor error into one actual-score
-   event. Calibrate the energy floor, chart-Hilbert budget, mesh size, and
-   comparison envelope simultaneously at the manuscript's polylogarithmic
-   hidden-rank schedule.
-3. Integrate that uniform actual-score event into the existing
+1. Put the concrete grid-union tail and chart `C¹` tail on the same Euclidean
+   flat Gaussian source event, then charge their union once. The pathwise
+   literal-score implication is already checked.
+2. Calibrate the remaining `sqrt r` Taylor-comparison envelope against the
+   sampled-normal margin at the manuscript's logarithmic hidden-rank schedule,
+   and turn the conditional source estimate into an unconditional initialized
+   event with the augmented shared-environment charge.
+3. Integrate the resulting uniform actual-score event into the existing
    fixed-endpoint score, post-kick, and stopped-dynamics ledgers. Audit the
    final theorem for remaining conditional hypotheses and nonstandard axioms.
 
