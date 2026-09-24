@@ -108,6 +108,50 @@ theorem measure_compactifiedExactScoreEndpointSmallEvent_le_of_grid_uniform
         card_compactifiedChordEndpointFiniteNet hN]
       norm_cast
 
+/-- A shared event is charged only once in the endpoint-net reduction.
+The node estimates may be restricted to that event; in particular, an
+endpoint-uniform coefficient-energy event need not be paid at every node. -/
+theorem measure_compactifiedExactScoreEndpointSmallEvent_le_of_grid_uniform_on_shared_event
+    {n r N : ℕ} (B A W H : ℝ) (hB : 0 ≤ B) (hA : 0 ≤ A) (hW : 0 ≤ W)
+    (target : RealTrigPolynomial) (hn : 0 < n) (hN : 0 < N) (u : ℝ)
+    (shared : Set (InitializationCoordinate n r → ℝ)) (failure : ℝ≥0∞)
+    (hnode : ∀ p : {q : ℝ × ℝ // q ∈ compactifiedChordEndpointGrid N},
+      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+        (shared ∩ fullEntryEvent n r B A W H ∩
+          compactifiedExactScoreGridNodeSmallEvent B A W target u p) ≤ failure) :
+    (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+        (compactifiedExactScoreEndpointSmallEvent target u) ≤
+      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+          (shared ∩ fullEntryEvent n r B A W H)ᶜ +
+        ((N + 1) ^ 2 : ℝ≥0∞) * failure := by
+  let μ : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
+  let E := shared ∩ fullEntryEvent n r B A W H
+  let node : {q : ℝ × ℝ // q ∈ compactifiedChordEndpointGrid N} →
+      Set (InitializationCoordinate n r → ℝ) := fun p ↦
+    E ∩ compactifiedExactScoreGridNodeSmallEvent B A W target u p
+  have hgrid : E ∩ compactifiedExactScoreEndpointSmallEvent target u ⊆ ⋃ p, node p := by
+    intro z hz
+    obtain ⟨p, hp⟩ :=
+      Set.mem_iUnion.mp
+        (fullEntryEvent_inter_exists_compactifiedChordEndpoint_exactScore_small_subset_iUnion_grid
+          B A W H hB hA hW target hn hN u ⟨hz.1.2, hz.2⟩)
+    exact Set.mem_iUnion.mpr ⟨p, hz.1, hp⟩
+  have hsum : μ (compactifiedExactScoreEndpointSmallEvent target u) ≤
+      μ Eᶜ + ∑ _p : {q : ℝ × ℝ // q ∈ compactifiedChordEndpointGrid N}, failure := by
+    apply measure_le_compl_add_sum_of_inter_subset_iUnion μ E
+      (compactifiedExactScoreEndpointSmallEvent target u) node (fun _ ↦ failure) hgrid
+    intro p
+    exact hnode p
+  calc
+    μ (compactifiedExactScoreEndpointSmallEvent target u) ≤
+        μ Eᶜ + ∑ _p : {q : ℝ × ℝ // q ∈ compactifiedChordEndpointGrid N}, failure := hsum
+    _ = μ Eᶜ + ((N + 1) ^ 2 : ℝ≥0∞) * failure := by
+      rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul,
+        card_compactifiedChordEndpointFiniteNet hN]
+      norm_cast
+
+#print axioms measure_compactifiedExactScoreEndpointSmallEvent_le_of_grid_uniform_on_shared_event
+
 end
 
 end MMNNTrain
