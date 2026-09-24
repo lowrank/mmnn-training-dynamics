@@ -163,8 +163,10 @@ claim that the manuscript's main theorem is formalized.
   Hermitian-quadratic decomposition. A five-projection small-ball theorem
   controls the literal score under an explicit linear-covariance singular
   margin and signed spectral budgets; its covariance matrix is identified
-  exactly as one third of the Gram of five amplitude covectors. These
-  quantitative margins are not yet proved at the required initialization rate.
+  exactly as one third of the Gram of five amplitude covectors. The two
+  signed spectral budgets are now supplied by one measurable, scheduled
+  projected-row event on the non-amplitude environment. The required
+  Gaussian linear-covariance margin is not yet proved at the needed rate.
 - A scalar obstruction theorem shows that the current equal Gaussian
   trainable caps cannot satisfy both the post-kick chord margin and the
   first-kick correction budget when the requested score radius is at most
@@ -194,8 +196,8 @@ show only `propext`, `Classical.choice`, and `Quot.sound`.
    finite-grid point-score theorem still assumes a stable exposed five-by-five
    determinant margin and a fixed-parameter conditional law; an exposed-kernel
    identity is now available for the latter transfer. The alternate signed
-   quadratic route isolates a linear-covariance margin and spectral budgets,
-   but does not yet discharge them. Audit the final
+   quadratic route discharges its spectral budgets on an exposed event, but
+   still needs a lower linear-covariance margin. Audit the final
    theorem for remaining conditional hypotheses and nonstandard axioms.
 
 The earlier polynomial-grid union bound does not close the desired
