@@ -110,6 +110,11 @@ claim that the manuscript's main theorem is formalized.
   original outer matrix is identified with the selected normal sample for
   this grid event. The realized chart synthesis is likewise identified
   pointwise with the selected normal-phase synthesis.
+- The exposed phase condition carrying the unit frequency cap and the exact
+  chart coefficient budget `≤ 3K` is measurable. Every augmented-shared
+  initialization sample satisfies it under the scheduled energy calibration.
+  At each such exposed phase, the selected normal conditional kernel charges
+  the chart-`L²` bad event by at most `exp(-r)`.
 
 The named Lean targets for these additions passed local targeted `lake build`
 checks without `sorry`; printed axiom audits for the new principal results
@@ -119,15 +124,19 @@ show only `propext`, `Classical.choice`, and `Quot.sound`.
 
 1. To integrate the **chart** failure over initialization, prove joint
    measurability of the chart `L²` norm in exposed phase and selected normal
-   matrix, and exhibit a measurable exposed-phase event on which the chart
-   coefficient budget is at most `3K`. The shared initialization event must
-   imply this phase event. The grid part already has its unconditional bound.
+   matrix. The measurable phase-budget event and its implication from the
+   shared initialization event are already proved. The grid part already has
+   its unconditional bound.
 2. Combine the unconditional chart and grid bounds with the augmented shared
    failure ledger to obtain a single uniform literal-score initialization
    event at the scheduled positive margin.
 3. Integrate that uniform actual-score event into the existing
-   fixed-endpoint score, post-kick, and stopped-dynamics ledgers. Audit the
-   final theorem for remaining conditional hypotheses and nonstandard axioms.
+   fixed-endpoint score, post-kick, and stopped-dynamics ledgers. The post-kick
+   chord adapter requires both `scoreRadius < scoreMargin` to exclude its
+   score-small event and `|expansion| * scoreRadius ≥ n * H` to offset the
+   full-entry error. The currently proved positive score margin alone does
+   not imply this quantitative compatibility. Audit the final theorem for
+   remaining conditional hypotheses and nonstandard axioms.
 
 The earlier polynomial-grid union bound does not close the desired
 inverse-log score estimate. The chart-field route above is intended to avoid
