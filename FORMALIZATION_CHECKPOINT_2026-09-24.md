@@ -97,6 +97,19 @@ claim that the manuscript's main theorem is formalized.
   interpolation slack at the inverse-logarithmic energy floor. The physical
   amplitude-energy charge `exp(-n/4)` is eventually smaller than every fixed
   inverse-logarithmic tolerance.
+- At the scheduled logarithmic rank, the scaled-factorial Taylor error is
+  strictly below the interpolation margin. Consequently, every initialized
+  sample in the augmented shared event whose realized outer-weight source is
+  flat-source-good has a **strictly positive** uniform literal chord-score
+  margin. The sum of chart and quadratic-grid Gaussian charges is eventually
+  below twice any chosen inverse-logarithmic tolerance.
+- The concrete sampled-normal grid-bad event is jointly measurable in the
+  exposed phase and selected normal matrix. Integrating its conditional
+  rank-tail bound gives an unconditional initialization estimate: one shared
+  energy-event complement charge plus `(N+1)² exp(-r/32)`. The literal
+  original outer matrix is identified with the selected normal sample for
+  this grid event. The realized chart synthesis is likewise identified
+  pointwise with the selected normal-phase synthesis.
 
 The named Lean targets for these additions passed local targeted `lake build`
 checks without `sorry`; printed axiom audits for the new principal results
@@ -104,14 +117,15 @@ show only `propext`, `Classical.choice`, and `Quot.sound`.
 
 ## Remaining closure path
 
-1. Put the concrete grid-union tail and chart `C¹` tail on the same Euclidean
-   flat Gaussian source event, then charge their union once. The pathwise
-   literal-score implication is already checked.
-2. Calibrate the remaining `sqrt r` Taylor-comparison envelope against the
-   sampled-normal margin at the manuscript's logarithmic hidden-rank schedule,
-   and turn the conditional source estimate into an unconditional initialized
-   event with the augmented shared-environment charge.
-3. Integrate the resulting uniform actual-score event into the existing
+1. To integrate the **chart** failure over initialization, prove joint
+   measurability of the chart `L²` norm in exposed phase and selected normal
+   matrix, and exhibit a measurable exposed-phase event on which the chart
+   coefficient budget is at most `3K`. The shared initialization event must
+   imply this phase event. The grid part already has its unconditional bound.
+2. Combine the unconditional chart and grid bounds with the augmented shared
+   failure ledger to obtain a single uniform literal-score initialization
+   event at the scheduled positive margin.
+3. Integrate that uniform actual-score event into the existing
    fixed-endpoint score, post-kick, and stopped-dynamics ledgers. Audit the
    final theorem for remaining conditional hypotheses and nonstandard axioms.
 
