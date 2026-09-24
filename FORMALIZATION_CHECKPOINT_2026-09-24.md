@@ -126,6 +126,15 @@ claim that the manuscript's main theorem is formalized.
   scalar chart-bad event and the direct chart-synthesis bad event have equal
   conditional measure. Integrating its `exp(-r)` tail gives an unconditional
   chart estimate with one exposed-budget-complement charge.
+- The jointly measurable chart and finite-grid failures are integrated as one
+  union on the intersection of their exposed phase conditions. The resulting
+  unconditional bound charges the augmented shared-event complement exactly
+  once, plus `exp(-r) + (N+1)² exp(-r/32)`.
+- The scheduled selected chart/grid good conditions imply a strictly positive
+  uniform literal-score margin at logarithmic rank. The complete augmented
+  shared-event complement is eventually at most seven copies of the requested
+  inverse-logarithmic tolerance; the chart/grid Gaussian charge costs fewer
+  than two more copies.
 - A scalar obstruction theorem shows that the current equal Gaussian
   trainable caps cannot satisfy both the post-kick chord margin and the
   first-kick correction budget when the requested score radius is at most
@@ -138,10 +147,10 @@ show only `propext`, `Classical.choice`, and `Quot.sound`.
 
 ## Remaining closure path
 
-1. Combine the unconditional chart and grid bounds on a common exposed phase
-   condition so the augmented shared-event complement is charged only once.
-   Then use the pathwise selected-good bridge and scheduled mesh/Taylor bounds
-   to obtain a single uniform literal-score initialization event.
+1. Use the one-charge chart/grid union bound, the pathwise selected-good
+   bridge, and scheduled mesh/Taylor bounds to obtain a single uniform
+   literal-score initialization event, including its inverse-logarithmic
+   probability charge.
 2. Integrate that uniform actual-score event into the existing
    fixed-endpoint score, post-kick, and stopped-dynamics ledgers. The post-kick
    chord adapter requires both `scoreRadius < scoreMargin` to exclude its
