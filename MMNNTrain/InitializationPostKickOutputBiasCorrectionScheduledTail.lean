@@ -1,0 +1,295 @@
+import MMNNTrain.InitializationPostKickStrictReferenceLedgerFullEntryBounds
+import MMNNTrain.LogarithmicHiddenRank
+import MMNNTrain.LogarithmicHiddenRankTailRate
+import MMNNTrain.InitializationFullEntryGaussianBudgetCalibration
+import MMNNTrain.InitializationFullEntryTailRate
+import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+
+/-!
+# Exact post-kick output-bias correction at logarithmic rank
+
+The bias correction has one factor of the first-kick step size, not the
+extra factor of width occurring in the crude combined correction budget.
+-/
+
+namespace MMNNTrain
+
+open Filter Topology
+
+noncomputable section
+
+private theorem eventually_logarithmicHiddenRank_le_two_log_pow_for_bias
+    {R : ℝ} (hR : 0 ≤ R) :
+    ∀ᶠ n : ℕ in atTop,
+      (logarithmicHiddenRank R n : ℝ) ≤ 2 * (Real.log (n : ℝ)) ^ R := by
+  have hlog : Tendsto (fun n : ℕ ↦ Real.log (n : ℝ)) atTop atTop :=
+    Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
+  filter_upwards [hlog.eventually (eventually_ge_atTop 1)] with n hn
+  have hpow : 1 ≤ (Real.log (n : ℝ)) ^ R := Real.one_le_rpow hn hR
+  have hceil : (logarithmicHiddenRank R n : ℝ) <
+      (Real.log (n : ℝ)) ^ R + 1 := by
+    unfold logarithmicHiddenRank
+    exact Nat.ceil_lt_add_one (Real.rpow_nonneg (by linarith) _)
+  linarith
+
+/-- The exact output-bias correction is small whenever the scalar step-size
+budget is small. This uses the sharp bias term, with no artificial `n + 1`. -/
+theorem fullEntryEvent_norm_outputBiasCorrection_le_one_sixteenth_of_scale
+    (target : RealTrigPolynomial) {n r : ℕ} (hn : n ≠ 0)
+    (B A W H expansion : ℝ) (hB : 0 ≤ B) (hA : 0 ≤ A)
+    (hscale : Real.sqrt (r : ℝ) * |expansion| / (n : ℝ) *
+      (B + (n : ℝ) * A + target.coefficientSum) ≤ 1 / 16)
+    (z : InitializationCoordinate n r → ℝ)
+    (hz : z ∈ fullEntryEvent n r B A W H) :
+    ‖initializationPostFirstKickOutputBiasCorrection target (etaKick n r expansion) z‖ ≤
+      1 / 16 := by
+  have hnpos : (0 : ℝ) < n := by exact_mod_cast Nat.pos_of_ne_zero hn
+  have habsEta : |etaKick n r expansion| =
+      Real.sqrt (r : ℝ) * |expansion| / (n : ℝ) := by
+    unfold etaKick
+    rw [abs_div, abs_mul, abs_of_nonneg (Real.sqrt_nonneg _), abs_of_pos hnpos]
+  exact (fullEntryEvent_norm_initializationPostFirstKickOutputBiasCorrection_le
+    B A W H hB hA z hz target (etaKick n r expansion)).trans (by
+      rw [habsEta]
+      exact hscale)
+
+/-- The shared Gaussian trainable quantile is eventually far smaller than a
+quarter power of width. This deliberately coarse envelope keeps the kick
+calibration independent of logarithmic constants. -/
+theorem eventually_fullEntryGaussianTrainableThreshold_le_four_div_quarter
+    {R D : ℝ} (hD : 0 ≤ D) :
+    ∀ᶠ n : ℕ in atTop,
+      fullEntryGaussianTrainableThreshold n (logarithmicHiddenRank R n)
+        (logarithmicTailTolerance n D) ≤ 4 / (n : ℝ) ^ (1 / 4 : ℝ) := by
+  have hlogPow := ((isLittleO_log_rpow_rpow_atTop D
+    (by norm_num : (0 : ℝ) < 1)).comp_tendsto tendsto_natCast_atTop_atTop).eventuallyLE
+  have hlogSqrt := ((isLittleO_log_rpow_atTop
+    (by norm_num : (0 : ℝ) < 1 / 2)).comp_tendsto tendsto_natCast_atTop_atTop).eventuallyLE
+  have hrank := eventually_logarithmicHiddenRank_cast_le_two_mul (R := R)
+  have hlog : Tendsto (fun n : ℕ ↦ Real.log (n : ℝ)) atTop atTop :=
+    Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
+  filter_upwards [hlogPow, hlogSqrt, hrank,
+    hlog.eventually (eventually_ge_atTop 1), eventually_ge_atTop (400 : ℕ)] with
+      n hlogPow hlogSqrt hrank hlogone hn
+  let ell := Real.log (n : ℝ)
+  let r := logarithmicHiddenRank R n
+  let q := logarithmicTailTolerance n D
+  let count := fullEntryGaussianCoordinateCount n r
+  have hnpos : (0 : ℝ) < n := by exact_mod_cast (by omega : 0 < n)
+  have hnlarge : (400 : ℝ) ≤ n := by exact_mod_cast hn
+  have hell : 0 < ell := by dsimp [ell]; linarith
+  have hpow : 0 < (n : ℝ) ^ (1 / 4 : ℝ) := Real.rpow_pos_of_pos hnpos _
+  have hlogPow' : ell ^ D ≤ (n : ℝ) := by
+    have hleft : 0 ≤ ell ^ D := Real.rpow_nonneg hell.le _
+    simpa only [ell, Real.norm_eq_abs, abs_of_nonneg hleft,
+      abs_of_pos hnpos, Real.rpow_one, Function.comp_apply] using hlogPow
+  have hlogSqrt' : ell ≤ Real.sqrt (n : ℝ) := by
+    simpa only [ell, Real.norm_eq_abs, abs_of_pos hell,
+      abs_of_pos (Real.rpow_pos_of_pos hnpos (1 / 2 : ℝ)),
+      Real.sqrt_eq_rpow, Function.comp_apply] using hlogSqrt
+  have hsqrtLarge : (20 : ℝ) ≤ Real.sqrt (n : ℝ) := by
+    nlinarith [Real.sq_sqrt hnpos.le, Real.sqrt_nonneg (n : ℝ)]
+  have hcount : (count : ℝ) ≤ 10 * (n : ℝ) ^ 2 := by
+    dsimp [count, fullEntryGaussianCoordinateCount, r]
+    push_cast
+    have hnr : (logarithmicHiddenRank R n : ℝ) ≤ 2 * n := hrank
+    nlinarith [mul_nonneg (sub_nonneg.mpr hnr) hnpos.le]
+  have hcountPos : (0 : ℝ) < count := by
+    dsimp [count, fullEntryGaussianCoordinateCount]
+    positivity
+  have hq : 0 < q := logarithmicTailTolerance_pos (by omega : 1 < n) D
+  have hqOne : q ≤ 1 := by
+    dsimp [q, logarithmicTailTolerance]
+    exact Real.rpow_le_one_of_one_le_of_nonpos hlogone (by linarith)
+  have hqLower : 1 / (n : ℝ) ≤ q := by
+    change 1 / (n : ℝ) ≤ ell ^ (-D)
+    rw [Real.rpow_neg hell.le]
+    simpa only [one_div] using
+      (one_div_le_one_div_of_le (Real.rpow_pos_of_pos hell D) hlogPow')
+  have hratio : 2 * (count : ℝ) / q ≤ 20 * (n : ℝ) ^ 3 := by
+    apply (div_le_iff₀ hq).2
+    have hqMul : (1 : ℝ) ≤ q * (n : ℝ) := by
+      exact (div_le_iff₀ hnpos).mp hqLower
+    nlinarith [mul_nonneg (sub_nonneg.mpr hcount) (by positivity : 0 ≤ (n : ℝ))]
+  have hratioOne : (1 : ℝ) ≤ 2 * (count : ℝ) / q := by
+    apply (le_div_iff₀ hq).2
+    have hcountOne : (1 : ℝ) ≤ count := by
+      dsimp [count, fullEntryGaussianCoordinateCount]
+      exact_mod_cast (by omega : 1 ≤ 2 + n + n * r + r + r * n)
+    nlinarith
+  have hlogRatio : Real.log (2 * (count : ℝ) / q) ≤
+      23 * Real.sqrt (n : ℝ) := by
+    have hmain := Real.log_le_log (by positivity : 0 < 2 * (count : ℝ) / q) hratio
+    have hlogPoly : Real.log (20 * (n : ℝ) ^ 3) =
+        Real.log 20 + 3 * ell := by
+      dsimp [ell]
+      rw [Real.log_mul (by norm_num : (20 : ℝ) ≠ 0) (pow_ne_zero 3 hnpos.ne'),
+        Real.log_pow]
+      ring
+    rw [hlogPoly] at hmain
+    have hlog20 : Real.log (20 : ℝ) ≤ 20 := Real.log_le_self (by norm_num)
+    linarith
+  have hradNonneg : 0 ≤ 2 * (trainableVariance n : ℝ) *
+      Real.log (2 * (count : ℝ) / q) := by
+    exact mul_nonneg (by positivity) (Real.log_nonneg hratioOne)
+  have hBsq : fullEntryGaussianTrainableThreshold n r q ^ 2 =
+      2 * (1 / (3 * (n : ℝ))) * Real.log (2 * (count : ℝ) / q) := by
+    unfold fullEntryGaussianTrainableThreshold
+    rw [Real.sq_sqrt hradNonneg, trainableVariance_coe]
+  have hrootPow : ((n : ℝ) ^ (1 / 4 : ℝ)) ^ 2 = Real.sqrt (n : ℝ) := by
+    rw [← Real.rpow_two, ← Real.rpow_mul (by positivity : 0 ≤ (n : ℝ))]
+    norm_num [Real.sqrt_eq_rpow]
+  have hfour : 0 ≤ 4 / (n : ℝ) ^ (1 / 4 : ℝ) := by positivity
+  have hroot : 0 < Real.sqrt (n : ℝ) := Real.sqrt_pos.2 hnpos
+  have hbound : 2 * (1 / (3 * (n : ℝ))) *
+      Real.log (2 * (count : ℝ) / q) ≤
+      (4 / (n : ℝ) ^ (1 / 4 : ℝ)) ^ 2 := by
+    rw [div_pow, hrootPow]
+    conv_lhs => rw [show 2 * (1 / (3 * (n : ℝ))) *
+        Real.log (2 * (count : ℝ) / q) =
+        2 * Real.log (2 * (count : ℝ) / q) / (3 * (n : ℝ)) by ring]
+    apply (div_le_div_iff₀ (by positivity : 0 < 3 * (n : ℝ)) hroot).2
+    have hnsqrt : (n : ℝ) = Real.sqrt (n : ℝ) ^ 2 := by
+      rw [Real.sq_sqrt hnpos.le]
+    nlinarith [hlogRatio]
+  change fullEntryGaussianTrainableThreshold n r q ≤ 4 / (n : ℝ) ^ (1 / 4 : ℝ)
+  exact (sq_le_sq₀ (Real.sqrt_nonneg _) hfour).mp (hBsq.trans_le hbound)
+
+/-- Any trainable quantile with the natural coarse `n⁻¹ᐟ⁴` envelope makes
+the exact bias correction eventually smaller than `1/16` at a polylog kick.
+The shared Gaussian quantile is expected to meet this envelope. -/
+theorem eventually_outputBiasCorrection_scale_le_one_sixteenth_of_quantileEnvelope
+    (target : RealTrigPolynomial) {R lambda : ℝ} (hR : 0 ≤ R)
+    (B : ℕ → ℝ)
+    (hB : ∀ᶠ n : ℕ in atTop, 0 ≤ B n ∧ B n ≤ 4 / (n : ℝ) ^ (1 / 4 : ℝ)) :
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let expansion := (Real.log (n : ℝ)) ^ lambda
+      Real.sqrt (r : ℝ) * |expansion| / (n : ℝ) *
+        (B n + (n : ℝ) * B n + target.coefficientSum) ≤ 1 / 16 := by
+  have hlog : Tendsto (fun n : ℕ ↦ Real.log (n : ℝ)) atTop atTop :=
+    Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
+  have hsmall := ((isLittleO_log_rpow_rpow_atTop (R + lambda)
+    (by norm_num : (0 : ℝ) < 1 / 4)).comp_tendsto tendsto_natCast_atTop_atTop).const_mul_left
+      (32 * (8 + target.coefficientSum))
+  have hsmall' : ∀ᶠ n : ℕ in atTop,
+      (32 * (8 + target.coefficientSum)) * (Real.log (n : ℝ)) ^ (R + lambda) ≤
+        (n : ℝ) ^ (1 / 4 : ℝ) := by
+    filter_upwards [hsmall.eventuallyLE,
+      hlog.eventually (eventually_ge_atTop 1), eventually_ge_atTop (1 : ℕ)] with
+        n hs hlogone hn
+    have hleft : 0 ≤ (32 * (8 + target.coefficientSum)) *
+        (Real.log (n : ℝ)) ^ (R + lambda) := by
+      exact mul_nonneg (by linarith [target.coefficientSum_nonneg])
+        (Real.rpow_nonneg (by linarith : 0 ≤ Real.log (n : ℝ)) _)
+    have hright : 0 ≤ (n : ℝ) ^ (1 / 4 : ℝ) := by positivity
+    simpa only [Real.norm_eq_abs, abs_of_nonneg hleft, abs_of_nonneg hright,
+      Function.comp_apply] using hs
+  have hrank := eventually_logarithmicHiddenRank_le_two_log_pow_for_bias hR
+  filter_upwards [hB, hsmall', hrank,
+    hlog.eventually (eventually_ge_atTop 1), eventually_ge_atTop (1 : ℕ)] with
+      n hBn hsmalln hrankn hlogone hn
+  dsimp only
+  let ell := Real.log (n : ℝ)
+  let r := logarithmicHiddenRank R n
+  let S := target.coefficientSum
+  have hnreal : (1 : ℝ) ≤ n := by exact_mod_cast hn
+  have hnpos : (0 : ℝ) < n := by linarith
+  have hell : 0 < ell := by dsimp [ell]; linarith
+  have hpow : 0 < (n : ℝ) ^ (1 / 4 : ℝ) := Real.rpow_pos_of_pos hnpos _
+  have hS : 0 ≤ S := target.coefficientSum_nonneg
+  have hexp : 0 ≤ ell ^ lambda := Real.rpow_nonneg hell.le _
+  have hrankOne : (1 : ℝ) ≤ r := by
+    dsimp [r, logarithmicHiddenRank]
+    have hp : 1 ≤ ell ^ R := Real.one_le_rpow hlogone hR
+    exact_mod_cast (show 1 ≤ Nat.ceil (ell ^ R) by
+      exact_mod_cast (Nat.le_ceil (ell ^ R)).trans' hp)
+  have hsqrtRank : Real.sqrt (r : ℝ) ≤ (r : ℝ) := by
+    apply Real.sqrt_le_iff.mpr
+    constructor
+    · exact Nat.cast_nonneg _
+    · nlinarith [mul_nonneg (sub_nonneg.mpr hrankOne) (Nat.cast_nonneg r)]
+  have hQ : B n + (n : ℝ) * B n + S ≤
+      (8 + S) * (n : ℝ) / (n : ℝ) ^ (1 / 4 : ℝ) := by
+    have hB' := hBn.2
+    have hBp : B n * (n : ℝ) ^ (1 / 4 : ℝ) ≤ 4 :=
+      (le_div_iff₀ hpow).mp hB'
+    have hSbound : S * (n : ℝ) ^ (1 / 4 : ℝ) ≤ S * (n : ℝ) := by
+      have hp : (n : ℝ) ^ (1 / 4 : ℝ) ≤ (n : ℝ) := by
+        exact Real.rpow_le_self_of_one_le hnreal (by norm_num)
+      exact mul_le_mul_of_nonneg_left hp hS
+    apply (le_div_iff₀ hpow).2
+    nlinarith
+  have hscale : Real.sqrt (r : ℝ) * |ell ^ lambda| / (n : ℝ) *
+      (B n + (n : ℝ) * B n + S) ≤
+        2 * (8 + S) * ell ^ (R + lambda) / (n : ℝ) ^ (1 / 4 : ℝ) := by
+    rw [abs_of_nonneg hexp]
+    have hrl : (r : ℝ) ≤ 2 * ell ^ R := by simpa only [r, ell] using hrankn
+    have hprod : 0 ≤ B n + (n : ℝ) * B n + S := by
+      exact add_nonneg (add_nonneg hBn.1 (mul_nonneg hnpos.le hBn.1)) hS
+    calc
+      Real.sqrt (r : ℝ) * ell ^ lambda / (n : ℝ) *
+          (B n + (n : ℝ) * B n + S) ≤
+        (2 * ell ^ R) * ell ^ lambda / (n : ℝ) *
+          ((8 + S) * (n : ℝ) / (n : ℝ) ^ (1 / 4 : ℝ)) := by
+            gcongr
+            exact hsqrtRank.trans hrl
+      _ = 2 * (8 + S) * ell ^ (R + lambda) /
+          (n : ℝ) ^ (1 / 4 : ℝ) := by
+            calc
+              _ = 2 * (8 + S) * (ell ^ R * ell ^ lambda) /
+                    (n : ℝ) ^ (1 / 4 : ℝ) := by
+                      field_simp [hnpos.ne', hpow.ne']
+              _ = _ := by rw [Real.rpow_add hell]
+  have hsmalln' : 2 * (8 + S) * ell ^ (R + lambda) /
+      (n : ℝ) ^ (1 / 4 : ℝ) ≤ 1 / 16 := by
+    apply (div_le_iff₀ hpow).2
+    dsimp only [S, ell] at *
+    nlinarith
+  exact hscale.trans hsmalln'
+
+/-- At logarithmic hidden rank and the manuscript polylogarithmic kick,
+the exact output-bias correction is eventually at most `1/16` on the
+shared full-entry event. Unlike a combined correction budget, this estimate
+uses no spurious width factor on the bias term. -/
+theorem eventually_fullEntryEvent_norm_outputBiasCorrection_le_one_sixteenth
+    (target : RealTrigPolynomial) {R D lambda : ℝ}
+    (hR : 0 ≤ R) (hD : 0 ≤ D) :
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let q := logarithmicTailTolerance n D
+      let B := fullEntryGaussianTrainableThreshold n r q
+      let W := fullEntryGaussianOuterThreshold n r q
+      let expansion := (Real.log (n : ℝ)) ^ lambda
+      ∀ z : InitializationCoordinate n r → ℝ,
+        z ∈ fullEntryEvent n r B B W B →
+          ‖initializationPostFirstKickOutputBiasCorrection target
+              (etaKick n r expansion) z‖ ≤ 1 / 16 := by
+  let B : ℕ → ℝ := fun n => fullEntryGaussianTrainableThreshold n
+    (logarithmicHiddenRank R n) (logarithmicTailTolerance n D)
+  have hB : ∀ᶠ n : ℕ in atTop,
+      0 ≤ B n ∧ B n ≤ 4 / (n : ℝ) ^ (1 / 4 : ℝ) := by
+    filter_upwards [eventually_fullEntryGaussianTrainableThreshold_le_four_div_quarter
+      (R := R) hD] with n hn
+    exact ⟨by unfold B fullEntryGaussianTrainableThreshold; positivity, hn⟩
+  have hscale := eventually_outputBiasCorrection_scale_le_one_sixteenth_of_quantileEnvelope
+    target hR B hB (lambda := lambda)
+  filter_upwards [hscale, eventually_ge_atTop (1 : ℕ)] with n hs hn
+  dsimp only at hs ⊢
+  intro z hz
+  exact fullEntryEvent_norm_outputBiasCorrection_le_one_sixteenth_of_scale target
+    (by omega : n ≠ 0) (B n) (B n)
+    (fullEntryGaussianOuterThreshold n (logarithmicHiddenRank R n)
+      (logarithmicTailTolerance n D)) (B n)
+    ((Real.log (n : ℝ)) ^ lambda)
+    (by unfold B fullEntryGaussianTrainableThreshold; positivity)
+    (by unfold B fullEntryGaussianTrainableThreshold; positivity)
+    hs z hz
+
+#print axioms eventually_fullEntryGaussianTrainableThreshold_le_four_div_quarter
+#print axioms eventually_outputBiasCorrection_scale_le_one_sixteenth_of_quantileEnvelope
+#print axioms eventually_fullEntryEvent_norm_outputBiasCorrection_le_one_sixteenth
+
+end
+
+end MMNNTrain
