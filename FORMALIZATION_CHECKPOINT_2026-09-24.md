@@ -25,13 +25,18 @@ claim that the manuscript's main theorem is formalized.
   independent flat outer-weight Gaussian product law.
 - A finite Hilbert Gaussian Chernoff result converts column mass at most
   `3K` and covariance operator norm at most `K/r` into a `6K` squared-norm
-  tail of at most `exp(-r)`.
+  tail of at most `exp(-r)`. The standardized Gaussian source is now linked
+  exactly to the actual phase-exposed normal tensor conditional kernel, so
+  this finite-tensor tail is proved for that kernel, not merely for an abstract
+  source law.
 - The concrete finite chart-`L²` synthesis has an exact column-energy identity
   of `r` times the coefficient chart energy; multiplying by the raw variance
-  `1/(3r)` gives the unprojected covariance trace `E_chart/3`. Its coordinate
-  action is compatible with the environment's normal projection. A separate
-  smooth-core rectangle theorem bounds the field and both first derivatives
-  by `9` times the ten-jet chart Hilbert norm.
+  `1/(3r)` gives the unprojected covariance trace `E_chart/3`. The actual
+  normal-projected synthesis now has a proved trace bound of `E_chart/3`, and
+  the unprojected synthesis has squared operator norm at most `E_chart`.
+  Its coordinate action is compatible with the environment's normal projection.
+  A separate smooth-core rectangle theorem bounds the field and both first
+  derivatives by `9` times the ten-jet chart Hilbert norm.
 
 The named Lean targets for these additions passed local targeted `lake build`
 checks without `sorry`; printed axiom audits for the new principal results
@@ -39,14 +44,14 @@ show only `propext`, `Classical.choice`, and `Quot.sound`.
 
 ## Remaining closure path
 
-1. Identify the *projected* chart-`L²` covariance operator and its trace and
-   `1/r` operator bounds from the concrete finite synthesis. The unprojected
-   trace and finite-point projected operator calculations are already proved.
+1. Identify the *projected* chart-`L²` covariance operator and its `1/r`
+   operator bound from the concrete finite synthesis. The projected trace
+   bound and unprojected synthesis operator bound are already proved.
 2. Instantiate the proved rectangle estimate on the actual Gaussian chart
    jet, including the sampled first-derivative fields and their `L²` norms.
-3. Transfer the finite Chernoff tail from the independent Gaussian source to
-   the actual conditional normal field, then combine it with the chart
-   embedding and the manuscript's endpoint interpolation.
+3. Transfer the finite Chernoff tail to the actual chart-`L²` conditional
+   field, then combine it with the chart embedding and the manuscript's
+   endpoint interpolation. The corresponding finite-tensor transfer is proved.
 4. Integrate the resulting uniform-field event into the existing
    fixed-endpoint score, post-kick, and stopped-dynamics ledgers. Audit the
    final theorem for remaining conditional hypotheses and nonstandard axioms.
