@@ -2,6 +2,7 @@ import MMNNTrain.FiniteSourceRidgeEffectiveDimensionHilbertSchmidt
 import MMNNTrain.InitializationActualStrictReferenceConditional
 import MMNNTrain.InitializationHiddenQuadraticPSDMatrixSpectralData
 import MMNNTrain.InitializationHiddenQuadraticSpectralChernoffTrace
+import MMNNTrain.RealHilbertRidgeOrder
 
 /-!
 The concrete finite matrix for a covariance-resolvent energy of a finite
@@ -18,6 +19,68 @@ namespace MMNNTrain
 open MeasureTheory ProbabilityTheory
 
 noncomputable section
+
+/-- A covariance operator-norm cap converts ridge energy back to ordinary
+norm energy.  It is the inverse-order inequality
+`(covarianceBound + mu)⁻¹ I ≤ (T T† + mu I)⁻¹` in quadratic form. -/
+theorem norm_sq_le_covarianceBound_add_mul_finiteRankCovarianceResolvent_quadratic
+    {n : ℕ} {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
+    (T : InitialAmplitudeEuclideanSpace n →L[ℝ] H)
+    {mu covarianceBound : ℝ} (hmu : 0 < mu)
+    (hcovariance : ‖T.comp (ContinuousLinearMap.adjoint T)‖ ≤ covarianceBound)
+    (y : H) :
+    ‖y‖ ^ 2 ≤ (covarianceBound + mu) *
+      inner ℝ (finiteRankCovarianceResolvent T mu hmu y) y := by
+  have hcovariance_nonneg : 0 ≤ covarianceBound :=
+    (norm_nonneg (T.comp (ContinuousLinearMap.adjoint T))).trans hcovariance
+  have hsum : 0 < covarianceBound + mu := add_pos_of_nonneg_of_pos hcovariance_nonneg hmu
+  let A := finiteRankCovarianceShift T mu
+  let B : H →L[ℝ] H := (covarianceBound + mu) • ContinuousLinearMap.id ℝ H
+  let RA := finiteRankCovarianceResolvent T mu hmu
+  let RB : H →L[ℝ] H := (covarianceBound + mu)⁻¹ • ContinuousLinearMap.id ℝ H
+  have horder (x : H) : inner ℝ (A x) x ≤ inner ℝ (B x) x := by
+    have hcov : inner ℝ ((T.comp (ContinuousLinearMap.adjoint T)) x) x ≤
+        covarianceBound * ‖x‖ ^ 2 := by
+      calc
+        inner ℝ ((T.comp (ContinuousLinearMap.adjoint T)) x) x ≤
+            ‖(T.comp (ContinuousLinearMap.adjoint T)) x‖ * ‖x‖ :=
+          real_inner_le_norm _ _
+        _ ≤ (‖T.comp (ContinuousLinearMap.adjoint T)‖ * ‖x‖) * ‖x‖ := by
+          gcongr
+          exact (T.comp (ContinuousLinearMap.adjoint T)).le_opNorm x
+        _ = ‖T.comp (ContinuousLinearMap.adjoint T)‖ * ‖x‖ ^ 2 := by ring
+        _ ≤ covarianceBound * ‖x‖ ^ 2 :=
+          mul_le_mul_of_nonneg_right hcovariance (sq_nonneg _)
+    dsimp only [A, B, finiteRankCovarianceShift]
+    simp only [add_apply, smul_apply, ContinuousLinearMap.id_apply,
+      inner_add_left, real_inner_smul_left, real_inner_self_eq_norm_sq]
+    linarith
+  have hBinverse : B * RB = 1 := by
+    apply ContinuousLinearMap.ext
+    intro x
+    dsimp only [B, RB]
+    simp only [mul_apply_eq_comp, smul_apply, ContinuousLinearMap.id_apply,
+      one_apply_eq_self, smul_smul]
+    rw [mul_inv_cancel₀ hsum.ne']
+    exact one_smul ℝ x
+  have hinverse := inner_rightInverse_le_of_quadratic_order
+    A B RA RB
+    (finiteRankCovarianceShift_isSelfAdjoint T mu)
+    (fun x ↦ (mul_nonneg hmu.le (sq_nonneg _)).trans
+      (finiteRankCovarianceShift_quadratic_lower T mu x))
+    horder
+    (finiteRankCovarianceShift_mul_resolvent T hmu)
+    hBinverse y
+  have hscaled : (covarianceBound + mu)⁻¹ * ‖y‖ ^ 2 ≤
+      inner ℝ (finiteRankCovarianceResolvent T mu hmu y) y := by
+    simpa only [RB, RA, smul_apply, ContinuousLinearMap.id_apply,
+      real_inner_smul_left, real_inner_self_eq_norm_sq] using hinverse
+  calc
+    ‖y‖ ^ 2 = (covarianceBound + mu) *
+        ((covarianceBound + mu)⁻¹ * ‖y‖ ^ 2) := by field_simp [hsum.ne']
+    _ ≤ (covarianceBound + mu) *
+        inner ℝ (finiteRankCovarianceResolvent T mu hmu y) y :=
+      mul_le_mul_of_nonneg_left hscaled hsum.le
 
 /-- The finite source matrix whose quadratic form is the covariance-ridge
 energy of the source map `S`, measured using the covariance of `T`. -/
@@ -233,6 +296,78 @@ theorem finiteSourceCovarianceResolventQuadraticSpectral_eigenvalue_le_traceBoun
     _ = (finiteSourceCovarianceResolventQuadraticMatrix T S mu hmu).trace := hsum
     _ ≤ traceBound := htraceBound
 
+/-- A direct quadratic-form estimate gives the corresponding largest-mode
+bound for the concrete finite-source covariance-resolvent matrix. -/
+theorem finiteSourceCovarianceResolventQuadraticSpectral_eigenvalue_le_of_energy_bound
+    {n r : ℕ} {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
+    (T S : InitialAmplitudeEuclideanSpace n →L[ℝ] H)
+    (mu : ℝ) (hmu : 0 < mu) (hn : n ≠ 0) (bound : ℝ)
+    (henergy : ∀ x : InitialAmplitudeEuclideanSpace n,
+      inner ℝ (finiteRankCovarianceResolvent T mu hmu (S x)) (S x) ≤
+        bound * ‖x‖ ^ 2)
+    (k : Fin n) :
+    (finiteSourceCovarianceResolventQuadraticSpectralDiagonalization (r := r)
+      T S mu hmu hn).eigenvalue k ≤ bound := by
+  let Q := finiteSourceCovarianceResolventQuadraticMatrix T S mu hmu
+  let spectral := finiteSourceCovarianceResolventQuadraticSpectralDiagonalization
+    (r := r) T S mu hmu hn
+  apply spectral.eigenvalue_le_of_quadratic_bound
+  intro x
+  rw [show sourceInitialHiddenQuadraticMatrixForm Q x =
+      inner ℝ (finiteRankCovarianceResolvent T mu hmu (S x)) (S x) by
+        simpa only [Q] using
+          sourceInitialHiddenQuadraticMatrixForm_finiteSourceCovarianceResolventQuadraticMatrix
+            T S hmu x]
+  exact henergy x
+
+/-- If the source projection is contractive, a covariance operator-norm
+bound controls every spectral coordinate of the projected
+covariance-resolvent quadratic by `covarianceBound / mu`. -/
+theorem finiteSourceCovarianceResolventQuadraticSpectral_eigenvalue_le_covarianceBound_div
+    {n r : ℕ} {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
+    (T : InitialAmplitudeEuclideanSpace n →L[ℝ] H)
+    (P : InitialAmplitudeEuclideanSpace n →L[ℝ] InitialAmplitudeEuclideanSpace n)
+    {mu : ℝ} (hmu : 0 < mu) (hn : n ≠ 0) (covarianceBound : ℝ)
+    (hcovariance : ‖T.comp (ContinuousLinearMap.adjoint T)‖ ≤ covarianceBound)
+    (hP : ∀ x, ‖P x‖ ≤ ‖x‖)
+    (k : Fin n) :
+    (finiteSourceCovarianceResolventQuadraticSpectralDiagonalization (r := r)
+      T (T.comp P) mu hmu hn).eigenvalue k ≤ covarianceBound / mu := by
+  have hT_sq : ‖T‖ ^ 2 ≤ covarianceBound := by
+    have hnorm := ContinuousLinearMap.norm_adjoint_comp_self
+      (ContinuousLinearMap.adjoint T)
+    rw [ContinuousLinearMap.adjoint_adjoint] at hnorm
+    have hnorm' : ‖T.comp (ContinuousLinearMap.adjoint T)‖ = ‖T‖ ^ 2 := by
+      simpa only [LinearIsometryEquiv.norm_map, pow_two] using hnorm
+    rw [← hnorm']
+    exact hcovariance
+  apply finiteSourceCovarianceResolventQuadraticSpectral_eigenvalue_le_of_energy_bound
+    T (T.comp P) mu hmu hn (covarianceBound / mu)
+  intro x
+  have hresolvent := finiteRankCovarianceResolvent_quadratic_le_norm_sq
+    T hmu ((T.comp P) x)
+  have hTx : ‖(T.comp P) x‖ ≤ ‖T‖ * ‖x‖ := by
+    calc
+      ‖(T.comp P) x‖ = ‖T (P x)‖ := rfl
+      _ ≤ ‖T‖ * ‖P x‖ := T.le_opNorm _
+      _ ≤ ‖T‖ * ‖x‖ := mul_le_mul_of_nonneg_left (hP x) (norm_nonneg T)
+  have hTx_sq : ‖(T.comp P) x‖ ^ 2 ≤ covarianceBound * ‖x‖ ^ 2 := by
+    have hsquare : ‖(T.comp P) x‖ ^ 2 ≤ (‖T‖ * ‖x‖) ^ 2 := by
+      exact (sq_le_sq₀ (norm_nonneg _) (mul_nonneg (norm_nonneg T) (norm_nonneg x))).mpr hTx
+    calc
+      ‖(T.comp P) x‖ ^ 2 ≤ (‖T‖ * ‖x‖) ^ 2 := hsquare
+      _ = ‖T‖ ^ 2 * ‖x‖ ^ 2 := by ring
+      _ ≤ covarianceBound * ‖x‖ ^ 2 :=
+        mul_le_mul_of_nonneg_right hT_sq (sq_nonneg _)
+  calc
+    inner ℝ (finiteRankCovarianceResolvent T mu hmu ((T.comp P) x)) ((T.comp P) x) ≤
+        ‖(T.comp P) x‖ ^ 2 / mu := by
+      apply (le_div_iff₀ hmu).mpr
+      simpa only [mul_comm] using hresolvent
+    _ ≤ (covarianceBound * ‖x‖ ^ 2) / mu :=
+      div_le_div_of_nonneg_right hTx_sq hmu.le
+    _ = covarianceBound / mu * ‖x‖ ^ 2 := by ring
+
 /-- A scalar trace half-domain gives the coordinatewise Chernoff half-domain
 for every finite-source covariance-resolvent spectral coordinate. -/
 theorem finiteSourceCovarianceResolventQuadraticSpectral_half_domain_of_traceBound
@@ -368,6 +503,123 @@ theorem measureReal_finiteSourceCovarianceResolventEnergy_ge_exp_trace_of_half_d
       sourceInitialHiddenQuadraticSpectralChernoffTail_le_exp_trace_of_half_domain
         (finiteSourceCovarianceResolventQuadraticMatrix T S mu hmu)
         spectral threshold c traceBound hc hdomain hsum
+
+/-- The concentration form of the finite-source Gaussian quadratic tail.
+The largest eigenvalue and trace are deliberately bounded separately: the
+former determines the admissible Chernoff parameter, while the latter
+controls the mean-size term in the exponent. -/
+theorem measureReal_finiteSourceCovarianceResolventEnergy_ge_exp_trace_of_eigenvalueBound
+    {n r : ℕ} {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
+    (T S : InitialAmplitudeEuclideanSpace n →L[ℝ] H)
+    {mu : ℝ} (hmu : 0 < mu) (threshold c eigenvalueBound traceBound : ℝ)
+    (hn : n ≠ 0) (hc : 0 ≤ c)
+    (heigenvalue : ∀ k,
+      (finiteSourceCovarianceResolventQuadraticSpectralDiagonalization (r := r)
+        T S mu hmu hn).eigenvalue k ≤ eigenvalueBound)
+    (hhalf : c * eigenvalueBound / 3 ≤ 1 / 2)
+    (htraceBound :
+      (finiteSourceCovarianceResolventQuadraticMatrix T S mu hmu).trace ≤ traceBound) :
+    (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).real
+      {z | threshold ≤ inner ℝ
+        (finiteRankCovarianceResolvent T mu hmu
+          (S (initializationStandardizedOutputAmplitudeEuclideanVector n r z)))
+        (S (initializationStandardizedOutputAmplitudeEuclideanVector n r z))} ≤
+      Real.exp (-(c * threshold / 2) + c * traceBound / 3) := by
+  let spectral := finiteSourceCovarianceResolventQuadraticSpectralDiagonalization
+    (r := r) T S mu hmu hn
+  have hcv (k : Fin n) : c * spectral.eigenvalue k * (1 / 3 : ℝ) < 1 := by
+    have hk_nonneg : 0 ≤ spectral.eigenvalue k := spectral.eigenvalue_nonneg k
+    have hk_half : c * spectral.eigenvalue k * (1 / 3 : ℝ) ≤ 1 / 2 := by
+      calc
+        c * spectral.eigenvalue k * (1 / 3 : ℝ) ≤
+            c * eigenvalueBound * (1 / 3 : ℝ) := by
+          exact mul_le_mul_of_nonneg_right
+            (mul_le_mul_of_nonneg_left (heigenvalue k) hc) (by norm_num)
+        _ = c * eigenvalueBound / 3 := by ring
+        _ ≤ 1 / 2 := hhalf
+    exact hk_half.trans_lt (by norm_num)
+  have hsum : (∑ k, spectral.eigenvalue k) ≤ traceBound := by
+    rw [show (∑ k, spectral.eigenvalue k) =
+        (finiteSourceCovarianceResolventQuadraticMatrix T S mu hmu).trace by
+          simpa only [spectral] using
+            finiteSourceCovarianceResolventQuadraticSpectral_eigenvalue_sum_eq_trace
+              T S mu hmu hn]
+    exact htraceBound
+  calc
+    (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).real
+        {z | threshold ≤ inner ℝ
+          (finiteRankCovarianceResolvent T mu hmu
+            (S (initializationStandardizedOutputAmplitudeEuclideanVector n r z)))
+          (S (initializationStandardizedOutputAmplitudeEuclideanVector n r z))} ≤
+        sourceInitialHiddenQuadraticSpectralChernoffTail spectral threshold c := by
+      change _ ≤ Real.exp (-(c * threshold / 2)) *
+        ∏ k, (Real.sqrt (1 - c *
+          (finiteSourceCovarianceResolventQuadraticSpectralDiagonalization (r := r)
+            T S mu hmu hn).eigenvalue k * (1 / 3 : ℝ)))⁻¹
+      exact
+        measureReal_finiteSourceCovarianceResolventEnergy_ge_chernoff
+          T S hmu threshold c hn hc hcv
+    _ ≤ Real.exp (-(c * threshold / 2) + c * traceBound / 3) :=
+      sourceInitialHiddenQuadraticSpectralChernoffTail_le_exp_trace_of_eigenvalueBound
+        (finiteSourceCovarianceResolventQuadraticMatrix T S mu hmu)
+        spectral threshold c eigenvalueBound traceBound hc heigenvalue hhalf hsum
+
+/-- Sharp eighth-domain version of the finite-source concentration theorem.
+It retains enough of the Gaussian log-determinant constant for a norm radius
+strictly above the trace scale, as required at the first post-kick entry. -/
+theorem measureReal_finiteSourceCovarianceResolventEnergy_ge_exp_trace_of_eigenvalueBound_eighth
+    {n r : ℕ} {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
+    (T S : InitialAmplitudeEuclideanSpace n →L[ℝ] H)
+    {mu : ℝ} (hmu : 0 < mu) (threshold c eigenvalueBound traceBound : ℝ)
+    (hn : n ≠ 0) (hc : 0 ≤ c)
+    (heigenvalue : ∀ k,
+      (finiteSourceCovarianceResolventQuadraticSpectralDiagonalization (r := r)
+        T S mu hmu hn).eigenvalue k ≤ eigenvalueBound)
+    (heighth : c * eigenvalueBound / 3 ≤ 1 / 8)
+    (htraceBound :
+      (finiteSourceCovarianceResolventQuadraticMatrix T S mu hmu).trace ≤ traceBound) :
+    (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).real
+      {z | threshold ≤ inner ℝ
+        (finiteRankCovarianceResolvent T mu hmu
+          (S (initializationStandardizedOutputAmplitudeEuclideanVector n r z)))
+        (S (initializationStandardizedOutputAmplitudeEuclideanVector n r z))} ≤
+      Real.exp (-(c * threshold / 2) + (4 / 21 : ℝ) * c * traceBound) := by
+  let spectral := finiteSourceCovarianceResolventQuadraticSpectralDiagonalization
+    (r := r) T S mu hmu hn
+  have hcv (k : Fin n) : c * spectral.eigenvalue k * (1 / 3 : ℝ) < 1 := by
+    have hk : c * spectral.eigenvalue k * (1 / 3 : ℝ) ≤ 1 / 8 := by
+      calc
+        c * spectral.eigenvalue k * (1 / 3 : ℝ) ≤
+            c * eigenvalueBound * (1 / 3 : ℝ) := by
+          exact mul_le_mul_of_nonneg_right
+            (mul_le_mul_of_nonneg_left (heigenvalue k) hc) (by norm_num)
+        _ = c * eigenvalueBound / 3 := by ring
+        _ ≤ 1 / 8 := heighth
+    exact hk.trans_lt (by norm_num)
+  have hsum : (∑ k, spectral.eigenvalue k) ≤ traceBound := by
+    rw [show (∑ k, spectral.eigenvalue k) =
+        (finiteSourceCovarianceResolventQuadraticMatrix T S mu hmu).trace by
+          simpa only [spectral] using
+            finiteSourceCovarianceResolventQuadraticSpectral_eigenvalue_sum_eq_trace
+              T S mu hmu hn]
+    exact htraceBound
+  calc
+    (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).real
+        {z | threshold ≤ inner ℝ
+          (finiteRankCovarianceResolvent T mu hmu
+            (S (initializationStandardizedOutputAmplitudeEuclideanVector n r z)))
+          (S (initializationStandardizedOutputAmplitudeEuclideanVector n r z))} ≤
+        sourceInitialHiddenQuadraticSpectralChernoffTail spectral threshold c := by
+      change _ ≤ Real.exp (-(c * threshold / 2)) *
+        ∏ k, (Real.sqrt (1 - c *
+          (finiteSourceCovarianceResolventQuadraticSpectralDiagonalization (r := r)
+            T S mu hmu hn).eigenvalue k * (1 / 3 : ℝ)))⁻¹
+      exact measureReal_finiteSourceCovarianceResolventEnergy_ge_chernoff
+        T S hmu threshold c hn hc hcv
+    _ ≤ Real.exp (-(c * threshold / 2) + (4 / 21 : ℝ) * c * traceBound) :=
+      sourceInitialHiddenQuadraticSpectralChernoffTail_le_exp_trace_of_eigenvalueBound_eighth
+        (finiteSourceCovarianceResolventQuadraticMatrix T S mu hmu)
+        spectral threshold c eigenvalueBound traceBound hc heigenvalue heighth hsum
 
 /-- The concrete spectral eigenvalue sum of the reference-source ridge
 quadratic is exactly its finite-source effective dimension. -/
