@@ -1,5 +1,6 @@
 import MMNNTrain.InitializationFrozenHiddenTaylorChordJetUniformC1
 import MMNNTrain.InitializationFrozenHiddenTaylorChordJetChartConditionalLaw
+import MMNNTrain.InitializationFrozenHiddenTaylorChordJetVectorUniformC1
 
 /-!
 # A measurable good event for uniform normal chord-jet control
@@ -121,8 +122,41 @@ theorem frozenChordJetUniformC1GoodSourceEvent_controls_field
     (mul_le_mul_of_nonneg_left hnorm (by norm_num)).trans hL
   exact ⟨hC1.1.trans hcap, hC1.2.1.trans hcap, hC1.2.2.trans hcap⟩
 
+/-- The good event controls the full Euclidean normal-output vector for each
+first-order chart jet, with no factor depending on the output width. -/
+theorem frozenChordJetUniformC1GoodSourceEvent_controls_vector
+    {n r M : ℕ} (fixed : FixedParameters n r) (hn : 0 < n)
+    (hfrequency : ∀ j, |fixed.innerFrequency j| ≤ 1)
+    (e : OuterWeightMatrixEnvironment n r) (A : Fin n → Fin r → ℝ)
+    (target : ℝ → ℝ) (htarget : Continuous target)
+    {K L : ℝ} (hK : 0 < K) (hL : 9 * Real.sqrt (6 * K) ≤ L)
+    (x : EuclideanSpace ℝ (Fin n × Fin r))
+    (hx : x ∈ frozenChordJetUniformC1GoodSourceEvent (M := M)
+      fixed hn hfrequency e A target htarget K)
+    {u v : ℝ} (hu : u ∈ Icc (-1 : ℝ) 1) (hv : v ∈ Icc (-1 : ℝ) 1)
+    (j : Fin 10) (hj : j = 0 ∨ j = 1 ∨ j = 2) :
+    ‖(WithLp.toLp 2 (fun i : Fin r ↦
+      frozenChordSampledNormalJet (M := M) fixed e A target x i j (u, v)) :
+      EuclideanSpace ℝ (Fin r))‖ ≤ L := by
+  have hnorm : ‖frozenChordJetChartSynthesis (M := M)
+      fixed hn hfrequency e A target htarget
+        (chordJetNormalSourceProjection n r M e x)‖ ≤ Real.sqrt (6 * K) := by
+    have hsq := Real.sq_sqrt (by positivity : 0 ≤ 6 * K)
+    have hnonneg := norm_nonneg (frozenChordJetChartSynthesis (M := M)
+      fixed hn hfrequency e A target htarget
+        (chordJetNormalSourceProjection n r M e x))
+    have hroot := Real.sqrt_nonneg (6 * K)
+    change ‖frozenChordJetChartSynthesis (M := M)
+      fixed hn hfrequency e A target htarget
+        (chordJetNormalSourceProjection n r M e x)‖ ^ 2 < 6 * K at hx
+    nlinarith
+  exact (frozenChordSampledNormalJet_vector_uniformC1_le_chartSynthesis
+    fixed hn hfrequency e A target htarget x hu hv j hj).trans
+      ((mul_le_mul_of_nonneg_left hnorm (by norm_num)).trans hL)
+
 #print axioms frozenChordJetUniformC1GoodSourceEvent_compl_prob_le
 #print axioms frozenChordJetUniformC1GoodSourceEvent_controls_field
+#print axioms frozenChordJetUniformC1GoodSourceEvent_controls_vector
 
 end
 
