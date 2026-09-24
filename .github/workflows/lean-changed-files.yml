@@ -48,7 +48,7 @@ jobs:
           use-github-cache: false
           use-mathlib-cache: true
 
-      - name: Build and check changed Lean files only
+      - name: Check changed Lean files only
         shell: bash
         env:
           EVENT_NAME: ${{ github.event_name }}
@@ -73,13 +73,11 @@ jobs:
           fi
 
           printf 'Changed Lean files:\n%s\n' "${files[@]}"
-          # Build only OLean artifacts.  The default `leanArts` facet also
-          # emits generated C files for every transitive module; those files
-          # are not needed for theorem checking and previously exhausted the
-          # hosted runner disk near the end of the aggregate graph.
+          # Each OLean build elaborates and kernel-checks its changed source.
+          # Avoid a second `lean` pass over every file: it duplicates the
+          # expensive check and needlessly extends the hosted CI job.
+          # The default `leanArts` facet emits generated C files for every
+          # transitive module, which are unnecessary and can exhaust disk.
           for file in "${files[@]}"; do
             lake build "${file}:olean"
-          done
-          for file in "${files[@]}"; do
-            lake env lean "$file"
           done
