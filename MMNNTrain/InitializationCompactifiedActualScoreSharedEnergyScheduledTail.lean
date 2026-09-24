@@ -1,5 +1,6 @@
 import MMNNTrain.InitializationCompactifiedActualScoreSharedEnergyBand
 import MMNNTrain.InitializationKernelAdaptedChordExactEnergyUnconditionalTail
+import MMNNTrain.InitializationKernelAdaptedChordSharedLogarithmicTail
 
 /-!
 # Scheduled shared energy band for the literal compactified score

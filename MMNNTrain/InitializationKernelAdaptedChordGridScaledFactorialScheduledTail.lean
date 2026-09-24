@@ -1,5 +1,5 @@
 import MMNNTrain.InitializationKernelAdaptedChordGridFixedResolution
-import MMNNTrain.InitializationKernelAdaptedChordGridScaledFactorialExplicitBudget
+import MMNNTrain.InitializationKernelAdaptedChordGridRankBoundedDegree
 import MMNNTrain.InitializationKernelAdaptedChordGridScaledFactorialChargeReal
 import MMNNTrain.InitializationKernelAdaptedChordGridGaussianQuantileAdmissibility
 
@@ -22,7 +22,7 @@ noncomputable section
 event fails with an arbitrarily prescribed inverse-logarithmic probability.
 The finite Taylor degree may depend on width, while the endpoint and source
 grids and relative-band profile parameters are fixed. -/
-theorem exists_eventually_scaledFactorialAdaptedChordGridDetEvent_tail_logarithmicRank
+theorem exists_eventually_scaledFactorialAdaptedChordGridDetEvent_tail_logarithmicRank_quarterRank
     {R D : ℝ} (hR : 2 ≤ R) (hD : 0 ≤ D) :
     ∃ d : ℝ, ∃ N : ℕ, ∃ delta rho : ℝ,
       0 < d ∧ 0 < N ∧ 1600 / (N : ℝ) ≤ (d / (2 * 3 ^ 5)) / 2 ∧
@@ -30,6 +30,8 @@ theorem exists_eventually_scaledFactorialAdaptedChordGridDetEvent_tail_logarithm
       ∀ᶠ n : ℕ in atTop,
         ∃ M : ℕ,
           let r := logarithmicHiddenRank R n
+          M = r / 4 ∧
+          2 * (M + 3) < r ∧
           ((initializationProbabilitySpace n r :
               Measure (InitializationCoordinate n r → ℝ)).map
             (nonAmplitudeEnvironmentTuple n r))
@@ -55,8 +57,8 @@ theorem exists_eventually_scaledFactorialAdaptedChordGridDetEvent_tail_logarithm
     factorialCauchyAllOrderCalibrationAmplitude (logarithmicHiddenRank R n)
       (logarithmicTailTolerance n (D + 1) / 8)
   obtain ⟨delta, rho, hdelta, hdeltaOne, hrho, hbudget⟩ :=
-    exists_eventually_scaledFactorialAdaptedDetBudget_explicitMeshes_logarithmicRank
-      hRpos hd T L
+    exists_eventually_scaledFactorialAdaptedDetBudget_logarithmicRank_quarterRank
+      hR hD hd
   have hadmissible := eventually_sharedGaussianQuantiles_adaptedGrid_admissible
     hRpos (show 0 < D + 1 by linarith)
   have hrate := eventually_scaledFactorialAdaptedChordGridNodeFailureCharge_fixedGrid_lt
@@ -66,7 +68,7 @@ theorem exists_eventually_scaledFactorialAdaptedChordGridDetEvent_tail_logarithm
   refine ⟨d, N, delta, rho, hd, hN, hgridResolution,
     hdelta, hdeltaOne, hrho, ?_⟩
   filter_upwards [hdet, hbudget, hadmissible, hrate] with n hdet hbudget had hrate
-  rcases hbudget with ⟨hdeltaRank, M, hsmall, hbudget⟩
+  rcases hbudget with ⟨hdeltaRank, M, hM, hwidth, hsmall, hbudget⟩
   rcases had with ⟨hn, hrank, hq, hqOne, hT, hO, hcenter⟩
   let r := logarithmicHiddenRank R n
   let q := logarithmicTailTolerance n (D + 1)
@@ -96,8 +98,64 @@ theorem exists_eventually_scaledFactorialAdaptedChordGridDetEvent_tail_logarithm
     · simpa only [L, T] using hsmall
     · exact hdet
     · simpa only [a, T, L, sourceMesh, kernelMesh, r, q] using hbudget
-  refine ⟨M, ?_⟩
-  exact htail.trans_lt (by simpa only [T, O, r, q, sourceMesh, kernelMesh] using hrate)
+  refine ⟨M, ?_, ?_⟩
+  · simpa only [r] using hM
+  constructor
+  · simpa only [r] using hwidth
+  · exact htail.trans_lt (by simpa only [T, O, r, q, sourceMesh, kernelMesh] using hrate)
+
+/-- The scheduled adapted grid tail with the original width-only interface. -/
+theorem exists_eventually_scaledFactorialAdaptedChordGridDetEvent_tail_logarithmicRank_with_width
+    {R D : ℝ} (hR : 2 ≤ R) (hD : 0 ≤ D) :
+    ∃ d : ℝ, ∃ N : ℕ, ∃ delta rho : ℝ,
+      0 < d ∧ 0 < N ∧ 1600 / (N : ℝ) ≤ (d / (2 * 3 ^ 5)) / 2 ∧
+      0 < delta ∧ delta < 1 ∧ 0 < rho ∧
+      ∀ᶠ n : ℕ in atTop,
+        ∃ M : ℕ,
+          let r := logarithmicHiddenRank R n
+          2 * (M + 3) < r ∧
+          ((initializationProbabilitySpace n r :
+              Measure (InitializationCoordinate n r → ℝ)).map
+            (nonAmplitudeEnvironmentTuple n r))
+            (frozenHiddenTaylorConditionalCosineKernelAdaptedChordGridDetEvent
+              n r M N (d / (2 * 3 ^ 5)))ᶜ <
+            ENNReal.ofReal (logarithmicTailTolerance n D) := by
+  obtain ⟨d, N, delta, rho, hd, hN, hmesh, hdelta, hdeltaOne, hrho, htail⟩ :=
+    exists_eventually_scaledFactorialAdaptedChordGridDetEvent_tail_logarithmicRank_quarterRank
+      hR hD
+  refine ⟨d, N, delta, rho, hd, hN, hmesh, hdelta, hdeltaOne, hrho, ?_⟩
+  filter_upwards [htail] with n hn
+  obtain ⟨M, _hM, hwidth, hprobability⟩ := hn
+  exact ⟨M, hwidth, hprobability⟩
+
+/-- At logarithmic hidden rank, the actual-section adapted determinant grid
+event fails with an arbitrarily prescribed inverse-logarithmic probability.
+The finite Taylor degree may depend on width, while the endpoint and source
+grids and relative-band profile parameters are fixed. -/
+theorem exists_eventually_scaledFactorialAdaptedChordGridDetEvent_tail_logarithmicRank
+    {R D : ℝ} (hR : 2 ≤ R) (hD : 0 ≤ D) :
+    ∃ d : ℝ, ∃ N : ℕ, ∃ delta rho : ℝ,
+      0 < d ∧ 0 < N ∧ 1600 / (N : ℝ) ≤ (d / (2 * 3 ^ 5)) / 2 ∧
+      0 < delta ∧ delta < 1 ∧ 0 < rho ∧
+      ∀ᶠ n : ℕ in atTop,
+        ∃ M : ℕ,
+          let r := logarithmicHiddenRank R n
+          ((initializationProbabilitySpace n r :
+              Measure (InitializationCoordinate n r → ℝ)).map
+            (nonAmplitudeEnvironmentTuple n r))
+            (frozenHiddenTaylorConditionalCosineKernelAdaptedChordGridDetEvent
+              n r M N (d / (2 * 3 ^ 5)))ᶜ <
+            ENNReal.ofReal (logarithmicTailTolerance n D) := by
+  obtain ⟨d, N, delta, rho, hd, hN, hgridResolution, hdelta, hdeltaOne, hrho,
+      htail⟩ :=
+    exists_eventually_scaledFactorialAdaptedChordGridDetEvent_tail_logarithmicRank_with_width
+      hR hD
+  refine ⟨d, N, delta, rho, hd, hN, hgridResolution, hdelta, hdeltaOne, hrho, ?_⟩
+  filter_upwards [htail] with n htail
+  obtain ⟨M, _hwidth, hprobability⟩ := htail
+  exact ⟨M, hprobability⟩
+
+#print axioms exists_eventually_scaledFactorialAdaptedChordGridDetEvent_tail_logarithmicRank_quarterRank
 
 end
 

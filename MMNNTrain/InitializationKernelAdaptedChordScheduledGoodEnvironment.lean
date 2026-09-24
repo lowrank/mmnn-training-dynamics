@@ -78,7 +78,7 @@ theorem measure_map_scheduledAdaptedChordGoodEnvironmentEvent_compl_le
 
 /-- The exact environment set needed by the fixed-grid small-ball theorem has
 an arbitrarily prescribed inverse-logarithmic failure budget. -/
-theorem exists_eventually_scheduledAdaptedChordGoodEnvironment_tail_logarithmicRank
+theorem exists_eventually_scheduledAdaptedChordGoodEnvironment_tail_logarithmicRank_quarterRank
     {R D : ℝ} (hR : 2 ≤ R) (hD : 0 ≤ D) :
     ∃ d : ℝ, ∃ N : ℕ, ∃ delta rho : ℝ,
       0 < d ∧ 0 < N ∧ 1600 / (N : ℝ) ≤ (d / (2 * 3 ^ 5)) / 2 ∧
@@ -86,6 +86,8 @@ theorem exists_eventually_scheduledAdaptedChordGoodEnvironment_tail_logarithmicR
       ∀ᶠ n : ℕ in atTop,
         ∃ M : ℕ,
           let r := logarithmicHiddenRank R n
+          M = r / 4 ∧
+          2 * (M + 3) < r ∧
           let B := fullEntryGaussianTrainableThreshold n r
             (logarithmicTailTolerance n (D + 2))
           ((initializationProbabilitySpace n r :
@@ -95,7 +97,7 @@ theorem exists_eventually_scheduledAdaptedChordGoodEnvironment_tail_logarithmicR
               n r M N (d / (2 * 3 ^ 5)) B)ᶜ <
             ENNReal.ofReal (logarithmicTailTolerance n D) := by
   obtain ⟨d, N, delta, rho, hd, hN, hmesh, hdelta, hdeltaOne, hrho, hgrid⟩ :=
-    exists_eventually_scaledFactorialAdaptedChordGridDetEvent_tail_logarithmicRank
+    exists_eventually_scaledFactorialAdaptedChordGridDetEvent_tail_logarithmicRank_quarterRank
       hR (show 0 ≤ D + 1 by linarith)
   have hRpos : 0 < R := lt_of_lt_of_le (by norm_num) hR
   have hfull := eventually_fullEntryGaussianFailureBudget_sharedQuantile_logarithmicRank_le
@@ -107,7 +109,7 @@ theorem exists_eventually_scheduledAdaptedChordGoodEnvironment_tail_logarithmicR
   refine ⟨d, N, delta, rho, hd, hN, hmesh, hdelta, hdeltaOne, hrho, ?_⟩
   filter_upwards [hgrid, hfull, hq21, hscale, eventually_gt_atTop 1]
     with n hgrid hfull hq21 hscale hn
-  obtain ⟨M, hgridTail⟩ := hgrid
+  obtain ⟨M, hM, hwidth, hgridTail⟩ := hgrid
   let r := logarithmicHiddenRank R n
   let q1 := logarithmicTailTolerance n (D + 1)
   let q2 := logarithmicTailTolerance n (D + 2)
@@ -148,20 +150,79 @@ theorem exists_eventually_scheduledAdaptedChordGoodEnvironment_tail_logarithmicR
     rw [← ENNReal.ofReal_add hq1 hq2pos]
     apply ENNReal.ofReal_le_ofReal
     linarith
-  refine ⟨M, ?_⟩
-  have hbound :
-      ((initializationProbabilitySpace n r :
-          Measure (InitializationCoordinate n r → ℝ)).map
-        (nonAmplitudeEnvironmentTuple n r))
-        (scheduledAdaptedChordGoodEnvironmentEvent
-          n r M N (d / (2 * 3 ^ 5)) B)ᶜ ≤ ENNReal.ofReal (2 * q1) := by
-    calc
-      _ ≤ _ := hgood
-      _ ≤ ENNReal.ofReal q1 + ENNReal.ofReal q2 :=
-        add_le_add hgridTail.le hbias'
-      _ ≤ ENNReal.ofReal (2 * q1) := hcharge
-  exact hbound.trans_lt ((ENNReal.ofReal_lt_ofReal_iff
-    (logarithmicTailTolerance_pos hn D)).mpr (by simpa only [q1] using hscale))
+  refine ⟨M, ?_, ?_⟩
+  · simpa only [r] using hM
+  constructor
+  · simpa only [r] using hwidth
+  ·
+    have hbound :
+        ((initializationProbabilitySpace n r :
+            Measure (InitializationCoordinate n r → ℝ)).map
+          (nonAmplitudeEnvironmentTuple n r))
+          (scheduledAdaptedChordGoodEnvironmentEvent
+            n r M N (d / (2 * 3 ^ 5)) B)ᶜ ≤ ENNReal.ofReal (2 * q1) := by
+      calc
+        _ ≤ _ := hgood
+        _ ≤ ENNReal.ofReal q1 + ENNReal.ofReal q2 :=
+          add_le_add hgridTail.le hbias'
+        _ ≤ ENNReal.ofReal (2 * q1) := hcharge
+    exact hbound.trans_lt ((ENNReal.ofReal_lt_ofReal_iff
+      (logarithmicTailTolerance_pos hn D)).mpr (by simpa only [q1] using hscale))
+
+/-- The scheduled good-environment tail with its original width-only interface. -/
+theorem exists_eventually_scheduledAdaptedChordGoodEnvironment_tail_logarithmicRank_with_width
+    {R D : ℝ} (hR : 2 ≤ R) (hD : 0 ≤ D) :
+    ∃ d : ℝ, ∃ N : ℕ, ∃ delta rho : ℝ,
+      0 < d ∧ 0 < N ∧ 1600 / (N : ℝ) ≤ (d / (2 * 3 ^ 5)) / 2 ∧
+      0 < delta ∧ delta < 1 ∧ 0 < rho ∧
+      ∀ᶠ n : ℕ in atTop,
+        ∃ M : ℕ,
+          let r := logarithmicHiddenRank R n
+          2 * (M + 3) < r ∧
+          let B := fullEntryGaussianTrainableThreshold n r
+            (logarithmicTailTolerance n (D + 2))
+          ((initializationProbabilitySpace n r :
+              Measure (InitializationCoordinate n r → ℝ)).map
+            (nonAmplitudeEnvironmentTuple n r))
+            (scheduledAdaptedChordGoodEnvironmentEvent
+              n r M N (d / (2 * 3 ^ 5)) B)ᶜ <
+            ENNReal.ofReal (logarithmicTailTolerance n D) := by
+  obtain ⟨d, N, delta, rho, hd, hN, hmesh, hdelta, hdeltaOne, hrho, htail⟩ :=
+    exists_eventually_scheduledAdaptedChordGoodEnvironment_tail_logarithmicRank_quarterRank
+      hR hD
+  refine ⟨d, N, delta, rho, hd, hN, hmesh, hdelta, hdeltaOne, hrho, ?_⟩
+  filter_upwards [htail] with n hn
+  obtain ⟨M, _hM, hwidth, hprobability⟩ := hn
+  exact ⟨M, hwidth, hprobability⟩
+
+/-- The exact environment set needed by the fixed-grid small-ball theorem has
+an arbitrarily prescribed inverse-logarithmic failure budget. -/
+theorem exists_eventually_scheduledAdaptedChordGoodEnvironment_tail_logarithmicRank
+    {R D : ℝ} (hR : 2 ≤ R) (hD : 0 ≤ D) :
+    ∃ d : ℝ, ∃ N : ℕ, ∃ delta rho : ℝ,
+      0 < d ∧ 0 < N ∧ 1600 / (N : ℝ) ≤ (d / (2 * 3 ^ 5)) / 2 ∧
+      0 < delta ∧ delta < 1 ∧ 0 < rho ∧
+      ∀ᶠ n : ℕ in atTop,
+        ∃ M : ℕ,
+          let r := logarithmicHiddenRank R n
+          let B := fullEntryGaussianTrainableThreshold n r
+            (logarithmicTailTolerance n (D + 2))
+          ((initializationProbabilitySpace n r :
+              Measure (InitializationCoordinate n r → ℝ)).map
+            (nonAmplitudeEnvironmentTuple n r))
+            (scheduledAdaptedChordGoodEnvironmentEvent
+              n r M N (d / (2 * 3 ^ 5)) B)ᶜ <
+            ENNReal.ofReal (logarithmicTailTolerance n D) := by
+  obtain ⟨d, N, delta, rho, hd, hN, hmesh, hdelta, hdeltaOne, hrho,
+      htail⟩ :=
+    exists_eventually_scheduledAdaptedChordGoodEnvironment_tail_logarithmicRank_with_width
+      hR hD
+  refine ⟨d, N, delta, rho, hd, hN, hmesh, hdelta, hdeltaOne, hrho, ?_⟩
+  filter_upwards [htail] with n htail
+  obtain ⟨M, _hwidth, hprobability⟩ := htail
+  exact ⟨M, hprobability⟩
+
+#print axioms exists_eventually_scheduledAdaptedChordGoodEnvironment_tail_logarithmicRank_quarterRank
 
 end
 

@@ -16,12 +16,14 @@ noncomputable section
 
 /-- One scheduled grid controls both the good-environment failure and the
 radius-normalized reference-field small-ball event. -/
-theorem exists_eventually_shared_scheduledEnvironment_referenceField_tail_logarithmicRank
+theorem exists_eventually_shared_scheduledEnvironment_referenceField_tail_logarithmicRank_quarterRank
     {R D : ℝ} (hR : 2 ≤ R) (hD : 0 ≤ D) (target : RealTrigPolynomial) :
     ∃ N : ℕ, ∃ delta : ℝ, 0 < N ∧ 0 < delta ∧
       ∀ᶠ n : ℕ in atTop,
         ∃ M : ℕ,
           let r := logarithmicHiddenRank R n
+          M = r / 4 ∧
+          2 * (M + 3) < r ∧
           let B := fullEntryGaussianTrainableThreshold n r
             (logarithmicTailTolerance n (D + 5))
           let radius := B + target.coefficientSum +
@@ -37,7 +39,7 @@ theorem exists_eventually_shared_scheduledEnvironment_referenceField_tail_logari
                   (initializationStandardizedOutputAmplitudeEuclideanVector n r z) p‖ ≤ u} <
               ENNReal.ofReal (logarithmicTailTolerance n (D + 1)) := by
   obtain ⟨d, N, _delta, _rho, hd, hN, hmesh, _hdelta, _hdeltaOne, _hrho,
-      hgood⟩ := exists_eventually_scheduledAdaptedChordGoodEnvironment_tail_logarithmicRank
+      hgood⟩ := exists_eventually_scheduledAdaptedChordGoodEnvironment_tail_logarithmicRank_quarterRank
         hR (show 0 ≤ D + 3 by linarith)
   let floor : ℝ := d / (2 * 3 ^ 5)
   let sigma : ℝ := Real.sqrt ((floor / 2) / 5 ^ 4)
@@ -61,7 +63,7 @@ theorem exists_eventually_shared_scheduledEnvironment_referenceField_tail_logari
   refine ⟨N, floor, hN, hfloor, ?_⟩
   filter_upwards [hgood, hscale, hmono, hqOne, hlog, eventually_gt_atTop (1 : ℕ)]
     with n hgood hscale hmono hqOne hlog hn
-  obtain ⟨M, hM⟩ := hgood
+  obtain ⟨M, hquarter, hwidth, hM⟩ := hgood
   let r := logarithmicHiddenRank R n
   let B := fullEntryGaussianTrainableThreshold n r
     (logarithmicTailTolerance n (D + 5))
@@ -98,40 +100,106 @@ theorem exists_eventually_shared_scheduledEnvironment_referenceField_tail_logari
       hsigma hsigmaSq hB (show 0 ≤ D + 3 by linarith) hlog hu huR
   refine ⟨M, ?_⟩
   dsimp only
-  constructor
-  · simpa only [g, q₃, floor, B, r,
-      scheduledAdaptedChordGoodEnvironmentFailure,
-      show D + 3 + 2 = D + 5 by ring] using hM
-  · have hCubicBound : C * radius ^ 2 * (3 * u / 2) ^ 3 ≤ C * q := by
-      calc
-        C * radius ^ 2 * (3 * u / 2) ^ 3 =
-            C * (radius ^ 2 * (3 * u / 2) ^ 3) := by ring
-        _ ≤ C * q := mul_le_mul_of_nonneg_left hcubic hC
-    have hfinal : ENNReal.ofReal ((5 + C) * q) <
-        ENNReal.ofReal (logarithmicTailTolerance n (D + 1)) :=
-      (ENNReal.ofReal_lt_ofReal_iff
-        (logarithmicTailTolerance_pos hn (D + 1))).mpr
-          (by simpa only [q, show D + 1 + 1 = D + 2 by ring] using hscale)
-    have hsum : (5 : ENNReal) * ENNReal.ofReal q + ENNReal.ofReal (C * q) =
-        ENNReal.ofReal ((5 + C) * q) := by
-      rw [show (5 : ENNReal) = ENNReal.ofReal 5 by norm_num,
-        ← ENNReal.ofReal_mul (by norm_num : (0 : ℝ) ≤ 5),
-        ← ENNReal.ofReal_add (by positivity) (by positivity)]
-      congr 1
-      ring
-    calc
-      _ ≤ g + (g + ENNReal.ofReal q₃) +
-          (g + (ENNReal.ofReal q₃ +
-            ENNReal.ofReal (C * radius ^ 2 * (3 * u / 2) ^ 3))) := by
-              simpa only [g, q₃, C, radius, B, r, floor] using hraw
-      _ ≤ ENNReal.ofReal q + (ENNReal.ofReal q + ENNReal.ofReal q) +
-          (ENNReal.ofReal q + (ENNReal.ofReal q + ENNReal.ofReal (C * q))) := by
-            gcongr
-      _ = ENNReal.ofReal ((5 + C) * q) := by
+  refine ⟨?_, ?_, ?_⟩
+  · simpa only [r] using hquarter
+  · simpa only [r] using hwidth
+  · constructor
+    · simpa only [g, q₃, floor, B, r,
+        scheduledAdaptedChordGoodEnvironmentFailure,
+        show D + 3 + 2 = D + 5 by ring] using hM
+    · have hCubicBound : C * radius ^ 2 * (3 * u / 2) ^ 3 ≤ C * q := by
         calc
-          _ = (5 : ENNReal) * ENNReal.ofReal q + ENNReal.ofReal (C * q) := by ring
-          _ = _ := hsum
-      _ < _ := hfinal
+          C * radius ^ 2 * (3 * u / 2) ^ 3 =
+              C * (radius ^ 2 * (3 * u / 2) ^ 3) := by ring
+          _ ≤ C * q := mul_le_mul_of_nonneg_left hcubic hC
+      have hfinal : ENNReal.ofReal ((5 + C) * q) <
+          ENNReal.ofReal (logarithmicTailTolerance n (D + 1)) :=
+        (ENNReal.ofReal_lt_ofReal_iff
+          (logarithmicTailTolerance_pos hn (D + 1))).mpr
+            (by simpa only [q, show D + 1 + 1 = D + 2 by ring] using hscale)
+      have hsum : (5 : ENNReal) * ENNReal.ofReal q + ENNReal.ofReal (C * q) =
+          ENNReal.ofReal ((5 + C) * q) := by
+        rw [show (5 : ENNReal) = ENNReal.ofReal 5 by norm_num,
+          ← ENNReal.ofReal_mul (by norm_num : (0 : ℝ) ≤ 5),
+          ← ENNReal.ofReal_add (by positivity) (by positivity)]
+        congr 1
+        ring
+      calc
+        _ ≤ g + (g + ENNReal.ofReal q₃) +
+            (g + (ENNReal.ofReal q₃ +
+              ENNReal.ofReal (C * radius ^ 2 * (3 * u / 2) ^ 3))) := by
+                simpa only [g, q₃, C, radius, B, r, floor] using hraw
+        _ ≤ ENNReal.ofReal q + (ENNReal.ofReal q + ENNReal.ofReal q) +
+            (ENNReal.ofReal q + (ENNReal.ofReal q + ENNReal.ofReal (C * q))) := by
+              gcongr
+        _ = ENNReal.ofReal ((5 + C) * q) := by
+          calc
+            _ = (5 : ENNReal) * ENNReal.ofReal q + ENNReal.ofReal (C * q) := by ring
+            _ = _ := hsum
+        _ < _ := hfinal
+
+/-- The shared environment and reference-field tail with its original
+width-only witness interface. -/
+theorem exists_eventually_shared_scheduledEnvironment_referenceField_tail_logarithmicRank_with_width
+    {R D : ℝ} (hR : 2 ≤ R) (hD : 0 ≤ D) (target : RealTrigPolynomial) :
+    ∃ N : ℕ, ∃ delta : ℝ, 0 < N ∧ 0 < delta ∧
+      ∀ᶠ n : ℕ in atTop,
+        ∃ M : ℕ,
+          let r := logarithmicHiddenRank R n
+          2 * (M + 3) < r ∧
+          let B := fullEntryGaussianTrainableThreshold n r
+            (logarithmicTailTolerance n (D + 5))
+          let radius := B + target.coefficientSum +
+            frozenResidualNormLogarithmicRadius n (D + 3)
+          let u := logarithmicTailTolerance n (D + 2) / (8 * (1 + radius))
+          scheduledAdaptedChordGoodEnvironmentFailure n r M N delta B <
+              ENNReal.ofReal (logarithmicTailTolerance n (D + 3)) ∧
+            (initializationProbabilitySpace n r :
+                Measure (InitializationCoordinate n r → ℝ))
+              {z | ∃ p : CompactifiedChordEndpoint,
+                ‖frozenReferenceCosineCompactifiedField n r M
+                  (nonAmplitudeEnvironmentTuple n r z) target
+                  (initializationStandardizedOutputAmplitudeEuclideanVector n r z) p‖ ≤ u} <
+              ENNReal.ofReal (logarithmicTailTolerance n (D + 1)) := by
+  obtain ⟨N, delta, hN, hdelta, htail⟩ :=
+    exists_eventually_shared_scheduledEnvironment_referenceField_tail_logarithmicRank_quarterRank
+      hR hD target
+  refine ⟨N, delta, hN, hdelta, ?_⟩
+  filter_upwards [htail] with n hn
+  obtain ⟨M, _hquarter, hwidth, hgood, hfield⟩ := hn
+  exact ⟨M, hwidth, hgood, hfield⟩
+
+/-- One scheduled grid controls both the good-environment failure and the
+radius-normalized reference-field small-ball event. -/
+theorem exists_eventually_shared_scheduledEnvironment_referenceField_tail_logarithmicRank
+    {R D : ℝ} (hR : 2 ≤ R) (hD : 0 ≤ D) (target : RealTrigPolynomial) :
+    ∃ N : ℕ, ∃ delta : ℝ, 0 < N ∧ 0 < delta ∧
+      ∀ᶠ n : ℕ in atTop,
+        ∃ M : ℕ,
+          let r := logarithmicHiddenRank R n
+          let B := fullEntryGaussianTrainableThreshold n r
+            (logarithmicTailTolerance n (D + 5))
+          let radius := B + target.coefficientSum +
+            frozenResidualNormLogarithmicRadius n (D + 3)
+          let u := logarithmicTailTolerance n (D + 2) / (8 * (1 + radius))
+          scheduledAdaptedChordGoodEnvironmentFailure n r M N delta B <
+              ENNReal.ofReal (logarithmicTailTolerance n (D + 3)) ∧
+            (initializationProbabilitySpace n r :
+                Measure (InitializationCoordinate n r → ℝ))
+              {z | ∃ p : CompactifiedChordEndpoint,
+                ‖frozenReferenceCosineCompactifiedField n r M
+                  (nonAmplitudeEnvironmentTuple n r z) target
+                  (initializationStandardizedOutputAmplitudeEuclideanVector n r z) p‖ ≤ u} <
+              ENNReal.ofReal (logarithmicTailTolerance n (D + 1)) := by
+  obtain ⟨N, delta, hN, hdelta, htail⟩ :=
+    exists_eventually_shared_scheduledEnvironment_referenceField_tail_logarithmicRank_with_width
+      hR hD target
+  refine ⟨N, delta, hN, hdelta, ?_⟩
+  filter_upwards [htail] with n htail
+  obtain ⟨M, _hwidth, hgood, hfield⟩ := htail
+  exact ⟨M, hgood, hfield⟩
+
+#print axioms exists_eventually_shared_scheduledEnvironment_referenceField_tail_logarithmicRank_quarterRank
 
 end
 
