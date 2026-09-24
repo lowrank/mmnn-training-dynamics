@@ -15,7 +15,7 @@ open MeasureTheory
 noncomputable section
 
 /-- The source row projector from the actual hidden-Taylor environment. -/
-private def chordJetNormalSourceProjection (n r M : ℕ)
+def chordJetNormalSourceProjection (n r M : ℕ)
     (e : OuterWeightMatrixEnvironment n r) :
     EuclideanSpace ℝ (Fin n × Fin r) →L[ℝ] EuclideanSpace ℝ (Fin n × Fin r) :=
   actualNormalTensorProjection n r M n e
