@@ -55,6 +55,19 @@ claim that the manuscript's main theorem is formalized.
 - The environment-selected endpoint chord jet is jointly measurable in its
   exposed environment and source coordinates; its actual conditional kernel
   has a verified conditional-distribution statement.
+- The frozen Taylor rank separation `2 * (M + 3) < r` leaves at least `r/2`
+  normal dimensions. A rank-dimensional negative-Laplace theorem and its
+  calibrated half-rank corollary give the manuscript's `exp (-r/32)` Gaussian
+  lower-tail charge from an isotropic covariance certificate. This replaces
+  the five-coordinate small-ball estimate, whose polynomial charge is too
+  weak for the proposed polylogarithmic endpoint grid.
+- The squared norm of the zeroth sampled chord coefficient vector is exactly
+  the existing common-section coefficient energy; the shared initialization
+  event therefore supplies its floor at every chord. The sampled normal
+  score vector is exactly the orthogonal normal projection of the full
+  frozen score vector. On the scaled-factorial good event, the literal score
+  norm is at least the frozen score norm minus `sqrt r` times the verified
+  scalar Taylor-comparison envelope.
 
 The named Lean targets for these additions passed local targeted `lake build`
 checks without `sorry`; printed axiom audits for the new principal results
@@ -62,14 +75,18 @@ show only `propext`, `Classical.choice`, and `Quot.sound`.
 
 ## Remaining closure path
 
-1. Prove vector-valued endpoint interpolation on the compactified chord grid
-   using the width-free `C¹` bound and fixed-node normal lower margins. The
-   current `C¹` theorem is pathwise and already has the needed width scaling;
-   the fixed-node rank-dimensional small-ball bound must be attached to the
-   same environment-selected normal law.
-2. Identify the resulting frozen projected vector response with the frozen
-   candidate score, then use the actual-versus-frozen Taylor comparison.
-3. Integrate the uniform score event into the existing
+1. Specialize the verified rank-dimensional Gaussian lower tail to the
+   environment/phase-conditioned chord-node normal law. This still needs an
+   orthonormal basis of the selected normal complement and an exact
+   covariance/mean identification. Combine its `exp (-r/32)` node charge with
+   the already proved width-free `C¹` grid interpolation and shared energy
+   floor.
+2. Combine the uniform sampled-normal lower margin, orthogonal score
+   projection, and literal-versus-frozen Taylor error into one actual-score
+   event. Calibrate the energy floor, chart-Hilbert budget, mesh size, and
+   comparison envelope simultaneously at the manuscript's polylogarithmic
+   hidden-rank schedule.
+3. Integrate that uniform actual-score event into the existing
    fixed-endpoint score, post-kick, and stopped-dynamics ledgers. Audit the
    final theorem for remaining conditional hypotheses and nonstandard axioms.
 
