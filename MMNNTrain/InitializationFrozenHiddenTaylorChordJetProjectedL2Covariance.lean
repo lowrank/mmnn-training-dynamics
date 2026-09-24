@@ -282,9 +282,54 @@ theorem frozenChordJetChartSynthesis_norm_sq_le_chartEnergy
       (sq_le_sq₀ (norm_nonneg _) (Real.sqrt_nonneg _)).mpr hnorm
     _ = E := Real.sq_sqrt hE
 
+/-- The covariance operator of the actual normal-projected chart-`L²`
+Gaussian synthesis retains the `1/r` scale. -/
+theorem frozenChordJetProjectedL2CovarianceOperator_norm_le
+    {n r M : ℕ} (fixed : FixedParameters n r) (hn : 0 < n) (hr : 0 < r)
+    (hfrequency : ∀ j, |fixed.innerFrequency j| ≤ 1)
+    (e : OuterWeightMatrixEnvironment n r) (A : Fin n → Fin r → ℝ)
+    (target : ℝ → ℝ) (htarget : Continuous target) :
+    let T := (frozenChordJetChartSynthesis (M := M)
+      fixed hn hfrequency e A target htarget).comp
+        (chordJetNormalSourceProjection n r M e)
+    ‖(outerWeightVariance r : ℝ) •
+      (T.comp (ContinuousLinearMap.adjoint T))‖ ≤
+        frozenChordJetChartCoefficientEnergy (M := M) fixed e A target /
+          (3 * (r : ℝ)) := by
+  intro T
+  let S := frozenChordJetChartSynthesis (M := M)
+    fixed hn hfrequency e A target htarget
+  let P := chordJetNormalSourceProjection n r M e
+  have hP : ‖P‖ ≤ 1 :=
+    actualNormalTensorProjection_norm_le_one n r M n e
+  have hT : ‖T‖ ≤ ‖S‖ := by
+    calc
+      ‖T‖ ≤ ‖S‖ * ‖P‖ := S.opNorm_comp_le P
+      _ ≤ ‖S‖ * 1 := mul_le_mul_of_nonneg_left hP (norm_nonneg S)
+      _ = ‖S‖ := mul_one _
+  have hcomp : ‖T.comp (ContinuousLinearMap.adjoint T)‖ ≤
+      frozenChordJetChartCoefficientEnergy (M := M) fixed e A target := by
+    calc
+      ‖T.comp (ContinuousLinearMap.adjoint T)‖ ≤
+          ‖T‖ * ‖ContinuousLinearMap.adjoint T‖ := T.opNorm_comp_le _
+      _ = ‖T‖ ^ 2 := by rw [LinearIsometryEquiv.norm_map]; ring
+      _ ≤ ‖S‖ ^ 2 := (sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)).mpr hT
+      _ ≤ frozenChordJetChartCoefficientEnergy (M := M) fixed e A target :=
+        frozenChordJetChartSynthesis_norm_sq_le_chartEnergy
+          fixed hn hr hfrequency e A target htarget
+  rw [norm_smul, Real.norm_eq_abs,
+    abs_of_nonneg (NNReal.zero_le_coe : 0 ≤ (outerWeightVariance r : ℝ))]
+  calc
+    (outerWeightVariance r : ℝ) * ‖T.comp (ContinuousLinearMap.adjoint T)‖ ≤
+        (outerWeightVariance r : ℝ) *
+          frozenChordJetChartCoefficientEnergy (M := M) fixed e A target :=
+      mul_le_mul_of_nonneg_left hcomp NNReal.zero_le_coe
+    _ = _ := by rw [outerWeightVariance_coe]; ring
+
 #print axioms frozenChordJetProjectedL2CovarianceTrace_eq
 #print axioms chordJetNormalSourceProjection_eq_normalFlatMap
 #print axioms frozenChordJetProjectedL2CovarianceTrace_le_chartEnergy_div_three
+#print axioms frozenChordJetProjectedL2CovarianceOperator_norm_le
 
 end
 
