@@ -159,6 +159,12 @@ claim that the manuscript's main theorem is formalized.
   outer rows in the fixed-parameter block are set to zero. This permits the
   point test function to be selected from the exposed environment before
   outer-row resampling, but does not yet prove a determinant margin.
+- The exact frozen score now has a verified Gaussian-linear plus centered
+  Hermitian-quadratic decomposition. A five-projection small-ball theorem
+  controls the literal score under an explicit linear-covariance singular
+  margin and signed spectral budgets; its covariance matrix is identified
+  exactly as one third of the Gram of five amplitude covectors. These
+  quantitative margins are not yet proved at the required initialization rate.
 - A scalar obstruction theorem shows that the current equal Gaussian
   trainable caps cannot satisfy both the post-kick chord margin and the
   first-kick correction budget when the requested score radius is at most
@@ -187,7 +193,9 @@ show only `propext`, `Classical.choice`, and `Quot.sound`.
    which the chord divided-difference theorem does not supply. The existing
    finite-grid point-score theorem still assumes a stable exposed five-by-five
    determinant margin and a fixed-parameter conditional law; an exposed-kernel
-   identity is now available for the latter transfer. Audit the final
+   identity is now available for the latter transfer. The alternate signed
+   quadratic route isolates a linear-covariance margin and spectral budgets,
+   but does not yet discharge them. Audit the final
    theorem for remaining conditional hypotheses and nonstandard axioms.
 
 The earlier polynomial-grid union bound does not close the desired
