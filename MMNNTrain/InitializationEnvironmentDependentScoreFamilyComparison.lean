@@ -1,5 +1,6 @@
 import MMNNTrain.InitializationFrozenHiddenTaylorCandidateScoreFamilyComparison
 import MMNNTrain.InitializationFrozenHiddenTaylorCandidateScoreFamilyIntegrable
+import MMNNTrain.InitializationFrozenScaledFactorialHiddenTaylorCandidateScoreFamilyComparison
 
 /-!
 Exact-to-frozen comparison for source sections selected by the exposed
@@ -88,6 +89,41 @@ theorem abs_initializationEnvironmentDependentActualHiddenKickScoreFamily_sub_ca
     (abs_initializationActualHiddenKickScoreFamily_sub_candidateScoreFamily_le
       B A W H R V hcenter hW hR hz M target vz a hresidual hsection
       hintegrable.1 hintegrable.2 j)
+
+/-- The environment-selected literal score has the calibrated scaled-factorial
+comparison on the rescaled all-order hidden-good event. -/
+theorem abs_initializationEnvironmentDependentActualHiddenKickScoreFamily_sub_scaledFactorialCandidate_le
+    {n r q : ℕ} (B A W H R V : ℝ) {L : ℝ}
+    {z : InitializationCoordinate n r → ℝ}
+    (hL : 1 ≤ L) (hcenter : 1 ≤ ((n : ℝ) + 1) * H)
+    (hW : 0 ≤ W) (hR : 0 ≤ R)
+    (hz : z ∈ initializationFullEntryScaledFactorialCauchyHiddenGoodEvent n r B A W H L)
+    (M : ℕ) (target : ℝ → ℝ)
+    (v : OuterWeightMatrixEnvironment n r → Fin q → ℝ → ℝ) (a : Fin q → Fin r)
+    (htarget : Continuous target) (hv : ∀ e j, Continuous (v e j))
+    (hresidual : ∀ y ∈ Icc (-1 : ℝ) 1,
+      |initialResidualOffset (nonAmplitudeEnvironmentTuple n r z) target y| ≤ R)
+    (hsection : ∀ j : Fin q, ∀ y ∈ Icc (-1 : ℝ) 1,
+      |v (outerWeightMatrixEnvironmentTuple n r z) j y| ≤ V) :
+    ∀ j,
+      |initializationEnvironmentDependentActualHiddenKickScoreFamily n r q target v a z j -
+        initializationEnvironmentDependentFrozenHiddenTaylorCandidateScoreFamily
+          n r M q target v a z j| ≤
+        initializationScoreComparisonErrorOfTail
+          (∑ k, |(decodeInitialization z).2.outputAmplitude k|) W R V
+          (initializationFullEntryScaledFactorialCauchyHiddenTaylorPhaseTail n r L W H M) := by
+  let vz := v (outerWeightMatrixEnvironmentTuple n r z)
+  have hintegrable :=
+    initializationFrozenHiddenTaylorCandidateScoreFamilyComparison_integrable_of_continuous
+      z M target vz a htarget (hv (outerWeightMatrixEnvironmentTuple n r z))
+  intro j
+  simpa only [initializationEnvironmentDependentActualHiddenKickScoreFamily,
+    initializationEnvironmentDependentFrozenHiddenTaylorCandidateScoreFamily, vz] using
+    (abs_initializationActualHiddenKickScoreFamily_sub_scaledFactorialCandidateScoreFamily_le
+      B A W H R V hL hcenter hW hR hz M target vz a hresidual hsection
+      hintegrable.1 hintegrable.2 j)
+
+#print axioms abs_initializationEnvironmentDependentActualHiddenKickScoreFamily_sub_scaledFactorialCandidate_le
 
 end
 
