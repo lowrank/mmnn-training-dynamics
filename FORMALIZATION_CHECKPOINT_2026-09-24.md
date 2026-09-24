@@ -121,6 +121,11 @@ claim that the manuscript's main theorem is formalized.
   supplied matrix. Avoidance of selected chart and original-matrix grid bad
   events gives the existing flat-source good event and hence the literal
   score bound, pathwise.
+- The selected normal conditional kernel is almost surely supported on
+  matrices fixed by the normal projection. Consequently, the measurable
+  scalar chart-bad event and the direct chart-synthesis bad event have equal
+  conditional measure. Integrating its `exp(-r)` tail gives an unconditional
+  chart estimate with one exposed-budget-complement charge.
 - A scalar obstruction theorem shows that the current equal Gaussian
   trainable caps cannot satisfy both the post-kick chord margin and the
   first-kick correction budget when the requested score radius is at most
@@ -133,16 +138,11 @@ show only `propext`, `Classical.choice`, and `Quot.sound`.
 
 ## Remaining closure path
 
-1. To integrate the **chart** failure over initialization, identify the
-   measurable scalar chart energy, which uses the normal projection of its
-   supplied matrix, with the conditional tail's selected-matrix chart norm.
-   Kernel-almost-everywhere projection invariance would suffice. Joint
-   measurability, the phase-budget event, its shared-event implication, and
-   the unconditional grid bound are already proved.
-2. Combine the unconditional chart and grid bounds with the augmented shared
-   failure ledger to obtain a single uniform literal-score initialization
-   event at the scheduled positive margin.
-3. Integrate that uniform actual-score event into the existing
+1. Combine the unconditional chart and grid bounds on a common exposed phase
+   condition so the augmented shared-event complement is charged only once.
+   Then use the pathwise selected-good bridge and scheduled mesh/Taylor bounds
+   to obtain a single uniform literal-score initialization event.
+2. Integrate that uniform actual-score event into the existing
    fixed-endpoint score, post-kick, and stopped-dynamics ledgers. The post-kick
    chord adapter requires both `scoreRadius < scoreMargin` to exclude its
    score-small event and `|expansion| * scoreRadius ≥ n * H` to offset the
@@ -154,4 +154,4 @@ show only `propext`, `Classical.choice`, and `Quot.sound`.
 
 The earlier polynomial-grid union bound does not close the desired
 inverse-log score estimate. The chart-field route above is intended to avoid
-that loss; until steps 1–3 are verified, the final theorem remains open.
+that loss; until steps 1–2 are verified, the final theorem remains open.
