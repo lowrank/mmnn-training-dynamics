@@ -115,6 +115,17 @@ claim that the manuscript's main theorem is formalized.
   initialization sample satisfies it under the scheduled energy calibration.
   At each such exposed phase, the selected normal conditional kernel charges
   the chart-`L²` bad event by at most `exp(-r)`.
+- The scalar sampled-jet field is jointly measurable in exposed phase, normal
+  matrix, and chart endpoint. Its integrated chart energy is measurable and
+  equals the squared chart-synthesis norm after normal projection of the
+  supplied matrix. Avoidance of selected chart and original-matrix grid bad
+  events gives the existing flat-source good event and hence the literal
+  score bound, pathwise.
+- A scalar obstruction theorem shows that the current equal Gaussian
+  trainable caps cannot satisfy both the post-kick chord margin and the
+  first-kick correction budget when the requested score radius is at most
+  one. This is a verified incompatibility of that adapter's calibrations,
+  not a failure of the score small-ball estimate.
 
 The named Lean targets for these additions passed local targeted `lake build`
 checks without `sorry`; printed axiom audits for the new principal results
@@ -122,11 +133,12 @@ show only `propext`, `Classical.choice`, and `Quot.sound`.
 
 ## Remaining closure path
 
-1. To integrate the **chart** failure over initialization, prove joint
-   measurability of the chart `L²` norm in exposed phase and selected normal
-   matrix. The measurable phase-budget event and its implication from the
-   shared initialization event are already proved. The grid part already has
-   its unconditional bound.
+1. To integrate the **chart** failure over initialization, identify the
+   measurable scalar chart energy, which uses the normal projection of its
+   supplied matrix, with the conditional tail's selected-matrix chart norm.
+   Kernel-almost-everywhere projection invariance would suffice. Joint
+   measurability, the phase-budget event, its shared-event implication, and
+   the unconditional grid bound are already proved.
 2. Combine the unconditional chart and grid bounds with the augmented shared
    failure ledger to obtain a single uniform literal-score initialization
    event at the scheduled positive margin.
@@ -134,8 +146,10 @@ show only `propext`, `Classical.choice`, and `Quot.sound`.
    fixed-endpoint score, post-kick, and stopped-dynamics ledgers. The post-kick
    chord adapter requires both `scoreRadius < scoreMargin` to exclude its
    score-small event and `|expansion| * scoreRadius ≥ n * H` to offset the
-   full-entry error. The currently proved positive score margin alone does
-   not imply this quantitative compatibility. Audit the final theorem for
+   full-entry error. Moreover, a verified obstruction rules this requirement
+   out together with the existing first-kick correction budget for the equal
+   Gaussian caps and `scoreRadius ≤ 1`; that post-kick route needs a sharper
+   error estimate or a different calibration. Audit the final theorem for
    remaining conditional hypotheses and nonstandard axioms.
 
 The earlier polynomial-grid union bound does not close the desired
