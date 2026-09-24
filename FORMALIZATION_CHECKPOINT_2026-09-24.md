@@ -140,6 +140,10 @@ claim that the manuscript's main theorem is formalized.
   the augmented shared-event complement plus the two Gaussian charges.
   This uses a restricted conditional integration so the shared complement is
   still paid only once.
+- At the scheduled logarithmic rank and width-cutoff mesh, the exact-score
+  small event with radius `sqrt(energyFloor/100)/16` has eventual probability
+  at most `9 * logarithmicTailTolerance n D`. This is an unconditional
+  initialization tail, with only standard Lean axioms.
 - A scalar obstruction theorem shows that the current equal Gaussian
   trainable caps cannot satisfy both the post-kick chord margin and the
   first-kick correction budget when the requested score radius is at most
@@ -152,19 +156,21 @@ show only `propext`, `Classical.choice`, and `Quot.sound`.
 
 ## Remaining closure path
 
-1. Specialize the generic one-charge exact-score small-event tail to the
-   logarithmic-rank schedule and absorb the displayed terms into an explicit
-   inverse-logarithmic probability charge.
-2. Integrate that uniform actual-score event into the existing
-   fixed-endpoint score, post-kick, and stopped-dynamics ledgers. The post-kick
+1. Connect this unconditional exact-score tail to the post-kick and
+   stopped-dynamics ledgers. The existing post-kick
    chord adapter requires both `scoreRadius < scoreMargin` to exclude its
    score-small event and `|expansion| * scoreRadius ≥ n * H` to offset the
    full-entry error. Moreover, a verified obstruction rules this requirement
    out together with the existing first-kick correction budget for the equal
    Gaussian caps and `scoreRadius ≤ 1`; that post-kick route needs a sharper
-   error estimate or a different calibration. Audit the final theorem for
-   remaining conditional hypotheses and nonstandard axioms.
+   error estimate or a different calibration. A candidate replacement would
+   charge a high-probability event controlling the **exact combined post-kick
+   bias and amplitude corrections** by `1/8`. The tracked deterministic
+   component assembly can use that event, but no matching probability tail
+   has yet been proved. Audit the final theorem for remaining conditional
+   hypotheses and nonstandard axioms.
 
 The earlier polynomial-grid union bound does not close the desired
 inverse-log score estimate. The chart-field route above is intended to avoid
-that loss; until steps 1–2 are verified, the final theorem remains open.
+that loss; until the post-kick and stopped-dynamics closure is verified, the
+final theorem remains open.
