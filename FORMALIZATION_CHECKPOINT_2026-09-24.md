@@ -44,6 +44,14 @@ claim that the manuscript's main theorem is formalized.
   also proved Gaussian. The pathwise sampled field has a complete smooth jet
   and agrees almost everywhere with every coordinate of the concrete `L²`
   synthesis.
+- Summing exact squared output-slice energies yields a vector-valued
+  `C¹` bound by `9` times the full chart-Hilbert norm, **without a `sqrt r`
+  loss**. The measurable flat-Gaussian good event has complement probability
+  at most `exp(-r)` and controls the field and first derivatives pathwise.
+  The sampled field is identified with the literal environment-dependent
+  normal-response family at each chart point. Existing shared-energy caps
+  imply the chart energy budget, and a verified logarithmic calibration
+  converts `O(log log n)` Hilbert energy into the manuscript's `log n` bound.
 - The environment-selected endpoint chord jet is jointly measurable in its
   exposed environment and source coordinates; its actual conditional kernel
   has a verified conditional-distribution statement.
@@ -54,14 +62,14 @@ show only `propext`, `Classical.choice`, and `Quot.sound`.
 
 ## Remaining closure path
 
-1. Identify the sampled field's ten-component smooth `H³` norm with its
-   concrete chart-`L²` synthesis norm and combine this with the proved
-   pathwise rectangle estimate. The almost-everywhere coordinate identity
-   and the actual conditional `L²` tail are already proved.
-2. Express the resulting uniform `C¹` event in the manuscript's endpoint
-   interpolation and score formulation, preserving the environment-selected
-   conditional law and its measurable event.
-3. Integrate that uniform-field event into the existing
+1. Prove vector-valued endpoint interpolation on the compactified chord grid
+   using the width-free `C¹` bound and fixed-node normal lower margins. The
+   current `C¹` theorem is pathwise and already has the needed width scaling;
+   the fixed-node rank-dimensional small-ball bound must be attached to the
+   same environment-selected normal law.
+2. Identify the resulting frozen projected vector response with the frozen
+   candidate score, then use the actual-versus-frozen Taylor comparison.
+3. Integrate the uniform score event into the existing
    fixed-endpoint score, post-kick, and stopped-dynamics ledgers. Audit the
    final theorem for remaining conditional hypotheses and nonstandard axioms.
 
