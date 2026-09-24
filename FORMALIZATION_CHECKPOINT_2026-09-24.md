@@ -143,7 +143,12 @@ claim that the manuscript's main theorem is formalized.
 - At the scheduled logarithmic rank and width-cutoff mesh, the exact-score
   small event with radius `sqrt(energyFloor/100)/16` has eventual probability
   at most `9 * logarithmicTailTolerance n D`. This is an unconditional
-  initialization tail, with only standard Lean axioms.
+  initialization tail, with only standard Lean axioms, and it has a matching
+  real-valued probability interface.
+- On the shared full-entry event, the **exact output-bias correction** after a
+  fixed polylogarithmic first kick is eventually at most `1/16`. This uses
+  its one-step-size factor directly, avoiding the obsolete combined bound's
+  extra width factor. The exact output-amplitude correction remains separate.
 - A scalar obstruction theorem shows that the current equal Gaussian
   trainable caps cannot satisfy both the post-kick chord margin and the
   first-kick correction budget when the requested score radius is at most
@@ -165,10 +170,12 @@ show only `propext`, `Classical.choice`, and `Quot.sound`.
    Gaussian caps and `scoreRadius ≤ 1`; that post-kick route needs a sharper
    error estimate or a different calibration. A candidate replacement would
    charge a high-probability event controlling the **exact combined post-kick
-   bias and amplitude corrections** by `1/8`. The tracked deterministic
-   component assembly can use that event, but no matching probability tail
-   has yet been proved. Audit the final theorem for remaining conditional
-   hypotheses and nonstandard axioms.
+   bias and amplitude corrections** by `1/8`. The bias half is now proved;
+   the tracked mixed-kernel bound could supply the amplitude half if a
+   high-probability uniform mixed-kernel event were established. The available
+   population-decay theorem requires a uniform **point-score** lower bound,
+   which the chord divided-difference theorem does not supply. Audit the final
+   theorem for remaining conditional hypotheses and nonstandard axioms.
 
 The earlier polynomial-grid union bound does not close the desired
 inverse-log score estimate. The chart-field route above is intended to avoid
