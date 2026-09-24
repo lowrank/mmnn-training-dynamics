@@ -68,6 +68,12 @@ claim that the manuscript's main theorem is formalized.
   frozen score vector. On the scaled-factorial good event, the literal score
   norm is at least the frozen score norm minus `sqrt r` times the verified
   scalar Taylor-comparison envelope.
+- The physical output-amplitude squared energy exceeds one with probability
+  at most `exp(-n/4)`. Intersecting this cap with the shared initialization
+  band bounds the selected ten-jet chart energy by `10 * residualCap²`, with
+  no output-width factor. A conditional `exp(-r)` uniform chart-field event
+  and its logarithmic vector bound are proved under the resulting energy
+  calibration. The extra cap is charged only once in the global ledger.
 
 The named Lean targets for these additions passed local targeted `lake build`
 checks without `sorry`; printed axiom audits for the new principal results
@@ -78,7 +84,8 @@ show only `propext`, `Classical.choice`, and `Quot.sound`.
 1. Specialize the verified rank-dimensional Gaussian lower tail to the
    environment/phase-conditioned chord-node normal law. This still needs an
    orthonormal basis of the selected normal complement and an exact
-   covariance/mean identification. Combine its `exp (-r/32)` node charge with
+   covariance/mean identification. A candidate implementation is being
+   checked; it is not counted as verified here. Combine its `exp (-r/32)` node charge with
    the already proved width-free `C¹` grid interpolation and shared energy
    floor.
 2. Combine the uniform sampled-normal lower margin, orthogonal score
