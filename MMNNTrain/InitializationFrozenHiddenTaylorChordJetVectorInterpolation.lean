@@ -206,8 +206,45 @@ theorem frozenChordSampledNormalJet_vector_endpoint_grid_interpolation
     fixed hn hfrequency e A target htarget x hp₁ hp₂ hq₁ hq₂).trans
       (mul_le_mul_of_nonneg_left hdist (by positivity))
 
+/-- Fixed-grid Euclidean normal margins extend to all compactified chords
+under the width-free sampled-jet mesh error. -/
+theorem frozenChordSampledNormalJet_vector_uniformLower_of_grid
+    {n r M N : ℕ} (fixed : FixedParameters n r) (hn : 0 < n) (hN : 0 < N)
+    (hfrequency : ∀ j, |fixed.innerFrequency j| ≤ 1)
+    (e : OuterWeightMatrixEnvironment n r) (A : Fin n → Fin r → ℝ)
+    (target : ℝ → ℝ) (htarget : Continuous target)
+    (x : EuclideanSpace ℝ (Fin n × Fin r))
+    {lower margin : ℝ}
+    (hgrid : ∀ q ∈ compactifiedChordEndpointGrid N,
+      lower ≤ ‖(WithLp.toLp 2 (fun i : Fin r ↦
+        frozenChordSampledNormalJet (M := M) fixed e A target x i 0 q) :
+        EuclideanSpace ℝ (Fin r))‖)
+    (hmesh : 9 * ‖frozenChordJetChartSynthesis (M := M)
+      fixed hn hfrequency e A target htarget
+        (chordJetNormalSourceProjection n r M e x)‖ * (4 / N) ≤ lower - margin)
+    {p : ℝ × ℝ} (hp₁ : p.1 ∈ Icc (-1 : ℝ) 1)
+    (hp₂ : p.2 ∈ Icc (-1 : ℝ) 1) :
+    margin ≤ ‖(WithLp.toLp 2 (fun i : Fin r ↦
+      frozenChordSampledNormalJet (M := M) fixed e A target x i 0 p) :
+      EuclideanSpace ℝ (Fin r))‖ := by
+  obtain ⟨q, hq, _hq₁, _hq₂, hclose⟩ :=
+    frozenChordSampledNormalJet_vector_endpoint_grid_interpolation
+      fixed hn hN hfrequency e A target htarget x hp₁ hp₂
+  let F (s : ℝ × ℝ) : EuclideanSpace ℝ (Fin r) :=
+    WithLp.toLp 2 (fun i : Fin r ↦
+      frozenChordSampledNormalJet (M := M) fixed e A target x i 0 s)
+  have htriangle : ‖F q‖ ≤ ‖F p‖ + ‖F p - F q‖ := by
+    calc
+      ‖F q‖ = ‖F p + (F q - F p)‖ := by congr 1; abel
+      _ ≤ ‖F p‖ + ‖F q - F p‖ := norm_add_le _ _
+      _ = ‖F p‖ + ‖F p - F q‖ := by rw [norm_sub_rev]
+  change ‖F p - F q‖ ≤ _ at hclose
+  change margin ≤ ‖F p‖
+  linarith [hgrid q hq]
+
 #print axioms frozenChordSampledNormalJet_vector_endpoint_lipschitz
 #print axioms frozenChordSampledNormalJet_vector_endpoint_grid_interpolation
+#print axioms frozenChordSampledNormalJet_vector_uniformLower_of_grid
 
 end
 
