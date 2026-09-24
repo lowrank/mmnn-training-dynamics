@@ -167,9 +167,28 @@ theorem actualFrozenChordJetChartL2ConditionalLaw_norm_sq_tail
   exact measureReal_frozenChordJetProjectedL2_flatSource_norm_sq_tail
     fixed hn hr hfrequency e A target htarget hK henergy
 
+/-- The same conditional chart tail follows directly from the available
+output-amplitude times residual-energy budget. -/
+theorem actualFrozenChordJetChartL2ConditionalLaw_norm_sq_tail_of_budget
+    {n r M : ℕ} (fixed : FixedParameters n r) (hn : 0 < n) (hr : 0 < r)
+    (hfrequency : ∀ j, |fixed.innerFrequency j| ≤ 1)
+    (e : OuterWeightMatrixEnvironment n r) (A : Fin n → Fin r → ℝ)
+    (target : ℝ → ℝ) (htarget : Continuous target)
+    {K : ℝ} (hK : 0 < K)
+    (hbudget : frozenChordJetChartCoefficientBudget (M := M)
+      e A target htarget ≤ 3 * K) :
+    (actualFrozenChordJetChartL2ConditionalLaw
+      (M := M) fixed hn hfrequency e A target htarget).real
+        {x | 6 * K ≤ ‖x‖ ^ 2} ≤ Real.exp (-(r : ℝ)) := by
+  apply actualFrozenChordJetChartL2ConditionalLaw_norm_sq_tail
+    fixed hn hr hfrequency e A target htarget hK
+  exact (integral_frozenHiddenTaylorChordJetCoefficient_energy_le_of_frequency
+    fixed hn hfrequency e A target htarget).trans hbudget
+
 #print axioms actualFrozenChordJetChartL2ConditionalLaw_eq_flatGaussian_map
 #print axioms actualFrozenChordJetChartL2ConditionalLaw_hasGaussianLaw
 #print axioms actualFrozenChordJetChartL2ConditionalLaw_norm_sq_tail
+#print axioms actualFrozenChordJetChartL2ConditionalLaw_norm_sq_tail_of_budget
 
 end
 
