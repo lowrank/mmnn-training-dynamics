@@ -429,6 +429,14 @@ claim that the manuscript's main theorem is formalized.
   axioms and no `sorry`. This removes the full-width amplitude radius from
   this source-tail step, but scalar polylog calibration, positive-cutoff
   covariance control, and old--new renewal remain open.
+- The same module now exports a fully explicit high-source radius:
+  `sqrt(1+r W²)` times the square root of the rank-`(r+1)(M+1)` Gaussian
+  threshold, plus one unit of strict slack. For every `0 < delta ≤ 1`, its
+  literal high-source event has probability at most the full-entry Gaussian
+  budget plus `delta`, with no remaining radius-fitting premise. The edited
+  target and standard-axiom audit pass under Lean 4.34rc2. The later proof
+  still must show this explicit radius meets the chosen polylogarithmic
+  chord/covariance schedule; the theorem does not supply renewal suppression.
 
 The named Lean targets for these additions passed local targeted `lake build`
 checks without `sorry`; printed axiom audits for the new principal results

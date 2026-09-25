@@ -95,6 +95,57 @@ theorem measure_initializationActualStrictHighSourceTailEvent_le_finiteRankBudge
 
 #print axioms measure_initializationActualStrictHighSourceTailEvent_le_finiteRankBudget
 
+/-- Explicit finite-rank Gaussian radius for a failure allocation `delta`. -/
+noncomputable def initializationStrictHighFiniteRankGaussianAmplitudeRadius
+    (r M : ℕ) (delta : ℝ) : ℝ :=
+  Real.sqrt ((4 * (((r + 1) * (M + 1) : ℕ) : ℝ) / 3) *
+    (Real.log delta⁻¹ + 1 / 2))
+
+/-- The high-source radius obtained by applying the full-entry source-map
+factor to the finite-rank amplitude radius, with one unit of strict slack. -/
+noncomputable def initializationStrictHighFiniteRankGaussianSourceRadius
+    (r M : ℕ) (W delta : ℝ) : ℝ :=
+  Real.sqrt (1 + (r : ℝ) * W ^ 2) *
+    initializationStrictHighFiniteRankGaussianAmplitudeRadius r M delta + 1
+
+/-- The fully explicit high-source tail needs only positive full-entry caps
+and a failure allocation `delta ≤ 1`; no radius-fitting hypotheses remain. -/
+theorem measure_initializationActualStrictHighSourceTailEvent_le_explicitFiniteRankBudget
+    {n r M : ℕ} (hn : n ≠ 0) (tau : ℝ)
+    (B A W H : ℝ) (hB : 0 ≤ B) (hA : 0 ≤ A) (hW : 0 ≤ W) (hH : 0 ≤ H)
+    {delta : ℝ} (hdelta : 0 < delta) (hdeltaOne : delta ≤ 1) :
+    (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+      (initializationActualStrictHighSourceTailEvent n r M tau
+        (initializationStrictHighFiniteRankGaussianSourceRadius r M W delta)) ≤
+      ENNReal.ofReal (fullEntryGaussianFailureBudget n r B A W H) +
+        ENNReal.ofReal delta := by
+  let q : ℝ := (4 * (((r + 1) * (M + 1) : ℕ) : ℝ) / 3) *
+    (Real.log delta⁻¹ + 1 / 2)
+  have hinv : (1 : ℝ) ≤ delta⁻¹ := (one_le_inv₀ hdelta).2 hdeltaOne
+  have hlog : 0 ≤ Real.log delta⁻¹ := Real.log_nonneg hinv
+  have hq : 0 ≤ q := by
+    dsimp only [q]
+    positivity
+  have hR : 0 ≤ initializationStrictHighFiniteRankGaussianAmplitudeRadius r M delta := by
+    unfold initializationStrictHighFiniteRankGaussianAmplitudeRadius
+    exact Real.sqrt_nonneg _
+  have hgaussian : q ≤
+      (initializationStrictHighFiniteRankGaussianAmplitudeRadius r M delta) ^ 2 := by
+    unfold initializationStrictHighFiniteRankGaussianAmplitudeRadius
+    exact (Real.sq_sqrt hq).ge
+  have hscale : Real.sqrt (1 + (r : ℝ) * W ^ 2) *
+      initializationStrictHighFiniteRankGaussianAmplitudeRadius r M delta <
+        initializationStrictHighFiniteRankGaussianSourceRadius r M W delta := by
+    unfold initializationStrictHighFiniteRankGaussianSourceRadius
+    linarith
+  exact measure_initializationActualStrictHighSourceTailEvent_le_finiteRankBudget
+    hn tau B A W H
+    (initializationStrictHighFiniteRankGaussianAmplitudeRadius r M delta)
+    (initializationStrictHighFiniteRankGaussianSourceRadius r M W delta)
+    hB hA hW hH hR hdelta hgaussian hscale
+
+#print axioms measure_initializationActualStrictHighSourceTailEvent_le_explicitFiniteRankBudget
+
 end
 
 end MMNNTrain
