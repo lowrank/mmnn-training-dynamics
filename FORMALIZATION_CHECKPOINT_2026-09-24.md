@@ -220,6 +220,14 @@ claim that the manuscript's main theorem is formalized.
   finite quadratic-form/integral identity is factored out for reuse. A
   concrete witness and a uniform quantitative margin across likely common
   environments remain to be proved.
+- Fixed-fiber point-score coefficients, their finite linearization, and the
+  untruncated row-Gram determinant are continuous in the complete outer rows.
+  Truncation agrees with that Gram whenever every row survives the weight cap.
+  The exact product row law supports every array with phases in the interior
+  of their uniform laws, so one such strictly retained nonsingular array
+  implies a positive determinant of the exact truncated fiber mean. Producing
+  that array for the selected point kernel, and making the determinant floor
+  uniform on a high-probability environment event, remain open.
 - The exact frozen score now has a verified Gaussian-linear plus centered
   Hermitian-quadratic decomposition. A five-projection small-ball theorem
   controls the literal score under an explicit linear-covariance singular
