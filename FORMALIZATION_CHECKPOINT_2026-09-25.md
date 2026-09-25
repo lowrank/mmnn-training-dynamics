@@ -71,3 +71,16 @@ their named `:olean` build under Lean 4.34.0-rc2, with only standard axioms
 and no `sorry`. The zero-cutoff split still needs its conditional Gaussian
 middle-field tail and common calibrated event/probability ledger before the
 first-kick or end-to-end theorem is obtained.
+
+`InitializationZeroCutoffNullFieldProbability.lean` and
+`InitializationZeroCutoffSmallFieldProbability.lean` specialize the existing
+calibrated Gaussian and deterministic cutoff-band ledgers to lower cutoff
+zero. On the same logarithmic-rank schedule, the literal Gaussian-null field
+above `n^(-1/100)` and the literal small field above
+`20*n^(-1/400)` each have an inverse-log failure bound. The null theorem
+retains the explicit strict-reference condition already required by its
+conditional-kernel proof; the small theorem is unconditional. Both new files
+pass direct Lean checking and named `:olean` builds on Lean 4.34.0-rc2, with
+only standard axioms and no `sorry`. The actual-map summand still needs its
+event probability and scalar-rate calibration, followed by the joint
+three-way first-kick ledger.
