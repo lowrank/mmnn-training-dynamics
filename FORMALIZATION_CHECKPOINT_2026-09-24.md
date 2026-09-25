@@ -301,7 +301,16 @@ claim that the manuscript's main theorem is formalized.
   the score theorem. The **entire disk-localized strict covariance good
   event** now has an unconditional failure bound of ten
   `logarithmicTailTolerance n D`; its Lean theorem has only standard axioms.
-  Turning that event into the final stopped-dynamics conclusion remains open.
+  This is a probability theorem, not yet the covariance `1/64` certificate.
+- `InitializationStrictLocalizedCovarianceScheduleAccuracyObstruction.lean`
+  proves why the latter does not follow from the same coarse analytic-net
+  schedule: its accuracy parameter is `1`, and the operator error is at least
+  its accuracy parameter. Hence the required `operatorError ≤ 1/128` is
+  impossible there. A fine-accuracy analytic-net schedule must replace the
+  coarse one before the covariance/parametrix transfer; the existing mixed
+  diagonal schedule proves a fine error bound for a different cap/grid and
+  needs alignment with the disk-localized event. The stopped-dynamics
+  conclusion remains open.
 
 The named Lean targets for these additions passed local targeted `lake build`
 checks without `sorry`; printed axiom audits for the new principal results
@@ -309,8 +318,9 @@ show only `propext`, `Classical.choice`, and `Quot.sound`.
 
 ## Remaining closure path
 
-1. Carry the now-unconditional disk-localized strict covariance event into
-   the stopped-dynamics ledger. The coarse chord adapter
+1. Replace the coarse analytic-net schedule in the now-unconditional
+   disk-localized event with a fine-accuracy schedule and carry the resulting
+   covariance certificate into the stopped-dynamics ledger. The coarse chord adapter
    still needs `|expansion| * scoreRadius ≥ n * H` to offset its full-entry
    error. The direct post-entry energy certificate already avoids the
    incompatible separate first-kick correction budget; extending the
@@ -319,9 +329,10 @@ show only `propext`, `Classical.choice`, and `Quot.sound`.
    estimate or different calibration remains necessary for that adapter. The
    initial-hidden-disk strict-projection schedule is the available sharper
    chord route. Its exact-score tail and full scheduled event probability
-   are now unconditional. The existing deterministic good-event-to-covariance-
-   shell theorem still needs to be used with the scheduled scalar margins in
-   the final dynamics integration. The direct-energy
+   are now unconditional, but its analytic-net operator error is provably too
+   large at the current accuracy `1`. The existing deterministic
+   good-event-to-covariance-shell theorem still needs a fine net satisfying
+   its `1/128` error premise. The direct-energy
    certificate also leaves its explicit transport, parametrix, horizon,
    curvature, and PL-scale inequalities to be discharged.
    Population decay separately requires a uniform **point-score** lower bound,
