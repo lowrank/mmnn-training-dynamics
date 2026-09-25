@@ -97,3 +97,14 @@ on 4.34.0-rc2 with standard axioms and no `sorry`. The remaining task is to
 charge those four good-event failures and prove this scalar radius is below
 the first-kick target at the canonical schedule; no probability tail for the
 actual-map field is claimed yet.
+
+`InitializationZeroCutoffActualMapPowerRadius.lean` closes the scalar part of
+that map bound: if the ambient compression remainder is at most `n^(-20)`,
+the full amplitude at most `n`, and both the row/kick product and the combined
+source/residual factor at most `n^4`, then the literal correlated actual-map
+field is at most `n^(-9)` for `n >= 2`. This deliberately coarse estimate
+matches the existing cubic full-Hilbert-source tail and avoids another sharp
+Gaussian calculation. Both declarations pass direct Lean checking and the
+named `:olean` build with only standard axioms and no `sorry`. The coarse
+good-event caps and their joint failure probability remain to be proved at
+the canonical schedule.
