@@ -141,3 +141,16 @@ discharged, not hypotheses. Direct source checking and the named `:olean`
 target pass on Lean 4.34.0-rc2 with standard axioms and no `sorry`. The
 remaining map-tail work is to calibrate the full-entry charge at the disk
 outer threshold and absorb all four charges into the inverse-log budget.
+
+The actual-map probability gap is now closed in
+`InitializationZeroCutoffActualMapCanonicalTail.lean`. The disk outer cutoff
+dominates the full-entry shared outer quantile, so full entry costs at most
+`q`; the calibrated radius-seven disk event costs `q/2`; the cubic full-source
+tail costs `q + n^(-2)`; and the standardized amplitude norm above the width
+costs `exp(-n/4)`. The scalar absorption lemma bounds their sum by
+`logarithmicTailTolerance n (D+4)` eventually. The literal correlated
+actual-map field above `n^(-9)` therefore has that inverse-log tail at the
+canonical rank, mesh, degree, and kick schedule. The final target and the
+three-way first-kick assembly are not claimed by this result. The relevant
+new files all pass direct Lean checking and the final named `:olean` build on
+Lean 4.34.0-rc2, with no `sorry` and only standard axioms.
