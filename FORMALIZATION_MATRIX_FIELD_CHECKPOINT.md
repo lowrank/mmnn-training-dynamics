@@ -47,3 +47,17 @@ manuscript's row-covariance quadratic bound. This target passes the same local
 gate, but the row-covariance premise has not yet been replaced by a concrete
 good-environment event, and neither the vector-field finite union nor the
 uniform hidden-ball tail is yet assembled.
+
+## Uniform matrix-field probability assembly
+
+`InitializationPostKickMatrixFieldScheduledUniformTail` now combines the
+literal outer-row fourth-moment event, the standardized-amplitude shell,
+the positive-variance finite-grid Gaussian union, and the deterministic
+off-grid transfer. At `r = ceil((log n)^R)` with `R ≥ 2`, it proves eventually
+that the probability of a matrix-field cap failure anywhere in the hidden
+ball of radius `2n^5` is at most `6 (log n)^(-D)`. The hidden site may depend
+on the initialized sample. The named Lean 4.34.0-rc2 target passes with no
+`sorryAx` and only the standard axioms. This closes the probability side of
+the **second** initialized field at the explicit threshold
+`sqrt((4/3)(D+16) log n / r) + 1/n`; it does not yet prove the first-field
+supremum or the final network-training theorem.
