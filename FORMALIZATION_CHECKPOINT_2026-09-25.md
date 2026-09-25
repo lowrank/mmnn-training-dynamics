@@ -433,3 +433,28 @@ transport, and integrates the resulting hidden feature motion over source
 cap along each adaptive segment**; fixed-site Gaussian control is not a
 substitute for that missing uniform event. The chain has been detached from
 the preexisting untracked Gaussian-tail work and its named target passes.
+
+`PositiveRidgeMovingCoercivity.lean` proves a generic rational-filter
+replacement for the manuscript's hard high spectral projection: if the
+entry low-filter residual is at most one eighth of the current residual
+and the moving operator differs by at most one eighth of the entry ridge,
+the moving quadratic form is at least half the ridge times residual norm
+squared. `PositiveRidgeActualMovingPL.lean` identifies that quadratic form
+with the literal four-block population-gradient norm and uses the
+loss-above-threshold condition to turn an absolute `sqrt(eps)/8` filter
+allowance into the required relative allowance. This proves the actual
+deterministic capture-or-PL implication **conditional only on its displayed
+low-filter and moving-kernel bounds**, not their probability or trajectory
+estimates. Both named targets pass with standard axioms.
+
+`SimultaneousStepNetworkTaylorTrackedBallCap.lean` reconstructs the concrete
+row-energy/output-amplitude segment Hessian cap using only Git-tracked
+lower-level envelopes. `ActualFixedFilterStoppedBallPrefix.lean` now consumes
+that tracked cap in the actual fixed-filter recurrence; unlike the earlier
+local variant, this pair has clean-checkout-safe imports. The stopped-ball
+membership and margin premises remain explicit. `ActualFixedFilterDescentTaylorBudget.lean`
+also consumes the proved half-descent telescoping lemma of `ScheduledMMNNRun`
+to bound the quadratic Taylor forcing by `2 Hf etaInfinity E`, leaving the
+moving-kernel term visible. Their named targets pass locally with standard
+axioms. The older `SimultaneousStepNetworkTaylorStoppedBallCap.lean` remains
+untracked because it imports an untracked regularity chain and is not used.
