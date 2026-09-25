@@ -206,6 +206,13 @@ claim that the manuscript's main theorem is formalized.
   is charged by the existing Gaussian output-bias tail. The resulting bound
   has no abstract stable-margin premise: its sole unestimated probability is
   the complement of the actual selected-mean determinant event.
+- The retained point-score row sum is now identified exactly as the Gram of
+  the linearization with bad complete outer rows masked. Its exact truncated
+  fiber mean is positive semidefinite and has nonnegative determinant, with
+  integrability supplied by the previously proved entry envelope. A positive
+  quantitative determinant floor still requires strict nondegeneracy; the
+  untruncated comparison would additionally require a suitable row-moment
+  estimate and has not been asserted.
 - The exact frozen score now has a verified Gaussian-linear plus centered
   Hermitian-quadratic decomposition. A five-projection small-ball theorem
   controls the literal score under an explicit linear-covariance singular
