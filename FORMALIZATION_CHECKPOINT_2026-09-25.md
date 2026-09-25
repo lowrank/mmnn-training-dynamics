@@ -609,3 +609,28 @@ uniform event over the adaptive hidden-value ball: a conditional-law or
 equivalent independent-block transfer, a finite site-direction net, and
 an off-net modulus remain required before the initialized-field input of
 the hidden-response bridge is discharged.
+
+`InitializationOuterRowAllUnitFourthScalarCalibration.lean` now splits any
+failure allowance `0 < δ ≤ 1` equally between the row-energy and finite-net
+charges and proves the all-unit fourth event at its explicit truncation and
+Hoeffding thresholds. It also specializes to inverse-logarithmic failure
+`δ = (log n)^(-D)`. The edited named target passes with standard axioms. Its exact
+finite-width formula is formalized, while the asymptotic comparison of the
+threshold with `n/r²` on the logarithmic-rank schedule is not yet a Lean
+theorem.
+
+`InitializationPostKickMatrixFieldOffNetModulus.lean` supplies a deterministic
+joint site/direction modulus under unit outer-row energy and an amplitude
+energy cap. Its named target passes with no `sorry` and tracked imports.
+It is a tool for a later site-direction net, not itself a uniform Gaussian
+event.
+
+`InitializationPostKickMatrixFieldRandomEnvironmentTail.lean` uses the
+tracked amplitude/non-amplitude independence and conditional-distribution
+machinery to lift the fixed-site Gaussian field tail to **random outer rows
+and phases** at a deterministic hidden site and direction. The probability
+charge is the complement of a measurable environment variance-good event
+plus the explicit frozen Gaussian exponent. Its named target passes with
+standard axioms. This removes the fixed-environment restriction at one site;
+it does not yet prove the chart-wide initialized-field event or permit an
+adaptive site without the net and modulus step.
