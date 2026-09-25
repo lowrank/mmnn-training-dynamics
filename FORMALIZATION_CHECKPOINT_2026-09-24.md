@@ -174,6 +174,14 @@ claim that the manuscript's main theorem is formalized.
   countable dense subset of `[-1,1]` detects the lower bound because each
   sample's score energy is continuous. Its intersection with the mixed-net
   event is measurable too. The probability of this score event is still open.
+- The five-point linearization row Gram for the **sample-selected** inner
+  kernel is measurable and has the exact common-environment conditional law
+  of complete independent outer rows. Reassembly identifies it with the
+  existing row factorization at the exposed kernel. The existing Hoeffding
+  estimate therefore gives an explicit determinant lower-tail bound for the
+  literal random-fixed Gram under a stable truncated-fiber determinant floor
+  on a measurable environment event. That floor and its complement rate are
+  not yet proved.
 - The exact frozen score now has a verified Gaussian-linear plus centered
   Hermitian-quadratic decomposition. A five-projection small-ball theorem
   controls the literal score under an explicit linear-covariance singular
@@ -211,9 +219,10 @@ show only `propext`, `Classical.choice`, and `Quot.sound`.
    which the chord divided-difference theorem does not supply. The existing
    finite-grid point-score theorem still assumes a stable exposed five-by-five
    determinant margin and a fixed-parameter conditional law; an exposed-kernel
-   identity and literal-score measurability, including the interval-uniform
-   event, are now available for the latter transfer. The alternate signed
-   quadratic route discharges its spectral
+   identity, literal-score measurability, and the sample-selected row-Gram
+   conditional tail now handle that transfer. The stable truncated-fiber
+   determinant floor remains open. The alternate signed quadratic route
+   discharges its spectral
    budgets on an exposed event, but
    still needs a lower linear-covariance margin. Audit the final
    theorem for remaining conditional hypotheses and nonstandard axioms.
