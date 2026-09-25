@@ -595,3 +595,17 @@ explicit failure charges. Its named target also passes with standard axioms.
 Numerical calibration of the threshold and its use in the shared post-kick
 event remain open; this event alone does not supply the initialized-amplitude
 Gaussian matrix-field cap.
+
+`InitializationOuterRowFourthPostKickMatrixBridge.lean` converts the
+uniform fourth-moment good event into the exact homogeneous `hfourth`
+premise of the post-kick adaptive-amplitude matrix-field cap, with its
+explicit failure bound and scale. `InitializationPostKickMatrixFieldFixedSiteGaussianTail.lean`
+independently proves the two-sided Gaussian tail for the **initialized**
+amplitude matrix field at one deterministic site and direction, with an
+exact variance proxy bounded by the directional outer-row fourth moment.
+Both named targets pass with standard axioms and have clean-checkout-safe
+imports. The latter does not condition on random outer rows or provide a
+uniform event over the adaptive hidden-value ball: a conditional-law or
+equivalent independent-block transfer, a finite site-direction net, and
+an off-net modulus remain required before the initialized-field input of
+the hidden-response bridge is discharged.
