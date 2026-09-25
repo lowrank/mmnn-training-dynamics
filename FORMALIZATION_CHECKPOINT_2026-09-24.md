@@ -655,3 +655,12 @@ The remaining analytic work is to bound the squared-column Hilbert--Schmidt
 event's failure probability at this rank-sized radius, control the small and
 negligible summands of the three-way split, and fit all three charges into
 the actual-field and stopped-dynamics ledger. The full theorem is still open.
+
+`InitializationAdaptiveCutoffBandFiniteRankInitialBoundsTail.lean` now inserts
+the rank-sized lower-cutoff radius into the full three-condition exposure
+ledger. Its lower-amplitude charge is exactly the allocated `delta`, plus the
+existing literal strict-high source and output-bias tails for the other two
+conditions. This named target builds under Lean 4.34.0-rc2 with no `sorry`
+and only standard axioms. The next quantitative step is to use these exposed
+conditions, together with the full-hidden Cauchy certificate, to control the
+squared-column Hilbert--Schmidt event at the rank-sized radius.
