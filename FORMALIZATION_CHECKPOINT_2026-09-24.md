@@ -352,6 +352,14 @@ claim that the manuscript's main theorem is formalized.
   at most `logarithmicTailTolerance n D`. This removes the zero-cutoff
   restriction for the complement-tail estimate itself, with standard axioms
   and targeted verification only.
+- `InitializationPostKickPopulationGaussianLocalizedSchurRate.lean` removes
+  the fixed `1/64` loss from the deterministic Schur step. For any `κ > 0`,
+  a chord floor satisfying `6144πr ≤ lower * κ²` and empirical operator
+  error at most `κ/128` give strict-reference covariance at most `κ/64`,
+  uniformly on the localized exposed-pair shell. This is the precise
+  shrinking-covariance interface needed by Gaussian quadratic concentration;
+  the theorem is verified with standard axioms. The existing fine schedule
+  has not yet been recalibrated to meet these width-dependent premises.
 
 The named Lean targets for these additions passed local targeted `lake build`
 checks without `sorry`; printed axiom audits for the new principal results
@@ -369,9 +377,10 @@ show only `propext`, `Classical.choice`, and `Quot.sound`.
    existing strict-high norm bound divides a full-source radius by `tau`,
    so the new small cutoff alone does not meet the field component budget.
    A sharper high-field estimate or a different split, plus covariance radius
-   tending to zero (with matching fine-net accuracy and stronger chord
-   floor), remains necessary for the manuscript inverse-logarithmic entry
-   probability. The coarse chord adapter
+   tending to zero remains necessary for the manuscript inverse-logarithmic
+   entry probability. The scaled Schur interface now specifies the exact
+   matching fine-net accuracy and stronger chord-floor inequalities to prove.
+   The coarse chord adapter
    still needs `|expansion| * scoreRadius ≥ n * H` to offset its full-entry
    error. The direct post-entry energy certificate already avoids the
    incompatible separate first-kick correction budget; extending the
