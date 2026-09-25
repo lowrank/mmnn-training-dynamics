@@ -328,3 +328,26 @@ Lean 4.34rc2; direct axiom checks for the new endpoint theorems show only
 `sorry` or custom axiom. This closes the amplitude-motion component, **not**
 the still-open target-ridge, residual-alignment, or final stopped-dynamics
 assembly. The project-level 94% proof-volume estimate is unchanged.
+
+`InitializationOuterWeightSelfBoundEventMeasurable.lean` identifies the new
+uniform projected-row bad event with the already measurable strict-energy
+event at zero row charge. It transfers the same one-net failure budget to
+the exposed non-amplitude environment, where the exact-score spectral
+small-ball analysis can consume it. The edited named `:olean` target passes;
+both endpoint axiom audits show only standard axioms.
+
+`InitializationPostKickSafeRidgeSharpStoppedBallPL.lean` inserts the actual
+analytic-curve-net target ridge into the new sharp amplitude-motion handoff.
+It yields a concrete post-first-kick stopped-ball PL field with the manuscript
+`4 sqrt(n/r) rho` charge, while keeping the analytic-net/parametrix budget
+and **uniform relative-residual alignment** explicit. The named target passes
+locally with no `sorry` or custom axiom; it is not a probabilistic endgame.
+
+`FixedEntryFilterResidualRecursion.lean` starts the manuscript's alternative
+to ballwise relative-residual transport. It proves the exact fixed-filter
+one-step identity, finite-prefix forcing sum, and `2 ||K_m-K_1|| ||e_m||`
+commutator bound for a generic real normed space. The actual `L²` residual
+update, its nonlinear Taylor remainder, and the fixed entry filter's
+spectral/coercivity properties are still separate. The edited named `:olean`
+target passes with no `sorry` and only standard axioms. No theorem about
+the final simultaneous trajectory is claimed by this recurrence alone.
