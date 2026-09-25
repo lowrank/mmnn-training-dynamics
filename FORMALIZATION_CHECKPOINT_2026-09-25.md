@@ -154,3 +154,17 @@ canonical rank, mesh, degree, and kick schedule. The final target and the
 three-way first-kick assembly are not claimed by this result. The relevant
 new files all pass direct Lean checking and the final named `:olean` build on
 Lean 4.34.0-rc2, with no `sorry` and only standard axioms.
+
+`InitializationZeroCutoffStrictComplementThreeWayUnion.lean` now transfers
+the exact strict-complement identity at lower cutoff zero to the three
+literal small/null/actual-map tail events. The canonical assembly in
+`InitializationZeroCutoffStrictComplementCanonicalTail.lean` proves that,
+**conditional on the explicitly supplied strict-reference condition and its
+reference-feature-map equality**, the complete strict-complement field above
+`22*n^(-1/400)` has real-measure failure at most
+`3*logarithmicTailTolerance n D` eventually. The separate radius lemma absorbs
+the faster null and ninth-power actual-map radii into the small-field scale.
+Both new modules pass direct Lean checking and the final named `:olean` build
+on Lean 4.34.0-rc2 with no `sorry` and only standard axioms. No existence of
+the strict-reference condition, unconditional first-kick statement, or
+stopped-dynamics assembly is claimed here.
