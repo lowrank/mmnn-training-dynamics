@@ -19,11 +19,11 @@ listed statement has an unconditional Lean proof.
 | `lem: S op` | Uniform synthesis bounds | Gaussian row and operator ingredients exist; final event splice needs audit. |
 | `lem: net` | Uniform initialized Gaussian fields | `Paper/UniformInitializedGaussianFields` transfers the proved whole-ball common event to every curve in `𝔠_an(4)`; the exact paper constants and adaptive `A₁` use remain to be joined. |
 | `lem: initial residual` | Initialized residual cap | Existing full-entry bounds; source-to-theorem audit pending. |
-| `lem: readable shell renewal` | Uniform first-kick renewal | Scheduled uniform literal point-score lower tail remains open. |
+| `lem: readable shell renewal` | Uniform first-kick renewal | Scheduled uniform literal point-score lower tail remains open; the uniform chord-score tail does not imply a point-value bound. |
 | `lem: T A_1` | Regular entry amplitude | Initialized field caps exist; adaptive `A₁` transfer is not yet a final paper-statement theorem. |
 | `prop: entry package` | First-update geometry, `E ≤ 2`, low residual | Conditional normalized-target energy theorem exists; mixed point-score tail, `1/16` correction, and shrinking low-filter residual remain. |
 | `prop: kernel perturbation` | Spatial tangent-kernel motion | Transport ingredients exist; manuscript-scale joined bound needs audit. |
-| `prop: regularity ball` | Jacobian and Hessian on one ball | Current coarse Jacobian cap is too large at the selected inverse-width step; sharp field-based bound needed. |
+| `prop: regularity ball` | Jacobian and Hessian on one ball | `Paper/RegularityBall` proves a sharp field-based Jacobian component. Hidden-site/amplitude caps, Hessian control, and scheduled event integration remain. |
 | `thm: post entry closure` | Capture under radius-dependent tests | Generic stopped-region/candidate-segment closure exists; concrete tests remain. |
 | `lem: final scalar check` | Compatible exponent choices | Several scalar comparisons exist, but no single unconditional closure of all tests. |
 | `thm: scalar capture` | Capture after exponent selection | Conditional selected-horizon adapters exist; depends on entry and regularity closure. |
@@ -37,6 +37,13 @@ The entry and covariance sequence is `lem: surrogate five nondegeneracy`,
 `lem: exact kick lower`, `lem: exact kick upper`,
 `lem: deterministic tube renewal`, `lem: entry split`,
 `prop: readable adaptive field`, and `lem: sharp entry energy`.
+For `lem: surrogate five nondegeneracy`, a deterministic reference five-test
+margin exists, but its uniform high-probability transfer to the random
+compressed-phase **point** field is not proved. In particular, the adapted
+analysis map still needs a positive fifth-singular-value floor for the actual
+point section `y ↦ innerKernel fixed x y`, uniformly over `x ∈ [-1,1]`.
+That covariance margin is the principal input missing before a one-dimensional
+point-score small-ball net can close shell renewal.
 
 The auxiliary library statements are `lem: response transport`,
 `lem: operator facts`, `lem: gaussian quadratic concentration`,
