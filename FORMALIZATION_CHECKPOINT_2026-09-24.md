@@ -253,13 +253,14 @@ claim that the manuscript's main theorem is formalized.
   proving a high-probability **uniform-in-point quantitative** determinant
   floor still requires further analytic work, and the pairing may vanish at
   some points even when the full score remains nondegenerate.
-- The sampled frozen normal chord field now has a pathwise endpoint modulus:
-  one projected chart-Hilbert norm bounds its change by nine times the sum
-  of the two endpoint displacements. This follows from the verified uniform
-  `C¹` chart bound and the one-dimensional mean-value theorem. It supplies
-  the deterministic interpolation step for the simultaneous-field route;
-  the required shared chart-norm tail and node lower-tail calibration still
-  need to be combined, so it is not yet a uniform exact-score theorem.
+- Repository audit found that the stronger width-free **vector** endpoint
+  modulus, grid interpolation, shared chart tail, node lower tail, and
+  unconditional scheduled compactified exact-score small-event bound are
+  already formalized in the chord-jet chain. The newly added scalar modulus
+  duplicated that vector result and has been removed to keep the proof
+  economical. The scheduled exact-score theorem gives a nine-tolerance
+  inverse-log bound, but does not by itself close post-kick entry energy or
+  the stopped-dynamics hypotheses.
 - The exact frozen score now has a verified Gaussian-linear plus centered
   Hermitian-quadratic decomposition. A five-projection small-ball theorem
   controls the literal score under an explicit linear-covariance singular
@@ -273,6 +274,12 @@ claim that the manuscript's main theorem is formalized.
   first-kick correction budget when the requested score radius is at most
   one. This is a verified incompatibility of that adapter's calibrations,
   not a failure of the score small-ball estimate.
+- The chart-jet score theorem's **actual scheduled radius** is eventually at
+  most one. The new theorem specializes the equal-cap obstruction to that
+  radius, for any kick expansion schedule. Thus feeding the verified
+  nine-tolerance exact-score tail into the coarse post-kick headline cannot
+  close both its chord-margin and first-kick-correction assumptions. This
+  makes a separate correction estimate or sharper post-kick shell necessary.
 
 The named Lean targets for these additions passed local targeted `lake build`
 checks without `sorry`; printed axiom audits for the new principal results
@@ -305,7 +312,8 @@ show only `propext`, `Classical.choice`, and `Quot.sound`.
    still needs a lower linear-covariance margin. Audit the final
    theorem for remaining conditional hypotheses and nonstandard axioms.
 
-The earlier polynomial-grid union bound does not close the desired
-inverse-log score estimate. The chart-field route above is intended to avoid
-that loss; until the post-kick and stopped-dynamics closure is verified, the
-final theorem remains open.
+The earlier fixed-node polynomial-grid union bound did not close the desired
+inverse-log score estimate. The later chart-field/vector interpolation route
+**does** establish an unconditional nine-tolerance compactified exact-score
+tail. The post-kick entry-energy, point-score population margin, and
+stopped-dynamics closure remain open; the final theorem is not yet proved.
