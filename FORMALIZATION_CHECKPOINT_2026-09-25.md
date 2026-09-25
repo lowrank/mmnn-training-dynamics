@@ -222,3 +222,20 @@ axioms. The existing fine-event failure bound is `10*logarithmicTailTolerance
 n D`. This resolves the covariance comparison and shell probability at
 the manuscript ridge, not the target reconstruction/parametrix budget or
 the stopped-dynamics theorem.
+
+`InitializationPositiveStrictFineReferenceGoodEventRidge.lean` makes the
+previous two facts a single downstream handoff. Eventually, it supplies an
+explicit strict-reference condition on the literal positive-cutoff fine
+event, with the frozen-high candidate map, `covarianceError ≤ mu/2` at the
+manuscript ridge, and real shell probability at least
+`1 - 10*logarithmicTailTolerance n D`. The named `:olean` target passes Lean
+4.34.0-rc2 with no `sorry` and only standard axioms. This is a genuine
+high-probability reference handoff; it does not assert a residual
+reconstruction or a positive-time PL bound.
+
+The stopped-dynamics audit identified the next independent analytic scale
+obligation: `InitializationPostKickRefinedSafeCorePL.lean` still requires a
+scheduled lower bound for its ballwise product-tangent PL strength, together
+with defect/operator and residual-transport budgets. The deterministic
+stopped-trajectory and paper-horizon wiring already exists, so no new
+trajectory recursion is needed before those inequalities are calibrated.
