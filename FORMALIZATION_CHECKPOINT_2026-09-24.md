@@ -605,3 +605,14 @@ proofs. This is a strict-reference initialization covariance result. It does
 not yet prove the adaptive actual-feature covariance, reconstruction/ridge
 estimate, stopped-ball PL/Taylor inequalities, or the final first-hitting
 theorem.
+
+The measurable positive-cutoff shrinking shell now also feeds the existing
+conditional Gaussian integration theorem. In
+`InitializationPositiveStrictLocalizedFineReferenceGaussianTail.lean`, the
+frozen-reference complement norm exceeds `2/3` with probability at most
+`11 * logarithmicTailTolerance n D` eventually. This combines ten tolerances
+for leaving the shell with one for the Gaussian norm on it. The edited target
+passes a direct Lean 4.34.0-rc2 check and named `:olean` build with no
+`sorry` and only standard axioms. The strict-high component, actual/reference
+comparison, adaptive reconstruction, and stopped-dynamics closure remain
+separate analytic obligations.
