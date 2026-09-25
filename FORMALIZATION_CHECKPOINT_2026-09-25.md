@@ -662,3 +662,39 @@ Its named target passes with standard axioms. These deterministic inputs do
 not yet supply a probability bound at adaptive sites: the conditioned
 finite-grid union, measurable row-good environment, entropy calibration,
 and uniform-ball event assembly remain in progress.
+
+`InitializationPostKickMatrixFieldFiniteGridTail.lean` now integrates a
+Gaussian amplitude tail over arbitrary finite deterministic site and
+direction families inside the common non-amplitude conditional kernel. It
+charges the exceptional environment **once**, not once per grid node, and
+has an explicit hidden-site-grid instance. The named target passes with
+standard axioms. Its exact-proxy exponential premise is not derivable from
+a mere variance upper bound when the exact proxy is zero, because Lean's
+total division makes `exp (-T² / 0)` vacuous. The separately verified
+`InitializationPostKickMatrixFieldPositiveVarianceTail.lean` repairs the
+fixed-site input by enlarging the sub-Gaussian MGF variance to any positive
+upper bound; the corresponding finite-grid positive-variance variant is in
+progress.
+
+`InitializationPostKickMatrixFieldUniformBallTail.lean` combines the finite
+grid union, scale-tuned off-grid transfer, and physical-amplitude shell into
+a probability bound for the existence of a bad site anywhere in the hidden
+ball, including a site chosen adaptively from initialization. Its exact-
+proxy version passes the named target with standard axioms. The statement
+still displays a measurable environment exception and amplitude-shell
+failure, and charges the environment exception twice through a simple
+outer union; the zero-proxy-safe variant and scalar budget remain open.
+
+`InitializationOuterRowFourthEnvironmentEvent.lean` defines the common
+non-amplitude row-norm/fourth-moment good event, proves it measurable and
+identifies its exact pullback to initialization coordinates. The old
+coordinate-union row-norm bound at level one was too weak to make this event
+high probability. `InitializationOuterRowEnergyChiSquareTail.lean` instead
+uses the product Gaussian squared-norm Laplace transform to prove an
+`exp (-r/8)` one-row charge and an `n exp (-r/8)` all-row charge. For rank
+exponent `R ≥ 2`, the combined row-good event consequently has at most
+`2 (log n)^(-D)` failure eventually. Both named targets pass with standard
+axioms. `InitializationPostKickMatrixFieldEnvironmentVarianceCap.lean`
+then proves that this event bounds every matrix-field variance, at every
+site and unit direction, by the positive scalar `2/(3r²)`; its named
+target also passes with standard axioms.
