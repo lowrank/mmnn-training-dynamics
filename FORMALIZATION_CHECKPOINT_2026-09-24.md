@@ -689,3 +689,13 @@ The remaining quantitative step is to choose a canonical `rho` and null-field
 radius so this Gaussian charge is small, then calibrate the three literal
 Gaussian tails and the other two field summands. This does not yet establish
 the actual-field or stopped-dynamics theorem.
+
+`InitializationAdaptiveCutoffBandNullFieldCalibratedCauchyTail.lean` now
+composes those two modules for the literal null summand itself. Its tail is
+bounded by `2 * δ + delta`, the three still explicit Gaussian source/bias/row
+tails, and the exact conditional charge `rho² / (3 * radius²)`. The new file
+passes direct Lean 4.34.0-rc2 verification and its named `:olean` build, with
+no `sorry` and only standard axioms. This is a finite-parameter theorem;
+the next analytic obligation is the canonical-schedule scalar inequality
+making `rho² / radius²` small while keeping the radius within the available
+actual-field error budget.
