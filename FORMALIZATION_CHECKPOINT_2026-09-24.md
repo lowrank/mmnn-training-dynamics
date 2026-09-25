@@ -448,6 +448,15 @@ claim that the manuscript's main theorem is formalized.
   with standard axioms and no `sorry`. This closes the probability assembly
   at a positive cutoff; the shrinking-shell geometry and inverse-log scalar
   absorption for this new event remain unproved.
+- `InitializationPositiveStrictLocalizedFineScheduledLedger.lean` instantiates
+  that positive-cutoff event at the logarithmic hidden-rank and fine projected-
+  net schedule, assigning `q/4` of the shared tolerance `q` to the source
+  split. It proves an eventual explicit sum of the entry, net, nine-tolerance
+  score, high-source, renewal-complement, and disk charges. The named Lean
+  4.34rc2 target builds with standard axioms and no `sorry`. This is the
+  scheduled *probability* milestone only: the new sum has not yet been
+  absorbed into ten inverse-log tolerances, and the positive-cutoff sample
+  has not yet been shown to enter the shrinking covariance shell.
 
 The named Lean targets for these additions passed local targeted `lake build`
 checks without `sorry`; printed axiom audits for the new principal results
