@@ -360,6 +360,15 @@ claim that the manuscript's main theorem is formalized.
   shrinking-covariance interface needed by Gaussian quadratic concentration;
   the theorem is verified with standard axioms. The existing fine schedule
   has not yet been recalibrated to meet these width-dependent premises.
+- `InitializationInitialHiddenDiskScaledSchurMargin.lean` now supplies the
+  **chord-floor half** of that recalibration. On the actual shared Gaussian
+  threshold and sharp zero-cutoff projection radii, the disk-to-kick margin
+  contains `sqrt(6144πr) * (log n)²`, and its square is exactly the floor
+  paired with `κ = (log n)⁻²` in the scaled Schur inequality. The theorem
+  establishes the literal projected lower-chord premises, not merely an
+  asymptotic comparison. The edited target passes Lean with standard axioms.
+  The matching operator-net error `≤ κ/128` and its integration into a
+  shrinking-covariance environment shell remain open.
 
 The named Lean targets for these additions passed local targeted `lake build`
 checks without `sorry`; printed axiom audits for the new principal results
@@ -379,7 +388,9 @@ show only `propext`, `Classical.choice`, and `Quot.sound`.
    A sharper high-field estimate or a different split, plus covariance radius
    tending to zero remains necessary for the manuscript inverse-logarithmic
    entry probability. The scaled Schur interface now specifies the exact
-   matching fine-net accuracy and stronger chord-floor inequalities to prove.
+   matching fine-net accuracy; the stronger chord-floor inequality is now
+   proved for the shared Gaussian zero-cutoff schedule, but the shrinking
+   environment shell has not yet been assembled.
    The coarse chord adapter
    still needs `|expansion| * scoreRadius ≥ n * H` to offset its full-entry
    error. The direct post-entry energy certificate already avoids the
