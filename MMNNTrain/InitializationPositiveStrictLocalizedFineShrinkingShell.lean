@@ -134,7 +134,49 @@ theorem eventually_positiveFineScheduledGoodEvent_mem_shrinkingEnvironmentShell_
       hhigh hcomp (by norm_num) (by omega) (by norm_num) hnode hbias hu
       (sq_nonneg _) hscore (by simpa only [C, K, error] using hlow) hz
 
+/-- The positive-cutoff sample-selected shrinking shell inherits the full
+ten-tolerance probability ledger, subject only to the actual radius cap. -/
+theorem eventually_measure_positiveFineShrinkingEnvironmentShell_failure_le_tenLogTail_of_radiusCap
+    (target : RealTrigPolynomial) (Dnet : ℕ)
+    {R D : ℝ} (hR : 2 ≤ R) (hD : 0 ≤ D)
+    (hcap : ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let q := logarithmicTailTolerance n (D + 5)
+      let W := fullEntryGaussianOuterThreshold n r q
+      let M := generalDeltaStrictTailDegree n r (q / 4) 1 (1 / (n : ℝ) ^ 20)
+      initializationStrictHighFiniteRankGaussianSourceRadius r M W (q / 4) ≤
+        (n : ℝ) ^ ((1 : ℝ) / 40)) :
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let q := logarithmicTailTolerance n (D + 5)
+      let M := generalDeltaStrictTailDegree n r (q / 4) 1 (1 / (n : ℝ) ^ 20)
+      (initializationProbabilitySpace n r :
+        Measure (InitializationCoordinate n r → ℝ))
+        {z | initializationActualStrictEnvironmentHigh M
+          (renewalScalePositiveStrictCutoff n r M) z ∉
+            strictLocalizedCovarianceFineShrinkingEnvironmentShell target Dnet R D n} ≤
+        ENNReal.ofReal (10 * logarithmicTailTolerance n D) := by
+  have hgood := eventually_positiveFineScheduledGoodEvent_mem_shrinkingEnvironmentShell_of_radiusCap
+    target Dnet hR hD hcap
+  have hprob :=
+    eventually_measure_positiveStrictLocalizedFineScheduledGoodEvent_compl_le_tenLogTail
+      target Dnet hR hD
+  filter_upwards [hgood, hprob] with n hgood hprob
+  dsimp only at hgood ⊢
+  exact (measure_mono (show
+      {z | initializationActualStrictEnvironmentHigh
+        (generalDeltaStrictTailDegree n (logarithmicHiddenRank R n)
+          (logarithmicTailTolerance n (D + 5) / 4) 1 (1 / (n : ℝ) ^ 20))
+        (renewalScalePositiveStrictCutoff n (logarithmicHiddenRank R n)
+          (generalDeltaStrictTailDegree n (logarithmicHiddenRank R n)
+            (logarithmicTailTolerance n (D + 5) / 4) 1 (1 / (n : ℝ) ^ 20))) z ∉
+          strictLocalizedCovarianceFineShrinkingEnvironmentShell target Dnet R D n} ⊆
+        (positiveStrictLocalizedFineScheduledGoodEvent target Dnet R D n)ᶜ from by
+      intro z hz hzgood
+      exact hz (hgood z hzgood))).trans hprob
+
 #print axioms eventually_positiveFineScheduledGoodEvent_mem_shrinkingEnvironmentShell_of_radiusCap
+#print axioms eventually_measure_positiveFineShrinkingEnvironmentShell_failure_le_tenLogTail_of_radiusCap
 
 end
 

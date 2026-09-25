@@ -557,3 +557,9 @@ generic shell-inclusion theorem. Its direct source check and named `:olean`
 build pass with no `sorry` and only standard axioms. The outstanding radius
 cap is being treated as a separate quantitative degree-growth problem; this
 conditional transfer is not an unconditional shell theorem.
+
+The same conditional module now also transfers the verified ten-tolerance
+positive-event probability to the *sample-selected shell failure event*.
+Thus the probability and geometry are already joined at exactly one visible
+radius-cap hypothesis; no extra measurability or union-bound charge remains
+in this splice. Its updated direct source check passes with standard axioms.
