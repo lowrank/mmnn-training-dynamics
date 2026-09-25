@@ -44,3 +44,16 @@ unconditional for the small-sector summand. Both new named `:olean` targets
 pass Lean 4.34.0-rc2 with no `sorry` and only standard axioms. The null and
 small summands are now separately controlled; the negligible-map summand,
 their joint first-kick ledger, and stopped dynamics remain open.
+
+`InitializationLowerCutoffComplementHalfRenewalTail.lean` identifies the
+literal lower-cutoff complement with the already controlled strict complement
+at half the renewal cutoff. Its source L² norm exceeds `n^(-1/10)` with a
+finite `2*delta + (4/3)*n^(-1/20)` budget; on the logarithmic schedule this is
+at most the requested inverse-log tail eventually. Both declarations pass
+direct Lean checking and their named `:olean` build on Lean 4.34.0-rc2, with
+only standard axioms and no `sorry`. This is a source-factor bound, not yet a
+tail for the negligible-map field: the existing Hilbert–Schmidt application
+bound still multiplies by the correlated complement amplitude, whose naive
+`sqrt n` cap would overwhelm the available decay. A sharper correlated-field
+estimate or structural cancellation is required before the three-way ledger
+can be closed.
