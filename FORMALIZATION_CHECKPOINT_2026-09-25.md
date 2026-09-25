@@ -294,3 +294,37 @@ The sharp ballwise `d` estimate and the residual-alignment event remain
 separate analytic obligations. The edited module passes direct Lean checking
 and its named `:olean` build under 4.34rc2, with standard axioms and no
 `sorry`.
+
+The sharp projected-row amplitude bridge is now implemented in
+`InitializationPostKickProjectedRowAmplitudeTransport.lean`. It turns a
+simultaneous quadratic bound on the initialized outer matrix into aggregate
+`L²` feature motion and then into motion of the **literal** normalized
+amplitude-synthesis operator. Its hidden-coordinate displacement estimate is
+`(n+1)` times the squared trainable distance; the separate, weaker hidden-ball
+scratch module was discarded. The initial row-truncation event would have
+charged an asymptotically incompatible logarithm in the manuscript-scale
+calibration, so that event is **not** used for the new scheduled theorem.
+
+`InitializationOuterWeightUniformProjectedEnergySelfBound.lean` closes this
+scale gap without another net: applying the existing fine-net inequality to
+all coordinate directions self-bounds the matrix Frobenius energy, yielding a
+uniform projected-energy cap of `4 * netThreshold` with only the finite-net
+failure charge. `InitializationProjectedRowNetScaleBudget.lean` bounds this
+threshold by `n/(2r)` when the net/failure entropy is at most `n/40`, and
+`InitializationProjectedRowNetScheduledScaleBudget.lean` proves that size
+condition eventually for `r = logarithmicHiddenRank R n`, `R > 0`, with
+failure allocation `1/n`.
+
+`InitializationPostKickSelfBoundAmplitudeTransport.lean` combines these
+results into the manuscript-scale motion `2 sqrt(n/r) rho` for the actual
+amplitude operator on **every** trainable ball, allowing sample-dependent
+centers. It also transfers the bound into the target-subspace PL handoff
+under the explicitly separate target-ridge and relative-residual hypotheses.
+`InitializationPostKickProjectedRowScheduledAmplitudeTail.lean` gives the
+corresponding eventual probability bound `1/n` on the logarithmic-rank
+schedule. All six new named `:olean` targets in this chain pass locally on
+Lean 4.34rc2; direct axiom checks for the new endpoint theorems show only
+`propext`, `Classical.choice`, and `Quot.sound`, and the source contains no
+`sorry` or custom axiom. This closes the amplitude-motion component, **not**
+the still-open target-ridge, residual-alignment, or final stopped-dynamics
+assembly. The project-level 94% proof-volume estimate is unchanged.
