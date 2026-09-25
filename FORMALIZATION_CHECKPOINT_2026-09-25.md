@@ -130,3 +130,14 @@ target builds under Lean 4.34.0-rc2 with only standard axioms and no `sorry`.
 The next step is to instantiate the raw ledger at the selected mesh and
 Taylor degree and absorb its four existing failure probabilities into the
 shared inverse-log budget; this is not yet the three-way first-kick theorem.
+
+`InitializationZeroCutoffActualMapCanonicalRawLedger.lean` performs that
+canonical instantiation. At the selected logarithmic rank, calibrated
+radius-seven mesh, and direct-Taylor degree, the literal map-error event above
+`n^(-9)` is bounded by exactly four literal failures: full entry with the disk
+outer-weight threshold, the disk event, the cubic full-source tail, and the
+standardized amplitude shell. The scalar caps and Cauchy tolerance are now
+discharged, not hypotheses. Direct source checking and the named `:olean`
+target pass on Lean 4.34.0-rc2 with standard axioms and no `sorry`. The
+remaining map-tail work is to calibrate the full-entry charge at the disk
+outer threshold and absorb all four charges into the inverse-log budget.
