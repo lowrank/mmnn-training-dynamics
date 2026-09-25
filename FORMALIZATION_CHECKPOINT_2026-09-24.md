@@ -200,6 +200,12 @@ claim that the manuscript's main theorem is formalized.
   on the common-environment space. This removes the measurable-event
   prerequisite for a determinant-floor tail, but not the positive floor or
   its probability estimate.
+- The literal selected row-Gram determinant tail now uses the selected mean's
+  measurable determinant event directly. Intersecting it with the strict
+  output-bias cap supplies the residual envelope, and the cap's complement
+  is charged by the existing Gaussian output-bias tail. The resulting bound
+  has no abstract stable-margin premise: its sole unestimated probability is
+  the complement of the actual selected-mean determinant event.
 - The exact frozen score now has a verified Gaussian-linear plus centered
   Hermitian-quadratic decomposition. A five-projection small-ball theorem
   controls the literal score under an explicit linear-covariance singular
