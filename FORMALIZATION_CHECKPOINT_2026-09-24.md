@@ -242,6 +242,17 @@ claim that the manuscript's main theorem is formalized.
   exact truncated fiber-mean determinant. Constructing such an array and
   proving its five scalar coefficients nonzero for the selected environment
   remain analytic tasks; no uniform numerical floor follows yet.
+- The literal row coefficient factors as its selected outer weight times a
+  continuous scalar cosine integral. At zero outer weight that integral is
+  exactly the residual--point-kernel pairing. A nonzero pairing therefore
+  supplies an arbitrarily small nonzero coefficient. Five one-coordinate
+  rows are now assembled explicitly: with five distinct output coordinates
+  and outer rows, five nonzero pairings imply a positive exact truncated
+  fiber-mean determinant. At one point all five pairing hypotheses collapse
+  to a single scalar nonvanishing condition. This criterion is pointwise;
+  proving a high-probability **uniform-in-point quantitative** determinant
+  floor still requires further analytic work, and the pairing may vanish at
+  some points even when the full score remains nondegenerate.
 - The exact frozen score now has a verified Gaussian-linear plus centered
   Hermitian-quadratic decomposition. A five-projection small-ball theorem
   controls the literal score under an explicit linear-covariance singular
