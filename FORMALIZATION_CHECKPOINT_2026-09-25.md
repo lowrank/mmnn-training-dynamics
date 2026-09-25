@@ -269,3 +269,14 @@ canonical ridge reconstruction budget. The resulting capture-or-PL theorem
 still assumes an absolute half-ridge quadratic bound at the required
 `epsilon` scale and a residual upper cap. Its named `:olean` target passes
 with standard axioms and no `sorry`.
+
+`InitializationPostKickConcreteAmplitudeBlockTransport.lean` begins the
+operator-to-network identification: the literal normalized outer-feature
+Euclidean synthesis has operator norm at most one at every nonzero width.
+Its motion is bounded directly from the actual hidden-coordinate displacement
+and a literal outer-row `L¹` envelope, using a finite Hilbert--Schmidt sum;
+no covariance-closeness premise is assumed. The latter envelope is too weak
+for the manuscript's sharp `d_rho` rate. The next concrete analytic bridge is
+to replace it by the aggregated projected-row covariance/Hilbert--Schmidt
+estimate from the manuscript. The named `:olean` target passes on Lean
+4.34rc2 with no `sorry` and only standard axioms.
