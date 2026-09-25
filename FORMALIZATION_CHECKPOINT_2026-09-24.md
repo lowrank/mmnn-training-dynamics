@@ -358,8 +358,8 @@ claim that the manuscript's main theorem is formalized.
   error at most `κ/128` give strict-reference covariance at most `κ/64`,
   uniformly on the localized exposed-pair shell. This is the precise
   shrinking-covariance interface needed by Gaussian quadratic concentration;
-  the theorem is verified with standard axioms. The existing fine schedule
-  has not yet been recalibrated to meet these width-dependent premises.
+  the theorem is verified with standard axioms. The fine schedule now meets
+  these width-dependent premises on the zero-cutoff shell below.
 - `InitializationInitialHiddenDiskScaledSchurMargin.lean` now supplies the
   **chord-floor half** of that recalibration. On the actual shared Gaussian
   threshold and sharp zero-cutoff projection radii, the disk-to-kick margin
@@ -367,9 +367,8 @@ claim that the manuscript's main theorem is formalized.
   paired with `κ = (log n)⁻²` in the scaled Schur inequality. The theorem
   establishes the literal projected lower-chord premises, not merely an
   asymptotic comparison. The edited target passes Lean with standard axioms.
-  At this checkpoint it was the chord-floor half; the matching operator-net
-  estimate is supplied by the next item, while the shrinking-covariance
-  environment shell remains to be assembled.
+  The matching operator-net estimate is supplied by the next item, and their
+  common shrinking-covariance shell is assembled below.
 - `InitializationPostKickProjectedAmplitudeFineNetSchedule.lean` now factors
   the original projected-cap pass-off proof through the quantitative bound
   `operatorError ≤ 2 * postKickMixedRenewalHoeffdingAccuracy n`. Mathlib's
@@ -377,6 +376,13 @@ claim that the manuscript's main theorem is formalized.
   `logarithmicTailTolerance n 2 / 128`, exactly the empirical share for
   `κ = (log n)⁻²`. The prior `1/128` result is preserved, and the edited
   module passes targeted Lean verification with standard axioms.
+- `InitializationStrictLocalizedCovarianceFineShrinkingShell.lean` combines
+  those two calibrated premises on one Borel exposed-pair shell. Every fine
+  shared-Gaussian good sample selects this shell, and every pair in it has
+  strict-reference covariance norm at most
+  `logarithmicTailTolerance n 2 / 64`. Its complement still costs at most ten
+  inverse-logarithmic tolerances. Targeted Lean verification and axiom audits
+  pass; this is a zero-strict-cutoff shell, not yet the sharp entry tail.
 
 The named Lean targets for these additions passed local targeted `lake build`
 checks without `sorry`; printed axiom audits for the new principal results
@@ -384,21 +390,20 @@ show only `propext`, `Classical.choice`, and `Quot.sound`.
 
 ## Remaining closure path
 
-1. Strengthen the now-unconditional strict-reference covariance shell before
-   inserting it into the stopped-dynamics ledger. The current shell uses
-   strict cutoff `tau = 0` and gives only the fixed covariance radius `1/64`.
-   The sharp Gaussian field theorem requires `tau > 0` for its strict-high
-   term, while a fixed radius gives a fixed non-vanishing Gaussian failure
-   charge. A positive-cutoff complement-tail schedule is now proved, but it
+1. Extend the now-unconditional shrinking strict-reference covariance shell
+   before inserting it into the stopped-dynamics ledger. The current
+   shrinking shell still uses strict cutoff `tau = 0`. The sharp Gaussian
+   field theorem requires `tau > 0` for its strict-high term. A
+   positive-cutoff complement-tail schedule is now proved, but it
    has not been synchronized with the disk-localized shell. Moreover the
    existing strict-high norm bound divides a full-source radius by `tau`,
    so the new small cutoff alone does not meet the field component budget.
-   A sharper high-field estimate or a different split, plus covariance radius
-   tending to zero remains necessary for the manuscript inverse-logarithmic
-   entry probability. The scaled Schur interface now specifies the exact
-   matching fine-net accuracy and stronger chord-floor inequality are now
-   separately proved for the shared Gaussian zero-cutoff schedule, but the
-   shrinking environment shell has not yet been assembled.
+   A sharper high-field estimate or a different split, plus positive-cutoff
+   covariance control and conditional Gaussian integration remain necessary
+   for the manuscript inverse-logarithmic entry probability. The scaled Schur
+   interface, matching fine-net accuracy, stronger chord-floor inequality,
+   and shrinking environment shell are now proved for the shared Gaussian
+   zero-cutoff schedule.
    The coarse chord adapter
    still needs `|expansion| * scoreRadius ≥ n * H` to offset its full-entry
    error. The direct post-entry energy certificate already avoids the
@@ -410,8 +415,9 @@ show only `propext`, `Classical.choice`, and `Quot.sound`.
    chord route. Its exact-score tail and full coarse-scheduled event
    probability are unconditional, but that event's analytic-net operator
    error is provably too large at accuracy `1`. A separate fine schedule now
-   meets `1/128` at the correct projected cap, and its full joint probability
-   ledger, deterministic covariance certificate, and ten-tolerance tail are proved. The direct-energy
+   meets the shrinking inverse-square-log empirical share at the correct
+   projected cap, and its full joint probability ledger, shrinking covariance
+   shell, and ten-tolerance tail are proved. The direct-energy
    certificate also leaves its explicit transport, parametrix, horizon,
    curvature, and PL-scale inequalities to be discharged.
    Population decay separately requires a uniform **point-score** lower bound,
