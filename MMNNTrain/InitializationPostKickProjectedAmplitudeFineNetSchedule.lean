@@ -1,5 +1,6 @@
 import MMNNTrain.InitializationFullEntryGaussianTrainableUniformBound
 import MMNNTrain.InitializationPostKickMixedNetDiagonalSchedule
+import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
 /-!
 # Fine analytic net with the strict projected-amplitude cap
@@ -43,9 +44,9 @@ theorem eventually_postKickProjectedAmplitudeCap_le_width
       mul_nonneg (sub_nonneg.mpr hsqrt) (Real.sqrt_nonneg (n : ℝ))]
   linarith
 
-/-- The fine net retains its `1/128` operator accuracy when the amplitude
-cap is the actual strict-projection cap rather than the scalar entry cap. -/
-theorem eventually_postKickProjectedAmplitudeFineNetOperatorError_le_one_div_128
+/-- The projected-cap net error is at most twice its renewal accuracy,
+before any final scalar rate is chosen. -/
+theorem eventually_postKickProjectedAmplitudeFineNetOperatorError_le_twoAccuracy
     (target : RealTrigPolynomial) (Dnet : ℕ) {R Dtail : ℝ}
     (hDtail : 0 ≤ Dtail) (expansion : ℕ → ℝ)
     (hexpansion : ∀ᶠ n : ℕ in atTop, |expansion n| ≤ (n : ℝ)) :
@@ -61,7 +62,8 @@ theorem eventually_postKickProjectedAmplitudeFineNetOperatorError_le_one_div_128
         target n r L B Aproj W B (expansion n)
       initializationPostKickAnalyticCurveNetOperatorError
         n r d L (n ^ 25 - 1) B Aproj W B step
-          (postKickMixedRenewalHoeffdingAccuracy n) target (expansion n) ≤ 1 / 128 := by
+          (postKickMixedRenewalHoeffdingAccuracy n) target (expansion n) ≤
+        2 * postKickMixedRenewalHoeffdingAccuracy n := by
   have hquant := eventually_sharedGaussianQuantiles_le_width (R := R) hDtail
   have hAproj := eventually_postKickProjectedAmplitudeCap_le_width (R := R) hDtail
   have hrank := eventually_logarithmicHiddenRank_cast_le_two_mul (R := R)
@@ -73,19 +75,9 @@ theorem eventually_postKickProjectedAmplitudeFineNetOperatorError_le_one_div_128
     tendsto_natCast_atTop_atTop.eventually (eventually_ge_atTop target.coefficientSum)
   have hexptwo : ∀ᶠ n : ℕ in atTop, Real.exp 2 ≤ (n : ℝ) :=
     tendsto_natCast_atTop_atTop.eventually (eventually_ge_atTop (Real.exp 2))
-  have haccuracy : ∀ᶠ n : ℕ in atTop,
-      2 * postKickMixedRenewalHoeffdingAccuracy n ≤ 1 / 128 := by
-    have htend : Tendsto postKickMixedRenewalHoeffdingAccuracy atTop (𝓝 0) := by
-      change Tendsto (fun n : ℕ ↦ (n : ℝ) ^ (-(2 : ℝ) / 5)) atTop (𝓝 0)
-      simpa only [Function.comp_def, neg_div] using
-        (tendsto_rpow_neg_atTop (by norm_num : (0 : ℝ) < 2 / 5)).comp
-          tendsto_natCast_atTop_atTop
-    filter_upwards [htend.eventually (Iio_mem_nhds
-      (by norm_num : (0 : ℝ) < 1 / 256))] with n hn
-    linarith
   filter_upwards [eventually_ge_atTop 5, hquant, hAproj, hrank, hready, htwo,
-    hwidth, htarget, hexptwo, hexpansion, haccuracy] with n hn hquant hAproj
-      hrank hready htwo hwidth htarget hexptwo hexpansion haccuracy
+    hwidth, htarget, hexptwo, hexpansion] with n hn hquant hAproj hrank hready
+      htwo hwidth htarget hexptwo hexpansion
   dsimp only at hquant hAproj ⊢
   let r := logarithmicHiddenRank R n
   let δ := logarithmicTailTolerance n Dtail
@@ -121,7 +113,106 @@ theorem eventually_postKickProjectedAmplitudeFineNetOperatorError_le_one_div_128
       2 * epsilon := by
     dsimp only [r, d, L, B, W, Aproj, step, epsilon] at hpass ⊢
     linarith
-  exact htwice.trans haccuracy
+  exact htwice
+
+/-- The renewal accuracy is eventually smaller than the inverse-square-log
+covariance share required by the scaled Schur certificate. -/
+theorem eventually_two_postKickMixedRenewalHoeffdingAccuracy_le_inverseLogSqShare :
+    ∀ᶠ n : ℕ in atTop,
+      2 * postKickMixedRenewalHoeffdingAccuracy n ≤
+        logarithmicTailTolerance n 2 / 128 := by
+  have hsmallBase :
+      (fun n : ℕ ↦ (Real.log (n : ℝ)) ^ (2 : ℝ)) =o[atTop]
+        (fun n : ℕ ↦ (n : ℝ) ^ ((2 : ℝ) / 5)) :=
+    (isLittleO_log_rpow_rpow_atTop 2 (by norm_num : (0 : ℝ) < 2 / 5)).comp_tendsto
+      tendsto_natCast_atTop_atTop
+  have hsmall := hsmallBase.const_mul_left 256
+  filter_upwards [hsmall.eventuallyLE, eventually_gt_atTop 1] with n hsmall hn
+  have hnreal : 0 < (n : ℝ) := by exact_mod_cast (show 0 < n by omega)
+  have hlog : 0 < Real.log (n : ℝ) := Real.log_pos (by exact_mod_cast hn)
+  let L := Real.log (n : ℝ)
+  let N := (n : ℝ) ^ ((2 : ℝ) / 5)
+  have hN : 0 < N := Real.rpow_pos_of_pos hnreal _
+  have hbound : 256 * L ^ 2 ≤ N := by
+    calc
+      256 * L ^ 2 ≤ |256 * L ^ 2| := le_abs_self _
+      _ ≤ |N| := by
+        simpa only [L, N, Real.rpow_two, Real.norm_eq_abs] using hsmall
+      _ = N := abs_of_pos hN
+  have hL2 : 0 < L ^ 2 := by positivity
+  have hdiv : 2 / N ≤ 1 / (128 * L ^ 2) := by
+    exact (div_le_div_iff₀ hN (by positivity : 0 < 128 * L ^ 2)).2 (by nlinarith)
+  calc
+    2 * postKickMixedRenewalHoeffdingAccuracy n = 2 / N := by
+      dsimp only [postKickMixedRenewalHoeffdingAccuracy, N]
+      rw [show -(2 : ℝ) / 5 = -(2 / 5 : ℝ) by ring,
+        Real.rpow_neg hnreal.le]
+      ring
+    _ ≤ 1 / (128 * L ^ 2) := hdiv
+    _ = logarithmicTailTolerance n 2 / 128 := by
+      dsimp only [logarithmicTailTolerance, L]
+      rw [Real.rpow_neg hlog.le, ← one_div, Real.rpow_two]
+      ring
+
+/-- The projected-cap fine net meets the width-dependent empirical share
+for covariance radius `(log n)⁻²/64`. -/
+theorem eventually_postKickProjectedAmplitudeFineNetOperatorError_le_inverseLogSqShare
+    (target : RealTrigPolynomial) (Dnet : ℕ) {R Dtail : ℝ}
+    (hDtail : 0 ≤ Dtail) (expansion : ℕ → ℝ)
+    (hexpansion : ∀ᶠ n : ℕ in atTop, |expansion n| ≤ (n : ℝ)) :
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let δ := logarithmicTailTolerance n Dtail
+      let B := fullEntryGaussianTrainableThreshold n r δ
+      let W := fullEntryGaussianOuterThreshold n r δ
+      let Aproj := Real.sqrt (n : ℝ) * B + 1
+      let d := analyticCurveNetTaylorDegree (41 + Dnet) n
+      let L := analyticCurveNetPolynomialGridParameter 40 n
+      let step := postKickMixedAnalyticCurveCanonicalStep
+        target n r L B Aproj W B (expansion n)
+      initializationPostKickAnalyticCurveNetOperatorError
+        n r d L (n ^ 25 - 1) B Aproj W B step
+          (postKickMixedRenewalHoeffdingAccuracy n) target (expansion n) ≤
+        logarithmicTailTolerance n 2 / 128 := by
+  have hpass := eventually_postKickProjectedAmplitudeFineNetOperatorError_le_twoAccuracy
+    target Dnet (R := R) hDtail expansion hexpansion
+  have hrate := eventually_two_postKickMixedRenewalHoeffdingAccuracy_le_inverseLogSqShare
+  filter_upwards [hpass, hrate] with n hpass hrate
+  exact hpass.trans hrate
+
+/-- The fine net retains its `1/128` operator accuracy when the amplitude
+cap is the actual strict-projection cap rather than the scalar entry cap. -/
+theorem eventually_postKickProjectedAmplitudeFineNetOperatorError_le_one_div_128
+    (target : RealTrigPolynomial) (Dnet : ℕ) {R Dtail : ℝ}
+    (hDtail : 0 ≤ Dtail) (expansion : ℕ → ℝ)
+    (hexpansion : ∀ᶠ n : ℕ in atTop, |expansion n| ≤ (n : ℝ)) :
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let δ := logarithmicTailTolerance n Dtail
+      let B := fullEntryGaussianTrainableThreshold n r δ
+      let W := fullEntryGaussianOuterThreshold n r δ
+      let Aproj := Real.sqrt (n : ℝ) * B + 1
+      let d := analyticCurveNetTaylorDegree (41 + Dnet) n
+      let L := analyticCurveNetPolynomialGridParameter 40 n
+      let step := postKickMixedAnalyticCurveCanonicalStep
+        target n r L B Aproj W B (expansion n)
+      initializationPostKickAnalyticCurveNetOperatorError
+        n r d L (n ^ 25 - 1) B Aproj W B step
+          (postKickMixedRenewalHoeffdingAccuracy n) target (expansion n) ≤ 1 / 128 := by
+  have hpass := eventually_postKickProjectedAmplitudeFineNetOperatorError_le_twoAccuracy
+    target Dnet (R := R) hDtail expansion hexpansion
+  have haccuracy : ∀ᶠ n : ℕ in atTop,
+      2 * postKickMixedRenewalHoeffdingAccuracy n ≤ 1 / 128 := by
+    have htend : Tendsto postKickMixedRenewalHoeffdingAccuracy atTop (𝓝 0) := by
+      change Tendsto (fun n : ℕ ↦ (n : ℝ) ^ (-(2 : ℝ) / 5)) atTop (𝓝 0)
+      simpa only [Function.comp_def, neg_div] using
+        (tendsto_rpow_neg_atTop (by norm_num : (0 : ℝ) < 2 / 5)).comp
+          tendsto_natCast_atTop_atTop
+    filter_upwards [htend.eventually (Iio_mem_nhds
+      (by norm_num : (0 : ℝ) < 1 / 256))] with n hn
+    linarith
+  filter_upwards [hpass, haccuracy] with n hpass haccuracy
+  exact hpass.trans haccuracy
 
 /-- The projected-cap analytic grid has both the fine operator accuracy and
 the same inverse-power Gaussian net failure charge as the ordinary grid. -/
@@ -182,6 +273,8 @@ theorem eventually_postKickProjectedAmplitudeFineNet_failure_and_operatorError
   · exact herror
 
 #print axioms eventually_postKickProjectedAmplitudeCap_le_width
+#print axioms eventually_postKickProjectedAmplitudeFineNetOperatorError_le_twoAccuracy
+#print axioms eventually_postKickProjectedAmplitudeFineNetOperatorError_le_inverseLogSqShare
 #print axioms eventually_postKickProjectedAmplitudeFineNetOperatorError_le_one_div_128
 #print axioms eventually_postKickProjectedAmplitudeFineNet_failure_and_operatorError
 

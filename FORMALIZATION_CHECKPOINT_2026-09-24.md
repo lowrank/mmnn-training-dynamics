@@ -367,8 +367,16 @@ claim that the manuscript's main theorem is formalized.
   paired with `κ = (log n)⁻²` in the scaled Schur inequality. The theorem
   establishes the literal projected lower-chord premises, not merely an
   asymptotic comparison. The edited target passes Lean with standard axioms.
-  The matching operator-net error `≤ κ/128` and its integration into a
-  shrinking-covariance environment shell remain open.
+  At this checkpoint it was the chord-floor half; the matching operator-net
+  estimate is supplied by the next item, while the shrinking-covariance
+  environment shell remains to be assembled.
+- `InitializationPostKickProjectedAmplitudeFineNetSchedule.lean` now factors
+  the original projected-cap pass-off proof through the quantitative bound
+  `operatorError ≤ 2 * postKickMixedRenewalHoeffdingAccuracy n`. Mathlib's
+  logarithm-versus-power asymptotic then proves this is eventually at most
+  `logarithmicTailTolerance n 2 / 128`, exactly the empirical share for
+  `κ = (log n)⁻²`. The prior `1/128` result is preserved, and the edited
+  module passes targeted Lean verification with standard axioms.
 
 The named Lean targets for these additions passed local targeted `lake build`
 checks without `sorry`; printed axiom audits for the new principal results
@@ -388,9 +396,9 @@ show only `propext`, `Classical.choice`, and `Quot.sound`.
    A sharper high-field estimate or a different split, plus covariance radius
    tending to zero remains necessary for the manuscript inverse-logarithmic
    entry probability. The scaled Schur interface now specifies the exact
-   matching fine-net accuracy; the stronger chord-floor inequality is now
-   proved for the shared Gaussian zero-cutoff schedule, but the shrinking
-   environment shell has not yet been assembled.
+   matching fine-net accuracy and stronger chord-floor inequality are now
+   separately proved for the shared Gaussian zero-cutoff schedule, but the
+   shrinking environment shell has not yet been assembled.
    The coarse chord adapter
    still needs `|expansion| * scoreRadius ≥ n * H` to offset its full-entry
    error. The direct post-entry energy certificate already avoids the
