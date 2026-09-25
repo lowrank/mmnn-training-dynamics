@@ -108,3 +108,15 @@ Gaussian calculation. Both declarations pass direct Lean checking and the
 named `:olean` build with only standard axioms and no `sorry`. The coarse
 good-event caps and their joint failure probability remain to be proved at
 the canonical schedule.
+
+`InitializationZeroCutoffActualMapGoodEventBound.lean` connects the ninth-power
+map estimate to literal initialization events. Full entry gives the residual
+and outer-row bounds; the radius-seven Cauchy event gives the ambient
+compression remainder; excluding the existing cubic full-Hilbert-source tail
+gives the source cap; and the amplitude shell gives `||xi|| <= n`. The raw
+probability theorem covers any map-field exceedance above `n^(-9)` by the
+union of exactly those four failures. The only remaining hypotheses are two
+deterministic fourth-power inequalities for the row/kick product and the
+combined source/residual stack. Both new declarations pass direct Lean
+checking and their named `:olean` build on 4.34.0-rc2 with standard axioms
+and no `sorry`; the canonical rate has not yet been claimed.
