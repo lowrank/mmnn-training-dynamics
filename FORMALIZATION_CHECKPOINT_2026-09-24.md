@@ -188,6 +188,12 @@ claim that the manuscript's main theorem is formalized.
   five-by-five perturbation lemma supplies the `600` loss. Proving those
   numerical facts on a high-probability measurable environment event remains
   the substantive determinant-floor gap.
+- The entry fact is now automatic under the already required common-fiber
+  residual cap: every exact truncated point-score mean entry is bounded by
+  `n` times the retained row-product envelope, even when the point kernel is
+  selected from that environment. Thus the tail theorem now needs only the
+  quantitative mean-determinant floor on the good environment event; no
+  separate mean-entry hypothesis remains.
 - The exact frozen score now has a verified Gaussian-linear plus centered
   Hermitian-quadratic decomposition. A five-projection small-ball theorem
   controls the literal score under an explicit linear-covariance singular
