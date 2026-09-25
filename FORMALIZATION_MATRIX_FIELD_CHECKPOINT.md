@@ -61,3 +61,18 @@ on the initialized sample. The named Lean 4.34.0-rc2 target passes with no
 the **second** initialized field at the explicit threshold
 `sqrt((4/3)(D+16) log n / r) + 1/n`; it does not yet prove the first-field
 supremum or the final network-training theorem.
+
+## First-field variance and off-grid bridge
+
+`InitializationPostKickFirstFieldFourthVarianceCap` derives a strictly positive
+`1/r` fixed-site Gaussian variance cap from the concrete all-unit outer-row
+fourth-moment event, using finite Cauchy--Schwarz. Its fixed-site absolute-tail
+theorem enlarges the variance proxy before applying the Gaussian estimate, so
+zero exact variance causes no division issue. Independently,
+`InitializationPostKickFirstFieldOffNetModulus` proves that the anchored first
+response changes by at most `sqrt(n) * sqrt(E)` times the sum of hidden-site
+and direction distances on the row-norm and amplitude-energy events. Both
+named Lean 4.34.0-rc2 targets pass local `.olean` builds with standard axioms
+and no `sorryAx`. These are the inputs for the still-open first-field finite
+grid union and uniform-ball probability theorem; they do not close the
+initialized-field event or the final first-hitting theorem by themselves.
