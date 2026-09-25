@@ -120,3 +120,13 @@ deterministic fourth-power inequalities for the row/kick product and the
 combined source/residual stack. Both new declarations pass direct Lean
 checking and their named `:olean` build on 4.34.0-rc2 with standard axioms
 and no `sorry`; the canonical rate has not yet been claimed.
+
+`InitializationZeroCutoffActualMapCanonicalCaps.lean` now discharges both
+deterministic fourth-power hypotheses of that raw map-tail ledger eventually
+on the logarithmic-rank, logarithmic-kick, calibrated-disk schedule. It reuses
+the existing fortieth-power row/rank/kick caps and the one-eighth full-entry
+trainable threshold; no new Gaussian estimate is needed. The named `:olean`
+target builds under Lean 4.34.0-rc2 with only standard axioms and no `sorry`.
+The next step is to instantiate the raw ledger at the selected mesh and
+Taylor degree and absorb its four existing failure probabilities into the
+shared inverse-log budget; this is not yet the three-way first-kick theorem.
