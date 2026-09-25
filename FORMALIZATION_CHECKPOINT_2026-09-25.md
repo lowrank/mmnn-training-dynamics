@@ -27,3 +27,20 @@ The new target passes direct Lean checking and its named `:olean` build on
 4.34.0-rc2, with only standard axioms and no `sorry`. Its two failure terms
 still need their explicit calibrated ledger and canonical rate absorption;
 no full first-kick or end-to-end theorem is claimed.
+
+`InitializationAdaptiveCutoffBandSmallFieldRawTail.lean` now pays both
+failure terms. The exposed four-bound event costs one finite-rank amplitude
+allocation plus the literal strict-high source, bias, and outer-row tails;
+the radius-seven Cauchy event costs two disk allocations. At the existing
+shared Gaussian thresholds, the strict small-field exceedance has total
+charge `2*q + (9/2)*delta`, with no conditional Markov term.
+
+`InitializationAdaptiveCutoffBandCanonicalSmallFieldProbability.lean`
+combines that ledger with the verified lower-radius/map-radius product bound.
+On the actual logarithmic-rank, direct-Taylor, and positive-renewal-cutoff
+schedule, the literal small-field event above `20*n^(-1/400)` has probability
+at most `logarithmicTailTolerance n D` eventually. This conclusion is
+unconditional for the small-sector summand. Both new named `:olean` targets
+pass Lean 4.34.0-rc2 with no `sorry` and only standard axioms. The null and
+small summands are now separately controlled; the negligible-map summand,
+their joint first-kick ledger, and stopped dynamics remain open.
