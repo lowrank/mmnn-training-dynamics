@@ -502,3 +502,25 @@ either loss is at most `eps`, or the literal four-block gradient obeys
 gate in the manuscript's fixed-filter route. Its named target builds with
 standard axioms. It does not itself establish the stopped-ball premises,
 entry event probability, or a finite-horizon capture theorem.
+
+`ScheduledFixedFilterCaptureHorizon.lean` now converts that capture-or-PL
+alternative and finite-prefix half descent into the actual `HitsBy` result
+at `paperHorizon`. It also states the complete deterministic fixed-filter
+hitting theorem with entry, drift, Taylor, and stopped-ball conditions
+explicit. `InitializationPostKickFullActualLowFilterRunBridge.lean` identifies
+the literal post-first-kick filter with the initialized scheduled run's
+frozen entry filter and transfers the numerical entry bound to that theorem's
+premise. Their named targets pass with standard axioms. A separate stopping
+argument still has to derive the prefix ball and descent facts from local
+spatial envelopes, and the event and scalar inputs still need probability
+and schedule calibration.
+
+`InitializationPostKickRowFourthMatrixCap.lean` proves that directional
+fourth moments of the initialized outer rows and the adaptive amplitude
+increment's squared norm bound the sine-weighted matrix field uniformly in
+the hidden phase. `InitializationPostKickAmplitudeSplitMatrixFieldBridge.lean`
+splits the post-kick field into the initialized-amplitude Gaussian field and
+that adaptive increment, then feeds their two caps into the already verified
+source-`L²` hidden-response transport. Both targets pass. No high-probability
+uniform initialized-field or row-fourth event is claimed; these are now the
+precise analytic inputs still missing for the hidden-block transport.
