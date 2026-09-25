@@ -580,3 +580,18 @@ projection stays inside the truncation threshold; there the actual and
 truncated fourth-power sums coincide. Both named targets pass with standard
 axioms. These results still require ℓ⁴-net interpolation before they imply
 the fully uniform row-fourth event used by hidden-feature transport.
+
+`InitializationOuterRowFourthL4NetInterpolation.lean` supplies that
+deterministic step: for `r ≥ 16`, a fourth-moment cap `B⁴` on the existing
+sphere grid implies `((8/7) B)⁴ (sum_i u_i²)²` in every direction. It
+uses the Euclidean-to-finite-ℓ⁴ row-projection operator norm, absorbing the
+net approximation with only a dimension-free factor. The named target
+passes with standard axioms. `InitializationOuterRowAllUnitFourthTail.lean`
+then combines this interpolation, the fixed-grid truncated Hoeffding tail,
+and the direction-independent row-energy truncation event. It gives an
+**unconditional probability bound** for the existence of any unit direction
+violating the interpolated fourth-moment threshold, at the sum of the two
+explicit failure charges. Its named target also passes with standard axioms.
+Numerical calibration of the threshold and its use in the shared post-kick
+event remain open; this event alone does not supply the initialized-amplitude
+Gaussian matrix-field cap.
