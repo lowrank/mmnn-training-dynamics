@@ -764,3 +764,17 @@ requires only `δ ≤ 1`, nonzero widths, and a positive mesh for those five
 probability side conditions. Both edited Lean targets compile with only
 standard axioms and no `sorry`. The reference condition, canonical cutoff
 and selected null radius, and the other field summands remain open.
+
+`InitializationAdaptiveCutoffBandCanonicalNullFieldProbability.lean` now
+selects the logarithmic hidden rank, calibrated radius-seven mesh, explicit
+Taylor degree, positive renewal cutoff `tau`, actual band cutoff `tau/2`,
+and null radius `n^(-1/100)` in a single theorem. It uses the calibrated
+literal null-field tail, the canonical Markov estimate, and the proved
+`27*q/8` inverse-log absorption to obtain the requested failure tolerance
+eventually. This removes the scalar scheduling and finite probability
+premises from this particular null-field summand. The theorem quantifies
+over a supplied `InitializationPostFirstKickStrictReferenceCondition` with
+the candidate feature-map identity; it does **not** prove that such a
+condition exists. The other first-kick summands and stopped dynamics are
+also still open. The edited module passes direct Lean 4.34.0-rc2 checking
+and its named `:olean` build with no `sorry` and only standard axioms.
