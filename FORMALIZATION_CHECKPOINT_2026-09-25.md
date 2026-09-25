@@ -14,3 +14,16 @@ Lean 4.34.0-rc2. All three new declarations report only `propext`,
 `Classical.choice`, and `Quot.sound`; there are no `sorry` or `admit` terms.
 The small-sector event-to-field transfer and its probability budget remain
 open, as do the negligible-map summand and the final stopped-dynamics assembly.
+
+`InitializationAdaptiveCutoffBandSmallFieldBound.lean` now proves that
+event-to-field transfer. The exact cutoff-band vector is the strict-high
+complement of the exposed lower-cutoff amplitude, so its Euclidean norm is at
+most the lower radius. The existing source approximation, high-source,
+residual, and outer-row bounds then give a pointwise small-field estimate.
+A second theorem instantiates it on the actual Cauchy environment and exposed
+four-bound event. Finally, a measured-event reduction charges a strict
+small-field exceedance only to failure of those two already named events.
+The new target passes direct Lean checking and its named `:olean` build on
+4.34.0-rc2, with only standard axioms and no `sorry`. Its two failure terms
+still need their explicit calibrated ledger and canonical rate absorption;
+no full first-kick or end-to-end theorem is claimed.
