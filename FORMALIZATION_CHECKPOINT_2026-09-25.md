@@ -195,3 +195,15 @@ least `1 - logarithmicTailTolerance n D` eventually. Both changed named
 axioms. This closes the good-shell probability charge for that schedule;
 the available covariance bound at these radii is still too coarse to infer
 `covarianceError ≤ mu/2` at a useful ridge scale.
+
+`InitializationPositiveStrictFrozenHighCovarianceFineComparison.lean` uses
+the existing high-probability positive-cutoff fine event to sharpen the
+actual-versus-frozen-high covariance comparison: the high-source factor is
+its finite-rank Gaussian radius, not the cubic full-source radius. The
+companion `InitializationPositiveStrictFrozenHighReferenceCondition.lean`
+installs the literal candidate on that same event with joint measurability
+and the uniform inverse-ridge effective-dimension bound discharged. Both
+named `:olean` targets pass Lean 4.34.0-rc2 with no `sorry` and only standard
+axioms. The fine event already has a `10*logarithmicTailTolerance n D`
+failure bound, but an eventual scalar inequality comparing this sharper
+covariance error with a useful `mu/2` is not yet part of these modules.
