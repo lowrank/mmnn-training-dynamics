@@ -456,5 +456,49 @@ membership and margin premises remain explicit. `ActualFixedFilterDescentTaylorB
 also consumes the proved half-descent telescoping lemma of `ScheduledMMNNRun`
 to bound the quadratic Taylor forcing by `2 Hf etaInfinity E`, leaving the
 moving-kernel term visible. Their named targets pass locally with standard
-axioms. The older `SimultaneousStepNetworkTaylorStoppedBallCap.lean` remains
-untracked because it imports an untracked regularity chain and is not used.
+axioms. The superseded local stopped-ball variant that imported an untracked
+regularity chain was removed; that preexisting regularity chain was untouched.
+
+`ActualFixedFilterMovingDriftBudget.lean` proves that half descent keeps the
+literal post-entry `L²` residual below `sqrt(2E)` and converts a finite-prefix
+operator drift cap into the manuscript's `4 δ j etaInfinity sqrt(2E)` forcing
+charge. `ScheduledFixedFilterTrackedCapsDescentPrefix.lean` combines the
+tracked row/amplitude Hessian envelope with exact scheduled GD and telescoped
+half descent, so the Taylor charge is `2 Hf etaInfinity E` without an abstract
+second-variation input. `ScheduledFixedFilterFullLowResidualBudget.lean`
+assembles the three sources into one bound for the **same full actual fixed
+low filter**, with normalized kernel drift charged as `4 n δ j etaInfinity
+sqrt(2E)`. The three named targets pass. The stopped-ball, drift, descent,
+and scalar threshold conditions are still explicit inputs.
+
+`PositiveRidgeLowFilterWidthOrder.lean` proves that scaling the operator and
+ridge by the width preserves the rational low filter, then applies the
+tracked Hilbert inverse-order result to compare the output covariance with
+the full actual tangent operator. It transfers a strict-reference output
+ridge reconstruction to the full entry low filter. The follow-on
+`InitializationPostKickFullActualLowFilterEntryBudget.lean` obtains its
+absolute `sqrt(eps)/32` entry threshold from `HasRidgeReconstructionBudget`,
+a residual upper cap, and the displayed scalar calibration. Their named
+targets pass with standard axioms. Probability and scalar compatibility of
+those explicit entry inputs are not claimed by this bridge.
+
+`InitializationPostKickMatrixQuadraticPolarization.lean` turns a uniform
+signed quadratic matrix-field cap into the bilinear bound needed by the
+actual hidden-response segment. The source-support version is proved in a
+separate new `InitializationPostKickHiddenResponseL2SourceSupport.lean`,
+preserving the previously committed theorem statement, and
+`InitializationPostKickMatrixFieldSegmentToL2.lean` transfers the quadratic
+cap into aggregate hidden-feature `L²` motion. Their named targets pass.
+The required **uniform adaptive** Gaussian matrix-field event is not proved:
+the tracked projected-row second-moment event does not imply the needed
+fourth-moment scale. At the manuscript's first-kick amplitude displacement,
+using only the second moment loses a factor on the order of `sqrt(n)`.
+
+`ScheduledFixedFilterCaptureOrPLPrefix.lean` now consumes the three explicit
+`sqrt(eps)/32` charges, the normalized drift cap `delta ≤ mu/8`, and the
+actual finite-prefix conditions to prove at **every** index through `N`:
+either loss is at most `eps`, or the literal four-block gradient obeys
+`n mu * loss ≤ gradientNormSq`. This is the deterministic capture-or-PL
+gate in the manuscript's fixed-filter route. Its named target builds with
+standard axioms. It does not itself establish the stopped-ball premises,
+entry event probability, or a finite-horizon capture theorem.
