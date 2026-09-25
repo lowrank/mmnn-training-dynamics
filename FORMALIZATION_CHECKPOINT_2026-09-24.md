@@ -234,6 +234,14 @@ claim that the manuscript's main theorem is formalized.
   determinant event is then empty. Thus no positive floor can hold for the
   current interface with arbitrary test arrays; the next witness argument
   must explicitly select nonduplicated point-coordinate pairs.
+- A diagonal five-column minor with nonzero diagonal entries now certifies a
+  positive full row-Gram determinant. For the literal point-score matrix,
+  zero cross-coordinate outer weights make the selected minor diagonal, so
+  five nonzero scalar source-integral coefficients suffice. Combined with
+  interior phases and a strict weight cap, this proves positivity of the
+  exact truncated fiber-mean determinant. Constructing such an array and
+  proving its five scalar coefficients nonzero for the selected environment
+  remain analytic tasks; no uniform numerical floor follows yet.
 - The exact frozen score now has a verified Gaussian-linear plus centered
   Hermitian-quadratic decomposition. A five-projection small-ball theorem
   controls the literal score under an explicit linear-covariance singular
