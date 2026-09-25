@@ -530,3 +530,30 @@ This completes the probability accounting for that event, not its geometric
 meaning. The next gap is to prove that the event's positive-cutoff, finite-rank
 high-source radius and `n⁻¹ᐟ¹⁰` complement radius enter the shrinking
 covariance shell. The global manuscript first-hitting theorem remains open.
+
+## Positive-cutoff chord-error reduction
+
+`InitializationPositiveStrictLocalizedProjectionErrorScale.lean` proves that
+the renewal complement radius `n⁻¹ᐟ¹⁰` makes the literal strict-projection
+chord error at most one whenever its remaining factors are at most
+`n¹ᐟ⁴⁰`. At the manuscript logarithmic rank and kick exponent, Lean now
+discharges the rank, expansion, fixed target, and shared-Gaussian entry-cap
+factors. The precise remaining scalar hypothesis is
+
+`initializationStrictHighFiniteRankGaussianSourceRadius r M W (q/4) ≤ n¹ᐟ⁴⁰`
+
+for the canonical direct-Taylor degree `M`. This is a bound on the *actual*
+finite-rank radius, not a replacement radius. The edited target passes both
+its direct source check and named `:olean` build under Lean 4.34.0-rc2, with
+no `sorry` and only standard axioms. The radius bound, positive-cutoff shell
+inclusion, and final theorem are still unproved.
+
+`InitializationPositiveStrictLocalizedFineShrinkingShell.lean` then verifies
+the complete geometric transfer *conditional on precisely that radius cap*:
+every positive-cutoff scheduled good sample enters the existing measurable
+quadratic-log shrinking environment shell. It reuses the actual disk-score
+margin, proves the positive-cutoff projection error estimate, and calls the
+generic shell-inclusion theorem. Its direct source check and named `:olean`
+build pass with no `sorry` and only standard axioms. The outstanding radius
+cap is being treated as a separate quantitative degree-growth problem; this
+conditional transfer is not an unconditional shell theorem.
