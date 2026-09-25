@@ -97,3 +97,15 @@ headline theorem's axiom audit found only the standard axioms. This closes the
 first-field whole-ball probability front at the inverse-log rate used by the
 main theorem. It does not yet combine both fields with the exact score/ridge
 and stopped-trajectory events.
+
+## Common first-and-matrix-field event
+
+`InitializationPostKickCombinedFieldGoodEvent` intersects the two whole-ball
+field caps into one measurable event. Its pointwise theorem supplies both
+bounds for every site in the ball and every unit direction, including
+sample-dependent choices. At logarithmic hidden rank, the common event has
+eventual failure at most `12 (log n)^(-D)`. The named Lean 4.34.0-rc2 target
+passes locally; all eight declarations passed the standard-axiom audit, and
+the file contains no `sorry` or `admit`. The remaining task is to incorporate
+this common event into the literal stopped-region certificate and final
+probability ledger.

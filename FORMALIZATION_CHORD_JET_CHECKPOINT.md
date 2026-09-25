@@ -9,7 +9,13 @@ order three, without adding analytic assumptions. The named Lean 4.34.0-rc2
 `.olean` target passed locally; all six declarations in the file passed the
 standard-axiom audit, and the source has no `sorry`.
 
-This is a derivative-identity milestone, not the chart-wide Gaussian tail.
-The coefficient field still needs its smooth `L²` chart lift, a verified
-two-dimensional `H³ → C¹` bound, covariance identification, and the resulting
-uniform conditional tail before the manuscript's analytic event is closed.
+This is a derivative-identity milestone, not a new chart-wide Gaussian-tail
+theorem. The existing `CompactifiedChartJetH3ToC1`,
+`InitializationFrozenHiddenTaylorChordJetSampledRectangle`,
+`InitializationFrozenHiddenTaylorChordJetActualL2Synthesis`, and
+`InitializationFrozenHiddenTaylorChordJetSampledNormIdentity` modules already
+provide the chart `L²` lift, the two-dimensional `H³ → C¹` estimate, and the
+sampled-field norm identification. The scheduled exact-score endpoint tail is
+also present in `InitializationFrozenHiddenTaylorChordJetScheduledExactScoreSmallTail`.
+The remaining work is to connect these analytic events to the literal final
+stopped-dynamics and empirical ridge hypotheses, not to reprove the chart lift.

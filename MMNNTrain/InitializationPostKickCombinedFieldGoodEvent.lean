@@ -1,0 +1,213 @@
+import MMNNTrain.InitializationPostKickFirstFieldScheduledUniformTail
+import MMNNTrain.InitializationPostKickMatrixFieldScheduledUniformTail
+
+/-!
+# A common initialized first- and matrix-field event
+
+The two scheduled whole-ball Gaussian tails are combined into one measurable
+event. On this event both derivative fields are bounded at every hidden site
+in the manuscript ball, including sites selected after initialization.
+-/
+
+namespace MMNNTrain
+
+open Filter Topology MeasureTheory Set
+open scoped ENNReal
+
+noncomputable section
+
+/-- The initialized first-field projection is continuous in the finite
+initialization sample when site and direction are fixed. -/
+private theorem continuous_postKickFirstField_initializationSample
+    {n r : ℕ} (z u : Fin r → ℝ) :
+    Continuous (fun sample : InitializationCoordinate n r → ℝ ↦
+      postKickAnchoredResponseProjection
+        (decodeInitialization sample).1.outerWeight
+        (decodeInitialization sample).1.outerBias z u
+        (initializationOutputAmplitudeVector n r sample)) := by
+  change Continuous (fun sample : InitializationCoordinate n r → ℝ ↦
+    ∑ k : Fin n,
+      ((∑ i : Fin r, u i * sample (.outerWeight k i)) *
+        Real.cos (sample (.outerBias k) +
+          ∑ i : Fin r, sample (.outerWeight k i) * z i)) *
+        sample (.outputAmplitude k))
+  fun_prop
+
+/-- The initialized sine-matrix projection is continuous in the sample. -/
+private theorem continuous_postKickMatrixField_initializationSample
+    {n r : ℕ} (z u : Fin r → ℝ) :
+    Continuous (fun sample : InitializationCoordinate n r → ℝ ↦
+      postKickAnchoredMatrixFieldQuadratic
+        (decodeInitialization sample).1.outerWeight
+        (decodeInitialization sample).1.outerBias z u
+        (initializationOutputAmplitudeVector n r sample)) := by
+  change Continuous (fun sample : InitializationCoordinate n r → ℝ ↦
+    ∑ k : Fin n,
+      ((∑ i : Fin r, u i * sample (.outerWeight k i)) ^ 2 *
+        Real.sin (sample (.outerBias k) +
+          ∑ i : Fin r, sample (.outerWeight k i) * z i)) *
+        sample (.outputAmplitude k))
+  fun_prop
+
+/-- The existential first-field failure event is open: each fixed test gives
+an open strict-inequality event, and arbitrary unions preserve openness. -/
+theorem isOpen_initializationPostKickFirstFieldBallBadEvent
+    (n r : ℕ) (radius T H : ℝ) :
+    IsOpen (initializationPostKickFirstFieldBallBadEvent n r radius T H) := by
+  let Z : Set (Fin r → ℝ) := {z | ∑ i, z i ^ 2 ≤ radius ^ 2}
+  let U : Set (Fin r → ℝ) := {u | ∑ i, u i ^ 2 = 1}
+  have hrepr : initializationPostKickFirstFieldBallBadEvent n r radius T H =
+      ⋃ z : Z, ⋃ u : U,
+        {sample : InitializationCoordinate n r → ℝ |
+          T + H < |postKickAnchoredResponseProjection
+            (decodeInitialization sample).1.outerWeight
+            (decodeInitialization sample).1.outerBias z.1 u.1
+            (initializationOutputAmplitudeVector n r sample)|} := by
+    ext sample
+    constructor
+    · rintro ⟨z, u, hz, hu, hbad⟩
+      exact Set.mem_iUnion.mpr ⟨⟨z, hz⟩,
+        Set.mem_iUnion.mpr ⟨⟨u, hu⟩, hbad⟩⟩
+    · intro hbad
+      rcases Set.mem_iUnion.mp hbad with ⟨z, hbad⟩
+      rcases Set.mem_iUnion.mp hbad with ⟨u, hbad⟩
+      exact ⟨z.1, u.1, z.2, u.2, hbad⟩
+  rw [hrepr]
+  apply isOpen_iUnion
+  intro z
+  apply isOpen_iUnion
+  intro u
+  exact isOpen_lt continuous_const
+    (continuous_abs.comp (continuous_postKickFirstField_initializationSample z.1 u.1))
+
+/-- The corresponding initialized matrix-field failure event is open. -/
+theorem isOpen_initializationPostKickMatrixFieldBallBadEvent
+    (n r : ℕ) (radius T H : ℝ) :
+    IsOpen (initializationPostKickMatrixFieldBallBadEvent n r radius T H) := by
+  let Z : Set (Fin r → ℝ) := {z | ∑ i, z i ^ 2 ≤ radius ^ 2}
+  let U : Set (Fin r → ℝ) := {u | ∑ i, u i ^ 2 = 1}
+  have hrepr : initializationPostKickMatrixFieldBallBadEvent n r radius T H =
+      ⋃ z : Z, ⋃ u : U,
+        {sample : InitializationCoordinate n r → ℝ |
+          T + H < |postKickAnchoredMatrixFieldQuadratic
+            (decodeInitialization sample).1.outerWeight
+            (decodeInitialization sample).1.outerBias z.1 u.1
+            (initializationOutputAmplitudeVector n r sample)|} := by
+    ext sample
+    constructor
+    · rintro ⟨z, u, hz, hu, hbad⟩
+      exact Set.mem_iUnion.mpr ⟨⟨z, hz⟩,
+        Set.mem_iUnion.mpr ⟨⟨u, hu⟩, hbad⟩⟩
+    · intro hbad
+      rcases Set.mem_iUnion.mp hbad with ⟨z, hbad⟩
+      rcases Set.mem_iUnion.mp hbad with ⟨u, hbad⟩
+      exact ⟨z.1, u.1, z.2, u.2, hbad⟩
+  rw [hrepr]
+  apply isOpen_iUnion
+  intro z
+  apply isOpen_iUnion
+  intro u
+  exact isOpen_lt continuous_const
+    (continuous_abs.comp (continuous_postKickMatrixField_initializationSample z.1 u.1))
+
+/-- One measurable event on which both initialized derivative fields obey
+their whole-ball bounds. -/
+def initializationPostKickCombinedFieldGoodEvent (n r : ℕ)
+    (radius Tfirst Tmatrix H : ℝ) :
+    Set (InitializationCoordinate n r → ℝ) :=
+  (initializationPostKickFirstFieldBallBadEvent n r radius Tfirst H)ᶜ ∩
+    (initializationPostKickMatrixFieldBallBadEvent n r radius Tmatrix H)ᶜ
+
+theorem measurableSet_initializationPostKickCombinedFieldGoodEvent
+    (n r : ℕ) (radius Tfirst Tmatrix H : ℝ) :
+    MeasurableSet (initializationPostKickCombinedFieldGoodEvent
+      n r radius Tfirst Tmatrix H) := by
+  exact (isOpen_initializationPostKickFirstFieldBallBadEvent
+    n r radius Tfirst H).measurableSet.compl.inter
+      (isOpen_initializationPostKickMatrixFieldBallBadEvent
+        n r radius Tmatrix H).measurableSet.compl
+
+/-- The common event directly supplies the two pointwise derivative caps
+required by a later Hessian estimate. -/
+theorem initializationPostKickCombinedFieldGoodEvent_bounds
+    {n r : ℕ} {radius Tfirst Tmatrix H : ℝ}
+    {sample : InitializationCoordinate n r → ℝ}
+    (hgood : sample ∈ initializationPostKickCombinedFieldGoodEvent
+      n r radius Tfirst Tmatrix H)
+    (z u : Fin r → ℝ) (hz : ∑ i, z i ^ 2 ≤ radius ^ 2)
+    (hu : ∑ i, u i ^ 2 = 1) :
+    |postKickAnchoredResponseProjection
+      (decodeInitialization sample).1.outerWeight
+      (decodeInitialization sample).1.outerBias z u
+      (initializationOutputAmplitudeVector n r sample)| ≤ Tfirst + H ∧
+    |postKickAnchoredMatrixFieldQuadratic
+      (decodeInitialization sample).1.outerWeight
+      (decodeInitialization sample).1.outerBias z u
+      (initializationOutputAmplitudeVector n r sample)| ≤ Tmatrix + H := by
+  change sample ∉ initializationPostKickFirstFieldBallBadEvent n r radius Tfirst H ∧
+    sample ∉ initializationPostKickMatrixFieldBallBadEvent n r radius Tmatrix H at hgood
+  constructor
+  · exact le_of_not_gt fun hbad ↦ hgood.1 ⟨z, u, hz, hu, hbad⟩
+  · exact le_of_not_gt fun hbad ↦ hgood.2 ⟨z, u, hz, hu, hbad⟩
+
+/-- The common event uses the manuscript logarithmic hidden rank and the
+separately calibrated Gaussian thresholds for the first and matrix fields. -/
+def initializationPostKickCombinedFieldScheduledGoodEvent
+    (R D : ℝ) (n : ℕ) :
+    Set (InitializationCoordinate n (logarithmicHiddenRank R n) → ℝ) :=
+  initializationPostKickCombinedFieldGoodEvent n (logarithmicHiddenRank R n)
+    (2 * (n : ℝ) ^ 5)
+    (postKickFirstFieldGaussianGridThreshold n D)
+    (postKickMatrixFieldGaussianGridThreshold n (logarithmicHiddenRank R n) D)
+    (1 / (n : ℝ))
+
+theorem measurableSet_initializationPostKickCombinedFieldScheduledGoodEvent
+    (R D : ℝ) (n : ℕ) :
+    MeasurableSet (initializationPostKickCombinedFieldScheduledGoodEvent R D n) :=
+  measurableSet_initializationPostKickCombinedFieldGoodEvent _ _ _ _ _ _
+
+/-- Both initialized derivative fields satisfy their whole-ball caps outside
+an explicit inverse-logarithmic exceptional event. -/
+theorem eventually_initializationPostKickCombinedFieldScheduledGoodEvent_failure_le
+    (R D : ℝ) (hR : 2 ≤ R) (hD : 0 ≤ D) :
+    ∀ᶠ n : ℕ in atTop,
+      (initializationProbabilitySpace n (logarithmicHiddenRank R n) :
+        Measure (InitializationCoordinate n (logarithmicHiddenRank R n) → ℝ)).real
+        (initializationPostKickCombinedFieldScheduledGoodEvent R D n)ᶜ ≤
+          12 * logarithmicTailTolerance n D := by
+  have hfirst :=
+    eventually_initializationPostKickFirstFieldBallBadEvent_measureReal_le_inverseLog
+      R D hR hD
+  have hmatrix :=
+    eventually_initializationPostKickMatrixFieldBallBadEvent_measureReal_le_inverseLog
+      R D hR hD
+  filter_upwards [hfirst, hmatrix] with n hfirst hmatrix
+  let r := logarithmicHiddenRank R n
+  let μ : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
+  let q := logarithmicTailTolerance n D
+  let first := initializationPostKickFirstFieldBallBadEvent n r
+    (2 * (n : ℝ) ^ 5) (postKickFirstFieldGaussianGridThreshold n D) (1 / (n : ℝ))
+  let matrix := initializationPostKickMatrixFieldBallBadEvent n r
+    (2 * (n : ℝ) ^ 5) (postKickMatrixFieldGaussianGridThreshold n r D) (1 / (n : ℝ))
+  have hf : μ.real first ≤ 6 * q := by
+    simpa only [μ, first, r, q] using hfirst
+  have hm : μ.real matrix ≤ 6 * q := by
+    simpa only [μ, matrix, r, q] using hmatrix
+  have hcompl : (initializationPostKickCombinedFieldScheduledGoodEvent R D n)ᶜ =
+      first ∪ matrix := by
+    simp only [initializationPostKickCombinedFieldScheduledGoodEvent,
+      initializationPostKickCombinedFieldGoodEvent, compl_inter, compl_compl,
+      first, matrix, r]
+  change μ.real (initializationPostKickCombinedFieldScheduledGoodEvent R D n)ᶜ ≤
+    12 * q
+  rw [hcompl]
+  calc
+    μ.real (first ∪ matrix) ≤ μ.real first + μ.real matrix := measureReal_union_le _ _
+    _ ≤ 6 * q + 6 * q := add_le_add hf hm
+    _ = 12 * q := by ring
+
+#print axioms eventually_initializationPostKickCombinedFieldScheduledGoodEvent_failure_le
+
+end
+
+end MMNNTrain
