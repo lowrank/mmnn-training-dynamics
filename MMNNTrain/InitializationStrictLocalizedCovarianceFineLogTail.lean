@@ -95,17 +95,17 @@ private theorem fineCovarianceNumericCharges_le
   rw [hrepr]
   exact ENNReal.ofReal_le_ofReal hreal
 
-/-- The fine, strict-reference covariance failure has the manuscript's
+/-- The complete fine good-event complement has the manuscript's
 inverse-logarithmic rate, with an explicit constant independent of width. -/
-theorem eventually_measure_strictLocalizedCovarianceFineScheduledBadEvent_le_tenLogTail
+theorem eventually_measure_strictLocalizedCovarianceFineScheduledGoodEvent_compl_le_tenLogTail
     (target : RealTrigPolynomial) (Dnet : ℕ)
     {R D : ℝ} (hR : 2 ≤ R) (hD : 0 ≤ D) :
     ∀ᶠ n : ℕ in atTop,
       (initializationProbabilitySpace n (logarithmicHiddenRank R n) :
         Measure (InitializationCoordinate n (logarithmicHiddenRank R n) → ℝ))
-        (strictLocalizedCovarianceFineScheduledBadEvent target R D n) ≤
+        (strictLocalizedCovarianceFineScheduledGoodEvent target Dnet R D n)ᶜ ≤
       ENNReal.ofReal (10 * logarithmicTailTolerance n D) := by
-  have hraw := eventually_measure_strictLocalizedCovarianceFineScheduledBadEvent_le
+  have hraw := eventually_measure_strictLocalizedCovarianceFineScheduledGoodEvent_compl_le
     target Dnet hR hD
   have hnet := eventually_fineCovarianceNetCharge_le_half_logarithmicTailTolerance D
   have hpoly := eventually_strictLocalizedPolynomialRemnants_le_logarithmicTailTolerance
@@ -143,7 +143,29 @@ theorem eventually_measure_strictLocalizedCovarianceFineScheduledBadEvent_le_ten
   exact hraw.trans (fineCovarianceNumericCharges_le hq he ht hp hs
     hpoly' hqsmall hesmall)
 
+/-- The actual strict-reference covariance failure inherits the same bound. -/
+theorem eventually_measure_strictLocalizedCovarianceFineScheduledBadEvent_le_tenLogTail
+    (target : RealTrigPolynomial) (Dnet : ℕ)
+    {R D : ℝ} (hR : 2 ≤ R) (hD : 0 ≤ D) :
+    ∀ᶠ n : ℕ in atTop,
+      (initializationProbabilitySpace n (logarithmicHiddenRank R n) :
+        Measure (InitializationCoordinate n (logarithmicHiddenRank R n) → ℝ))
+        (strictLocalizedCovarianceFineScheduledBadEvent target R D n) ≤
+      ENNReal.ofReal (10 * logarithmicTailTolerance n D) := by
+  have hprob := eventually_measure_strictLocalizedCovarianceFineScheduledGoodEvent_compl_le_tenLogTail
+    target Dnet hR hD
+  have hcert := eventually_strictLocalizedCovarianceFineScheduledGoodEvent_covariance_le_one_div_64
+    target Dnet hR hD
+  filter_upwards [hprob, hcert] with n hprob hcert
+  dsimp only at hcert ⊢
+  have hsubset : strictLocalizedCovarianceFineScheduledBadEvent target R D n ⊆
+      (strictLocalizedCovarianceFineScheduledGoodEvent target Dnet R D n)ᶜ := by
+    intro z hz hzgood
+    exact hz (hcert z hzgood)
+  exact (measure_mono hsubset).trans hprob
+
 #print axioms eventually_fineCovarianceNetCharge_le_half_logarithmicTailTolerance
+#print axioms eventually_measure_strictLocalizedCovarianceFineScheduledGoodEvent_compl_le_tenLogTail
 #print axioms eventually_measure_strictLocalizedCovarianceFineScheduledBadEvent_le_tenLogTail
 
 end

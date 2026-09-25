@@ -336,6 +336,13 @@ claim that the manuscript's main theorem is formalized.
   The theorem passes targeted Lean verification and has only standard axioms.
   Its import of `InitializationStrictLocalizedCovarianceScheduledLedger.lean`
   also requires that previously omitted source file to be tracked for CI.
+- `InitializationStrictLocalizedCovarianceFineEnvironmentShell.lean` strengthens
+  this from a samplewise covariance statement to a **Borel exposed-pair
+  shell**: every fine good sample selects a pair in the shell, the covariance
+  norm is `≤ 1/64` for every pair in it, and the probability of selecting a
+  pair outside it is at most ten inverse-logarithmic tolerances. This is the
+  shellwise form needed by conditional Gaussian estimates. Targeted Lean
+  verification and axiom audits pass.
 
 The named Lean targets for these additions passed local targeted `lake build`
 checks without `sorry`; printed axiom audits for the new principal results
@@ -343,8 +350,15 @@ show only `propext`, `Classical.choice`, and `Quot.sound`.
 
 ## Remaining closure path
 
-1. Carry the now-unconditional actual post-kick covariance `≤ 1/64`
-   inverse-logarithmic tail into the stopped-dynamics ledger. The coarse chord adapter
+1. Strengthen the now-unconditional strict-reference covariance shell before
+   inserting it into the stopped-dynamics ledger. The current shell uses
+   strict cutoff `tau = 0` and gives only the fixed covariance radius `1/64`.
+   The sharp Gaussian field theorem requires `tau > 0` for its strict-high
+   term, while a fixed radius gives a fixed non-vanishing Gaussian failure
+   charge. A positive-cutoff source-tail schedule and a covariance radius
+   tending to zero (with matching fine-net accuracy and a stronger chord
+   floor) remain necessary for the manuscript inverse-logarithmic entry
+   probability. The coarse chord adapter
    still needs `|expansion| * scoreRadius ≥ n * H` to offset its full-entry
    error. The direct post-entry energy certificate already avoids the
    incompatible separate first-kick correction budget; extending the
