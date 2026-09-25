@@ -729,3 +729,15 @@ pass direct checks and named `:olean` builds, without `sorry` or nonstandard
 axioms. The remaining null-field probability ledger must still calibrate
 the strict-high source, output-bias, and outer-row tails; the other two
 field summands and stopped dynamics remain separate obligations.
+
+`InitializationAdaptiveCutoffBandGaussianTailLedger.lean` now charges those
+three literal tails at the canonical full-entry and disk-event quantiles.
+For positive finite allocations `q` and `delta`, their total is at most
+`2*q + 3*delta/2`. At logarithmic rank with `q = logarithmicTailTolerance n
+(D+5)` and `delta = q/4`, this becomes `(19/8)*q` eventually. The new
+module passes direct Lean 4.34.0-rc2 checking and its named `:olean` build;
+both declarations use only standard axioms and no `sorry`. This closes the
+three-tail calibration, not the whole null-field estimate: the calibrated
+conditional theorem still needs its canonical hypotheses assembled and the
+resulting constant multiple of `q` absorbed into the requested inverse-log
+budget. The other field summands and stopped dynamics remain open.
