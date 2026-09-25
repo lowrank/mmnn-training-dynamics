@@ -675,3 +675,17 @@ check and its named `:olean` build, with no `sorry` and only standard axioms.
 This is a probability ledger, not yet a calibrated vanishing estimate for the
 canonical schedule: the raw Cauchy and remaining component charges still need
 to be inserted into the actual-field and stopped-dynamics closure.
+
+`InitializationAdaptiveCutoffBandCalibratedHSEventTail.lean` now spends the
+existing radius-seven Cauchy probability ledger in that event: its Cauchy
+failure is at most `2 * δ`, alongside the finite-rank lower-radius `delta`
+and the still literal strict-high source, output-bias, and outer-row tails.
+`InitializationAdaptiveCutoffBandNullFieldHSEventTail.lean` converts any such
+real Hilbert--Schmidt failure bound into a real tail for the literal null
+summand of the three-way field split, adding the conditional Gaussian charge
+`rho² / (3 * radius²)`. Both new modules pass direct Lean 4.34.0-rc2 checks
+and named `:olean` builds, with no `sorry` and only standard axioms.
+The remaining quantitative step is to choose a canonical `rho` and null-field
+radius so this Gaussian charge is small, then calibrate the three literal
+Gaussian tails and the other two field summands. This does not yet establish
+the actual-field or stopped-dynamics theorem.
