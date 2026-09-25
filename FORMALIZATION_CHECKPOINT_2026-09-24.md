@@ -290,8 +290,12 @@ claim that the manuscript's main theorem is formalized.
   disk-schedule endpoint-small event therefore has an unconditional
   nine-`logarithmicTailTolerance n D` tail. This removes the score-threshold
   mismatch in the already proved initial-hidden-disk strict-projection
-  chord-margin schedule; the other disk/entry/source event charges and the
-  stopped-dynamics transfer remain separate obligations.
+  chord-margin schedule. A further theorem transfers this to the **actual
+  strict-projected post-kick chord lower event**, with its failure bounded by
+  the four explicit entry, high-source, complement-source, and disk charges
+  plus that nine-tolerance score charge. The four charges still need to be
+  inserted at the chosen schedule, and the stopped-dynamics transfer remains
+  separate.
 
 The named Lean targets for these additions passed local targeted `lake build`
 checks without `sorry`; printed axiom audits for the new principal results
@@ -308,8 +312,9 @@ show only `propext`, `Classical.choice`, and `Quot.sound`.
    work without closing this chord-margin requirement. A sharper chord error
    estimate or different calibration remains necessary for that adapter. The
    initial-hidden-disk strict-projection schedule is the available sharper
-   chord route; its score radius is now unconditionally calibrated, while the
-   other event charges still need integration. The direct-energy
+   chord route; its score radius and conditional four-charge failure ledger
+   are now proved, while the four event charges still need calibration at the
+   chosen schedule. The direct-energy
    certificate also leaves its explicit transport, parametrix, horizon,
    curvature, and PL-scale inequalities to be discharged.
    Population decay separately requires a uniform **point-score** lower bound,

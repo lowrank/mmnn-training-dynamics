@@ -11,7 +11,7 @@ disk-localized post-kick chord argument without a new Gaussian estimate.
 
 namespace MMNNTrain
 
-open Filter MeasureTheory
+open Filter MeasureTheory Set
 
 noncomputable section
 
@@ -105,8 +105,93 @@ theorem exists_eventually_compactifiedExactScoreEndpointSmallEvent_le_diskNineLo
     exact ⟨k, hk.trans hradius⟩
   exact (measure_mono hinclusion).trans htail
 
+/-- With the disk, entry, and source charges supplied separately, the
+manuscript-scheduled strict projected chord fails only by their sum plus the
+unconditional nine-tolerance exact-score charge. -/
+theorem exists_eventually_diskScheduledStrictProjectedChordLower_tail_of_otherCharges
+    {R D : ℝ} (hR : 2 ≤ R) (hD : 0 ≤ D) (target : RealTrigPolynomial) :
+    ∃ N₀ : ℕ, ∃ deltaEnv : ℝ, 0 < N₀ ∧ 0 < deltaEnv ∧
+      ∀ᶠ n : ℕ in atTop,
+        let r := logarithmicHiddenRank R n
+        let q := logarithmicTailTolerance n (D + 5)
+        let B := fullEntryGaussianTrainableThreshold n r q
+        let expansion := (Real.log (n : ℝ)) ^ (manuscriptLambdaExponent (D + 4) 1 1)
+        let highRadius := (n : ℝ) ^ 3 + 1 / (n : ℝ) ^ 10
+        let complementRadius := 1 / (n : ℝ) ^ 10
+        let nodeBound := complexDiskLatticeNodeThreshold r 2 n (q / 2)
+        let energyBound := complexDiskLatticeEnergyThreshold n r (q / 2)
+        let biasBound := initializationComplexDiskLatticeFullHiddenBiasThreshold n r q
+        ∀ (M : ℕ) (A W H tau : ℝ)
+          (entryFailure highFailure complementFailure diskFailure : ENNReal),
+          (initializationProbabilitySpace n r :
+            Measure (InitializationCoordinate n r → ℝ))
+              (fullEntryEvent n r B A W H)ᶜ ≤ entryFailure →
+          (initializationProbabilitySpace n r :
+            Measure (InitializationCoordinate n r → ℝ))
+              (initializationActualStrictHighSourceTailEvent n r M tau highRadius) ≤
+                highFailure →
+          (initializationProbabilitySpace n r :
+            Measure (InitializationCoordinate n r → ℝ))
+              (initializationActualStrictComplementSourceTailEvent
+                n r M tau complementRadius) ≤ complementFailure →
+          (initializationProbabilitySpace n r :
+            Measure (InitializationCoordinate n r → ℝ))
+              (initializationComplexDiskLatticeFullHiddenGoodEvent
+                n r 2 n nodeBound energyBound biasBound)ᶜ ≤ diskFailure →
+          (initializationProbabilitySpace n r :
+            Measure (InitializationCoordinate n r → ℝ))
+              {z | initializationPostFirstKickStrictFrozenHighSample
+                (initializationActualStrictEnvironmentHigh (n := n) (r := r) M tau z).1
+                (initializationActualStrictEnvironmentHigh (n := n) (r := r) M tau z).2
+                  ∉ initializationPostFirstKickCompactifiedChordUniformEnergyLowerEvent
+                    n r target expansion
+                      (postKickPopulationGaussianCanonicalLowerChordThreshold r)} ≤
+            entryFailure + ENNReal.ofReal (9 * logarithmicTailTolerance n D) +
+              highFailure + complementFailure + diskFailure := by
+  obtain ⟨N₀, deltaEnv, hN₀, hdeltaEnv, htail⟩ :=
+    exists_eventually_compactifiedExactScoreEndpointSmallEvent_le_diskNineLogTail
+      hR hD target
+  have hmargin := eventually_initialHiddenDisk_strictProjectedCanonicalChordLower_sharedGaussian
+    target (by linarith : 0 < R) (D + 5) (D + 5) (D + 4) 1 1
+      (by linarith) (by linarith) (by norm_num) (by norm_num)
+  refine ⟨N₀, deltaEnv, hN₀, hdeltaEnv, ?_⟩
+  filter_upwards [htail, hmargin] with n htail hmargin
+  dsimp only at htail hmargin ⊢
+  intro M A W H tau entryFailure highFailure complementFailure diskFailure
+    hentry hhigh hcomplement hdisk
+  let r := logarithmicHiddenRank R n
+  let q := logarithmicTailTolerance n (D + 5)
+  let B := fullEntryGaussianTrainableThreshold n r q
+  let u := logarithmicTailTolerance n (D + 4)
+  let expansion := (Real.log (n : ℝ)) ^ (manuscriptLambdaExponent (D + 4) 1 1)
+  let highRadius := (n : ℝ) ^ 3 + 1 / (n : ℝ) ^ 10
+  let complementRadius := 1 / (n : ℝ) ^ 10
+  let nodeBound := complexDiskLatticeNodeThreshold r 2 n (q / 2)
+  let energyBound := complexDiskLatticeEnergyThreshold n r (q / 2)
+  let biasBound := initializationComplexDiskLatticeFullHiddenBiasThreshold n r q
+  let μ : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
+  have hscore : μ (fullEntryEvent n r B A W H ∩
+      compactifiedExactScoreEndpointSmallEvent target u) ≤
+      ENNReal.ofReal (9 * logarithmicTailTolerance n D) :=
+    (measure_mono inter_subset_right).trans htail
+  have hledger := measure_initializationFullHiddenDiskStrictProjectionChordLowerGoodEvent_compl_le
+    (M := M) (N := n) target B A W H tau highRadius complementRadius u 2
+      nodeBound energyBound biasBound hentry hscore hhigh hcomplement hdisk
+  have hbad : {z | initializationPostFirstKickStrictFrozenHighSample
+      (initializationActualStrictEnvironmentHigh (n := n) (r := r) M tau z).1
+      (initializationActualStrictEnvironmentHigh (n := n) (r := r) M tau z).2
+        ∉ initializationPostFirstKickCompactifiedChordUniformEnergyLowerEvent
+          n r target expansion (postKickPopulationGaussianCanonicalLowerChordThreshold r)} ⊆
+      (initializationFullHiddenDiskStrictProjectionChordLowerGoodEvent
+        n r M n target B A W H tau highRadius complementRadius u 2
+          nodeBound energyBound biasBound)ᶜ := by
+    intro z hz hzgood
+    exact hz (hmargin M A W H tau z hzgood)
+  exact (measure_mono hbad).trans hledger
+
 #print axioms eventually_chordJetDiskScoreRadius_le_scheduledExactScoreRadius
 #print axioms exists_eventually_compactifiedExactScoreEndpointSmallEvent_le_diskNineLogTail
+#print axioms exists_eventually_diskScheduledStrictProjectedChordLower_tail_of_otherCharges
 
 end
 
