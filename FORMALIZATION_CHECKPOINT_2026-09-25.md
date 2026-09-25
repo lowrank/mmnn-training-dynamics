@@ -524,3 +524,31 @@ that adaptive increment, then feeds their two caps into the already verified
 source-`L²` hidden-response transport. Both targets pass. No high-probability
 uniform initialized-field or row-fourth event is claimed; these are now the
 precise analytic inputs still missing for the hidden-block transport.
+
+`InitializationPostKickFullActualLowFilterHorizon.lean` applies the fixed-filter
+capture theorem to the literal initialized run, retaining the exact entry
+reconstruction and stopped-path premises. `ScheduledFixedFilterStoppedPathClosure.lean`
+then proves the accepted-iterate/half-descent induction from local step and
+candidate Taylor estimates; `ScheduledFixedFilterSpatialLocalHorizon.lean`
+localizes the operator, drift, and second-variation premises to the accepted
+ball. `ActualTangentOperatorStoppedBallNorm.lean` proves that the actual full
+population tangent-operator norm is bounded by the stopped-ball diagonal
+kernel envelope; `ScheduledFixedFilterDiagonalEnvelopeHorizon.lean` uses this
+to discharge the spatial operator-norm premise. These are deterministic
+finite-horizon `HitsBy` theorems, **not** the common high-probability event assembly.
+The initialized horizon and stopped-path files were individually verified
+locally with only standard axioms; the diagonal-envelope named target also
+passes. The remaining local inputs include moving-operator drift, second
+variation, and a candidate-step margin.
+
+`FiniteSourceSmallCovarianceRidgeObstruction.lean` verifies a quantitative
+limit of the existing strict-reference route: if a reference covariance norm
+is at most `mu²` and `0 < mu ≤ 1/2`, its half-ridge target energy is **at
+least** the target's full squared norm. Thus that small-covariance schedule
+cannot by itself yield a vanishing target ridge charge for a fixed nonzero
+target. The named target passes with standard axioms. The population-Gaussian
+parametrix modules provide a different reference candidate, but their current
+safe calibration gives a bounded defect, not the inverse-logarithmically
+vanishing defect and common-event actual-covariance comparison needed by
+`HasRidgeReconstructionBudget`. This is a substantive analytic gap, not a
+missing Lean simplification.
