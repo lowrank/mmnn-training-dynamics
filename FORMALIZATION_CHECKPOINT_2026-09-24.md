@@ -390,6 +390,14 @@ claim that the manuscript's main theorem is formalized.
   norm-tail charge is at most eleven such tolerances. This still excludes the
   strict-high and actual/reference error components of the actual field.
   Its targeted build and standard-axiom audit pass.
+- `InitializationRenewalScalePositiveStrictCutoffTail.lean` replaces the
+  direct-Taylor-sized positive cutoff by `n⁻¹ᐟ⁸ / sqrt((r+1)(M+1))`.
+  Its cutoff-times-square-root-dimension term is exactly `n⁻¹ᐟ⁸`, so the
+  strict-complement tail at radius `n⁻¹ᐟ¹⁰` has a power-small Markov charge
+  and is eventually within one requested inverse-logarithmic tolerance.
+  This is unconditional in the chosen finite degree, with targeted Lean
+  verification and standard axioms. It is not yet joined to the fine shell,
+  whose current complement radius is the much smaller `n⁻¹⁰`.
 
 The named Lean targets for these additions passed local targeted `lake build`
 checks without `sorry`; printed axiom audits for the new principal results
@@ -401,12 +409,16 @@ show only `propext`, `Classical.choice`, and `Quot.sound`.
    before inserting it into the stopped-dynamics ledger. The current
    shrinking shell still uses strict cutoff `tau = 0`. The sharp Gaussian
    field theorem requires `tau > 0` for its strict-high term. A
-   positive-cutoff complement-tail schedule is now proved, but it
-   has not been synchronized with the disk-localized shell. Moreover the
+   positive-cutoff complement-tail schedule is now proved at a
+   renewal-compatible power scale, but it has not been synchronized with the
+   disk-localized shell. Its complement radius `n⁻¹ᐟ¹⁰` is too large for the
+   current coarse cubic high-source radius in the chord comparison. Moreover the
    existing strict-high norm bound divides a full-source radius by `tau`,
-   so the new small cutoff alone does not meet the field component budget.
-   A sharper high-field estimate or a different split, plus positive-cutoff
-   covariance control and the remaining actual-field component tails are
+   so even the larger cutoff alone does not meet the field component budget.
+   The manuscript instead uses a positive cutoff near `n⁻¹ᐟ⁸`, a
+   polylogarithmic projected-amplitude/high-source radius, and old--new
+   renewal to suppress the adaptive high field. Those sharper controls,
+   positive-cutoff covariance control, and the remaining actual-field tails are
    necessary for the manuscript inverse-logarithmic entry probability. The scaled Schur
    interface, matching fine-net accuracy, stronger chord-floor inequality,
    shrinking environment shell, and integrated frozen-reference Gaussian
