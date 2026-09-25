@@ -149,6 +149,13 @@ claim that the manuscript's main theorem is formalized.
   fixed polylogarithmic first kick is eventually at most `1/16`. This uses
   its one-step-size factor directly, avoiding the obsolete combined bound's
   extra width factor. The exact output-amplitude correction remains separate.
+- For the manuscript's unit-`L²` target, the target/bias residual is bounded
+  by the Gaussian output-bias cap plus the actual target Hilbert norm, not
+  the potentially larger coefficient `ℓ¹` sum. The shared trainable quantile
+  is eventually at most `1/8`, so this component meets the sharp `9/8`
+  post-kick allocation. Together with the verified exact bias correction,
+  the normalized-target sharp-entry theorem leaves the mixed-kernel cap and
+  its probability as the explicit amplitude-correction obligations.
 - The exact initial residual has a measurable `L²` cap event. Its complement
   is bounded by the full-entry Gaussian charge plus the source-output Markov
   charge `(1/3)/sourceOutputCap²`. A conditional mixed-net adapter then bounds
@@ -189,7 +196,8 @@ show only `propext`, `Classical.choice`, and `Quot.sound`.
    error estimate or a different calibration. A candidate replacement would
    charge a high-probability event controlling the **exact combined post-kick
    bias and amplitude corrections** by `1/8`. The bias half is now proved;
-   the tracked mixed-net bound could supply the amplitude half if a
+   the target/bias allocation is also proved for unit-`L²` targets. The
+   tracked mixed-net bound could supply the amplitude half if a
    high-probability interval-uniform mixed-kernel event were established.
    Population decay requires a uniform **point-score** lower bound,
    which the chord divided-difference theorem does not supply. The existing
