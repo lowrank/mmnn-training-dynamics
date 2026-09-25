@@ -194,6 +194,12 @@ claim that the manuscript's main theorem is formalized.
   selected from that environment. Thus the tail theorem now needs only the
   quantitative mean-determinant floor on the good environment event; no
   separate mean-entry hypothesis remains.
+- The exact truncated mean with its kernel selected from the common
+  environment is now jointly measurable through complete-row reassembly.
+  Consequently its five-by-five determinant-threshold event is measurable
+  on the common-environment space. This removes the measurable-event
+  prerequisite for a determinant-floor tail, but not the positive floor or
+  its probability estimate.
 - The exact frozen score now has a verified Gaussian-linear plus centered
   Hermitian-quadratic decomposition. A five-projection small-ball theorem
   controls the literal score under an explicit linear-covariance singular
