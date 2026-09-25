@@ -437,6 +437,17 @@ claim that the manuscript's main theorem is formalized.
   target and standard-axiom audit pass under Lean 4.34rc2. The later proof
   still must show this explicit radius meets the chosen polylogarithmic
   chord/covariance schedule; the theorem does not supply renewal suppression.
+- `InitializationPositiveStrictLocalizedSharpTail.lean` now constructs the
+  corresponding positive-cutoff probability ledger for the literal joint
+  disk-localized event. It uses the renewal cutoff
+  `n⁻¹ᐟ⁸ / sqrt((r+1)(M+1))`, the explicit finite-rank high-source radius,
+  and strict-complement radius `n⁻¹ᐟ¹⁰`. Its failure is bounded by the
+  supplied entry, analytic-net, and score charges, plus the calibrated
+  full-entry Gaussian/high-amplitude charges, the positive-cutoff complement
+  charge, and the existing disk charge. The named Lean 4.34rc2 target builds
+  with standard axioms and no `sorry`. This closes the probability assembly
+  at a positive cutoff; the shrinking-shell geometry and inverse-log scalar
+  absorption for this new event remain unproved.
 
 The named Lean targets for these additions passed local targeted `lake build`
 checks without `sorry`; printed axiom audits for the new principal results
