@@ -84,3 +84,16 @@ pass direct Lean checking and named `:olean` builds on Lean 4.34.0-rc2, with
 only standard axioms and no `sorry`. The actual-map summand still needs its
 event probability and scalar-rate calibration, followed by the joint
 three-way first-kick ledger.
+
+`InitializationZeroCutoffActualMapFullSourceBound.lean` eliminates a separate
+positive-spectrum source-tail hypothesis. The zero-cutoff positive component
+is the full amplitude minus the compression-null component, so its source
+norm is at most the full source norm plus `rho*||xi||`. The actual/high-plus-small
+field then has a scalar event radius depending only on an amplitude cap `A`,
+full-source cap `F`, residual cap `D`, row cap `L`, and ambient compression
+remainder `rho`: `A*L*sqrt(r)*|expansion|*2*(A*rho)*(D+2*(F+A*rho)+A*rho)`.
+All three declarations pass direct Lean checking and the named `:olean` build
+on 4.34.0-rc2 with standard axioms and no `sorry`. The remaining task is to
+charge those four good-event failures and prove this scalar radius is below
+the first-kick target at the canonical schedule; no probability tail for the
+actual-map field is claimed yet.
