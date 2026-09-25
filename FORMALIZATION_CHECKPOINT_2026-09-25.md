@@ -634,3 +634,31 @@ plus the explicit frozen Gaussian exponent. Its named target passes with
 standard axioms. This removes the fixed-environment restriction at one site;
 it does not yet prove the chart-wide initialized-field event or permit an
 adaptive site without the net and modulus step.
+
+`InitializationOuterRowAllUnitFourthLogRankTolerance.lean` proves that the
+calibrated fourth-moment net tolerance is eventually no larger than one
+Gaussian variance-squared baseline at polylogarithmic hidden rank. The
+follow-on `InitializationOuterRowAllUnitFourthManuscriptThreshold.lean`
+therefore proves the manuscript's literal all-unit threshold `2n/r²` with
+inverse-logarithmic failure probability. The intermediate request for a
+`2n * (outerWeightVariance r)²` threshold was rejected: it lies below the
+Gaussian fourth-moment mean and is not the manuscript's claim. Both named
+targets pass with standard axioms.
+
+`InitializationPostKickHiddenSiteBallGrid.lean` gives an explicit indexed
+grid covering every Euclidean hidden-value ball at any positive mesh.
+`InitializationPostKickFineUnitSphereGrid.lean` gives an arbitrary-mesh
+indexed unit-direction grid with explicit cardinality. The verified
+`InitializationPostKickMatrixFieldFineGridTransfer.lean` combines these
+with the off-net modulus: a bound `T` on all paired nodes yields `T+H`
+throughout the ball after choosing its explicit scale-tuned mesh. This
+avoids the too-large `sqrt(n)/sqrt(r)` direction error from the coarse
+fixed sphere grid, at the cost of a larger finite-grid entropy budget.
+
+`InitializationPhysicalAmplitudeEnergyShell.lean` converts the existing
+standardized-amplitude shell to the physical initialized energy bound
+`sum_k A₀,k² ≤ B²`, the amplitude premise used by the fine-grid transfer.
+Its named target passes with standard axioms. These deterministic inputs do
+not yet supply a probability bound at adaptive sites: the conditioned
+finite-grid union, measurable row-good environment, entropy calibration,
+and uniform-ball event assembly remain in progress.
