@@ -309,8 +309,15 @@ claim that the manuscript's main theorem is formalized.
   impossible there. A fine-accuracy analytic-net schedule must replace the
   coarse one before the covariance/parametrix transfer; the existing mixed
   diagonal schedule proves a fine error bound for a different cap/grid and
-  needs alignment with the disk-localized event. The stopped-dynamics
-  conclusion remains open.
+  needs alignment with the disk-localized event.
+- `InitializationPostKickProjectedAmplitudeFineNetSchedule.lean` makes the
+  first such alignment: the actual strict-projected cap `sqrt n * B + 1` is
+  eventually at most `n`, so the existing finite mixed-net pass-off theorem
+  applies. On a common fine schedule it proves both analytic-net operator
+  error `≤ 1/128` and the inverse-power net failure bound, with only standard
+  axioms. This fine schedule still needs to replace the coarse net inside
+  the full disk-localized probability event. The stopped-dynamics conclusion
+  remains open.
 
 The named Lean targets for these additions passed local targeted `lake build`
 checks without `sorry`; printed axiom audits for the new principal results
@@ -328,11 +335,12 @@ show only `propext`, `Classical.choice`, and `Quot.sound`.
    work without closing this chord-margin requirement. A sharper chord error
    estimate or different calibration remains necessary for that adapter. The
    initial-hidden-disk strict-projection schedule is the available sharper
-   chord route. Its exact-score tail and full scheduled event probability
-   are now unconditional, but its analytic-net operator error is provably too
-   large at the current accuracy `1`. The existing deterministic
-   good-event-to-covariance-shell theorem still needs a fine net satisfying
-   its `1/128` error premise. The direct-energy
+   chord route. Its exact-score tail and full coarse-scheduled event
+   probability are unconditional, but that event's analytic-net operator
+   error is provably too large at accuracy `1`. A separate fine schedule now
+   meets `1/128` at the correct projected cap; its probability ledger must be
+   combined with the disk/source/score charges before the existing
+   good-event-to-covariance-shell theorem can be used. The direct-energy
    certificate also leaves its explicit transport, parametrix, horizon,
    curvature, and PL-scale inequalities to be discharged.
    Population decay separately requires a uniform **point-score** lower bound,
