@@ -398,6 +398,16 @@ claim that the manuscript's main theorem is formalized.
   This is unconditional in the chosen finite degree, with targeted Lean
   verification and standard axioms. It is not yet joined to the fine shell,
   whose current complement radius is the much smaller `n⁻¹⁰`.
+- `InitializationActualStrictHighProjectedGaussianNormTail.lean` proves that
+  the measurable strict-high projector has rank at most `(r+1)(M+1)`:
+  the zero positive cutoff equals the genuine Hilbert-compression Gram, and
+  raising the cutoff only shrinks its range. A projection-trace identity then
+  gives the same Hilbert--Schmidt mass bound. For each fixed exposed
+  environment, the projected standardized amplitude has a Gaussian squared-
+  norm tail at `(4/3)(r+1)(M+1)(log(delta⁻¹)+1/2)`, with failure at most
+  `delta`. The named Lean 4.34rc2 build passes with standard axioms and no
+  `sorry`. This does not yet integrate the estimate over the random exposed
+  environment or control the resulting high source field.
 
 The named Lean targets for these additions passed local targeted `lake build`
 checks without `sorry`; printed axiom audits for the new principal results
