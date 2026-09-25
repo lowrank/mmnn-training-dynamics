@@ -397,3 +397,39 @@ operator-step contraction remains an explicit hypothesis. The named target
 passes with standard axioms and no `sorry`. The next closure is quantitative:
 derive contraction from the scheduled Jacobian step bound and bound those
 named remainders by the segment network-Hessian envelope.
+
+`PositiveTangentStepContraction.lean` now derives that contraction for the
+literal positive self-adjoint tangent operator from the scalar stability
+condition `0 ≤ η` and `η ‖K‖ ≤ 2`. `SimultaneousStepNetworkTaylorQuadraticBound.lean`
+turns a segment second-variation envelope into the actual pointwise and
+normalized-`L²` output remainder bound `Hf η²/2`.
+`ActualFixedFilterQuadraticTaylorPrefix.lean` inserts the quadratic remainder
+into the finite-prefix filtered residual and bounds its sum by weighted
+gradient energy under `η_m ≤ 2η∞`. These three named targets pass locally.
+The more concrete stopped-ball cap and fixed-filter stopped-ball-prefix files
+also compile locally, but depend on the preexisting **untracked**
+`PopulationLossTrainableBallRegularity.lean` chain; they are not included in
+this commit until that dependency is made available in a clean checkout.
+The geometric stopped-ball conditions and final scalar calibration remain
+explicit, not silently assumed.
+
+`ActualTangentOperatorFeatureDrift.lean` identifies the unnormalized actual
+tangent operator with the finite rank-one sum of its literal four-block
+`L²` coordinate features. The exact moving-operator forcing in the actual
+fixed-filter recurrence is thereby bounded by an explicit sum of feature
+differences, without an artificial dimension factor. Its named target passes
+with only standard axioms. Sharp probabilistic transport bounds for that
+entire feature sum along the adaptive trajectory remain open.
+
+The new hidden-response chain consists of
+`InitializationPostKickResponseMatrixPrimitive.lean`,
+`InitializationPostKickHiddenResponseTransportSplit.lean`,
+`InitializationPostKickAnchoredResponseMatrixBridge.lean`,
+`InitializationPostKickAnchoredResponseSegment.lean`, and
+`InitializationPostKickHiddenResponseL2Transport.lean`. It identifies the
+actual hidden-bias response with the anchored matrix field, proves segment
+transport, and integrates the resulting hidden feature motion over source
+`L²`. The last estimate is conditional on a **uniform anchored matrix-field
+cap along each adaptive segment**; fixed-site Gaussian control is not a
+substitute for that missing uniform event. The chain has been detached from
+the preexisting untracked Gaussian-tail work and its named target passes.
