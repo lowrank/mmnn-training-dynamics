@@ -664,3 +664,14 @@ conditions. This named target builds under Lean 4.34.0-rc2 with no `sorry`
 and only standard axioms. The next quantitative step is to use these exposed
 conditions, together with the full-hidden Cauchy certificate, to control the
 squared-column Hilbert--Schmidt event at the rank-sized radius.
+
+`InitializationAdaptiveCutoffBandRankSizedHSEventTail.lean` now carries out
+that event-level transfer. It combines the actual raw full-hidden Cauchy good
+event with the finite-rank initial-exposure and outer-row bounds, then bounds
+the mapped Hilbert--Schmidt bad-event probability by the raw Cauchy failure,
+the allocated lower-radius `delta`, and the strict-high source, output-bias,
+and outer-weight tails. The new target passes a direct Lean 4.34.0-rc2 source
+check and its named `:olean` build, with no `sorry` and only standard axioms.
+This is a probability ledger, not yet a calibrated vanishing estimate for the
+canonical schedule: the raw Cauchy and remaining component charges still need
+to be inserted into the actual-field and stopped-dynamics closure.
