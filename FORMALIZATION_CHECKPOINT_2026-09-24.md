@@ -278,8 +278,20 @@ claim that the manuscript's main theorem is formalized.
   most one. The new theorem specializes the equal-cap obstruction to that
   radius, for any kick expansion schedule. Thus feeding the verified
   nine-tolerance exact-score tail into the coarse post-kick headline cannot
-  close both its chord-margin and first-kick-correction assumptions. This
-  makes a separate correction estimate or sharper post-kick shell necessary.
+  close both its chord-margin and first-kick-correction assumptions. The
+  existing **direct post-entry energy** certificate removes the correction
+  premise entirely, so that is the economical route for entry energy. It
+  retains a polylogarithmic entry-energy cap rather than the old constant
+  cap, and its remaining chord-margin and stopped-dynamics calibrations
+  must be checked at that scale.
+- `InitializationChordJetDiskScoreRadiusAlignment.lean` proves that the
+  smaller disk-schedule radius `logarithmicTailTolerance n (D + 4)` is
+  eventually below the unconditional chart-jet exact-score radius. The
+  disk-schedule endpoint-small event therefore has an unconditional
+  nine-`logarithmicTailTolerance n D` tail. This removes the score-threshold
+  mismatch in the already proved initial-hidden-disk strict-projection
+  chord-margin schedule; the other disk/entry/source event charges and the
+  stopped-dynamics transfer remain separate obligations.
 
 The named Lean targets for these additions passed local targeted `lake build`
 checks without `sorry`; printed axiom audits for the new principal results
@@ -287,29 +299,28 @@ show only `propext`, `Classical.choice`, and `Quot.sound`.
 
 ## Remaining closure path
 
-1. Connect this unconditional exact-score tail to the post-kick and
-   stopped-dynamics ledgers. The existing post-kick
-   chord adapter requires both `scoreRadius < scoreMargin` to exclude its
-   score-small event and `|expansion| * scoreRadius ≥ n * H` to offset the
-   full-entry error. Moreover, a verified obstruction rules this requirement
-   out together with the existing first-kick correction budget for the equal
-   Gaussian caps and `scoreRadius ≤ 1`; that post-kick route needs a sharper
-   error estimate or a different calibration. A candidate replacement would
-   charge a high-probability event controlling the **exact combined post-kick
-   bias and amplitude corrections** by `1/8`. The bias half is now proved;
-   the target/bias allocation is also proved for unit-`L²` targets. The
-   tracked mixed-net bound could supply the amplitude half if a
-   high-probability interval-uniform mixed-kernel event were established.
-   Population decay requires a uniform **point-score** lower bound,
+1. Connect the disk-scheduled exact-score tail to the full disk/entry/source
+   probability ledger and then the stopped-dynamics ledger. The coarse chord adapter
+   still needs `|expansion| * scoreRadius ≥ n * H` to offset its full-entry
+   error. The direct post-entry energy certificate already avoids the
+   incompatible separate first-kick correction budget; extending the
+   mixed-kernel route solely to reprove entry energy would add conditional
+   work without closing this chord-margin requirement. A sharper chord error
+   estimate or different calibration remains necessary for that adapter. The
+   initial-hidden-disk strict-projection schedule is the available sharper
+   chord route; its score radius is now unconditionally calibrated, while the
+   other event charges still need integration. The direct-energy
+   certificate also leaves its explicit transport, parametrix, horizon,
+   curvature, and PL-scale inequalities to be discharged.
+   Population decay separately requires a uniform **point-score** lower bound,
    which the chord divided-difference theorem does not supply. The existing
    finite-grid point-score theorem still assumes a stable exposed five-by-five
    determinant margin and a fixed-parameter conditional law; an exposed-kernel
    identity, literal-score measurability, and the sample-selected row-Gram
    conditional tail now handle that transfer. The stable truncated-fiber
    determinant floor remains open. The alternate signed quadratic route
-   discharges its spectral
-   budgets on an exposed event, but
-   still needs a lower linear-covariance margin. Audit the final
+   discharges its spectral budgets on an exposed event, but still needs a
+   lower linear-covariance margin. Audit the final
    theorem for remaining conditional hypotheses and nonstandard axioms.
 
 The earlier fixed-node polynomial-grid union bound did not close the desired
