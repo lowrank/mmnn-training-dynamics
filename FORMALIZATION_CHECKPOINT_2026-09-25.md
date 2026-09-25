@@ -280,3 +280,17 @@ for the manuscript's sharp `d_rho` rate. The next concrete analytic bridge is
 to replace it by the aggregated projected-row covariance/Hilbert--Schmidt
 estimate from the manuscript. The named `:olean` target passes on Lean
 4.34rc2 with no `sorry` and only standard axioms.
+
+`InitializationSharpTargetOperatorPL.lean` replaces the old coordinatewise
+stopped-ball covariance transport charge in the *deterministic PL handoff*.
+It proves that a target-subspace ridge at the first-kick center, relative
+alignment of each residual in the ball, and an operator-norm output-covariance
+motion bound imply the literal product-tangent PL field, losing exactly that
+operator error. A second theorem specializes the input to the concrete
+normalized output-amplitude synthesis: if its motion is at most `d`, the PL
+loss is `2d`. This uses the proved dominance of the output block by the full
+tangent energy; no hidden-block transport is required for this lower bound.
+The sharp ballwise `d` estimate and the residual-alignment event remain
+separate analytic obligations. The edited module passes direct Lean checking
+and its named `:olean` build under 4.34rc2, with standard axioms and no
+`sorry`.
