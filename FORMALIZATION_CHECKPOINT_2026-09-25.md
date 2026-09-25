@@ -57,3 +57,17 @@ bound still multiplies by the correlated complement amplitude, whose naive
 `sqrt n` cap would overwhelm the available decay. A sharper correlated-field
 estimate or structural cancellation is required before the three-way ledger
 can be closed.
+
+`InitializationZeroCutoffNullMapErrorBound.lean` supplies that structural
+route for the actual/high-plus-small term. At the measurable zero cutoff,
+the finite-compression null component has true source norm at most the
+ambient Hilbert–Schmidt approximation error times the full amplitude norm.
+Using `high = P_tau*xi`, `small = (P_0-P_tau)*xi`, and `null = (I-P_0)*xi`,
+the file proves an exact split and bounds the actual/high-plus-small field
+on the strict complement with source factor `rho*||xi||`. With the existing
+`rho = n^(-20)` approximation and a `sqrt n` amplitude cap, this avoids the
+earlier positive-cutoff loss. Both declarations pass direct Lean checking and
+their named `:olean` build under Lean 4.34.0-rc2, with only standard axioms
+and no `sorry`. The zero-cutoff split still needs its conditional Gaussian
+middle-field tail and common calibrated event/probability ledger before the
+first-kick or end-to-end theorem is obtained.
