@@ -76,3 +76,24 @@ named Lean 4.34.0-rc2 targets pass local `.olean` builds with standard axioms
 and no `sorryAx`. These are the inputs for the still-open first-field finite
 grid union and uniform-ball probability theorem; they do not close the
 initialized-field event or the final first-hitting theorem by themselves.
+
+## Scheduled uniform first-field probability
+
+`InitializationPostKickFirstFieldFiniteGridTail` integrates the conditional
+Gaussian finite-grid union over the exposed non-amplitude environment, charging
+the row-good complement once. `InitializationPostKickFirstFieldBallGridTransfer`
+passes from deterministic site/direction nodes to the whole ball using the
+physical amplitude-energy shell. The scalar threshold and schedule modules
+select `sqrt(2 (D+16) log n)` and pay the paired-grid entropy at the positive
+`1/r` variance cap.
+
+`InitializationPostKickFirstFieldScheduledUniformTail` proves that for
+`r = ceil((log n)^R)` with `R ≥ 2`, the probability of a first-field cap failure
+anywhere in the hidden ball of radius `2n^5` is eventually at most
+`6 (log n)^(-D)`, at threshold `sqrt(2 (D+16) log n) + 1/n`. The hidden site and
+unit test direction may depend on the initialized sample. All six new
+first-field named `.olean` targets passed locally under Lean 4.34.0-rc2; the
+headline theorem's axiom audit found only the standard axioms. This closes the
+first-field whole-ball probability front at the inverse-log rate used by the
+main theorem. It does not yet combine both fields with the exact score/ridge
+and stopped-trajectory events.
