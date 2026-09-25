@@ -778,3 +778,17 @@ the candidate feature-map identity; it does **not** prove that such a
 condition exists. The other first-kick summands and stopped dynamics are
 also still open. The edited module passes direct Lean 4.34.0-rc2 checking
 and its named `:olean` build with no `sorry` and only standard axioms.
+
+`InitializationAdaptiveCutoffBandCanonicalNullFieldUnconditionalTail.lean`
+now removes the supplied strict-reference condition from this *one* null
+summand. The existing frozen-high candidate constructor provides its
+measurable feature map and inverse-ridge effective-dimension field for
+each positive width. The covariance-comparison shell and its error value
+do not enter the cutoff-band null-tail bound, so no covariance-margin
+hypothesis is introduced. Thus the actual positive-cutoff null-field event
+has the requested inverse-log probability bound eventually at logarithmic
+rank, unconditionally. The target passes direct Lean 4.34.0-rc2 checking
+and its named `:olean` build without `sorry` or nonstandard axioms. This is
+not an unconditional bound for the complete first-kick error: its other
+field summands, the strict-reference covariance margin used elsewhere,
+and stopped dynamics still require separate proofs.
