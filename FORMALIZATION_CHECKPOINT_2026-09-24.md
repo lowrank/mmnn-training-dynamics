@@ -699,3 +699,16 @@ no `sorry` and only standard axioms. This is a finite-parameter theorem;
 the next analytic obligation is the canonical-schedule scalar inequality
 making `rho² / radius²` small while keeping the radius within the available
 actual-field error budget.
+
+`InitializationRenewalCutoffFiniteRankRadiusScale.lean` proves that the
+dimension-normalized renewal cutoff cancels the finite-rank Gaussian radius's
+spectral dimension, and packages a `2 * n^(-1/10)` exposure bound whenever the
+canonical Cauchy remainder and lower-radius cap hold.
+`InitializationRenewalCutoffCanonicalCauchyExposureScale.lean` discharges
+those premises for the selected radius-seven mesh, logarithmic Taylor degree,
+and positive-cutoff schedule. Thus the full Cauchy-plus-cutoff exposure factor
+inside `rho` is eventually at most `2 * n^(-1/10)`. Both new Lean 4.34.0-rc2
+targets pass direct checks and named `:olean` builds without `sorry` or
+nonstandard axioms. The next scalar step must bound the remaining row,
+`sqrt(r)`, kick, residual, and strict-high source factors in `rho`, then fit
+the resulting null-field Markov charge into the actual-field budget.
