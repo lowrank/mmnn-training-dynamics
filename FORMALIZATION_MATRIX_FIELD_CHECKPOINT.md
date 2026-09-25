@@ -27,3 +27,23 @@ concrete matrix-field probability theorem. The target-ridge, common-event,
 and stopped-trajectory conclusions of the main theorem remain open. Named
 target verification does not certify the current dirty worktree or a full
 project build.
+
+## Logarithmic schedule and first-field front
+
+The `InitializationStandardizedAmplitudeEnergyShellLogThreshold` and
+`InitializationStandardizedAmplitudeEnergyShellLogTail` targets now give the
+explicit radius `sqrt(4 log n)`, a shell-failure bound `2/n^5`, and an eventual
+inverse-logarithmic tail. `InitializationPostKickFineGridLogarithmicSchedule`
+proves the corresponding calibrated mesh floor and `n^(15r)` paired-grid
+cardinality for `r = ceil((log n)^R)`, while
+`InitializationPostKickMatrixFieldScheduledGridCharge` instantiates the
+positive-variance Gaussian charge at that schedule. These named targets pass
+Lean 4.34.0-rc2 with standard axioms and no `sorryAx`.
+
+`InitializationPostKickFirstFieldFixedSite` establishes the conditional
+Gaussian law and exact fixed-site projection variance of the manuscript's
+first vector field. It also proves the `2/(9r)` variance cap **assuming** the
+manuscript's row-covariance quadratic bound. This target passes the same local
+gate, but the row-covariance premise has not yet been replaced by a concrete
+good-environment event, and neither the vector-field finite union nor the
+uniform hidden-ball tail is yet assembled.
