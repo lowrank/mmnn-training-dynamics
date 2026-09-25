@@ -213,6 +213,13 @@ claim that the manuscript's main theorem is formalized.
   quantitative determinant floor still requires strict nondegeneracy; the
   untruncated comparison would additionally require a suitable row-moment
   estimate and has not been asserted.
+- Strict positivity of the exact truncated fiber mean now has a verified
+  positive-measure row-witness criterion: if retained complete-row Grams have
+  positive determinant on a set of positive conditional row measure, their
+  entrywise integral is positive definite and has positive determinant. The
+  finite quadratic-form/integral identity is factored out for reuse. A
+  concrete witness and a uniform quantitative margin across likely common
+  environments remain to be proved.
 - The exact frozen score now has a verified Gaussian-linear plus centered
   Hermitian-quadratic decomposition. A five-projection small-ball theorem
   controls the literal score under an explicit linear-covariance singular
