@@ -3,9 +3,12 @@ import MMNNTrain.InitializationPostKickAnchoredResponseSegment
 import MMNNTrain.PopulationLossTrainableBallRegularity
 import MMNNTrain.TrainableMetric
 import MMNNTrain.TangentKernelBounds
+import MMNNTrain.InitializationPostKickRowFourthMatrixCap
+import MMNNTrain.InitializationPostKickAmplitudeSplitMatrixFieldBridge
+import MMNNTrain.OuterPhaseDirectionalEnvelopeQuadratic
 
 /-!
-# Proposition `prop: regularity ball`: Jacobian component
+# Proposition `prop: regularity ball`: Jacobian and network-Hessian components
 
 The whole-hidden-ball first-field event controls the initialized response at
 every possibly adaptive hidden site.  Projected-row energy then controls the
@@ -344,8 +347,201 @@ theorem networkJacobianEnergyBound_on_trainableBall_of_firstFieldEvent
   simpa only [integral_const, normalizedIntervalMeasure_univ, Measure.real,
     ENNReal.toReal_one, one_smul, Real.sq_sqrt hK, K] using hresult
 
+/-- The exact second-variation formula at a fixed parameter has only a
+cross term and the sine-weighted quadratic matrix field.  This is the
+deterministic core of the Hessian estimate in Proposition
+`prop: regularity ball`; no coordinatewise row maximum is used. -/
+theorem abs_networkSecondVariationAlong_zero_le_of_projectedRow_and_matrixField
+    {n r : ℕ} (fixed : FixedParameters n r)
+    (parameters direction : TrainableParameters n r) (x R M : ℝ)
+    (hR : 0 ≤ R) (hM : 0 ≤ M)
+    (hrow : ∀ u : Fin r → ℝ,
+      (∑ k, (∑ i, u i * fixed.outerWeight k i) ^ 2) ≤
+        R * ∑ i, u i ^ 2)
+    (hfield : |postKickAnchoredMatrixFieldQuadratic fixed.outerWeight
+      fixed.outerBias (hiddenCurve fixed parameters x)
+      (fun i ↦ hiddenDirectionalVariation fixed direction i x)
+      parameters.outputAmplitude| ≤
+        M * ∑ i, hiddenDirectionalVariation fixed direction i x ^ 2) :
+    |networkSecondVariationAlong fixed parameters direction 0 x| ≤
+      (2 * Real.sqrt (R * ((n : ℝ) + 1)) +
+        ((n : ℝ) + 1) * M) * trainableNormSq direction := by
+  let q := trainableNormSq direction
+  let v : Fin r → ℝ := fun i ↦ hiddenDirectionalVariation fixed direction i x
+  let vel : Fin n → ℝ := fun k ↦ outerPhaseDirectionalVariation fixed direction k x
+  let a : Fin n → ℝ := fun k ↦ direction.outputAmplitude k
+  let cross : ℝ := ∑ k, a k * (Real.cos (outerPhase fixed parameters k x) * vel k)
+  let matrix : ℝ := postKickAnchoredMatrixFieldQuadratic fixed.outerWeight
+    fixed.outerBias (hiddenCurve fixed parameters x) v parameters.outputAmplitude
+  let beta : ℝ := R * ((n : ℝ) + 1)
+  have hq : 0 ≤ q := trainableNormSq_nonneg direction
+  have hn : 0 ≤ (n : ℝ) + 1 := by positivity
+  have hbeta : 0 ≤ beta := mul_nonneg hR hn
+  have hvnonneg : 0 ≤ ∑ i, v i ^ 2 := Finset.sum_nonneg fun i _ ↦ sq_nonneg _
+  have hvSq : (∑ i, v i ^ 2) ≤ ((n : ℝ) + 1) * q := by
+    calc
+      _ ≤ ∑ i, hiddenDirectionalEnvelope direction i ^ 2 := by
+        apply Finset.sum_le_sum
+        intro i _
+        have hi := abs_hiddenDirectionalVariation_le_hiddenDirectionalEnvelope
+          fixed direction i x
+        simpa only [v, sq_abs] using
+          (sq_le_sq₀ (abs_nonneg _) (hiddenDirectionalEnvelope_nonneg direction i)).mpr hi
+      _ ≤ ((n : ℝ) + 1) * q :=
+        sum_hiddenDirectionalEnvelope_sq_le_succ_mul_trainableNormSq direction
+  have hvel (k : Fin n) : vel k = ∑ i, v i * fixed.outerWeight k i := by
+    dsimp [vel, v, outerPhaseDirectionalVariation]
+    apply Finset.sum_congr rfl
+    intro i _
+    ring
+  have hphase : (∑ k, vel k ^ 2) ≤ beta * q := by
+    calc
+      _ = ∑ k, (∑ i, v i * fixed.outerWeight k i) ^ 2 := by
+        apply Finset.sum_congr rfl
+        intro k _
+        rw [hvel k]
+      _ ≤ R * ∑ i, v i ^ 2 := hrow v
+      _ ≤ beta * q := by
+        dsimp [beta]
+        calc
+          R * ∑ i, v i ^ 2 ≤ R * (((n : ℝ) + 1) * q) :=
+            mul_le_mul_of_nonneg_left hvSq hR
+          _ = R * ((n : ℝ) + 1) * q := by ring
+  have hamp : (∑ k, a k ^ 2) ≤ q := by
+    dsimp [a, q]
+    rw [trainableNormSq_eq_sum_squares]
+    have hb : 0 ≤ direction.outputBias ^ 2 := sq_nonneg _
+    have hh : 0 ≤ ∑ i, direction.hiddenBias i ^ 2 :=
+      Finset.sum_nonneg fun i _ ↦ sq_nonneg _
+    have hw : 0 ≤ ∑ i, ∑ j, direction.hiddenWeight i j ^ 2 :=
+      Finset.sum_nonneg fun i _ ↦ Finset.sum_nonneg fun j _ ↦ sq_nonneg _
+    linarith
+  have ha0 : 0 ≤ ∑ k, a k ^ 2 := Finset.sum_nonneg fun k _ ↦ sq_nonneg _
+  have hvel0 : 0 ≤ ∑ k, vel k ^ 2 := Finset.sum_nonneg fun k _ ↦ sq_nonneg _
+  have hcosSq (k : Fin n) :
+      (Real.cos (outerPhase fixed parameters k x) * vel k) ^ 2 ≤ vel k ^ 2 := by
+    rw [mul_pow]
+    have hc : Real.cos (outerPhase fixed parameters k x) ^ 2 ≤ 1 :=
+      Real.cos_sq_le_one _
+    nlinarith [mul_nonneg (sq_nonneg (vel k)) (sub_nonneg.mpr hc)]
+  have hcrossCS : cross ^ 2 ≤
+      (∑ k, a k ^ 2) * (∑ k, vel k ^ 2) := by
+    have hcs := Finset.sum_mul_sq_le_sq_mul_sq
+      (Finset.univ : Finset (Fin n)) a
+      (fun k ↦ Real.cos (outerPhase fixed parameters k x) * vel k)
+    have hsum : (∑ k,
+      (Real.cos (outerPhase fixed parameters k x) * vel k) ^ 2) ≤
+        ∑ k, vel k ^ 2 := Finset.sum_le_sum fun k _ ↦ hcosSq k
+    exact hcs.trans (mul_le_mul_of_nonneg_left hsum ha0)
+  have hcrossSq : cross ^ 2 ≤ beta * q ^ 2 := by
+    calc
+      _ ≤ (∑ k, a k ^ 2) * (∑ k, vel k ^ 2) := hcrossCS
+      _ ≤ q * (∑ k, vel k ^ 2) :=
+        mul_le_mul_of_nonneg_right hamp hvel0
+      _ ≤ q * (beta * q) := mul_le_mul_of_nonneg_left hphase hq
+      _ = beta * q ^ 2 := by ring
+  have hcross : |cross| ≤ Real.sqrt beta * q := by
+    apply (sq_le_sq₀ (abs_nonneg _) (mul_nonneg (Real.sqrt_nonneg _) hq)).mp
+    rw [sq_abs, mul_pow, Real.sq_sqrt hbeta]
+    exact hcrossSq
+  have hmatrix : |matrix| ≤ M * ((n : ℝ) + 1) * q := by
+    calc
+      _ ≤ M * ∑ i, v i ^ 2 := hfield
+      _ ≤ M * (((n : ℝ) + 1) * q) := mul_le_mul_of_nonneg_left hvSq hM
+      _ = M * ((n : ℝ) + 1) * q := by ring
+  have hmatrixEq : matrix = ∑ k, vel k ^ 2 *
+      Real.sin (outerPhase fixed parameters k x) * parameters.outputAmplitude k := by
+    simpa only [matrix, vel, v] using
+      postKickAnchoredMatrixFieldQuadratic_hiddenCurve_eq_outerPhaseVariation
+        fixed parameters direction x
+  have hrep : networkSecondVariationAlong fixed parameters direction 0 x =
+      2 * cross - matrix := by
+    simp only [networkSecondVariationAlong, parameterPerturb_zero]
+    rw [hmatrixEq]
+    rw [Finset.mul_sum, ← Finset.sum_sub_distrib]
+    apply Finset.sum_congr rfl
+    intro k _
+    dsimp [cross, a, vel]
+    ring
+  rw [hrep]
+  calc
+    |2 * cross - matrix| ≤ 2 * |cross| + |matrix| := by
+      simpa only [sub_eq_add_neg, abs_neg, abs_mul, abs_of_nonneg (by norm_num :
+        (0 : ℝ) ≤ 2)] using abs_add_le (2 * cross) (-matrix)
+    _ ≤ 2 * (Real.sqrt beta * q) + M * ((n : ℝ) + 1) * q := by
+      gcongr
+    _ = (2 * Real.sqrt (R * ((n : ℝ) + 1)) +
+          ((n : ℝ) + 1) * M) * q := by dsimp [beta]; ring
+
+/-- The initialized whole-ball matrix event, directional row-fourth control,
+and amplitude energy bound give the pointwise network-Hessian part of
+Proposition `prop: regularity ball` throughout the stopped trainable ball. -/
+theorem pointwiseNetworkHessianBound_on_trainableBall_of_matrixFieldEvent
+    {n r : ℕ} (sample : InitializationCoordinate n r → ℝ)
+    (center : TrainableParameters n r)
+    (ballRadius siteRadius Tfirst Tmatrix H R F Q : ℝ)
+    (hgood : sample ∈ initializationPostKickCombinedFieldGoodEvent
+      n r siteRadius Tfirst Tmatrix H)
+    (hR : 0 ≤ R) (hF : 0 ≤ F) (hQ : 0 ≤ Q) (hC : 0 ≤ Tmatrix + H)
+    (hrow : ∀ u : Fin r → ℝ,
+      (∑ k, (∑ i, u i * (decodeInitialization sample).1.outerWeight k i) ^ 2) ≤
+        R * ∑ i, u i ^ 2)
+    (hfourth : ∀ u : Fin r → ℝ,
+      (∑ k, (∑ i, u i * (decodeInitialization sample).1.outerWeight k i) ^ 4) ≤
+        F * (∑ i, u i ^ 2) ^ 2)
+    (hsite : ∀ p, trainableEuclideanDistance center p ≤ ballRadius →
+      ∀ x : ℝ,
+        (∑ i, hiddenCurve (decodeInitialization sample).1 p x i ^ 2) ≤
+          siteRadius ^ 2)
+    (hamplitude : ∀ p, trainableEuclideanDistance center p ≤ ballRadius →
+      (∑ k, (p.outputAmplitude k -
+        initializationOutputAmplitudeVector n r sample k) ^ 2) ≤ Q) :
+    ∀ p, trainableEuclideanDistance center p ≤ ballRadius →
+      PointwiseNetworkHessianBound (decodeInitialization sample).1 p
+        (2 * Real.sqrt (R * ((n : ℝ) + 1)) +
+          ((n : ℝ) + 1) * (Tmatrix + H + Real.sqrt (F * Q))) := by
+  intro parameters hball direction x
+  let fixed := (decodeInitialization sample).1
+  let A₀ := initializationOutputAmplitudeVector n r sample
+  let v : Fin r → ℝ := fun i ↦ hiddenDirectionalVariation fixed direction i x
+  let z : Fin r → ℝ := hiddenCurve fixed parameters x
+  let MΔ := Real.sqrt (F * Q)
+  have hMΔ : 0 ≤ MΔ := Real.sqrt_nonneg _
+  have henergy : F * (∑ k, (parameters.outputAmplitude k - A₀ k) ^ 2) ≤
+      MΔ ^ 2 := by
+    rw [Real.sq_sqrt (mul_nonneg hF hQ)]
+    exact mul_le_mul_of_nonneg_left (hamplitude parameters hball) hF
+  have hmatrixGood : sample ∉ initializationPostKickMatrixFieldBallBadEvent
+      n r siteRadius Tmatrix H := by
+    exact hgood.2
+  have hinit := postKickInitializedMatrixField_ball_abs_le_homogeneous
+    sample hmatrixGood z v (hsite parameters hball x)
+  have hperturb :=
+    postKickAnchoredMatrixFieldQuadratic_abs_le_of_rowFourth_amplitudeEnergy
+      fixed.outerWeight fixed.outerBias
+      (fun k ↦ parameters.outputAmplitude k - A₀ k) F MΔ hMΔ
+      hfourth henergy z v
+  have hsplit := postKickAnchoredMatrixFieldQuadratic_amplitude_split
+    fixed.outerWeight fixed.outerBias z v A₀ parameters.outputAmplitude
+  have htri := abs_add_le
+    (postKickAnchoredMatrixFieldQuadratic fixed.outerWeight fixed.outerBias z v A₀)
+    (postKickAnchoredMatrixFieldQuadratic fixed.outerWeight fixed.outerBias z v
+      (fun k ↦ parameters.outputAmplitude k - A₀ k))
+  rw [← hsplit] at htri
+  have hmatrix :
+      |postKickAnchoredMatrixFieldQuadratic fixed.outerWeight fixed.outerBias z v
+        parameters.outputAmplitude| ≤
+        (Tmatrix + H + MΔ) * ∑ i, v i ^ 2 := by
+    nlinarith [hinit, hperturb, htri]
+  have hM : 0 ≤ Tmatrix + H + MΔ := add_nonneg hC hMΔ
+  simpa only [PointwiseNetworkHessianBound, fixed, z, v, MΔ] using
+    abs_networkSecondVariationAlong_zero_le_of_projectedRow_and_matrixField
+      fixed parameters direction x R (Tmatrix + H + MΔ)
+      hR hM hrow hmatrix
+
 #print axioms tangentKernel_diagonal_le_hiddenResponseEnergy
 #print axioms networkJacobianEnergyBound_on_trainableBall_of_firstFieldEvent
+#print axioms pointwiseNetworkHessianBound_on_trainableBall_of_matrixFieldEvent
 
 end
 

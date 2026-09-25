@@ -23,10 +23,16 @@ listed statement has an unconditional Lean proof.
 | `lem: T A_1` | Regular entry amplitude | Initialized field caps exist; adaptive `A₁` transfer is not yet a final paper-statement theorem. |
 | `prop: entry package` | First-update geometry, `E ≤ 2`, low residual | Conditional normalized-target energy theorem exists; mixed point-score tail, `1/16` correction, and shrinking low-filter residual remain. |
 | `prop: kernel perturbation` | Spatial tangent-kernel motion | Transport ingredients exist; manuscript-scale joined bound needs audit. |
-| `prop: regularity ball` | Jacobian and Hessian on one ball | `Paper/RegularityBall` proves a sharp field-based Jacobian component. Hidden-site/amplitude caps, Hessian control, and scheduled event integration remain. |
+| `prop: regularity ball` | Jacobian and Hessian on one ball | `Paper/RegularityBall` proves sharp field-based Jacobian and pointwise Hessian components. Hidden-site/amplitude/row caps and scheduled event integration remain. |
 | `thm: post entry closure` | Capture under radius-dependent tests | Generic stopped-region/candidate-segment closure exists; concrete tests remain. |
 | `lem: final scalar check` | Compatible exponent choices | Several scalar comparisons exist, but no single unconditional closure of all tests. |
 | `thm: scalar capture` | Capture after exponent selection | Conditional selected-horizon adapters exist; depends on entry and regularity closure. |
+
+The existing analytic-core chord lower constant subtracts an `nH` error
+from the score radius. Its required positive-margin premise is not supplied
+by the Gaussian schedule used there; a cancellation-based post-kick chord
+margin must be connected to the parametrix shell before this route can prove
+the shrinking low-spectral target defect in `prop: entry package`.
 
 ## Other named statements to map during consolidation
 
@@ -42,7 +48,11 @@ margin exists, but its uniform high-probability transfer to the random
 compressed-phase **point** field is not proved. In particular, the adapted
 analysis map still needs a positive fifth-singular-value floor for the actual
 point section `y ↦ innerKernel fixed x y`, uniformly over `x ∈ [-1,1]`.
-That covariance margin is the principal input missing before a one-dimensional
+The first missing probabilistic transfer is a uniform empirical-to-population
+point-kernel estimate on `[-1,1]²`.  The matching **triple-kernel** point-chart
+reference matrix also needs a positive fifth-direction floor: the existing
+weighted reference matrix is not that matrix.  These are distinct from the
+divided-difference/chord estimates and are required before a one-dimensional
 point-score small-ball net can close shell renewal.
 
 The auxiliary library statements are `lem: response transport`,
