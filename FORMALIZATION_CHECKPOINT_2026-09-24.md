@@ -383,6 +383,13 @@ claim that the manuscript's main theorem is formalized.
   `logarithmicTailTolerance n 2 / 64`. Its complement still costs at most ten
   inverse-logarithmic tolerances. Targeted Lean verification and axiom audits
   pass; this is a zero-strict-cutoff shell, not yet the sharp entry tail.
+- `InitializationStrictLocalizedCovarianceFineReferenceGaussianTail.lean`
+  integrates the canonical conditional Gaussian norm tail on that shell.
+  At covariance `(log n)⁻²/64`, the Gaussian charge is eventually at most
+  any chosen inverse-logarithmic tolerance; the unconditional frozen-reference
+  norm-tail charge is at most eleven such tolerances. This still excludes the
+  strict-high and actual/reference error components of the actual field.
+  Its targeted build and standard-axiom audit pass.
 
 The named Lean targets for these additions passed local targeted `lake build`
 checks without `sorry`; printed axiom audits for the new principal results
@@ -399,11 +406,11 @@ show only `propext`, `Classical.choice`, and `Quot.sound`.
    existing strict-high norm bound divides a full-source radius by `tau`,
    so the new small cutoff alone does not meet the field component budget.
    A sharper high-field estimate or a different split, plus positive-cutoff
-   covariance control and conditional Gaussian integration remain necessary
-   for the manuscript inverse-logarithmic entry probability. The scaled Schur
+   covariance control and the remaining actual-field component tails are
+   necessary for the manuscript inverse-logarithmic entry probability. The scaled Schur
    interface, matching fine-net accuracy, stronger chord-floor inequality,
-   and shrinking environment shell are now proved for the shared Gaussian
-   zero-cutoff schedule.
+   shrinking environment shell, and integrated frozen-reference Gaussian
+   tail are now proved for the shared Gaussian zero-cutoff schedule.
    The coarse chord adapter
    still needs `|expansion| * scoreRadius ≥ n * H` to offset its full-entry
    error. The direct post-entry energy certificate already avoids the
