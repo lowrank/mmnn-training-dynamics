@@ -417,6 +417,18 @@ claim that the manuscript's main theorem is formalized.
   target passes Lean 4.34rc2 with only standard axioms and no `sorry`.
   The remaining analytic step is to turn this projected-amplitude size into
   a sharp high-source/renewal estimate; the old full-source bound is too large.
+- `InitializationActualStrictHighSourceFiniteRankTail.lean` now makes that
+  first high-source transfer: on full entry, the complete source map has the
+  existing operator factor `sqrt(1+r W²)`, so a rank-sized high-amplitude
+  radius `R` bounds the literal strict-high source field at any radius above
+  `sqrt(1+r W²) R`. Its unconditional failure charge is the calibrated
+  full-entry Gaussian budget plus the independent amplitude allocation
+  `delta`. The exact scalar premises are the Gaussian threshold at most
+  `R²` and the strict source-radius inequality; both the event theorem and
+  its budget corollary pass targeted Lean 4.34rc2 verification with standard
+  axioms and no `sorry`. This removes the full-width amplitude radius from
+  this source-tail step, but scalar polylog calibration, positive-cutoff
+  covariance control, and old--new renewal remain open.
 
 The named Lean targets for these additions passed local targeted `lake build`
 checks without `sorry`; printed axiom audits for the new principal results
