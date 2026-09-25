@@ -552,3 +552,21 @@ safe calibration gives a bounded defect, not the inverse-logarithmically
 vanishing defect and common-event actual-covariance comparison needed by
 `HasRidgeReconstructionBudget`. This is a substantive analytic gap, not a
 missing Lean simplification.
+
+`ScheduledFixedFilterLossControlledStepMargin.lean` now derives the literal
+complete-step radius at an accepted iterate from its current loss bound and
+the scalar budget `4 etaInfinity² (2 Kball E) ≤ stepRadius²`.
+`ScheduledFixedFilterLossStoppedPathClosure.lean` bootstraps ball acceptance
+and `loss ≤ E` jointly, so using the loss to prove the step margin is not
+circular. It exports finite-prefix step and half-descent bounds from that
+budget and the local candidate-Taylor estimate. Both named targets pass with
+standard axioms. The moving-operator drift, second-variation, candidate-
+Taylor, and entry probability estimates still have to be supplied on one
+common initialized event.
+
+`InitializationOuterRowTruncatedFourthHoeffding.lean` proves the Gaussian
+fourth moment for one projected outer row and an unconditional Hoeffding tail
+for the sum of its truncated fourth powers in one fixed direction. The named
+target passes with standard axioms. This is **not** the uniform directional
+fourth-moment event: the sphere-net interpolation and removal of truncation
+remain separate probability steps.
