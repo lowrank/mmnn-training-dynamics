@@ -570,3 +570,15 @@ ten-tolerance tail. The proof combines the sample-selected shell failure
 bound with the previously verified uniform covariance estimate on that
 shell. Its edited source check passes with no `sorry` and standard axioms;
 the finite-rank radius cap remains the sole open scalar premise here.
+
+`InitializationPositiveStrictLocalizedHighRadiusCap.lean` verifies the
+subpower bounds for the logarithmic rank, calibrated outer Gaussian scale,
+and the Gaussian logarithm inside the explicit high-source radius. A finite
+scalar square-root calculation proves the required `n¹ᐟ⁴⁰` radius cap from
+just `M + 1 ≤ n¹ᐟ²⁰⁰` for the canonical Taylor degree. The follow-on
+`InitializationPositiveStrictLocalizedDegreeConditionalCovariance.lean`
+threads precisely that degree premise into the ten-tolerance actual
+strict-reference covariance tail. Both edited Lean targets pass local named
+builds with standard axioms and no `sorry`. The canonical degree subpower
+estimate is not yet proved; in particular, the latter theorem is still
+conditional and cannot be cited as the manuscript's unconditional tail.
