@@ -751,6 +751,16 @@ The same module proves that this constant is eventually absorbed by the
 target inverse-log tolerance using the existing one-exponent-shift lemma.
 The module passes direct Lean 4.34.0-rc2 checking and its named `:olean`
 build, with only standard axioms. Its reference-condition, mesh-budget,
-positive-cutoff, and selected-radius premises have not yet been assembled
-into one unconditional scheduled theorem; no final null-field or stopped-
-dynamics conclusion follows from this checkpoint alone.
+positive-cutoff, and selected-radius premises were not yet assembled at
+that checkpoint; no final null-field or stopped-dynamics conclusion followed.
+
+The five radius-seven finite union-budget inequalities have now been
+extracted from `InitializationComplexDiskLatticeFullHiddenOuterFeatureGeneralDeltaDegreeCertificate.lean`
+as a reusable public theorem. The older degree-certificate proof calls that
+same theorem, so the arithmetic is not duplicated. The small-budget
+cutoff-band null-field corollary in
+`InitializationAdaptiveCutoffBandNullFieldGaussianCalibratedTail.lean` now
+requires only `δ ≤ 1`, nonzero widths, and a positive mesh for those five
+probability side conditions. Both edited Lean targets compile with only
+standard axioms and no `sorry`. The reference condition, canonical cutoff
+and selected null radius, and the other field summands remain open.
