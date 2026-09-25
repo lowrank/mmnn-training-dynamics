@@ -293,9 +293,15 @@ claim that the manuscript's main theorem is formalized.
   chord-margin schedule. A further theorem transfers this to the **actual
   strict-projected post-kick chord lower event**, with its failure bounded by
   the four explicit entry, high-source, complement-source, and disk charges
-  plus that nine-tolerance score charge. The four charges still need to be
-  inserted at the chosen schedule, and the stopped-dynamics transfer remains
-  separate.
+  plus that nine-tolerance score charge.
+- `InitializationStrictLocalizedCovarianceScheduledUnconditionalTail.lean`
+  inserts the same score tail into the existing scheduled full-entry,
+  analytic-net, high-source, complement-source, and disk ledger. Shifting
+  the shared Gaussian exponent by three makes its cap agree exactly with
+  the score theorem. The **entire disk-localized strict covariance good
+  event** now has an unconditional failure bound of ten
+  `logarithmicTailTolerance n D`; its Lean theorem has only standard axioms.
+  Turning that event into the final stopped-dynamics conclusion remains open.
 
 The named Lean targets for these additions passed local targeted `lake build`
 checks without `sorry`; printed axiom audits for the new principal results
@@ -303,8 +309,8 @@ show only `propext`, `Classical.choice`, and `Quot.sound`.
 
 ## Remaining closure path
 
-1. Connect the disk-scheduled exact-score tail to the full disk/entry/source
-   probability ledger and then the stopped-dynamics ledger. The coarse chord adapter
+1. Carry the now-unconditional disk-localized strict covariance event into
+   the stopped-dynamics ledger. The coarse chord adapter
    still needs `|expansion| * scoreRadius ≥ n * H` to offset its full-entry
    error. The direct post-entry energy certificate already avoids the
    incompatible separate first-kick correction budget; extending the
@@ -312,9 +318,10 @@ show only `propext`, `Classical.choice`, and `Quot.sound`.
    work without closing this chord-margin requirement. A sharper chord error
    estimate or different calibration remains necessary for that adapter. The
    initial-hidden-disk strict-projection schedule is the available sharper
-   chord route; its score radius and conditional four-charge failure ledger
-   are now proved, while the four event charges still need calibration at the
-   chosen schedule. The direct-energy
+   chord route. Its exact-score tail and full scheduled event probability
+   are now unconditional. The existing deterministic good-event-to-covariance-
+   shell theorem still needs to be used with the scheduled scalar margins in
+   the final dynamics integration. The direct-energy
    certificate also leaves its explicit transport, parametrix, horizon,
    curvature, and PL-scale inequalities to be discharged.
    Population decay separately requires a uniform **point-score** lower bound,
