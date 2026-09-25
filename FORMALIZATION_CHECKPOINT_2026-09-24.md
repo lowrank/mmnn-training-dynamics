@@ -408,6 +408,15 @@ claim that the manuscript's main theorem is formalized.
   `delta`. The named Lean 4.34rc2 build passes with standard axioms and no
   `sorry`. This does not yet integrate the estimate over the random exposed
   environment or control the resulting high source field.
+- `InitializationActualStrictHighProjectedGaussianGlobalTail.lean` now
+  integrates that finite-rank Gaussian estimate over the actual random
+  non-amplitude environment. The existing measurable strict-high/complement
+  pair kernel has the fixed-environment amplitude law in every fiber, so its
+  uniform rank-sized tail transports to the literal sample-selected high
+  projection with failure at most `delta` and no environment charge. The
+  target passes Lean 4.34rc2 with only standard axioms and no `sorry`.
+  The remaining analytic step is to turn this projected-amplitude size into
+  a sharp high-source/renewal estimate; the old full-source bound is too large.
 
 The named Lean targets for these additions passed local targeted `lake build`
 checks without `sorry`; printed axiom audits for the new principal results
