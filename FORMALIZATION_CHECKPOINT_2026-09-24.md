@@ -712,3 +712,20 @@ targets pass direct checks and named `:olean` builds without `sorry` or
 nonstandard axioms. The next scalar step must bound the remaining row,
 `sqrt(r)`, kick, residual, and strict-high source factors in `rho`, then fit
 the resulting null-field Markov charge into the actual-field budget.
+
+`InitializationAdaptiveCutoffBandRowScheduleCap.lean` compares the disk-event
+outer-weight quantile with an existing full-entry Gaussian quantile at a
+slightly smaller failure allocation. It proves the literal row `ℓ¹` radius
+is eventually at most `n^(1/40)`. The deterministic scalar lemma in
+`InitializationAdaptiveCutoffBandHilbertSchmidtRadiusScale.lean` combines this
+with the tenth-power exposure and the rank, kick, residual, and high-source
+caps. Finally,
+`InitializationAdaptiveCutoffBandCanonicalHilbertSchmidtRadius.lean` proves
+that the full canonical Hilbert--Schmidt radius is eventually at most
+`20 * sqrt(n^(1/40)) / n^(1/40)`, and its conditional Gaussian Markov charge
+at null-field radius `n^(-1/100)` is eventually at most one quarter of the
+shared inverse-logarithmic tolerance. All three new Lean 4.34.0-rc2 targets
+pass direct checks and named `:olean` builds, without `sorry` or nonstandard
+axioms. The remaining null-field probability ledger must still calibrate
+the strict-high source, output-bias, and outer-row tails; the other two
+field summands and stopped dynamics remain separate obligations.
