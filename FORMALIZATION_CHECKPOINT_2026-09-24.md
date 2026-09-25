@@ -634,3 +634,24 @@ cap. On the current positive-cutoff schedule, that bound is too large for the
 required small field-component budget. A conditional Gaussian or sharper
 vector-specific comparison must replace this coarse amplitude step before
 the actual-field and stopped-dynamics probability ledgers can close.
+
+## Adaptive cutoff-band Gaussian route
+
+`InitializationAdaptiveCutoffBandNullFieldGlobalTail.lean` identifies the
+conditional Gaussian core field with the literal null summand in the
+three-way actual/reference error split. Its finite squared-column
+Hilbert--Schmidt event therefore gives a global null-summand norm tail, rather
+than applying a worst-case complement-amplitude norm to the entire field.
+
+`InitializationLowerCutoffFiniteRankAmplitudeTail.lean` replaces the old
+full-width lower-cutoff Gaussian radius by a shifted-Legendre finite-rank
+radius. The exposed lower-cutoff radius event fails with probability at most
+its allocated `delta`; on the actual positive-cutoff logarithmic schedule,
+that radius is eventually at most `n^(1/40)`. These two targets pass direct
+Lean 4.34.0-rc2 checks and named `:olean` builds, with no `sorry` and only
+standard axioms.
+
+The remaining analytic work is to bound the squared-column Hilbert--Schmidt
+event's failure probability at this rank-sized radius, control the small and
+negligible summands of the three-way split, and fit all three charges into
+the actual-field and stopped-dynamics ledger. The full theorem is still open.
