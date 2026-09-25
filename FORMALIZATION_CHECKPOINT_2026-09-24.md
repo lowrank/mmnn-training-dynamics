@@ -182,6 +182,12 @@ claim that the manuscript's main theorem is formalized.
   literal random-fixed Gram under a stable truncated-fiber determinant floor
   on a measurable environment event. That floor and its complement rate are
   not yet proved.
+- The stable-margin premise of this selected row-Gram tail now follows from
+  two numerical facts about its actual truncated fiber mean: entries bounded
+  by `C`, and determinant at least `d + 600 rho (C + rho)^4`. The explicit
+  five-by-five perturbation lemma supplies the `600` loss. Proving those
+  numerical facts on a high-probability measurable environment event remains
+  the substantive determinant-floor gap.
 - The exact frozen score now has a verified Gaussian-linear plus centered
   Hermitian-quadratic decomposition. A five-projection small-ball theorem
   controls the literal score under an explicit linear-covariance singular
