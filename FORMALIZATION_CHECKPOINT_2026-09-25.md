@@ -570,3 +570,13 @@ for the sum of its truncated fourth powers in one fixed direction. The named
 target passes with standard axioms. This is **not** the uniform directional
 fourth-moment event: the sphere-net interpolation and removal of truncation
 remain separate probability steps.
+
+`InitializationOuterRowTruncatedFourthFiniteNetTail.lean` unions that
+fixed-direction Hoeffding estimate over the existing explicit finite sphere
+grid, paying at most `(8r+1)^r` in the probability charge.
+`InitializationOuterRowUniformTruncationEvent.lean` reuses the tracked all-row
+energy tail to give one direction-independent event on which every unit-row
+projection stays inside the truncation threshold; there the actual and
+truncated fourth-power sums coincide. Both named targets pass with standard
+axioms. These results still require ℓ⁴-net interpolation before they imply
+the fully uniform row-fourth event used by hidden-feature transport.
