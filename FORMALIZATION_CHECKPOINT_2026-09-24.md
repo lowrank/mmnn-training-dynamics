@@ -170,6 +170,10 @@ claim that the manuscript's main theorem is formalized.
   sample. Consequently, its finite-grid lower-score event is measurable even
   when the kernel's fixed block comes from that same sample. This removes a
   measurability prerequisite, not the missing random-fixed small-ball rate.
+- The literal interval-uniform point-score lower event is measurable: a
+  countable dense subset of `[-1,1]` detects the lower bound because each
+  sample's score energy is continuous. Its intersection with the mixed-net
+  event is measurable too. The probability of this score event is still open.
 - The exact frozen score now has a verified Gaussian-linear plus centered
   Hermitian-quadratic decomposition. A five-projection small-ball theorem
   controls the literal score under an explicit linear-covariance singular
@@ -207,8 +211,9 @@ show only `propext`, `Classical.choice`, and `Quot.sound`.
    which the chord divided-difference theorem does not supply. The existing
    finite-grid point-score theorem still assumes a stable exposed five-by-five
    determinant margin and a fixed-parameter conditional law; an exposed-kernel
-   identity and literal-score measurability are now available for the latter
-   transfer. The alternate signed quadratic route discharges its spectral
+   identity and literal-score measurability, including the interval-uniform
+   event, are now available for the latter transfer. The alternate signed
+   quadratic route discharges its spectral
    budgets on an exposed event, but
    still needs a lower linear-covariance margin. Audit the final
    theorem for remaining conditional hypotheses and nonstandard axioms.
