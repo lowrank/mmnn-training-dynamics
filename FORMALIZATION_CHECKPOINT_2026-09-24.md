@@ -563,3 +563,10 @@ positive-event probability to the *sample-selected shell failure event*.
 Thus the probability and geometry are already joined at exactly one visible
 radius-cap hypothesis; no extra measurability or union-bound charge remains
 in this splice. Its updated direct source check passes with standard axioms.
+
+The actual positive-cutoff strict-reference covariance bad event is now
+defined and its inverse-square-logarithmic threshold has the same conditional
+ten-tolerance tail. The proof combines the sample-selected shell failure
+bound with the previously verified uniform covariance estimate on that
+shell. Its edited source check passes with no `sorry` and standard axioms;
+the finite-rank radius cap remains the sole open scalar premise here.

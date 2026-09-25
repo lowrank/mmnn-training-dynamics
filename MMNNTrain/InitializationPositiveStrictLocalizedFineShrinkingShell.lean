@@ -175,8 +175,65 @@ theorem eventually_measure_positiveFineShrinkingEnvironmentShell_failure_le_tenL
       intro z hz hzgood
       exact hz (hgood z hzgood))).trans hprob
 
+/-- Failure of the actual positive-cutoff strict-reference covariance bound
+at the inverse-square-logarithmic scale. -/
+def positiveFineStrictReferenceCovarianceBadEvent
+    (target : RealTrigPolynomial) (R D : ℝ) (n : ℕ) :
+    Set (InitializationCoordinate n (logarithmicHiddenRank R n) → ℝ) :=
+  let r := logarithmicHiddenRank R n
+  let q := logarithmicTailTolerance n (D + 5)
+  let expansion := (Real.log (n : ℝ)) ^ (manuscriptLambdaExponent (D + 4) 1 1)
+  let M := generalDeltaStrictTailDegree n r (q / 4) 1 (1 / (n : ℝ) ^ 20)
+  let tau := renewalScalePositiveStrictCutoff n r M
+  {z | ¬ ‖finiteSourceFeatureCovariance
+    (initializationPostFirstKickStrictReferenceCandidateFeatureMap target
+      (etaKick n r expansion)
+      (initializationActualStrictEnvironmentHigh (n := n) (r := r) M tau z).1
+      (initializationActualStrictEnvironmentHigh (n := n) (r := r) M tau z).2)‖ ≤
+    logarithmicTailTolerance n 2 / 64}
+
+/-- The positive-cutoff strict-reference covariance inherits the same
+ten-tolerance failure bound once the explicit high-source radius fits. -/
+theorem eventually_measure_positiveFineStrictReferenceCovarianceBadEvent_le_tenLogTail_of_radiusCap
+    (target : RealTrigPolynomial) (Dnet : ℕ)
+    {R D : ℝ} (hR : 2 ≤ R) (hD : 0 ≤ D)
+    (hcap : ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let q := logarithmicTailTolerance n (D + 5)
+      let W := fullEntryGaussianOuterThreshold n r q
+      let M := generalDeltaStrictTailDegree n r (q / 4) 1 (1 / (n : ℝ) ^ 20)
+      initializationStrictHighFiniteRankGaussianSourceRadius r M W (q / 4) ≤
+        (n : ℝ) ^ ((1 : ℝ) / 40)) :
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      (initializationProbabilitySpace n r :
+        Measure (InitializationCoordinate n r → ℝ))
+        (positiveFineStrictReferenceCovarianceBadEvent target R D n) ≤
+          ENNReal.ofReal (10 * logarithmicTailTolerance n D) := by
+  have hfailure :=
+    eventually_measure_positiveFineShrinkingEnvironmentShell_failure_le_tenLogTail_of_radiusCap
+      target Dnet hR hD hcap
+  have hcov := eventually_fineShrinkingEnvironmentShell_covariance_le_inverseLogSq
+    target Dnet hR hD
+  filter_upwards [hfailure, hcov] with n hfailure hcov
+  dsimp only at hfailure hcov ⊢
+  let r := logarithmicHiddenRank R n
+  let q := logarithmicTailTolerance n (D + 5)
+  let M := generalDeltaStrictTailDegree n r (q / 4) 1 (1 / (n : ℝ) ^ 20)
+  let tau := renewalScalePositiveStrictCutoff n r M
+  let expansion := (Real.log (n : ℝ)) ^ (manuscriptLambdaExponent (D + 4) 1 1)
+  have hsubset : positiveFineStrictReferenceCovarianceBadEvent target R D n ⊆
+      {z | initializationActualStrictEnvironmentHigh M tau z ∉
+        strictLocalizedCovarianceFineShrinkingEnvironmentShell target Dnet R D n} := by
+    intro z hz hzin
+    dsimp only [positiveFineStrictReferenceCovarianceBadEvent, r, q, M, tau,
+      expansion] at hz
+    exact hz (hcov _ _ hzin)
+  exact (measure_mono hsubset).trans hfailure
+
 #print axioms eventually_positiveFineScheduledGoodEvent_mem_shrinkingEnvironmentShell_of_radiusCap
 #print axioms eventually_measure_positiveFineShrinkingEnvironmentShell_failure_le_tenLogTail_of_radiusCap
+#print axioms eventually_measure_positiveFineStrictReferenceCovarianceBadEvent_le_tenLogTail_of_radiusCap
 
 end
 
