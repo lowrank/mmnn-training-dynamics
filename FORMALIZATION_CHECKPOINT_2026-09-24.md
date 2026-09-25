@@ -582,3 +582,26 @@ strict-reference covariance tail. Both edited Lean targets pass local named
 builds with standard axioms and no `sorry`. The canonical degree subpower
 estimate is not yet proved; in particular, the latter theorem is still
 conditional and cannot be cited as the manuscript's unconditional tail.
+
+## Unconditional positive-cutoff strict-reference covariance tail
+
+`InitializationPositiveStrictLocalizedDegreeSubpower.lean` closes the
+canonical-degree estimate previously left open. It bounds the actual
+calibrated mesh by a width power, controls its lattice cardinality and
+nested output-row Gaussian quantile, then proves the *selected* direct-Taylor
+degree satisfies `M + 1 ≤ n¹ᐟ²⁰⁰` eventually. Consequently the explicit
+finite-rank high-source radius is at most `n¹ᐟ⁴⁰`. These are unconditional
+eventual statements at the shared logarithmic-rank schedule, not an alternate
+degree or an assumed radius.
+
+`InitializationPositiveStrictLocalizedFineUnconditionalCovarianceTail.lean`
+uses that radius estimate to remove the final premise from the positive-
+cutoff shell and covariance probability theorems. The actual sample-selected
+strict-reference covariance exceeds `(log n)⁻²/64` with probability at most
+`10 * logarithmicTailTolerance n D` for all sufficiently large `n`.
+The two edited targets pass direct Lean 4.34.0-rc2 source checks and named
+`:olean` builds; no `sorry` or nonstandard axiom appears in the principal
+proofs. This is a strict-reference initialization covariance result. It does
+not yet prove the adaptive actual-feature covariance, reconstruction/ridge
+estimate, stopped-ball PL/Taylor inequalities, or the final first-hitting
+theorem.
