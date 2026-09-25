@@ -320,9 +320,16 @@ claim that the manuscript's main theorem is formalized.
   combines that fine projected-cap net with the full-entry, exact-score,
   sharp source, and disk charges in one **unconditional** joint-event failure
   inequality. Its bound retains the exact additive charges, including the
-  inverse-power net term; reducing them to a single inverse-log tolerance and
-  applying the deterministic `1/64` covariance certificate are the next
-  integration steps. The stopped-dynamics conclusion remains open.
+  inverse-power net term.
+- `InitializationStrictLocalizedCovarianceFineScheduledCertificate.lean`
+  discharges all deterministic side conditions of the existing localized
+  Schur theorem on that same event. It proves the **actual post-kick
+  strict-reference finite-source covariance norm is at most `1/64`** there,
+  and transfers the unconditional joint-event failure bound directly to the
+  covariance-bad event. Both results pass targeted Lean verification with
+  standard axioms only. The explicit additive tail still needs absorption
+  to a single inverse-logarithmic rate, and the stopped-dynamics conclusion
+  remains open.
 
 The named Lean targets for these additions passed local targeted `lake build`
 checks without `sorry`; printed axiom audits for the new principal results
@@ -330,9 +337,9 @@ show only `propext`, `Classical.choice`, and `Quot.sound`.
 
 ## Remaining closure path
 
-1. Use the new fine-accuracy disk-localized joint event to certify the
-   actual post-kick covariance `≤ 1/64`, absorb its explicit probability
-   charges, and carry that result into the stopped-dynamics ledger. The coarse chord adapter
+1. Absorb the explicit charges in the now-unconditional actual post-kick
+   covariance `≤ 1/64` tail into one inverse-logarithmic rate and carry that
+   result into the stopped-dynamics ledger. The coarse chord adapter
    still needs `|expansion| * scoreRadius ≥ n * H` to offset its full-entry
    error. The direct post-entry energy certificate already avoids the
    incompatible separate first-kick correction budget; extending the
@@ -344,8 +351,7 @@ show only `propext`, `Classical.choice`, and `Quot.sound`.
    probability are unconditional, but that event's analytic-net operator
    error is provably too large at accuracy `1`. A separate fine schedule now
    meets `1/128` at the correct projected cap, and its full joint probability
-   ledger is proved. The remaining scalar side conditions must be inserted
-   into the existing good-event-to-covariance-shell theorem. The direct-energy
+   ledger and deterministic covariance certificate are proved. The direct-energy
    certificate also leaves its explicit transport, parametrix, horizon,
    curvature, and PL-scale inequalities to be discharged.
    Population decay separately requires a uniform **point-score** lower bound,
