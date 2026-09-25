@@ -514,3 +514,19 @@ inverse-log score estimate. The later chart-field/vector interpolation route
 **does** establish an unconditional nine-tolerance compactified exact-score
 tail. The post-kick entry-energy, point-score population margin, and
 stopped-dynamics closure remain open; the final theorem is not yet proved.
+
+## Positive-cutoff fine-event inverse-log budget
+
+`InitializationPositiveStrictLocalizedFineLogTail.lean` now absorbs the
+scheduled positive-cutoff event's exact additive charges into
+`10 * logarithmicTailTolerance n D` for all sufficiently large widths. The
+proof reuses the existing exponential-net estimate, full-entry Gaussian
+budget, shifted logarithmic-tail comparison, and renewal Markov estimate;
+it introduces no new probabilistic hypothesis. The edited source passes
+`lake env lean` and its named `:olean` target under Lean 4.34.0-rc2, has no
+`sorry`, and its main theorem depends only on the standard axioms.
+
+This completes the probability accounting for that event, not its geometric
+meaning. The next gap is to prove that the event's positive-cutoff, finite-rank
+high-source radius and `n⁻¹ᐟ¹⁰` complement radius enter the shrinking
+covariance shell. The global manuscript first-hitting theorem remains open.
