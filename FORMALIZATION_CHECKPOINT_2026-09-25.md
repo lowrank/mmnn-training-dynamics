@@ -207,3 +207,18 @@ named `:olean` targets pass Lean 4.34.0-rc2 with no `sorry` and only standard
 axioms. The fine event already has a `10*logarithmicTailTolerance n D`
 failure bound, but an eventual scalar inequality comparing this sharper
 covariance error with a useful `mu/2` is not yet part of these modules.
+
+`InitializationPositiveStrictFrozenHighCovarianceFineRate.lean` now proves
+that scalar inequality on the exact schedule. The covariance error is
+eventually at most `n^(-1/100)/2`, and hence at most half the manuscript ridge
+`mu = manuscriptRidgeScale n (D+5) (manuscriptLambdaExponent (D+4) 1 1)`.
+`InitializationPositiveStrictFrozenHighReferenceManuscriptRidge.lean` joins
+this rate to the fine-event candidate constructor: eventually there is a
+positive manuscript ridge and a literal strict-reference condition on the
+positive-cutoff fine event with `covarianceError ≤ mu/2`, inverse-ridge
+effective dimension, and the actual frozen-high feature map. Both named
+`:olean` targets pass Lean 4.34.0-rc2 with no `sorry` and only standard
+axioms. The existing fine-event failure bound is `10*logarithmicTailTolerance
+n D`. This resolves the covariance comparison and shell probability at
+the manuscript ridge, not the target reconstruction/parametrix budget or
+the stopped-dynamics theorem.
