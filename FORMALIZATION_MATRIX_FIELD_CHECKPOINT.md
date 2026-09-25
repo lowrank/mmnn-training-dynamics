@@ -105,7 +105,17 @@ field caps into one measurable event. Its pointwise theorem supplies both
 bounds for every site in the ball and every unit direction, including
 sample-dependent choices. At logarithmic hidden rank, the common event has
 eventual failure at most `12 (log n)^(-D)`. The named Lean 4.34.0-rc2 target
-passes locally; all eight declarations passed the standard-axiom audit, and
+passes locally; its declarations passed the standard-axiom audits, and
 the file contains no `sorry` or `admit`. The remaining task is to incorporate
 this common event into the literal stopped-region certificate and final
 probability ledger.
+
+## LaTeX analytic-class transfer
+
+`Paper/UniformInitializedGaussianFields.lean` now derives the manuscript's
+pointwise hidden-site radius from `‖c‖ + ‖a‖₍F₎ ≤ n⁴` and transfers the common
+whole-ball event to both initialized fields for every analytic sine curve,
+source point, and unit direction. The two new theorems passed a direct Lean
+4.34.0-rc2 source check with standard axioms. This is the deterministic
+class-to-value-space step of `lem: net`; the full normalized field/operator
+statement and its use after the adaptive amplitude update remain separate.

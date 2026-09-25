@@ -12,7 +12,9 @@ lake build MMNNTrain.ChangedModule
 `MMNNTrain/AxiomAudit.lean` is checked only when that file is modified.
 
 Start with [PROOF_ARCHITECTURE.md](PROOF_ARCHITECTURE.md) for the current
-critical path and file-consolidation policy. [FORMALIZATION_ROADMAP.md](FORMALIZATION_ROADMAP.md)
+critical path and file-consolidation policy. Use
+[PAPER_STATEMENT_MAP.md](PAPER_STATEMENT_MAP.md) to track each LaTeX statement.
+[FORMALIZATION_ROADMAP.md](FORMALIZATION_ROADMAP.md)
 and [FORMALIZATION_STATUS.md](FORMALIZATION_STATUS.md) retain historical
 work records; some older gap descriptions have since been superseded.
 

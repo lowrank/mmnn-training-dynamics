@@ -1,0 +1,54 @@
+# LaTeX statement map
+
+`MMNN_GD.tex` has 39 named theorem, proposition, and lemma statements. The
+intended final layout is one cohesive Lean module per paper statement (or a
+small group of tightly coupled statements), plus reusable mathematical and
+probability scaffolds. This is a migration map, **not** a claim that every
+listed statement has an unconditional Lean proof.
+
+## Main proof chain
+
+| LaTeX label | Paper step | Current Lean boundary |
+| --- | --- | --- |
+| `thm: main` | Finite-width first hitting | `MainTheorem` and initialized headline modules prove conditional certificate-to-hitting implications; the unconditional quantified theorem is open. |
+| `lem: decay` | Capture from trajectory conditions | Generic deterministic trajectory implication exists in `Trajectory`. |
+| `lem: decay iii` | Capture from uniform spatial conditions | Candidate-segment tube bootstrap exists in `StoppedCandidateRegion`; concrete numerical inputs remain. |
+| `lem: readable effective dimension` | Shell effective dimension | Existing spectral modules; source-to-theorem audit pending. |
+| `lem: readable target parametrix` | Population target parametrix | Existing ridge modules; shrinking actual-filter estimate still needed for entry. |
+| `lem: readable target ridge` | Empirical target ridge | Empirical-to-population transfer exists; quantitative event calibration remains. |
+| `lem: S op` | Uniform synthesis bounds | Gaussian row and operator ingredients exist; final event splice needs audit. |
+| `lem: net` | Uniform initialized Gaussian fields | `Paper/UniformInitializedGaussianFields` transfers the proved whole-ball common event to every curve in `𝔠_an(4)`; the exact paper constants and adaptive `A₁` use remain to be joined. |
+| `lem: initial residual` | Initialized residual cap | Existing full-entry bounds; source-to-theorem audit pending. |
+| `lem: readable shell renewal` | Uniform first-kick renewal | Scheduled uniform literal point-score lower tail remains open. |
+| `lem: T A_1` | Regular entry amplitude | Initialized field caps exist; adaptive `A₁` transfer is not yet a final paper-statement theorem. |
+| `prop: entry package` | First-update geometry, `E ≤ 2`, low residual | Conditional normalized-target energy theorem exists; mixed point-score tail, `1/16` correction, and shrinking low-filter residual remain. |
+| `prop: kernel perturbation` | Spatial tangent-kernel motion | Transport ingredients exist; manuscript-scale joined bound needs audit. |
+| `prop: regularity ball` | Jacobian and Hessian on one ball | Current coarse Jacobian cap is too large at the selected inverse-width step; sharp field-based bound needed. |
+| `thm: post entry closure` | Capture under radius-dependent tests | Generic stopped-region/candidate-segment closure exists; concrete tests remain. |
+| `lem: final scalar check` | Compatible exponent choices | Several scalar comparisons exist, but no single unconditional closure of all tests. |
+| `thm: scalar capture` | Capture after exponent selection | Conditional selected-horizon adapters exist; depends on entry and regularity closure. |
+
+## Other named statements to map during consolidation
+
+The deterministic filter sequence is `lem: filters`, `lem: filter-perturb`,
+`lem: reduction i`, `lem: Plow e_m`, and `lem: decay ii`.
+
+The entry and covariance sequence is `lem: surrogate five nondegeneracy`,
+`lem: exact kick lower`, `lem: exact kick upper`,
+`lem: deterministic tube renewal`, `lem: entry split`,
+`prop: readable adaptive field`, and `lem: sharp entry energy`.
+
+The auxiliary library statements are `lem: response transport`,
+`lem: operator facts`, `lem: gaussian quadratic concentration`,
+`lem: uniform gaussian small ball`, `lem: Phi_r`, `lem: Bern`,
+`lem: gauss`, `lem: gauss ii`, `lem: row fourth`, and `lem: analytic net`.
+
+## Acceptance rule for source modules
+
+For each paper statement, record the exact Lean theorem, its concrete event
+and parameter schedule, the targeted build result, and an axiom audit. A
+conditional theorem is marked conditional until every premise used by the
+LaTeX proof is discharged. New files should target one of these labels or a
+reusable scaffold; a wrapper that only renames assumptions is not progress.
+Consolidation may then replace redundant legacy files without losing a
+checked result.
