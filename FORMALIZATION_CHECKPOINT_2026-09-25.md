@@ -351,3 +351,49 @@ update, its nonlinear Taylor remainder, and the fixed entry filter's
 spectral/coercivity properties are still separate. The edited named `:olean`
 target passes with no `sorry` and only standard axioms. No theorem about
 the final simultaneous trajectory is claimed by this recurrence alone.
+
+`PositiveRidgeLowFilterContraction.lean` makes the existing resolvent-defined
+low filter usable in that recursion: positivity alone gives operator norm at
+most one, and resolvent algebra proves exact commutation with the entry
+operator. Consequently its commutator at a moving operator costs at most
+`2 * ||K_m-K_1|| * ||e_m||`, and its finite-prefix residual norm is bounded by
+entry size plus drift and Taylor forcing. The edited named `:olean` target
+passes with standard axioms and no `sorry`. Actual-network residual updates,
+step contraction, and Taylor budgets remain to be inserted.
+
+`InitializationPostKickSafeRidgeProjectedRowProbability.lean` records one
+measurable intersection of the analytic-net ridge event and the new
+projected-row good event. Its failure probability is the analytic-net/full-
+entry budget plus `1/n`; a manuscript-schedule corollary retains the explicit
+`AnalyticCurveNetHoeffdingCalibrationReadyAtRank` hypothesis. Its named target
+passes with standard axioms and no `sorry`. This event ledger does not by
+itself supply the relative-residual or final scalar budgets.
+
+`InitializationPostKickSafeRidgeProjectedRowLogarithmicRankLedger.lean`
+discharges that rankwise Hoeffding-calibration premise by reusing the already
+proved eventual analytic-net budget. For every positive logarithmic-rank
+exponent and inverse-log failure exponent, the joint actual ridge/row event
+eventually has probability at least `1 - 3 * δ_n`. The curve radius and mesh
+step may be width-dependent. The named target passes with standard axioms;
+the separate ridge-defect, net-size, and residual-alignment inequalities are
+not implied by this probability estimate.
+
+`SimultaneousStepResidualL2TaylorIdentity.lean` removes a central placeholder
+from the fixed-filter path: for the **literal simultaneous four-block GD
+step**, it proves in normalized `L²` that
+`e_{m+1} = e_m - eta_m n K_m e_m + R_m`. The first-variation term is proved
+equal to the finite-rank tangent-operator action, and `R_m` is identified with
+the actual pointwise nonlinear output error. A pointwise allowance transfers
+to `L²` at no volume cost. The edited named target passes with standard
+axioms and no `sorry`; the quadratic Taylor bound on this remainder from the
+network's segment Hessian estimate is the next analytic input.
+
+`ActualSimultaneousGDPositiveRidgeFilterRecursion.lean` instantiates the
+fixed rational entry filter along an **actual finite simultaneous-GD
+trajectory**. Its filtered `L²` residual is bounded by entry size, the
+accumulated moving unnormalized tangent-operator drift, and the literal
+nonlinear Taylor remainders. The exact residual update is proved, not assumed;
+operator-step contraction remains an explicit hypothesis. The named target
+passes with standard axioms and no `sorry`. The next closure is quantitative:
+derive contraction from the scheduled Jacobian step bound and bound those
+named remainders by the segment network-Hessian envelope.
