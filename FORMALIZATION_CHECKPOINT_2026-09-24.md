@@ -741,3 +741,16 @@ three-tail calibration, not the whole null-field estimate: the calibrated
 conditional theorem still needs its canonical hypotheses assembled and the
 resulting constant multiple of `q` absorbed into the requested inverse-log
 budget. The other field summands and stopped dynamics remain open.
+
+`InitializationAdaptiveCutoffBandNullFieldGaussianCalibratedTail.lean` now
+inserts that three-tail ledger into the literal cutoff-band null-field
+probability theorem. Its finite conclusion is
+`2*q + (9/2)*delta + (1/3)*rho^2/radius^2`; when `delta=q/4` and the already
+proved canonical Markov charge is at most `q/4`, the total is `27*q/8`.
+The same module proves that this constant is eventually absorbed by the
+target inverse-log tolerance using the existing one-exponent-shift lemma.
+The module passes direct Lean 4.34.0-rc2 checking and its named `:olean`
+build, with only standard axioms. Its reference-condition, mesh-budget,
+positive-cutoff, and selected-radius premises have not yet been assembled
+into one unconditional scheduled theorem; no final null-field or stopped-
+dynamics conclusion follows from this checkpoint alone.
