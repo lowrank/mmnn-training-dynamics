@@ -181,3 +181,17 @@ with no `sorry` and only standard axioms. This does **not** supply the
 ridge/covariance handoff: the available shell comparison still requires its
 four-times covariance scalar budget to be at most `mu`, plus the good-shell
 and energy probability charges.
+
+`InitializationPostKickStrictReferenceHilbertShellRedundancy.lean` proves that
+the source-output tail is contained in the full Hilbert-source tail, so the
+augmented strict-reference shell is exactly full entry minus only the
+strict-complement and Hilbert-source tails. The companion
+`InitializationPostKickStrictReferenceCanonicalHilbertShellTail.lean` then
+instantiates the logarithmic rank, quarter-quantile Taylor degree,
+renewal-scale positive cutoff, disk outer threshold, cubic Hilbert radius,
+and tenth-power complement radius. Its literal shell has real probability at
+least `1 - logarithmicTailTolerance n D` eventually. Both changed named
+`:olean` targets pass Lean 4.34.0-rc2 with no `sorry` and only standard
+axioms. This closes the good-shell probability charge for that schedule;
+the available covariance bound at these radii is still too coarse to infer
+`covarianceError ≤ mu/2` at a useful ridge scale.
