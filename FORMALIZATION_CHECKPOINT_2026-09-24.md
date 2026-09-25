@@ -228,6 +228,12 @@ claim that the manuscript's main theorem is formalized.
   implies a positive determinant of the exact truncated fiber mean. Producing
   that array for the selected point kernel, and making the determinant floor
   uniform on a high-probability environment event, remain open.
+- A repeated point-score test pair (the same point and output coordinate in
+  two of the five slots) forces both the raw row-Gram and the exact truncated
+  fiber-mean determinants to vanish. At every positive threshold the selected
+  determinant event is then empty. Thus no positive floor can hold for the
+  current interface with arbitrary test arrays; the next witness argument
+  must explicitly select nonduplicated point-coordinate pairs.
 - The exact frozen score now has a verified Gaussian-linear plus centered
   Hermitian-quadratic decomposition. A five-projection small-ball theorem
   controls the literal score under an explicit linear-covariance singular
