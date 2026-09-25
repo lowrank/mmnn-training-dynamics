@@ -253,6 +253,13 @@ claim that the manuscript's main theorem is formalized.
   proving a high-probability **uniform-in-point quantitative** determinant
   floor still requires further analytic work, and the pairing may vanish at
   some points even when the full score remains nondegenerate.
+- The sampled frozen normal chord field now has a pathwise endpoint modulus:
+  one projected chart-Hilbert norm bounds its change by nine times the sum
+  of the two endpoint displacements. This follows from the verified uniform
+  `C¹` chart bound and the one-dimensional mean-value theorem. It supplies
+  the deterministic interpolation step for the simultaneous-field route;
+  the required shared chart-norm tail and node lower-tail calibration still
+  need to be combined, so it is not yet a uniform exact-score theorem.
 - The exact frozen score now has a verified Gaussian-linear plus centered
   Hermitian-quadratic decomposition. A five-projection small-ball theorem
   controls the literal score under an explicit linear-covariance singular
