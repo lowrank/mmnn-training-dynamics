@@ -616,3 +616,21 @@ passes a direct Lean 4.34.0-rc2 check and named `:olean` build with no
 `sorry` and only standard axioms. The strict-high component, actual/reference
 comparison, adaptive reconstruction, and stopped-dynamics closure remain
 separate analytic obligations.
+
+## Rank-sized actual/reference comparison error
+
+`InitializationPostKickStrictReferenceHighSourceErrorBound.lean` replaces the
+full-source radius in the existing literal actual/reference complementary
+field error estimate by the separately controlled strict-high source radius.
+Its measurable bad-event bound now charges full-entry failure, the finite-rank
+strict-high source tail, and the strict-complement source tail; it no longer
+charges the full-source Gaussian tail. The edited module passes a direct Lean
+4.34.0-rc2 check and a named `:olean` build, with no `sorry` and only standard
+axioms.
+
+This is not yet the sharp actual-field tail. The pointwise error bound still
+multiplies the feature-map discrepancy by a coarse `n * A` complement-amplitude
+cap. On the current positive-cutoff schedule, that bound is too large for the
+required small field-component budget. A conditional Gaussian or sharper
+vector-specific comparison must replace this coarse amplitude step before
+the actual-field and stopped-dynamics probability ledgers can close.
