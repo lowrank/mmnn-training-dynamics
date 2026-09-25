@@ -343,6 +343,15 @@ claim that the manuscript's main theorem is formalized.
   pair outside it is at most ten inverse-logarithmic tolerances. This is the
   shellwise form needed by conditional Gaussian estimates. Targeted Lean
   verification and axiom audits pass.
+- `InitializationPositiveStrictCutoffComplementTail.lean` defines a strictly
+  positive spectral cutoff equal to the direct-Taylor tolerance divided by
+  the square root of the selected finite spectral dimension. The resulting
+  strict-complement source tail at radius `n⁻¹⁰` has charge
+  `2δ + (4/3)n⁻²⁰`; at logarithmic rank with
+  `δ = logarithmicTailTolerance n (D+5)`, its entire charge is eventually
+  at most `logarithmicTailTolerance n D`. This removes the zero-cutoff
+  restriction for the complement-tail estimate itself, with standard axioms
+  and targeted verification only.
 
 The named Lean targets for these additions passed local targeted `lake build`
 checks without `sorry`; printed axiom audits for the new principal results
@@ -355,9 +364,13 @@ show only `propext`, `Classical.choice`, and `Quot.sound`.
    strict cutoff `tau = 0` and gives only the fixed covariance radius `1/64`.
    The sharp Gaussian field theorem requires `tau > 0` for its strict-high
    term, while a fixed radius gives a fixed non-vanishing Gaussian failure
-   charge. A positive-cutoff source-tail schedule and a covariance radius
-   tending to zero (with matching fine-net accuracy and a stronger chord
-   floor) remain necessary for the manuscript inverse-logarithmic entry
+   charge. A positive-cutoff complement-tail schedule is now proved, but it
+   has not been synchronized with the disk-localized shell. Moreover the
+   existing strict-high norm bound divides a full-source radius by `tau`,
+   so the new small cutoff alone does not meet the field component budget.
+   A sharper high-field estimate or a different split, plus covariance radius
+   tending to zero (with matching fine-net accuracy and stronger chord
+   floor), remains necessary for the manuscript inverse-logarithmic entry
    probability. The coarse chord adapter
    still needs `|expansion| * scoreRadius ≥ n * H` to offset its full-entry
    error. The direct post-entry energy certificate already avoids the
