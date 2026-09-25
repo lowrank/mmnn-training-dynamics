@@ -168,3 +168,16 @@ Both new modules pass direct Lean checking and the final named `:olean` build
 on Lean 4.34.0-rc2 with no `sorry` and only standard axioms. No existence of
 the strict-reference condition, unconditional first-kick statement, or
 stopped-dynamics assembly is claimed here.
+
+`InitializationZeroCutoffFrozenHighCandidateFieldTail.lean` removes the
+strict-reference condition from the *statement* of the canonical field-error
+tail. It instantiates the existing Hilbert good-event constructor internally
+and rewrites the strict-complement field error as the literal actual-minus-
+frozen-high-candidate synthesis. Thus, eventually, the probability of a
+discrepancy above `22*n^(-1/400)` is at most
+`3*logarithmicTailTolerance n D`, without a shell or covariance hypothesis in
+the theorem statement. The named `:olean` target passes on Lean 4.34.0-rc2
+with no `sorry` and only standard axioms. This does **not** supply the
+ridge/covariance handoff: the available shell comparison still requires its
+four-times covariance scalar budget to be at most `mu`, plus the good-shell
+and energy probability charges.
