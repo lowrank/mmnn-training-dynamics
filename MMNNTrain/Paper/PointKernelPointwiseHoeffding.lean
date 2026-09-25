@@ -1,0 +1,200 @@
+import MMNNTrain.InitializationUniformFixedBlockCompactifiedChordUniformHoeffding
+import MMNNTrain.InitializationUniformSineFeatureHilbertIdentity
+import MMNNTrain.InnerKernelCrossBounds
+
+/-!
+# Pointwise empirical point-kernel concentration
+
+The point section in the surrogate five-direction argument is the ordinary
+inner sine kernel, not the diagonal compactified chord (which is its first
+endpoint derivative).  We retain the deterministic constant `1 / n` in the
+finite kernel and concentrate only the empirical sine-product average.
+-/
+
+namespace MMNNTrain
+
+open MeasureTheory ProbabilityTheory Set
+
+noncomputable section
+
+/-- One independent frequency--phase row of the empirical point kernel. -/
+def initializationPointKernelSummand (n r : ℕ) (x y : ℝ) (j : Fin n)
+    (ω : InitializationCoordinate n r → ℝ) : ℝ :=
+  Real.sin (ω (.innerFrequency j) * x + ω (.innerPhase j)) *
+    Real.sin (ω (.innerFrequency j) * y + ω (.innerPhase j))
+
+theorem measurable_initializationPointKernelSummand
+    (n r : ℕ) (x y : ℝ) (j : Fin n) :
+    Measurable (initializationPointKernelSummand n r x y j) := by
+  unfold initializationPointKernelSummand
+  fun_prop
+
+theorem initialization_pointKernelSummand_iIndepFun
+    (n r : ℕ) (x y : ℝ) :
+    iIndepFun (fun j ω ↦ initializationPointKernelSummand n r x y j ω)
+      (initializationProbabilitySpace n r :
+        Measure (InitializationCoordinate n r → ℝ)) := by
+  refine (initialization_uniformFixedBlockHiddenChordBlock_iIndepFun n r).comp
+    (fun _ u ↦ Real.sin (u 0 * x + u 1) * Real.sin (u 0 * y + u 1))
+    (fun _ ↦ by fun_prop) |>.congr ?_
+  intro j
+  filter_upwards with ω
+  simp [initializationPointKernelSummand,
+    initializationUniformFixedBlockChordCoordinate]
+
+theorem initializationPointKernelSummand_mem_Icc
+    (n r : ℕ) (x y : ℝ) (j : Fin n) :
+    ∀ᵐ ω ∂(initializationProbabilitySpace n r :
+      Measure (InitializationCoordinate n r → ℝ)),
+      initializationPointKernelSummand n r x y j ω ∈ Icc (-1) 1 := by
+  filter_upwards with ω
+  apply abs_le.mp
+  unfold initializationPointKernelSummand
+  rw [abs_mul]
+  exact mul_le_one₀ (Real.abs_sin_le_one _) (abs_nonneg _)
+    (Real.abs_sin_le_one _)
+
+theorem integral_initializationPointKernelSummand_eq
+    (n r : ℕ) (x y : ℝ) (j : Fin n) :
+    (initializationProbabilitySpace n r :
+      Measure (InitializationCoordinate n r → ℝ))[
+        initializationPointKernelSummand n r x y j] =
+      uniformSineFeatureInner x y := by
+  let F : (Fin 2 → ℝ) → ℝ := fun u ↦
+    Real.sin (u 0 * x + u 1) * Real.sin (u 0 * y + u 1)
+  have hF : AEStronglyMeasurable F
+      (Measure.pi (fun _ : Fin 2 ↦ normalizedIntervalMeasure)) := by
+    apply Measurable.aestronglyMeasurable
+    dsimp only [F]
+    fun_prop
+  have hlaw := initialization_uniformFixedBlockChordPair_hasLaw n r j
+  change (∫ ω, F (fun q ↦ ω (initializationUniformFixedBlockChordCoordinate n r j q))
+    ∂(initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))) = _
+  simpa only [F, Function.comp_apply, uniformSineFeatureInner] using
+    hlaw.integral_comp hF
+
+/-- The finite kernel is the row average plus its deterministic constant. -/
+theorem innerKernel_initialization_eq_pointKernel_average
+    {n r : ℕ} (ω : InitializationCoordinate n r → ℝ) (x y : ℝ) :
+    innerKernel
+      (fixedParametersOfUniformFixedBlock (r := r) (initializationUniformFixedBlock n r ω))
+      x y =
+      (n : ℝ)⁻¹ * (1 + ∑ j, initializationPointKernelSummand n r x y j ω) := by
+  unfold innerKernel innerKernelNumerator initializationPointKernelSummand
+    initializationUniformFixedBlock fixedParametersOfUniformFixedBlock innerFeature
+  simp
+
+/-- Two-sided Hoeffding concentration of the centered point-kernel row sum. -/
+theorem initializationPointKernelSummandSum_absTail_measureReal_le
+    (n r : ℕ) (x y ε : ℝ) (hε : 0 ≤ ε) :
+    (initializationProbabilitySpace n r :
+      Measure (InitializationCoordinate n r → ℝ)).real
+      {ω | ε ≤ |(∑ j, initializationPointKernelSummand n r x y j ω) -
+        (n : ℝ) * uniformSineFeatureInner x y|} ≤
+      2 * Real.exp (-ε ^ 2 /
+        (2 * ∑ _j ∈ (Finset.univ : Finset (Fin n)),
+          boundedIntervalSubgaussianVariance (-1) 1)) := by
+  let μ : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
+  let X : Fin n → (InitializationCoordinate n r → ℝ) → ℝ := fun j ↦
+    initializationPointKernelSummand n r x y j
+  have hsumMean : ∑ j, μ[X j] =
+      (n : ℝ) * uniformSineFeatureInner x y := by
+    calc
+      _ = ∑ _j : Fin n, uniformSineFeatureInner x y := by
+        apply Finset.sum_congr rfl
+        intro j _
+        exact integral_initializationPointKernelSummand_eq n r x y j
+      _ = _ := by simp only [Finset.sum_const, Finset.card_univ,
+        Fintype.card_fin, nsmul_eq_mul]
+  have hpos := measureReal_sum_centered_ge_le_of_iIndepFun_mem_Icc μ X
+    (initialization_pointKernelSummand_iIndepFun n r x y)
+    (fun j ↦ (measurable_initializationPointKernelSummand n r x y j).aemeasurable)
+    (fun j ↦ initializationPointKernelSummand_mem_Icc n r x y j)
+    (s := Finset.univ) hε
+  have hneg := measureReal_sum_centered_le_neg_le_of_iIndepFun_mem_Icc μ X
+    (initialization_pointKernelSummand_iIndepFun n r x y)
+    (fun j ↦ (measurable_initializationPointKernelSummand n r x y j).aemeasurable)
+    (fun j ↦ initializationPointKernelSummand_mem_Icc n r x y j)
+    (s := Finset.univ) hε
+  have hneg' : μ.real {ω | ε ≤ -(∑ j, (X j ω - μ[X j]))} ≤
+      Real.exp (-ε ^ 2 / (2 * ∑ _j ∈ (Finset.univ : Finset (Fin n)),
+        boundedIntervalSubgaussianVariance (-1) 1)) := by
+    rw [show {ω | ε ≤ -(∑ j, (X j ω - μ[X j]))} =
+        {ω | ∑ j, (X j ω - μ[X j]) ≤ -ε} by
+      ext ω
+      simp only [Set.mem_ofPred_eq]
+      constructor <;> intro h <;> linarith]
+    exact hneg
+  have hevent : {ω | ε ≤ |(∑ j, X j ω) - ∑ j, μ[X j]|} =
+      {ω | ε ≤ ∑ j, (X j ω - μ[X j])} ∪
+      {ω | ε ≤ -(∑ j, (X j ω - μ[X j]))} := by
+    ext ω
+    simp only [Set.mem_ofPred_eq, Set.mem_union, Finset.sum_sub_distrib]
+    exact le_abs
+  change μ.real {ω | ε ≤ |(∑ j, X j ω) -
+      (n : ℝ) * uniformSineFeatureInner x y|} ≤ _
+  rw [← hsumMean, hevent]
+  calc
+    μ.real ({ω | ε ≤ ∑ j, (X j ω - μ[X j])} ∪
+        {ω | ε ≤ -(∑ j, (X j ω - μ[X j]))}) ≤
+      μ.real {ω | ε ≤ ∑ j, (X j ω - μ[X j])} +
+        μ.real {ω | ε ≤ -(∑ j, (X j ω - μ[X j]))} :=
+      measureReal_union_le _ _
+    _ ≤ Real.exp (-ε ^ 2 /
+        (2 * ∑ _j ∈ (Finset.univ : Finset (Fin n)),
+          boundedIntervalSubgaussianVariance (-1) 1)) +
+      Real.exp (-ε ^ 2 /
+        (2 * ∑ _j ∈ (Finset.univ : Finset (Fin n)),
+          boundedIntervalSubgaussianVariance (-1) 1)) := add_le_add hpos hneg'
+    _ = 2 * Real.exp (-ε ^ 2 /
+        (2 * ∑ _j ∈ (Finset.univ : Finset (Fin n)),
+          boundedIntervalSubgaussianVariance (-1) 1)) := by ring
+
+/-- Pointwise concentration of the empirical sine-product kernel; the `1/n`
+constant in `innerKernel` is removed before centering. -/
+theorem initializationPointKernel_pointwise_absTail_measureReal_le
+    {n r : ℕ} (hn : n ≠ 0) (x y ε : ℝ) (hε : 0 ≤ ε) :
+    (initializationProbabilitySpace n r :
+      Measure (InitializationCoordinate n r → ℝ)).real
+      {ω | ε ≤ |innerKernel
+        (fixedParametersOfUniformFixedBlock (r := r)
+          (initializationUniformFixedBlock n r ω)) x y -
+        (n : ℝ)⁻¹ - uniformSineFeatureInner x y|} ≤
+      2 * Real.exp (-((n : ℝ) * ε) ^ 2 /
+        (2 * ∑ _j ∈ (Finset.univ : Finset (Fin n)),
+          boundedIntervalSubgaussianVariance (-1) 1)) := by
+  have hnpos : 0 < (n : ℝ) := by exact_mod_cast Nat.pos_of_ne_zero hn
+  have hset :
+      {ω | ε ≤ |innerKernel
+        (fixedParametersOfUniformFixedBlock (r := r)
+          (initializationUniformFixedBlock n r ω)) x y -
+        (n : ℝ)⁻¹ - uniformSineFeatureInner x y|} =
+      {ω | (n : ℝ) * ε ≤
+        |(∑ j, initializationPointKernelSummand n r x y j ω) -
+          (n : ℝ) * uniformSineFeatureInner x y|} := by
+    ext ω
+    change (ε ≤ |innerKernel
+      (fixedParametersOfUniformFixedBlock (r := r)
+        (initializationUniformFixedBlock n r ω)) x y -
+      (n : ℝ)⁻¹ - uniformSineFeatureInner x y|) ↔ _
+    rw [innerKernel_initialization_eq_pointKernel_average]
+    have hrewrite :
+        (n : ℝ)⁻¹ * (1 + ∑ j, initializationPointKernelSummand n r x y j ω) -
+            (n : ℝ)⁻¹ - uniformSineFeatureInner x y =
+          (n : ℝ)⁻¹ * ((∑ j, initializationPointKernelSummand n r x y j ω) -
+            (n : ℝ) * uniformSineFeatureInner x y) := by
+      field_simp
+      ring
+    rw [hrewrite, abs_mul, abs_of_pos (inv_pos.mpr hnpos)]
+    rw [inv_mul_eq_div, le_div_iff₀ hnpos]
+    rw [mul_comm ε (n : ℝ)]
+    rfl
+  rw [hset]
+  exact initializationPointKernelSummandSum_absTail_measureReal_le
+    n r x y ((n : ℝ) * ε) (mul_nonneg (Nat.cast_nonneg n) hε)
+
+#print axioms initializationPointKernel_pointwise_absTail_measureReal_le
+
+end
+
+end MMNNTrain

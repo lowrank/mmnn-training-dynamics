@@ -48,8 +48,11 @@ margin exists, but its uniform high-probability transfer to the random
 compressed-phase **point** field is not proved. In particular, the adapted
 analysis map still needs a positive fifth-singular-value floor for the actual
 point section `y ↦ innerKernel fixed x y`, uniformly over `x ∈ [-1,1]`.
-The first missing probabilistic transfer is a uniform empirical-to-population
-point-kernel estimate on `[-1,1]²`.  The matching **triple-kernel** point-chart
+`Paper/PointKernelPointwiseHoeffding` proves the fixed-`(x,y)` empirical
+point-kernel tail, centered at the population sine kernel plus the finite
+`1/n` constant. The still-missing probabilistic transfer is **uniform**
+empirical-to-population point-kernel control on `[-1,1]²` from these fixed
+tests. The matching **triple-kernel** point-chart
 reference matrix also needs a positive fifth-direction floor: the existing
 weighted reference matrix is not that matrix.  These are distinct from the
 divided-difference/chord estimates and are required before a one-dimensional
