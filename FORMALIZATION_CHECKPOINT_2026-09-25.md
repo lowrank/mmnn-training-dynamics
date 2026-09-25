@@ -239,3 +239,33 @@ scheduled lower bound for its ballwise product-tangent PL strength, together
 with defect/operator and residual-transport budgets. The deterministic
 stopped-trajectory and paper-horizon wiring already exists, so no new
 trajectory recursion is needed before those inequalities are calibrated.
+
+`InitializationPaperStoppedKernelScale.lean` now formalizes the manuscript's
+normalized stopped-ball displacement `d_rho = 2 sqrt(n/r) rho` and perturbation
+polynomial `delta_rho = 8 d_rho + 4 (L_1+1) d_rho (2 L_1+(L_1+1)d_rho)`.
+At the exact paper radius with PL scale `n*mu`, Lean proves
+`d_rho^2 = 128 E log(2E/epsilon)/(r mu)`: the ambient width cancels.
+It also proves a linear perturbation bound on `d_rho <= 1` and reduces
+`delta_rho <= mu/8` to an explicit squared scalar budget. This is the
+correct deterministic scale for the kernel route, not a proof that the
+canonical schedule yet satisfies the budget. The named `:olean` target passes
+on Lean 4.34rc2 with only standard axioms and no `sorry`.
+
+`InitializationPostKickNormalizedKernelTransport.lean` proves the exact
+three-block decomposition of the literal pointwise normalized tangent Gram:
+the constant bias block cancels in differences. For the two moving operator
+blocks, it proves the exact `TT*` product-difference estimate and the
+manuscript's `8d + 4u(2L+u)` bound from stated block-synthesis norm and
+motion bounds. This is a proved deterministic operator calculation, not yet
+an identification of the abstract block syntheses with the literal `L²`
+tangent operator or a proof of their ballwise motion bounds. Its named
+`:olean` target passes with standard axioms and no `sorry`.
+
+`InitializationPostKickResidualFineFloor.lean` removes the proposed separate
+random post-kick residual-floor event from the entry ridge handoff. If the
+literal post-kick loss is already at most `epsilon`, capture is immediate;
+otherwise `||e_1||^2 = 2 loss > 2 epsilon` supplies the floor in the
+canonical ridge reconstruction budget. The resulting capture-or-PL theorem
+still assumes an absolute half-ridge quadratic bound at the required
+`epsilon` scale and a residual upper cap. Its named `:olean` target passes
+with standard axioms and no `sorry`.
