@@ -145,7 +145,9 @@ moves.
 ### Paper-result ownership audit (2026-09-26)
 
 The source-to-proof audit found 2,290 Lean source files and 4,753 internal
-import edges. `MMNNTrain.lean` directly imports 261 project modules. The
+import edges; the current tree has 2,292 source files, while `MMNN_GD.tex` has
+39 labeled theorem/lemma/proposition results. `MMNNTrain.lean` directly imports
+261 project modules. The
 headline proof is therefore not best managed by extending the file count with
 another chain of technical fragments. The intended next step for each gap is
 to finish the existing named result module, or add one paper-facing assembly
@@ -169,7 +171,7 @@ worktree ownership.
 | `prop: regularity ball` (`MMNN_GD.tex:4889`) | Canonical result: `Paper/RegularityBall.lean`; event: `InitializationPostKickCombinedFieldGoodEvent.lean` | The ballwise theorem and event charge are proved conditionally. The selected schedule still must establish the displayed caps and stability/movement inequalities and combine their probability charges. |
 | `lem: decay` (`MMNN_GD.tex:757`) | Reusable descent interfaces: `Trajectory.lean`, `Descent.lean`; candidate-line specialization: `PopulationLossTrainableBallStoppedCandidateTaylor.lean` | Keep the scalar trajectory/descent facts as scaffolds. The actual initialized run still needs the regularity, stability, and PL hypotheses derived at every step before this result closes. |
 | `lem: decay ii` (`MMNN_GD.tex:1704`) | Components: `ScheduledFixedFilterTrackedCapsDescentPrefix.lean`, `PositiveRidgeActualMovingPL.lean`, and `InitializationPostEntryTailConditions.lean` | The fixed-filter recurrence and pointwise PL transfer exist separately. A paper-facing result must compose the displayed residual budget, kernel drift, and Taylor charge for the actual run; the initial low-filter and uniform schedule bounds must be supplied by the preceding entry/spatial results. |
-| `lem: decay iii` (`MMNN_GD.tex:1772`) | Closest components: `ScheduledFixedFilterSpatialLocalHorizon.lean`, `StoppedCandidateRegion.lean`, and `PopulationLossTrainableBallStoppedCandidateTaylor.lean` | No exact owner yet. The remaining result is the joint radius/loss bootstrap on `U_*`, including the candidate-step margin; the existing first-exit theorem assumes regularity on a full ball, which is stronger than the TeX hypothesis and cannot silently substitute for it. |
+| `lem: decay iii` (`MMNN_GD.tex:1772`) | Draft stopped-tube assembly: `ScheduledFixedFilterSpatialCapture.lean` | A target-only Lean 4.34.0-rc2 check passes for a rational-ridge-filter variant; its first-crossing and candidate-segment argument is useful. It is not yet the exact TeX lemma because the manuscript uses the compactly supported smooth multiplier `chi(K₁/μ)`, while this draft still uses `positiveRidgeLowFilter`. The fixed-filter recurrence and PL transfer must be connected to the actual cutoff before the TeX result is counted as formalized. Then the displayed spatial/scalar hypotheses still need to be derived from the scheduled initialization/entry event. |
 | `thm: main` (`MMNN_GD.tex:597`) | Generic certificate: `MainTheorem.lean`; conditional actual-run wiring: `InitializedMainTheorem.lean`, `InitializedEntryTailMainTheorem.lean` | The determinant event is not the unconditional theorem. Replace the entry and stopped-tail certificate premises with the paper-result assemblies above, and prove the logarithmic horizon bound. |
 
 This map is the ownership contract for new work. In particular, do not add a

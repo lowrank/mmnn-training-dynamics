@@ -2,6 +2,8 @@ import MMNNTrain.FiniteSourceRidgeEffectiveDimensionHilbertSchmidt
 import MMNNTrain.InitializationActualStrictReferenceConditional
 import MMNNTrain.InitializationHiddenQuadraticPSDMatrixSpectralData
 import MMNNTrain.InitializationHiddenQuadraticSpectralChernoffTrace
+import MMNNTrain.FiniteSpectralCutoffResolvent
+import MMNNTrain.PositiveRidgeLowFilter
 import MMNNTrain.RealHilbertRidgeOrder
 
 /-!
@@ -639,6 +641,241 @@ theorem finiteSourceCovarianceResolventQuadraticSpectral_eigenvalue_sum_eq_effec
         (r := r) T T mu hmu hn
     _ = finiteSourceRidgeEffectiveDimension T mu hmu :=
       finiteSourceCovarianceResolventQuadraticMatrix_trace_eq_effectiveDimension T hmu
+
+/-- The smooth spectral multiplier for a finite-rank self-adjoint operator.
+It acts by `chi (κ / mu)` on the finite-dimensional range and by `chi 0` on
+the orthogonal complement, which is the kernel of the operator.  This is the
+finite-rank spectral-calculus scaffold for TeX Proposition
+`prop: readable adaptive field`; it deliberately does not identify `chi` with
+the rational `positiveRidgeLowFilter`. -/
+noncomputable def finiteRangeSmoothSpectralMultiplier
+    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
+    (K : H →L[ℝ] H) [FiniteDimensional ℝ K.toLinearMap.range]
+    (hself : IsSelfAdjoint K) (chi : ℝ → ℝ) (mu : ℝ) (f : H) : H := by
+  let U := K.toLinearMap.range
+  let hU : ∀ x ∈ U, K.toLinearMap x ∈ U := by
+    intro x hx
+    exact LinearMap.mem_range_self K.toLinearMap x
+  let hKU := hself.isSymmetric.restrict_invariant hU
+  let b := hKU.eigenvectorBasis rfl
+  let kappa := hKU.eigenvalues rfl
+  exact (U.subtypeL (finiteSpectralCutoff b (fun i ↦ chi (kappa i / mu))
+      (U.orthogonalProjectionOnto f))) + chi 0 • Uᗮ.starProjection f
+
+/-- On the operator's finite-dimensional range, the smooth spectral
+multiplier is exactly its diagonal eigenbasis cutoff. -/
+theorem finiteRangeSmoothSpectralMultiplier_apply_range
+    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
+    (K : H →L[ℝ] H) [FiniteDimensional ℝ K.toLinearMap.range]
+    (hself : IsSelfAdjoint K) (chi : ℝ → ℝ) (mu : ℝ)
+    (f : K.toLinearMap.range) :
+    finiteRangeSmoothSpectralMultiplier K hself chi mu (f : H) =
+      K.toLinearMap.range.subtypeL
+        (finiteSpectralCutoff
+          ((hself.isSymmetric.restrict_invariant (by
+            intro x _hx
+            exact LinearMap.mem_range_self K.toLinearMap x)).eigenvectorBasis rfl)
+          (fun i ↦ chi (
+            (hself.isSymmetric.restrict_invariant (by
+              intro x _hx
+              exact LinearMap.mem_range_self K.toLinearMap x)).eigenvalues rfl i / mu)) f) := by
+  simp [finiteRangeSmoothSpectralMultiplier, Submodule.starProjection_orthogonal,
+    Submodule.starProjection_eq_self_iff.mpr f.2]
+
+/-- On the kernel, the smooth spectral multiplier is multiplication by its
+zero-frequency value, hence the identity when `chi 0 = 1`. -/
+theorem finiteRangeSmoothSpectralMultiplier_apply_ker
+    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
+    (K : H →L[ℝ] H) [FiniteDimensional ℝ K.toLinearMap.range]
+    (hself : IsSelfAdjoint K) (chi : ℝ → ℝ) (hchi_zero : chi 0 = 1)
+    (mu : ℝ) (f : K.toLinearMap.ker) :
+    finiteRangeSmoothSpectralMultiplier K hself chi mu (f : H) = f := by
+  have hf : (f : H) ∈ K.toLinearMap.rangeᗮ := by
+    rw [hself.isSymmetric.orthogonal_range]
+    exact f.2
+  have hproj : K.toLinearMap.range.starProjection (f : H) = 0 := by
+    simp [Submodule.starProjection_apply,
+      Submodule.orthogonalProjectionOnto_apply_of_mem_orthogonal hf]
+  simp [finiteRangeSmoothSpectralMultiplier, finiteSpectralCutoff, hchi_zero,
+    Submodule.starProjection_orthogonal, hproj,
+    Submodule.orthogonalProjectionOnto_apply_of_mem_orthogonal hf]
+
+private theorem positiveRidgeShift_injective_of_quadratic_nonneg
+    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
+    (K : H →L[ℝ] H) (hpositive : ∀ f : H, 0 ≤ inner ℝ (K f) f)
+    {mu : ℝ} (hmu : 0 < mu) : Function.Injective (positiveRidgeShift K mu) := by
+  intro x y hxy
+  change K x + mu • x = K y + mu • y at hxy
+  have hzero : K (x - y) + mu • (x - y) = 0 := by
+    calc
+      K (x - y) + mu • (x - y) = (K x + mu • x) - (K y + mu • y) := by
+        rw [map_sub, smul_sub]
+        abel
+      _ = 0 := sub_eq_zero.mpr hxy
+  have hinner : inner ℝ (K (x - y)) (x - y) + mu * ‖x - y‖ ^ 2 = 0 := by
+    simpa [inner_add_left, real_inner_smul_left, real_inner_self_eq_norm_sq] using
+      congrArg (fun z : H ↦ inner ℝ z (x - y)) hzero
+  have hnorm_sq : ‖x - y‖ ^ 2 = 0 := by
+    nlinarith [hinner, hpositive (x - y), sq_nonneg (‖x - y‖)]
+  have hnorm : ‖x - y‖ = 0 := by nlinarith [sq_nonneg (‖x - y‖)]
+  exact sub_eq_zero.mp (norm_eq_zero.mp hnorm)
+
+/-- The manuscript smooth cutoff satisfies the resolvent estimate for any
+positive finite-rank self-adjoint operator.  This is the reusable operator
+estimate behind equation `readable resolvent domination` in TeX Proposition
+`prop: readable adaptive field`; the resulting initialized-field estimate is
+then consumed by the entry package, in particular its low-residual bound.
+
+Only the two scalar cutoff facts actually used here are assumptions:
+`chi 0 = 1` for the kernel and `chi t ^ 2 ≤ 3 / (1 + t)` on nonnegative
+eigenvalues.  No equality with the project's rational low filter is asserted. -/
+theorem finiteRangeSmoothSpectralMultiplier_sq_norm_le_resolvent_quadratic
+    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
+    (K : H →L[ℝ] H) [FiniteDimensional ℝ K.toLinearMap.range]
+    (hself : IsSelfAdjoint K)
+    (hpositive : ∀ f : H, 0 ≤ inner ℝ (K f) f)
+    (chi : ℝ → ℝ) (hchi_zero : chi 0 = 1)
+    (hchi_bound : ∀ t : ℝ, 0 ≤ t → chi t ^ 2 ≤ 3 / (1 + t))
+    {mu : ℝ} (hmu : 0 < mu) (f : H) :
+    ‖finiteRangeSmoothSpectralMultiplier K hself chi mu f‖ ^ 2 ≤
+      3 * mu * inner ℝ (positiveRidgeResolvent K hpositive hmu f) f := by
+  let U := K.toLinearMap.range
+  let hU : ∀ x ∈ U, K.toLinearMap x ∈ U := by
+    intro x hx
+    exact LinearMap.mem_range_self K.toLinearMap x
+  let KU : U →L[ℝ] U := K.restrict hU
+  have hKU : (KU : U →ₗ[ℝ] U).IsSymmetric := by
+    change (K.toLinearMap.restrict hU).IsSymmetric
+    exact hself.isSymmetric.restrict_invariant hU
+  let b := hKU.eigenvectorBasis rfl
+  let kappa := hKU.eigenvalues rfl
+  let R := positiveRidgeResolvent K hpositive hmu
+  have hRinU : ∀ x ∈ U, R x ∈ U := by
+    intro x hx
+    have hproject := congrArg Uᗮ.starProjection
+      (positiveRidgeResolvent_apply K hpositive hmu x)
+    have hprojectK : Uᗮ.starProjection (K (R x)) = 0 :=
+      U.starProjection_orthogonal_apply_eq_zero
+        (LinearMap.mem_range_self K.toLinearMap (R x))
+    have hprojectX : Uᗮ.starProjection x = 0 :=
+      U.starProjection_orthogonal_apply_eq_zero hx
+    rw [map_add, map_smul, hprojectK, hprojectX, zero_add] at hproject
+    have hprojectR : Uᗮ.starProjection (R x) = 0 := by
+      rcases smul_eq_zero.mp hproject with hmu0 | hzero
+      · exact (ne_of_gt hmu hmu0).elim
+      · exact hzero
+    have hmem : R x ∈ Uᗮᗮ := by
+      rw [← Uᗮ.ker_starProjection, LinearMap.mem_ker]
+      exact hprojectR
+    simpa only [Submodule.orthogonal_orthogonal] using hmem
+  let RU : U →L[ℝ] U := R.restrict hRinU
+  have hresolveU (x : U) : KU (RU x) + mu • RU x = x := by
+    apply Subtype.ext
+    change K (R (x : H)) + mu • R (x : H) = (x : H)
+    exact positiveRidgeResolvent_apply K hpositive hmu (x : H)
+  have hpositiveU (x : U) : 0 ≤ inner ℝ (KU x) x := by
+    change 0 ≤ inner ℝ (K (x : H)) (x : H)
+    exact hpositive (x : H)
+  have heigenU (i : Fin (Module.finrank ℝ U)) :
+      KU (b i) = kappa i • b i := by
+    exact hKU.apply_eigenvectorBasis rfl i
+  have hkappa (i : Fin (Module.finrank ℝ U)) : 0 ≤ kappa i := by
+    have heigen : K (b i : H) = kappa i • (b i : H) := by
+      exact congrArg Subtype.val (heigenU i)
+    have hnonneg := hpositive (b i : H)
+    rw [heigen, real_inner_smul_left, real_inner_self_eq_norm_sq] at hnonneg
+    have hnorm : ‖(b i : H)‖ = 1 := by
+      simpa only [Submodule.norm_coe] using b.orthonormal.norm_eq_one i
+    simpa [hnorm] using hnonneg
+  have hdenom (i : Fin (Module.finrank ℝ U)) : kappa i + mu ≠ 0 := by
+    have hsum : 0 < kappa i + mu := add_pos_of_nonneg_of_pos (hkappa i) hmu
+    exact ne_of_gt hsum
+  have hcut (i : Fin (Module.finrank ℝ U)) :
+      chi (kappa i / mu) ^ 2 ≤ 3 * mu * (kappa i + mu)⁻¹ := by
+    calc
+      chi (kappa i / mu) ^ 2 ≤ 3 / (1 + kappa i / mu) :=
+        hchi_bound (kappa i / mu) (div_nonneg (hkappa i) hmu.le)
+      _ = 3 * mu * (kappa i + mu)⁻¹ := by
+        have hratio : 3 / (1 + kappa i / mu) =
+            (3 * mu) / (kappa i + mu) := by
+          field_simp [ne_of_gt hmu]
+          rw [add_comm mu (kappa i)]
+        rw [hratio, div_eq_mul_inv]
+  let v : U := U.orthogonalProjectionOnto f
+  let q : H := Uᗮ.starProjection f
+  let w : U := finiteSpectralCutoff b (fun i ↦ chi (kappa i / mu)) v
+  let p : H := v
+  have hp : p ∈ U := v.2
+  have hq : q ∈ Uᗮ := Submodule.starProjection_apply_mem Uᗮ f
+  have hsplit : f = p + q := by
+    dsimp [p, q, v]
+    simpa only [Submodule.starProjection_apply] using
+      (U.starProjection_add_starProjection_orthogonal f).symm
+  have hfilter : finiteRangeSmoothSpectralMultiplier K hself chi mu f = w + q := by
+    change (U.subtypeL (finiteSpectralCutoff b (fun i ↦ chi (kappa i / mu))
+        (U.orthogonalProjectionOnto f))) + chi 0 • Uᗮ.starProjection f = w + q
+    rw [hchi_zero]
+    simp only [one_smul, Submodule.subtypeL_apply, w, q, v]
+  have hRorth (x : H) (hx : x ∈ Uᗮ) : R x = mu⁻¹ • x := by
+    have hKzero : K x = 0 := by
+      have hker : x ∈ K.toLinearMap.ker := by
+        rw [← hself.isSymmetric.orthogonal_range]
+        exact hx
+      exact LinearMap.mem_ker.mp hker
+    apply positiveRidgeShift_injective_of_quadratic_nonneg K hpositive hmu
+    change K (R x) + mu • R x = K (mu⁻¹ • x) + mu • (mu⁻¹ • x)
+    rw [positiveRidgeResolvent_apply K hpositive hmu x]
+    simp [map_smul, hKzero, hmu.ne']
+  have hRp : R p ∈ U := hRinU p hp
+  have hcross : inner ℝ (R p) q = 0 := (U.mem_orthogonal q).mp hq (R p) hRp
+  have hcross' : inner ℝ (R q) p = 0 := by
+    have hqp : inner ℝ q p = 0 := by
+      rw [real_inner_comm]
+      exact (U.mem_orthogonal q).mp hq p hp
+    calc
+      inner ℝ (R q) p = mu⁻¹ * inner ℝ q p := by
+        rw [hRorth q hq, real_inner_smul_left]
+      _ = 0 := by simp [hqp]
+  have hRquadratic :
+      inner ℝ (R f) f = inner ℝ (R p) p + mu⁻¹ * ‖q‖ ^ 2 := by
+    calc
+      inner ℝ (R f) f = inner ℝ (R (p + q)) (p + q) := by rw [hsplit]
+      _ = inner ℝ (R p) p + inner ℝ (R p) q +
+            inner ℝ (R q) p + inner ℝ (R q) q := by
+        simp only [map_add, inner_add_left, inner_add_right]
+        ring
+      _ = inner ℝ (R p) p + mu⁻¹ * ‖q‖ ^ 2 := by
+        rw [hcross, hcross', hRorth q hq]
+        simp [real_inner_smul_left]
+  have hfinite := finiteSpectralCutoff_sq_norm_le_resolvent_quadratic
+    b KU RU (fun i ↦ chi (kappa i / mu)) kappa (mu := mu) (C := 3) v
+    hpositiveU hmu hresolveU heigenU hdenom hcut
+  have hfiniteAux : ‖(w : H)‖ ^ 2 ≤ 3 * mu * inner ℝ (R p) f := by
+    simpa [w, RU, p, v] using hfinite
+  have hRpf : inner ℝ (R p) f = inner ℝ (R p) p := by
+    rw [hsplit, inner_add_right, hcross, add_zero]
+  have hfinite' : ‖(w : H)‖ ^ 2 ≤ 3 * mu * inner ℝ (R p) p := by
+    simpa only [hRpf] using hfiniteAux
+  have hpw : (w : H) ∈ U := w.2
+  have horth : inner ℝ (w : H) q = 0 := (U.mem_orthogonal q).mp hq (w : H) hpw
+  have hnormsplit : ‖(w : H) + q‖ ^ 2 = ‖(w : H)‖ ^ 2 + ‖q‖ ^ 2 := by
+    simpa only [sq] using norm_add_sq_eq_norm_sq_add_norm_sq_of_inner_eq_zero _ _ horth
+  have hqnonneg : 0 ≤ ‖q‖ ^ 2 := sq_nonneg _
+  have hmuInv : 3 * mu * mu⁻¹ = 3 := by
+    field_simp [ne_of_gt hmu]
+    <;> ring
+  calc
+    ‖finiteRangeSmoothSpectralMultiplier K hself chi mu f‖ ^ 2 =
+        ‖(w : H)‖ ^ 2 + ‖q‖ ^ 2 := by rw [hfilter, hnormsplit]
+    _ ≤ 3 * mu * inner ℝ (R p) p + ‖q‖ ^ 2 := by
+      nlinarith [hfinite']
+    _ ≤ 3 * mu * inner ℝ (R p) p + 3 * ‖q‖ ^ 2 := by nlinarith
+    _ = 3 * mu * (inner ℝ (R p) p + mu⁻¹ * ‖q‖ ^ 2) := by
+      calc
+        _ = 3 * mu * inner ℝ (R p) p +
+            (3 * mu * mu⁻¹) * ‖q‖ ^ 2 := by rw [hmuInv]
+        _ = _ := by ring
+    _ = 3 * mu * inner ℝ (R f) f := by rw [← hRquadratic]
 
 end
 
