@@ -1,6 +1,7 @@
 import MMNNTrain.InitializationKernelAdaptedChordSharedLogarithmicTail
 import MMNNTrain.InitializationKernelAdaptedChordExactEnergySchedule
 import MMNNTrain.InitializationKernelAdaptedChordExactEnergyGlobalTail
+import MMNNTrain.InitializationKernelAdaptedChordActualScoreTail
 
 /-!
 # TeX target: `lem: readable shell renewal`
@@ -179,6 +180,118 @@ theorem eventually_shellRenewal_compactifiedCoefficientEnergyTail
       gcongr
     _ = 5 * q := by ring
 
+/-- The exact-energy charge enters the existing five-dimensional volume atlas
+to bound the literal kick score at each compactified chord endpoint. The
+upper-energy, Taylor, and atlas-margin hypotheses remain explicit inputs. -/
+theorem eventually_shellRenewal_actualChordScoreTail
+    {R D : ℝ} (hR : 2 ≤ R) (hD : 0 ≤ D) (target : RealTrigPolynomial) :
+    ∀ᶠ n : ℕ in atTop,
+      ∃ M : ℕ,
+        let r := logarithmicHiddenRank R n
+        let B := fullEntryGaussianTrainableThreshold n r
+          (logarithmicTailTolerance n (D + 5))
+        let W := fullEntryGaussianOuterThreshold n r
+          (logarithmicTailTolerance n (D + 5))
+        let L := B + target.coefficientSum +
+          frozenResidualNormLogarithmicRadius n (D + 3)
+        let u := logarithmicTailTolerance n ((D + 1) / 3) / (8 * (1 + L))
+        M = r / 4 ∧ 2 * (M + 3) < r ∧
+          ∀ (p : CompactifiedChordEndpoint)
+            (A H amplitudeCap biasCap radius sigma t : ℝ),
+            let energyCeiling :=
+              amplitudeCap ^ 2 * (biasCap + target.coefficientSum + radius) ^ 2
+            let upperCharge : ℝ≥0∞ :=
+              ENNReal.ofReal (2 * Real.exp
+                (-biasCap ^ 2 / (2 * (trainableVariance n : ℝ)))) +
+              ENNReal.ofReal (∑ _k : Fin n,
+                2 * Real.exp (-amplitudeCap ^ 2 / (2 * (1 / 3 : ℝ)))) +
+              ENNReal.ofReal ((1 / 3 : ℝ) / radius ^ 2)
+            1 ≤ ((n : ℝ) + 1) * H →
+            0 ≤ A → 0 ≤ H → 0 ≤ amplitudeCap → 0 ≤ biasCap → 0 < radius →
+            0 < 5 * (outerWeightVariance r : ℝ) * energyCeiling →
+            sigma ^ 2 ≤
+              ((outerWeightVariance r : ℝ) * (u ^ 2 / 6)) ^ 5 * (1 / 32 : ℝ) /
+                (5 * (outerWeightVariance r : ℝ) * energyCeiling) ^ 4 →
+            0 ≤ t →
+            0 ≤ t + initializationFullEntryHiddenTaylorScoreComparisonEnvelope
+              n r M A W H (B + target.coefficientSum) 1 →
+            0 < sigma →
+            (initializationProbabilitySpace n r :
+              Measure (InitializationCoordinate n r → ℝ))
+              {z | ∑ i, (initialHiddenKickCompactifiedChordScore
+                (nonAmplitudeEnvironmentTuple n r z) target.eval
+                (initializationOutputAmplitudeVector n r z) (decodeInitialization z).1
+                p.1.1 p.1.2 i) ^ 2 ≤ t ^ 2} ≤
+              5 * ENNReal.ofReal (logarithmicTailTolerance n D) + upperCharge +
+                ENNReal.ofReal (fullEntryGaussianFailureBudget n r B A W H +
+                  (∑' q : Fin r × {m : ℕ // 0 < m},
+                    factorialCauchyThresholdTail q.2).toReal) +
+                (ENNReal.ofReal ((√(2 * Real.pi) * sigma)⁻¹) *
+                  ENNReal.ofReal (2 * (Real.sqrt (5 : ℝ) *
+                    (t + initializationFullEntryHiddenTaylorScoreComparisonEnvelope
+                      n r M A W H (B + target.coefficientSum) 1)))) ^ 5 := by
+  obtain ⟨_N, _delta, _hN, _hdelta, htail⟩ :=
+    eventually_shellRenewal_compactifiedCoefficientEnergyTail hR hD target
+  filter_upwards [htail, eventually_gt_atTop 0] with n htail hn
+  obtain ⟨M, hquarter, hwidth, htail⟩ := htail
+  let r := logarithmicHiddenRank R n
+  let B := fullEntryGaussianTrainableThreshold n r
+    (logarithmicTailTolerance n (D + 5))
+  let W := fullEntryGaussianOuterThreshold n r
+    (logarithmicTailTolerance n (D + 5))
+  let L := B + target.coefficientSum +
+    frozenResidualNormLogarithmicRadius n (D + 3)
+  let u := logarithmicTailTolerance n ((D + 1) / 3) / (8 * (1 + L))
+  refine ⟨M, ?_⟩
+  change M = r / 4 ∧ 2 * (M + 3) < r ∧ _
+  refine ⟨?_, hwidth, ?_⟩
+  · simpa only [r] using hquarter
+  intro p A H amplitudeCap biasCap radius sigma t
+  dsimp only
+  intro hcenter hA hH hamplitudeCap hbiasCap hradius hT hsigmaSq ht hthreshold hsigma
+  let energyCeiling :=
+    amplitudeCap ^ 2 * (biasCap + target.coefficientSum + radius) ^ 2
+  let upperCharge : ℝ≥0∞ :=
+    ENNReal.ofReal (2 * Real.exp
+      (-biasCap ^ 2 / (2 * (trainableVariance n : ℝ)))) +
+    ENNReal.ofReal (∑ _k : Fin n,
+      2 * Real.exp (-amplitudeCap ^ 2 / (2 * (1 / 3 : ℝ)))) +
+    ENNReal.ofReal ((1 / 3 : ℝ) / radius ^ 2)
+  have hn0 : n ≠ 0 := by omega
+  have hB : 0 ≤ B := Real.sqrt_nonneg _
+  have hW : 0 ≤ W := Real.sqrt_nonneg _
+  have hfloor : 0 ≤ u ^ 2 / 6 := by positivity
+  have hlower :
+      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+        {z | ∃ q : CompactifiedChordEndpoint,
+          compactifiedChordConditionalCoefficientEnergy n r M target q.1.1 q.1.2
+            (nonAmplitudeEnvironmentTuple n r z)
+            (initializationStandardizedOutputAmplitudeEuclideanVector n r z) ≤
+              u ^ 2 / 6} ≤
+        5 * ENNReal.ofReal (logarithmicTailTolerance n D) := by
+    simpa only [r, B, L, u] using htail
+  have hupper :
+      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+        {z | energyCeiling <
+          initializationEnvironmentDependentFrozenCommonSectionCoefficientEnergy
+            n r M target.eval
+            (outerWeightMatrixEnvironmentCompactifiedChordSectionFamily
+              n r 5 p.1.1 p.1.2)
+            (outerWeightMatrixEnvironmentTuple n r z,
+              (initializationOuterWeightMatrixEnvironmentHiddenTaylorProjectionPairFunctional
+                n r M z).fst)} ≤ upperCharge := by
+    simpa only [energyCeiling, upperCharge] using
+      (measure_initializationCommonSectionEnergy_compactifiedChord_lt_le_frequencyUnit_outputBias
+        (M := M) hn0 target p.1.1 p.1.2 hamplitudeCap hbiasCap hradius)
+  have hscore := measure_compactifiedChordActualScore_sq_le_of_uniform_energy_tail
+    B A W H target p (energyFloor := u ^ 2 / 6)
+      (energyCeiling := energyCeiling) (sigma := sigma) (t := t)
+      (lowerCharge := 5 * ENNReal.ofReal (logarithmicTailTolerance n D))
+      (upperCharge := upperCharge)
+      hn0 hcenter hB hA hW hH hwidth hfloor hT hsigmaSq ht hthreshold hsigma hlower hupper
+  simpa only [r, B, W, L, u, energyCeiling, upperCharge] using hscore
+
+#print axioms eventually_shellRenewal_actualChordScoreTail
 #print axioms eventually_shellRenewal_compactifiedCoefficientEnergyTail
 
 #print axioms eventually_shellRenewal_cubicExactEnergySchedule
