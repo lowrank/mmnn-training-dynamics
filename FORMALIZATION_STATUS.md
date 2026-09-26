@@ -1,5 +1,25 @@
 # Formalization status: verified implementation boundary
 
+### Reuse-first exact-score and Bernstein checkpoint (2026-09-26)
+
+The existing `Paper/ExactKick.lean` owner now assembles a fixed-section tail
+for the literal projected score from the already implemented polynomial
+decomposition, row-covariance linear variance and trace bounds, Gaussian
+amplitude tail, and centered quadratic Chernoff estimate. The edited owner
+passes a direct Lean 4.34.0-rc2 check with only standard axioms; no new helper
+module was introduced. The theorem still assumes the row-covariance and
+directional fourth-moment bounds and a trace/schedule fit, and is pointwise in
+the frozen environment and test section. It does not prove the chart-uniform
+tail, the complete shell renewal event, or the unconditional main theorem.
+
+The Hilbert-Bernstein audit likewise found no directly reusable Mathlib theorem
+for the paper's independent Hilbert-valued summands. The existing scaffold
+already has the moment-series summation, radial second-derivative estimate,
+and norm-cosh Chernoff conversion. The shortest remaining route is to use
+Mathlib's independent-integral factorization and finite-sum independence,
+then its nonnegative-series integral interchange to derive the missing
+cosh-MGF; the Taylor regularity/integral-remainder bridge is still open.
+
 ## What is proved in Lean
 
 The modules below compile with Lean `v4.34.0-rc2` and Mathlib

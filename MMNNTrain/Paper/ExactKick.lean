@@ -837,11 +837,163 @@ theorem measureReal_exactScoreProjectedCenteredQuadratic_abs_gt_le_innerKernelDe
     (Nat.ne_of_gt hn) hr e (fun y ↦ iteratedDeriv q (fun t ↦ innerKernel fixed t y) x) w
     hv hunit hfourth htau hschedule
 
+/-- A fixed-section tail for the literal exact score, obtained by splitting
+the threshold between its deterministic trace shift, Gaussian linear part,
+and centered quadratic remainder. The chart-uniform Sobolev upgrade is
+separate. -/
+theorem measureReal_exactScoreProjected_abs_gt_le_of_rowCovariance_rowFourth
+    {n r : ℕ} (hn : 0 < n) (hr : 0 < r) (e : NonAmplitudeEnvironment n r)
+    (target v : ℝ → ℝ) (w : Fin r → ℝ)
+    (htarget : Continuous target) (hv : Continuous v)
+    (hunit : ∀ y, |v y| ≤ 1) {R threshold tau : ℝ}
+    (hresidual : ∀ y, |initialResidualOffset e target y| ≤ R)
+    (hcov : paperOuterRowCovarianceBound
+      (fun k i ↦ initialOuterWeightFromEnvironment e k i))
+    (hfourth : exactKickOuterRowFourthBound
+      (fun k i ↦ initialOuterWeightFromEnvironment e k i))
+    (htrace : Real.sqrt (2 * (∑ i, w i ^ 2) / (3 * (r : ℝ))) ≤ threshold)
+    (htau : 0 ≤ tau)
+    (hschedule : tau * Real.sqrt
+      (Real.sqrt (2 * (n : ℝ) ^ 2 / (r : ℝ) ^ 2 * (∑ i, w i ^ 2) ^ 2) /
+        (n : ℝ)) / 3 ≤ 1 / 2) :
+    (initializationProbabilitySpace n r :
+      Measure (InitializationCoordinate n r → ℝ)).real
+      {z | threshold < |exactScoreProjectedAtInitialization e target v w z|} ≤
+      2 * Real.exp (-((threshold / 3) ^ 2) /
+        (2 * (2 * R ^ 2 / (9 * (r : ℝ)) * ∑ i, w i ^ 2))) +
+      2 * Real.exp (-(tau * (threshold / 3) / 2) + (tau ^ 2 / 9) *
+        (Real.sqrt (2 * (n : ℝ) ^ 2 / (r : ℝ) ^ 2 * (∑ i, w i ^ 2) ^ 2) /
+          (n : ℝ))) := by
+  let μ : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
+  let coeff : Fin n → ℝ := fun l ↦
+    ∑ i, w i * initialHiddenKickScoreLinearCoefficient e target v i l
+  let linearBad : Set (InitializationCoordinate n r → ℝ) :=
+    {z | threshold / 3 ≤ |∑ l, coeff l * z (.outputAmplitude l)|}
+  let quadraticBad : Set (InitializationCoordinate n r → ℝ) :=
+    {z | threshold / 3 < |sourceInitialHiddenQuadraticHermitianCenteredForm
+      (exactScoreProjectedHermitianMatrix e v w)
+      (initializationStandardizedOutputAmplitudeEuclideanVector n r z)|}
+  let varianceBound : ℝ := 2 * R ^ 2 / (9 * (r : ℝ)) * ∑ i, w i ^ 2
+  have hR : 0 ≤ R := le_trans (abs_nonneg _) (hresidual 0)
+  have hthreshold_nonneg : 0 ≤ threshold :=
+    (Real.sqrt_nonneg _).trans htrace
+  have hvarianceBound : 0 ≤ varianceBound := by
+    dsimp [varianceBound]
+    positivity
+  let varianceProxy : NNReal := NNReal.mk varianceBound hvarianceBound
+  have hnReal : 0 < (n : ℝ) := by exact_mod_cast hn
+  have hsqrtN : 0 < Real.sqrt (n : ℝ) := Real.sqrt_pos.2 hnReal
+  have hcoef (l : Fin n) :
+      (exactScoreProjectedLinearCovector e target v w).ofLp l =
+        (Real.sqrt (n : ℝ))⁻¹ * coeff l := by
+    simp [exactScoreProjectedLinearCovector, coeff]
+  have hxi (z : InitializationCoordinate n r → ℝ) (l : Fin n) :
+      (initializationStandardizedOutputAmplitudeEuclideanVector n r z).ofLp l =
+        Real.sqrt (n : ℝ) * initializationOutputAmplitudeVector n r z l := by
+    rw [initializationStandardizedOutputAmplitudeEuclideanVector_eq_sqrt_smul]
+    simp
+  have hlinearForm (z : InitializationCoordinate n r → ℝ) :
+      inner ℝ (exactScoreProjectedLinearCovector e target v w)
+          (initializationStandardizedOutputAmplitudeEuclideanVector n r z) =
+        ∑ l, coeff l * z (.outputAmplitude l) := by
+    rw [PiLp.inner_apply]
+    simp only [Real.inner_apply]
+    calc
+      (∑ l, (exactScoreProjectedLinearCovector e target v w).ofLp l *
+          (initializationStandardizedOutputAmplitudeEuclideanVector n r z).ofLp l) =
+        ∑ l, ((Real.sqrt (n : ℝ))⁻¹ * coeff l) *
+          (Real.sqrt (n : ℝ) * initializationOutputAmplitudeVector n r z l) := by
+            apply Finset.sum_congr rfl
+            intro l _
+            rw [hcoef, hxi]
+      _ = ∑ l, coeff l * z (.outputAmplitude l) := by
+        apply Finset.sum_congr rfl
+        intro l _
+        simp only [initializationOutputAmplitudeVector]
+        field_simp [ne_of_gt hsqrtN]
+  have hvariance := exactScoreProjectedLinearVarianceProxy_le_of_rowCovariance
+    hn hr e target v w htarget hv hunit hR hresidual hcov
+  have hproxy : initializedAmplitudeLinearVarianceProxy n coeff ≤ varianceProxy := by
+    apply NNReal.coe_le_coe.mp
+    simpa only [coeff, varianceProxy, NNReal.coe_mk] using hvariance
+  have hlinearTail : μ.real linearBad ≤
+      2 * Real.exp (-((threshold / 3) ^ 2) / (2 * (varianceProxy : ℝ))) := by
+    simpa only [μ, linearBad] using
+      initializedAmplitude_weighted_absTail_of_proxy_le n r coeff varianceProxy hproxy
+        (show 0 ≤ threshold / 3 by positivity)
+  have hquadraticTail : μ.real quadraticBad ≤
+      2 * Real.exp (-(tau * (threshold / 3) / 2) + (tau ^ 2 / 9) *
+        (Real.sqrt (2 * (n : ℝ) ^ 2 / (r : ℝ) ^ 2 * (∑ i, w i ^ 2) ^ 2) /
+          (n : ℝ))) := by
+    simpa only [μ, quadraticBad] using
+      measureReal_exactScoreProjectedCenteredQuadratic_abs_gt_le_of_rowFourth
+        (Nat.ne_of_gt hn) hr e v w hv hunit hfourth htau hschedule
+        (threshold := threshold / 3)
+  have htraceBound := abs_exactScoreProjectedTraceShift_le_of_rowCovariance
+    hn hr e v w hv hunit hcov
+  have htraceSmall :
+      |(1 / 3 : ℝ) * (exactScoreProjectedHermitianMatrix e v w).trace| ≤ threshold / 3 := by
+    calc
+      _ ≤ (1 / 3 : ℝ) * Real.sqrt
+          (2 * (∑ i, w i ^ 2) / (3 * (r : ℝ))) := htraceBound
+      _ ≤ threshold / 3 := by nlinarith [htrace]
+  have hdecomp (z : InitializationCoordinate n r → ℝ) :
+      exactScoreProjectedAtInitialization e target v w z =
+        (1 / 3 : ℝ) * (exactScoreProjectedHermitianMatrix e v w).trace +
+          (∑ l, coeff l * z (.outputAmplitude l)) +
+          sourceInitialHiddenQuadraticHermitianCenteredForm
+            (exactScoreProjectedHermitianMatrix e v w)
+            (initializationStandardizedOutputAmplitudeEuclideanVector n r z) := by
+    have h := exactScoreProjectedAtInitialization_eq_gaussianPart_add_centeredQuadratic
+      (Nat.ne_of_gt hn) e target v w z htarget hv
+    simpa only [exactScoreProjectedGaussianPart, hlinearForm z] using h
+  have hsubset :
+      {z | threshold < |exactScoreProjectedAtInitialization e target v w z|} ⊆
+        linearBad ∪ quadraticBad := by
+    intro z hz
+    by_cases hlinear : z ∈ linearBad
+    · exact Or.inl hlinear
+    · by_cases hquadratic : z ∈ quadraticBad
+      · exact Or.inr hquadratic
+      · have hlinearSmall :
+          |∑ l, coeff l * z (.outputAmplitude l)| ≤ threshold / 3 :=
+        le_of_not_ge (by simpa only [linearBad, Set.mem_ofPred_eq] using hlinear)
+        have hquadraticSmall :
+            |sourceInitialHiddenQuadraticHermitianCenteredForm
+              (exactScoreProjectedHermitianMatrix e v w)
+              (initializationStandardizedOutputAmplitudeEuclideanVector n r z)| ≤
+                threshold / 3 :=
+          le_of_not_gt (by simpa only [quadraticBad, Set.mem_ofPred_eq] using hquadratic)
+        have hscore : |exactScoreProjectedAtInitialization e target v w z| ≤ threshold := by
+          rw [hdecomp z]
+          nlinarith
+            [abs_add_le
+              ((1 / 3 : ℝ) * (exactScoreProjectedHermitianMatrix e v w).trace +
+                ∑ l, coeff l * z (.outputAmplitude l))
+              (sourceInitialHiddenQuadraticHermitianCenteredForm
+                (exactScoreProjectedHermitianMatrix e v w)
+                (initializationStandardizedOutputAmplitudeEuclideanVector n r z)),
+             abs_add_le ((1 / 3 : ℝ) * (exactScoreProjectedHermitianMatrix e v w).trace)
+               (∑ l, coeff l * z (.outputAmplitude l)),
+             htraceSmall, hlinearSmall, hquadraticSmall]
+        exact False.elim ((not_lt_of_ge hscore) hz)
+  calc
+    μ.real {z | threshold < |exactScoreProjectedAtInitialization e target v w z|} ≤
+        μ.real (linearBad ∪ quadraticBad) := measureReal_mono hsubset
+    _ ≤ μ.real linearBad + μ.real quadraticBad := measureReal_union_le _ _
+    _ ≤ 2 * Real.exp (-((threshold / 3) ^ 2) /
+          (2 * (varianceProxy : ℝ))) +
+        2 * Real.exp (-(tau * (threshold / 3) / 2) + (tau ^ 2 / 9) *
+          (Real.sqrt (2 * (n : ℝ) ^ 2 / (r : ℝ) ^ 2 * (∑ i, w i ^ 2) ^ 2) /
+            (n : ℝ))) := add_le_add hlinearTail hquadraticTail
+    _ = _ := by simp [varianceProxy, varianceBound]
+
 #print axioms initialHiddenKickDisplacementDividedDifference_eq_amplitudePolynomial
 #print axioms exactScoreProjectedLinearVarianceProxy_le_of_rowCovariance
 #print axioms abs_exactScoreProjectedTraceShift_le_of_rowCovariance
 #print axioms measureReal_exactScoreProjectedCenteredQuadratic_abs_gt_le_of_rowFourth
 #print axioms measureReal_exactScoreProjectedCenteredQuadratic_abs_gt_le_innerKernelDerivative
+#print axioms measureReal_exactScoreProjected_abs_gt_le_of_rowCovariance_rowFourth
 
 end
 
