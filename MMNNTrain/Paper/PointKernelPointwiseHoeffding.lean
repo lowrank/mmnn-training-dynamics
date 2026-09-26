@@ -1,6 +1,9 @@
 import MMNNTrain.InitializationUniformFixedBlockCompactifiedChordUniformHoeffding
 import MMNNTrain.InitializationUniformSineFeatureHilbertIdentity
 import MMNNTrain.InnerKernelCrossBounds
+import MMNNTrain.InitializationAllFrequencySupport
+import MMNNTrain.CompactifiedChordFiniteGrid
+import MMNNTrain.InitializationFiniteSourceGridUnion
 
 /-!
 # Pointwise empirical point-kernel concentration
@@ -193,7 +196,325 @@ theorem initializationPointKernel_pointwise_absTail_measureReal_le
   exact initializationPointKernelSummandSum_absTail_measureReal_le
     n r x y ((n : ℝ) * ε) (mul_nonneg (Nat.cast_nonneg n) hε)
 
+private abbrev pointKernelTwoCoordinateMeasure : Measure (Fin 2 → ℝ) :=
+  Measure.pi (fun _ : Fin 2 ↦ normalizedIntervalMeasure)
+
+private theorem ae_pointKernel_frequency_mem_unitInterval :
+    ∀ᵐ u ∂pointKernelTwoCoordinateMeasure,
+      u 0 ∈ Icc (-1 : ℝ) 1 := by
+  have hsource :
+      ∀ᵐ w ∂normalizedIntervalMeasure, w ∈ Icc (-1 : ℝ) 1 := by
+    rw [normalizedIntervalMeasure]
+    exact Measure.ae_smul_measure (ae_restrict_mem measurableSet_Icc)
+      (1 / 2 : ENNReal)
+  exact Measure.tendsto_eval_ae_ae.eventually hsource
+
+private theorem integrable_pointKernelIntegrand (x y : ℝ) :
+    Integrable (fun u : Fin 2 → ℝ ↦
+      Real.sin (u 0 * x + u 1) * Real.sin (u 0 * y + u 1))
+      pointKernelTwoCoordinateMeasure := by
+  let f : (Fin 2 → ℝ) → ℝ := fun u ↦
+    Real.sin (u 0 * x + u 1) * Real.sin (u 0 * y + u 1)
+  have _ : IsFiniteMeasure pointKernelTwoCoordinateMeasure := by
+    dsimp [pointKernelTwoCoordinateMeasure]
+    infer_instance
+  have hmeas : Measurable f := by
+    dsimp [f]
+    fun_prop
+  refine Integrable.of_bound hmeas.aestronglyMeasurable 1 ?_
+  filter_upwards with u
+  rw [Real.norm_eq_abs, abs_mul]
+  exact mul_le_one₀ (Real.abs_sin_le_one _) (abs_nonneg _)
+    (Real.abs_sin_le_one _)
+
+/-- The population point kernel is one-Lipschitz in the two source variables
+with their `ℓ¹` distance. -/
+theorem abs_uniformSineFeatureInner_sub_le_sourceDistance (x y x' y' : ℝ) :
+    |uniformSineFeatureInner x y - uniformSineFeatureInner x' y'| ≤
+      |x - x'| + |y - y'| := by
+  let f : (Fin 2 → ℝ) → ℝ := fun u ↦
+    Real.sin (u 0 * x + u 1) * Real.sin (u 0 * y + u 1)
+  let g : (Fin 2 → ℝ) → ℝ := fun u ↦
+    Real.sin (u 0 * x' + u 1) * Real.sin (u 0 * y' + u 1)
+  have hf : Integrable f pointKernelTwoCoordinateMeasure :=
+    integrable_pointKernelIntegrand x y
+  have hg : Integrable g pointKernelTwoCoordinateMeasure :=
+    integrable_pointKernelIntegrand x' y'
+  have hpoint : ∀ᵐ u ∂pointKernelTwoCoordinateMeasure,
+      |f u - g u| ≤ |x - x'| + |y - y'| := by
+    filter_upwards [ae_pointKernel_frequency_mem_unitInterval] with u hu
+    have hw : |u 0| ≤ 1 := abs_le.mpr hu
+    have hsinx :
+        |Real.sin (u 0 * x + u 1) - Real.sin (u 0 * x' + u 1)| ≤
+          |x - x'| := by
+      calc
+        _ ≤ |(u 0 * x + u 1) - (u 0 * x' + u 1)| :=
+          Real.abs_sin_sub_sin_le _ _
+        _ = |u 0| * |x - x'| := by
+          rw [show (u 0 * x + u 1) - (u 0 * x' + u 1) =
+            u 0 * (x - x') by ring, abs_mul]
+        _ ≤ |x - x'| := by nlinarith [abs_nonneg (x - x')]
+    have hsiny :
+        |Real.sin (u 0 * y + u 1) - Real.sin (u 0 * y' + u 1)| ≤
+          |y - y'| := by
+      calc
+        _ ≤ |(u 0 * y + u 1) - (u 0 * y' + u 1)| :=
+          Real.abs_sin_sub_sin_le _ _
+        _ = |u 0| * |y - y'| := by
+          rw [show (u 0 * y + u 1) - (u 0 * y' + u 1) =
+            u 0 * (y - y') by ring, abs_mul]
+        _ ≤ |y - y'| := by nlinarith [abs_nonneg (y - y')]
+    have hidentity : f u - g u =
+        (Real.sin (u 0 * x + u 1) - Real.sin (u 0 * x' + u 1)) *
+            Real.sin (u 0 * y + u 1) +
+          Real.sin (u 0 * x' + u 1) *
+            (Real.sin (u 0 * y + u 1) - Real.sin (u 0 * y' + u 1)) := by
+      dsimp [f, g]
+      ring
+    rw [hidentity]
+    have hfirst :
+        |(Real.sin (u 0 * x + u 1) - Real.sin (u 0 * x' + u 1)) *
+          Real.sin (u 0 * y + u 1)| ≤ |x - x'| := by
+      rw [abs_mul]
+      calc
+        _ ≤ |x - x'| * |Real.sin (u 0 * y + u 1)| :=
+          mul_le_mul_of_nonneg_right hsinx (abs_nonneg _)
+        _ ≤ |x - x'| * 1 :=
+          mul_le_mul_of_nonneg_left (Real.abs_sin_le_one _)
+            (abs_nonneg (x - x'))
+        _ = |x - x'| := mul_one _
+    have hsecond :
+        |Real.sin (u 0 * x' + u 1) *
+          (Real.sin (u 0 * y + u 1) - Real.sin (u 0 * y' + u 1))| ≤
+            |y - y'| := by
+      rw [abs_mul, mul_comm]
+      calc
+        _ ≤ |y - y'| * |Real.sin (u 0 * x' + u 1)| :=
+          mul_le_mul_of_nonneg_right hsiny (abs_nonneg _)
+        _ ≤ |y - y'| * 1 :=
+          mul_le_mul_of_nonneg_left (Real.abs_sin_le_one _)
+            (abs_nonneg (y - y'))
+        _ = |y - y'| := mul_one _
+    calc
+      _ ≤ |(Real.sin (u 0 * x + u 1) - Real.sin (u 0 * x' + u 1)) *
+            Real.sin (u 0 * y + u 1)| +
+          |Real.sin (u 0 * x' + u 1) *
+            (Real.sin (u 0 * y + u 1) - Real.sin (u 0 * y' + u 1))| :=
+        abs_add_le _ _
+      _ ≤ |x - x'| + |y - y'| := add_le_add hfirst hsecond
+  change |(∫ u, f u ∂pointKernelTwoCoordinateMeasure) -
+      ∫ u, g u ∂pointKernelTwoCoordinateMeasure| ≤ _
+  rw [← integral_sub hf hg, ← Real.norm_eq_abs]
+  calc
+    ‖∫ u, f u - g u ∂pointKernelTwoCoordinateMeasure‖ ≤
+        (|x - x'| + |y - y'|) *
+          pointKernelTwoCoordinateMeasure.real Set.univ := by
+      apply norm_integral_le_of_norm_le_const
+      filter_upwards [hpoint] with u hu
+      simpa only [Real.norm_eq_abs] using hu
+    _ = |x - x'| + |y - y'| := by simp [pointKernelTwoCoordinateMeasure]
+
+private theorem initializationPointKernel_centeredError_sub_le
+    {n r : ℕ} (hn : 0 < n) (ω : InitializationCoordinate n r → ℝ)
+    (hfrequency : ω ∈ allInnerFrequencyUnitEvent n r)
+    (x y x' y' : ℝ) :
+    |(innerKernel
+        (fixedParametersOfUniformFixedBlock (r := r)
+          (initializationUniformFixedBlock n r ω)) x y - (n : ℝ)⁻¹ -
+        uniformSineFeatureInner x y) -
+      (innerKernel
+        (fixedParametersOfUniformFixedBlock (r := r)
+          (initializationUniformFixedBlock n r ω)) x' y' - (n : ℝ)⁻¹ -
+        uniformSineFeatureInner x' y')| ≤
+      2 * (|x - x'| + |y - y'|) := by
+  let fixed := fixedParametersOfUniformFixedBlock (r := r)
+    (initializationUniformFixedBlock n r ω)
+  have hfixed : ∀ j : Fin n, |fixed.innerFrequency j| ≤ 1 := by
+    intro j
+    exact hfrequency j
+  have hkernel : |innerKernel fixed x y - innerKernel fixed x' y'| ≤
+      |x - x'| + |y - y'| := by
+    calc
+      |innerKernel fixed x y - innerKernel fixed x' y'| ≤
+          |innerKernel fixed x y - innerKernel fixed x' y| +
+            |innerKernel fixed x' y - innerKernel fixed x' y'| :=
+        abs_sub_le _ _ _
+      _ ≤ |x - x'| + |y - y'| := add_le_add
+        (abs_innerKernel_sub_left_le_of_abs_innerFrequency_le_one
+          fixed hn x x' y hfixed)
+        (abs_innerKernel_sub_right_le_of_abs_innerFrequency_le_one
+          fixed hn x' y y' hfixed)
+  have hpopulation := abs_uniformSineFeatureInner_sub_le_sourceDistance x y x' y'
+  change |(innerKernel fixed x y - (n : ℝ)⁻¹ - uniformSineFeatureInner x y) -
+      (innerKernel fixed x' y' - (n : ℝ)⁻¹ - uniformSineFeatureInner x' y')| ≤ _
+  have hrewrite :
+      (innerKernel fixed x y - (n : ℝ)⁻¹ - uniformSineFeatureInner x y) -
+        (innerKernel fixed x' y' - (n : ℝ)⁻¹ - uniformSineFeatureInner x' y') =
+      (innerKernel fixed x y - innerKernel fixed x' y') -
+        (uniformSineFeatureInner x y - uniformSineFeatureInner x' y') := by ring
+  rw [hrewrite]
+  calc
+    |(innerKernel fixed x y - innerKernel fixed x' y') -
+        (uniformSineFeatureInner x y - uniformSineFeatureInner x' y')| ≤
+      |innerKernel fixed x y - innerKernel fixed x' y'| +
+        |uniformSineFeatureInner x y - uniformSineFeatureInner x' y'| :=
+      by
+        simpa only [zero_sub, abs_neg, sub_zero] using
+          abs_sub_le (innerKernel fixed x y - innerKernel fixed x' y') 0
+            (uniformSineFeatureInner x y - uniformSineFeatureInner x' y')
+    _ ≤ 2 * (|x - x'| + |y - y'|) := by
+      have hpopulation' :
+          |uniformSineFeatureInner x' y' - uniformSineFeatureInner x y| ≤
+            |x - x'| + |y - y'| := by
+        simpa only [abs_sub_comm] using hpopulation
+      linarith
+
+/-- The bad event for uniform point-kernel approximation over the source
+square, with the exact finite-kernel constant removed. -/
+def initializationPointKernelSquareUniformTailEvent
+    (n r N : ℕ) (ε : ℝ) : Set (InitializationCoordinate n r → ℝ) :=
+  {ω | ∃ x ∈ Icc (-1 : ℝ) 1, ∃ y ∈ Icc (-1 : ℝ) 1,
+    ε + 8 / (N : ℝ) ≤
+      |innerKernel
+          (fixedParametersOfUniformFixedBlock (r := r)
+            (initializationUniformFixedBlock n r ω)) x y - (n : ℝ)⁻¹ -
+        uniformSineFeatureInner x y|}
+
+/-- The Cartesian source grid charges one pointwise Hoeffding event for each
+of its `(N+1)^2` points. -/
+def initializationPointKernelSquareGridTailEvent
+    (n r N : ℕ) (ε : ℝ) : Set (InitializationCoordinate n r → ℝ) :=
+  ⋃ q ∈ compactifiedChordEndpointGrid N, {ω | ε ≤
+    |innerKernel
+        (fixedParametersOfUniformFixedBlock (r := r)
+          (initializationUniformFixedBlock n r ω)) q.1 q.2 - (n : ℝ)⁻¹ -
+      uniformSineFeatureInner q.1 q.2|}
+
+/-- A uniform-square failure transfers to the Cartesian source grid on the
+unit-frequency event, using the deterministic two-variable modulus. -/
+theorem initializationPointKernelSquareUniformTailEvent_subset_grid
+    {n r N : ℕ} (hn : 0 < n) (hN : 0 < N) (ε : ℝ) :
+    allInnerFrequencyUnitEvent n r ∩
+      initializationPointKernelSquareUniformTailEvent n r N ε ⊆
+    initializationPointKernelSquareGridTailEvent n r N ε := by
+  intro ω hω
+  rcases hω with ⟨hfrequency, x, hx, y, hy, hbad⟩
+  obtain ⟨x', hx', hxIcc, hxBound⟩ := compactifiedChordSourceGrid_covers hN x hx
+  obtain ⟨y', hy', hyIcc, hyBound⟩ := compactifiedChordSourceGrid_covers hN y hy
+  have hpair : (x', y') ∈ compactifiedChordEndpointGrid N :=
+    Finset.mem_product.mpr ⟨hx', hy'⟩
+  apply Set.mem_iUnion.mpr
+  refine ⟨(x', y'), Set.mem_iUnion.mpr ⟨hpair, ?_⟩⟩
+  change ε ≤
+    |innerKernel
+        (fixedParametersOfUniformFixedBlock (r := r)
+          (initializationUniformFixedBlock n r ω)) x' y' - (n : ℝ)⁻¹ -
+      uniformSineFeatureInner x' y'|
+  have hmodulus := initializationPointKernel_centeredError_sub_le hn ω hfrequency
+    x y x' y'
+  have hdistance : |x - x'| + |y - y'| ≤ 4 / (N : ℝ) :=
+    (add_le_add hxBound hyBound).trans_eq (by ring)
+  have hvariation :
+      |(innerKernel
+          (fixedParametersOfUniformFixedBlock (r := r)
+            (initializationUniformFixedBlock n r ω)) x y - (n : ℝ)⁻¹ -
+          uniformSineFeatureInner x y) -
+        (innerKernel
+          (fixedParametersOfUniformFixedBlock (r := r)
+            (initializationUniformFixedBlock n r ω)) x' y' - (n : ℝ)⁻¹ -
+          uniformSineFeatureInner x' y')| ≤ 8 / (N : ℝ) := by
+    calc
+      _ ≤ 2 * (|x - x'| + |y - y'|) := hmodulus
+      _ ≤ 2 * (4 / (N : ℝ)) := by gcongr
+      _ = 8 / (N : ℝ) := by ring
+  have htriangle :
+      |innerKernel
+          (fixedParametersOfUniformFixedBlock (r := r)
+            (initializationUniformFixedBlock n r ω)) x y - (n : ℝ)⁻¹ -
+        uniformSineFeatureInner x y| ≤
+      8 / (N : ℝ) +
+        |innerKernel
+            (fixedParametersOfUniformFixedBlock (r := r)
+              (initializationUniformFixedBlock n r ω)) x' y' - (n : ℝ)⁻¹ -
+          uniformSineFeatureInner x' y'| := by
+    calc
+      _ ≤ |(innerKernel
+            (fixedParametersOfUniformFixedBlock (r := r)
+              (initializationUniformFixedBlock n r ω)) x y - (n : ℝ)⁻¹ -
+            uniformSineFeatureInner x y) -
+          (innerKernel
+            (fixedParametersOfUniformFixedBlock (r := r)
+              (initializationUniformFixedBlock n r ω)) x' y' - (n : ℝ)⁻¹ -
+            uniformSineFeatureInner x' y')| +
+          |innerKernel
+            (fixedParametersOfUniformFixedBlock (r := r)
+                (initializationUniformFixedBlock n r ω)) x' y' - (n : ℝ)⁻¹ -
+            uniformSineFeatureInner x' y'| := by
+        simpa only [sub_zero] using abs_sub_le _ _ (0 : ℝ)
+      _ ≤ _ := add_le_add hvariation le_rfl
+  linarith
+
+/-- Uniform empirical-to-population point-kernel concentration on the full
+source square, with the explicit Cartesian-net cost. -/
+theorem initializationPointKernelSquareUniformTailEvent_measureReal_le
+    {n r N : ℕ} (hn : n ≠ 0) (hN : 0 < N) (ε : ℝ) (hε : 0 ≤ ε) :
+    (initializationProbabilitySpace n r :
+      Measure (InitializationCoordinate n r → ℝ)).real
+      (initializationPointKernelSquareUniformTailEvent n r N ε) ≤
+      (((N + 1 : ℕ) : ℝ) ^ 2) *
+        (2 * Real.exp (-((n : ℝ) * ε) ^ 2 /
+          (2 * ∑ _j ∈ (Finset.univ : Finset (Fin n)),
+            boundedIntervalSubgaussianVariance (-1) 1))) := by
+  let μ : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
+  let grid := initializationPointKernelSquareGridTailEvent n r N ε
+  let charge := 2 * Real.exp (-((n : ℝ) * ε) ^ 2 /
+    (2 * ∑ _j ∈ (Finset.univ : Finset (Fin n)),
+      boundedIntervalSubgaussianVariance (-1) 1))
+  have hae : initializationPointKernelSquareUniformTailEvent n r N ε =ᵐ[μ]
+      {ω | ω ∈ allInnerFrequencyUnitEvent n r ∧
+        ω ∈ initializationPointKernelSquareUniformTailEvent n r N ε} := by
+    filter_upwards [ae_mem_allInnerFrequencyUnitEvent n r] with ω hω
+    apply propext
+    constructor
+    · exact fun h ↦ ⟨hω, h⟩
+    · exact fun h ↦ h.2
+  change μ.real (initializationPointKernelSquareUniformTailEvent n r N ε) ≤ _
+  rw [measureReal_congr hae]
+  calc
+    μ.real {ω | ω ∈ allInnerFrequencyUnitEvent n r ∧
+      ω ∈ initializationPointKernelSquareUniformTailEvent n r N ε} ≤ μ.real grid :=
+        measureReal_mono (by
+          intro ω hω
+          exact initializationPointKernelSquareUniformTailEvent_subset_grid
+            (Nat.pos_of_ne_zero hn) hN ε hω) (measure_ne_top _ _)
+    _ ≤ (((N + 1 : ℕ) : ℝ) ^ 2) * charge := by
+      calc
+        μ.real grid ≤
+            ∑ q ∈ compactifiedChordEndpointGrid N, μ.real {ω | ε ≤
+              |innerKernel
+                  (fixedParametersOfUniformFixedBlock (r := r)
+                    (initializationUniformFixedBlock n r ω)) q.1 q.2 - (n : ℝ)⁻¹ -
+                uniformSineFeatureInner q.1 q.2|} := by
+          simpa only [grid, initializationPointKernelSquareGridTailEvent] using
+            measureReal_biUnion_finset_le (compactifiedChordEndpointGrid N)
+              (fun q ↦ {ω | ε ≤
+                |innerKernel
+                    (fixedParametersOfUniformFixedBlock (r := r)
+                      (initializationUniformFixedBlock n r ω)) q.1 q.2 - (n : ℝ)⁻¹ -
+                  uniformSineFeatureInner q.1 q.2|})
+        _ ≤ ∑ _q ∈ compactifiedChordEndpointGrid N, charge := by
+          apply Finset.sum_le_sum
+          intro q hq
+          exact initializationPointKernel_pointwise_absTail_measureReal_le
+            hn q.1 q.2 ε hε
+        _ = (((N + 1 : ℕ) : ℝ) ^ 2) * charge := by
+          rw [Finset.sum_const, card_compactifiedChordEndpointGrid hN]
+          simp only [nsmul_eq_mul]
+          push_cast
+          ring
+
 #print axioms initializationPointKernel_pointwise_absTail_measureReal_le
+#print axioms initializationPointKernelSquareUniformTailEvent_measureReal_le
 
 end
 

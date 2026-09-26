@@ -48,20 +48,17 @@ margin is now proved in
 `Paper/SurrogateFiveNondegeneracyPointReference.lean`: compactness gives a
 positive determinant floor for the limiting point chart, the cofinal
 finite-width/rank theorem transfers that floor to the finite reference matrix,
-and a trace bound yields the five-direction eigenvalue floor. This is only the
-deterministic reference half; its uniform high-probability transfer to the
-random compressed-phase **point** field is not proved. In particular, the adapted
-analysis map still needs a positive fifth-singular-value floor for the actual
-point section `y ↦ innerKernel fixed x y`, uniformly over `x ∈ [-1,1]`.
-`Paper/PointKernelPointwiseHoeffding` proves the fixed-`(x,y)` empirical
-point-kernel tail, centered at the population sine kernel plus the finite
-`1/n` constant. The still-missing probabilistic transfer is **uniform**
-empirical-to-population point-kernel control on `[-1,1]²` from these fixed
-tests. The matching **triple-kernel** point-chart
-reference matrix also needs a positive fifth-direction floor: the existing
-weighted reference matrix is not that matrix.  These are distinct from the
-divided-difference/chord estimates and are required before a one-dimensional
-point-score small-ball net can close shell renewal.
+and a trace bound yields the five-direction eigenvalue floor. The point-kernel
+module also proves the uniform empirical-to-population tail on `[-1,1]²` by a
+Cartesian grid transfer, with explicit charge
+`(N+1)^2 * 2 * exp(-(n ε)^2 / (2 Σ σ²))`; its changed-file check and axiom
+audit pass. What remains is to calibrate `N` and `ε` at the paper's schedule and
+transfer this uniform scalar-kernel control to a fifth-singular-value floor for
+the actual random compressed-phase point field. This differs from the
+deterministic limiting triple-kernel reference floor just proved. These point
+estimates are distinct from the divided-difference/chord estimates and are
+required before a one-dimensional point-score small-ball net can close shell
+renewal.
 
 The auxiliary library statements are `lem: response transport`,
 `lem: operator facts`, `lem: gaussian quadratic concentration`,
