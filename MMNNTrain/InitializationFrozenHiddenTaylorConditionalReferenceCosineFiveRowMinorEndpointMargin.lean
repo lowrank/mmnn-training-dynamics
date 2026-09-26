@@ -1,5 +1,5 @@
 import MMNNTrain.InitializationFrozenHiddenTaylorConditionalReferenceCosineFiveRowMinorCompactMargin
-import MMNNTrain.InnerKernelCompactifiedChordJoint
+import MMNNTrain.InnerKernelCompactifiedChord
 import MMNNTrain.ParametricL2Icc
 
 /-!

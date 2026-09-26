@@ -1,6 +1,6 @@
 import MMNNTrain.InitializationCompactifiedChordSectionMesh
 import MMNNTrain.InnerKernelCompactifiedChordEndpointMesh
-import MMNNTrain.InnerKernelCompactifiedChordJoint
+import MMNNTrain.InnerKernelCompactifiedChord
 import MMNNTrain.InnerKernelCompactifiedChordZMesh
 
 /-!

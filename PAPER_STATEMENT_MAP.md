@@ -119,6 +119,15 @@ current declarations have already been migrated or re-proved there.
 | `lem: analytic net` | `Scaffold/AnalyticCurveNet.lean` |
 | Polynomial-times-exponential inverse-power comparison (generic scaffold) | `Scaffold/PolynomialExponentialDecay.lean` (currently `PolynomialExponentialNatDecay.lean`) |
 
+The first consolidation under this policy is complete: the compactified
+inner-kernel chord scaffold now owns its endpoint derivative formulas,
+ten-test jet, and joint-continuity results in
+`MMNNTrain/InnerKernelCompactifiedChord.lean`. The former
+`InnerKernelCompactifiedChordJoint.lean` duplicated a module boundary for
+proof steps that share the same definitions and consumers; it was removed
+after redirecting its four direct imports. This is a scaffold consolidation,
+not a new paper theorem or a change to the theorem's proof assumptions.
+
 This layout is deliberately not one file per auxiliary line or per tactic.
 Short helpers belong beside the paper theorem that consumes them; they become
 a scaffold only when their statement is independent of the MMNN proof and has

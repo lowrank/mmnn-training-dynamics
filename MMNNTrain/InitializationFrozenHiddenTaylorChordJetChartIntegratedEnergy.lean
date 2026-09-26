@@ -1,5 +1,5 @@
 import MMNNTrain.InitializationFrozenHiddenTaylorChordJetCoefficientEnergy
-import MMNNTrain.InnerKernelCompactifiedChordJoint
+import MMNNTrain.InnerKernelCompactifiedChord
 import MMNNTrain.InitializationNormalizedCosineSinc
 
 /-!

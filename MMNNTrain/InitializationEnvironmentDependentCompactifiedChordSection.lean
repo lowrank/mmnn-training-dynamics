@@ -1,6 +1,6 @@
 import MMNNTrain.InitializationEnvironmentDependentFrozenHiddenTaylorConditionalLaw
 import MMNNTrain.InitializationCompactifiedChordScore
-import MMNNTrain.InnerKernelCompactifiedChordJoint
+import MMNNTrain.InnerKernelCompactifiedChord
 
 /-!
 The literal compactified inner-kernel section selected by the exposed
