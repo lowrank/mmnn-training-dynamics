@@ -1,4 +1,5 @@
 import MMNNTrain.InitializationPostKickCombinedFieldGoodEvent
+import MMNNTrain.InitializationPostKickResponseMatrixPrimitive
 import MMNNTrain.InitializationFullEntryGaussianTrainableUniformBound
 import MMNNTrain.InitializationPostKickFirstFieldGaussianThreshold
 import MMNNTrain.InitializationPostKickMatrixFieldGaussianThreshold
@@ -333,81 +334,15 @@ theorem eventually_postKickTA1_scheduledFieldCaps
 private def postKickTA1ResponseField {n r : ℕ}
     (W : Fin n → Fin r → ℝ) (B A : Fin n → ℝ)
     (theta : ℝ → Fin r → ℝ) (x : ℝ) (i : Fin r) : ℝ :=
-  ∑ k, A k * Real.cos (B k + ∑ j, W k j * theta x j) * W k i
+  postKickAnchoredResponseField W B (theta x) A i
 
 private theorem postKickTA1ResponseProjection_eq_dot
     {n r : ℕ} (W : Fin n → Fin r → ℝ) (B A : Fin n → ℝ)
     (theta : ℝ → Fin r → ℝ) (x : ℝ) (u : Fin r → ℝ) :
     postKickAnchoredResponseProjection W B (theta x) u A =
       ∑ i, u i * postKickTA1ResponseField W B A theta x i := by
-  unfold postKickAnchoredResponseProjection postKickTA1ResponseField
-  calc
-    _ = ∑ k, (∑ i, u i * W k i) *
-          (Real.cos (B k + ∑ i, W k i * theta x i) * A k) := by
-        apply Finset.sum_congr rfl
-        intro k _
-        ring
-    _ = ∑ k, ∑ i, (u i * W k i) *
-          (Real.cos (B k + ∑ j, W k j * theta x j) * A k) := by
-        apply Finset.sum_congr rfl
-        intro k _
-        rw [Finset.sum_mul]
-    _ = ∑ i, u i * ∑ k,
-          A k * Real.cos (B k + ∑ j, W k j * theta x j) * W k i := by
-        rw [Finset.sum_comm]
-        apply Finset.sum_congr rfl
-        intro i _
-        rw [Finset.mul_sum]
-        apply Finset.sum_congr rfl
-        intro k _
-        ring
-
-private theorem postKickTA1_sum_sq_le_of_unit_dot
-    {r : ℕ} (v : Fin r → ℝ) {L : ℝ} (hL : 0 ≤ L)
-    (hproj : ∀ u : Fin r → ℝ, (∑ i, u i ^ 2) = 1 →
-      |∑ i, u i * v i| ≤ L) :
-    (∑ i, v i ^ 2) ≤ L ^ 2 := by
-  let S : ℝ := ∑ i, v i ^ 2
-  have hS : 0 ≤ S := Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
-  by_cases hzero : S = 0
-  · simpa [S, hzero] using (sq_nonneg L)
-  · have hSpos : 0 < S := lt_of_le_of_ne hS (Ne.symm hzero)
-    let s := Real.sqrt S
-    have hs : 0 < s := Real.sqrt_pos.2 hSpos
-    let u : Fin r → ℝ := fun i ↦ v i / s
-    have hu : (∑ i, u i ^ 2) = 1 := by
-      dsimp [u]
-      calc
-        (∑ i, (v i / s) ^ 2) = (∑ i, v i ^ 2) / s ^ 2 := by
-          simp_rw [div_pow]
-          rw [← Finset.sum_div]
-        _ = S / s ^ 2 := by rfl
-        _ = 1 := by
-          dsimp [s]
-          rw [Real.sq_sqrt hS, div_self hzero]
-    have hdot : (∑ i, u i * v i) = s := by
-      dsimp [u]
-      calc
-        (∑ i, v i / s * v i) = ∑ i, v i ^ 2 / s := by
-          apply Finset.sum_congr rfl
-          intro i _
-          field_simp [hs.ne']
-        _ = (∑ i, v i ^ 2) / s := by
-          exact (Finset.sum_div Finset.univ (fun i ↦ v i ^ 2) s).symm
-        _ = S / s := by rfl
-        _ = s := by
-          have hsSq : s ^ 2 = S := by
-            dsimp [s]
-            exact Real.sq_sqrt hS
-          rw [← hsSq]
-          field_simp [hs.ne']
-    have hbound := hproj u hu
-    have hsle : s ≤ L := by
-      have habs : |s| ≤ L := by simpa only [hdot] using hbound
-      simpa only [abs_of_nonneg hs.le] using habs
-    have hsquared := (sq_le_sq₀ hs.le hL).mpr hsle
-    change S ≤ L ^ 2
-    simpa only [s, Real.sq_sqrt hS] using hsquared
+  simpa only [postKickTA1ResponseField] using
+    postKickAnchoredResponseProjection_eq_dot W B (theta x) u A
 
 private theorem postKickTA1_responseL2_le_of_pointwiseProjections
     {n r : ℕ} (W : Fin n → Fin r → ℝ) (B A : Fin n → ℝ)
@@ -436,7 +371,7 @@ private theorem postKickTA1_responseL2_le_of_pointwiseProjections
       normalizedIntervalMeasure :=
     integrable_finsetSum _ (fun i _ ↦ hintegrable i)
   have hpoint (x : ℝ) : (∑ i, (f i x) ^ 2) ≤ L ^ 2 := by
-    apply postKickTA1_sum_sq_le_of_unit_dot (fun i ↦ f i x) hL
+    apply postKick_finiteVector_sum_sq_le_of_unit_dot (fun i ↦ f i x) hL
     intro u hu
     have h := hprojection x u hu
     rw [postKickTA1ResponseProjection_eq_dot W B A theta x u] at h
@@ -672,107 +607,6 @@ theorem eventually_initializationPostKickTA1_analyticSineCurveResponseL2
 
 #print axioms eventually_initializationPostKickTA1_analyticSineCurveResponseL2
 
-/-- The symmetric Euclidean operator represented by the manuscript's
-post-kick matrix field. Its Rayleigh form is the exposed row quadratic sum. -/
-def postKickTA1MatrixFieldOperator {n r : ℕ}
-    (W : Fin n → Fin r → ℝ) (B : Fin n → ℝ) (z : Fin r → ℝ)
-    (A : Fin n → ℝ) : EuclideanSpace ℝ (Fin r) →L[ℝ] EuclideanSpace ℝ (Fin r) :=
-  ∑ k, (A k * Real.sin (B k + ∑ i, W k i * z i)) •
-    InnerProductSpace.rankOne ℝ
-      ((WithLp.toLp 2 (fun i ↦ W k i)) : EuclideanSpace ℝ (Fin r))
-      ((WithLp.toLp 2 (fun i ↦ W k i)) : EuclideanSpace ℝ (Fin r))
-
-private theorem postKickTA1MatrixFieldOperator_inner
-    {n r : ℕ} (W : Fin n → Fin r → ℝ) (B : Fin n → ℝ)
-    (z : Fin r → ℝ) (A : Fin n → ℝ) (u : EuclideanSpace ℝ (Fin r)) :
-    inner ℝ (postKickTA1MatrixFieldOperator W B z A u) u =
-      postKickAnchoredMatrixFieldQuadratic W B z (fun i ↦ u i) A := by
-  simp [postKickTA1MatrixFieldOperator, postKickAnchoredMatrixFieldQuadratic,
-    InnerProductSpace.rankOne_apply, PiLp.inner_apply]
-  simp_rw [Finset.mul_sum]
-  rw [Finset.sum_comm]
-  apply Finset.sum_congr rfl
-  intro k hk
-  have hdot : (∑ i, u i * W k i) = ∑ i, W k i * u i := by
-    apply Finset.sum_congr rfl
-    intro i hi
-    ring
-  calc
-    (∑ i, u i * (A k * Real.sin (B k + ∑ i, W k i * z i) *
-        ((∑ x, u x * W k x) * W k i))) =
-        (∑ i, u i * W k i) *
-          (A k * Real.sin (B k + ∑ i, W k i * z i) * ∑ x, u x * W k x) := by
-      rw [Finset.sum_mul]
-      apply Finset.sum_congr rfl
-      intro i hi
-      ring
-    _ = A k * (Real.sin (B k + ∑ i, W k i * z i) *
-        (∑ i, u i * W k i) ^ 2) := by ring_nf
-    _ = A k * (Real.sin (B k + ∑ i, W k i * z i) *
-        (∑ i, W k i * u i) ^ 2) := by
-      conv_rhs => rw [← hdot]
-    _ = (∑ i, u i * W k i) ^ 2 *
-        Real.sin (B k + ∑ i, W k i * z i) * A k := by
-      conv_lhs => rw [← hdot]
-      ring
-
-private theorem postKickTA1MatrixFieldOperator_isSymmetric
-    {n r : ℕ} (W : Fin n → Fin r → ℝ) (B : Fin n → ℝ)
-    (z : Fin r → ℝ) (A : Fin n → ℝ) :
-    (postKickTA1MatrixFieldOperator W B z A).toLinearMap.IsSymmetric := by
-  unfold postKickTA1MatrixFieldOperator
-  simp only [ContinuousLinearMap.toLinearMap_sum]
-  apply LinearMap.isSymmetric_sum (s := Finset.univ)
-  intro k hk
-  apply LinearMap.IsSymmetric.smul
-  · simp
-  · exact InnerProductSpace.isSymmetric_rankOne_self _
-
-private theorem opNorm_le_of_unit_inner_quadratic
-    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-    (T : E →L[ℝ] E) (hT : (T : E →ₗ[ℝ] E).IsSymmetric)
-    {C : ℝ} (hC : 0 ≤ C)
-    (hquad : ∀ x, ‖x‖ = 1 → |inner ℝ (T x) x| ≤ C) :
-    ‖T‖ ≤ C := by
-  rw [ContinuousLinearMap.norm_eq_iSup_rayleighQuotient T hT]
-  apply ciSup_le
-  intro x
-  by_cases hx : x = 0
-  · simpa [hx] using hC
-  have hxnorm : 0 < ‖x‖ := norm_pos_iff.mpr hx
-  let c : ℝ := ‖x‖⁻¹
-  have hc : c ≠ 0 := by simp [c, hxnorm.ne']
-  have hcx : ‖c • x‖ = 1 := by
-    rw [norm_smul, Real.norm_eq_abs, abs_of_pos]
-    · dsimp [c]
-      exact inv_mul_cancel₀ hxnorm.ne'
-    · positivity
-  have hreal (y : E) : T.reApplyInnerSelf y = inner ℝ (T y) y := by
-    simpa using hT.coe_reApplyInnerSelf_apply y
-  calc
-    |T.rayleighQuotient x| = |T.rayleighQuotient (c • x)| := by
-      rw [T.rayleigh_smul x hc]
-    _ = |inner ℝ (T (c • x)) (c • x)| := by
-      rw [ContinuousLinearMap.rayleighQuotient, hcx, one_pow, div_one, hreal]
-    _ ≤ C := hquad (c • x) hcx
-
-private theorem postKickTA1MatrixFieldOperator_norm_le
-    {n r : ℕ} (W : Fin n → Fin r → ℝ) (B : Fin n → ℝ)
-    (z : Fin r → ℝ) (A : Fin n → ℝ) {C : ℝ} (hC : 0 ≤ C)
-    (hunit : ∀ u : Fin r → ℝ, (∑ i, u i ^ 2) = 1 →
-      |postKickAnchoredMatrixFieldQuadratic W B z u A| ≤ C) :
-    ‖postKickTA1MatrixFieldOperator W B z A‖ ≤ C := by
-  apply opNorm_le_of_unit_inner_quadratic _
-    (postKickTA1MatrixFieldOperator_isSymmetric W B z A) hC
-  intro u hu
-  have hcoords : (∑ i, u i ^ 2) = 1 := by
-    calc
-      (∑ i, u i ^ 2) = ‖u‖ ^ 2 := (EuclideanSpace.real_norm_sq_eq u).symm
-      _ = 1 ^ 2 := congrArg (fun t : ℝ ↦ t ^ 2) hu
-      _ = 1 := by ring
-  rw [postKickTA1MatrixFieldOperator_inner]
-  exact hunit (fun i ↦ u i) hcoords
-
 set_option maxHeartbeats 1000000 in
 /-- The directional matrix-field estimate from the common `T A₁` event is the
 operator-norm estimate in the manuscript, uniformly on `𝔠_an(4)`. -/
@@ -791,7 +625,7 @@ theorem eventually_initializationPostKickTA1_analyticSineCurveMatrixOperatorNorm
         ∀ (c : EuclideanSpace ℝ (Fin r))
           (a : Fin n → EuclideanSpace ℝ (Fin r)) (ω β : Fin n → ℝ),
           ‖c‖ + analyticSineColumnFrobeniusNorm a ≤ (n : ℝ) ^ 4 →
-          ∀ x, ‖postKickTA1MatrixFieldOperator
+          ∀ x, ‖postKickAnchoredMatrixFieldOperator
             (decodeInitialization sample).1.outerWeight
             (decodeInitialization sample).1.outerBias
             (fun i ↦ analyticSineCurve c a ω β x i)
@@ -836,7 +670,7 @@ theorem eventually_initializationPostKickTA1_analyticSineCurveMatrixOperatorNorm
           (etaKick n r Λ)).outputAmplitude| ≤ L₁ / Real.sqrt r := by
     intro u hu
     exact (hfields sample hgood z u hz hu).2
-  have hbound := postKickTA1MatrixFieldOperator_norm_le
+  have hbound := postKickAnchoredMatrixFieldOperator_norm_le_of_unit_quadratic
     (decodeInitialization sample).1.outerWeight
     (decodeInitialization sample).1.outerBias z
     (simultaneousStep (decodeInitialization sample).2
@@ -889,7 +723,7 @@ theorem eventually_initializationPostKickTA1_paperLemma
                 (etaKick n r Λ)).outputAmplitude
               (fun y j ↦ analyticSineCurve c a ω β y j) x i) ^ 2
             ∂normalizedIntervalMeasure) ≤ L₁ ∧
-          ∀ x, ‖postKickTA1MatrixFieldOperator
+          ∀ x, ‖postKickAnchoredMatrixFieldOperator
             (decodeInitialization sample).1.outerWeight
             (decodeInitialization sample).1.outerBias
             (fun i ↦ analyticSineCurve c a ω β x i)
