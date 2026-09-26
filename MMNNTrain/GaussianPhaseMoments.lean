@@ -81,6 +81,84 @@ theorem integral_sin_mul_gaussianReal_zero (v : NNReal) (t : ℝ) :
       all_goals push_cast
       all_goals ring_nf
 
+/-- The frequency-weighted sine moment of a centered real Gaussian. -/
+theorem integral_x_mul_sin_mul_gaussianReal_zero (v : NNReal) (t : ℝ) :
+    ∫ x, x * Real.sin (t * x) ∂gaussianReal 0 v =
+      (v : ℝ) * t * Real.exp (-((v : ℝ) * t ^ 2 / 2)) := by
+  let z : ℂ := t * Complex.I
+  have hz : z.re ∈ interior (integrableExpSet id (gaussianReal 0 v)) := by
+    simp [z]
+  have hderiv := hasDerivAt_complexMGF (X := id) (μ := gaussianReal 0 v)
+    (z := z) hz
+  have h_integrable :
+      Integrable (fun x : ℝ => (x : ℂ) * Complex.exp (z * x))
+        (gaussianReal 0 v) := by
+    simpa [id_eq, one_pow] using
+      (integrable_pow_mul_cexp_of_re_mem_interior_integrableExpSet
+        (X := id) (μ := gaussianReal 0 v) hz 1)
+  have hfun : complexMGF id (gaussianReal 0 v) =
+      fun w : ℂ => Complex.exp ((v : ℂ) * w ^ 2 / 2) := by
+    funext w
+    simpa using (complexMGF_id_gaussianReal (μ := 0) (v := v) w)
+  have hpoly : HasDerivAt (fun w : ℂ => (v : ℂ) * w ^ 2 / 2)
+      ((v : ℂ) * z) z := by
+    have hpow : HasDerivAt (fun w : ℂ => (v : ℂ) * w ^ 2)
+        ((v : ℂ) * (2 * z)) z := by
+      simpa using (hasDerivAt_pow 2 z).const_mul (v : ℂ)
+    have hquot := hpow.div_const 2
+    have hderiv : ((v : ℂ) * (2 * z)) / 2 = (v : ℂ) * z := by ring
+    rw [hderiv] at hquot
+    exact hquot
+  have hexp : HasDerivAt (fun w : ℂ => Complex.exp ((v : ℂ) * w ^ 2 / 2))
+      ((v : ℂ) * z * Complex.exp ((v : ℂ) * z ^ 2 / 2)) z := by
+    simpa only [mul_comm] using hpoly.cexp
+  have hderiv_formula : HasDerivAt (complexMGF id (gaussianReal 0 v))
+      ((v : ℂ) * z * Complex.exp ((v : ℂ) * z ^ 2 / 2)) z := by
+    rw [hfun]
+    exact hexp
+  have hcomplex :
+      (∫ x, (x : ℂ) * Complex.exp (z * x) ∂gaussianReal 0 v) =
+        (v : ℂ) * z * Complex.exp ((v : ℂ) * z ^ 2 / 2) := by
+    calc
+      _ = deriv (complexMGF id (gaussianReal 0 v)) z := hderiv.deriv.symm
+      _ = _ := hderiv_formula.deriv
+  have him :
+      (∫ x, (x : ℂ) * Complex.exp (z * x) ∂gaussianReal 0 v).im =
+        ∫ x, x * Real.sin (t * x) ∂gaussianReal 0 v := by
+    calc
+      (∫ x, (x : ℂ) * Complex.exp (z * x) ∂gaussianReal 0 v).im =
+          ∫ x, Complex.im ((x : ℂ) * Complex.exp (z * x)) ∂gaussianReal 0 v :=
+        (integral_im h_integrable).symm
+      _ = ∫ x, x * Real.sin (t * x) ∂gaussianReal 0 v := by
+        apply integral_congr_ae
+        filter_upwards with x
+        rw [Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, zero_mul, add_zero]
+        have hx : z * (x : ℝ) = (t * x : ℝ) * Complex.I := by
+          simp [z]
+          ring
+        rw [hx, Complex.exp_ofReal_mul_I_im]
+  have harg : (v : ℂ) * z ^ 2 / 2 = (-(v : ℝ) * t ^ 2 / 2 : ℝ) := by
+    simp [z]
+    rw [mul_pow]
+    rw [Complex.I_sq]
+    ring
+  have him_formula :
+      ((v : ℂ) * z * Complex.exp ((v : ℂ) * z ^ 2 / 2)).im =
+        (v : ℝ) * t * Real.exp (-((v : ℝ) * t ^ 2 / 2)) := by
+    rw [harg]
+    rw [Complex.mul_im]
+    simp only [Complex.exp_ofReal_im, Complex.exp_ofReal_re, mul_zero, zero_add]
+    have hlinear : ((v : ℂ) * z).im = (v : ℝ) * t := by
+      simp [z, Complex.mul_im]
+    rw [hlinear]
+    ring
+  calc
+    ∫ x, x * Real.sin (t * x) ∂gaussianReal 0 v =
+        (∫ x, (x : ℂ) * Complex.exp (z * x) ∂gaussianReal 0 v).im := him.symm
+    _ = (v : ℝ) * t * Real.exp (-((v : ℝ) * t ^ 2 / 2)) := by
+      rw [hcomplex]
+      exact him_formula
+
 /-- A centered Gaussian damps the cosine mode of frequency `t` by its
 characteristic factor. -/
 theorem integral_cos_add_mul_gaussianReal_zero (v : NNReal) (a t : ℝ) :

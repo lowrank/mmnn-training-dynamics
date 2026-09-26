@@ -58,6 +58,28 @@ theorem integral_cos_add_mul_cos_add_fullPeriodUniformMeasure (a b : ℝ) :
       congr 2
       ring
 
+/-- Full-period phase averaging of a cosine followed by a sine gives the
+oriented mixed correlation. -/
+theorem integral_cos_add_mul_sin_add_fullPeriodUniformMeasure (a b : ℝ) :
+    (∫ φ, Real.cos (a + φ) * Real.sin (b + φ)
+      ∂fullPeriodUniformMeasure) = Real.sin (b - a) / 2 := by
+  calc
+    (∫ φ, Real.cos (a + φ) * Real.sin (b + φ)
+        ∂fullPeriodUniformMeasure) =
+      ∫ φ, Real.sin ((a + Real.pi / 2) + φ) * Real.sin (b + φ)
+        ∂fullPeriodUniformMeasure := by
+          apply integral_congr_ae
+          filter_upwards with φ
+          rw [show (a + Real.pi / 2) + φ = (a + φ) + Real.pi / 2 by ring,
+            Real.sin_add_pi_div_two]
+    _ = Real.cos ((a + Real.pi / 2) - b) / 2 := by
+      exact integral_sin_add_mul_sin_add_fullPeriodUniformMeasure
+        (a + Real.pi / 2) b
+    _ = Real.sin (b - a) / 2 := by
+      rw [show (a + Real.pi / 2) - b = (a - b) + Real.pi / 2 by ring,
+        Real.cos_add_pi_div_two]
+      rw [show b - a = -(a - b) by ring, Real.sin_neg]
+
 /-- Every single sine feature has mean zero under the concrete outer-phase
 initialization marginal. -/
 theorem integral_sin_add_fullPeriodUniformMeasure (a : ℝ) :

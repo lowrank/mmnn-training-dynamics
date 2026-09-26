@@ -50,6 +50,17 @@ The entry and covariance sequence is `lem: surrogate five nondegeneracy`,
 The old--new covariance statement `lem: deterministic tube renewal` is
 distinct from both exact-kick estimates and currently has no canonical
 `Paper/` owner; its target is `Paper/DeterministicTubeRenewal.lean`.
+Its proof owner will follow the four steps in the TeX proof rather than
+restate assumptions: (1) compute the three population cross-block kernels,
+(2) prove one direct-sum Hilbert--Schmidt deviation event over the deterministic
+analytic tube net, (3) interpolate using the row second/fourth-moment bounds,
+and (4) only then substitute the adaptive first curve. Existing mixed analytic
+net results cover the scalar sine--sine kernel only; they do not close either
+weighted cross block. The shared `PhaseLaw.lean`,
+`ConditionalPhaseProduct.lean`, and `GaussianPhaseMoments.lean` now provide
+verified mixed-phase product averaging and the centered-Gaussian weighted
+sine moment needed for the population calculations (Lean 4.34.0-rc2, standard
+axioms only). The direct-sum tail and its tube interpolation remain open.
 For `lem: exact kick lower`, `Paper/ExactKick.lean` owns
 `measure_exactFirstKickUniformDisplacementEnergyLowerEvent_compl_le`. It applies
 the rank-dimensional exact-score tail and literal simultaneous-update identity

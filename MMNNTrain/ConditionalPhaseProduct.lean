@@ -82,6 +82,44 @@ theorem integral_cos_add_mul_cos_add_prod_fullPeriodUniformMeasure
       filter_upwards with u
       exact integral_cos_add_mul_cos_add_fullPeriodUniformMeasure (a u) (b u)
 
+/-- Full-period mixed cosine-sine averaging commutes with integration over an
+independent finite base measure. -/
+theorem integral_cos_add_mul_sin_add_prod_fullPeriodUniformMeasure
+    {α : Type*} [MeasurableSpace α] (μ : Measure α) [IsFiniteMeasure μ]
+    (a b : α → ℝ) (ha : Measurable a) (hb : Measurable b) :
+    (∫ z : α × ℝ, Real.cos (a z.1 + z.2) * Real.sin (b z.1 + z.2)
+      ∂μ.prod fullPeriodUniformMeasure) =
+      ∫ u, Real.sin (b u - a u) / 2 ∂μ := by
+  calc
+    (∫ z : α × ℝ, Real.cos (a z.1 + z.2) * Real.sin (b z.1 + z.2)
+      ∂μ.prod fullPeriodUniformMeasure) =
+        ∫ z, Real.sin ((a z.1 + Real.pi / 2) + z.2) *
+          Real.sin (b z.1 + z.2) ∂μ.prod fullPeriodUniformMeasure := by
+      apply integral_congr_ae
+      filter_upwards with z
+      rw [show (a z.1 + Real.pi / 2) + z.2 = (a z.1 + z.2) + Real.pi / 2 by ring,
+        Real.sin_add_pi_div_two]
+    _ = ∫ u, Real.cos ((a u + Real.pi / 2) - b u) / 2 ∂μ :=
+      integral_sin_add_mul_sin_add_prod_fullPeriodUniformMeasure μ
+        (fun u ↦ a u + Real.pi / 2) b (ha.add_const _) hb
+    _ = ∫ u, Real.sin (b u - a u) / 2 ∂μ := by
+      apply integral_congr_ae
+      filter_upwards with u
+      rw [show (a u + Real.pi / 2) - b u = (a u - b u) + Real.pi / 2 by ring,
+        Real.cos_add_pi_div_two, show b u - a u = -(a u - b u) by ring,
+        Real.sin_neg]
+
+/-- Reversing the mixed factors reverses the phase difference in the averaged
+correlation. -/
+theorem integral_sin_add_mul_cos_add_prod_fullPeriodUniformMeasure
+    {α : Type*} [MeasurableSpace α] (μ : Measure α) [IsFiniteMeasure μ]
+    (a b : α → ℝ) (ha : Measurable a) (hb : Measurable b) :
+    (∫ z : α × ℝ, Real.sin (a z.1 + z.2) * Real.cos (b z.1 + z.2)
+      ∂μ.prod fullPeriodUniformMeasure) =
+      ∫ u, Real.sin (a u - b u) / 2 ∂μ := by
+  simpa only [mul_comm] using
+    (integral_cos_add_mul_sin_add_prod_fullPeriodUniformMeasure μ b a hb ha)
+
 /-- Sine and cosine products have identical full-period correlation after
 averaging their common phase. -/
 theorem integral_sin_add_mul_sin_add_prod_fullPeriodUniformMeasure_eq_cos
