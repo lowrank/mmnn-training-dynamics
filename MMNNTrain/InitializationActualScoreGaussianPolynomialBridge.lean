@@ -35,8 +35,20 @@ private def exactScoreProjectedQuadraticHiddenMatrix {n r : ℕ}
 
 def exactScoreProjectedQuadraticCoefficientMatrix {n r : ℕ}
     (e : NonAmplitudeEnvironment n r) (v : ℝ → ℝ) (w : Fin r → ℝ) :
-    Matrix (Fin n) (Fin n) ℝ :=
+  Matrix (Fin n) (Fin n) ℝ :=
   ∑ i, w i • exactScoreProjectedQuadraticHiddenMatrix e v i
+
+/-- Entrywise form of the projected quadratic coefficient matrix. Exposing
+this formula lets paper-facing estimates use the original integral
+coefficients without unfolding the private matrix family. -/
+theorem exactScoreProjectedQuadraticCoefficientMatrix_apply {n r : ℕ}
+    (e : NonAmplitudeEnvironment n r) (v : ℝ → ℝ) (w : Fin r → ℝ)
+    (k l : Fin n) :
+    exactScoreProjectedQuadraticCoefficientMatrix e v w k l =
+      ∑ i, w i * initialHiddenKickScoreQuadraticCoefficient e v i k l := by
+  simp [exactScoreProjectedQuadraticCoefficientMatrix,
+    exactScoreProjectedQuadraticHiddenMatrix, Matrix.sum_apply,
+    Matrix.smul_apply, smul_eq_mul]
 
 /-- The Hermitian matrix of the projected quadratic score in standardized
 amplitude coordinates. -/
@@ -279,6 +291,8 @@ theorem variance_exactScoreProjectedGaussianPart
       ContinuousLinearMap.id_apply, real_inner_self_eq_norm_sq] using hcov
   rw [hgLaw.variance_eq, variance_id_gaussianReal, hlinVar]
   rw [Real.coe_toNNReal _ (by positivity : 0 ≤ (1 / 3 : ℝ) * ‖c‖ ^ 2)]
+
+#print axioms exactScoreProjectedQuadraticCoefficientMatrix_apply
 
 end
 

@@ -3,6 +3,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Series
 import Mathlib.Analysis.Convex.Mul
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
+import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.MeasureTheory.Integral.Bochner.Set
 
 /-!
@@ -18,6 +19,7 @@ all-orders moment hypotheses.
 namespace MMNNTrain
 
 open MeasureTheory
+open scoped Topology
 
 noncomputable section
 
@@ -159,6 +161,179 @@ theorem radialCoshHessian_quadratic_bound
       add_le_add le_rfl (mul_le_mul_of_nonneg_left hquot hB)
     _ = t ^ 2 * Real.cosh z * w := by ring
     _ = t ^ 2 * Real.cosh (t * r) * w := by rfl
+
+private theorem hasDerivAt_normCosh_line
+    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    (x y : E) (t s : ℝ) (hz : x + s • y ≠ 0) :
+    HasDerivAt (fun u : ℝ ↦ Real.cosh (t * ‖x + u • y‖))
+      (Real.sinh (t * ‖x + s • y‖) *
+        (t * inner ℝ (x + s • y) y / ‖x + s • y‖)) s := by
+  have hzpos : 0 < ‖x + s • y‖ := norm_pos_iff.mpr hz
+  have hline : HasDerivAt (fun u : ℝ ↦ x + u • y) y s := by
+    simpa using (hasDerivAt_id s).smul_const y |>.const_add x
+  have hq := hline.norm_sq
+  have hqne : ‖x + s • y‖ ^ 2 ≠ 0 := pow_ne_zero 2 (norm_ne_zero_iff.mpr hz)
+  have hroot0 : Real.sqrt (‖x + s • y‖ ^ 2) = ‖x + s • y‖ := by
+    rw [Real.sqrt_sq_eq_abs, abs_of_nonneg (norm_nonneg _)]
+  have hroot := hq.sqrt hqne
+  have hroot' : HasDerivAt (fun u : ℝ ↦ ‖x + u • y‖)
+      (inner ℝ (x + s • y) y / ‖x + s • y‖) s := by
+    have hfun : (fun u : ℝ ↦ ‖x + u • y‖) =
+        (fun u ↦ Real.sqrt (‖x + u • y‖ ^ 2)) := by
+      funext u
+      rw [Real.sqrt_sq_eq_abs, abs_of_nonneg (norm_nonneg _)]
+    have hderiv :
+        (2 * inner ℝ (x + s • y) y) /
+            (2 * Real.sqrt (‖x + s • y‖ ^ 2)) =
+          inner ℝ (x + s • y) y / ‖x + s • y‖ := by
+      rw [hroot0]
+      field_simp [ne_of_gt hzpos]
+    exact (hroot.congr_of_eventuallyEq (Filter.EventuallyEq.of_eq hfun)).congr_deriv hderiv
+  have harg := hroot'.const_mul t
+  convert harg.cosh using 1; ring
+
+private theorem hasDerivAt_normCoshSlope_line
+    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    (x y : E) (t s : ℝ) (hz : x + s • y ≠ 0) :
+    HasDerivAt
+      (fun u : ℝ ↦ Real.sinh (t * ‖x + u • y‖) *
+        (t * inner ℝ (x + u • y) y / ‖x + u • y‖))
+      ((Real.cosh (t * ‖x + s • y‖) *
+          (t * inner ℝ (x + s • y) y / ‖x + s • y‖)) *
+          (t * inner ℝ (x + s • y) y / ‖x + s • y‖) +
+        Real.sinh (t * ‖x + s • y‖) *
+          ((t * ‖y‖ ^ 2 * ‖x + s • y‖ -
+              t * inner ℝ (x + s • y) y *
+                (inner ℝ (x + s • y) y / ‖x + s • y‖)) /
+            ‖x + s • y‖ ^ 2)) s := by
+  have hzpos : 0 < ‖x + s • y‖ := norm_pos_iff.mpr hz
+  have hline : HasDerivAt (fun u : ℝ ↦ x + u • y) y s := by
+    simpa using (hasDerivAt_id s).smul_const y |>.const_add x
+  have hnormSq := hline.norm_sq
+  have hroot0 : Real.sqrt (‖x + s • y‖ ^ 2) = ‖x + s • y‖ := by
+    rw [Real.sqrt_sq_eq_abs, abs_of_nonneg (norm_nonneg _)]
+  have hnorm : HasDerivAt (fun u : ℝ ↦ ‖x + u • y‖)
+      (inner ℝ (x + s • y) y / ‖x + s • y‖) s := by
+    have hfun : (fun u : ℝ ↦ ‖x + u • y‖) =
+        (fun u ↦ Real.sqrt (‖x + u • y‖ ^ 2)) := by
+      funext u
+      rw [Real.sqrt_sq_eq_abs, abs_of_nonneg (norm_nonneg _)]
+    have hderiv :
+        (2 * inner ℝ (x + s • y) y) /
+            (2 * Real.sqrt (‖x + s • y‖ ^ 2)) =
+          inner ℝ (x + s • y) y / ‖x + s • y‖ := by
+      rw [hroot0]
+      field_simp [ne_of_gt hzpos]
+    have hsqrt := hnormSq.sqrt (pow_ne_zero 2 (norm_ne_zero_iff.mpr hz))
+    exact (hsqrt.congr_of_eventuallyEq (Filter.EventuallyEq.of_eq hfun)).congr_deriv hderiv
+  have harg := hnorm.const_mul t
+  have hfirst := harg.sinh
+  have hinner := hline.inner ℝ (hasDerivAt_const s y)
+  have hinner' : HasDerivAt (fun u : ℝ ↦ inner ℝ (x + u • y) y) (‖y‖ ^ 2) s := by
+    simpa only [inner_zero_right, zero_add, real_inner_self_eq_norm_sq] using hinner
+  have hnum := hinner'.const_mul t
+  have hratio := hnum.div hnorm (norm_ne_zero_iff.mpr hz)
+  have hratio' : HasDerivAt
+      (fun u : ℝ ↦ t * inner ℝ (x + u • y) y / ‖x + u • y‖)
+      ((t * ‖y‖ ^ 2 * ‖x + s • y‖ -
+          (t * inner ℝ (x + s • y) y) *
+            (inner ℝ (x + s • y) y / ‖x + s • y‖)) / ‖x + s • y‖ ^ 2) s := by
+    convert hratio using 1 <;> try rfl
+  have hprod := hfirst.mul hratio'
+  convert hprod using 1 <;> try rfl
+  field_simp [ne_of_gt hzpos]
+
+private theorem deriv2_normCosh_line_le_of_ne_zero
+    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    (x y : E) (t s : ℝ) (ht : 0 ≤ t) (hz : x + s • y ≠ 0) :
+    deriv (deriv (fun u : ℝ ↦ Real.cosh (t * ‖x + u • y‖))) s ≤
+      t ^ 2 * Real.cosh (t * ‖x + s • y‖) * ‖y‖ ^ 2 := by
+  let F : ℝ → ℝ := fun u ↦ Real.cosh (t * ‖x + u • y‖)
+  let G : ℝ → ℝ := fun u ↦ Real.sinh (t * ‖x + u • y‖) *
+    (t * inner ℝ (x + u • y) y / ‖x + u • y‖)
+  let r := ‖x + s • y‖
+  let c := inner ℝ (x + s • y) y
+  have hr : 0 < r := by dsimp [r]; exact norm_pos_iff.mpr hz
+  have hnormCont : ContinuousAt (fun u : ℝ ↦ ‖x + u • y‖) s := by fun_prop
+  have hpos : ∀ᶠ u in 𝓝 s, 0 < ‖x + u • y‖ :=
+    hnormCont.eventually (Ioi_mem_nhds hr)
+  have hEq : deriv F =ᶠ[𝓝 s] G := by
+    filter_upwards [hpos] with u hu
+    exact (hasDerivAt_normCosh_line x y t u (norm_pos_iff.mp hu)).deriv
+  have hG := hasDerivAt_normCoshSlope_line x y t s hz
+  have hsecond : HasDerivAt (deriv F)
+      ((Real.cosh (t * r) * (t * c / r)) * (t * c / r) +
+        Real.sinh (t * r) * ((t * ‖y‖ ^ 2 * r - t * c * (c / r)) / r ^ 2)) s := by
+    exact hG.congr_of_eventuallyEq hEq
+  have hSecondFormula : deriv (deriv F) s =
+      (t * Real.sinh (t * r) / r) * ‖y‖ ^ 2 +
+        (t ^ 2 * Real.cosh (t * r) - t * Real.sinh (t * r) / r) * (c ^ 2 / r ^ 2) := by
+    calc
+      deriv (deriv F) s =
+          (Real.cosh (t * r) * (t * c / r)) * (t * c / r) +
+            Real.sinh (t * r) * ((t * ‖y‖ ^ 2 * r - t * c * (c / r)) / r ^ 2) :=
+        hsecond.deriv
+      _ = _ := by field_simp [ne_of_gt hr]; ring
+  have hcBound : |c| ≤ r * ‖y‖ := by
+    dsimp [c, r]
+    exact abs_real_inner_le_norm _ _
+  have hCS : (2 * c) ^ 2 ≤ 4 * r ^ 2 * ‖y‖ ^ 2 := by
+    have hsq := (sq_le_sq₀ (abs_nonneg c) (mul_nonneg hr.le (norm_nonneg y))).mpr hcBound
+    nlinarith [sq_abs c]
+  have hradial := radialCoshHessian_quadratic_bound ht hr (d := 2 * c) (w := ‖y‖ ^ 2) hCS
+  rw [hSecondFormula]
+  convert hradial using 1 <;> field_simp [ne_of_gt hr] <;> ring
+
+private theorem deriv2_normCosh_line_at_zero
+    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    (x y : E) (t s : ℝ) (ht : 0 ≤ t) (hz : x + s • y = 0) :
+    deriv (deriv (fun u : ℝ ↦ Real.cosh (t * ‖x + u • y‖))) s =
+      t ^ 2 * ‖y‖ ^ 2 := by
+  let k := t * ‖y‖
+  let F : ℝ → ℝ := fun u ↦ Real.cosh (t * ‖x + u • y‖)
+  let G : ℝ → ℝ := fun u ↦ Real.cosh (k * (u - s))
+  have hx : x = -(s • y) := by
+    calc
+      x = (x + s • y) - s • y := by module
+      _ = 0 - s • y := congrArg (fun z : E ↦ z - s • y) hz
+      _ = -(s • y) := by simp
+  have hline (u : ℝ) : x + u • y = (u - s) • y := by
+    rw [hx, sub_smul]
+    module
+  have harg (u : ℝ) : t * ‖x + u • y‖ = |k * (u - s)| := by
+    rw [hline, norm_smul, Real.norm_eq_abs]
+    dsimp [k]
+    rw [abs_mul, abs_mul, abs_of_nonneg ht, abs_of_nonneg (norm_nonneg y)]
+    ring
+  have hFG : F = G := by
+    funext u
+    dsimp [F, G]
+    rw [harg, Real.cosh_abs]
+  have hlin (u : ℝ) : HasDerivAt (fun v : ℝ ↦ k * (v - s)) k u := by
+    simpa using ((hasDerivAt_id u).sub_const s).const_mul k
+  have hderiv : deriv G = fun u : ℝ ↦ Real.sinh (k * (u - s)) * k := by
+    funext u
+    exact (hlin u).cosh.deriv
+  have h2FG : deriv (deriv F) = deriv (deriv G) :=
+    congrArg deriv (congrArg deriv hFG)
+  rw [h2FG, hderiv]
+  have hsecond := ((hlin s).sinh).mul_const k
+  have hval := hsecond.deriv
+  calc
+    deriv (fun u : ℝ ↦ Real.sinh (k * (u - s)) * k) s =
+        (Real.cosh (k * (s - s)) * k) * k := hval
+    _ = k ^ 2 := by simp [Real.cosh_zero]; ring
+    _ = t ^ 2 * ‖y‖ ^ 2 := by dsimp [k]; ring
+
+private theorem deriv2_normCosh_line_le
+    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    (x y : E) (t s : ℝ) (ht : 0 ≤ t) :
+    deriv (deriv (fun u : ℝ ↦ Real.cosh (t * ‖x + u • y‖))) s ≤
+      t ^ 2 * Real.cosh (t * ‖x + s • y‖) * ‖y‖ ^ 2 := by
+  by_cases hz : x + s • y = 0
+  · rw [deriv2_normCosh_line_at_zero x y t s ht hz]
+    simp [hz]
+  · exact deriv2_normCosh_line_le_of_ne_zero x y t s ht hz
 
 /-- The Bernstein threshold appearing in the manuscript. -/
 def hilbertBernsteinRadius (sigmaSquared L x : ℝ) : ℝ :=
@@ -325,6 +500,9 @@ theorem measureReal_norm_ge_le_of_cosh_mgf_bernstein
     (Real.exp_nonneg _) hIntegrable hMgf
   simpa only [u, t, hilbertBernsteinRadius, hilbertBernsteinTilt] using
     hTail.trans hTiltBound
+
+#print axioms deriv2_normCosh_line_le
+#print axioms measureReal_norm_ge_le_of_cosh_mgf_bernstein
 
 end
 

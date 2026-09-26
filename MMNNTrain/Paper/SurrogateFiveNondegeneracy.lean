@@ -20,6 +20,9 @@ import MMNNTrain.InitializationUniformSineFeatureTripleKernelFiveMatrix
 import MMNNTrain.InitializationUniformSineFeatureLimitPointChordAeNonzero
 import MMNNTrain.InitializationUniformSineFeatureLimitCompactifiedFiveMatrix
 import MMNNTrain.InitializationUniformSineFeatureCompactSupport
+import Mathlib.Algebra.Polynomial.Basis
+import Mathlib.Algebra.Polynomial.Roots
+import Mathlib.Topology.ContinuousMap.Polynomial
 
 
 /-!
@@ -663,6 +666,88 @@ theorem limitingKernelMultiplicationSandwich_injective_compactifiedChord
     (ae_ne_zero_uniformSineFeatureLimitCompactifiedChordCompactSection
       x.property y.property)
 
+private abbrev polynomialRestrictionIcc :
+    Polynomial ℝ →ₗ[ℝ] C(Set.Icc (-1 : ℝ) 1, ℝ) :=
+  (Polynomial.toContinuousMapOnAlgHom (R := ℝ) (Set.Icc (-1 : ℝ) 1)).toLinearMap
+
+private theorem polynomialRestriction_Icc_injective :
+    Function.Injective polynomialRestrictionIcc := by
+  intro p q hpq
+  apply sub_eq_zero.mp
+  apply Polynomial.eq_zero_of_infinite_isRoot
+  apply (Set.Icc_infinite (by norm_num : (-1 : ℝ) < 1)).mono
+  intro x hx
+  have hpqEval : polynomialRestrictionIcc p ⟨x, hx⟩ = polynomialRestrictionIcc q ⟨x, hx⟩ :=
+    DFunLike.congr_fun hpq ⟨x, hx⟩
+  have heq : p.eval x = q.eval x := by
+    change p.eval x = q.eval x at hpqEval
+    exact hpqEval
+  change (p - q).eval x = 0
+  rw [Polynomial.eval_sub, sub_eq_zero]
+  exact heq
+
+private theorem continuousMap_Icc_not_finiteDimensional :
+    ¬ FiniteDimensional ℝ C(Set.Icc (-1 : ℝ) 1, ℝ) := by
+  intro hfinite
+  letI : FiniteDimensional ℝ C(Set.Icc (-1 : ℝ) 1, ℝ) := hfinite
+  have hpolynomial : FiniteDimensional ℝ (Polynomial ℝ) :=
+    FiniteDimensional.of_injective polynomialRestrictionIcc
+      polynomialRestriction_Icc_injective
+  letI : FiniteDimensional ℝ (Polynomial ℝ) := hpolynomial
+  letI : Fintype ℕ :=
+    FiniteDimensional.fintypeBasisIndex (Polynomial.basisMonomials ℝ)
+  exact (Set.infinite_univ : Set.Infinite (Set.univ : Set ℕ)) Set.finite_univ
+
+private theorem not_finiteDimensional_range_of_injective
+    {V : Type*} [AddCommGroup V] [Module ℝ V]
+    (T : V →ₗ[ℝ] V) (hT : Function.Injective T)
+    (hV : ¬ FiniteDimensional ℝ V) :
+    ¬ FiniteDimensional ℝ (LinearMap.range T) := by
+  intro hrange
+  have hdomain : FiniteDimensional ℝ V :=
+    FiniteDimensional.of_injective T.rangeRestrict (fun x y hxy ↦ hT (congrArg Subtype.val hxy))
+  exact hV hdomain
+
+private def limitingKernelMultiplicationSandwichLinearMap
+    (v : C(Set.Icc (-1 : ℝ) 1, ℝ)) :
+    C(Set.Icc (-1 : ℝ) 1, ℝ) →ₗ[ℝ] C(Set.Icc (-1 : ℝ) 1, ℝ) :=
+  diagonalGaussianChordReferenceLimitKernelActionLinearMap.comp
+    ((LinearMap.mulLeft ℝ v).comp
+      diagonalGaussianChordReferenceLimitKernelActionLinearMap)
+
+/-- The continuous-source `K M_v K` map has infinite-dimensional range on each
+limiting point section. This is the algebraic infinite-rank step; the paper's
+Hilbert-space `K_*^{1/2} M_v K_*^{1/2}` fifth-singular margin remains separate. -/
+theorem limitingKernelMultiplicationSandwich_point_range_not_finiteDimensional
+    (x : Set.Icc (-1 : ℝ) 1) :
+    ¬ FiniteDimensional ℝ (LinearMap.range
+      (limitingKernelMultiplicationSandwichLinearMap
+        (uniformSineFeatureLimitPointCompactSection x))) := by
+  refine not_finiteDimensional_range_of_injective
+    (limitingKernelMultiplicationSandwichLinearMap
+      (uniformSineFeatureLimitPointCompactSection x)) ?_
+    continuousMap_Icc_not_finiteDimensional
+  intro f g hfg
+  apply limitingKernelMultiplicationSandwich_injective_point x
+  simpa [limitingKernelMultiplicationSandwichLinearMap, LinearMap.comp_apply,
+    LinearMap.mulLeft_apply] using hfg
+
+/-- The same continuous-source infinite-rank implication holds uniformly at
+each compactified chord parameter, including the diagonal. -/
+theorem limitingKernelMultiplicationSandwich_compactifiedChord_range_not_finiteDimensional
+    (x y : Set.Icc (-1 : ℝ) 1) :
+    ¬ FiniteDimensional ℝ (LinearMap.range
+      (limitingKernelMultiplicationSandwichLinearMap
+        (uniformSineFeatureLimitCompactifiedChordCompactSection x y))) := by
+  refine not_finiteDimensional_range_of_injective
+    (limitingKernelMultiplicationSandwichLinearMap
+      (uniformSineFeatureLimitCompactifiedChordCompactSection x y)) ?_
+    continuousMap_Icc_not_finiteDimensional
+  intro f g hfg
+  apply limitingKernelMultiplicationSandwich_injective_compactifiedChord x y
+  simpa [limitingKernelMultiplicationSandwichLinearMap, LinearMap.comp_apply,
+    LinearMap.mulLeft_apply] using hfg
+
 end
 
 end MMNNTrain
@@ -1090,6 +1175,9 @@ theorem
     hu hsigma
   rw [← frozenHiddenTaylorConditionalCosineKernelAdaptedAnalysisMap_eq_exact]
   exact hsigmaLower
+
+#print axioms limitingKernelMultiplicationSandwich_point_range_not_finiteDimensional
+#print axioms limitingKernelMultiplicationSandwich_compactifiedChord_range_not_finiteDimensional
 
 end
 

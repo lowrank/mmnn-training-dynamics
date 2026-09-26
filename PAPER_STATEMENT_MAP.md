@@ -3,8 +3,12 @@
 `MMNN_GD.tex` has 39 named theorem, proposition, and lemma statements. The
 intended final layout is one cohesive Lean module per paper statement (or a
 small group of tightly coupled statements), plus reusable mathematical and
-probability scaffolds. This is a migration map, **not** a claim that every
-listed statement has an unconditional Lean proof.
+probability scaffolds, with fewer than 200 Lean source modules total. Every
+module must own either a paper statement/proof step or a genuinely general
+scaffold; a file boundary is not justified just because an intermediate lemma
+can be named. Unexpected dependencies that make the module budget infeasible
+must be identified explicitly. This is a migration map, **not** a claim that
+every listed statement has an unconditional Lean proof.
 
 ## Main proof chain
 
@@ -57,12 +61,19 @@ For `lem: exact kick upper`, `Paper/ExactKick.lean` now proves
 literal simultaneous-update chord score is exactly linear-plus-quadratic in
 the initialized amplitudes, retaining the initialized residual dependence.
 Targeted Lean 4.34.0-rc2 verification passes and the axiom printout contains
-only standard axioms. This is the algebraic chaos decomposition, not the
-uniform log-scale tail. The reusable `InnerKernelRegularity` scaffold now
-proves the unit-frequency point-section derivative bound for every positive
-order (in particular through order ten, as used by the Sobolev step). Its
-integration into the complete kick/Sobolev event and dimension-free degree-two
-Gaussian moment control remain open.
+only standard axioms. The same owner now proves
+`measureReal_exactScoreProjectedCenteredQuadratic_abs_gt_le_innerKernelDerivative`:
+for a fixed positive-order point-kernel derivative section, its centered
+quadratic Gaussian tail follows from an explicit all-directions row-fourth
+bound and Chernoff half-domain premise. Its matrix-mass argument uses the
+existing signed-eigenvalue/Frobenius identity. The section tail compiles, but
+is not yet uniform over the point/chord charts or derivative orders. The
+reusable `InnerKernelRegularity` scaffold supplies the unit-frequency
+point-section derivative envelope at every positive order (in particular
+through order ten, as used by Sobolev). The chart-uniform Sobolev step, linear
+plus quadratic tail, schedule of the row-fourth and half-domain events, and
+dimension-free degree-two Gaussian moment control remain open; this is not
+the uniform log-scale kick upper bound.
 For `lem: surrogate five nondegeneracy`, a deterministic reference five-test
 margin is now proved in
 `Paper/SurrogateFiveNondegeneracy.lean`: compactness gives a
@@ -171,20 +182,25 @@ term bound from the manuscript's all-orders moment hypothesis, and a
 nonzero-radius radial Hessian quadratic-form bound. Targeted Lean 4.34.0-rc2
 verification and axiom audits for these declarations pass (standard axioms
 only); no `sorry`, `admit`, or custom axiom is used. This remains a reusable
-scaffold substep, not the full Hilbert-space Bernstein lemma: connecting the
-Hessian estimate to the radial function along a segment, treating the origin,
-and deriving and iterating the cosh-MGF bound from centered independent
-Hilbert-valued summands remain open.
+scaffold substep, not the full Hilbert-space Bernstein lemma. The radial
+second-derivative estimate now includes the origin by a direct affine-line
+calculation. Taylor's integral-remainder bound, centering, moment-series
+interchange, and iteration of the cosh-MGF over independent Hilbert-valued
+summands remain open.
 
 ## Canonical module boundaries
 
-The source tree currently has 2,292 Lean modules, far more than the 39 named
-paper statements. This is a source-organization problem, not evidence of 2,291
+The source tree currently has 2,293 Lean modules (8 under `Paper/`, 1 under
+`Scaffold/`), far more than the 39 named paper statements and the under-200
+target. This is a source-organization migration backlog, not evidence of 2,291
 independent mathematical results. The following is the desired paper-facing
 layout: each file owns the theorem(s) named in its first column and their
 tightly coupled proof, while only genuinely reusable, paper-independent
 results live under `Scaffold/`. These are target paths, not a claim that the
-current declarations have already been migrated or re-proved there.
+current declarations have already been migrated or re-proved there. The
+remaining legacy modules are retained only while declarations or importers
+still depend on them; each consolidation must preserve checked results and
+stay within the total module budget.
 
 | LaTeX statement(s) | Canonical module |
 | --- | --- |

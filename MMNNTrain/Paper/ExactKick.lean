@@ -1,6 +1,12 @@
 import MMNNTrain.InitializationFrozenHiddenTaylorChordJetExactScoreSmallTail
 import MMNNTrain.InitializationCompactifiedHiddenKickBridge
 import MMNNTrain.InitializationFirstKickScoreAmplitudePolynomialIntegrability
+import MMNNTrain.InitializationActualScoreGaussianPolynomialBridge
+import MMNNTrain.InitializationActualScoreProjectedRowSpectralSchedule
+import MMNNTrain.InitializationAnchoredGaussianFieldFixedPoint
+import MMNNTrain.InitializationUniformSynthesisBounds
+import MMNNTrain.InitializationSignedQuadraticMatrixGaussianTail
+import MMNNTrain.InnerKernelRegularity
 
 /-!
 # Exact first-kick lower bound
@@ -208,7 +214,530 @@ theorem initialHiddenKickDisplacementDividedDifference_eq_amplitudePolynomial
   simpa only [e, a, fixed, initialHiddenKickCompactifiedChordScore] using
     hkick.trans (congrArg (fun q : ℝ ↦ -Real.sqrt (r : ℝ) * expansion * q) hpoly)
 
+/-- The homogeneous directional fourth-moment condition on the initialized
+outer rows, in the exact form used by the quadratic-score estimate. -/
+def exactKickOuterRowFourthBound {n r : ℕ} (W : Fin n → Fin r → ℝ) : Prop :=
+  ∀ u : Fin r → ℝ,
+    (∑ k, (∑ i, u i * W k i) ^ 4) ≤
+      2 * (n : ℝ) / (r : ℝ) ^ 2 * (∑ i, u i ^ 2) ^ 2
+
+private theorem abs_exactScoreProjectedQuadraticCoefficientMatrix_le_rowProjection
+    {n r : ℕ} (e : NonAmplitudeEnvironment n r) (v : ℝ → ℝ)
+    (w : Fin r → ℝ) (hv : Continuous v) (hunit : ∀ y, |v y| ≤ 1)
+    (k l : Fin n) :
+    |exactScoreProjectedQuadraticCoefficientMatrix e v w k l| ≤
+      |∑ i, w i * initialOuterWeightFromEnvironment e l i| := by
+  let p := ∑ i, w i * initialOuterWeightFromEnvironment e l i
+  have hinter (i : Fin r) : Integrable
+      (fun y ↦ initialOuterFeatureFromEnvironment e k y *
+        initialHiddenResponseFeature e l i y * v y) normalizedIntervalMeasure :=
+    integrable_initialHiddenKickScoreQuadraticCoefficient_integrand e v i k l hv
+  have hmatrixEntry :
+      exactScoreProjectedQuadraticCoefficientMatrix e v w k l =
+        ∑ i, w i * initialHiddenKickScoreQuadraticCoefficient e v i k l := by
+    exact exactScoreProjectedQuadraticCoefficientMatrix_apply e v w k l
+  have hsum : (∑ i, w i *
+      ∫ y, initialOuterFeatureFromEnvironment e k y *
+        initialHiddenResponseFeature e l i y * v y ∂normalizedIntervalMeasure) =
+      ∫ y, ∑ i, w i * (initialOuterFeatureFromEnvironment e k y *
+        initialHiddenResponseFeature e l i y * v y) ∂normalizedIntervalMeasure := by
+    symm
+    rw [integral_finsetSum]
+    · apply Finset.sum_congr rfl
+      intro i _
+      rw [integral_const_mul]
+    · intro i _
+      exact (hinter i).const_mul (w i)
+  have hfactor (y : ℝ) :
+      (∑ i, w i * (initialOuterFeatureFromEnvironment e k y *
+        initialHiddenResponseFeature e l i y * v y)) =
+      initialOuterFeatureFromEnvironment e k y * p *
+        Real.cos (initialOuterPhaseFromEnvironment e l y) * v y := by
+    calc
+      (∑ i, w i * (initialOuterFeatureFromEnvironment e k y *
+          initialHiddenResponseFeature e l i y * v y)) =
+          ∑ i, (initialOuterFeatureFromEnvironment e k y *
+            Real.cos (initialOuterPhaseFromEnvironment e l y) * v y) *
+              (w i * initialOuterWeightFromEnvironment e l i) := by
+        apply Finset.sum_congr rfl
+        intro i _
+        simp only [initialHiddenResponseFeature]
+        ring
+      _ = (initialOuterFeatureFromEnvironment e k y *
+          Real.cos (initialOuterPhaseFromEnvironment e l y) * v y) * p := by
+        dsimp [p]
+        rw [Finset.mul_sum]
+      _ = initialOuterFeatureFromEnvironment e k y * p *
+          Real.cos (initialOuterPhaseFromEnvironment e l y) * v y := by ring
+  have hpoint (y : ℝ) :
+      |initialOuterFeatureFromEnvironment e k y * p *
+          Real.cos (initialOuterPhaseFromEnvironment e l y) * v y| ≤ |p| := by
+    rw [abs_mul, abs_mul, abs_mul]
+    calc
+      |initialOuterFeatureFromEnvironment e k y| * |p| *
+          |Real.cos (initialOuterPhaseFromEnvironment e l y)| * |v y| ≤
+        1 * |p| * 1 * 1 := by
+          gcongr
+          · unfold initialOuterFeatureFromEnvironment
+            exact Real.abs_sin_le_one _
+          · exact Real.abs_cos_le_one _
+          · exact hunit y
+      _ = |p| := by ring
+  rw [hmatrixEntry]
+  unfold initialHiddenKickScoreQuadraticCoefficient
+  rw [hsum]
+  rw [show (fun y ↦ ∑ i, w i * (initialOuterFeatureFromEnvironment e k y *
+      initialHiddenResponseFeature e l i y * v y)) =
+      fun y ↦ initialOuterFeatureFromEnvironment e k y * p *
+        Real.cos (initialOuterPhaseFromEnvironment e l y) * v y by
+    funext y
+    exact hfactor y]
+  apply abs_integral_normalizedIntervalMeasure_le_of_abs_le
+  intro y
+  exact hpoint y
+
+/-- The literal projected linear coefficient has the row-projection envelope
+forced by the initialized-residual bound and the unit section envelope. -/
+private theorem abs_exactScoreProjectedLinearCoefficient_le_rowProjection
+    {n r : ℕ} (e : NonAmplitudeEnvironment n r) (target v : ℝ → ℝ)
+    (w : Fin r → ℝ) (htarget : Continuous target) (hv : Continuous v)
+    (hunit : ∀ y, |v y| ≤ 1)
+    {R : ℝ} (hR : 0 ≤ R) (hresidual : ∀ y, |initialResidualOffset e target y| ≤ R)
+    (l : Fin n) :
+    |∑ i, w i * initialHiddenKickScoreLinearCoefficient e target v i l| ≤
+      R * |∑ i, w i * initialOuterWeightFromEnvironment e l i| := by
+  let p := ∑ i, w i * initialOuterWeightFromEnvironment e l i
+  have hinter (i : Fin r) : Integrable
+      (fun y ↦ initialResidualOffset e target y * initialHiddenResponseFeature e l i y * v y)
+      normalizedIntervalMeasure :=
+    integrable_initialHiddenKickScoreLinearCoefficient_integrand e target v i l
+      htarget hv
+  have hsum : (∑ i, w i *
+      ∫ y, initialResidualOffset e target y *
+        initialHiddenResponseFeature e l i y * v y ∂normalizedIntervalMeasure) =
+      ∫ y, ∑ i, w i * (initialResidualOffset e target y *
+        initialHiddenResponseFeature e l i y * v y) ∂normalizedIntervalMeasure := by
+    symm
+    rw [integral_finsetSum]
+    · apply Finset.sum_congr rfl
+      intro i _
+      rw [integral_const_mul]
+    · intro i _
+      exact (hinter i).const_mul (w i)
+  have hfactor (y : ℝ) :
+      (∑ i, w i * (initialResidualOffset e target y *
+        initialHiddenResponseFeature e l i y * v y)) =
+      initialResidualOffset e target y * p *
+        Real.cos (initialOuterPhaseFromEnvironment e l y) * v y := by
+    calc
+      (∑ i, w i * (initialResidualOffset e target y *
+          initialHiddenResponseFeature e l i y * v y)) =
+          ∑ i, (initialResidualOffset e target y *
+            Real.cos (initialOuterPhaseFromEnvironment e l y) * v y) *
+              (w i * initialOuterWeightFromEnvironment e l i) := by
+        apply Finset.sum_congr rfl
+        intro i _
+        simp only [initialHiddenResponseFeature]
+        ring
+      _ = (initialResidualOffset e target y *
+          Real.cos (initialOuterPhaseFromEnvironment e l y) * v y) * p := by
+        dsimp [p]
+        rw [Finset.mul_sum]
+      _ = initialResidualOffset e target y * p *
+          Real.cos (initialOuterPhaseFromEnvironment e l y) * v y := by ring
+  have hpoint (y : ℝ) :
+      |initialResidualOffset e target y * p *
+          Real.cos (initialOuterPhaseFromEnvironment e l y) * v y| ≤ R * |p| := by
+    rw [abs_mul, abs_mul, abs_mul]
+    calc
+      |initialResidualOffset e target y| * |p| *
+          |Real.cos (initialOuterPhaseFromEnvironment e l y)| * |v y| ≤
+        R * |p| * 1 * 1 := by
+          gcongr
+          · exact hresidual y
+          · exact Real.abs_cos_le_one _
+          · exact hunit y
+      _ = R * |p| := by ring
+  rw [show (∑ i, w i * initialHiddenKickScoreLinearCoefficient e target v i l) =
+      ∫ y, ∑ i, w i * (initialResidualOffset e target y *
+        initialHiddenResponseFeature e l i y * v y) ∂normalizedIntervalMeasure by
+    simpa only [initialHiddenKickScoreLinearCoefficient] using hsum]
+  rw [show (fun y ↦ ∑ i, w i * (initialResidualOffset e target y *
+      initialHiddenResponseFeature e l i y * v y)) =
+      fun y ↦ initialResidualOffset e target y * p *
+        Real.cos (initialOuterPhaseFromEnvironment e l y) * v y by
+    funext y
+    exact hfactor y]
+  apply abs_integral_normalizedIntervalMeasure_le_of_abs_le
+  intro y
+  exact hpoint y
+
+/-- Row covariance gives the exact linear-chaos variance proxy bound for the
+projected score, uniformly over every continuous unit-bounded source section. -/
+theorem exactScoreProjectedLinearVarianceProxy_le_of_rowCovariance
+    {n r : ℕ} (hn : 0 < n) (hr : 0 < r) (e : NonAmplitudeEnvironment n r)
+    (target v : ℝ → ℝ) (w : Fin r → ℝ) (htarget : Continuous target)
+    (hv : Continuous v)
+    (hunit : ∀ y, |v y| ≤ 1) {R : ℝ} (hR : 0 ≤ R)
+    (hresidual : ∀ y, |initialResidualOffset e target y| ≤ R)
+    (hcov : paperOuterRowCovarianceBound
+      (fun k i ↦ initialOuterWeightFromEnvironment e k i)) :
+    (initializedAmplitudeLinearVarianceProxy n
+      (fun l ↦ ∑ i, w i * initialHiddenKickScoreLinearCoefficient e target v i l) : ℝ) ≤
+      2 * R ^ 2 / (9 * (r : ℝ)) * ∑ i, w i ^ 2 := by
+  let coeff : Fin n → ℝ := fun l ↦
+    ∑ i, w i * initialHiddenKickScoreLinearCoefficient e target v i l
+  let projection : Fin n → ℝ := fun l ↦
+    ∑ i, w i * initialOuterWeightFromEnvironment e l i
+  have hcoeff (l : Fin n) : |coeff l| ≤ R * |projection l| := by
+    simpa only [coeff, projection] using
+      abs_exactScoreProjectedLinearCoefficient_le_rowProjection e target v w htarget hv hunit
+        hR hresidual l
+  have hsum : (∑ l, coeff l ^ 2) ≤
+      R ^ 2 * (2 * (n : ℝ) / (3 * (r : ℝ)) * ∑ i, w i ^ 2) := by
+    calc
+      (∑ l, coeff l ^ 2) ≤ ∑ l, (R * |projection l|) ^ 2 := by
+        apply Finset.sum_le_sum
+        intro l _
+        rw [← sq_abs]
+        exact pow_le_pow_left₀ (abs_nonneg _) (hcoeff l) 2
+      _ = R ^ 2 * ∑ l, projection l ^ 2 := by
+        simp_rw [mul_pow, sq_abs]
+        rw [Finset.mul_sum]
+      _ ≤ R ^ 2 * (2 * (n : ℝ) / (3 * (r : ℝ)) * ∑ i, w i ^ 2) := by
+        apply mul_le_mul_of_nonneg_left _ (sq_nonneg R)
+        simpa only [projection] using hcov w
+  have hnReal : 0 < (n : ℝ) := by exact_mod_cast hn
+  have hrReal : 0 < (r : ℝ) := by exact_mod_cast hr
+  rw [show (initializedAmplitudeLinearVarianceProxy n coeff : ℝ) =
+      (trainableVariance n : ℝ) * ∑ l, coeff l ^ 2 by
+    exact coe_initializedAmplitudeLinearVarianceProxy n coeff]
+  calc
+    (trainableVariance n : ℝ) * ∑ l, coeff l ^ 2 ≤
+        (trainableVariance n : ℝ) *
+          (R ^ 2 * (2 * (n : ℝ) / (3 * (r : ℝ)) * ∑ i, w i ^ 2)) :=
+      mul_le_mul_of_nonneg_left hsum (NNReal.coe_nonneg _)
+    _ = 2 * R ^ 2 / (9 * (r : ℝ)) * ∑ i, w i ^ 2 := by
+      rw [trainableVariance_coe]
+      field_simp
+      ring
+
+/-- The row-fourth input controls the spectral mass of both signs of the
+standardized quadratic score matrix. -/
+theorem exactScoreProjectedHermitianEigenvalueMass_le_of_rowFourth
+    {n r : ℕ} (hn : 0 < n) (hr : 0 < r) (e : NonAmplitudeEnvironment n r)
+    (v : ℝ → ℝ) (w : Fin r → ℝ) (hv : Continuous v)
+    (hunit : ∀ y, |v y| ≤ 1)
+    (hfourth : exactKickOuterRowFourthBound
+      (fun k i ↦ initialOuterWeightFromEnvironment e k i)) :
+    let Q := exactScoreProjectedHermitianMatrix e v w
+    (∑ k, (exactScoreProjectedHermitianMatrix_isHermitian e v w).eigenvalues k ^ 2 ≤
+      Real.sqrt (2 * (n : ℝ) ^ 2 / (r : ℝ) ^ 2 * (∑ i, w i ^ 2) ^ 2) /
+        (n : ℝ)) ∧
+    (∑ k, sourceInitialHiddenSignedQuadraticEigenvalue
+        (-Q) (exactScoreProjectedHermitianMatrix_isHermitian e v w).neg k ^ 2 ≤
+      Real.sqrt (2 * (n : ℝ) ^ 2 / (r : ℝ) ^ 2 * (∑ i, w i ^ 2) ^ 2) /
+        (n : ℝ)) := by
+  let projection : Fin n → ℝ := fun l ↦
+    ∑ i, w i * initialOuterWeightFromEnvironment e l i
+  let C := exactScoreProjectedQuadraticCoefficientMatrix e v w
+  let S := sourceInitialHiddenQuadraticSymmetricPart C
+  let Q := exactScoreProjectedHermitianMatrix e v w
+  let hQ := exactScoreProjectedHermitianMatrix_isHermitian e v w
+  have hcoeff (k l : Fin n) : |C k l| ≤ |projection l| := by
+    simpa only [C, projection] using
+      abs_exactScoreProjectedQuadraticCoefficientMatrix_le_rowProjection e v w hv hunit k l
+  have hprojectionFour : (∑ l, projection l ^ 4) ≤
+      2 * (n : ℝ) / (r : ℝ) ^ 2 * (∑ i, w i ^ 2) ^ 2 := by
+    simpa only [projection] using hfourth w
+  have hprojectionNonneg : 0 ≤ ∑ l, projection l ^ 2 :=
+    Finset.sum_nonneg fun l _ ↦ sq_nonneg _
+  have hprojectionCauchy : (∑ l, projection l ^ 2) ^ 2 ≤
+      (n : ℝ) * ∑ l, projection l ^ 4 := by
+    have h := Finset.sum_mul_sq_le_sq_mul_sq (Finset.univ : Finset (Fin n))
+      (fun l ↦ projection l ^ 2) (fun _ ↦ (1 : ℝ))
+    calc
+      (∑ l, projection l ^ 2) ^ 2 =
+          (∑ l, projection l ^ 2 * (1 : ℝ)) ^ 2 := by simp
+      _ ≤ (∑ l, (projection l ^ 2) ^ 2) *
+          ∑ l, (1 : ℝ) ^ 2 := h
+      _ = (n : ℝ) * ∑ l, projection l ^ 4 := by
+        have hpow : (∑ l : Fin n, (projection l ^ 2) ^ 2) =
+            ∑ l, projection l ^ 4 := by
+          apply Finset.sum_congr rfl
+          intro l _
+          ring
+        have hone : (∑ l : Fin n, (1 : ℝ) ^ 2) = (n : ℝ) := by simp
+        rw [hpow, hone]
+        ring
+  have hprojectionSq : (∑ l, projection l ^ 2) ^ 2 ≤
+      2 * (n : ℝ) ^ 2 / (r : ℝ) ^ 2 * (∑ i, w i ^ 2) ^ 2 := by
+    calc
+      _ ≤ (n : ℝ) * ∑ l, projection l ^ 4 := hprojectionCauchy
+      _ ≤ (n : ℝ) *
+          (2 * (n : ℝ) / (r : ℝ) ^ 2 * (∑ i, w i ^ 2) ^ 2) :=
+        mul_le_mul_of_nonneg_left hprojectionFour (by positivity)
+      _ = 2 * (n : ℝ) ^ 2 / (r : ℝ) ^ 2 * (∑ i, w i ^ 2) ^ 2 := by ring
+  let mass : ℝ := Real.sqrt
+    (2 * (n : ℝ) ^ 2 / (r : ℝ) ^ 2 * (∑ i, w i ^ 2) ^ 2) / (n : ℝ)
+  have hnReal : 0 < (n : ℝ) := by exact_mod_cast hn
+  have hrReal : 0 < (r : ℝ) := by exact_mod_cast hr
+  have hmassNonneg : 0 ≤ Real.sqrt
+      (2 * (n : ℝ) ^ 2 / (r : ℝ) ^ 2 * (∑ i, w i ^ 2) ^ 2) := Real.sqrt_nonneg _
+  have hprojectionBound : ∑ l, projection l ^ 2 ≤
+      Real.sqrt (2 * (n : ℝ) ^ 2 / (r : ℝ) ^ 2 * (∑ i, w i ^ 2) ^ 2) := by
+    apply (sq_le_sq₀ hprojectionNonneg hmassNonneg).mp
+    calc
+      (∑ l, projection l ^ 2) ^ 2 ≤
+          2 * (n : ℝ) ^ 2 / (r : ℝ) ^ 2 * (∑ i, w i ^ 2) ^ 2 := hprojectionSq
+      _ = (Real.sqrt
+          (2 * (n : ℝ) ^ 2 / (r : ℝ) ^ 2 * (∑ i, w i ^ 2) ^ 2)) ^ 2 := by
+        rw [Real.sq_sqrt (by positivity)]
+  have hsymEntry (k l : Fin n) : S k l =
+      (1 / 2 : ℝ) * (C k l + C l k) := by
+    simp only [S, sourceInitialHiddenQuadraticSymmetricPart, Matrix.smul_apply,
+      smul_eq_mul, Matrix.add_apply, Matrix.transpose_apply]
+  have hsymEntrySq (k l : Fin n) : S k l ^ 2 ≤
+      (C k l ^ 2 + C l k ^ 2) / 2 := by
+    rw [hsymEntry]
+    nlinarith [sq_nonneg (C k l - C l k)]
+  have hsum_div_two (f : Fin n → Fin n → ℝ) :
+      (∑ k, ∑ l, f k l / 2) = (∑ k, ∑ l, f k l) / 2 := by
+    calc
+      (∑ k, ∑ l, f k l / 2) =
+          ∑ k, (∑ l, f k l) / 2 := by
+        apply Finset.sum_congr rfl
+        intro k _
+        exact (Finset.sum_div Finset.univ (fun l : Fin n ↦ f k l) (2 : ℝ)).symm
+      _ = (∑ k, ∑ l, f k l) / 2 :=
+        (Finset.sum_div Finset.univ (fun k : Fin n ↦ ∑ l, f k l) (2 : ℝ)).symm
+  have hsymFrob : (∑ k, ∑ l, S k l ^ 2) ≤ ∑ k, ∑ l, C k l ^ 2 := by
+    calc
+      (∑ k, ∑ l, S k l ^ 2) ≤
+          ∑ k, ∑ l, (C k l ^ 2 + C l k ^ 2) / 2 := by
+        apply Finset.sum_le_sum
+        intro k _
+        apply Finset.sum_le_sum
+        intro l _
+        exact hsymEntrySq k l
+      _ = ∑ k, ∑ l, C k l ^ 2 := by
+        have htranspose : (∑ k, ∑ l, C l k ^ 2) = ∑ k, ∑ l, C k l ^ 2 := by
+          rw [Finset.sum_comm]
+        calc
+          (∑ k, ∑ l, (C k l ^ 2 + C l k ^ 2) / 2) =
+              (∑ k, ∑ l, C k l ^ 2 / 2) +
+                (∑ k, ∑ l, C l k ^ 2 / 2) := by
+            calc
+              _ = ∑ k, ∑ l, (C k l ^ 2 / 2 + C l k ^ 2 / 2) := by
+                apply Finset.sum_congr rfl
+                intro k _
+                apply Finset.sum_congr rfl
+                intro l _
+                ring
+              _ = (∑ k, ∑ l, C k l ^ 2 / 2) +
+                    (∑ k, ∑ l, C l k ^ 2 / 2) := by
+                simp_rw [Finset.sum_add_distrib]
+          _ = ((∑ k, ∑ l, C k l ^ 2) +
+                (∑ k, ∑ l, C l k ^ 2)) / 2 := by
+            rw [hsum_div_two, hsum_div_two]
+            ring
+          _ = ∑ k, ∑ l, C k l ^ 2 := by rw [htranspose]; ring
+  have hCFrob : (∑ k, ∑ l, C k l ^ 2) ≤
+      (n : ℝ) * ∑ l, projection l ^ 2 := by
+    calc
+      (∑ k, ∑ l, C k l ^ 2) ≤ ∑ k, ∑ l, projection l ^ 2 := by
+        apply Finset.sum_le_sum
+        intro k _
+        apply Finset.sum_le_sum
+        intro l _
+        calc
+          C k l ^ 2 = |C k l| ^ 2 := (sq_abs _).symm
+          _ ≤ |projection l| ^ 2 :=
+            (sq_le_sq₀ (abs_nonneg _) (abs_nonneg _)).mpr (hcoeff k l)
+          _ = projection l ^ 2 := sq_abs _
+      _ = (n : ℝ) * ∑ l, projection l ^ 2 := by
+        simp [Finset.sum_const]
+  have hscale : (Real.sqrt (n : ℝ))⁻¹ ^ 2 = (n : ℝ)⁻¹ := by
+    rw [inv_pow, Real.sq_sqrt hnReal.le]
+  have hQentry (k l : Fin n) : Q k l = (n : ℝ)⁻¹ * S k l := by
+    change ((Real.sqrt (n : ℝ))⁻¹ ^ 2) *
+        sourceInitialHiddenQuadraticSymmetricPart C k l =
+      (n : ℝ)⁻¹ * sourceInitialHiddenQuadraticSymmetricPart C k l
+    rw [hscale]
+  have hQfrob : (∑ k, ∑ l, Q k l ^ 2) ≤ mass := by
+    have hscaleSum : (∑ k, ∑ l, Q k l ^ 2) =
+        ((n : ℝ)⁻¹) ^ 2 * ∑ k, ∑ l, S k l ^ 2 := by
+      simp_rw [hQentry, mul_pow]
+      calc
+        (∑ k, ∑ l, ((n : ℝ)⁻¹) ^ 2 * S k l ^ 2) =
+            ∑ k, ((n : ℝ)⁻¹) ^ 2 * ∑ l, S k l ^ 2 := by
+          apply Finset.sum_congr rfl
+          intro k _
+          rw [Finset.mul_sum]
+        _ = ((n : ℝ)⁻¹) ^ 2 * ∑ k, ∑ l, S k l ^ 2 := by
+          rw [Finset.mul_sum]
+    have hnInv : 0 ≤ (n : ℝ)⁻¹ := inv_nonneg.mpr hnReal.le
+    calc
+      (∑ k, ∑ l, Q k l ^ 2) =
+          ((n : ℝ)⁻¹) ^ 2 * ∑ k, ∑ l, S k l ^ 2 := hscaleSum
+      _ ≤ ((n : ℝ)⁻¹) ^ 2 * ((n : ℝ) * ∑ l, projection l ^ 2) :=
+        mul_le_mul_of_nonneg_left (hsymFrob.trans hCFrob) (sq_nonneg _)
+      _ = (n : ℝ)⁻¹ * ∑ l, projection l ^ 2 := by field_simp
+      _ ≤ mass := by
+        calc
+          (n : ℝ)⁻¹ * ∑ l, projection l ^ 2 ≤
+              (n : ℝ)⁻¹ * Real.sqrt
+                (2 * (n : ℝ) ^ 2 / (r : ℝ) ^ 2 * (∑ i, w i ^ 2) ^ 2) :=
+            mul_le_mul_of_nonneg_left hprojectionBound hnInv
+          _ = mass := by
+            dsimp [mass]
+            rw [div_eq_mul_inv]
+            ring
+  have hmass : ∑ k, hQ.eigenvalues k ^ 2 ≤ mass := by
+    rw [actualScoreSignedEigenvalue_sq_sum_eq_entry_sq_sum Q hQ]
+    exact hQfrob
+  have hmassNeg : ∑ k,
+      (sourceInitialHiddenSignedQuadraticEigenvalue (-Q) hQ.neg k) ^ 2 ≤ mass := by
+    calc
+      ∑ k, (sourceInitialHiddenSignedQuadraticEigenvalue (-Q) hQ.neg k) ^ 2 =
+          ∑ k, ∑ l, (-Q) k l ^ 2 :=
+        actualScoreSignedEigenvalue_sq_sum_eq_entry_sq_sum (-Q) hQ.neg
+      _ = ∑ k, ∑ l, Q k l ^ 2 := by
+        apply Finset.sum_congr rfl
+        intro k _
+        apply Finset.sum_congr rfl
+        intro l _
+        simp
+      _ ≤ mass := hQfrob
+  dsimp only [Q, hQ, mass] at hmass hmassNeg ⊢
+  exact ⟨hmass, hmassNeg⟩
+
+/-- The signed Gaussian Chernoff estimate applied to the actual centered
+quadratic part of a projected kick score, with its spectral mass obtained
+from the row-fourth input. -/
+theorem measureReal_exactScoreProjectedCenteredQuadratic_abs_gt_le_of_rowFourth
+    {n r : ℕ} (hn : n ≠ 0) (hr : 0 < r) (e : NonAmplitudeEnvironment n r)
+    (v : ℝ → ℝ) (w : Fin r → ℝ) (hv : Continuous v)
+    (hunit : ∀ y, |v y| ≤ 1)
+    (hfourth : exactKickOuterRowFourthBound
+      (fun k i ↦ initialOuterWeightFromEnvironment e k i))
+    {threshold tau : ℝ} (htau : 0 ≤ tau)
+    (hschedule : tau * Real.sqrt
+      (Real.sqrt (2 * (n : ℝ) ^ 2 / (r : ℝ) ^ 2 * (∑ i, w i ^ 2) ^ 2) /
+        (n : ℝ)) / 3 ≤ 1 / 2) :
+    (initializationProbabilitySpace n r :
+      Measure (InitializationCoordinate n r → ℝ)).real
+      {z | threshold < |sourceInitialHiddenQuadraticHermitianCenteredForm
+        (exactScoreProjectedHermitianMatrix e v w)
+        (initializationStandardizedOutputAmplitudeEuclideanVector n r z)|} ≤
+      2 * Real.exp (-(tau * threshold / 2) + (tau ^ 2 / 9) *
+        (Real.sqrt (2 * (n : ℝ) ^ 2 / (r : ℝ) ^ 2 * (∑ i, w i ^ 2) ^ 2) /
+          (n : ℝ))) := by
+  let Q := exactScoreProjectedHermitianMatrix e v w
+  let hQ := exactScoreProjectedHermitianMatrix_isHermitian e v w
+  let mass := Real.sqrt
+    (2 * (n : ℝ) ^ 2 / (r : ℝ) ^ 2 * (∑ i, w i ^ 2) ^ 2) / (n : ℝ)
+  have hmass := exactScoreProjectedHermitianEigenvalueMass_le_of_rowFourth
+    (Nat.pos_of_ne_zero hn) hr e v w hv hunit hfourth
+  have hmassPos : ∑ k,
+      sourceInitialHiddenSignedQuadraticEigenvalue Q hQ k ^ 2 ≤ mass := by
+    simpa only [Q, hQ, mass, sourceInitialHiddenSignedQuadraticEigenvalue] using hmass.1
+  have hmassNeg : ∑ k,
+      sourceInitialHiddenSignedQuadraticEigenvalue (-Q) hQ.neg k ^ 2 ≤ mass := by
+    simpa only [Q, hQ, mass, sourceInitialHiddenSignedQuadraticEigenvalue] using hmass.2
+  have hmassNonneg : 0 ≤ mass := by
+    dsimp [mass]
+    positivity
+  have heigAbs (matrix : Matrix (Fin n) (Fin n) ℝ)
+      (hm : matrix.IsHermitian) (hbudget : ∑ k,
+        sourceInitialHiddenSignedQuadraticEigenvalue matrix hm k ^ 2 ≤ mass)
+      (k : Fin n) :
+      |sourceInitialHiddenSignedQuadraticEigenvalue matrix hm k| ≤ Real.sqrt mass := by
+    have hsingle :
+        sourceInitialHiddenSignedQuadraticEigenvalue matrix hm k ^ 2 ≤
+          ∑ j, sourceInitialHiddenSignedQuadraticEigenvalue matrix hm j ^ 2 :=
+      Finset.single_le_sum (fun j _ ↦ sq_nonneg _) (Finset.mem_univ k)
+    have hsq : |sourceInitialHiddenSignedQuadraticEigenvalue matrix hm k| ^ 2 ≤
+        (Real.sqrt mass) ^ 2 := by
+      rw [sq_abs, Real.sq_sqrt hmassNonneg]
+      exact hsingle.trans hbudget
+    exact (sq_le_sq₀ (abs_nonneg _) (Real.sqrt_nonneg _)).mp hsq
+  have hhalfPos : ∀ k, tau *
+      |sourceInitialHiddenSignedQuadraticEigenvalue Q hQ k| / 3 ≤ 1 / 2 := by
+    intro k
+    calc
+      tau * |sourceInitialHiddenSignedQuadraticEigenvalue Q hQ k| / 3 ≤
+          tau * Real.sqrt mass / 3 := by
+        gcongr
+        exact heigAbs Q hQ hmassPos k
+      _ ≤ 1 / 2 := by simpa only [mass] using hschedule
+  have hhalfNeg : ∀ k, tau *
+      |sourceInitialHiddenSignedQuadraticEigenvalue (-Q) hQ.neg k| / 3 ≤ 1 / 2 := by
+    intro k
+    calc
+      tau * |sourceInitialHiddenSignedQuadraticEigenvalue (-Q) hQ.neg k| / 3 ≤
+          tau * Real.sqrt mass / 3 := by
+        gcongr
+        exact heigAbs (-Q) hQ.neg hmassNeg k
+      _ ≤ 1 / 2 := by simpa only [mass] using hschedule
+  have htail := measureReal_sourceInitialHiddenQuadraticHermitianCenteredForm_abs_gt_le
+    (r := r) hn Q hQ (threshold := threshold) htau hhalfPos hhalfNeg
+  calc
+    (initializationProbabilitySpace n r :
+        Measure (InitializationCoordinate n r → ℝ)).real
+      {z | threshold < |sourceInitialHiddenQuadraticHermitianCenteredForm Q
+        (initializationStandardizedOutputAmplitudeEuclideanVector n r z)|} ≤
+        Real.exp (-(tau * threshold / 2) + (tau ^ 2 / 9) *
+          ∑ k, sourceInitialHiddenSignedQuadraticEigenvalue Q hQ k ^ 2) +
+        Real.exp (-(tau * threshold / 2) + (tau ^ 2 / 9) *
+          ∑ k, sourceInitialHiddenSignedQuadraticEigenvalue (-Q) hQ.neg k ^ 2) := htail
+    _ ≤ 2 * Real.exp (-(tau * threshold / 2) + (tau ^ 2 / 9) * mass) := by
+      have hfactor : 0 ≤ tau ^ 2 / 9 := by positivity
+      have hpos := Real.exp_le_exp.mpr (add_le_add_left
+        (mul_le_mul_of_nonneg_left hmassPos hfactor)
+        (-(tau * threshold / 2)))
+      have hneg := Real.exp_le_exp.mpr (add_le_add_left
+        (mul_le_mul_of_nonneg_left hmassNeg hfactor)
+        (-(tau * threshold / 2)))
+      simpa [add_comm, two_mul] using add_le_add hpos hneg
+
+/-- The same centered-quadratic tail estimate for an actual positive-order
+point-kernel derivative section.  The pointwise unit envelope is supplied by
+the arbitrary-order jet theorem for the finite inner kernel; continuity of the
+derivative section is the only section regularity hypothesis needed here. -/
+theorem measureReal_exactScoreProjectedCenteredQuadratic_abs_gt_le_innerKernelDerivative
+    {n r : ℕ} (hn : 0 < n) (hr : 0 < r) (e : NonAmplitudeEnvironment n r)
+    (fixed : FixedParameters n r)
+    (hfrequency : ∀ j, |fixed.innerFrequency j| ≤ 1)
+    (q : ℕ) (hq : 0 < q) (x : ℝ) (w : Fin r → ℝ)
+    (hv : Continuous (fun y ↦ iteratedDeriv q (fun t ↦ innerKernel fixed t y) x))
+    (hfourth : exactKickOuterRowFourthBound
+      (fun k i ↦ initialOuterWeightFromEnvironment e k i))
+    {threshold tau : ℝ} (htau : 0 ≤ tau)
+    (hschedule : tau * Real.sqrt
+      (Real.sqrt (2 * (n : ℝ) ^ 2 / (r : ℝ) ^ 2 * (∑ i, w i ^ 2) ^ 2) /
+        (n : ℝ)) / 3 ≤ 1 / 2) :
+    (initializationProbabilitySpace n r :
+      Measure (InitializationCoordinate n r → ℝ)).real
+      {z | threshold < |sourceInitialHiddenQuadraticHermitianCenteredForm
+        (exactScoreProjectedHermitianMatrix e
+          (fun y ↦ iteratedDeriv q (fun t ↦ innerKernel fixed t y) x) w)
+        (initializationStandardizedOutputAmplitudeEuclideanVector n r z)|} ≤
+      2 * Real.exp (-(tau * threshold / 2) + (tau ^ 2 / 9) *
+        (Real.sqrt (2 * (n : ℝ) ^ 2 / (r : ℝ) ^ 2 * (∑ i, w i ^ 2) ^ 2) /
+          (n : ℝ))) := by
+  have hunit : ∀ y, |iteratedDeriv q (fun t ↦ innerKernel fixed t y) x| ≤ 1 := by
+    intro y
+    exact abs_iteratedDeriv_innerKernel_le_one_of_unitFrequency
+      fixed hn hfrequency q hq x y
+  exact measureReal_exactScoreProjectedCenteredQuadratic_abs_gt_le_of_rowFourth
+    (Nat.ne_of_gt hn) hr e (fun y ↦ iteratedDeriv q (fun t ↦ innerKernel fixed t y) x) w
+    hv hunit hfourth htau hschedule
+
 #print axioms initialHiddenKickDisplacementDividedDifference_eq_amplitudePolynomial
+#print axioms exactScoreProjectedLinearVarianceProxy_le_of_rowCovariance
+#print axioms measureReal_exactScoreProjectedCenteredQuadratic_abs_gt_le_of_rowFourth
+#print axioms measureReal_exactScoreProjectedCenteredQuadratic_abs_gt_le_innerKernelDerivative
 
 end
 
