@@ -9,17 +9,18 @@ import MMNNTrain.InitializationSignedQuadraticMatrixGaussianTail
 import MMNNTrain.InnerKernelRegularity
 
 /-!
-# Exact-kick and deterministic tube-renewal steps
+# Exact first-kick lower and upper estimates
 
-This module owns the tightly coupled first-update steps
-`lem: exact kick lower`, `lem: exact kick upper`, and
-`lem: deterministic tube renewal`.  Its local results cover the literal
-simultaneous-update displacement, its linear-plus-quadratic Gaussian
-decomposition, and fixed-section tail estimates used by the upper-bound
-argument.  The lower-bound theorem uses the frozen hidden-Taylor chart
-charge and transfers it to every compactified chord.  The chart-uniform
-upper bound and the complete scheduled renewal event remain open; the
-conditional sublemmas below are not the finished paper estimates.
+This module owns proof steps for the tightly related first-update labels
+`lem: exact kick lower` and `lem: exact kick upper`.  Its local results cover
+the literal simultaneous-update displacement, its linear-plus-quadratic
+Gaussian decomposition, and fixed-section tail estimates.  The lower-bound
+theorem uses the frozen hidden-Taylor chart charge and transfers it to every
+compactified chord.  The chart-uniform upper bound and the complete scheduled
+renewal event remain open; the conditional sublemmas below are not the
+finished paper estimates.  The distinct old--new covariance statement
+`lem: deterministic tube renewal` does not live in this file and still needs
+its own paper-facing owner.
 -/
 
 namespace MMNNTrain

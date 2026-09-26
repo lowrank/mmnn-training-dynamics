@@ -47,6 +47,9 @@ The entry and covariance sequence is `lem: surrogate five nondegeneracy`,
 `lem: exact kick lower`, `lem: exact kick upper`,
 `lem: deterministic tube renewal`, `lem: entry split`,
 `prop: readable adaptive field`, and `lem: sharp entry energy`.
+The old--new covariance statement `lem: deterministic tube renewal` is
+distinct from both exact-kick estimates and currently has no canonical
+`Paper/` owner; its target is `Paper/DeterministicTubeRenewal.lean`.
 For `lem: exact kick lower`, `Paper/ExactKick.lean` owns
 `measure_exactFirstKickUniformDisplacementEnergyLowerEvent_compl_le`. It applies
 the rank-dimensional exact-score tail and literal simultaneous-update identity
@@ -228,7 +231,8 @@ stay within the total module budget.
 | `lem: initial residual` | `Paper/InitializedResidual.lean` |
 | `lem: readable shell renewal` | `Paper/ShellRenewal.lean` |
 | `lem: surrogate five nondegeneracy` | `Paper/SurrogateFiveNondegeneracy.lean` |
-| `lem: exact kick lower`, `lem: exact kick upper`, `lem: deterministic tube renewal` | `Paper/ExactKick.lean` |
+| `lem: exact kick lower`, `lem: exact kick upper` | `Paper/ExactKick.lean` |
+| `lem: deterministic tube renewal` | `Paper/DeterministicTubeRenewal.lean` |
 | `lem: T A_1` | `Paper/EntryAmplitude.lean` |
 | `lem: entry split` | `Paper/ConditionalEntrySplit.lean` |
 | `prop: readable adaptive field` | `Paper/AdaptiveEntryField.lean` |
