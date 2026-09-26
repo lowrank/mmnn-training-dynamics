@@ -19,7 +19,7 @@ listed statement has an unconditional Lean proof.
 | `lem: S op` | Uniform synthesis bounds | `eventually_initializationUniformSynthesisBounds` in `InitializationUniformSynthesisBounds.lean` proves the displayed sine/tangent operator and pointwise bounds simultaneously for every hidden curve, with failure at most `n^{-D}`. The finite Gaussian sphere-net threshold is scheduled at `n/(2r)`; self-absorption of the off-net error gives the manuscript's `2n/(3r)` row-covariance cap. The separate row-fourth wrapper remains available for downstream uses but is not needed here. Closed under the stated logarithmic-rank schedule. |
 | `lem: net` | Uniform initialized Gaussian fields | Closed by `eventually_initializedGaussianFields_paperLemma` in `Paper/UniformInitializedGaussianFields.lean`: one measurable event has failure at most `n^{-D}`, and on it both vector and operator norms obey the TeX envelopes with `c_D = 100(D+20)`, uniformly over the full analytic curve class and source interval. `eventually_initializedGaussianFieldThresholds_le_paperEnvelope` absorbs the explicit finite-grid thresholds and `1/n` mesh loss. Direction-to-vector/operator-norm conversions now live in the shared `InitializationPostKickResponseMatrixPrimitive` scaffold and are reused by `Paper/EntryAmplitude`. The two edited paper modules and shared scaffold compile locally; theorem axiom audits report only standard axioms. |
 | `lem: initial residual` | Initialized residual cap | Closed by `eventually_initializationPaperInitialResidualLemma` in `Paper/InitializedResidual.lean`, following the TeX proof: condition on the non-amplitude environment, apply the reusable conditional Gaussian synthesis tail from `InitializationSourceOutputConditionalTail.lean` (uniform Hilbert--Schmidt mass at most one), bound the bias and amplitude shell, and union the three tails. The event fails with probability at most `100(D+20)(log n)^{-D}`, and on it `|C₀|≤1`, `‖A₀‖≤2`, and `‖e₀‖≤100(D+20)√(log log n)`. The older exact residual-tail scaffold now calls the same shared source-tail lemma instead of duplicating its conditional-kernel proof. Both paper-facing and scaffold theorem axiom audits use only standard axioms. |
-| `lem: readable shell renewal` | Uniform first-kick renewal | `Paper/ShellRenewal.lean` assembles the sharpened cubic field schedule and quarter-power energy budget, proves the compactified coefficient-energy lower-tail charge `5(log n)^{-D}`, transfers it to a fixed endpoint under explicit caps, and now owns the restricted node bound and shared-event finite-grid reduction. The latter pays the shared energy/Taylor failure once and multiplies only the fifth-power atlas charge by the endpoint-grid cardinality. The older `eventually_compactifiedChordActualScore_scaledFactorial_fixedEndpoint_tail` discharges caps at each fixed endpoint for the `(D+2)` energy schedule. Still open: discharge the scalar inputs with the sharpened schedule and obtain one event covering all of `Q_n` and the deterministic tube. |
+| `lem: readable shell renewal` | Uniform first-kick renewal | `Paper/ShellRenewal.lean` now proves `eventually_shellRenewal_manuscriptScaleReferenceFieldTail`: the global compactified-endpoint reference-field small-ball charge holds at the manuscript scale `4(log n)^(-D/3-9/20)` with failure at most `2(log n)^(-D)`. The proof uses the `O(log log n)` residual radius to discharge the cubic scalar term; targeted verification and axiom audit pass (standard axioms only). The file also assembles the quarter-power energy budget, proves the compactified coefficient-energy lower-tail charge `5(log n)^(-D)`, transfers it to a fixed endpoint under explicit caps, and owns the restricted-node and shared-event finite-grid reductions. Still open: feed this sharper field schedule through the actual-score comparison and obtain one event covering all of `Q_n` and the deterministic tube. |
 | `lem: T A_1` | Regular entry amplitude | Canonical result owner: `Paper/EntryAmplitude.lean`; `eventually_initializationPostKickTA1_paperLemma` now assembles all three displayed conclusions on one event, with failure at most `C_D (log n)^{-D}` and explicit `C_D = 100(D+20)`. The Lean class is represented by `analyticSineCurve c a ω β` with the paper's `‖c‖ + ‖a‖_F ≤ n^4` coefficient budget; source-`L²` response and pointwise operator norm are uniform over those coefficients. Amplitude displacement follows from the same residual event. This closes `lem: T A_1`; it does not close the later entry package or main theorem. |
 | `prop: entry package` | First-update geometry, `E ≤ 2`, low residual | Conditional normalized-target energy theorem exists; mixed point-score tail, `1/16` correction, and shrinking low-filter residual remain. |
 | `prop: kernel perturbation` | Spatial tangent-kernel motion | Transport ingredients exist; manuscript-scale joined bound needs audit. |
@@ -43,6 +43,15 @@ The entry and covariance sequence is `lem: surrogate five nondegeneracy`,
 `lem: exact kick lower`, `lem: exact kick upper`,
 `lem: deterministic tube renewal`, `lem: entry split`,
 `prop: readable adaptive field`, and `lem: sharp entry energy`.
+For `lem: exact kick lower`, `Paper/ExactKick.lean` owns
+`measure_exactFirstKickUniformDisplacementEnergyLowerEvent_compl_le`. It applies
+the rank-dimensional exact-score tail and literal simultaneous-update identity
+to bound the first-step displacement, including diagonal chords; with the
+manuscript expansion parameter this gives the stated kick lower bound after
+normalization. The edited file compiles and its axiom audit reports only
+standard axioms. Rank gap, shared-energy/calibration, mesh, and score-radius
+conditions remain explicit, as does the shared-event complement charge; the
+full scheduled probability ledger is not yet discharged here.
 For `lem: surrogate five nondegeneracy`, a deterministic reference five-test
 margin is now proved in
 `Paper/SurrogateFiveNondegeneracyPointReference.lean`: compactness gives a
@@ -53,10 +62,13 @@ module also proves the uniform empirical-to-population tail on `[-1,1]²` by a
 Cartesian grid transfer, with explicit charge
 `(N+1)^2 * 2 * exp(-(n ε)^2 / (2 Σ σ²))`. For each fixed positive `N` and
 `ε`, the exponential-decay scaffold makes that charge smaller than every
-inverse width power eventually; the edited modules compile and their axiom
-audits report only standard axioms. What remains is to choose `N` and `ε` at
-the paper's margin scale and transfer this uniform scalar-kernel control to a fifth-singular-value floor for
-the actual random compressed-phase point field. This differs from the
+inverse width power eventually. The new
+`initializationUniformFixedBlockHiddenChordProfile_abs_sub_limit_le_of_pointKernelGood`
+turns that point-kernel good event into a deterministic finite-block chord
+profile error `4n(ε+8/N)`, uniformly in both source points; targeted verification
+and its axiom audit pass. What remains is to choose `N` and `ε` at the paper's
+margin scale and transfer this uniform scalar control to a fifth-singular-value
+floor for the actual random compressed-phase point field. This differs from the
 deterministic limiting triple-kernel reference floor just proved. These point
 estimates are distinct from the divided-difference/chord estimates and are
 required before a one-dimensional point-score small-ball net can close shell
@@ -79,7 +91,7 @@ checked result.
 
 ## Canonical module boundaries
 
-The source tree currently has 2,292 Lean modules, far more than the 39 named
+The source tree currently has 2,293 Lean modules, far more than the 39 named
 paper statements. This is a source-organization problem, not evidence of 2,291
 independent mathematical results. The following is the desired paper-facing
 layout: each file owns the theorem(s) named in its first column and their

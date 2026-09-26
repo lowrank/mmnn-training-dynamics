@@ -5,6 +5,7 @@ import MMNNTrain.InitializationKernelAdaptedChordActualScoreTail
 import MMNNTrain.InitializationEnvironmentDependentActualCommonSectionVolumeAtlasSmallBall
 import MMNNTrain.InitializationCompactifiedActualScoreSharedEnergyBand
 import MMNNTrain.InitializationFullEntryCompactifiedExactScoreFiniteNetTail
+import MMNNTrain.InitializationKernelAdaptedChordCubicCalibration
 
 /-!
 # TeX target: `lem: readable shell renewal`
@@ -20,6 +21,211 @@ open Filter MeasureTheory Set
 open scoped ENNReal Real
 
 noncomputable section
+
+set_option maxHeartbeats 1000000 in
+/-- The radius in the canonical weighted small-ball theorem has squared
+size `O(log log n)`.  That factor is absorbed by the strict slack in the
+manuscript's cubic exponent when `δ_exp = 9/10`. -/
+private theorem eventually_shellRenewal_sharpCubicScalar
+    {R D : ℝ} (hD : 0 ≤ D) (target : RealTrigPolynomial)
+    (C : ℝ) (hC : 0 ≤ C) :
+    ∀ᶠ n : ℕ in atTop,
+      C * (fullEntryGaussianTrainableThreshold n (logarithmicHiddenRank R n)
+          (logarithmicTailTolerance n (D + 5)) + target.coefficientSum +
+          frozenResidualNormLogarithmicRadius n (D + 3)) ^ 2 *
+        (6 * logarithmicTailTolerance n (D / 3 + 9 / 20)) ^ 3 ≤
+          logarithmicTailTolerance n D := by
+  let K : ℝ := D / 3 + 9 / 20
+  let A : ℝ := 2 + target.coefficientSum
+  let C₀ : ℝ := C * (216 * (2 * A ^ 2 + 4 * (D + 3) + 4 / 3))
+  have hK : 0 < K := by dsimp [K]; positivity
+  have hA : 0 ≤ A := by dsimp [A]; linarith [target.coefficientSum_nonneg]
+  have hC₀ : 0 ≤ C₀ := by
+    dsimp [C₀]
+    exact mul_nonneg hC (by positivity)
+  have hscale := eventually_const_mul_logarithmicTailTolerance_succ_lt
+    C₀ (D + 1 / 10) hC₀
+  have hB := eventually_fullEntryGaussianTrainableThreshold_logarithmicRank_le_two
+    (R := R) (D := D + 5) (by linarith)
+  have hlog : Tendsto (fun n : ℕ ↦ Real.log (n : ℝ)) atTop atTop :=
+    Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
+  have hloglogpow : ∀ᶠ n : ℕ in atTop,
+      Real.log (Real.log (n : ℝ)) ≤ (Real.log (n : ℝ)) ^ (1 / 4 : ℝ) := by
+    have hsmall :=
+      (isLittleO_log_rpow_atTop (by norm_num : (0 : ℝ) < 1 / 8)).comp_tendsto hlog
+    filter_upwards [hsmall.eventuallyLE,
+      hlog.eventually (eventually_ge_atTop (2 : ℝ))] with n hsmall hlarge
+    have hell : 0 < Real.log (n : ℝ) := by linarith
+    have hll : 0 < Real.log (Real.log (n : ℝ)) := Real.log_pos (by linarith)
+    have hbound : Real.log (Real.log (n : ℝ)) ≤
+        (Real.log (n : ℝ)) ^ (1 / 8 : ℝ) := by
+      simpa only [Function.comp_apply, Real.norm_eq_abs, abs_of_pos hll,
+        abs_of_pos (Real.rpow_pos_of_pos hell _)] using hsmall
+    have hpow : (Real.log (n : ℝ)) ^ (1 / 8 : ℝ) ≤
+        (Real.log (n : ℝ)) ^ (1 / 4 : ℝ) :=
+      Real.rpow_le_rpow_of_exponent_le (by linarith) (by norm_num)
+    exact hbound.trans hpow
+  filter_upwards [hscale, hB, hloglogpow,
+      hlog.eventually (eventually_gt_atTop 1), eventually_gt_atTop (1 : ℕ)]
+    with n hscale hB hloglog hlog hn
+  let ell := Real.log (n : ℝ)
+  let B := fullEntryGaussianTrainableThreshold n (logarithmicHiddenRank R n)
+    (logarithmicTailTolerance n (D + 5))
+  let R := frozenResidualNormLogarithmicRadius n (D + 3)
+  let q := logarithmicTailTolerance n K
+  have hell : 1 ≤ ell := by dsimp [ell]; linarith
+  have hRnonneg : 0 ≤ R := frozenResidualNormLogarithmicRadius_nonneg n (D + 3)
+  have hRsq := frozenResidualNormLogarithmicRadius_sq (by linarith : 0 ≤ D + 3) hlog
+  have hBtwo : B ≤ 2 := by simpa only [B] using hB
+  have hbase : B + target.coefficientSum ≤ A := by
+    dsimp [A, B]
+    linarith [target.coefficientSum_nonneg]
+  have hRbound : R ^ 2 = 2 * ((D + 3) * Real.log (Real.log (n : ℝ)) + 1 / 3) := by
+    simpa only [R] using hRsq
+  have hRadiusSq : (B + target.coefficientSum + R) ^ 2 ≤
+      (2 * A ^ 2 + 4 * (D + 3) + 4 / 3) * ell ^ (1 / 4 : ℝ) := by
+    have hsumSq : (B + target.coefficientSum + R) ^ 2 ≤
+        2 * A ^ 2 + 2 * R ^ 2 := by
+      have hnonneg : 0 ≤ B + target.coefficientSum := by
+        exact add_nonneg (Real.sqrt_nonneg _) target.coefficientSum_nonneg
+      have hle : B + target.coefficientSum ≤ A := by simpa only [A] using hbase
+      nlinarith [sq_nonneg (A - R)]
+    rw [hRbound] at hsumSq
+    have hllbound := hloglog
+    have hfactor : 1 ≤ ell ^ (1 / 4 : ℝ) := Real.one_le_rpow hell (by norm_num)
+    have hterm : Real.log (Real.log (n : ℝ)) ≤ ell ^ (1 / 4 : ℝ) := by linarith
+    dsimp only [ell]
+    have hmul := mul_le_mul_of_nonneg_left hterm
+      (by linarith : 0 ≤ 4 * (D + 3))
+    nlinarith [hfactor, hmul]
+  have hnReal : (1 : ℝ) < (n : ℝ) := by exact_mod_cast hn
+  have hellpos : 0 < ell := by dsimp only [ell]; exact Real.log_pos hnReal
+  have hqexp : q ^ 3 * ell ^ (1 / 4 : ℝ) =
+      logarithmicTailTolerance n (D + 11 / 10) := by
+    dsimp only [q, K, ell, logarithmicTailTolerance]
+    rw [← Real.rpow_natCast, ← Real.rpow_mul hellpos.le,
+      ← Real.rpow_add hellpos]
+    congr 1
+    ring
+  have hcoef : C₀ * q ^ 3 * ell ^ (1 / 4 : ℝ) ≤
+      logarithmicTailTolerance n (D + 1 / 10) := by
+    have hscale' : C₀ * logarithmicTailTolerance n (D + 11 / 10) <
+        logarithmicTailTolerance n (D + 1 / 10) := by
+      simpa only [show D + 1 / 10 + 1 = D + 11 / 10 by ring] using hscale
+    calc
+      C₀ * q ^ 3 * ell ^ (1 / 4 : ℝ) = C₀ * (q ^ 3 * ell ^ (1 / 4 : ℝ)) := by ring
+      _ = C₀ * logarithmicTailTolerance n (D + 11 / 10) := by rw [hqexp]
+      _ ≤ logarithmicTailTolerance n (D + 1 / 10) := hscale'.le
+  have hqmono : logarithmicTailTolerance n (D + 1 / 10) ≤
+      logarithmicTailTolerance n D := by
+    unfold logarithmicTailTolerance
+    exact Real.rpow_le_rpow_of_exponent_le (by linarith : 1 ≤ ell) (by linarith)
+  calc
+    C * (B + target.coefficientSum + R) ^ 2 * (6 * q) ^ 3 ≤
+        C₀ * q ^ 3 * ell ^ (1 / 4 : ℝ) := by
+      dsimp only [C₀]
+      have hprod : 0 ≤ C := hC
+      have hqnonneg : 0 ≤ q := (logarithmicTailTolerance_pos hn K).le
+      have hsq := hRadiusSq
+      have hterm := mul_le_mul_of_nonneg_left hsq (by positivity : 0 ≤ C * (6 * q) ^ 3)
+      nlinarith [sq_nonneg q]
+    _ ≤ logarithmicTailTolerance n (D + 1 / 10) := hcoef
+    _ ≤ logarithmicTailTolerance n D := hqmono
+
+/-- At the manuscript kick scale `4(log n)^(-D/3-9/20)`, the existing
+continuum field theorem gives one global compactified-endpoint small-ball
+event.  The only loss beyond its inverse-log baseline is the explicit cubic
+term, discharged using the `O(log log n)` radius rather than a coarse `O(log n)`
+envelope. -/
+theorem eventually_shellRenewal_manuscriptScaleReferenceFieldTail
+    {R D : ℝ} (hR : 2 ≤ R) (hD : 0 ≤ D) (target : RealTrigPolynomial) :
+    ∀ᶠ n : ℕ in atTop,
+      ∃ M : ℕ,
+        let r := logarithmicHiddenRank R n
+        let u := 4 * logarithmicTailTolerance n (D / 3 + 9 / 20)
+        0 < u ∧
+          (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+            {z | ∃ p : CompactifiedChordEndpoint,
+              ‖frozenReferenceCosineCompactifiedField n r M
+                (nonAmplitudeEnvironmentTuple n r z) target
+                (initializationStandardizedOutputAmplitudeEuclideanVector n r z) p‖ ≤ u} ≤
+            2 * ENNReal.ofReal (logarithmicTailTolerance n D) := by
+  obtain ⟨sigma, hsigma, htail⟩ :=
+    exists_eventually_frozenReferenceCosineCompactifiedField_continuumSmallBall_tail
+      hR (show 0 ≤ D + 2 by linarith) target
+  let C : ℝ := 256 * (3 * (√(2 * Real.pi) * sigma)⁻¹) ^ 5
+  have hC : 0 ≤ C := by dsimp only [C]; positivity
+  have hscalar := eventually_shellRenewal_sharpCubicScalar (R := R) hD target C hC
+  have hqSmall := eventually_logarithmicTailTolerance_lt
+    (show 0 < D / 3 + 9 / 20 by positivity) (by norm_num : (0 : ℝ) < 1 / 12)
+  have hlog : Tendsto (fun n : ℕ ↦ Real.log (n : ℝ)) atTop atTop :=
+    Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
+  filter_upwards [htail, hscalar, hqSmall, hlog.eventually (eventually_gt_atTop 1),
+      eventually_gt_atTop 1] with n htail hscalar hqSmall hlog hn
+  obtain ⟨M, hM⟩ := htail
+  let r := logarithmicHiddenRank R n
+  let B := fullEntryGaussianTrainableThreshold n r
+    (logarithmicTailTolerance n (D + 5))
+  let radius := B + target.coefficientSum +
+    frozenResidualNormLogarithmicRadius n (D + 3)
+  let q := logarithmicTailTolerance n (D / 3 + 9 / 20)
+  let u := 4 * q
+  have hn0 : n ≠ 0 := Nat.ne_of_gt (Nat.zero_lt_of_lt hn)
+  have hB : 0 ≤ B := Real.sqrt_nonneg _
+  have hDsmall : 0 ≤ D + 3 := by linarith
+  have hRad : 0 ≤ radius := by
+    dsimp only [radius, B]
+    exact add_nonneg (add_nonneg (Real.sqrt_nonneg _) target.coefficientSum_nonneg)
+      (frozenResidualNormLogarithmicRadius_nonneg n (D + 3))
+  have hsmall : 3 * u / 2 ≤ radius := by
+    have hres := frozenResidualNormLogarithmicRadius_ge_half hDsmall hlog
+    have hq : q < 1 / 12 := by simpa only [q] using hqSmall
+    dsimp only [u, radius]
+    linarith [target.coefficientSum_nonneg]
+  have hqu : 0 < q := logarithmicTailTolerance_pos hn (D / 3 + 9 / 20)
+  have hfieldRaw := hM u (by dsimp [u]; positivity)
+    (by simpa only [B, radius, show D + 2 + 3 = D + 5 by ring,
+      show D + 2 + 1 = D + 3 by ring] using hsmall)
+  have hfield :
+      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+        {z | ∃ p : CompactifiedChordEndpoint,
+          ‖frozenReferenceCosineCompactifiedField n r M
+            (nonAmplitudeEnvironmentTuple n r z) target
+            (initializationStandardizedOutputAmplitudeEuclideanVector n r z) p‖ ≤ u} ≤
+        ENNReal.ofReal (logarithmicTailTolerance n (D + 2)) +
+          ENNReal.ofReal (C * radius ^ 2 * (3 * u / 2) ^ 3) := by
+    simpa only [C, radius, B, r, show D + 2 + 3 = D + 5 by ring,
+      show D + 2 + 1 = D + 3 by ring] using hfieldRaw
+  have h6q : 6 * q = 3 * u / 2 := by dsimp [u]; ring
+  have hcubic : C * radius ^ 2 * (3 * u / 2) ^ 3 ≤
+      logarithmicTailTolerance n D := by
+    rw [← h6q]
+    simpa only [C, radius, B, q, u] using hscalar
+  have hqBase : logarithmicTailTolerance n (D + 2) ≤
+      logarithmicTailTolerance n D := by
+    unfold logarithmicTailTolerance
+    exact Real.rpow_le_rpow_of_exponent_le
+      (by linarith : 1 ≤ Real.log (n : ℝ)) (by linarith)
+  have hqNonneg : 0 ≤ logarithmicTailTolerance n D :=
+    (logarithmicTailTolerance_pos hn D).le
+  have hfield' :
+      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+        {z | ∃ p : CompactifiedChordEndpoint,
+          ‖frozenReferenceCosineCompactifiedField n r M
+            (nonAmplitudeEnvironmentTuple n r z) target
+            (initializationStandardizedOutputAmplitudeEuclideanVector n r z) p‖ ≤ u} ≤
+        2 * ENNReal.ofReal (logarithmicTailTolerance n D) := by
+    calc
+      _ ≤ ENNReal.ofReal (logarithmicTailTolerance n (D + 2)) +
+          ENNReal.ofReal (C * radius ^ 2 * (3 * u / 2) ^ 3) := hfield
+      _ ≤ ENNReal.ofReal (logarithmicTailTolerance n D) +
+          ENNReal.ofReal (logarithmicTailTolerance n D) := by
+        gcongr
+      _ = 2 * ENNReal.ofReal (logarithmicTailTolerance n D) := by ring
+  refine ⟨M, ?_⟩
+  dsimp only
+  refine ⟨by positivity, ?_⟩
+  simpa only [r, B, radius, u, q] using hfield'
 
 /-- One event schedule carries the cubic-scale reference-field charge and
 the exact-energy compatibility data needed by the shell-renewal proof. -/
