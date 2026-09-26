@@ -54,12 +54,13 @@ conditions remain explicit, as does the shared-event complement charge; the
 full scheduled probability ledger is not yet discharged here.
 For `lem: surrogate five nondegeneracy`, a deterministic reference five-test
 margin is now proved in
-`Paper/SurrogateFiveNondegeneracyPointReference.lean`: compactness gives a
+`Paper/SurrogateFiveNondegeneracy.lean`: compactness gives a
 positive determinant floor for the limiting point chart, the cofinal
 finite-width/rank theorem transfers that floor to the finite reference matrix,
 and a trace bound yields the five-direction eigenvalue floor. The point-kernel
-module also proves the uniform empirical-to-population tail on `[-1,1]²` by a
-Cartesian grid transfer, with explicit charge
+Hoeffding and point-reference arguments are now consolidated in this single
+paper-lemma owner. It proves the uniform empirical-to-population tail on
+`[-1,1]²` by a Cartesian grid transfer, with explicit charge
 `(N+1)^2 * 2 * exp(-(n ε)^2 / (2 Σ σ²))`. For each fixed positive `N` and
 `ε`, the exponential-decay scaffold makes that charge smaller than every
 inverse width power eventually. The new
