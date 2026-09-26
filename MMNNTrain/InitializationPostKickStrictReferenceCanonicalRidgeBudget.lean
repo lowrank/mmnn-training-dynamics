@@ -1,4 +1,6 @@
 import MMNNTrain.InitializationPostKickStrictReferenceRationalFilterEntry
+import MMNNTrain.InitializationPostKickStrictReferenceRidgeTransfer
+import MMNNTrain.InitializationPostKickPopulationGaussianConcreteTargetParametrixCalibration
 import MMNNTrain.InitializationResidualL2AmplitudeEnergyCeiling
 
 /-!
@@ -17,6 +19,158 @@ namespace MMNNTrain
 open MeasureTheory Set
 
 noncomputable section
+
+/-- Scalar upper bound for the target term in the canonical half-ridge
+ledger, obtained from the concrete hard-cutoff parametrix.  `B` is the
+parametrix norm and `E` its reconstruction defect after population and
+strict-reference covariance errors are included. -/
+def initializationPostFirstKickStrictReferenceTargetParametrixRidgeEnergyBound
+    (target : RealTrigPolynomial) (mu B E : ℝ) : ℝ :=
+  2 * mu * (B * target.coefficientSum) * ((1 + E) * target.coefficientSum) +
+    4 * (E * target.coefficientSum) ^ 2
+
+/-- The target component of the literal canonical ledger is controlled by
+the concrete population hard-cutoff parametrix.  The analytic covariance
+comparison, chord lower/upper events, and condition shell are all explicit;
+this estimate does not silently assume a ridge reconstruction budget. -/
+theorem initializationPostFirstKickStrictReference_targetRidgeEnergy_le_targetParametrix
+    {n r M : ℕ} {target : RealTrigPolynomial} {eta tau mu : ℝ} {hmu : 0 < mu}
+    {shell : Set (InitializationCoordinate n r → ℝ)} {dimensionBound covarianceError : ℝ}
+    (condition : InitializationPostFirstKickStrictReferenceCondition
+      target eta M tau mu hmu shell dimensionBound covarianceError)
+    (hn : n ≠ 0) (hr : r ≠ 0) (expansion : ℝ)
+    {lower upper scale cutoff : ℝ}
+    (hlower : 0 < lower) (hupper : 0 ≤ upper) (hscale : 0 < scale)
+    (hcutoff : 0 ≤ cutoff)
+    {z : InitializationCoordinate n r → ℝ} (hz : z ∈ shell)
+    (hzLower : z ∈ initializationPostFirstKickCompactifiedChordUniformEnergyLowerEvent
+      n r target expansion lower)
+    (hzUpper : z ∈ initializationPostFirstKickCompactifiedChordUniformNormUpperEvent
+      n r target expansion upper)
+    (hcenteredEnergy : 0 < target.centeredTargetL2Energy)
+    (populationError : ℝ)
+    (hpopulationError : ‖finiteSourceFeatureCovariance
+        (initializationPostFirstKickOutputFeatureEuclideanSynthesis target eta z) -
+      postKickPopulationGaussianCovarianceOperator hr
+        (initializationPostFirstKickHiddenCurveContinuousMap target expansion z)‖ ≤
+          populationError) :
+    mu * inner ℝ
+        (finiteRankCovarianceResolvent
+          (initializationPostFirstKickStrictReferenceFeatureMapAt condition z)
+          (mu / 2) (by linarith) target.evalL2) target.evalL2 ≤
+      initializationPostFirstKickStrictReferenceTargetParametrixRidgeEnergyBound
+        target mu
+        (target.initializationPostFirstKickTargetHardCutoffParametrixNormConstant
+          hr expansion hlower hupper hscale hcutoff hzLower hzUpper)
+        (target.initializationPostFirstKickTargetHardCutoffDefectConstant
+            hr expansion hlower hupper hscale hcutoff hzLower hzUpper +
+          (populationError + covarianceError) *
+            target.initializationPostFirstKickTargetHardCutoffParametrixNormConstant
+              hr expansion hlower hupper hscale hcutoff hzLower hzUpper) := by
+  let B := target.initializationPostFirstKickTargetHardCutoffParametrixNormConstant
+    hr expansion hlower hupper hscale hcutoff hzLower hzUpper
+  let E := target.initializationPostFirstKickTargetHardCutoffDefectConstant
+      hr expansion hlower hupper hscale hcutoff hzLower hzUpper +
+    (populationError + covarianceError) * B
+  let T := initializationPostFirstKickStrictReferenceFeatureMapAt condition z
+  have hpopErr : 0 ≤ populationError := (norm_nonneg _).trans hpopulationError
+  have hcovErr : 0 ≤ covarianceError := by
+    have h := condition.covarianceApproximation_featureMapAt hn hz
+    exact (norm_nonneg _).trans h
+  have hB : 0 ≤ B := by
+    dsimp only [B,
+      RealTrigPolynomial.initializationPostFirstKickTargetHardCutoffParametrixNormConstant]
+    positivity
+  have hE : 0 ≤ E := by
+    dsimp only [E, B,
+      RealTrigPolynomial.initializationPostFirstKickTargetHardCutoffDefectConstant,
+      RealTrigPolynomial.initializationPostFirstKickTargetHardCutoffParametrixNormConstant]
+    positivity
+  have hcoeff : 0 ≤ target.coefficientSum := target.coefficientSum_nonneg
+  have htargetNorm : ‖target.evalL2‖ ≤ target.coefficientSum :=
+    target.norm_evalL2_le_coefficientSum
+  obtain ⟨h, remainder, hreconstruct, hnorm, hrem⟩ :=
+    condition.targetParametrix_reconstruction hn hr expansion hlower hupper hscale hcutoff
+      hz hzLower hzUpper hcenteredEnergy populationError hpopulationError
+      target.evalL2 target.evalL2_mem_targetL2Subspace
+  have hreconstruct' : target.evalL2 = T (ContinuousLinearMap.adjoint T h) + remainder := by
+    simpa only [T, initializationPostFirstKickStrictReferenceFeatureMapAt,
+      initializationPostFirstKickStrictReferenceCovarianceAt,
+      finiteSourceFeatureCovariance, ContinuousLinearMap.comp_apply] using hreconstruct
+  have hquad := finiteRankCovarianceHalfRidgeResolvent_quadratic_le_of_reconstruction
+    T hmu target.evalL2 h remainder hreconstruct'
+  have hnorm' : ‖h‖ ≤ B * ‖target.evalL2‖ := by
+    simpa only [B] using hnorm
+  have hrem' : ‖remainder‖ ≤ E * ‖target.evalL2‖ := by
+    simpa only [E, B] using hrem
+  have hsum : ‖target.evalL2‖ + ‖remainder‖ ≤
+      (1 + E) * ‖target.evalL2‖ := by
+    calc
+      ‖target.evalL2‖ + ‖remainder‖ ≤
+          ‖target.evalL2‖ + E * ‖target.evalL2‖ :=
+        add_le_add (le_rfl) hrem'
+      _ = (1 + E) * ‖target.evalL2‖ := by ring
+  have hprod : ‖h‖ * (‖target.evalL2‖ + ‖remainder‖) ≤
+      (B * ‖target.evalL2‖) * ((1 + E) * ‖target.evalL2‖) := by
+    calc
+      ‖h‖ * (‖target.evalL2‖ + ‖remainder‖) ≤
+          (B * ‖target.evalL2‖) * (‖target.evalL2‖ + ‖remainder‖) :=
+        mul_le_mul_of_nonneg_right hnorm' (add_nonneg (norm_nonneg _) (norm_nonneg _))
+      _ ≤ (B * ‖target.evalL2‖) * ((1 + E) * ‖target.evalL2‖) :=
+        mul_le_mul_of_nonneg_left hsum (mul_nonneg hB (norm_nonneg _))
+  have hremSq : ‖remainder‖ ^ 2 ≤ (E * ‖target.evalL2‖) ^ 2 :=
+    (sq_le_sq₀ (norm_nonneg _) (mul_nonneg hE (norm_nonneg _))).mpr hrem'
+  have hprodCoeff : (B * ‖target.evalL2‖) * ((1 + E) * ‖target.evalL2‖) ≤
+      (B * target.coefficientSum) * ((1 + E) * target.coefficientSum) := by
+    have hBnorm : B * ‖target.evalL2‖ ≤ B * target.coefficientSum :=
+      mul_le_mul_of_nonneg_left htargetNorm hB
+    have hEnorm : (1 + E) * ‖target.evalL2‖ ≤
+        (1 + E) * target.coefficientSum :=
+      mul_le_mul_of_nonneg_left htargetNorm (by linarith)
+    calc
+      (B * ‖target.evalL2‖) * ((1 + E) * ‖target.evalL2‖) ≤
+          (B * target.coefficientSum) * ((1 + E) * ‖target.evalL2‖) :=
+        mul_le_mul_of_nonneg_right hBnorm (mul_nonneg (by linarith) (norm_nonneg _))
+      _ ≤ (B * target.coefficientSum) * ((1 + E) * target.coefficientSum) :=
+        mul_le_mul_of_nonneg_left hEnorm (mul_nonneg hB hcoeff)
+  have hEcoeff : E * ‖target.evalL2‖ ≤ E * target.coefficientSum :=
+    mul_le_mul_of_nonneg_left htargetNorm hE
+  have hEcoeffSq : (E * ‖target.evalL2‖) ^ 2 ≤
+      (E * target.coefficientSum) ^ 2 :=
+    (sq_le_sq₀ (mul_nonneg hE (norm_nonneg _)) (mul_nonneg hE hcoeff)).mpr hEcoeff
+  have hprodCoeffScaled :
+      2 * mu * (B * ‖target.evalL2‖) * ((1 + E) * ‖target.evalL2‖) ≤
+        2 * mu * (B * target.coefficientSum) * ((1 + E) * target.coefficientSum) := by
+    calc
+      2 * mu * (B * ‖target.evalL2‖) * ((1 + E) * ‖target.evalL2‖) =
+          (2 * mu) * ((B * ‖target.evalL2‖) * ((1 + E) * ‖target.evalL2‖)) := by ring
+      _ ≤ (2 * mu) * ((B * target.coefficientSum) *
+          ((1 + E) * target.coefficientSum)) :=
+        mul_le_mul_of_nonneg_left hprodCoeff (by positivity)
+      _ = 2 * mu * (B * target.coefficientSum) *
+          ((1 + E) * target.coefficientSum) := by ring
+  calc
+    mu * inner ℝ (finiteRankCovarianceResolvent T (mu / 2) (by linarith) target.evalL2)
+        target.evalL2 ≤
+      2 * mu * ‖h‖ * (‖target.evalL2‖ + ‖remainder‖) + 4 * ‖remainder‖ ^ 2 := hquad
+    _ ≤ 2 * mu * (B * ‖target.evalL2‖) * ((1 + E) * ‖target.evalL2‖) +
+        4 * (E * ‖target.evalL2‖) ^ 2 := by
+      apply add_le_add
+      · calc
+          2 * mu * ‖h‖ * (‖target.evalL2‖ + ‖remainder‖) =
+              (2 * mu) * (‖h‖ * (‖target.evalL2‖ + ‖remainder‖)) := by ring
+          _ ≤ (2 * mu) * ((B * ‖target.evalL2‖) *
+              ((1 + E) * ‖target.evalL2‖)) :=
+            mul_le_mul_of_nonneg_left hprod (by positivity)
+          _ = 2 * mu * (B * ‖target.evalL2‖) *
+              ((1 + E) * ‖target.evalL2‖) := by ring
+      · exact mul_le_mul_of_nonneg_left hremSq (by norm_num)
+    _ ≤ initializationPostFirstKickStrictReferenceTargetParametrixRidgeEnergyBound
+        target mu B E := by
+      unfold initializationPostFirstKickStrictReferenceTargetParametrixRidgeEnergyBound
+      exact add_le_add
+        hprodCoeffScaled
+        (mul_le_mul_of_nonneg_left hEcoeffSq (by norm_num))
 
 /-- The canonical strict-reference parametrix coefficient is the half-ridge
 resolvent of the literal post-kick residual. -/
