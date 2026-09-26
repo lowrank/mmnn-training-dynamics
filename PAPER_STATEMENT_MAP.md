@@ -75,6 +75,15 @@ estimates are distinct from the divided-difference/chord estimates and are
 required before a one-dimensional point-score small-ball net can close shell
 renewal.
 
+The same canonical owner now contains the finite-fibre Gaussian step
+`exists_measure_map_frozenHiddenTaylorConditionalReferenceCosineEnergy_le_of_kernelAdapted_det_pos`.
+Given a positive adapted five-row Gram determinant at one frozen environment
+and section, it derives a genuine positive fifth singular value and the
+corresponding fifth-power small-ball bound for the reference-cosine energy.
+This is the fixed-fibre exposed-Gaussian-directions step only: the random
+determinant event still needs to be charged, and the estimate is not uniform
+over the two-dimensional chart or the adaptive curve class.
+
 The auxiliary library statements are `lem: response transport`,
 `lem: operator facts`, `lem: gaussian quadratic concentration`,
 `lem: uniform gaussian small ball`, `lem: Phi_r`, `lem: Bern`,

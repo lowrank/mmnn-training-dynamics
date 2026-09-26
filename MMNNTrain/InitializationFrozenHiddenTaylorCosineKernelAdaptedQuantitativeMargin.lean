@@ -1,6 +1,6 @@
 import MMNNTrain.FiniteFiveGramEigenvalueLowerBound
 import MMNNTrain.FiniteRankCodomainGramIntertwining
-import MMNNTrain.InitializationFrozenHiddenTaylorConditionalCosineKernelAdaptedSmallBall
+import MMNNTrain.Paper.SurrogateFiveNondegeneracy
 
 /-!
 The quantitative determinant-to-singular-value bridge for the exact
