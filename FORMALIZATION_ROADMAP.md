@@ -142,6 +142,43 @@ is far above that target; reducing its module count is a separate,
 dependency-audited consolidation task, not something to do by blind file
 moves.
 
+### Paper-result ownership audit (2026-09-26)
+
+The source-to-proof audit found 2,290 Lean source files and 4,753 internal
+import edges. `MMNNTrain.lean` directly imports 261 project modules. The
+headline proof is therefore not best managed by extending the file count with
+another chain of technical fragments. The intended next step for each gap is
+to finish the existing named result module, or add one paper-facing assembly
+module that composes already-proved scaffolds. A module is justified only by
+its own TeX result or a genuinely reusable interface.
+
+A separate import-closure check finds that 1,191 of the 2,290 current source
+modules are reachable from `MMNNTrain.lean`; 1,099 are not. Of those outside
+the umbrella's proof path, 1,042 are tracked files and 57 are current
+untracked work. This is evidence for a substantial stale/parallel-route audit,
+not a deletion rule by itself: a zero-importer file may still own a TeX result
+or be an in-progress proof. Preserve such a result only if the selected proof
+route needs it, and otherwise remove it after checking importers and active
+worktree ownership.
+
+| TeX result | Current Lean owner | Ownership decision / remaining obligation |
+| --- | --- | --- |
+| `lem: readable shell renewal` (`MMNN_GD.tex:2635`) | Components: `InitializationPostKickPointScoreSeparation.lean`, `InitializationPostKickMixedCurveRenewalDecay.lean`, `InitializationPointScoreFiniteGridLowerCertificate.lean`; the disk/chord handoff is in `InitializationInitialHiddenDiskUniformShell.lean` | No paper-facing assembly theorem yet. The result module must compose score/separation, renewal, the finite-grid event, derivative/covariance bounds, and their common selected schedule and probability ledger. The checked disk/score complement theorem is one component, not the whole lemma. |
+| `lem: readable target parametrix` (`MMNN_GD.tex:985`) | `InitializationPostKickPopulationGaussianConcreteL2Defect.lean` | The concrete normalized-source defect theorem is proved. Several local-hard-cutoff and interior-to-`L²` files are single-consumer steps in this same result chain; consolidate only after preserving declarations and checking importers. |
+| `prop: entry package` (`MMNN_GD.tex:4435`) | Components: `InitializationPostKickSharpEntryEnergyAssembly.lean`, `InitializationPostKickFullActualLowFilterEntryBudget.lean`; conditional wiring: `InitializedEntryTailMainTheorem.lean` | No paper-facing package assembly yet. Combine energy, low-filter, and joint probability under one parameter ledger; do not treat the strict-reference ridge budget or final scalar correction as proved inputs. |
+| `prop: regularity ball` (`MMNN_GD.tex:4889`) | Canonical result: `Paper/RegularityBall.lean`; event: `InitializationPostKickCombinedFieldGoodEvent.lean` | The ballwise theorem and event charge are proved conditionally. The selected schedule still must establish the displayed caps and stability/movement inequalities and combine their probability charges. |
+| `lem: decay` (`MMNN_GD.tex:757`) | Reusable descent interfaces: `Trajectory.lean`, `Descent.lean`; candidate-line specialization: `PopulationLossTrainableBallStoppedCandidateTaylor.lean` | Keep the scalar trajectory/descent facts as scaffolds. The actual initialized run still needs the regularity, stability, and PL hypotheses derived at every step before this result closes. |
+| `lem: decay ii` (`MMNN_GD.tex:1704`) | Components: `ScheduledFixedFilterTrackedCapsDescentPrefix.lean`, `PositiveRidgeActualMovingPL.lean`, and `InitializationPostEntryTailConditions.lean` | The fixed-filter recurrence and pointwise PL transfer exist separately. A paper-facing result must compose the displayed residual budget, kernel drift, and Taylor charge for the actual run; the initial low-filter and uniform schedule bounds must be supplied by the preceding entry/spatial results. |
+| `lem: decay iii` (`MMNN_GD.tex:1772`) | Closest components: `ScheduledFixedFilterSpatialLocalHorizon.lean`, `StoppedCandidateRegion.lean`, and `PopulationLossTrainableBallStoppedCandidateTaylor.lean` | No exact owner yet. The remaining result is the joint radius/loss bootstrap on `U_*`, including the candidate-step margin; the existing first-exit theorem assumes regularity on a full ball, which is stronger than the TeX hypothesis and cannot silently substitute for it. |
+| `thm: main` (`MMNN_GD.tex:597`) | Generic certificate: `MainTheorem.lean`; conditional actual-run wiring: `InitializedMainTheorem.lean`, `InitializedEntryTailMainTheorem.lean` | The determinant event is not the unconditional theorem. Replace the entry and stopped-tail certificate premises with the paper-result assemblies above, and prove the logarithmic horizon bound. |
+
+This map is the ownership contract for new work. In particular, do not add a
+file for a tactic-sized inequality when it belongs inside one of these result
+modules, and do not count a conditional wiring theorem as completion of its
+TeX result. The small audited consolidation candidates reduce the source count
+by only eight, so a route to the under-200 target requires a broader importer
+and proof-route audit before any legacy files are removed.
+
 ## Current economical target-reference subpath
 
 For a nonconstant target, reference positivity now follows a raw two-row
@@ -18057,3 +18094,592 @@ eventual theorem.  Moreover, the existing first-kick curvature condition has
 now been proved to fail whenever the expansion exceeds `1/4`.  Item 4 must
 therefore use a direct exact-first-update energy cap; extending the coarse
 first-step descent estimate cannot close the manuscript schedule.
+
+### Refined direct-energy, sharp Gaussian, and mixed-renewal checkpoint (2026-09-23)
+
+The refined order-two physical shell now has a literal scheduled tail and is
+intersected with the analytic core.  On this sound intersection the exact
+first-update energy estimate replaces the impossible coarse first-kick
+curvature condition, and a stopped-region certificate is constructed
+internally.  The corresponding headline has no external certificate or
+good-event equality premise and charges the refined-shell failure once.
+
+For the initialized output field, the localized conditional Gaussian
+calculation now uses the eighth-domain determinant estimate.  The canonical
+choice `mu = sqrt covarianceBound`, reference radius `2/3`, and
+`covarianceBound <= 1/64` yields the explicit charge
+`exp (-1 / (200 * sqrt covarianceBound))`.  This calculation is composed with
+the refined direct headline, so only the environment-shell, strict-high, and
+empirical comparison tails remain visible.
+
+The population Gaussian covariance has a proved symmetric Schur estimate
+with row mass `(1/4) * sqrt (pi / (lower / (6*r)))`, and comparison with the
+frozen finite-source covariance adds exactly the empirical operator error.
+The mixed old/new curve net has the corrected source mesh `n^25 - 1`, renewal
+accuracy `n^(-2/5)`, failure `exp (-n^(1/5)/4)`, common quantile and curve-radius
+bounds, and the eventual degree inequality `2^(d+1) <= n`.
+
+Next, in dependency order:
+
+1. finish the remaining polynomial mixed-net interpolation inequality;
+2. choose the chord scale and empirical comparison share so the localized
+   covariance norm is at most `1/64`;
+3. discharge the refined defect, transport, PL-strength, width, and selected
+   stopped-radius scalar inequalities;
+4. use the manuscript regularity-ball Hessian estimate in place of the
+   over-coarse full-entry post-entry curvature bound; and
+5. total all inverse-log charges and instantiate the literal finite-width
+   theorem at the selected logarithmic rank, step, target, and horizon.
+
+The modules in this checkpoint have targeted Lean 4.34.0-rc2 builds and no
+`sorry` or `admit`.  They do not yet establish the unconditional main theorem.
+
+The post-entry curvature route has now been replaced at the certificate
+level.  The exact candidate-line Taylor theorem turns a directional
+second-variation estimate into half descent, under only
+`2 * etaInfinity * lossCurvature <= 1`.  A refined direct headline consumes
+this condition and no longer mentions the coarse full-entry curvature
+constant.  The remaining dynamics proof is therefore exactly the manuscript
+regularity-ball bound on the loss second variation.
+
+For the sharp initialized field, two localization adapters reuse the stronger
+global strict-high and actual/reference comparison-error bounds.  Their
+charges are now reduced to the existing full-entry, source-Hilbert, and
+strict-complement source tails.  This avoids duplicating any conditional or
+fixed-test concentration argument.
+
+### Projected lower chord enters the localized covariance ledger (2026-09-23)
+
+The strict-projection lower shell now composes with the projection-safe
+analytic curve-net event.  The combined initialization event has a proved
+complement bound charging full-entry once, plus the analytic-net failure, the
+exact-score failure restricted to full entry, and the strict-high and strict-
+complement source tails.  Its membership yields a lower compactified-chord
+bound for the frozen strict-high sample and places the exposed pair in the
+localized covariance shell.
+
+On that shell, the existing symmetric Gaussian Schur estimate and empirical
+operator comparison now give the actual-reference covariance cap `1/64` from
+the explicit hypotheses `lower ≥ 6144 π r` and empirical error `≤ 1/128`.
+This new integration module passes its targeted Lean 4.34.0-rc2 build and its
+11 declarations passed the standard-axiom audit.
+
+The companion measurability module now proves that the lower-chord
+environment/high shell is closed and Borel, and that the localized covariance
+shell and its initialization preimage are measurable.  Both shell modules
+pass targeted Lean 4.34.0-rc2 builds.  This remains a conditional shell
+closure: the selected schedule must still provide the score/net/source
+charges and all displayed radius/margin inequalities.  The remaining endgame
+is to discharge those scalar and inverse-log budgets, finish residual
+transport and PL strength, instantiate the regularity-ball candidate
+conditions, and assemble the unconditional finite-width theorem.
+
+### Mixed-net diagonal and covariance-error calibration (2026-09-23)
+
+`InitializationPostKickMixedNetDiagonalSchedule.lean` proves that every
+single-curve Taylor-grid covariance test is a diagonal test in the existing
+mixed old/new net. At logarithmic rank, its failure is bounded by
+`exp (-n^(1/5)/4)` for the selected `n^25 - 1` source mesh. The same module
+compares the single-curve operator error with the mixed passoff and proves
+that this error is eventually at most `1/128` with the shared Gaussian
+quantiles, Taylor degree `41 + Dnet`, grid parameter `40`, and canonical
+step. A joint theorem packages both conclusions on precisely that schedule.
+
+The named module builds under Lean 4.34.0-rc2, and all five declarations
+pass the standard-axiom audit. This discharges the analytic-net failure and
+operator-error terms needed by the localized covariance shell. The lower
+chord scale `6144 π r`, the exact-score and source-tail charges, residual
+transport and PL strength, the regularity-ball Hessian estimate, and the
+final inverse-log probability assembly remain open.
+
+### Initial hidden disk-shell correction (2026-09-23)
+
+The coordinatewise full-entry cap `n * H` in the older lower-chord shell is
+incompatible with a polylogarithmic kick expansion. The new
+`InitializationInitialHiddenDiskUniformShell.lean` uses the already proved
+complex-disk good event and Cauchy's estimate to replace it by a uniform
+initial chord envelope `C`, including the derivative at diagonal chords.
+`InitializationInitialHiddenDiskStrictProjection.lean` transports this bound
+to the strict frozen-high sample through the existing chord-distance theorem.
+Both targets build; all eight declarations pass the standard-axiom audit.
+
+The calibrated disk-event thresholds now give a public measurable-set
+certificate and an `ENNReal` complement charge `≤ δ`. The strict-projection
+event ledger intersects the disk shell and adds this single charge to the
+existing entry, grid-score, and source-tail charges. These modules have
+targeted builds and standard-axiom audits. The projected scalar margin is
+now reduced to the additive inequality
+`sqrt(r) * C + sqrt(6144 π r) + chordError <=
+sqrt(r) * |expansion| * scoreRadius`.
+
+The next quantitative step is to instantiate and prove this displayed
+inequality on the logarithmic schedule. Do not reuse the obsolete `n * H`
+score margin as a surrogate for this calibration.
+
+`InitializationInitialHiddenDiskScoreExponentSlack.lean` proves the exponent
+half of that task: for `D ≥ 1`, kick times score dominates every fixed
+multiple of `(log n)^2` eventually. It builds and passes the standard-axiom
+audit. Next prove that the explicit disk envelope at radius `2` and disk
+lattice size `N = n` is `O((log n)^2)` at logarithmic rank and inverse-log
+disk failure budget. Then bound the normalized projection chord error and
+combine these two estimates with the compiled exponent surplus.
+
+The disk-envelope estimate has now been proved at the stronger scale
+`O(log n)`: radius `2`, lattice size `n`, logarithmic rank, and inverse-log
+disk failure budget. Composing it with the exponent surplus yields the
+unprojected threshold `6144 π r` from the literal exact-score chord margin.
+The dependency chain of five modules has a targeted build and standard-axiom
+audit. The next genuine scalar task is to bound the strict-high projection
+chord error on the same schedule and insert it into the already compiled
+additive projected-margin lemma. The disk-event budget side conditions and
+full probability ledger must then be instantiated simultaneously.
+
+### Candidate-line Gaussian-field Hessian bridge (2026-09-23)
+
+`PopulationLossTrainableBallGaussianFieldBridge.lean` proves a deterministic
+candidate-line Hessian estimate from phase second/fourth-moment bounds, an
+output-amplitude displacement cap, and a bound on the initialized matrix
+field quadratic form. Its coefficient is
+`2 * sqrt(beta) + (n + 1) * matrixCap + radius * sqrt(gamma)`, multiplying
+the squared trainable-direction norm. This is verified by a targeted Lean
+4.34.0-rc2 file check. The stochastic hypotheses have not yet been derived
+uniformly on the actual candidate ball; exact-score event calibration and the
+stopped-dynamics/probability assembly remain the next endgame obligations.
+
+### Exact-score decomposition and scheduled projected chord (2026-09-23)
+
+`InitializationInitialHiddenDiskStrictProjectionScheduleBridge.lean` now
+instantiates the strict-high projection chord-error bound on the shared
+Gaussian/disk schedule. It supplies the canonical projected lower-chord event
+from the existing joint good event, closing the projection-error inequality
+that remained after the disk envelope and exponent-slack estimates. Its named
+target builds and its new theorem uses only standard axioms.
+
+`InitializationActualScoreGaussianPolynomialBridge.lean` proves the literal
+fixed-environment identity for each hidden-space projection: the exact score
+is a Gaussian linear part plus a centered Hermitian quadratic form in the
+standardized amplitudes. It also proves that the linear part has variance one
+third of the squared coefficient-vector norm. The named target builds, and the
+decomposition and variance theorems pass the standard-axiom audit.
+
+This is an algebraic bridge, not yet an unconditional score tail. The current
+full-entry event gives projected matrix entries bounded by
+`W * ‖w‖₁ / n`, hence signed-eigenvalue square mass at most
+`W² * ‖w‖₁²`. On the shared full-entry quantile, the unit-vector bound is only
+`2 q / 3`, with `q` of logarithmic order; it does not supply the decaying
+spectral budget needed by the inverse-log score charge. The attempted
+`InitializationActualScoreQuadraticSpectralSchedule.lean` is not yet verified
+and currently fails its targeted build. A sharper projected-row/Frobenius
+estimate that controls direction dependence, or an alternate exact-score
+tail route, remains necessary. The inverse-log event ledger, residual/PL
+transport, candidate-ball stochastic regularity, and final stopped-dynamics
+assembly remain open; no unconditional main theorem is claimed.
+
+### Fixed-direction projected-row transfer (2026-09-23)
+
+`InitializationActualScoreProjectedRowTransfer.lean` identifies the
+compactified projected-row coefficient matrix with the coefficient matrix
+appearing in `InitializationActualScoreGaussianPolynomialBridge.lean`. It
+therefore transfers the sharper fixed-direction signed-eigenvalue bound
+`(2/(3r)) * log(2n/delta)` to the exact-score Hermitian matrix. The named Lake
+target builds under Lean 4.34.0-rc2; all three declarations in the transfer
+module pass the standard-axiom audit.
+
+The probability event still applies to a fixed deterministic direction only;
+it does not cover a direction chosen adaptively from the same outer weights.
+The next probabilistic milestone is a uniform Gram/Frobenius upper-tail bound
+that pays for this adaptivity while retaining useful `1/r` scaling, or a
+different exact-score small-ball route. Residual/PL transport, stochastic
+candidate-ball regularity, the complete inverse-log probability ledger, and
+stopped-dynamics assembly remain outstanding.
+
+### Exact-score reduction to uniform projected-row energy (2026-09-23)
+
+The new `InitializationActualScoreProjectedEnergyReduction.lean` closes the
+deterministic reduction from the exact compactified-score quadratic matrix to
+the empirical energy of the projected outer-weight rows:
+`sum_k lambda_k^2 <= (1/n) * sum_l (sum_i w_i W_li)^2`. This bound is
+pathwise and needs no independence between the compactified kernel and the
+outer weights. Its named Lean 4.34.0-rc2 target passes; all three public
+declarations have only standard axioms.
+
+This isolates the next probabilistic target. A uniform unit-direction bound
+of order `n/r` for the projected-row energy gives the `1/r` spectral budget
+needed by the signed quadratic Chernoff estimate. The drafted all-row-energy
+fallback is too weak because it loses that rank factor. The active route is a
+fixed-direction chi-square tail plus an explicit finite sphere net with
+controlled entropy. The adaptive linear-score margin and inverse-log score
+charge, residual/PL transport, candidate-ball stochastic regularity, and
+stopped-dynamics theorem are not yet discharged.
+
+### Adaptive-uniform exact-score quadratic budget (2026-09-23)
+
+The fixed-direction projected-row law and chi-square Chernoff estimate are
+now combined with an explicit finite sphere net. The grid has at most
+`(8r + 1)^r` points and squared covering radius `1/(4r)`. The scheduled
+theorem `initializationOuterWeightUniformProjectedEnergySharp_badEvent_measureReal_le_scheduled`
+therefore controls projected-row energy simultaneously for every unit
+direction. Together with the pathwise exact-score reduction, this bounds the
+signed-eigenvalue square mass of the exact-score Hermitian quadratic part by
+`1/n` times the uniform projected energy, even when the direction is chosen
+from the same sample. The chi-square, net, and uniform-energy modules all pass
+their named Lean 4.34.0-rc2 targets.
+
+Separately, the CI-reported unknown identifier in
+`InitializationFiniteGaussianSynthesisNormTail.lean` is no longer present in
+the current worktree; that named target now builds locally through the
+existing finite-source resolvent-energy result. This does not establish that
+the current unpublished worktree passes hosted CI. The next score-side gap is
+the adaptive five-direction Gaussian-linear covariance margin and its
+small-ball/inverse-log charge. Candidate-ball stochastic regularity,
+residual/PL transfer, and the stopped-dynamics probability/horizon assembly
+remain distinct endgame obligations; the unconditional main theorem is still
+open.
+
+### Exact-score five-projection small-ball bridge (2026-09-23)
+
+`InitializationExactScoreFiveProjectionQuadraticSmallBall.lean` now combines
+the fixed-environment Gaussian-polynomial identity with the existing shifted
+five-dimensional Gaussian small-ball theorem and signed Hermitian Chernoff
+tails. Given a fifth singular-value margin for the linear Gaussian map, a
+uniform signed-eigenvalue square-mass cap for each of five projections, and
+the corresponding half-domain conditions, it bounds the literal score's
+small-ball probability by an explicit Gaussian-volume term plus five
+quadratic-tail terms. The proof uses only a union bound, so it does not
+require the Gaussian and quadratic pieces to be independent. Its named target
+passes under Lean 4.34.0-rc2 (4016 jobs replayed); the theorem's axiom audit
+reports only the standard axioms.
+
+The next steps are to instantiate the adaptive linear covariance margin for
+the five environment-selected directions, use the uniform projected-row
+energy event to discharge all five quadratic spectral budgets and
+half-domain conditions on the same event, and calibrate the small-ball bound
+to the inverse-log schedule. It must then be joined to the candidate-ball,
+residual/PL, and stopped-horizon ledgers. This closes only the
+probability-combination bridge; the unconditional main theorem remains open.
+
+### Adaptive compactified covariance and exact-score spectral event (2026-09-23)
+
+The new module
+`InitializationAdaptiveCompactifiedCandidateCovarianceSpectralTail.lean`
+combines the continuum compactified-energy tail, the finite measurable
+normal-volume partition, and the simultaneous projected-row energy event.
+On the full-entry event and outside the two named bad events, a selected
+normal stratum gives a determinant lower bound for every compactified
+candidate endpoint, assuming `2 * (M + 3) < r`; the same event controls the
+exact-score quadratic spectral mass uniformly over all unit directions. Its
+named Lean 4.34.0-rc2 target passes and its theorem uses only standard axioms.
+
+This result advances two parallel pieces of the five-score ledger but does not
+yet give the fifth singular-value margin for the exact-score Gaussian-linear
+map. `InitializationAdaptiveCovarianceRankWidthBridge.lean` proves the exact
+equivalence of `2 * (M + 3) < r` with `2 * (M + 3) < (log n)^R` and derives the
+determinant floor under that condition. At the time of this entry, the tail
+schedule did not bound its selected `M` by `r`; the final roadmap entry below
+records the subsequent rank-bounded selector and its propagation. The next
+independent comparison is still the candidate covariance matrix versus the
+exact-score linear-map covariance; only a proved identity or quantitative
+comparison can feed the five-projection small-ball theorem and inverse-log
+charge.
+
+The finite-horizon manuscript-budget candidate-ball bridge and matching
+finite-horizon grid-envelope consumer now pass named targets and standard-axiom
+audits. They cover `t < N`, under explicit entry-loss, energy-budget,
+width-calibration, time-uniform curvature/stability, positive-grid-step, and
+grid-reach hypotheses. The previous all-times grid-envelope theorem still
+requires all-times containment. Discharging stochastic regularity, the
+finite-horizon hypotheses from one shared initialization event, residual/PL
+transport, and final stopped-dynamics assembly remains necessary; the headline
+theorem remains unproved.
+
+### Shared score ledger, exact Gaussian covariance, and ball regularity (2026-09-23)
+
+Three local bridges now pass named Lean 4.34.0-rc2 builds with standard-axiom
+audits:
+
+1. `InitializationAdaptiveCompactifiedCandidateScoreGoodEvent.lean` combines
+   the full-entry, compactified-energy, and adaptive projected-row events. One
+   good sample supplies both candidate covariance control (conditional on the
+   rank-width premise) and the exact-score quadratic spectral budget.
+2. `InitializationExactScoreLinearCovarianceMatrixIdentity.lean` identifies
+   the actual linear-score covariance as one third of the amplitude-covector
+   Gram matrix and proves PSD. This is not the covariance in the candidate
+   determinant theorem, so it does not furnish the needed fifth singular value.
+3. `PopulationLossTrainableBallGaussianFieldStability.lean` converts explicit
+   uniform phase/matrix-field and center/row caps into ballwise regularity and
+   loss-curvature control. Its separate scalar step-size margin remains an
+   assumption.
+
+The next score milestone is a quantitative lower comparison for the exact-score
+covariance (or a direct fifth-singular-value argument), followed by calibration
+of the existing five-projection small-ball theorem to the inverse-log schedule.
+In parallel, derive the finite-horizon stochastic caps and scalar stability
+margin from a shared initialization event. Then close residual/PL transport
+and join the stopped-dynamics/horizon and probability ledgers. These are still
+the outstanding theorem-level gaps; no unconditional main theorem follows from
+the newly verified bridge modules alone.
+
+### Rank-bounded degree for the adapted determinant schedule (2026-09-23)
+
+The determinant-tail degree is no longer selected only by an abstract
+convergence witness. `InitializationKernelAdaptedChordGridRankBoundedDegree.lean`
+uses `M = floor(r / 4)`: the rank lower bound makes its Taylor error
+exponentially small in `r`, while the same explicit choice satisfies
+`2 * (M + 3) < r` for all sufficiently large logarithmic ranks. It also
+preserves the explicit scalar budget used by the adapted-grid tail. Thus the
+rank-width premise is discharged inside this scheduled determinant route, and
+its two edited targets pass a targeted Lean 4.34.0-rc2 build. The witness is
+now carried through stronger companion results for the scheduled
+good-environment event, shared reference-field tail, and unconditional
+exact-energy tail. A companion adaptive-covariance theorem exports the width
+bound and unconditional candidate-determinant conclusion, and the common
+initialization good-event theorem consumes it. Existing conditional theorem
+signatures remain available. The edited chain passes a targeted Lean
+4.34.0-rc2 build. The new adaptive-covariance and good-event companion
+declarations report only standard axioms.
+
+This does not close the separate comparison from candidate covariance to the
+exact-score Gaussian-linear covariance. The fifth singular-value margin and
+inverse-log small-ball charge, shared candidate-ball stochastic caps,
+residual/PL transport, and stopped-dynamics assembly remain the main theorem
+gaps. The project-level progress estimate remains a coarse logical-closure
+estimate, not a probability that the headline theorem is complete.
+
+### Uniform energy tail to literal-score small ball (2026-09-23)
+
+`InitializationKernelAdaptedChordActualScoreTail.lean` joins the new
+width-bounded, endpoint-uniform energy tail to the already proved
+normal-volume atlas and actual-score Taylor comparison. The fixed-width
+theorem charges the uniform lower tail, a scalar upper tail, the factorial
+good-event failure, and one weighted Gaussian atlas term. The scheduled
+theorem substitutes the unconditional inverse-log lower tail and the
+existing explicit upper-tail estimate, using one degree for every endpoint.
+The named target builds under Lean 4.34.0-rc2 and both declarations have only
+standard axioms.
+
+This gives an economical alternative to comparing the candidate covariance
+with the exact-score amplitude covariance: the conditional outer-weight
+Gaussian law already supplies the required five-dimensional small ball for
+the Taylor candidate, and the deterministic comparison transfers it to the
+literal score. The next score milestone is scalar calibration of the
+positive atlas margin, Taylor comparison error, upper-tail radius, and
+inverse-log probability budget, followed by the continuum endpoint net.
+Candidate-ball stochastic regularity, residual/PL transport, and the final
+stopped-dynamics ledger remain open.
+
+The existing canonical-sigma lemma now supplies an explicit positive atlas
+scale for the continuum floor `u²/6` whenever `u`, the hidden rank, and the
+upper-energy ceiling are positive. This is checked in
+`InitializationKernelAdaptedChordActualScoreTail.lean` with only standard
+axioms. The companion eventual theorem proves positivity of `u` and the rank
+at the actual logarithmic schedule, uniformly for every positive ceiling.
+It removes the existence question for `sigma`; the substantive open
+inequality is whether the resulting Gaussian small-ball factor, together with
+the Taylor and upper-tail charges, meets the inverse-log endpoint-net budget.
+The existing shared-quantile small-ball lemma also applies to this atlas:
+`compactifiedChordActualScore_atlasCharge_toReal_le_q_div_eight` pays the entire
+fifth-power Gaussian term by `q/8` once
+`sqrt 5 * (scoreRadius + TaylorEnvelope)` is below the shared residual-floor
+quantile. Thus the next quantitative proof should focus on that single radius
+comparison and the separate upper-tail/factorial failure charges.
+The rank-bounded determinant proof actually selects `M = r / 4`. A new
+public quarter-rank power estimate and the score-envelope lemmas show that,
+when this degree lower bound is available, the literal Taylor comparison
+error is bounded by an explicit scalar prefactor times `exp(-r/16)`.
+Both edited Lean targets pass named builds with only standard axioms. The
+unconditional energy-tail theorem currently exports an existential `M` and
+the rank-width inequality but not `r / 4 ≤ M`; the immediate integration task
+is to carry that witness provenance through the scheduled-grid,
+good-environment, shared-reference, and energy-tail adapters. Until then the
+new exponential score-error bound cannot be applied to the selected energy
+tail witness.
+
+The quarter-rank provenance is now exported through the adapted determinant
+budget, scheduled grid tail, good-environment tail, shared-reference tail,
+and unconditional continuum energy tail. Each has a stronger companion
+theorem asserting `M = logarithmicHiddenRank R n / 4`; the original theorem
+statements remain available as corollaries. Their edited named targets build
+under Lean 4.34.0-rc2, and the companion declarations report only standard
+axioms. The next integration step is to carry this stronger energy witness
+into the literal-score tail and then calibrate the score radius against the
+atlas sigma and upper-energy ceiling. The endpoint-net probability budget
+remains open.
+
+The same quarter-rank witness now reaches the literal-score tail via
+`exists_eventually_compactifiedChordActualScore_tail_quarterRank`; the old
+width-only score theorem is retained as a corollary. An explicit polynomial
+bound also reduces the Taylor score error to
+`16 * n^9 * exp(-r/16)` whenever the shared entry caps and target envelope
+are at most `n` and the phase tail is at most one. The edited score target
+passes its named build with standard axioms. The remaining scalar task is to
+prove those cap/phase premises eventually for the selected shared Gaussian
+quantiles, then compare the resulting inverse-log error and chosen score
+radius to the atlas shared quantile. The upper-tail and final endpoint-net
+charges still need calibration.
+
+The cap and phase premises are now closed at the selected schedule. The
+verified theorem
+`eventually_fullEntryHiddenTaylorScoreComparisonEnvelope_quarterRank_lt_tolerance`
+uses the shared Gaussian entry quantiles and `M = r / 4` to put the literal
+Taylor score-comparison error below any fixed inverse-logarithmic tolerance.
+Its proof first bounds the phase tail by `4 * n^4 * exp(-r/16)`, establishes
+that it is eventually at most one, and then applies the existing
+`16 * n^9 * exp(-r/16)` score bound. The edited target builds under Lean
+4.34.0-rc2 and the new declarations use only standard axioms. The next score
+gap is the quantitative fit of the chosen score radius plus that Taylor error
+inside the positive atlas shared quantile. The upper-tail and endpoint-net
+budget charges and the stopped-dynamics closure are still open.
+
+The literal-score atlas now also has an explicit rational scale
+`compactifiedChordActualScorePolynomialSigma r u E = u^5 / (10^6 r E^2)`.
+The proved calibration shows that this positive scale satisfies the exact
+common-energy sigma-square cap whenever `r ≥ 1`, `u > 0`, and `E > 0`; a
+companion theorem instantiates it eventually at the manuscript logarithmic
+rank and energy floor. Unlike the earlier canonical scale, this one does not
+take a minimum with an unneeded determinant cap. Its shared Gaussian
+quantile is exactly `q sqrt(2π) u^5 / (32·10^6 r E^2)`. Thus the remaining
+score-radius fit is now a concrete comparison of the exponentially small
+Taylor error and chosen radius with this rational inverse-log quantity. The
+edited Lean target passes its named build with standard axioms; the fit
+itself and the upper-tail/endpoint-net charges remain open.
+
+The scheduled energy-floor parameter now has a verified quantitative lower
+bound. Reusing the existing full-entry residual-radius logarithmic envelope,
+`eventually_compactifiedChordActualScore_energyFloorParameter_lower` proves
+`u ≥ (log n)^(-(D+3)) / (8(7 + target.coefficientSum + D))` eventually. The
+new tolerance-product identity combines the fifth power of this lower bound
+with an atlas probability budget into one inverse-log exponent. Both results
+pass the edited target build with standard axioms. To finish the scalar fit,
+the upper-energy ceiling still needs a polynomial width cap, after which the
+existing exponential-rank decay can absorb the complete denominator. No
+actual-score radius/atlas-fit theorem is claimed yet.
+
+That polynomial ceiling cap is now verified for a concrete economical
+choice: take both the standardized-amplitude coordinate cap and the residual
+Markov radius equal to `n`, and the bias cap equal to the shared trainable
+Gaussian threshold `B`. Then the exact energy ceiling
+`n²(B + target.coefficientSum + n)²` is positive and eventually at most
+`n^5`. Together with the preceding lower bound on `u`, this leaves a single
+exponential-versus-inverse-log inequality to fit the Taylor error inside
+the explicit atlas quantile. The upper-tail charges for these chosen caps
+and the net budget have not yet been assembled.
+
+The literal-score atlas fit is now closed at the selected logarithmic rank.
+The quarter-rank error theorem exports its polynomial-times-exponential
+bound directly, and
+`eventually_compactifiedChordActualScore_quarterRank_taylorFits_polynomialSigma`
+uses the width-`n^5` energy cap, the inverse-log lower bound for `u`, and
+the existing logarithmic-rank decay lemma to prove that `sqrt 5` times the
+Taylor error is at most half the explicit atlas shared quantile. Choosing
+the actual score radius to be the other half divided by `sqrt 5` gives a
+positive radius; the companion theorem
+`eventually_compactifiedChordActualScore_polynomialSigma_atlasCharge_le`
+proves the full fifth-power Gaussian atlas charge is at most `qAtlas/8`.
+Both theorems pass the edited Lean target build with only standard axioms.
+The remaining score-probability work is to pay the independent Gaussian
+upper-energy/factorial charges and then the continuum endpoint-net ledger;
+the post-kick stopped-dynamics closure also remains open.
+
+The fixed factorial-Cauchy charge in that last bound is a genuine route
+obstruction, not just an unpaid constant: it sums the same positive
+all-order tail over `Fin r`, so this displayed bound does not yield a
+vanishing inverse-log failure probability as the hidden rank grows. The
+quarter-rank Taylor/atlas fit above remains valid, but it is for the fixed
+threshold envelope and does not by itself close the score tail.
+
+The corrected route uses the already calibrated scaled factorial good event.
+`InitializationEnvironmentDependentScoreFamilyComparison.lean` now proves
+the environment-selected literal-to-candidate comparison on that event.
+`InitializationEnvironmentDependentActualCommonSectionVolumeAtlasSmallBall.lean`
+exports a good-event-parametric atlas transfer, its scaled-factorial
+specialization, and a budget lemma replacing the scaled event complement by
+the full-entry Gaussian budget plus an allocated `delta`. Both edited Lean
+targets pass targeted Lean 4.34.0-rc2 checks with only standard axioms. The
+next step is to carry this scaled atlas bound through the compactified-score
+energy-tail transfer and redo the scalar Taylor/atlas fit with the calibrated
+amplitude `factorialCauchyAllOrderCalibrationAmplitude r delta`. Only after
+that can the endpoint-net budget and stopped-dynamics closure be assembled.
+
+The scaled atlas bound now reaches the literal compactified-score event:
+`measure_initialHiddenKickCompactifiedChordScore_sum_sq_le_of_commonEnergyBand_scaled`
+charges the common-energy-band complement, full-entry Gaussian failure,
+allocated `delta`, and one atlas term. The companion
+`measure_compactifiedChordActualScore_sq_le_of_uniform_energy_tail_scaled`
+replaces the band complement by the existing uniform lower-energy and
+endpoint upper-energy charges. The fixed-threshold versions remain intact.
+The calibrated amplitude has an exported eventual width cap, and the scaled
+score envelope is proved equal to the old envelope with center width
+`L * H`; this reuses the established exponential Taylor-error estimates.
+All edited Lean targets passed local named builds with standard axioms only.
+The next gap is to combine that width cap with quarter-rank decay and redo
+the atlas-quantile fit for the scaled envelope, then discharge the explicit
+upper-energy and continuum endpoint-net budget.
+
+The first quantitative part of that gap is now closed: the scaled score
+envelope is at most `16 n^10 exp(-r/16)` for the quarter-rank degree at the
+shared Gaussian thresholds and calibrated `q/8` factorial amplitude. This
+uses the exported amplitude width cap and costs one extra power of `n`
+relative to the fixed-threshold estimate. The atlas-quantile fit itself
+must be rerun with exponent `21` in the polynomial-vs-rank decay ledger;
+the fixed-threshold fit with exponent `20` cannot simply be reused.
+
+That scaled fit is now verified. The new scalar bridge reuses the old
+quantile-fit theorem by dividing both the score error and atlas probability
+parameter by `n`; its hypothesis is exactly the exponent-`21` decay rate.
+The calibrated quarter-rank error fits half the explicit atlas quantile,
+and the other half supplies a positive literal-score radius with atlas
+charge at most `qAtlas/8`. The quarter-rank continuum-energy witness also
+feeds a scaled-factorial scheduled score theorem for every admissible
+`delta`, replacing the old fixed all-row charge by the calibrated
+full-entry Gaussian budget plus `delta`. The remaining score work is to
+instantiate `delta`, entry caps, upper-energy tail and atlas quantile in
+one inverse-log budget, then transfer the fixed-endpoint estimate across
+the continuum endpoint net.
+
+The concrete scalar ledger is now closed. With `A = H = B`, width-sized
+amplitude and residual caps, calibrated factorial tolerance `qEntry/8`,
+and the explicit half-quantile radius, Lean bounds the upper-energy charge
+by `qEntry + 2 qUpper`, converts the atlas charge to an `ℝ≥0∞` bound
+`qAtlas/8`, and absorbs all charges into the requested inverse-log failure
+tolerance after one exponent shift. The theorem
+`eventually_compactifiedChordActualScore_scaledFactorial_fixedEndpoint_tail`
+uses one quarter-rank degree and one radius for all fixed compactified
+endpoints; its edited target builds under Lean 4.34.0-rc2 with only standard
+axioms. It is **not** a bound for the event that *some* endpoint has small
+score.
+
+The existing exact-score finite-net reduction uses the full-entry endpoint
+modulus `sqrt(r) * (B + n A + target.coefficientSum) * (n A W) * 4/N` and
+then multiplies a node failure by `(N + 1)^2`. At the shared Gaussian caps
+`A = B`, `W` as selected, this modulus can require a grid growing
+polynomially in width to preserve the inverse-log score radius. Therefore
+union-bounding the present inverse-log fixed-node theorem over that grid is
+not a valid closure. The next proof must improve the uniform endpoint
+modulus/on-event normalization, obtain a correspondingly stronger node
+small-ball rate, or use a simultaneous-field argument that avoids the
+polynomial grid loss. Only after that uniform endpoint event can the
+post-kick lower-chord and stopped-dynamics ledgers be closed.
+
+For the manuscript's chart-wide Gaussian estimate, the ten derivative
+source tests now have joint continuity, and the corresponding frozen
+coefficient energy has a proved normalized product-chart integral bound.
+The economical next construction is the finite map from the normal matrix
+to the ten-component chart `L²` jet, retaining the output-coordinate
+projection. Its Hilbert--Schmidt bound follows from the integrated energy;
+its operator-norm squared must retain the outer-weight variance `1/(3r)`.
+Then prove a rectangle-specific smooth `H^3` to `C^1` inequality and apply
+a Gaussian Hilbert-norm tail at the manuscript's logarithmic threshold.
+Mathlib has no directly applicable proved rectangle embedding in the
+current search, so that deterministic inequality needs a local proof.
+
+The finite tensor map now supplies the exact `1/(3r)` covariance operator
+scale, and a separate Gaussian Chernoff theorem supplies the `exp(-r)`
+tail once that map is realized in the chart Hilbert space. The economical
+remaining order is: prove all ten source-integrated coefficients are the
+actual endpoint derivatives; lift jointly smooth chart sections into
+`L²` with their partial derivatives; iterate the established vector-valued
+one-dimensional bound to obtain `H³ → C¹`; identify the projected tensor
+Gram with the conditional covariance of this finite Hilbert field; apply
+the existing trace and operator bounds to the Gaussian tail and then the
+manuscript's mesh interpolation. The first two coefficient derivative
+identities are already verified.
