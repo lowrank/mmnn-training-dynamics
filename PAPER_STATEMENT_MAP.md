@@ -89,6 +89,35 @@ reusable scaffold; a wrapper that only renames assumptions is not progress.
 Consolidation may then replace redundant legacy files without losing a
 checked result.
 
+This rule now applies to the active implementation, not only the proposed
+end-state layout: new paper proofs belong in their `Paper/` statement owner;
+short helpers stay in that file. A separate `Scaffold/` module is justified
+only for a genuinely reusable result, and standard Mathlib/project results
+must be imported rather than reproved. Do not add another flat, one-off
+`MMNNTrain/Initialization*.lean` file. The existing flat modules remain a
+legacy dependency layer during migration; consolidate a proof cluster only
+after checking its importers and preserving the verified declarations.
+Every migrated file should identify its LaTeX label (or reusable scaffold
+purpose) in its module docstring and name the declaration that owns that
+step.
+
+For the surrogate-five lemma, the decomposition is the four-step proof in
+`MMNN_GD.tex`: (1) establish a uniform fifth-singular-value floor for the
+compressed phase covariance, (2) expose independent Gaussian amplitude
+directions and apply the five-dimensional small-ball estimate, (3) control
+the Gaussian-chaos upper tails, and (4) transfer decorrelation from a
+deterministic curve class to the adaptive first curve. The exact initialized
+one-row phase/Gaussian covariance is already proved by
+`integral_outerFeatureRowPair_sine_affine_covariance_eq_gaussian` in
+`InitializationOuterFeatureRowAffineGaussianCovariance.lean`; reuse it. The
+current point-reference floor and scalar point-kernel concentration are only
+inputs to step (1), not its operator-level conclusion. The next work belongs
+to the single canonical owner `Paper/SurrogateFiveNondegeneracy.lean`, with
+helpers kept local unless an independently reusable operator-concentration
+result is actually needed. In particular, do not substitute scalar kernel
+Hoeffding bounds for uniform Hilbert--Schmidt/operator convergence of the
+compressed covariance operators.
+
 ## Canonical module boundaries
 
 The source tree currently has 2,293 Lean modules, far more than the 39 named
