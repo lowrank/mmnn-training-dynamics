@@ -16,6 +16,10 @@ import MMNNTrain.InitializationUniformSineFeatureLimitCompactSectionContinuity
 import MMNNTrain.InitializationUniformSineFeatureLimitPointChordFiveMatrix
 import MMNNTrain.InitializationUniformFixedBlockHiddenChordProfileMean
 import MMNNTrain.InitializationUniformSineFeatureLimitSectionNonzero
+import MMNNTrain.InitializationUniformSineFeatureTripleKernelFiveMatrix
+import MMNNTrain.InitializationUniformSineFeatureLimitPointChordAeNonzero
+import MMNNTrain.InitializationUniformSineFeatureLimitCompactifiedFiveMatrix
+import MMNNTrain.InitializationUniformSineFeatureCompactSupport
 
 
 /-!
@@ -581,6 +585,83 @@ theorem eventually_initializationPointKernelSquareUniformTailEvent_measureReal_l
 #print axioms initializationPointKernelSquareUniformTailEvent_measureReal_le
 #print axioms
   eventually_initializationPointKernelSquareUniformTailEvent_measureReal_lt_inv_pow
+
+end
+
+end MMNNTrain
+
+/- The limiting-kernel injectivity step used to infer infinite rank. -/
+
+namespace MMNNTrain
+
+open MeasureTheory Set
+
+noncomputable section
+
+private theorem limitingKernelMultiplicationSandwich_injective_of_ae_ne_zero
+    (v : C(Set.Icc (-1 : ℝ) 1, ℝ))
+    (hv : ∀ᵐ z ∂normalizedIntervalMeasure,
+      uniformSineFeatureCompactDensityExtension v z ≠ 0) :
+    Function.Injective (fun f : C(Set.Icc (-1 : ℝ) 1, ℝ) ↦
+      diagonalGaussianChordReferenceLimitKernelActionLinearMap
+        (v * diagonalGaussianChordReferenceLimitKernelActionLinearMap f)) := by
+  intro f g hfg
+  have hmul : v * diagonalGaussianChordReferenceLimitKernelActionLinearMap f =
+      v * diagonalGaussianChordReferenceLimitKernelActionLinearMap g :=
+    diagonalGaussianChordReferenceLimitKernelActionLinearMap_injective hfg
+  have hvSub : ∀ᵐ z ∂uniformSineFeatureCompactMeasure, v z ≠ 0 := by
+    have hrestrict : ∀ᵐ z ∂normalizedIntervalMeasure.restrict (Set.Icc (-1 : ℝ) 1),
+        uniformSineFeatureCompactDensityExtension v z ≠ 0 :=
+      ae_restrict_of_ae hv
+    have hsub := (ae_restrict_iff_subtype measurableSet_Icc).mp hrestrict
+    filter_upwards [hsub] with z hz
+    rw [uniformSineFeatureCompactDensityExtension_of_mem v z z.property] at hz
+    exact hz
+  have hkernelAE :
+      (fun z : Set.Icc (-1 : ℝ) 1 ↦
+        diagonalGaussianChordReferenceLimitKernelActionLinearMap f z) =ᵐ[
+          uniformSineFeatureCompactMeasure]
+      fun z ↦ diagonalGaussianChordReferenceLimitKernelActionLinearMap g z := by
+    filter_upwards [hvSub] with z hz
+    have hpoint := DFunLike.congr_fun hmul z
+    change v z * diagonalGaussianChordReferenceLimitKernelActionLinearMap f z =
+      v z * diagonalGaussianChordReferenceLimitKernelActionLinearMap g z at hpoint
+    exact (mul_left_cancel₀ hz) hpoint
+  haveI : Measure.IsOpenPosMeasure uniformSineFeatureCompactMeasure :=
+    isOpenPosMeasure_uniformSineFeatureCompactMeasure
+  have hkernel : diagonalGaussianChordReferenceLimitKernelActionLinearMap f =
+      diagonalGaussianChordReferenceLimitKernelActionLinearMap g := by
+    have heqfun := (Continuous.ae_eq_iff_eq uniformSineFeatureCompactMeasure
+      (diagonalGaussianChordReferenceLimitKernelActionLinearMap f).continuous
+      (diagonalGaussianChordReferenceLimitKernelActionLinearMap g).continuous).mp hkernelAE
+    apply ContinuousMap.ext
+    intro z
+    exact congrFun heqfun z
+  exact diagonalGaussianChordReferenceLimitKernelActionLinearMap_injective hkernel
+
+/-- For each limiting point section, the actual limiting Gaussian-chord
+kernel sandwich `K M_v K` is injective on compact continuous source data. -/
+theorem limitingKernelMultiplicationSandwich_injective_point
+    (x : Set.Icc (-1 : ℝ) 1) :
+    Function.Injective (fun f : C(Set.Icc (-1 : ℝ) 1, ℝ) ↦
+      diagonalGaussianChordReferenceLimitKernelActionLinearMap
+        (uniformSineFeatureLimitPointCompactSection x *
+          diagonalGaussianChordReferenceLimitKernelActionLinearMap f)) :=
+  limitingKernelMultiplicationSandwich_injective_of_ae_ne_zero _
+    (ae_ne_zero_uniformSineFeatureLimitPointCompactSection x)
+
+/-- For every point of the compactified chord chart, the actual limiting
+Gaussian-chord kernel sandwich `K M_v K` is injective on compact continuous
+source data, including the derivative-valued diagonal section. -/
+theorem limitingKernelMultiplicationSandwich_injective_compactifiedChord
+    (x y : Set.Icc (-1 : ℝ) 1) :
+    Function.Injective (fun f : C(Set.Icc (-1 : ℝ) 1, ℝ) ↦
+      diagonalGaussianChordReferenceLimitKernelActionLinearMap
+        (uniformSineFeatureLimitCompactifiedChordCompactSection x y *
+          diagonalGaussianChordReferenceLimitKernelActionLinearMap f)) :=
+  limitingKernelMultiplicationSandwich_injective_of_ae_ne_zero _
+    (ae_ne_zero_uniformSineFeatureLimitCompactifiedChordCompactSection
+      x.property y.property)
 
 end
 

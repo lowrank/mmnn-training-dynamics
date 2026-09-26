@@ -83,6 +83,17 @@ estimates are distinct from the divided-difference/chord estimates and are
 required before a one-dimensional point-score small-ball net can close shell
 renewal.
 
+The next exact operator substep is now in the same owner: for both the actual
+limiting point section and every actual compactified chord section, including
+the diagonal, `limitingKernelMultiplicationSandwich_injective_*` proves
+injectivity of `K M_v K` on continuous source data from strict positivity of
+the limiting kernel action and almost-everywhere nonvanishing of `v`. This
+establishes infinite rank of that composition, but not a quantitative lower
+bound on its fifth singular value. The paper's positive-square-root operator
+on `L²`, a uniform quantitative margin over the compactified chart, and the
+finite-width transfer remain separate obligations. The result is therefore
+recorded as one proof step in this lemma owner, not as closure of the lemma.
+
 The same canonical owner now contains the finite-fibre Gaussian step
 `exists_measure_map_frozenHiddenTaylorConditionalReferenceCosineEnergy_le_of_kernelAdapted_det_pos`.
 Given a positive adapted five-row Gram determinant at one frozen environment
