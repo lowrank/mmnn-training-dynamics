@@ -16,7 +16,7 @@ coordinatewise `n * H` cap, which is too large at the manuscript schedule.
 
 namespace MMNNTrain
 
-open Set Metric
+open MeasureTheory Set Metric
 
 noncomputable section
 
@@ -250,6 +250,73 @@ theorem fullEntryEvent_inter_fullHiddenDisk_inter_compl_exactScore_subset_postKi
         (initializationComplexDiskLatticeFullHiddenEnvelope
           n R N nodeBound energyBound biasBound) ^ 2))
       hfrequency (sq_nonneg u) hinitial hscore hmargin
+
+/-- The eventwise compactified-score handoff has an unconditional tail form.
+It is the direct probability splice needed after the chart-uniform lower
+score in manuscript equation `eq: component exact kick lower`; the lower
+margin and all three component tails deliberately remain hypotheses. -/
+theorem measure_initializationPostFirstKickCompactifiedChordUniformEnergyLowerEvent_compl_le_of_fullEntry_disk_score
+    {n r N : ℕ} (B A W H : ℝ) (target : RealTrigPolynomial)
+    (R nodeBound energyBound biasBound expansion u : ℝ)
+    (hn : n ≠ 0) (hR : 0 < R) (hN : 0 < N) (hsource : 2 ≤ R)
+    (hnodeBound : 0 ≤ nodeBound) (hbiasBound : 0 ≤ biasBound) (hu : 0 ≤ u)
+    {entryFailure diskFailure scoreFailure : ENNReal}
+    (hentryTail :
+      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+        (fullEntryEvent n r B A W H)ᶜ ≤ entryFailure)
+    (hdiskTail :
+      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+        (initializationComplexDiskLatticeFullHiddenGoodEvent
+          n r R N nodeBound energyBound biasBound)ᶜ ≤ diskFailure)
+    (hscoreTail :
+      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+        (compactifiedExactScoreEndpointSmallEvent target u) ≤ scoreFailure)
+    (hmargin : 0 ≤ Real.sqrt (r : ℝ) * |expansion| * Real.sqrt (u ^ 2) -
+      Real.sqrt ((r : ℝ) *
+        (initializationComplexDiskLatticeFullHiddenEnvelope
+          n R N nodeBound energyBound biasBound) ^ 2)) :
+    (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+        (initializationPostFirstKickCompactifiedChordUniformEnergyLowerEvent
+          n r target expansion
+            ((Real.sqrt (r : ℝ) * |expansion| * Real.sqrt (u ^ 2) -
+              Real.sqrt ((r : ℝ) *
+                (initializationComplexDiskLatticeFullHiddenEnvelope
+                  n R N nodeBound energyBound biasBound) ^ 2)) ^ 2))ᶜ ≤
+      entryFailure + diskFailure + scoreFailure := by
+  let μ : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
+  let F := fullEntryEvent n r B A W H
+  let D := initializationComplexDiskLatticeFullHiddenGoodEvent
+    n r R N nodeBound energyBound biasBound
+  let S : Set (InitializationCoordinate n r → ℝ) :=
+    compactifiedExactScoreEndpointSmallEvent target u
+  let P := initializationPostFirstKickCompactifiedChordUniformEnergyLowerEvent
+    n r target expansion
+      ((Real.sqrt (r : ℝ) * |expansion| * Real.sqrt (u ^ 2) -
+        Real.sqrt ((r : ℝ) *
+          (initializationComplexDiskLatticeFullHiddenEnvelope
+            n R N nodeBound energyBound biasBound) ^ 2)) ^ 2)
+  have hsubset : F ∩ D ∩ Sᶜ ⊆ P := by
+    simpa only [F, D, S, P] using
+      fullEntryEvent_inter_fullHiddenDisk_inter_compl_exactScore_subset_postKickUniform
+        B A W H target R nodeBound energyBound biasBound expansion u hn hR hN hsource
+          hnodeBound hbiasBound hu hmargin
+  have hcompl : Pᶜ ⊆ (Fᶜ ∪ Dᶜ) ∪ S := by
+    intro z hz
+    by_cases hF : z ∈ F
+    · by_cases hD : z ∈ D
+      · by_cases hS : z ∈ S
+        · exact Or.inr hS
+        · exact False.elim (hz (hsubset ⟨⟨hF, hD⟩, hS⟩))
+      · exact Or.inl (Or.inr hD)
+    · exact Or.inl (Or.inl hF)
+  calc
+    μ Pᶜ ≤ μ ((Fᶜ ∪ Dᶜ) ∪ S) := measure_mono hcompl
+    _ ≤ μ (Fᶜ ∪ Dᶜ) + μ S := measure_union_le _ _
+    _ = μ S + μ (Fᶜ ∪ Dᶜ) := add_comm _ _
+    _ ≤ μ S + (μ Fᶜ + μ Dᶜ) := add_le_add_right (measure_union_le _ _) _
+    _ = (μ Fᶜ + μ Dᶜ) + μ S := add_comm _ _
+    _ ≤ entryFailure + diskFailure + scoreFailure :=
+      add_le_add (add_le_add hentryTail hdiskTail) hscoreTail
 
 /-- A normalized score margin dominates the localized Gaussian Schur
 threshold. This is the scalar condition to be checked at manuscript scales. -/

@@ -38,6 +38,27 @@ theorem norm_sq_le_smallCovariance_halfRidge_targetEnergy
 
 #print axioms norm_sq_le_smallCovariance_halfRidge_targetEnergy
 
+/-- Under the same small-covariance hypothesis, the half-ridge target energy
+cannot satisfy any strict relative upper bound for a nonzero target.  Thus a
+finite-dimensional rank or determinant certificate that does not also give
+target-direction covariance coercivity cannot by itself supply the target
+ridge input used at entry. -/
+theorem not_smallCovariance_halfRidge_targetEnergy_le_strictFraction
+    {n : ℕ} {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
+    (T : InitialAmplitudeEuclideanSpace n →L[ℝ] H)
+    {mu : ℝ} (hmu : 0 < mu) (hmuSmall : mu ≤ 1 / 2)
+    (hcovariance : ‖T.comp (ContinuousLinearMap.adjoint T)‖ ≤ mu ^ 2)
+    {y : H} (hy : y ≠ 0) {delta : ℝ} (hdelta : delta < 1) :
+    ¬ mu * inner ℝ (finiteRankCovarianceResolvent T (mu / 2) (by linarith) y) y ≤
+      delta * ‖y‖ ^ 2 := by
+  intro hupper
+  have hlower := norm_sq_le_smallCovariance_halfRidge_targetEnergy
+    T hmu hmuSmall hcovariance y
+  have hyNorm : 0 < ‖y‖ := norm_pos_iff.mpr hy
+  nlinarith [sq_pos_of_pos hyNorm]
+
+#print axioms not_smallCovariance_halfRidge_targetEnergy_le_strictFraction
+
 end
 
 end MMNNTrain
