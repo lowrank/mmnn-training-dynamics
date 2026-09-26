@@ -9,13 +9,17 @@ import MMNNTrain.InitializationSignedQuadraticMatrixGaussianTail
 import MMNNTrain.InnerKernelRegularity
 
 /-!
-# Exact first-kick lower bound
+# Exact-kick and deterministic tube-renewal steps
 
-This paper-facing estimate concerns the *kick displacement* itself, before
-adding it to the initialized hidden curve.  The frozen hidden-Taylor chart
-argument gives the rank-dimensional Gaussian charge for the exact
-compactified score; the pointwise simultaneous-step identity then transfers
-that lower bound to the literal kick on every compactified chord.
+This module owns the tightly coupled first-update steps
+`lem: exact kick lower`, `lem: exact kick upper`, and
+`lem: deterministic tube renewal`.  Its local results cover the literal
+simultaneous-update displacement, its linear-plus-quadratic Gaussian
+decomposition, and fixed-section tail estimates used by the upper-bound
+argument.  The lower-bound theorem uses the frozen hidden-Taylor chart
+charge and transfers it to every compactified chord.  The chart-uniform
+upper bound and the complete scheduled renewal event remain open; the
+conditional sublemmas below are not the finished paper estimates.
 -/
 
 namespace MMNNTrain
@@ -422,6 +426,104 @@ theorem exactScoreProjectedLinearVarianceProxy_le_of_rowCovariance
       field_simp
       ring
 
+/-- The centered-quadratic decomposition of the exact score has a
+deterministic trace shift. The row-covariance event makes that shift small
+at the same hidden-direction scale as the linear Gaussian term. -/
+theorem abs_exactScoreProjectedTraceShift_le_of_rowCovariance
+    {n r : ℕ} (hn : 0 < n) (hr : 0 < r) (e : NonAmplitudeEnvironment n r)
+    (v : ℝ → ℝ) (w : Fin r → ℝ) (hv : Continuous v)
+    (hunit : ∀ y, |v y| ≤ 1)
+    (hcov : paperOuterRowCovarianceBound
+      (fun k i ↦ initialOuterWeightFromEnvironment e k i)) :
+    |(1 / 3 : ℝ) * (exactScoreProjectedHermitianMatrix e v w).trace| ≤
+      (1 / 3 : ℝ) * Real.sqrt
+        (2 * (∑ i, w i ^ 2) / (3 * (r : ℝ))) := by
+  let projection : Fin n → ℝ := fun l ↦
+    ∑ i, w i * initialOuterWeightFromEnvironment e l i
+  let C := exactScoreProjectedQuadraticCoefficientMatrix e v w
+  let Q := exactScoreProjectedHermitianMatrix e v w
+  have hnReal : 0 < (n : ℝ) := by exact_mod_cast hn
+  have hrReal : 0 < (r : ℝ) := by exact_mod_cast hr
+  have hprojectionSq : (∑ l, projection l ^ 2) ≤
+      2 * (n : ℝ) / (3 * (r : ℝ)) * ∑ i, w i ^ 2 := by
+    simpa only [projection] using hcov w
+  have hdiag (k : Fin n) :
+      sourceInitialHiddenQuadraticSymmetricPart C k k = C k k := by
+    simp only [sourceInitialHiddenQuadraticSymmetricPart, Matrix.smul_apply,
+      Matrix.add_apply, Matrix.transpose_apply]
+    ring
+  have hscale : (Real.sqrt (n : ℝ))⁻¹ ^ 2 = (n : ℝ)⁻¹ := by
+    rw [inv_pow, Real.sq_sqrt hnReal.le]
+  have hQdiag (k : Fin n) : Q k k = (n : ℝ)⁻¹ * C k k := by
+    change ((Real.sqrt (n : ℝ))⁻¹ ^ 2) *
+        sourceInitialHiddenQuadraticSymmetricPart C k k =
+      (n : ℝ)⁻¹ * C k k
+    rw [hscale, hdiag]
+  have htrace : Q.trace = (n : ℝ)⁻¹ * ∑ k, C k k := by
+    calc
+      Q.trace = ∑ k, (n : ℝ)⁻¹ * C k k := by
+        unfold Matrix.trace
+        apply Finset.sum_congr rfl
+        intro k _
+        exact hQdiag k
+      _ = (n : ℝ)⁻¹ * ∑ k, C k k := by rw [Finset.mul_sum]
+  have hentry (k : Fin n) : |C k k| ≤ |projection k| := by
+    simpa only [C, projection] using
+      abs_exactScoreProjectedQuadraticCoefficientMatrix_le_rowProjection
+        e v w hv hunit k k
+  have hinv : 0 ≤ (n : ℝ)⁻¹ := inv_nonneg.mpr hnReal.le
+  have htraceAbs : |Q.trace| ≤ (n : ℝ)⁻¹ * ∑ k, |projection k| := by
+    rw [htrace, abs_mul, abs_of_nonneg hinv]
+    calc
+      (n : ℝ)⁻¹ * |∑ k, C k k| ≤
+          (n : ℝ)⁻¹ * ∑ k, |C k k| :=
+        mul_le_mul_of_nonneg_left (Finset.abs_sum_le_sum_abs _ _) hinv
+      _ ≤ (n : ℝ)⁻¹ * ∑ k, |projection k| :=
+        mul_le_mul_of_nonneg_left
+          (Finset.sum_le_sum fun k _ ↦ hentry k) hinv
+  have hprojectionCauchy : (∑ l, |projection l|) ^ 2 ≤
+      (n : ℝ) * ∑ l, projection l ^ 2 := by
+    have h := Finset.sum_mul_sq_le_sq_mul_sq (Finset.univ : Finset (Fin n))
+      (fun l ↦ |projection l|) (fun _ ↦ (1 : ℝ))
+    calc
+      (∑ l, |projection l|) ^ 2 =
+          (∑ l, |projection l| * (1 : ℝ)) ^ 2 := by simp
+      _ ≤ (∑ l, |projection l| ^ 2) * ∑ l, (1 : ℝ) ^ 2 := h
+      _ = (∑ l, projection l ^ 2) * (n : ℝ) := by
+        have habs : (∑ l : Fin n, |projection l| ^ 2) =
+            ∑ l, projection l ^ 2 := by
+          apply Finset.sum_congr rfl
+          intro l _
+          rw [sq_abs]
+        rw [habs]
+        simp
+      _ = (n : ℝ) * ∑ l, projection l ^ 2 := by ring
+  have htraceSq : |Q.trace| ^ 2 ≤
+      2 * (∑ i, w i ^ 2) / (3 * (r : ℝ)) := by
+    calc
+      |Q.trace| ^ 2 ≤ ((n : ℝ)⁻¹ * ∑ l, |projection l|) ^ 2 :=
+        pow_le_pow_left₀ (abs_nonneg _) htraceAbs 2
+      _ = ((n : ℝ)⁻¹) ^ 2 * (∑ l, |projection l|) ^ 2 := by ring
+      _ ≤ ((n : ℝ)⁻¹) ^ 2 *
+          ((n : ℝ) * ∑ l, projection l ^ 2) :=
+        mul_le_mul_of_nonneg_left hprojectionCauchy (sq_nonneg _)
+      _ ≤ ((n : ℝ)⁻¹) ^ 2 *
+          ((n : ℝ) * (2 * (n : ℝ) / (3 * (r : ℝ)) * ∑ i, w i ^ 2)) := by
+        apply mul_le_mul_of_nonneg_left _ (sq_nonneg _)
+        exact mul_le_mul_of_nonneg_left hprojectionSq hnReal.le
+      _ = 2 * (∑ i, w i ^ 2) / (3 * (r : ℝ)) := by
+        field_simp
+  have htraceSqrt : |Q.trace| ≤ Real.sqrt
+      (2 * (∑ i, w i ^ 2) / (3 * (r : ℝ))) := by
+    apply (sq_le_sq₀ (abs_nonneg _) (Real.sqrt_nonneg _)).mp
+    calc
+      |Q.trace| ^ 2 ≤ 2 * (∑ i, w i ^ 2) / (3 * (r : ℝ)) := htraceSq
+      _ = (Real.sqrt
+          (2 * (∑ i, w i ^ 2) / (3 * (r : ℝ))) : ℝ) ^ 2 := by
+        rw [Real.sq_sqrt (by positivity)]
+  rw [abs_mul, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ (1 / 3 : ℝ))]
+  exact mul_le_mul_of_nonneg_left htraceSqrt (by norm_num)
+
 /-- The row-fourth input controls the spectral mass of both signs of the
 standardized quadratic score matrix. -/
 theorem exactScoreProjectedHermitianEigenvalueMass_le_of_rowFourth
@@ -736,6 +838,7 @@ theorem measureReal_exactScoreProjectedCenteredQuadratic_abs_gt_le_innerKernelDe
 
 #print axioms initialHiddenKickDisplacementDividedDifference_eq_amplitudePolynomial
 #print axioms exactScoreProjectedLinearVarianceProxy_le_of_rowCovariance
+#print axioms abs_exactScoreProjectedTraceShift_le_of_rowCovariance
 #print axioms measureReal_exactScoreProjectedCenteredQuadratic_abs_gt_le_of_rowFourth
 #print axioms measureReal_exactScoreProjectedCenteredQuadratic_abs_gt_le_innerKernelDerivative
 

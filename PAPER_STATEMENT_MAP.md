@@ -23,7 +23,7 @@ every listed statement has an unconditional Lean proof.
 | `lem: S op` | Uniform synthesis bounds | `eventually_initializationUniformSynthesisBounds` in `InitializationUniformSynthesisBounds.lean` proves the displayed sine/tangent operator and pointwise bounds simultaneously for every hidden curve, with failure at most `n^{-D}`. The finite Gaussian sphere-net threshold is scheduled at `n/(2r)`; self-absorption of the off-net error gives the manuscript's `2n/(3r)` row-covariance cap. The separate row-fourth wrapper remains available for downstream uses but is not needed here. Closed under the stated logarithmic-rank schedule. |
 | `lem: net` | Uniform initialized Gaussian fields | Closed by `eventually_initializedGaussianFields_paperLemma` in `Paper/UniformInitializedGaussianFields.lean`: one measurable event has failure at most `n^{-D}`, and on it both vector and operator norms obey the TeX envelopes with `c_D = 100(D+20)`, uniformly over the full analytic curve class and source interval. `eventually_initializedGaussianFieldThresholds_le_paperEnvelope` absorbs the explicit finite-grid thresholds and `1/n` mesh loss. Direction-to-vector/operator-norm conversions now live in the shared `InitializationPostKickResponseMatrixPrimitive` scaffold and are reused by `Paper/EntryAmplitude`. The two edited paper modules and shared scaffold compile locally; theorem axiom audits report only standard axioms. |
 | `lem: initial residual` | Initialized residual cap | Closed by `eventually_initializationPaperInitialResidualLemma` in `Paper/InitializedResidual.lean`, following the TeX proof: condition on the non-amplitude environment, apply the reusable conditional Gaussian synthesis tail from `InitializationSourceOutputConditionalTail.lean` (uniform Hilbert--Schmidt mass at most one), bound the bias and amplitude shell, and union the three tails. The event fails with probability at most `100(D+20)(log n)^{-D}`, and on it `|C₀|≤1`, `‖A₀‖≤2`, and `‖e₀‖≤100(D+20)√(log log n)`. The older exact residual-tail scaffold now calls the same shared source-tail lemma instead of duplicating its conditional-kernel proof. Both paper-facing and scaffold theorem axiom audits use only standard axioms. |
-| `lem: readable shell renewal` | Uniform first-kick renewal | `Paper/ShellRenewal.lean` now proves `eventually_shellRenewal_manuscriptScaleReferenceFieldTail`: the global compactified-endpoint reference-field small-ball charge holds at the manuscript scale `4(log n)^(-D/3-9/20)` with failure at most `2(log n)^(-D)`. The proof uses the `O(log log n)` residual radius to discharge the cubic scalar term; targeted verification and axiom audit pass (standard axioms only). The file also assembles the quarter-power energy budget, proves the compactified coefficient-energy lower-tail charge `5(log n)^(-D)`, transfers it to a fixed endpoint under explicit caps, and owns the restricted-node and shared-event finite-grid reductions. Still open: feed this sharper field schedule through the actual-score comparison and obtain one event covering all of `Q_n` and the deterministic tube. |
+| `lem: readable shell renewal` | Uniform first-kick renewal | `Paper/ShellRenewal.lean` now proves `eventually_shellRenewal_manuscriptScaleReferenceFieldTail`: the global compactified-endpoint reference-field small-ball charge holds at the manuscript scale `4(log n)^(-D/3-9/20)` with failure at most `2(log n)^(-D)`. The proof uses the `O(log log n)` residual radius to discharge the cubic scalar term; targeted verification and axiom audit pass (standard axioms only). The file also assembles the quarter-power energy budget, proves the compactified coefficient-energy lower-tail charge `5(log n)^(-D)`, transfers it to a fixed endpoint under explicit caps, and owns the restricted-node and shared-event finite-grid reductions. `eventually_shellRenewal_actualChordScoreTail_canonicalSigma` now discharges the polynomial atlas scale for the scheduled per-endpoint actual-score bound. The endpoint threshold, upper-energy charge, and event over all of `Q_n` and the deterministic tube remain open. |
 | `lem: T A_1` | Regular entry amplitude | Canonical result owner: `Paper/EntryAmplitude.lean`; `eventually_initializationPostKickTA1_paperLemma` now assembles all three displayed conclusions on one event, with failure at most `C_D (log n)^{-D}` and explicit `C_D = 100(D+20)`. The Lean class is represented by `analyticSineCurve c a ω β` with the paper's `‖c‖ + ‖a‖_F ≤ n^4` coefficient budget; source-`L²` response and pointwise operator norm are uniform over those coefficients. Amplitude displacement follows from the same residual event. This closes `lem: T A_1`; it does not close the later entry package or main theorem. |
 | `prop: entry package` | First-update geometry, `E ≤ 2`, low residual | Conditional normalized-target energy theorem exists; mixed point-score tail, `1/16` correction, and shrinking low-filter residual remain. |
 | `prop: kernel perturbation` | Spatial tangent-kernel motion | Transport ingredients exist; manuscript-scale joined bound needs audit. |
@@ -62,6 +62,12 @@ literal simultaneous-update chord score is exactly linear-plus-quadratic in
 the initialized amplitudes, retaining the initialized residual dependence.
 Targeted Lean 4.34.0-rc2 verification passes and the axiom printout contains
 only standard axioms. The same owner now proves
+`abs_exactScoreProjectedTraceShift_le_of_rowCovariance`, bounding the
+deterministic centering shift from the row-covariance event at the
+hidden-direction scale. This controls the trace term only; the dimension-free
+degree-two moment, Sobolev, and chart-net steps remain open. The owner header
+now explicitly lists all three tightly coupled labels it contains. The same
+owner now proves
 `measureReal_exactScoreProjectedCenteredQuadratic_abs_gt_le_innerKernelDerivative`:
 for a fixed positive-order point-kernel derivative section, its centered
 quadratic Gaussian tail follows from an explicit all-directions row-fourth
@@ -96,6 +102,12 @@ deterministic limiting triple-kernel reference floor just proved. These point
 estimates are distinct from the divided-difference/chord estimates and are
 required before a one-dimensional point-score small-ball net can close shell
 renewal.
+
+The explicit theorem
+`exists_pos_uniform_compactifiedTripleKernelFiveTestMatrixLimit_eigenvalue_lower`
+now extends the deterministic limiting reference-matrix eigenvalue floor
+across the full compactified chord chart, including the diagonal. It does not
+give the required finite-width random compressed-phase operator margin.
 
 The next exact operator substep is now in the same owner: for both the actual
 limiting point section and every actual compactified chord section, including
@@ -190,7 +202,7 @@ summands remain open.
 
 ## Canonical module boundaries
 
-The source tree currently has 2,293 Lean modules (8 under `Paper/`, 1 under
+The source tree currently has 2,292 Lean modules (8 under `Paper/`, 1 under
 `Scaffold/`), far more than the 39 named paper statements and the under-200
 target. This is a source-organization migration backlog, not evidence of 2,291
 independent mathematical results. The following is the desired paper-facing

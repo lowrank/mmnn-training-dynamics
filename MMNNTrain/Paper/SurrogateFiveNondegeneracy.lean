@@ -840,6 +840,50 @@ theorem exists_pos_uniform_pointTripleKernelFiveTestMatrixLimit_eigenvalue_lower
     G hG hdet' htrace (by norm_num) i
   simpa only [G, v] using heig
 
+/-- The limiting reference covariance has one uniform five-direction margin
+over the entire compactified chord chart, including its derivative-valued
+diagonal.  This is a finite five-test reference margin; it is not yet the
+operator margin for the random compressed-phase covariance. -/
+theorem exists_pos_uniform_compactifiedTripleKernelFiveTestMatrixLimit_eigenvalue_lower :
+    ∃ gamma : ℝ, 0 < gamma ∧
+      ∀ xy : Set.Icc (-1 : ℝ) 1 × Set.Icc (-1 : ℝ) 1, ∀ i : Fin 5,
+        gamma ≤ (posDef_diagonalGaussianChordReferenceTripleKernelFiveTestMatrixLimit
+          (uniformSineFeatureLimitCompactifiedChordCompactSection xy.1 xy.2)
+          (ae_ne_zero_uniformSineFeatureLimitCompactifiedChordCompactSection
+            xy.1.property xy.2.property)).isHermitian.eigenvalues i := by
+  obtain ⟨d, hd, hdet⟩ :=
+    exists_pos_uniform_compactifiedTripleKernelFiveTestMatrixLimit_det_lower
+  refine ⟨d / 5 ^ 4, div_pos hd (by norm_num), ?_⟩
+  intro xy i
+  let v := uniformSineFeatureLimitCompactifiedChordCompactSection xy.1 xy.2
+  let G := diagonalGaussianChordReferenceTripleKernelFiveTestMatrixLimit v
+  have hv : ‖v‖ ≤ 1 :=
+    norm_uniformSineFeatureLimitCompactifiedChordCompactSection_le_one xy.1 xy.2
+  have hdet' : d ≤ G.det := by
+    dsimp only [G, v]
+    exact hdet xy
+  have htrace : G.trace ≤ 5 := by
+    rw [Matrix.trace]
+    calc
+      ∑ j : Fin 5, G j j ≤ ∑ _j : Fin 5, (1 : ℝ) :=
+        Finset.sum_le_sum fun j _ ↦ by
+          have hentry : |G j j| ≤ 1 / 2 := by
+            dsimp only [G, v]
+            rw [← diagonalGaussianChordReferenceTripleKernelFiveTestMatrixExpandedLimit_eq_limit]
+            exact abs_diagonalGaussianChordReferenceTripleKernelFiveTestMatrixExpandedLimit_le_half
+              _ hv j j
+          exact (le_abs_self _).trans (hentry.trans (by norm_num))
+      _ = 5 := by norm_num
+  have hG : G.PosSemidef :=
+    (posDef_diagonalGaussianChordReferenceTripleKernelFiveTestMatrixLimit v
+      (ae_ne_zero_uniformSineFeatureLimitCompactifiedChordCompactSection
+        xy.1.property xy.2.property)).posSemidef
+  have heig := Matrix.eigenvalue_lower_fin_five_of_posSemidef_det_lower_trace_upper
+    G hG hdet' htrace (by norm_num) i
+  simpa only [G, v] using heig
+
+#print axioms exists_pos_uniform_compactifiedTripleKernelFiveTestMatrixLimit_eigenvalue_lower
+
 /-- The point-kernel good event controls the finite empirical sine-chord
 profile uniformly on the source interval.  This is the exact deterministic
 step converting three point-kernel errors into the squared chord-profile
