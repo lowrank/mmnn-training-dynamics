@@ -205,14 +205,18 @@ dimension-free Chernoff conversion from a cosh-norm MGF bound, including the
 manuscript's optimized Bernstein radius and exponent. It now also proves a
 series-based convexity inequality for `cosh (t * sqrt q)`, the exact geometric
 term bound from the manuscript's all-orders moment hypothesis, and a
-nonzero-radius radial Hessian quadratic-form bound. Targeted Lean 4.34.0-rc2
-verification and axiom audits for these declarations pass (standard axioms
-only); no `sorry`, `admit`, or custom axiom is used. This remains a reusable
-scaffold substep, not the full Hilbert-space Bernstein lemma. The radial
-second-derivative estimate now includes the origin by a direct affine-line
-calculation. Taylor's integral-remainder bound, centering, moment-series
-interchange, and iteration of the cosh-MGF over independent Hilbert-valued
-summands remain open.
+nonzero-radius radial Hessian quadratic-form bound. The new
+`hilbertBernstein_momentSeries_le_geometric` turns the moment bounds into a
+finite geometric-series estimate. Targeted Lean 4.34.0-rc2 verification and
+axiom audits for these declarations pass (standard axioms only); no `sorry`,
+`admit`, or custom axiom is used. A search of the pinned Mathlib found no
+dimension-free Hilbert-norm Bernstein theorem with these all-orders moment
+hypotheses, so the existing scalar Chernoff results do not close this gap.
+This remains a reusable scaffold substep, not the full Hilbert-space Bernstein
+lemma. The radial second-derivative estimate now includes the origin by a
+direct affine-line calculation. Taylor's integral-remainder bound, centering,
+moment-series interchange into the cosh-norm MGF, and iteration of that MGF
+over independent Hilbert-valued summands remain open.
 
 ## Canonical module boundaries
 

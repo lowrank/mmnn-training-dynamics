@@ -99,6 +99,61 @@ theorem hilbertBernstein_momentTerm_le_geometric
       rw [htp, mul_pow]
       ring
 
+/-- A finite truncation of the all-orders moment hypothesis is bounded by the
+geometric cumulant series used in the Hilbert-space Bernstein argument.
+
+This is only the scalar summation step: it does not assert that the norm-cosh
+MGF of a sum is bounded by this quantity. -/
+theorem hilbertBernstein_momentSeries_le_geometric
+    {N : ℕ} {t sigmaSquared L : ℝ} {moment : ℕ → ℝ}
+    (hsigma : 0 ≤ sigmaSquared) (hL : 0 ≤ L) (ht : 0 ≤ t)
+    (htL : t * L < 1)
+    (hmoment : ∀ p, 2 ≤ p →
+      moment p ≤ (p.factorial : ℝ) * sigmaSquared * L ^ (p - 2) / 2) :
+    ∑ k ∈ Finset.range N,
+        t ^ (k + 2) * moment (k + 2) / ((k + 2).factorial : ℝ) ≤
+      sigmaSquared * t ^ 2 / (2 * (1 - t * L)) := by
+  let q : ℝ := t * L
+  have hq0 : 0 ≤ q := mul_nonneg ht hL
+  have hq1 : q < 1 := by simpa [q] using htL
+  have hden : 0 < 1 - q := sub_pos.mpr hq1
+  have hgeom (n : ℕ) :
+      (∑ k ∈ Finset.range n, q ^ k) = (1 - q ^ n) / (1 - q) := by
+    induction n with
+    | zero => simp
+    | succ n ih =>
+        rw [Finset.sum_range_succ, ih, pow_succ]
+        field_simp [ne_of_gt hden]
+        ring
+  have hgeomBound :
+      (∑ k ∈ Finset.range N, q ^ k) ≤ 1 / (1 - q) := by
+    rw [hgeom]
+    apply (div_le_div_iff₀ hden hden).2
+    nlinarith [pow_nonneg hq0 N]
+  have hterm (k : ℕ) :
+      t ^ (k + 2) * moment (k + 2) / ((k + 2).factorial : ℝ) ≤
+        sigmaSquared * t ^ 2 / 2 * q ^ k := by
+    have hk : 2 ≤ k + 2 := by omega
+    have h := hilbertBernstein_momentTerm_le_geometric
+      (p := k + 2) (t := t) (sigmaSquared := sigmaSquared) (L := L)
+      (moment := moment (k + 2)) hk ht (hmoment (k + 2) hk)
+    simpa [q] using h
+  have hsum :
+      (∑ k ∈ Finset.range N,
+          t ^ (k + 2) * moment (k + 2) / ((k + 2).factorial : ℝ)) ≤
+        sigmaSquared * t ^ 2 / 2 * (∑ k ∈ Finset.range N, q ^ k) := by
+    calc
+      _ ≤ ∑ k ∈ Finset.range N, sigmaSquared * t ^ 2 / 2 * q ^ k :=
+        Finset.sum_le_sum fun k hk => hterm k
+      _ = sigmaSquared * t ^ 2 / 2 * (∑ k ∈ Finset.range N, q ^ k) := by
+        rw [Finset.mul_sum]
+  calc
+    _ ≤ sigmaSquared * t ^ 2 / 2 * (1 / (1 - q)) :=
+      hsum.trans (mul_le_mul_of_nonneg_left hgeomBound (by positivity))
+    _ = sigmaSquared * t ^ 2 / (2 * (1 - t * L)) := by
+      dsimp [q]
+      field_simp [ne_of_lt htL]
+
 private theorem sinh_le_mul_cosh_of_nonneg {z : ℝ} (hz : 0 ≤ z) :
     Real.sinh z ≤ z * Real.cosh z := by
   let f := fun x : ℝ ↦ x * Real.cosh x - Real.sinh x
