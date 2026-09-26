@@ -44,8 +44,13 @@ The entry and covariance sequence is `lem: surrogate five nondegeneracy`,
 `lem: deterministic tube renewal`, `lem: entry split`,
 `prop: readable adaptive field`, and `lem: sharp entry energy`.
 For `lem: surrogate five nondegeneracy`, a deterministic reference five-test
-margin exists, but its uniform high-probability transfer to the random
-compressed-phase **point** field is not proved. In particular, the adapted
+margin is now proved in
+`Paper/SurrogateFiveNondegeneracyPointReference.lean`: compactness gives a
+positive determinant floor for the limiting point chart, the cofinal
+finite-width/rank theorem transfers that floor to the finite reference matrix,
+and a trace bound yields the five-direction eigenvalue floor. This is only the
+deterministic reference half; its uniform high-probability transfer to the
+random compressed-phase **point** field is not proved. In particular, the adapted
 analysis map still needs a positive fifth-singular-value floor for the actual
 point section `y ↦ innerKernel fixed x y`, uniformly over `x ∈ [-1,1]`.
 `Paper/PointKernelPointwiseHoeffding` proves the fixed-`(x,y)` empirical
@@ -72,3 +77,58 @@ LaTeX proof is discharged. New files should target one of these labels or a
 reusable scaffold; a wrapper that only renames assumptions is not progress.
 Consolidation may then replace redundant legacy files without losing a
 checked result.
+
+## Canonical module boundaries
+
+The source tree currently has 2,291 Lean modules, far more than the 39 named
+paper statements. This is a source-organization problem, not evidence of 2,291
+independent mathematical results. The following is the desired paper-facing
+layout: each file owns the theorem(s) named in its first column and their
+tightly coupled proof, while only genuinely reusable, paper-independent
+results live under `Scaffold/`. These are target paths, not a claim that the
+current declarations have already been migrated or re-proved there.
+
+| LaTeX statement(s) | Canonical module |
+| --- | --- |
+| `thm: main` | `Paper/MainTheorem.lean` |
+| `lem: decay` | `Paper/TrajectoryDecay.lean` |
+| `lem: readable effective dimension` | `Paper/EffectiveDimension.lean` |
+| `lem: readable target parametrix` | `Paper/TargetParametrix.lean` |
+| `lem: readable target ridge` | `Paper/TargetRidge.lean` |
+| `lem: filters`, `lem: filter-perturb`, `lem: reduction i`, `lem: Plow e_m` | `Paper/SpectralFilters.lean` |
+| `lem: decay ii`, `lem: decay iii`, `thm: post entry closure` | `Paper/StoppedTubeCapture.lean` |
+| `lem: S op` | `Paper/UniformSynthesis.lean` |
+| `lem: net` | `Paper/UniformInitializedGaussianFields.lean` |
+| `lem: initial residual` | `Paper/InitializedResidual.lean` |
+| `lem: readable shell renewal` | `Paper/ShellRenewal.lean` |
+| `lem: surrogate five nondegeneracy` | `Paper/SurrogateFiveNondegeneracy.lean` |
+| `lem: exact kick lower`, `lem: exact kick upper`, `lem: deterministic tube renewal` | `Paper/ExactKick.lean` |
+| `lem: T A_1` | `Paper/EntryAmplitude.lean` |
+| `lem: entry split` | `Paper/ConditionalEntrySplit.lean` |
+| `prop: readable adaptive field` | `Paper/AdaptiveEntryField.lean` |
+| `lem: sharp entry energy` | `Paper/EntryEnergy.lean` |
+| `prop: entry package` | `Paper/EntryPackage.lean` |
+| `lem: response transport` | `Paper/ResponseTransport.lean` |
+| `prop: kernel perturbation` | `Paper/KernelPerturbation.lean` |
+| `prop: regularity ball` | `Paper/RegularityBall.lean` |
+| `lem: final scalar check`, `thm: scalar capture` | `Paper/FinalScalarSchedule.lean` |
+| `lem: operator facts` | `Scaffold/OperatorFacts.lean` |
+| `lem: gaussian quadratic concentration` | `Scaffold/GaussianQuadraticConcentration.lean` |
+| `lem: uniform gaussian small ball` | `Scaffold/GaussianSmallBall.lean` |
+| `lem: Phi_r`, `lem: gauss`, `lem: gauss ii`, `lem: row fourth` | `Scaffold/OuterGaussianRows.lean` |
+| `lem: Bern` | `Scaffold/HilbertBernstein.lean` |
+| `lem: analytic net` | `Scaffold/AnalyticCurveNet.lean` |
+
+This layout is deliberately not one file per auxiliary line or per tactic.
+Short helpers belong beside the paper theorem that consumes them; they become
+a scaffold only when their statement is independent of the MMNN proof and has
+multiple real consumers. No new file should be created just to rename a
+premise or relay a theorem through another import layer.
+
+Migration is incremental and dependency-preserving: first record the current
+declaration and reverse-import set for a target row, then consolidate one
+logical cluster, update its consumers, and directly verify only the edited
+Lean files under Lean 4.34.0-rc2. Remove a legacy source file only after its
+declarations have a checked home and its reverse imports are gone. Until then,
+the target table describes the architecture to converge to, not completed
+consolidation.
