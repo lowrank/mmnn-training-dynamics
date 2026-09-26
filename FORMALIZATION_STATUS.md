@@ -5,6 +5,27 @@
 The modules below compile with Lean `v4.34.0-rc2` and Mathlib
 `v4.34.0-rc2`.
 
+### Latest proof-chain checkpoint (2026-09-25)
+
+The paper-facing `prop: regularity ball` chain now has a scheduled event
+bridge: the joint first/matrix-field and outer-row moment event is measurable
+and has failure at most `14 * logarithmicTailTolerance`. On the analytic core
+event, the first post-entry center's hidden-site radius follows from the
+full-entry point-energy and first-kick displacement bounds. Combining those
+facts yields explicit Jacobian and network-Hessian bounds throughout the
+post-entry ball, conditional only on the displayed deterministic fit of that
+ball's hidden-site radius inside `2*n^5`.
+
+Separately, the candidate-line first-exit/half-descent theorem now consumes
+`NetworkRegularityOnTrainableBall` directly, matching the paper's result
+interface rather than rebuilding coordinatewise caps. The changed event,
+core-cap, descent, and canonical regularity modules pass targeted Lean checks;
+the canonical regularity target's dependency build completed successfully.
+Still open are the scheduled radius-fit and scalar stability/movement
+inequalities, their combination with the analytic-core probability ledger,
+and the unconditional main theorem. This checkpoint is not an end-to-end
+completion claim.
+
 ### Population Gaussian parametrix milestone (2026-09-22)
 
 The manuscript's population-parametrix construction is now proved for the

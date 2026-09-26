@@ -206,7 +206,90 @@ theorem eventually_initializationPostKickCombinedFieldScheduledGoodEvent_failure
     _ ≤ 6 * q + 6 * q := add_le_add hf hm
     _ = 12 * q := by ring
 
+/-- The scheduled bridge for `prop: regularity ball`, consumed downstream by
+`MMNNTrain.Paper.RegularityBall`. It combines the first- and matrix-field
+caps with the concrete row-energy and all-direction fourth-moment event. -/
+def initializationPostKickRegularityBallScheduledGoodEvent
+    (R D : ℝ) (n : ℕ) :
+    Set (InitializationCoordinate n (logarithmicHiddenRank R n) → ℝ) :=
+  initializationPostKickCombinedFieldScheduledGoodEvent R D n ∩
+    initializationOuterRowFourthConcreteGoodEvent n (logarithmicHiddenRank R n)
+
+theorem measurableSet_initializationPostKickRegularityBallScheduledGoodEvent
+    (R D : ℝ) (n : ℕ) :
+    MeasurableSet (initializationPostKickRegularityBallScheduledGoodEvent R D n) := by
+  let r := logarithmicHiddenRank R n
+  have hrow : MeasurableSet (initializationOuterRowFourthConcreteGoodEvent n r) := by
+    have hX : Measurable (nonAmplitudeEnvironmentTuple n r) := by
+      exact measurable_pi_lambda _ fun j ↦ measurable_pi_apply _
+    rw [← outerRowFourthEnvironmentGoodEvent_preimage_eq]
+    exact (measurableSet_outerRowFourthEnvironmentGoodEvent n r).preimage hX
+  exact (measurableSet_initializationPostKickCombinedFieldScheduledGoodEvent R D n).inter hrow
+
+/-- The complement of the regularity-ball bridge has the sum of the existing
+`12 * logarithmicTailTolerance` field charge and `2 * logarithmicTailTolerance`
+row/fourth charge. -/
+theorem eventually_initializationPostKickRegularityBallScheduledGoodEvent_failure_le
+    (R D : ℝ) (hR : 2 ≤ R) (hD : 0 ≤ D) :
+    ∀ᶠ n : ℕ in atTop,
+      (initializationProbabilitySpace n (logarithmicHiddenRank R n) :
+        Measure (InitializationCoordinate n (logarithmicHiddenRank R n) → ℝ)).real
+        (initializationPostKickRegularityBallScheduledGoodEvent R D n)ᶜ ≤
+          14 * logarithmicTailTolerance n D := by
+  have hfields :=
+    eventually_initializationPostKickCombinedFieldScheduledGoodEvent_failure_le
+      R D hR hD
+  have hrow :=
+    eventually_outerRowFourthConcreteGoodEvent_failure_measureReal_le_two_inverseLog
+      R D hR hD
+  filter_upwards [hfields, hrow] with n hfields hrow
+  let r := logarithmicHiddenRank R n
+  let μ : Measure (InitializationCoordinate n r → ℝ) :=
+    initializationProbabilitySpace n r
+  let q := logarithmicTailTolerance n D
+  have hfields' : μ.real (initializationPostKickCombinedFieldScheduledGoodEvent R D n)ᶜ ≤
+      12 * q := by
+    simpa only [μ, r, q, logarithmicTailTolerance] using hfields
+  have hrow' : μ.real (initializationOuterRowFourthConcreteGoodEvent n r)ᶜ ≤
+      2 * q := by
+    simpa only [μ, r, q, logarithmicTailTolerance] using hrow
+  have hcompl : (initializationPostKickRegularityBallScheduledGoodEvent R D n)ᶜ =
+      (initializationPostKickCombinedFieldScheduledGoodEvent R D n)ᶜ ∪
+        (initializationOuterRowFourthConcreteGoodEvent n (logarithmicHiddenRank R n))ᶜ := by
+    change (initializationPostKickCombinedFieldScheduledGoodEvent R D n ∩
+      initializationOuterRowFourthConcreteGoodEvent n (logarithmicHiddenRank R n))ᶜ = _
+    rw [compl_inter]
+  change μ.real (initializationPostKickRegularityBallScheduledGoodEvent R D n)ᶜ ≤
+    14 * q
+  rw [hcompl]
+  calc
+    μ.real ((initializationPostKickCombinedFieldScheduledGoodEvent R D n)ᶜ ∪
+        (initializationOuterRowFourthConcreteGoodEvent n r)ᶜ) ≤
+        μ.real (initializationPostKickCombinedFieldScheduledGoodEvent R D n)ᶜ +
+          μ.real (initializationOuterRowFourthConcreteGoodEvent n r)ᶜ :=
+      measureReal_union_le _ _
+    _ ≤ 12 * q + 2 * q := add_le_add hfields' hrow'
+    _ = 14 * q := by ring
+
+/-- Membership splits into the two event premises used in `prop: regularity
+ball`: the scheduled first/matrix-field event and the concrete outer-row
+fourth-moment event consumed by `MMNNTrain.Paper.RegularityBall`. -/
+theorem initializationPostKickRegularityBallScheduledGoodEvent_elim
+    {R D : ℝ} {n : ℕ}
+    {sample : InitializationCoordinate n (logarithmicHiddenRank R n) → ℝ}
+    (hgood : sample ∈ initializationPostKickRegularityBallScheduledGoodEvent R D n) :
+    sample ∈ initializationPostKickCombinedFieldGoodEvent n (logarithmicHiddenRank R n)
+        (2 * (n : ℝ) ^ 5) (postKickFirstFieldGaussianGridThreshold n D)
+        (postKickMatrixFieldGaussianGridThreshold n (logarithmicHiddenRank R n) D)
+        (1 / (n : ℝ)) ∧
+      sample ∈ initializationOuterRowFourthConcreteGoodEvent n (logarithmicHiddenRank R n) := by
+  change sample ∈ initializationPostKickCombinedFieldScheduledGoodEvent R D n ∧
+    sample ∈ initializationOuterRowFourthConcreteGoodEvent n (logarithmicHiddenRank R n) at hgood
+  exact hgood
+
 #print axioms eventually_initializationPostKickCombinedFieldScheduledGoodEvent_failure_le
+#print axioms eventually_initializationPostKickRegularityBallScheduledGoodEvent_failure_le
+#print axioms initializationPostKickRegularityBallScheduledGoodEvent_elim
 
 /-- A unit-direction bound on the signed matrix field extends to every
 direction by quadratic homogeneity. -/

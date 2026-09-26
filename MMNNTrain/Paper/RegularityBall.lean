@@ -998,6 +998,98 @@ theorem initializedPostEntryRegularityBounds_on_trainableBall_of_fullEntry
       centerSiteRadius (2 * kickRadius ^ 2) Tfirst Tmatrix Hfield R F hfield'
       hballRadius hcenterRadius hfirst hmatrix hR hF hcenterSite hcenterAmplitude hrow hfourth
 
+private theorem initializationPostKickCombinedFieldGoodEvent_of_largerRadius
+    {n r : ℕ} {sample : InitializationCoordinate n r → ℝ}
+    {small large Tfirst Tmatrix Hfield : ℝ}
+    (hsmall : 0 ≤ small) (hle : small ≤ large)
+    (hgood : sample ∈ initializationPostKickCombinedFieldGoodEvent n r large
+      Tfirst Tmatrix Hfield) :
+    sample ∈ initializationPostKickCombinedFieldGoodEvent n r small
+      Tfirst Tmatrix Hfield := by
+  change sample ∉ initializationPostKickFirstFieldBallBadEvent n r large Tfirst Hfield ∧
+    sample ∉ initializationPostKickMatrixFieldBallBadEvent n r large Tmatrix Hfield at hgood
+  change sample ∉ initializationPostKickFirstFieldBallBadEvent n r small Tfirst Hfield ∧
+    sample ∉ initializationPostKickMatrixFieldBallBadEvent n r small Tmatrix Hfield
+  have hsq : small ^ 2 ≤ large ^ 2 := by nlinarith
+  constructor
+  · intro hbad
+    apply hgood.1
+    rcases hbad with ⟨z, u, hz, hu, hvalue⟩
+    exact ⟨z, u, hz.trans hsq, hu, hvalue⟩
+  · intro hbad
+    apply hgood.2
+    rcases hbad with ⟨z, u, hz, hu, hvalue⟩
+    exact ⟨z, u, hz.trans hsq, hu, hvalue⟩
+
+/-- The scheduled analytic-core, derivative-field, and row-moment events
+instantiate Proposition `prop: regularity ball` on the first post-entry ball.
+The remaining radius-fit inequality is stated explicitly for the scalar
+schedule to discharge; no event is strengthened by assumption. -/
+theorem initializedPostEntryRegularityBounds_on_trainableBall_of_scheduledEvent
+    (target : RealTrigPolynomial) {n d L netN : ℕ} (rankScale D : ℝ)
+    (B A W H coreRadius step epsilonNet scoreRadius residualFloor sourceRadius
+      etaKick etaInfinity ballRadius : ℝ)
+    (hB : 0 ≤ B) (hA : 0 ≤ A) (hW : 0 ≤ W) (hetaKick : 0 ≤ etaKick)
+    (hballRadius : 0 ≤ ballRadius)
+    (hfieldRadius : initializedPostEntryBallHiddenSiteRadius n
+      (logarithmicHiddenRank rankScale n) H
+      (etaKick * Real.sqrt (fullEntryGradientNormSqCap target n
+        (logarithmicHiddenRank rankScale n) B A W)) ballRadius ≤
+        2 * (n : ℝ) ^ 5)
+    (sample : InitializationCoordinate n (logarithmicHiddenRank rankScale n) → ℝ)
+    (hcore : sample ∈ target.initializationPostKickAnalyticCurveNetCoreGoodEvent
+      n (logarithmicHiddenRank rankScale n) d L netN B A W H coreRadius step epsilonNet
+      scoreRadius residualFloor sourceRadius)
+    (hgood : sample ∈ initializationPostKickRegularityBallScheduledGoodEvent
+      rankScale D n) :
+    ∀ parameters,
+      trainableEuclideanDistance
+        ((initializedPopulationGradientRun target etaKick etaInfinity sample).postEntryTrajectory 0)
+        parameters ≤ ballRadius →
+      NetworkJacobianEnergyBound (decodeInitialization sample).1 parameters
+        (Real.sqrt (1 + (n : ℝ) + ((n : ℝ) + 1) *
+          (2 * ((postKickFirstFieldGaussianGridThreshold n D + 1 / (n : ℝ)) ^ 2 +
+            (n : ℝ) * initializedPostEntryBallAmplitudeEnergy
+              (etaKick * Real.sqrt (fullEntryGradientNormSqCap target n
+                (logarithmicHiddenRank rankScale n) B A W)) ballRadius)))) ∧
+      PointwiseNetworkHessianBound (decodeInitialization sample).1 parameters
+        (2 * Real.sqrt ((n : ℝ) * ((n : ℝ) + 1)) + ((n : ℝ) + 1) *
+          (postKickMatrixFieldGaussianGridThreshold n
+              (logarithmicHiddenRank rankScale n) D + 1 / (n : ℝ) +
+            Real.sqrt ((2 * (n : ℝ) /
+              (logarithmicHiddenRank rankScale n : ℝ) ^ 2) *
+              initializedPostEntryBallAmplitudeEnergy
+                (etaKick * Real.sqrt (fullEntryGradientNormSqCap target n
+                  (logarithmicHiddenRank rankScale n) B A W)) ballRadius))) := by
+  let r := logarithmicHiddenRank rankScale n
+  let Tfirst := postKickFirstFieldGaussianGridThreshold n D
+  let Tmatrix := postKickMatrixFieldGaussianGridThreshold n r D
+  let Hfield := 1 / (n : ℝ)
+  let Rrow := (n : ℝ)
+  let Ffourth := 2 * (n : ℝ) / (r : ℝ) ^ 2
+  have hcoreGood : sample ∈ initializationPostKickAnalyticCurveNetGoodEvent
+      n r d L netN B A W H coreRadius step epsilonNet := hcore.1.1
+  have hfull : sample ∈ fullEntryEvent n r B A W H :=
+    (mem_initializationPostKickAnalyticCurveNetGoodEvent hcoreGood).1
+  have hevents := initializationPostKickRegularityBallScheduledGoodEvent_elim hgood
+  have hsiteRadius : 0 ≤ initializedPostEntryBallHiddenSiteRadius n r H
+      (etaKick * Real.sqrt (fullEntryGradientNormSqCap target n r B A W)) ballRadius :=
+    Real.sqrt_nonneg _
+  have hfield := initializationPostKickCombinedFieldGoodEvent_of_largerRadius
+    hsiteRadius hfieldRadius hevents.1
+  have hmoments := initializationOuterRowFourthConcreteGoodEvent_bounds sample hevents.2
+  have hfirst : 0 ≤ Tfirst + Hfield :=
+    add_nonneg (postKickFirstFieldGaussianGridThreshold_nonneg n D) (by positivity)
+  have hmatrix : 0 ≤ Tmatrix + Hfield :=
+    add_nonneg (postKickMatrixFieldGaussianGridThreshold_nonneg n r D) (by positivity)
+  have hR : 0 ≤ Rrow := by dsimp [Rrow]; exact Nat.cast_nonneg _
+  have hF : 0 ≤ Ffourth := by dsimp [Ffourth]; positivity
+  have hregularity := initializedPostEntryRegularityBounds_on_trainableBall_of_fullEntry
+    target B A W H etaKick etaInfinity ballRadius Tfirst Tmatrix Hfield Rrow Ffourth
+    hB hA hW hetaKick hballRadius hfirst hmatrix hR hF sample hfull hfield
+    hmoments.1 hmoments.2
+  simpa [r, Tfirst, Tmatrix, Hfield, Rrow, Ffourth] using hregularity
+
 #print axioms tangentKernel_diagonal_le_hiddenResponseEnergy
 #print axioms networkJacobianEnergyBound_on_trainableBall_of_firstFieldEvent
 #print axioms pointwiseNetworkHessianBound_on_trainableBall_of_matrixFieldEvent
@@ -1006,6 +1098,7 @@ theorem initializedPostEntryRegularityBounds_on_trainableBall_of_fullEntry
 #print axioms initializationOuterRowFourthConcreteGoodEvent_bounds
 #print axioms networkRegularityBounds_on_trainableBall_of_centerCaps
 #print axioms initializedPostEntryRegularityBounds_on_trainableBall_of_fullEntry
+#print axioms initializedPostEntryRegularityBounds_on_trainableBall_of_scheduledEvent
 
 end
 
