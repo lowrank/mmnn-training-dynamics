@@ -1,8 +1,15 @@
 import MMNNTrain.InitializationPostKickFirstFieldScheduledUniformTail
 import MMNNTrain.InitializationPostKickMatrixFieldScheduledUniformTail
+import MMNNTrain.InitializationPostKickInitialResidualCapTail
+import MMNNTrain.InitializationFullEntryGaussianBudgetLogarithmicRank
+import MMNNTrain.LogarithmicHiddenRankTailRate
 
 /-!
 # A common initialized first- and matrix-field event
+
+Reusable event scaffold for TeX `prop: regularity ball`
+(`MMNN_GD.tex:4889`), and event-input owner for `lem: T A_1`
+(`MMNN_GD.tex:3614`).
 
 The two scheduled whole-ball Gaussian tails are combined into one measurable
 event. On this event both derivative fields are bounded at every hidden site
@@ -287,6 +294,228 @@ theorem initializationPostKickRegularityBallScheduledGoodEvent_elim
     sample ∈ initializationOuterRowFourthConcreteGoodEvent n (logarithmicHiddenRank R n) at hgood
   exact hgood
 
+/-- The scheduled input event for TeX `lem: T A_1` combines the exact initial
+residual cap with the whole-ball initialized response/matrix fields and the
+concrete row-fourth event.  The field bounds on this event still concern
+`A_0`; the deterministic transport to the updated anchor `A_1` is a separate
+conclusion, not part of this event definition. -/
+def initializationPostKickTA1InputGoodEvent
+    (R D : ℝ) (target : RealTrigPolynomial) (n : ℕ) :
+    Set (InitializationCoordinate n (logarithmicHiddenRank R n) → ℝ) :=
+  let r := logarithmicHiddenRank R n
+  let δ := logarithmicTailTolerance n D
+  let residualThreshold := 2 * (D + 2) * Real.log (Real.log (n : ℝ))
+  let residualCap := fullEntryGaussianTrainableThreshold n r δ +
+    ‖target.evalL2‖ + Real.sqrt residualThreshold
+  initializationExactResidualL2CapEvent n r target residualCap ∩
+    initializationPostKickRegularityBallScheduledGoodEvent R D n
+
+/-- Membership in the `T A_1` input event exposes the exact residual cap and
+all the scheduled initialized-field/row-moment hypotheses separately. -/
+theorem initializationPostKickTA1InputGoodEvent_elim
+    {R D : ℝ} {target : RealTrigPolynomial} {n : ℕ}
+    {sample : InitializationCoordinate n (logarithmicHiddenRank R n) → ℝ}
+    (hgood : sample ∈ initializationPostKickTA1InputGoodEvent R D target n) :
+    ‖residualL2 (decodeInitialization sample).1 (decodeInitialization sample).2
+      target.continuous_eval‖ ≤
+        fullEntryGaussianTrainableThreshold n (logarithmicHiddenRank R n)
+          (logarithmicTailTolerance n D) + ‖target.evalL2‖ +
+            Real.sqrt (2 * (D + 2) * Real.log (Real.log (n : ℝ))) ∧
+      sample ∈ initializationPostKickRegularityBallScheduledGoodEvent R D n := by
+  change sample ∈ initializationExactResidualL2CapEvent n
+      (logarithmicHiddenRank R n) target
+        (fullEntryGaussianTrainableThreshold n (logarithmicHiddenRank R n)
+          (logarithmicTailTolerance n D) + ‖target.evalL2‖ +
+            Real.sqrt (2 * (D + 2) * Real.log (Real.log (n : ℝ))) ) ∧
+    sample ∈ initializationPostKickRegularityBallScheduledGoodEvent R D n at hgood
+  exact hgood
+
+/-- The residual-cap charge at the manuscript logarithmic-rank schedule is
+at most two inverse-log units.  Its Gaussian threshold is `O_D(sqrt(log log n))`;
+the first summand is the exact shared full-entry Gaussian budget. -/
+theorem eventually_initializationPostKickTA1InputResidualFailure_le
+    {R D : ℝ} (hR : 2 ≤ R) (hD : 0 < D) :
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let δ := logarithmicTailTolerance n D
+      (initializationProbabilitySpace n r :
+        Measure (InitializationCoordinate n r → ℝ)).real
+          (initializationExactResidualL2CapEvent n r target
+            (fullEntryGaussianTrainableThreshold n r δ + ‖target.evalL2‖ +
+              Real.sqrt (2 * (D + 2) * Real.log (Real.log (n : ℝ)))))ᶜ ≤
+        2 * δ := by
+  have hfull := eventually_fullEntryGaussianFailureBudget_sharedQuantile_logarithmicRank_le
+    (show 0 < R by linarith) hD
+  have htail := eventually_const_mul_logarithmicTailTolerance_succ_lt
+    (Real.exp (1 / 3 : ℝ)) (D + 1) (by positivity)
+  have htol : ∀ᶠ n : ℕ in atTop,
+      logarithmicTailTolerance n (D + 1) < logarithmicTailTolerance n D :=
+    by
+      simpa only [one_mul] using
+        eventually_const_mul_logarithmicTailTolerance_succ_lt 1 D (by norm_num)
+  have hloglog : Tendsto (fun n : ℕ ↦ Real.log (Real.log (n : ℝ))) atTop atTop :=
+    Real.tendsto_log_atTop.comp
+      (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop)
+  have hthreshold : ∀ᶠ n : ℕ in atTop,
+      0 ≤ 2 * (D + 2) * Real.log (Real.log (n : ℝ)) := by
+    filter_upwards [hloglog.eventually (eventually_ge_atTop 0)] with n hn
+    positivity
+  have hexp : ∀ᶠ n : ℕ in atTop,
+      Real.exp (-(2 * (D + 2) * Real.log (Real.log (n : ℝ)) / 2) + 1 / 3) ≤
+        logarithmicTailTolerance n D := by
+    filter_upwards [htail, htol, eventually_gt_atTop 1, hloglog.eventually
+      (eventually_gt_atTop 0)] with n htail htol hn hloglog_pos
+    have hlogn : 0 < Real.log (n : ℝ) := Real.log_pos (by exact_mod_cast hn)
+    have hpow : Real.exp (-(D + 2) * Real.log (Real.log (n : ℝ))) =
+        logarithmicTailTolerance n (D + 2) := by
+      calc
+        Real.exp (-(D + 2) * Real.log (Real.log (n : ℝ))) =
+            Real.exp (Real.log (Real.log (n : ℝ)) * (-(D + 2))) := by
+          congr 1
+          ring
+        _ = (Real.log (n : ℝ)) ^ (-(D + 2)) :=
+          (Real.rpow_def_of_pos hlogn (-(D + 2))).symm
+        _ = logarithmicTailTolerance n (D + 2) := rfl
+    have hstep :
+        Real.exp (-(2 * (D + 2) * Real.log (Real.log (n : ℝ)) / 2) + 1 / 3) <
+          logarithmicTailTolerance n D := by
+      have htail' : Real.exp (1 / 3 : ℝ) *
+          logarithmicTailTolerance n (D + 2) < logarithmicTailTolerance n (D + 1) := by
+        convert htail using 1 <;> congr 1 <;> ring
+      calc
+        Real.exp (-(2 * (D + 2) * Real.log (Real.log (n : ℝ)) / 2) + 1 / 3) =
+            Real.exp (1 / 3 : ℝ) * logarithmicTailTolerance n (D + 2) := by
+          rw [show -(2 * (D + 2) * Real.log (Real.log (n : ℝ)) / 2) + 1 / 3 =
+            1 / 3 + (-(D + 2) * Real.log (Real.log (n : ℝ))) by ring,
+            Real.exp_add, hpow]
+        _ < logarithmicTailTolerance n (D + 1) := htail'
+        _ < logarithmicTailTolerance n D := htol
+    exact hstep.le
+  filter_upwards [hfull, hthreshold, hexp, eventually_gt_atTop 1] with n hfull
+      hthreshold hexp hn
+  let r := logarithmicHiddenRank R n
+  let δ := logarithmicTailTolerance n D
+  let B := fullEntryGaussianTrainableThreshold n r δ
+  let W := fullEntryGaussianOuterThreshold n r δ
+  let μ : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
+  have hδ : 0 ≤ δ := (logarithmicTailTolerance_pos hn D).le
+  have hn0 : n ≠ 0 := Nat.ne_of_gt (Nat.zero_lt_of_lt hn)
+  have hlogn : 0 < Real.log (n : ℝ) := Real.log_pos (by exact_mod_cast hn)
+  have hpow : 0 < (Real.log (n : ℝ)) ^ R := Real.rpow_pos_of_pos hlogn R
+  have hr0 : r ≠ 0 := by
+    dsimp [r, logarithmicHiddenRank]
+    intro hceil
+    have hceil' : (Nat.ceil ((Real.log (n : ℝ)) ^ R) : ℝ) = 0 := by
+      exact_mod_cast hceil
+    have : (Real.log (n : ℝ)) ^ R ≤ 0 := by
+      rw [← hceil']
+      exact Nat.le_ceil _
+    linarith
+  have hbudget : fullEntryGaussianFailureBudget n r B B W B ≤ δ := by
+    simpa only [B, W, δ, r] using hfull
+  have hcap := measure_initializationExactResidualL2CapEvent_compl_le_gaussian
+    n r target hn0 B B W B
+      (2 * (D + 2) * Real.log (Real.log (n : ℝ)))
+      (Real.sqrt_nonneg _) (Real.sqrt_nonneg _) (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)
+      hthreshold
+  have hcap' : μ (initializationExactResidualL2CapEvent n r target
+      (B + ‖target.evalL2‖ +
+        Real.sqrt (2 * (D + 2) * Real.log (Real.log (n : ℝ)))))ᶜ ≤
+      ENNReal.ofReal δ + ENNReal.ofReal δ := by
+    calc
+      μ (initializationExactResidualL2CapEvent n r target
+          (B + ‖target.evalL2‖ +
+            Real.sqrt (2 * (D + 2) * Real.log (Real.log (n : ℝ)))))ᶜ ≤
+          ENNReal.ofReal (fullEntryGaussianFailureBudget n r B B W B) +
+            ENNReal.ofReal (Real.exp
+              (-(2 * (D + 2) * Real.log (Real.log (n : ℝ)) / 2) + 1 / 3)) := by
+        simpa only [μ] using hcap
+      _ ≤ ENNReal.ofReal δ + ENNReal.ofReal δ := by
+        exact add_le_add (ENNReal.ofReal_le_ofReal hbudget)
+          (ENNReal.ofReal_le_ofReal hexp)
+  have hcapReal : μ.real (initializationExactResidualL2CapEvent n r target
+      (B + ‖target.evalL2‖ +
+        Real.sqrt (2 * (D + 2) * Real.log (Real.log (n : ℝ)))))ᶜ ≤ 2 * δ := by
+    have hupper : μ (initializationExactResidualL2CapEvent n r target
+        (B + ‖target.evalL2‖ +
+          Real.sqrt (2 * (D + 2) * Real.log (Real.log (n : ℝ)))))ᶜ ≤
+        ENNReal.ofReal (2 * δ) := by
+      calc
+        _ ≤ ENNReal.ofReal δ + ENNReal.ofReal δ := hcap'
+        _ = ENNReal.ofReal (2 * δ) := by
+          rw [← ENNReal.ofReal_add hδ hδ]
+          congr 1
+          ring
+    have hreal := ENNReal.toReal_mono ENNReal.ofReal_ne_top hupper
+    rw [ENNReal.toReal_ofReal (mul_nonneg (by norm_num) hδ)] at hreal
+    exact hreal
+  simpa only [μ, r, δ, B, logarithmicTailTolerance] using hcapReal
+
+/-- The complete `T A_1` input event has inverse-log failure at the selected
+rank schedule.  This is the event ledger only: its matrix and response field
+component is still initialized at `A_0`, so it does not assert the final
+`A_1` anchor bounds from TeX `lem: T A_1`. -/
+theorem eventually_initializationPostKickTA1InputGoodEvent_failure_le
+    {R D : ℝ} {target : RealTrigPolynomial}
+    (hR : 2 ≤ R) (hD : 0 < D) :
+    ∀ᶠ n : ℕ in atTop,
+      (initializationProbabilitySpace n (logarithmicHiddenRank R n) :
+        Measure (InitializationCoordinate n (logarithmicHiddenRank R n) → ℝ)).real
+        (initializationPostKickTA1InputGoodEvent R D target n)ᶜ ≤
+          16 * logarithmicTailTolerance n D := by
+  have hcap := eventually_initializationPostKickTA1InputResidualFailure_le
+    (target := target) hR hD
+  have hregularity := eventually_initializationPostKickRegularityBallScheduledGoodEvent_failure_le
+    R D hR (le_of_lt hD)
+  filter_upwards [hcap, hregularity] with n hcap hregularity
+  let r := logarithmicHiddenRank R n
+  let δ := logarithmicTailTolerance n D
+  let μ : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
+  let cap := initializationExactResidualL2CapEvent n r target
+    (fullEntryGaussianTrainableThreshold n r δ + ‖target.evalL2‖ +
+      Real.sqrt (2 * (D + 2) * Real.log (Real.log (n : ℝ))))
+  let regularity := initializationPostKickRegularityBallScheduledGoodEvent R D n
+  have hcap' : μ.real capᶜ ≤ 2 * δ := by
+    simpa only [μ, cap, r, δ, logarithmicTailTolerance] using hcap
+  have hregularity' : μ.real regularityᶜ ≤ 14 * δ := by
+    simpa only [μ, regularity, r, δ, logarithmicTailTolerance] using hregularity
+  have hcompl : (initializationPostKickTA1InputGoodEvent R D target n)ᶜ =
+      capᶜ ∪ regularityᶜ := by
+    change (cap ∩ regularity)ᶜ = capᶜ ∪ regularityᶜ
+    ext z
+    simp <;> tauto
+  rw [hcompl]
+  change μ.real (capᶜ ∪ regularityᶜ) ≤ 16 * δ
+  calc
+    μ.real (capᶜ ∪ regularityᶜ) ≤ μ.real capᶜ + μ.real regularityᶜ :=
+      measureReal_union_le _ _
+    _ ≤ 2 * δ + 14 * δ := add_le_add hcap' hregularity'
+    _ = 16 * δ := by ring
+
+/-- The scheduled event yields the exact first-kick amplitude displacement
+estimate.  Transport of the two anchored fields from `A_0` to `A_1` remains
+separate, as in TeX `lem: T A_1`. -/
+theorem initializationPostKickTA1_amplitudeDisplacement_of_inputEvent
+    {R D : ℝ} {target : RealTrigPolynomial} {n : ℕ}
+    (hn : n ≠ 0) (expansion : ℝ)
+    (sample : InitializationCoordinate n (logarithmicHiddenRank R n) → ℝ)
+    (hgood : sample ∈ initializationPostKickTA1InputGoodEvent R D target n) :
+    ‖(EuclideanSpace.equiv (Fin n) ℝ).symm
+        ((simultaneousStep (decodeInitialization sample).2
+          (populationGradient (decodeInitialization sample).1 (decodeInitialization sample).2
+            target.eval) (etaKick n (logarithmicHiddenRank R n) expansion)).outputAmplitude -
+          (decodeInitialization sample).2.outputAmplitude)‖ ≤
+      |etaKick n (logarithmicHiddenRank R n) expansion| * Real.sqrt (n : ℝ) *
+        (fullEntryGaussianTrainableThreshold n (logarithmicHiddenRank R n)
+          (logarithmicTailTolerance n D) + ‖target.evalL2‖ +
+            Real.sqrt (2 * (D + 2) * Real.log (Real.log (n : ℝ)))) := by
+  have hresidual := (initializationPostKickTA1InputGoodEvent_elim hgood).1
+  exact initializationFirstKick_outputAmplitude_displacement_norm_le_of_residualCap
+    hn sample target (etaKick n (logarithmicHiddenRank R n) expansion)
+    (fullEntryGaussianTrainableThreshold n (logarithmicHiddenRank R n)
+      (logarithmicTailTolerance n D) + ‖target.evalL2‖ +
+        Real.sqrt (2 * (D + 2) * Real.log (Real.log (n : ℝ)))) hresidual
+
 #print axioms eventually_initializationPostKickCombinedFieldScheduledGoodEvent_failure_le
 #print axioms eventually_initializationPostKickRegularityBallScheduledGoodEvent_failure_le
 #print axioms initializationPostKickRegularityBallScheduledGoodEvent_elim
@@ -361,6 +590,9 @@ theorem postKickInitializedMatrixField_ball_abs_le_homogeneous
 
 #print axioms postKickAnchoredMatrixFieldQuadratic_abs_le_of_unit_bound
 #print axioms postKickInitializedMatrixField_ball_abs_le_homogeneous
+#print axioms eventually_initializationPostKickTA1InputResidualFailure_le
+#print axioms eventually_initializationPostKickTA1InputGoodEvent_failure_le
+#print axioms initializationPostKickTA1_amplitudeDisplacement_of_inputEvent
 
 end
 
