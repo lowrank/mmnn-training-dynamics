@@ -113,6 +113,35 @@ recording precisely what they must prove.
    analytic modules are proved can the source theorem be exported with no
    certificate hypotheses.
 
+## Module ownership rule
+
+Organize the Lean development by the manuscript's proof obligations, not by
+successive fragments of a single argument. Each module must have exactly one
+clear role:
+
+* a **paper-result module** owns a named theorem, lemma, or proposition (cite
+  its `MMNN_GD.tex` label in the module docstring); local helper declarations
+  are welcome when they directly discharge that result; or
+* a **general-scaffold module** proves a reusable mathematical interface and
+  identifies its downstream paper results in the docstring.
+
+The canonical result module should expose the conclusion consumed by the next
+step in the proof. Do not create a new file merely to rename, restate, or pass
+through an existing bound. Split a result only when the extracted lemma has a
+real independent use or is a meaningful reusable interface. Reuse Mathlib and
+existing project results for standard facts. Follow the manuscript's dependency
+order, and keep the map from each paper label to its canonical module and
+remaining hypotheses current here. Before consolidating or deleting legacy
+fragment modules, inspect their importers and verify the affected modules.
+
+The intended structure is one module per paper result plus a small shared
+scaffold layer, not one module per tactic step. The working size target is
+fewer than 200 project-owned Lean source modules, unless the source-to-result
+and import audit finds a concrete reason to exceed it. The current source tree
+is far above that target; reducing its module count is a separate,
+dependency-audited consolidation task, not something to do by blind file
+moves.
+
 ## Current economical target-reference subpath
 
 For a nonconstant target, reference positivity now follows a raw two-row

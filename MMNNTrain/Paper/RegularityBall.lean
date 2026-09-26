@@ -8,6 +8,7 @@ import MMNNTrain.InitializationPostKickAmplitudeSplitMatrixFieldBridge
 import MMNNTrain.OuterPhaseDirectionalEnvelopeQuadratic
 import MMNNTrain.InitializationFullEntryPostEntryBallBridge
 import MMNNTrain.InitializationFullEntryHiddenPointEnergy
+import MMNNTrain.InitializationOuterRowFourthEnvironmentEvent
 
 /-!
 # Proposition `prop: regularity ball`: Jacobian and network-Hessian components
@@ -687,6 +688,78 @@ theorem outputAmplitudeEnergy_trainableBall_le
         (by norm_num : (0 : ℝ) ≤ 2)
       linarith
 
+/-- The concrete row-fourth event supplies the second- and fourth-moment
+premises used in the paper's regularity-ball Jacobian and Hessian bounds. -/
+theorem initializationOuterRowFourthConcreteGoodEvent_bounds
+    {n r : ℕ} (sample : InitializationCoordinate n r → ℝ)
+    (hgood : sample ∈ initializationOuterRowFourthConcreteGoodEvent n r) :
+    (∀ u : Fin r → ℝ,
+      (∑ k, (∑ i, u i * (decodeInitialization sample).1.outerWeight k i) ^ 2) ≤
+        (n : ℝ) * ∑ i, u i ^ 2) ∧
+    (∀ u : Fin r → ℝ,
+      (∑ k, (∑ i, u i * (decodeInitialization sample).1.outerWeight k i) ^ 4) ≤
+        (2 * (n : ℝ) / (r : ℝ) ^ 2) * (∑ i, u i ^ 2) ^ 2) := by
+  constructor
+  · intro u
+    have hrow (k : Fin n) :
+        (∑ i, u i * (decodeInitialization sample).1.outerWeight k i) ^ 2 ≤
+          ∑ i, u i ^ 2 := by
+      have hcs := Finset.sum_mul_sq_le_sq_mul_sq (Finset.univ : Finset (Fin r))
+        u (fun i ↦ (decodeInitialization sample).1.outerWeight k i)
+      have henergy := hgood.1 k
+      have hu : 0 ≤ ∑ i, u i ^ 2 := Finset.sum_nonneg fun i _ ↦ sq_nonneg _
+      calc
+        _ ≤ (∑ i, u i ^ 2) *
+            (∑ i, (decodeInitialization sample).1.outerWeight k i ^ 2) := hcs
+        _ ≤ (∑ i, u i ^ 2) * 1 :=
+          mul_le_mul_of_nonneg_left henergy hu
+        _ = ∑ i, u i ^ 2 := by ring
+    calc
+      _ ≤ ∑ _k : Fin n, ∑ i, u i ^ 2 := Finset.sum_le_sum fun k _ ↦ hrow k
+      _ = (n : ℝ) * ∑ i, u i ^ 2 := by simp
+  · intro u
+    let x : EuclideanSpace ℝ (Fin r) := WithLp.toLp 2 u
+    have hnormSq : ‖x‖ ^ 2 = ∑ i, u i ^ 2 := by
+      rw [EuclideanSpace.real_norm_sq_eq]
+    by_cases hzero : ‖x‖ = 0
+    · have hx : x = 0 := norm_eq_zero.mp hzero
+      have hu : ∀ i, u i = 0 := by
+        intro i
+        have hi := congrArg (fun v : EuclideanSpace ℝ (Fin r) ↦ v i) hx
+        simpa [x] using hi
+      simp [hu]
+    · let v : EuclideanSpace ℝ (Fin r) := ‖x‖⁻¹ • x
+      have hv : ‖v‖ = 1 := by
+        simp [v, norm_smul, inv_mul_cancel₀ hzero]
+      have hxrep : x = ‖x‖ • v := by
+        simp [v, smul_smul, mul_inv_cancel₀ hzero]
+      have hcoord (i : Fin r) : u i = ‖x‖ * v i := by
+        have hi := congrArg (fun z : EuclideanSpace ℝ (Fin r) ↦ z i) hxrep
+        simpa [x] using hi
+      have hdot (k : Fin n) :
+          (∑ i, u i * (decodeInitialization sample).1.outerWeight k i) =
+            ‖x‖ * (∑ i, v i * (decodeInitialization sample).1.outerWeight k i) := by
+        rw [Finset.mul_sum]
+        apply Finset.sum_congr rfl
+        intro i _
+        rw [hcoord i]
+        ring
+      have hscaled :
+          (∑ k, (∑ i, u i * (decodeInitialization sample).1.outerWeight k i) ^ 4) =
+            ‖x‖ ^ 4 *
+              (∑ k, (∑ i, v i * (decodeInitialization sample).1.outerWeight k i) ^ 4) := by
+        simp_rw [hdot]
+        simp only [mul_pow, ← Finset.mul_sum]
+      have hunit := hgood.2 v hv
+      calc
+        _ = ‖x‖ ^ 4 *
+            (∑ k, (∑ i, v i * (decodeInitialization sample).1.outerWeight k i) ^ 4) := hscaled
+        _ ≤ ‖x‖ ^ 4 * (2 * (n : ℝ) / (r : ℝ) ^ 2) :=
+          mul_le_mul_of_nonneg_left hunit (by positivity)
+        _ = (2 * (n : ℝ) / (r : ℝ) ^ 2) * (∑ i, u i ^ 2) ^ 2 := by
+          rw [← hnormSq]
+          ring
+
 /-- Center bounds and the trainable-ball radius instantiate all geometric
 premises of the paper's regularity estimates. The hidden-site radius follows
 from the exact hidden-curve formula; the amplitude radius follows from the
@@ -930,6 +1003,7 @@ theorem initializedPostEntryRegularityBounds_on_trainableBall_of_fullEntry
 #print axioms pointwiseNetworkHessianBound_on_trainableBall_of_matrixFieldEvent
 #print axioms hiddenCurve_trainableBall_increment_sq_le
 #print axioms outputAmplitudeEnergy_trainableBall_le
+#print axioms initializationOuterRowFourthConcreteGoodEvent_bounds
 #print axioms networkRegularityBounds_on_trainableBall_of_centerCaps
 #print axioms initializedPostEntryRegularityBounds_on_trainableBall_of_fullEntry
 
