@@ -16,11 +16,11 @@ listed statement has an unconditional Lean proof.
 | `lem: readable effective dimension` | Shell effective dimension | Existing spectral modules; source-to-theorem audit pending. |
 | `lem: readable target parametrix` | Population target parametrix | Existing ridge modules; shrinking actual-filter estimate still needed for entry. |
 | `lem: readable target ridge` | Empirical target ridge | Empirical-to-population transfer exists; quantitative event calibration remains. |
-| `lem: S op` | Uniform synthesis bounds | Gaussian row and operator ingredients exist; final event splice needs audit. |
+| `lem: S op` | Uniform synthesis bounds | `InitializationUniformSynthesisBounds.lean` now proves the sine/tangent operator and pointwise bounds from the manuscript row-covariance and row-fourth event. The sharp row-covariance event's `n^{-D}` probability estimate is still open. |
 | `lem: net` | Uniform initialized Gaussian fields | `Paper/UniformInitializedGaussianFields` transfers the proved whole-ball common event to every curve in `𝔠_an(4)`; the exact paper constants and adaptive `A₁` use remain to be joined. |
 | `lem: initial residual` | Initialized residual cap | Existing full-entry bounds; source-to-theorem audit pending. |
 | `lem: readable shell renewal` | Uniform first-kick renewal | Scheduled uniform literal point-score lower tail remains open; the uniform chord-score tail does not imply a point-value bound. |
-| `lem: T A_1` | Regular entry amplitude | Initialized field caps exist; adaptive `A₁` transfer is not yet a final paper-statement theorem. |
+| `lem: T A_1` | Regular entry amplitude | The canonical event owner now proves the actual first-kick pointwise `A₀→A₁` field transfer, uniformly on the hidden ball and in unit directions. The exact `L₁`/`L₁/√r` schedule calibration and curve-class `L²` packaging remain. |
 | `prop: entry package` | First-update geometry, `E ≤ 2`, low residual | Conditional normalized-target energy theorem exists; mixed point-score tail, `1/16` correction, and shrinking low-filter residual remain. |
 | `prop: kernel perturbation` | Spatial tangent-kernel motion | Transport ingredients exist; manuscript-scale joined bound needs audit. |
 | `prop: regularity ball` | Jacobian and Hessian on one ball | `Paper/RegularityBall` proves sharp field-based Jacobian and pointwise Hessian components. Hidden-site/amplitude/row caps and scheduled event integration remain. |
@@ -79,7 +79,7 @@ checked result.
 
 ## Canonical module boundaries
 
-The source tree currently has 2,291 Lean modules, far more than the 39 named
+The source tree currently has 2,292 Lean modules, far more than the 39 named
 paper statements. This is a source-organization problem, not evidence of 2,291
 independent mathematical results. The following is the desired paper-facing
 layout: each file owns the theorem(s) named in its first column and their
@@ -96,7 +96,7 @@ current declarations have already been migrated or re-proved there.
 | `lem: readable target ridge` | `Paper/TargetRidge.lean` |
 | `lem: filters`, `lem: filter-perturb`, `lem: reduction i`, `lem: Plow e_m` | `Paper/SpectralFilters.lean` |
 | `lem: decay ii`, `lem: decay iii`, `thm: post entry closure` | `Paper/StoppedTubeCapture.lean` |
-| `lem: S op` | `Paper/UniformSynthesis.lean` |
+| `lem: S op` | `InitializationUniformSynthesisBounds.lean` |
 | `lem: net` | `Paper/UniformInitializedGaussianFields.lean` |
 | `lem: initial residual` | `Paper/InitializedResidual.lean` |
 | `lem: readable shell renewal` | `Paper/ShellRenewal.lean` |

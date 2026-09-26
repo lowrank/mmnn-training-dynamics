@@ -3,6 +3,8 @@ import MMNNTrain.InitializationPostKickMatrixFieldScheduledUniformTail
 import MMNNTrain.InitializationPostKickInitialResidualCapTail
 import MMNNTrain.InitializationFullEntryGaussianBudgetLogarithmicRank
 import MMNNTrain.LogarithmicHiddenRankTailRate
+import MMNNTrain.InitializationPostKickRowFourthMatrixCap
+import MMNNTrain.InitializationOuterRowFourthEnvironmentEvent
 
 /-!
 # A common initialized first- and matrix-field event
@@ -516,6 +518,371 @@ theorem initializationPostKickTA1_amplitudeDisplacement_of_inputEvent
       (logarithmicTailTolerance n D) + ‖target.evalL2‖ +
         Real.sqrt (2 * (D + 2) * Real.log (Real.log (n : ℝ)))) hresidual
 
+/-- The same row-fourth event gives the (2n/r) projected-row energy
+bound needed for the response-amplitude perturbation. -/
+private theorem postKick_projectedRowEnergy_of_concreteEvent
+    {n r : ℕ} (sample : InitializationCoordinate n r → ℝ)
+    (hrow : sample ∈ initializationOuterRowFourthConcreteGoodEvent n r)
+    (hr : 0 < r) :
+    ∀ u : Fin r → ℝ,
+      (∑ k, (∑ i, u i * (decodeInitialization sample).1.outerWeight k i) ^ 2) ≤
+        (2 * (n : ℝ) / r) * ∑ i, u i ^ 2 := by
+  intro u
+  let q : Fin n → ℝ := fun k ↦
+    ∑ i, u i * (decodeInitialization sample).1.outerWeight k i
+  let s : ℝ := ∑ i, u i ^ 2
+  have hs : 0 ≤ s := Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
+  have hcs := Finset.sum_mul_sq_le_sq_mul_sq
+    (Finset.univ : Finset (Fin n)) (fun _ ↦ (1 : ℝ)) (fun k ↦ q k ^ 2)
+  have hq4 := (initializationOuterRowFourthConcreteGoodEvent_bounds sample hrow).2 u
+  have hsum' : (∑ k, q k ^ 2) ^ 2 ≤ (n : ℝ) * ∑ k, (q k ^ 2) ^ 2 := by
+    simpa [q] using hcs
+  have hsum : (∑ k, q k ^ 2) ^ 2 ≤ (n : ℝ) * ∑ k, q k ^ 4 := by
+    calc
+      _ ≤ (n : ℝ) * ∑ k, (q k ^ 2) ^ 2 := hsum'
+      _ = (n : ℝ) * ∑ k, q k ^ 4 := by
+        congr 1
+        apply Finset.sum_congr rfl
+        intro k _
+        ring
+  have hrpos : 0 < (r : ℝ) := by exact_mod_cast hr
+  have hqnonneg : 0 ≤ ∑ k, q k ^ 2 := Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
+  have htarget : 0 ≤ (2 * (n : ℝ) / r) * s := by positivity
+  have hsq : ((∑ k, q k ^ 2)) ^ 2 ≤ ((2 * (n : ℝ) / r) * s) ^ 2 := by
+    calc
+      _ ≤ (n : ℝ) * ∑ k, q k ^ 4 := hsum
+      _ ≤ (n : ℝ) * ((2 * (n : ℝ) / (r : ℝ) ^ 2) * s ^ 2) := by
+        exact mul_le_mul_of_nonneg_left (by simpa [q, s] using hq4) (by positivity)
+      _ ≤ ((2 * (n : ℝ) / r) * s) ^ 2 := by
+        have hn : 0 ≤ (n : ℝ) := Nat.cast_nonneg n
+        have hfactor : (n : ℝ) * (2 * (n : ℝ) / (r : ℝ) ^ 2) ≤
+            (2 * (n : ℝ) / r) ^ 2 := by
+          have hrne : (r : ℝ) ≠ 0 := ne_of_gt hrpos
+          field_simp
+          nlinarith [sq_nonneg (n : ℝ)]
+        nlinarith [mul_nonneg (sq_nonneg s) (sub_nonneg.mpr hfactor)]
+  nlinarith [sq_nonneg ((∑ k, q k ^ 2) - (2 * (n : ℝ) / r) * s)]
+
+/-- Perturbing the initialized amplitudes by Euclidean size `E` transports
+both whole-ball fields to the post-kick amplitude vector. The response loss
+uses the projected-row consequence of the fourth-moment event; the matrix
+loss uses the same fourth moment directly. This is the deterministic core of
+TeX `lem: T A_1`, before substituting the residual-cap schedule for `E`. -/
+theorem initializationPostKickTA1PointwiseFieldBounds_of_amplitudeDisplacement
+    {n : ℕ} {R D E : ℝ}
+    (sample : InitializationCoordinate n (logarithmicHiddenRank R n) → ℝ)
+    (A1 : Fin n → ℝ)
+    (hgood : sample ∈ initializationPostKickRegularityBallScheduledGoodEvent R D n)
+    (hr : 0 < logarithmicHiddenRank R n) (hE : 0 ≤ E)
+    (hmove : ∑ k, (A1 k - initializationOutputAmplitudeVector n
+      (logarithmicHiddenRank R n) sample k) ^ 2 ≤ E ^ 2)
+    (z u : Fin (logarithmicHiddenRank R n) → ℝ)
+    (hz : ∑ i, z i ^ 2 ≤ (2 * (n : ℝ) ^ 5) ^ 2)
+    (hu : ∑ i, u i ^ 2 = 1) :
+    |postKickAnchoredResponseProjection
+        (decodeInitialization sample).1.outerWeight
+        (decodeInitialization sample).1.outerBias z u A1| ≤
+          postKickFirstFieldGaussianGridThreshold n D + 1 / (n : ℝ) +
+            2 * Real.sqrt ((n : ℝ) / logarithmicHiddenRank R n) * E ∧
+      |postKickAnchoredMatrixFieldQuadratic
+        (decodeInitialization sample).1.outerWeight
+        (decodeInitialization sample).1.outerBias z u A1| ≤
+          postKickMatrixFieldGaussianGridThreshold n (logarithmicHiddenRank R n) D +
+            1 / (n : ℝ) +
+            (2 * Real.sqrt (n : ℝ) / logarithmicHiddenRank R n) * E := by
+  let r := logarithmicHiddenRank R n
+  let Tfirst := postKickFirstFieldGaussianGridThreshold n D
+  let Tmatrix := postKickMatrixFieldGaussianGridThreshold n r D
+  let H : ℝ := 1 / (n : ℝ)
+  let radius : ℝ := 2 * (n : ℝ) ^ 5
+  have hparts := initializationPostKickRegularityBallScheduledGoodEvent_elim hgood
+  have hz' : ∑ i, z i ^ 2 ≤ radius ^ 2 := by simpa [radius] using hz
+  have hbase := initializationPostKickCombinedFieldGoodEvent_bounds hparts.1 z u hz' hu
+  have hfourth := (initializationOuterRowFourthConcreteGoodEvent_bounds
+    sample hparts.2).2
+  have hrowEnergy := postKick_projectedRowEnergy_of_concreteEvent sample hparts.2 hr
+  let Δ : Fin n → ℝ := fun k ↦ A1 k - initializationOutputAmplitudeVector n r sample k
+  have hΔ : ∑ k, Δ k ^ 2 ≤ E ^ 2 := by simpa [Δ] using hmove
+  have hΔnonneg : 0 ≤ ∑ k, Δ k ^ 2 := Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
+  have hPsplit :
+      postKickAnchoredResponseProjection
+          (decodeInitialization sample).1.outerWeight
+          (decodeInitialization sample).1.outerBias z u A1 =
+        postKickAnchoredResponseProjection
+            (decodeInitialization sample).1.outerWeight
+            (decodeInitialization sample).1.outerBias z u
+            (initializationOutputAmplitudeVector n r sample) +
+          postKickAnchoredResponseProjection
+            (decodeInitialization sample).1.outerWeight
+            (decodeInitialization sample).1.outerBias z u Δ := by
+    unfold postKickAnchoredResponseProjection Δ
+    rw [← Finset.sum_add_distrib]
+    congr 1
+    funext k
+    ring
+  have hMsplit :
+      postKickAnchoredMatrixFieldQuadratic
+          (decodeInitialization sample).1.outerWeight
+          (decodeInitialization sample).1.outerBias z u A1 =
+        postKickAnchoredMatrixFieldQuadratic
+            (decodeInitialization sample).1.outerWeight
+            (decodeInitialization sample).1.outerBias z u
+            (initializationOutputAmplitudeVector n r sample) +
+          postKickAnchoredMatrixFieldQuadratic
+            (decodeInitialization sample).1.outerWeight
+            (decodeInitialization sample).1.outerBias z u Δ := by
+    unfold postKickAnchoredMatrixFieldQuadratic Δ
+    rw [← Finset.sum_add_distrib]
+    congr 1
+    funext k
+    ring
+  have hPΔ :
+      |postKickAnchoredResponseProjection
+        (decodeInitialization sample).1.outerWeight
+        (decodeInitialization sample).1.outerBias z u Δ| ≤
+          2 * Real.sqrt ((n : ℝ) / r) * E := by
+    unfold postKickAnchoredResponseProjection
+    let q : Fin n → ℝ := fun k ↦
+      ∑ i, u i * (decodeInitialization sample).1.outerWeight k i
+    let c : Fin n → ℝ := fun k ↦ Real.cos ((decodeInitialization sample).1.outerBias k +
+      ∑ i, (decodeInitialization sample).1.outerWeight k i * z i)
+    have hcs := Finset.sum_mul_sq_le_sq_mul_sq
+      (Finset.univ : Finset (Fin n)) q (fun k ↦ c k * Δ k)
+    have hcos (k : Fin n) : c k ^ 2 ≤ 1 := by
+      dsimp [c]
+      nlinarith [Real.sin_sq_add_cos_sq
+        ((decodeInitialization sample).1.outerBias k +
+          ∑ i, (decodeInitialization sample).1.outerWeight k i * z i)]
+    have hcosΔ : ∑ k, (c k * Δ k) ^ 2 ≤ ∑ k, Δ k ^ 2 := by
+      apply Finset.sum_le_sum
+      intro k _
+      calc
+        (c k * Δ k) ^ 2 = c k ^ 2 * Δ k ^ 2 := by ring
+        _ ≤ 1 * Δ k ^ 2 :=
+          mul_le_mul_of_nonneg_right (hcos k) (sq_nonneg (Δ k))
+        _ = Δ k ^ 2 := by ring
+    have hq : ∑ k, q k ^ 2 ≤ (2 * (n : ℝ) / r) * (∑ i, u i ^ 2) := by
+      simpa [q] using hrowEnergy u
+    have hprod :
+        (postKickAnchoredResponseProjection
+          (decodeInitialization sample).1.outerWeight
+          (decodeInitialization sample).1.outerBias z u Δ) ^ 2 ≤
+          (2 * (n : ℝ) / r) * (∑ i, u i ^ 2) * (∑ k, Δ k ^ 2) := by
+      have hsumEq :
+          postKickAnchoredResponseProjection
+              (decodeInitialization sample).1.outerWeight
+              (decodeInitialization sample).1.outerBias z u Δ =
+            ∑ k, q k * (c k * Δ k) := by
+        unfold postKickAnchoredResponseProjection q c
+        apply Finset.sum_congr rfl
+        intro k _
+        ring
+      rw [hsumEq]
+      calc
+        _ ≤ (∑ k, q k ^ 2) * ∑ k, (c k * Δ k) ^ 2 := hcs
+        _ ≤ ((2 * (n : ℝ) / r) * (∑ i, u i ^ 2)) * ∑ k, Δ k ^ 2 := by
+          exact mul_le_mul hq hcosΔ (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _) (by positivity)
+    have hratio : 0 ≤ (n : ℝ) / r := by positivity
+    have hcoeff : 2 * (n : ℝ) / r = 2 * ((n : ℝ) / r) := by
+      have hrne : (r : ℝ) ≠ 0 := by exact_mod_cast (Nat.ne_of_gt hr)
+      field_simp
+    have hunit : ∑ i, u i ^ 2 = 1 := hu
+    have hbound :
+        (postKickAnchoredResponseProjection
+          (decodeInitialization sample).1.outerWeight
+          (decodeInitialization sample).1.outerBias z u Δ) ^ 2 ≤
+          (2 * Real.sqrt ((n : ℝ) / r) * E) ^ 2 := by
+      calc
+        _ ≤ (2 * (n : ℝ) / r) * (∑ k, Δ k ^ 2) := by simpa [hunit] using hprod
+        _ ≤ (2 * (n : ℝ) / r) * E ^ 2 := mul_le_mul_of_nonneg_left hΔ (by positivity)
+        _ ≤ (2 * Real.sqrt ((n : ℝ) / r) * E) ^ 2 := by
+          have hsqrt : Real.sqrt ((n : ℝ) / r) ^ 2 = (n : ℝ) / r :=
+            Real.sq_sqrt hratio
+          have hiden :
+              (2 * Real.sqrt ((n : ℝ) / r) * E) ^ 2 =
+                4 * ((n : ℝ) / r) * E ^ 2 := by
+            calc
+              _ = 4 * Real.sqrt ((n : ℝ) / r) ^ 2 * E ^ 2 := by ring
+              _ = 4 * ((n : ℝ) / r) * E ^ 2 := by rw [hsqrt]
+          rw [hiden]
+          rw [hcoeff]
+          have haE : 0 ≤ ((n : ℝ) / r) * E ^ 2 :=
+            mul_nonneg hratio (sq_nonneg E)
+          nlinarith
+    have hright : 0 ≤ 2 * Real.sqrt ((n : ℝ) / r) * E := by positivity
+    have habsSq :
+        |postKickAnchoredResponseProjection
+          (decodeInitialization sample).1.outerWeight
+          (decodeInitialization sample).1.outerBias z u Δ| ^ 2 ≤
+          (2 * Real.sqrt ((n : ℝ) / r) * E) ^ 2 := by
+      simpa only [sq_abs] using hbound
+    exact (sq_le_sq₀ (abs_nonneg _) hright).mp habsSq
+  have hMenergy :
+      (2 * (n : ℝ) / r ^ 2) * ∑ k, Δ k ^ 2 ≤
+        ((2 * Real.sqrt (n : ℝ) / r) * E) ^ 2 := by
+    calc
+      _ ≤ (2 * (n : ℝ) / r ^ 2) * E ^ 2 := by
+        exact mul_le_mul_of_nonneg_left hΔ (by positivity)
+      _ ≤ ((2 * Real.sqrt (n : ℝ) / r) * E) ^ 2 := by
+        have hnnonneg : 0 ≤ (n : ℝ) := Nat.cast_nonneg n
+        have hrpos : 0 < (r : ℝ) := by exact_mod_cast hr
+        have hiden : ((2 * Real.sqrt (n : ℝ) / r) * E) ^ 2 =
+            4 * (n : ℝ) / r ^ 2 * E ^ 2 := by
+          have hsqrt : Real.sqrt (n : ℝ) ^ 2 = (n : ℝ) :=
+            Real.sq_sqrt hnnonneg
+          calc
+            _ = 4 * Real.sqrt (n : ℝ) ^ 2 / r ^ 2 * E ^ 2 := by ring
+            _ = 4 * (n : ℝ) / r ^ 2 * E ^ 2 := by rw [hsqrt]
+        rw [hiden]
+        have hrne : (r : ℝ) ≠ 0 := ne_of_gt hrpos
+        field_simp
+        nlinarith [mul_nonneg hnnonneg (sq_nonneg E)]
+  have hMΔraw := postKickAnchoredMatrixFieldQuadratic_abs_le_of_rowFourth_amplitudeEnergy
+    (decodeInitialization sample).1.outerWeight (decodeInitialization sample).1.outerBias Δ
+    (2 * (n : ℝ) / r ^ 2) (2 * Real.sqrt (n : ℝ) / r * E) (by positivity)
+    hfourth hMenergy z u
+  have hMΔ :
+      |postKickAnchoredMatrixFieldQuadratic
+        (decodeInitialization sample).1.outerWeight
+        (decodeInitialization sample).1.outerBias z u Δ| ≤
+          (2 * Real.sqrt (n : ℝ) / r) * E := by
+    simpa [hu] using hMΔraw
+  constructor
+  · rw [hPsplit]
+    calc
+      |postKickAnchoredResponseProjection
+          (decodeInitialization sample).1.outerWeight
+          (decodeInitialization sample).1.outerBias z u
+          (initializationOutputAmplitudeVector n r sample) +
+        postKickAnchoredResponseProjection
+          (decodeInitialization sample).1.outerWeight
+          (decodeInitialization sample).1.outerBias z u Δ| ≤
+          |postKickAnchoredResponseProjection
+              (decodeInitialization sample).1.outerWeight
+              (decodeInitialization sample).1.outerBias z u
+              (initializationOutputAmplitudeVector n r sample)| +
+            |postKickAnchoredResponseProjection
+              (decodeInitialization sample).1.outerWeight
+              (decodeInitialization sample).1.outerBias z u Δ| := abs_add_le _ _
+      _ ≤ Tfirst + H + 2 * Real.sqrt ((n : ℝ) / r) * E := by
+        linarith [hbase.1, hPΔ]
+  · rw [hMsplit]
+    calc
+      |postKickAnchoredMatrixFieldQuadratic
+          (decodeInitialization sample).1.outerWeight
+          (decodeInitialization sample).1.outerBias z u
+          (initializationOutputAmplitudeVector n r sample) +
+        postKickAnchoredMatrixFieldQuadratic
+          (decodeInitialization sample).1.outerWeight
+          (decodeInitialization sample).1.outerBias z u Δ| ≤
+          |postKickAnchoredMatrixFieldQuadratic
+              (decodeInitialization sample).1.outerWeight
+              (decodeInitialization sample).1.outerBias z u
+              (initializationOutputAmplitudeVector n r sample)| +
+            |postKickAnchoredMatrixFieldQuadratic
+              (decodeInitialization sample).1.outerWeight
+              (decodeInitialization sample).1.outerBias z u Δ| := abs_add_le _ _
+      _ ≤ Tmatrix + H + (2 * Real.sqrt (n : ℝ) / r) * E := by
+        linarith [hbase.2, hMΔ]
+
+/-- The finite Euclidean amplitude norm is exactly the coordinate square sum
+used by the deterministic field perturbation estimate. -/
+private theorem postKick_sum_sq_eq_euclideanNorm_sq
+    (n : ℕ) (a : Fin n → ℝ) :
+    (∑ k, a k ^ 2) =
+      ‖(EuclideanSpace.equiv (Fin n) ℝ).symm a‖ ^ 2 := by
+  let E := EuclideanSpace.equiv (Fin n) ℝ
+  let x : EuclideanSpace ℝ (Fin n) := WithLp.toLp 2 a
+  have hx : x = E.symm a := by
+    apply E.injective
+    ext k
+    rfl
+  rw [← hx, EuclideanSpace.real_norm_sq_eq]
+
+/-- Actual first-kick specialization of the pointwise field transport in
+TeX `lem: T A_1`. The same scheduled event that pays its `16·δ` failure
+charge supplies both the initialized caps and the residual-derived movement;
+the remaining displayed terms are the exact Gaussian thresholds and their
+deterministic amplitude-transport costs. -/
+theorem initializationPostKickTA1PointwiseFieldBounds
+    {n : ℕ} {R D expansion : ℝ}
+    (hn : n ≠ 0) (hr : 0 < logarithmicHiddenRank R n)
+    (sample : InitializationCoordinate n (logarithmicHiddenRank R n) → ℝ)
+    (target : RealTrigPolynomial)
+    (hgood : sample ∈ initializationPostKickTA1InputGoodEvent R D target n)
+    (z u : Fin (logarithmicHiddenRank R n) → ℝ)
+    (hz : ∑ i, z i ^ 2 ≤ (2 * (n : ℝ) ^ 5) ^ 2)
+    (hu : ∑ i, u i ^ 2 = 1) :
+    |postKickAnchoredResponseProjection
+        (decodeInitialization sample).1.outerWeight
+        (decodeInitialization sample).1.outerBias z u
+        (simultaneousStep (decodeInitialization sample).2
+          (populationGradient (decodeInitialization sample).1
+            (decodeInitialization sample).2 target.eval)
+          (etaKick n (logarithmicHiddenRank R n) expansion)).outputAmplitude| ≤
+      postKickFirstFieldGaussianGridThreshold n D + 1 / (n : ℝ) +
+        2 * Real.sqrt ((n : ℝ) / logarithmicHiddenRank R n) *
+          (|etaKick n (logarithmicHiddenRank R n) expansion| * Real.sqrt (n : ℝ) *
+            (fullEntryGaussianTrainableThreshold n (logarithmicHiddenRank R n)
+                (logarithmicTailTolerance n D) + ‖target.evalL2‖ +
+              Real.sqrt (2 * (D + 2) * Real.log (Real.log (n : ℝ))))) ∧
+    |postKickAnchoredMatrixFieldQuadratic
+        (decodeInitialization sample).1.outerWeight
+        (decodeInitialization sample).1.outerBias z u
+        (simultaneousStep (decodeInitialization sample).2
+          (populationGradient (decodeInitialization sample).1
+            (decodeInitialization sample).2 target.eval)
+          (etaKick n (logarithmicHiddenRank R n) expansion)).outputAmplitude| ≤
+      postKickMatrixFieldGaussianGridThreshold n (logarithmicHiddenRank R n) D +
+        1 / (n : ℝ) +
+        (2 * Real.sqrt (n : ℝ) / logarithmicHiddenRank R n) *
+          (|etaKick n (logarithmicHiddenRank R n) expansion| * Real.sqrt (n : ℝ) *
+            (fullEntryGaussianTrainableThreshold n (logarithmicHiddenRank R n)
+                (logarithmicTailTolerance n D) + ‖target.evalL2‖ +
+              Real.sqrt (2 * (D + 2) * Real.log (Real.log (n : ℝ))))) := by
+  let r := logarithmicHiddenRank R n
+  let updated := simultaneousStep (decodeInitialization sample).2
+    (populationGradient (decodeInitialization sample).1
+      (decodeInitialization sample).2 target.eval) (etaKick n r expansion)
+  let d : Fin n → ℝ := updated.outputAmplitude - (decodeInitialization sample).2.outputAmplitude
+  let E : ℝ := |etaKick n r expansion| * Real.sqrt (n : ℝ) *
+    (fullEntryGaussianTrainableThreshold n r (logarithmicTailTolerance n D) +
+      ‖target.evalL2‖ + Real.sqrt (2 * (D + 2) * Real.log (Real.log (n : ℝ))))
+  have hquantile : 0 ≤ fullEntryGaussianTrainableThreshold n r
+      (logarithmicTailTolerance n D) := by
+    unfold fullEntryGaussianTrainableThreshold
+    exact Real.sqrt_nonneg _
+  have hresidualCap : 0 ≤
+      fullEntryGaussianTrainableThreshold n r (logarithmicTailTolerance n D) +
+        ‖target.evalL2‖ + Real.sqrt (2 * (D + 2) * Real.log (Real.log (n : ℝ))) :=
+    add_nonneg (add_nonneg hquantile (norm_nonneg _)) (Real.sqrt_nonneg _)
+  have hE : 0 ≤ E := by
+    dsimp [E]
+    exact mul_nonneg
+      (mul_nonneg (abs_nonneg _) (Real.sqrt_nonneg _)) hresidualCap
+  have hmoveNorm :
+      ‖(EuclideanSpace.equiv (Fin n) ℝ).symm d‖ ≤ E := by
+    simpa only [d, updated, E, r] using
+      initializationPostKickTA1_amplitudeDisplacement_of_inputEvent
+        hn expansion sample hgood
+  have hmoveSq : ‖(EuclideanSpace.equiv (Fin n) ℝ).symm d‖ ^ 2 ≤ E ^ 2 :=
+    (sq_le_sq₀ (norm_nonneg _) hE).mpr hmoveNorm
+  have hmove :
+      ∑ k, (updated.outputAmplitude k -
+        initializationOutputAmplitudeVector n r sample k) ^ 2 ≤ E ^ 2 := by
+    have hsum := hmoveSq
+    rw [← postKick_sum_sq_eq_euclideanNorm_sq n d] at hsum
+    have hA0 : (decodeInitialization sample).2.outputAmplitude =
+        initializationOutputAmplitudeVector n r sample := by
+      ext k
+      rfl
+    simpa [d, hA0] using hsum
+  have hregularity : sample ∈ initializationPostKickRegularityBallScheduledGoodEvent R D n :=
+    (initializationPostKickTA1InputGoodEvent_elim hgood).2
+  have hpoint := initializationPostKickTA1PointwiseFieldBounds_of_amplitudeDisplacement
+    sample updated.outputAmplitude hregularity hr hE hmove z u hz hu
+  simpa only [updated, r, E] using hpoint
+
 #print axioms eventually_initializationPostKickCombinedFieldScheduledGoodEvent_failure_le
 #print axioms eventually_initializationPostKickRegularityBallScheduledGoodEvent_failure_le
 #print axioms initializationPostKickRegularityBallScheduledGoodEvent_elim
@@ -593,6 +960,8 @@ theorem postKickInitializedMatrixField_ball_abs_le_homogeneous
 #print axioms eventually_initializationPostKickTA1InputResidualFailure_le
 #print axioms eventually_initializationPostKickTA1InputGoodEvent_failure_le
 #print axioms initializationPostKickTA1_amplitudeDisplacement_of_inputEvent
+#print axioms initializationPostKickTA1PointwiseFieldBounds_of_amplitudeDisplacement
+#print axioms initializationPostKickTA1PointwiseFieldBounds
 
 end
 
