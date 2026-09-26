@@ -58,8 +58,11 @@ literal simultaneous-update chord score is exactly linear-plus-quadratic in
 the initialized amplitudes, retaining the initialized residual dependence.
 Targeted Lean 4.34.0-rc2 verification passes and the axiom printout contains
 only standard axioms. This is the algebraic chaos decomposition, not the
-uniform log-scale tail: dimension-free degree-two Gaussian moment control and
-the required point-derivative bounds through order eight remain open.
+uniform log-scale tail. The reusable `InnerKernelRegularity` scaffold now
+proves the unit-frequency point-section derivative bound for every positive
+order (in particular through order ten, as used by the Sobolev step). Its
+integration into the complete kick/Sobolev event and dimension-free degree-two
+Gaussian moment control remain open.
 For `lem: surrogate five nondegeneracy`, a deterministic reference five-test
 margin is now proved in
 `Paper/SurrogateFiveNondegeneracy.lean`: compactness gives a
