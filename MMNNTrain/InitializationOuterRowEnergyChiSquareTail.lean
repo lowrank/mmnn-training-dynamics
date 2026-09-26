@@ -225,6 +225,75 @@ theorem eventually_allOuterWeight_rowEnergy_one_measureReal_le_inverseLog
       simpa only [r, logarithmicTailTolerance, one_mul, pow_one,
         show -(1 / 8 * (r : ℝ)) = -((r : ℝ) / 8) by ring] using hrate.le
 
+/-- At rank at least `(log n)^2`, the same row-energy event has a polynomial
+width tail. This is the stronger charge needed in the `n^{-D}` lemma `lem: net`.
+-/
+theorem eventually_allOuterWeight_rowEnergy_one_measureReal_le_inverseWidthPow
+    (R D : ℝ) (hR : 2 ≤ R) (hD : 0 ≤ D) :
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      (initializationProbabilitySpace n r :
+        Measure (InitializationCoordinate n r → ℝ)).real
+          (allOuterWeightRowEnergyTailEvent n r 1) ≤
+        ((n : ℝ) ^ D)⁻¹ := by
+  have hrank := eventually_logarithmicHiddenRank_cast_ge_log_sq hR
+  have hlog : Tendsto (fun n : ℕ ↦ Real.log (n : ℝ)) atTop atTop :=
+    Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
+  have hlarge : ∀ᶠ n : ℕ in atTop,
+      8 * (D + 1) ≤ Real.log (n : ℝ) :=
+    hlog.eventually (eventually_ge_atTop (8 * (D + 1)))
+  filter_upwards [hrank, hlarge, eventually_gt_atTop 1] with n hrank hlarge hn
+  let r := logarithmicHiddenRank R n
+  have hnreal : 0 < (n : ℝ) := by exact_mod_cast (show 0 < n by omega)
+  have hlogpos : 0 < Real.log (n : ℝ) := by linarith [hlarge, hD]
+  have hrank' : (Real.log (n : ℝ)) ^ 2 ≤ (r : ℝ) := by
+    simpa only [r] using hrank
+  have hrankPos : 0 < r := by
+    have hpos : 0 < (r : ℝ) :=
+      lt_of_lt_of_le (sq_pos_of_pos hlogpos) hrank'
+    exact_mod_cast hpos
+  have hexp :
+      (n : ℝ) * Real.exp (-((r : ℝ) / 8)) ≤
+        ((n : ℝ) ^ D)⁻¹ := by
+    have hquad : Real.log (n : ℝ) - (Real.log (n : ℝ)) ^ 2 / 8 ≤
+        -D * Real.log (n : ℝ) := by
+      have hlarge' := mul_le_mul_of_nonneg_right hlarge hlogpos.le
+      nlinarith
+    have hpow : ((n : ℝ) ^ D)⁻¹ = Real.exp (-D * Real.log (n : ℝ)) := by
+      rw [Real.rpow_def_of_pos hnreal]
+      rw [← Real.exp_neg]
+      congr 1
+      ring
+    calc
+      (n : ℝ) * Real.exp (-((r : ℝ) / 8)) ≤
+          Real.exp (Real.log (n : ℝ) - (Real.log (n : ℝ)) ^ 2 / 8) := by
+        have hrate : -((r : ℝ) / 8) ≤ -(Real.log (n : ℝ)) ^ 2 / 8 := by
+          nlinarith [hrank']
+        calc
+          (n : ℝ) * Real.exp (-((r : ℝ) / 8)) =
+              Real.exp (Real.log (n : ℝ) - (r : ℝ) / 8) := by
+            calc
+              (n : ℝ) * Real.exp (-((r : ℝ) / 8)) =
+                  Real.exp (Real.log (n : ℝ)) * Real.exp (-((r : ℝ) / 8)) := by
+                rw [Real.exp_log hnreal]
+              _ = Real.exp (Real.log (n : ℝ) + -((r : ℝ) / 8)) :=
+                (Real.exp_add _ _).symm
+              _ = Real.exp (Real.log (n : ℝ) - (r : ℝ) / 8) := by congr 1
+          _ ≤ Real.exp (Real.log (n : ℝ) - (Real.log (n : ℝ)) ^ 2 / 8) :=
+            Real.exp_le_exp.mpr (by nlinarith [hrate])
+      _ ≤ Real.exp (-D * Real.log (n : ℝ)) := Real.exp_le_exp.mpr hquad
+      _ = ((n : ℝ) ^ D)⁻¹ := hpow.symm
+  calc
+    (initializationProbabilitySpace n r :
+        Measure (InitializationCoordinate n r → ℝ)).real
+          (allOuterWeightRowEnergyTailEvent n r 1) ≤
+        (n : ℝ) * Real.exp (-((r : ℝ) / 8)) :=
+      initialization_allOuterWeight_rowEnergy_one_measureReal_le_n_mul_exp_rank
+        n r (Nat.ne_of_gt hrankPos)
+    _ ≤ ((n : ℝ) ^ D)⁻¹ := hexp
+
+#print axioms eventually_allOuterWeight_rowEnergy_one_measureReal_le_inverseWidthPow
+
 /-- Combining the rank-exponential row tail with the manuscript fourth tail
 gives an inverse-log failure budget up to a factor of two. -/
 theorem eventually_outerRowFourthConcreteGoodEvent_failure_measureReal_le_two_inverseLog

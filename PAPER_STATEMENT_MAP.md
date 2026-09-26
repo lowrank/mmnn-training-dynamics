@@ -17,7 +17,7 @@ listed statement has an unconditional Lean proof.
 | `lem: readable target parametrix` | Population target parametrix | Existing ridge modules; shrinking actual-filter estimate still needed for entry. |
 | `lem: readable target ridge` | Empirical target ridge | Empirical-to-population transfer exists; quantitative event calibration remains. |
 | `lem: S op` | Uniform synthesis bounds | `eventually_initializationUniformSynthesisBounds` in `InitializationUniformSynthesisBounds.lean` proves the displayed sine/tangent operator and pointwise bounds simultaneously for every hidden curve, with failure at most `n^{-D}`. The finite Gaussian sphere-net threshold is scheduled at `n/(2r)`; self-absorption of the off-net error gives the manuscript's `2n/(3r)` row-covariance cap. The separate row-fourth wrapper remains available for downstream uses but is not needed here. Closed under the stated logarithmic-rank schedule. |
-| `lem: net` | Uniform initialized Gaussian fields | `Paper/UniformInitializedGaussianFields` transfers the proved whole-ball common event to every curve in `𝔠_an(4)`; the exact paper constants and adaptive `A₁` use remain to be joined. |
+| `lem: net` | Uniform initialized Gaussian fields | `Paper/UniformInitializedGaussianFields` transfers the whole-ball common event to the analytic class. The row-energy component now has an `n^{-D}` tail in `InitializationOuterRowEnergyChiSquareTail`; the all-direction fourth-moment, amplitude-shell, and Gaussian-grid charges still need a polynomial-rate assembly and the exact paper-scale field bounds. |
 | `lem: initial residual` | Initialized residual cap | Existing full-entry bounds; source-to-theorem audit pending. |
 | `lem: readable shell renewal` | Uniform first-kick renewal | Scheduled uniform literal point-score lower tail remains open; the uniform chord-score tail does not imply a point-value bound. |
 | `lem: T A_1` | Regular entry amplitude | Canonical result owner: `Paper/EntryAmplitude.lean`; `eventually_initializationPostKickTA1_paperLemma` now assembles all three displayed conclusions on one event, with failure at most `C_D (log n)^{-D}` and explicit `C_D = 100(D+20)`. The Lean class is represented by `analyticSineCurve c a ω β` with the paper's `‖c‖ + ‖a‖_F ≤ n^4` coefficient budget; source-`L²` response and pointwise operator norm are uniform over those coefficients. Amplitude displacement follows from the same residual event. This closes `lem: T A_1`; it does not close the later entry package or main theorem. |
@@ -79,7 +79,7 @@ checked result.
 
 ## Canonical module boundaries
 
-The source tree currently has 2,292 Lean modules, far more than the 39 named
+The source tree currently has 2,293 Lean modules, far more than the 39 named
 paper statements. This is a source-organization problem, not evidence of 2,291
 independent mathematical results. The following is the desired paper-facing
 layout: each file owns the theorem(s) named in its first column and their
