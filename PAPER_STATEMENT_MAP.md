@@ -79,7 +79,7 @@ checked result.
 
 ## Canonical module boundaries
 
-The source tree currently has 2,293 Lean modules, far more than the 39 named
+The source tree currently has 2,292 Lean modules, far more than the 39 named
 paper statements. This is a source-organization problem, not evidence of 2,291
 independent mathematical results. The following is the desired paper-facing
 layout: each file owns the theorem(s) named in its first column and their
@@ -133,6 +133,11 @@ into `InitializationPostKickPopulationGaussianConcreteL2Defect.lean`, its sole
 consumer. The separate partition module did not state a paper result or an
 independent reusable theorem; the owner now imports the boundary-layer
 definition directly.
+
+A third consolidation moves the two restricted-node score bounds into
+`Paper/ShellRenewal.lean`, their sole consumer. They depend on the same frozen
+energy band and atlas estimate as the shared-event grid reduction, so a
+separate file only split one paper proof cluster across an import boundary.
 
 This layout is deliberately not one file per auxiliary line or per tactic.
 Short helpers belong beside the paper theorem that consumes them; they become
