@@ -65,11 +65,16 @@ coordinate-valued extension:
 for a Gaussian row `W` with coordinate variance `v`,
 `E[W_j sin(t Σᵢ aᵢ Wᵢ)] = v aⱼ t exp(-v t² Σᵢ aᵢ² / 2)`.
 The paper-lemma owner now combines it with full-period phase averaging to prove
-both coordinatewise weighted old--new kernels; with the already-proved
-sine--sine factor, this closes Step 1 of the TeX proof for every nonzero chord.
-The moved proofs and generic covariance module compile under Lean 4.34.0-rc2,
-and their standard-axiom audits pass. Steps 2--4 remain: direct-sum concentration on the
-deterministic tube net, interpolation, and only then adaptive substitution.
+both coordinatewise weighted old--new kernel identities; the scalar sine--sine
+identity is imported from the generic covariance module. Its
+`renewal_population_exponential_prefactor_le` also formalizes the numerical
+cancellation from a `5000 log n` margin when the remaining prefactor is at most
+`n^2`. The exact identities are closed, but bounding and assembling the weighted
+vector prefactors from the tube hypotheses into the required
+Hilbert--Schmidt bounds remains part of Step 1. These edited proofs compile under
+Lean 4.34.0-rc2 and their standard-axiom audits pass. The remaining work is that
+quantitative Step 1 bound, Step 2 direct-sum concentration on the deterministic
+tube net, Step 3 interpolation, and only then Step 4 adaptive substitution.
 For `lem: exact kick lower`, `Paper/ExactKick.lean` owns
 `measure_exactFirstKickUniformDisplacementEnergyLowerEvent_compl_le`. It applies
 the rank-dimensional exact-score tail and literal simultaneous-update identity

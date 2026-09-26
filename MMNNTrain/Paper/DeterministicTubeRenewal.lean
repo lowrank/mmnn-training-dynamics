@@ -167,6 +167,32 @@ theorem integral_outerFeatureRowPair_weighted_sin_cos_affine_covariance_eq_gauss
       rw [hsquares]
       ring
 
+/-- The renewal margin beats any quadratic prefactor in the Gaussian chord
+factor, giving the paper's `n^(-21)` envelope. -/
+theorem renewal_population_exponential_prefactor_le
+    {n : ℕ} {prefactor exponent : ℝ} (hn : 1 ≤ n)
+    (hprefactor_le : prefactor ≤ (n : ℝ) ^ 2)
+    (hmargin : 5000 * Real.log n ≤ exponent) :
+    prefactor * Real.exp (-exponent / 216) ≤ Real.exp (-21 * Real.log n) := by
+  have hnreal : (1 : ℝ) ≤ n := by exact_mod_cast hn
+  have hnpos : (0 : ℝ) < n := lt_of_lt_of_le zero_lt_one hnreal
+  have hlog : 0 ≤ Real.log n := Real.log_nonneg hnreal
+  have hpow : (n : ℝ) ^ 2 = Real.exp (2 * Real.log n) := by
+    rw [show 2 * Real.log n = Real.log n + Real.log n by ring,
+      Real.exp_add, Real.exp_log hnpos]
+    ring
+  have hmargin' : 2 * Real.log n - exponent / 216 ≤ -21 * Real.log n := by
+    nlinarith [hmargin]
+  calc
+    prefactor * Real.exp (-exponent / 216) ≤
+        (n : ℝ) ^ 2 * Real.exp (-exponent / 216) :=
+      mul_le_mul_of_nonneg_right hprefactor_le (Real.exp_nonneg _)
+    _ = Real.exp (2 * Real.log n - exponent / 216) := by
+      rw [hpow, ← Real.exp_add]
+      congr 1
+      ring
+    _ ≤ Real.exp (-21 * Real.log n) := Real.exp_le_exp.mpr hmargin'
+
 end
 
 end MMNNTrain
