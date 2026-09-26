@@ -132,6 +132,56 @@ theorem integral_sin_add_mul_sin_add_prod_fullPeriodUniformMeasure_eq_cos
   rw [integral_sin_add_mul_sin_add_prod_fullPeriodUniformMeasure μ a b ha hb,
     integral_cos_add_mul_cos_add_prod_fullPeriodUniformMeasure μ a b ha hb]
 
+/-- Full-period mixed cosine-sine averaging remains valid after multiplication
+by an integrable function of the independent base variable. -/
+theorem integral_mul_cos_add_mul_sin_add_prod_fullPeriodUniformMeasure
+    {α : Type*} [MeasurableSpace α] (μ : Measure α) [IsFiniteMeasure μ]
+    (c a b : α → ℝ) (hc : Integrable c μ) (ha : Measurable a) (hb : Measurable b) :
+    (∫ z : α × ℝ, c z.1 * Real.cos (a z.1 + z.2) * Real.sin (b z.1 + z.2)
+      ∂μ.prod fullPeriodUniformMeasure) =
+      ∫ x, c x * (Real.sin (b x - a x) / 2) ∂μ := by
+  let f : α × ℝ → ℝ := fun z ↦
+    c z.1 * Real.cos (a z.1 + z.2) * Real.sin (b z.1 + z.2)
+  have hcosmeas : Measurable (fun z : α × ℝ ↦ Real.cos (a z.1 + z.2)) := by
+    fun_prop
+  have hsinmeas : Measurable (fun z : α × ℝ ↦ Real.sin (b z.1 + z.2)) := by
+    fun_prop
+  have hfmeas : AEStronglyMeasurable f (μ.prod fullPeriodUniformMeasure) := by
+    dsimp [f]
+    exact (hc.aestronglyMeasurable.comp_fst.mul hcosmeas.aestronglyMeasurable).mul
+      hsinmeas.aestronglyMeasurable
+  have hcProd : Integrable (fun z : α × ℝ ↦ c z.1)
+      (μ.prod fullPeriodUniformMeasure) := hc.comp_fst _
+  have hfBound : ∀ᵐ z ∂(μ.prod fullPeriodUniformMeasure), ‖f z‖ ≤ ‖c z.1‖ := by
+    filter_upwards with z
+    dsimp [f]
+    rw [abs_mul, abs_mul]
+    have hcos : |Real.cos (a z.1 + z.2)| ≤ 1 :=
+      Real.abs_cos_le_one (a z.1 + z.2)
+    have hsin : |Real.sin (b z.1 + z.2)| ≤ 1 :=
+      Real.abs_sin_le_one (b z.1 + z.2)
+    calc
+      |c z.1| * |Real.cos (a z.1 + z.2)| * |Real.sin (b z.1 + z.2)| ≤
+          |c z.1| * 1 * 1 := by gcongr
+      _ = |c z.1| := by ring
+  have hf : Integrable f (μ.prod fullPeriodUniformMeasure) :=
+    Integrable.mono' hcProd.norm hfmeas hfBound
+  have hinner (x : α) :
+      ∫ θ, f (x, θ) ∂fullPeriodUniformMeasure =
+        c x * ∫ θ, Real.cos (a x + θ) * Real.sin (b x + θ)
+          ∂fullPeriodUniformMeasure := by
+    rw [show (fun θ ↦ f (x, θ)) =
+      fun θ ↦ c x * (Real.cos (a x + θ) * Real.sin (b x + θ)) by
+        funext θ
+        simp [f, mul_assoc], integral_const_mul]
+  calc
+    (∫ z : α × ℝ, f z ∂μ.prod fullPeriodUniformMeasure) =
+        ∫ x, ∫ θ, f (x, θ) ∂fullPeriodUniformMeasure ∂μ := integral_prod f hf
+    _ = ∫ x, c x * (Real.sin (b x - a x) / 2) ∂μ := by
+      apply integral_congr_ae
+      filter_upwards with x
+      rw [hinner x, integral_cos_add_mul_sin_add_fullPeriodUniformMeasure]
+
 end
 
 end MMNNTrain

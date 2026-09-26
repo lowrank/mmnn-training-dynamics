@@ -187,6 +187,156 @@ theorem integral_outerFeatureRowPair_cosine_affine_covariance_eq_gaussian
           simpa only [f] using
             integral_outerFeatureRowPair_sine_affine_covariance_eq_gaussian k a b
 
+/-- The first weighted old--new population kernel in Step 1 of
+`lem: deterministic tube renewal`. -/
+theorem integral_outerFeatureRowPair_weighted_cos_sin_affine_covariance_eq_gaussian
+    {n r : ℕ} (k : Fin n) (a b : Fin r → ℝ) (j : Fin r)
+    (hsep : 0 < ∑ i, (a i - b i) ^ 2) :
+    (∫ p, p.2 j * Real.cos (p.1 + ∑ i, p.2 i * a i) *
+      Real.sin (p.1 + ∑ i, p.2 i * b i)
+      ∂((initializationProbabilitySpace n r :
+        Measure (InitializationCoordinate n r → ℝ)).map
+          (initializationOuterFeatureRowPair n r k))) =
+      -((outerWeightVariance r : ℝ) * (a j - b j) / 2) *
+        Real.exp (-((outerWeightVariance r : ℝ) * ∑ i, (a i - b i) ^ 2 / 2)) := by
+  let μ : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
+  let ν : Measure (Fin r → ℝ) := μ.map (initializationOuterWeightRowVector n r k)
+  let d : Fin r → ℝ := fun i ↦ a i - b i
+  have hν : IsProbabilityMeasure ν := by
+    dsimp [ν, μ]
+    exact Measure.isProbabilityMeasure_map
+      (measurable_initializationOuterWeightRowVector n r k).aemeasurable
+  have hcoordinate : Integrable (fun z : InitializationCoordinate n r → ℝ ↦
+      z (.outerWeight k j)) μ :=
+    (initialization_outerWeight_hasLaw n r k j).hasGaussianLaw.integrable
+  have hc : Integrable (fun w : Fin r → ℝ ↦ w j) ν := by
+    dsimp [ν]
+    exact (integrable_map_measure (measurable_pi_apply j).aestronglyMeasurable
+      (measurable_initializationOuterWeightRowVector n r k).aemeasurable).mpr
+      (by simpa [Function.comp_def, initializationOuterWeightRowVector] using hcoordinate)
+  have hlinear (c : Fin r → ℝ) :
+      Measurable (fun w : Fin r → ℝ ↦ ∑ i, w i * c i) := by
+    apply Finset.measurable_sum
+    intro i _
+    exact (measurable_pi_apply i).mul measurable_const
+  have hPairLaw : μ.map (initializationOuterFeatureRowPair n r k) =
+      fullPeriodUniformMeasure.prod ν := by
+    dsimp [μ, ν]
+    exact (initialization_outerFeatureRowPair_hasLaw n r k).map_eq
+  let A : (Fin r → ℝ) → ℝ := fun w ↦ ∑ i, w i * a i
+  let B : (Fin r → ℝ) → ℝ := fun w ↦ ∑ i, w i * b i
+  let f : ℝ × (Fin r → ℝ) → ℝ := fun p ↦
+    p.2 j * Real.cos (p.1 + A p.2) * Real.sin (p.1 + B p.2)
+  have hPhase :
+      (∫ p, f p ∂(μ.map (initializationOuterFeatureRowPair n r k))) =
+        ∫ w, w j * (Real.sin (B w - A w) / 2) ∂ν := by
+    rw [hPairLaw]
+    calc
+      (∫ p, f p ∂fullPeriodUniformMeasure.prod ν) =
+          ∫ q, f q.swap ∂ν.prod fullPeriodUniformMeasure :=
+            (integral_prod_swap f).symm
+      _ = ∫ w, w j * (Real.sin (B w - A w) / 2) ∂ν := by
+        simpa [f, A, B, Prod.swap, add_comm] using
+          integral_mul_cos_add_mul_sin_add_prod_fullPeriodUniformMeasure ν
+            (fun w : Fin r → ℝ ↦ w j) A B hc (hlinear a) (hlinear b)
+  have hWeightedMap :
+      (∫ w, w j * Real.sin (∑ i, d i * w i) ∂ν) =
+        ∫ z, z (.outerWeight k j) *
+          Real.sin (∑ i, d i * z (.outerWeight k i)) ∂μ := by
+    calc
+      (∫ w, w j * Real.sin (∑ i, d i * w i) ∂ν) =
+          ∫ z, (initializationOuterWeightRowVector n r k z) j *
+            Real.sin (∑ i, d i * initializationOuterWeightRowVector n r k z i) ∂μ := by
+              dsimp [ν]
+              exact integral_map
+                (measurable_initializationOuterWeightRowVector n r k).aemeasurable
+                (by fun_prop)
+      _ = ∫ z, z (.outerWeight k j) *
+          Real.sin (∑ i, d i * z (.outerWeight k i)) ∂μ := by
+            apply integral_congr_ae
+            filter_upwards with z
+            simp [initializationOuterWeightRowVector]
+  have hWeighted :
+      (∫ w, w j * Real.sin (∑ i, d i * w i) ∂ν) =
+        (outerWeightVariance r : ℝ) * d j *
+          Real.exp (-((outerWeightVariance r : ℝ) * ∑ i, d i ^ 2 / 2)) := by
+    calc
+      (∫ w, w j * Real.sin (∑ i, d i * w i) ∂ν) =
+          ∫ z, z (.outerWeight k j) *
+            Real.sin (∑ i, d i * z (.outerWeight k i)) ∂μ := hWeightedMap
+      _ = _ := by
+        simpa only [d, μ, one_mul, one_pow, mul_one, mul_div_assoc, Finset.sum_div] using
+          integral_initializationOuterWeightCoordinate_mul_sin_linear
+            n r k d j 1 hsep
+  have hphaseDiff (w : Fin r → ℝ) : B w - A w = -(∑ i, d i * w i) := by
+    dsimp [A, B, d]
+    rw [← Finset.sum_sub_distrib, ← Finset.sum_neg_distrib]
+    apply Finset.sum_congr rfl
+    intro i _
+    ring
+  calc
+    (∫ p, f p ∂(μ.map (initializationOuterFeatureRowPair n r k))) =
+        ∫ w, w j * (Real.sin (B w - A w) / 2) ∂ν := hPhase
+    _ = -(1 / 2 : ℝ) *
+          (∫ w, w j * Real.sin (∑ i, d i * w i) ∂ν) := by
+      calc
+        (∫ w, w j * (Real.sin (B w - A w) / 2) ∂ν) =
+            ∫ w, -(1 / 2 : ℝ) * (w j * Real.sin (∑ i, d i * w i)) ∂ν := by
+          apply integral_congr_ae
+          filter_upwards with w
+          rw [hphaseDiff w, Real.sin_neg]
+          ring
+        _ = -(1 / 2 : ℝ) *
+            (∫ w, w j * Real.sin (∑ i, d i * w i) ∂ν) := integral_const_mul _ _
+    _ = -((outerWeightVariance r : ℝ) * (a j - b j) / 2) *
+          Real.exp (-((outerWeightVariance r : ℝ) * ∑ i, (a i - b i) ^ 2 / 2)) := by
+      rw [hWeighted]
+      dsimp [d]
+      ring
+
+/-- Reversing the two feature factors reverses the sign of the weighted
+old--new population kernel. -/
+theorem integral_outerFeatureRowPair_weighted_sin_cos_affine_covariance_eq_gaussian
+    {n r : ℕ} (k : Fin n) (a b : Fin r → ℝ) (j : Fin r)
+    (hsep : 0 < ∑ i, (a i - b i) ^ 2) :
+    (∫ p, Real.sin (p.1 + ∑ i, p.2 i * a i) *
+      Real.cos (p.1 + ∑ i, p.2 i * b i) * p.2 j
+      ∂((initializationProbabilitySpace n r :
+        Measure (InitializationCoordinate n r → ℝ)).map
+          (initializationOuterFeatureRowPair n r k))) =
+      ((outerWeightVariance r : ℝ) * (a j - b j) / 2) *
+        Real.exp (-((outerWeightVariance r : ℝ) * ∑ i, (a i - b i) ^ 2 / 2)) := by
+  have hsep' : 0 < ∑ i, (b i - a i) ^ 2 := by
+    convert hsep using 1
+    apply Finset.sum_congr rfl
+    intro i _
+    ring
+  have hsquares : ∑ i, (b i - a i) ^ 2 / 2 = ∑ i, (a i - b i) ^ 2 / 2 := by
+    apply Finset.sum_congr rfl
+    intro i _
+    ring
+  have h := integral_outerFeatureRowPair_weighted_cos_sin_affine_covariance_eq_gaussian
+    k b a j hsep'
+  calc
+    (∫ p, Real.sin (p.1 + ∑ i, p.2 i * a i) *
+        Real.cos (p.1 + ∑ i, p.2 i * b i) * p.2 j
+        ∂((initializationProbabilitySpace n r :
+          Measure (InitializationCoordinate n r → ℝ)).map
+            (initializationOuterFeatureRowPair n r k))) =
+      ∫ p, p.2 j * Real.cos (p.1 + ∑ i, p.2 i * b i) *
+        Real.sin (p.1 + ∑ i, p.2 i * a i)
+        ∂((initializationProbabilitySpace n r :
+          Measure (InitializationCoordinate n r → ℝ)).map
+            (initializationOuterFeatureRowPair n r k)) := by
+          apply integral_congr_ae
+          filter_upwards with p
+          ring
+    _ = -((outerWeightVariance r : ℝ) * (b j - a j) / 2) *
+          Real.exp (-((outerWeightVariance r : ℝ) * ∑ i, (b i - a i) ^ 2 / 2)) := h
+    _ = _ := by
+      rw [hsquares]
+      ring
+
 end
 
 end MMNNTrain

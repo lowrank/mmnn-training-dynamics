@@ -59,15 +59,17 @@ net results cover the scalar sine--sine kernel only; they do not close either
 weighted cross block. The shared `PhaseLaw.lean`,
 `ConditionalPhaseProduct.lean`, and `GaussianPhaseMoments.lean` provide
 verified mixed-phase product averaging and the scalar centered-Gaussian
-weighted sine moment. The focused scaffold
+weighted sine moment. The existing initialized-row Gaussian/phase scaffold
 `InitializationOuterWeightRowParametricGaussianPhase.lean` now proves its
 coordinate-valued extension:
 for a Gaussian row `W` with coordinate variance `v`,
 `E[W_j sin(t Σᵢ aᵢ Wᵢ)] = v aⱼ t exp(-v t² Σᵢ aᵢ² / 2)`.
-This is the weighted-moment input to Step 1, not yet the three full
-old--new kernels or the renewal lemma. Its targeted Lean 4.34.0-rc2 check and
-standard-axiom audit pass. The direct-sum tail, tube interpolation, and final
-adaptive substitution remain open.
+The existing row covariance module now combines it with full-period phase
+averaging to prove both coordinatewise weighted old--new kernels; with the
+already-proved sine--sine factor, this closes Step 1 of the TeX proof for every
+nonzero chord. These edited Lean 4.34.0-rc2 files compile, and their
+standard-axiom audits pass. Steps 2--4 remain: direct-sum concentration on the
+deterministic tube net, interpolation, and only then adaptive substitution.
 For `lem: exact kick lower`, `Paper/ExactKick.lean` owns
 `measure_exactFirstKickUniformDisplacementEnergyLowerEvent_compl_le`. It applies
 the rank-dimensional exact-score tail and literal simultaneous-update identity
@@ -256,6 +258,7 @@ stay within the total module budget.
 | `lem: exact kick lower`, `lem: exact kick upper` | `Paper/ExactKick.lean` |
 | `lem: deterministic tube renewal` | `Paper/DeterministicTubeRenewal.lean` |
 | Step 1 input for `lem: deterministic tube renewal` (coordinate-weighted row sine moment) | `InitializationOuterWeightRowParametricGaussianPhase.lean` |
+| Step 1 population cross-kernels for `lem: deterministic tube renewal` | `InitializationOuterFeatureRowAffineGaussianCovariance.lean` |
 | `lem: T A_1` | `Paper/EntryAmplitude.lean` |
 | `lem: entry split` | `Paper/ConditionalEntrySplit.lean` |
 | `prop: readable adaptive field` | `Paper/AdaptiveEntryField.lean` |
