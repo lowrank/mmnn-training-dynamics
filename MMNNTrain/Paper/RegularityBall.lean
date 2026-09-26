@@ -7,8 +7,14 @@ import MMNNTrain.InitializationPostKickRowFourthMatrixCap
 import MMNNTrain.InitializationPostKickAmplitudeSplitMatrixFieldBridge
 import MMNNTrain.OuterPhaseDirectionalEnvelopeQuadratic
 import MMNNTrain.InitializationFullEntryPostEntryBallBridge
+import MMNNTrain.InitializationFullEntryStaticCurvatureSchedule
+import MMNNTrain.InitializationFullEntryGaussianTrainableUniformBound
 import MMNNTrain.InitializationFullEntryHiddenPointEnergy
 import MMNNTrain.InitializationOuterRowFourthEnvironmentEvent
+import MMNNTrain.CandidateRadiusBudget
+import MMNNTrain.ExponentLedger
+import MMNNTrain.ManuscriptExponentSchedule
+import MMNNTrain.InitializationPositiveStrictLocalizedProjectionErrorScale
 
 /-!
 # Proposition `prop: regularity ball`: Jacobian and network-Hessian components
@@ -22,7 +28,7 @@ bound required for the stopped-step estimate.
 
 namespace MMNNTrain
 
-open MeasureTheory Set
+open Filter MeasureTheory Set Topology
 
 noncomputable section
 
@@ -884,6 +890,88 @@ initialized amplitude vector. -/
 def initializedPostEntryBallAmplitudeEnergy (kickRadius ballRadius : ℝ) : ℝ :=
   2 * ballRadius ^ 2 + 2 * (2 * kickRadius ^ 2)
 
+/-- The deterministic geometry in Proposition `prop: regularity ball` reduces
+the selected radius fit to a polynomial bound on the first kick. -/
+theorem initializedPostEntryBallHiddenSiteRadius_le_two_mul_pow_five_of_kickCap
+    {n r : ℕ} (hn : 40 ≤ n) (H kickRadius ballRadius : ℝ)
+    (hH0 : 0 ≤ H) (hH : H ≤ 2)
+    (hrank : (r : ℝ) ≤ 2 * (n : ℝ))
+    (hkick0 : 0 ≤ kickRadius) (hkick : kickRadius ≤ (n : ℝ) ^ 4)
+    (hball0 : 0 ≤ ballRadius) (hball : ballRadius ≤ (n : ℝ)) :
+    initializedPostEntryBallHiddenSiteRadius n r H kickRadius ballRadius ≤
+      2 * (n : ℝ) ^ 5 := by
+  let N : ℝ := n
+  have hN40 : 40 ≤ N := by dsimp [N]; exact_mod_cast hn
+  have hN1 : 1 ≤ N := by linarith
+  have hrank' : (r : ℝ) ≤ 2 * N := by simpa only [N] using hrank
+  have hkick' : kickRadius ≤ N ^ 4 := by simpa only [N] using hkick
+  have hball' : ballRadius ≤ N := by simpa only [N] using hball
+  have hNplus : N + 1 ≤ 2 * N := by linarith
+  have hHfactor : (N + 1) * H ≤ 4 * N := by
+    calc
+      (N + 1) * H ≤ (2 * N) * 2 := mul_le_mul hNplus hH (by positivity) (by positivity)
+      _ = 4 * N := by ring
+  have hkickSq : kickRadius ^ 2 ≤ N ^ 8 := by
+    calc
+      kickRadius ^ 2 ≤ (N ^ 4) ^ 2 :=
+        (sq_le_sq₀ hkick0 (by positivity)).2 hkick'
+      _ = N ^ 8 := by ring
+  have hcenterRad : 0 ≤ 2 * (r : ℝ) * ((N + 1) * H) ^ 2 +
+      4 * (N + 1) * kickRadius ^ 2 := by positivity
+  have hcenterSq : initializedPostEntryCenterHiddenSiteRadius n r H kickRadius ^ 2 ≤
+      72 * N ^ 9 := by
+    have hcenterFirst : 2 * (r : ℝ) * ((N + 1) * H) ^ 2 ≤ 64 * N ^ 3 := by
+      have h2r : 2 * (r : ℝ) ≤ 4 * N := by nlinarith [hrank']
+      have hfactorSq : ((N + 1) * H) ^ 2 ≤ (4 * N) ^ 2 :=
+        (sq_le_sq₀ (by positivity) (by positivity)).2 hHfactor
+      calc
+        _ ≤ (4 * N) * (4 * N) ^ 2 :=
+          mul_le_mul h2r hfactorSq (by positivity) (by positivity)
+        _ = 64 * N ^ 3 := by ring
+    have hcenterSecond : 4 * (N + 1) * kickRadius ^ 2 ≤ 8 * N ^ 9 := by
+      calc
+        _ ≤ (8 * N) * N ^ 8 :=
+          mul_le_mul (by nlinarith [hNplus]) hkickSq (by positivity) (by positivity)
+        _ = 8 * N ^ 9 := by ring
+    unfold initializedPostEntryCenterHiddenSiteRadius
+    rw [Real.sq_sqrt hcenterRad]
+    calc
+      _ ≤ 64 * N ^ 3 + 8 * N ^ 9 := add_le_add hcenterFirst hcenterSecond
+      _ ≤ 72 * N ^ 9 := by
+        calc
+          _ ≤ 64 * N ^ 9 + 8 * N ^ 9 := by gcongr <;> norm_num
+          _ = 72 * N ^ 9 := by ring
+  have hballSq : ballRadius ^ 2 ≤ N ^ 2 :=
+    (sq_le_sq₀ hball0 (by positivity)).2 hball'
+  have hsiteRad : 0 ≤ 2 * initializedPostEntryCenterHiddenSiteRadius n r H kickRadius ^ 2 +
+      4 * (N + 1) * ballRadius ^ 2 := by positivity
+  have hsiteSq : 2 * initializedPostEntryCenterHiddenSiteRadius n r H kickRadius ^ 2 +
+      4 * (N + 1) * ballRadius ^ 2 ≤ 152 * N ^ 9 := by
+    have hcenterTerm : 2 * initializedPostEntryCenterHiddenSiteRadius n r H kickRadius ^ 2 ≤
+        144 * N ^ 9 := by nlinarith [hcenterSq]
+    have hballTerm : 4 * (N + 1) * ballRadius ^ 2 ≤ 8 * N ^ 3 := by
+      calc
+        _ ≤ (8 * N) * N ^ 2 :=
+          mul_le_mul (by nlinarith [hNplus]) hballSq (by positivity) (by positivity)
+        _ = 8 * N ^ 3 := by ring
+    calc
+      _ ≤ 144 * N ^ 9 + 8 * N ^ 3 := add_le_add hcenterTerm hballTerm
+      _ ≤ 152 * N ^ 9 := by
+        calc
+          _ ≤ 144 * N ^ 9 + 8 * N ^ 9 := by gcongr <;> norm_num
+          _ = 152 * N ^ 9 := by ring
+  have hfinal : 152 * N ^ 9 ≤ (2 * N ^ 5) ^ 2 := by
+    have hN38 : 38 ≤ N := by linarith
+    calc
+      152 * N ^ 9 ≤ 4 * N * N ^ 9 := by
+        nlinarith [mul_le_mul_of_nonneg_left hN38 (show 0 ≤ 4 * N ^ 9 by positivity)]
+      _ = (2 * N ^ 5) ^ 2 := by ring
+  unfold initializedPostEntryBallHiddenSiteRadius
+  apply Real.sqrt_le_iff.mpr
+  constructor
+  · positivity
+  · exact (hsiteSq.trans hfinal)
+
 /-- The full-entry cap supplies the center bounds required by the sharp
 regularity theorem throughout a trainable ball around the actual first kick.
 The stochastic input is the common initialized field event on the resulting
@@ -1021,21 +1109,287 @@ private theorem initializationPostKickCombinedFieldGoodEvent_of_largerRadius
     rcases hbad with ⟨z, u, hz, hu, hvalue⟩
     exact ⟨z, u, hz.trans hsq, hu, hvalue⟩
 
+/-- The selected logarithmic-rank Gaussian quantiles eventually satisfy the
+scalar bounds used by Proposition `prop: regularity ball`. -/
+theorem eventually_initializedPostEntryRegularityBall_selectedScheduleCaps
+    (target : RealTrigPolynomial) {rankScale D : ℝ}
+    (hrankScale : 2 ≤ rankScale) (hD : 0 < D) :
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank rankScale n
+      let δ := logarithmicTailTolerance n D
+      let B := fullEntryGaussianTrainableThreshold n r δ
+      let A := fullEntryGaussianTrainableThreshold n r δ
+      let W := fullEntryGaussianOuterThreshold n r δ
+      let H := fullEntryGaussianTrainableThreshold n r δ
+      40 ≤ n ∧
+      (r : ℝ) ≤ 2 * (n : ℝ) ∧
+      target.coefficientSum ≤ (n : ℝ) ∧
+      0 ≤ B ∧ B ≤ 2 ∧ 0 ≤ A ∧ A ≤ 2 ∧
+      0 ≤ W ∧ W ≤ 2 ∧ 0 ≤ H ∧ H ≤ 2 := by
+  have hB := eventually_fullEntryGaussianTrainableThreshold_logarithmicRank_le_two
+    (R := rankScale) (D := D) hD.le
+  have hW := eventually_fullEntryGaussianOuterThreshold_logarithmicRank_le_two
+    hrankScale hD
+  have hrank := eventually_logarithmicHiddenRank_cast_le_two_mul (R := rankScale)
+  have htarget : ∀ᶠ n : ℕ in atTop, target.coefficientSum ≤ (n : ℝ) :=
+    tendsto_natCast_atTop_atTop.eventually (eventually_ge_atTop target.coefficientSum)
+  filter_upwards [eventually_ge_atTop 40, hB, hW, hrank, htarget]
+    with n hn hB hW hrank htarget
+  let r := logarithmicHiddenRank rankScale n
+  let δ := logarithmicTailTolerance n D
+  let B := fullEntryGaussianTrainableThreshold n r δ
+  let A := fullEntryGaussianTrainableThreshold n r δ
+  let W := fullEntryGaussianOuterThreshold n r δ
+  let H := fullEntryGaussianTrainableThreshold n r δ
+  refine ⟨hn, ?_, htarget, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · simpa only [r] using hrank
+  · exact Real.sqrt_nonneg _
+  · simpa only [B, r, δ] using hB
+  · exact Real.sqrt_nonneg _
+  · simpa only [A, r, δ] using hB
+  · exact Real.sqrt_nonneg _
+  · simpa only [W, r, δ] using hW
+  · exact Real.sqrt_nonneg _
+  · simpa only [H, r, δ] using hB
+
+set_option maxHeartbeats 1000000 in
+/-- The literal first-kick and stopped-radius schedules in `lem: final scalar
+check` eventually fit the coarse scalar caps consumed by the regularity-ball
+bridge.  The energy argument is uniform for `epsilon ≤ E ≤ energyCap`. -/
+theorem eventually_paperRegularityBall_selectedKickAndRadiusCaps
+    {rankScale Q lambda zeta energyCap : ℝ}
+    (hrankScale : 2 ≤ rankScale) (henergyCap : 0 < energyCap) :
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank rankScale n
+      let ell := Real.log (n : ℝ)
+      let epsilon := logarithmicTailTolerance n zeta
+      let nmu := (n : ℝ) * ell ^ (-(Q + lambda))
+      etaKick n r (ell ^ lambda) ≤ 1 ∧
+        ∀ E, epsilon ≤ E → E ≤ energyCap →
+          0 ≤ paperStoppedRadius E epsilon nmu ∧
+            paperStoppedRadius E epsilon nmu ≤ (n : ℝ) := by
+  have hrankOne : ∀ᶠ n : ℕ in atTop, 1 ≤ logarithmicHiddenRank rankScale n :=
+    (tendsto_logarithmicHiddenRank_atTop (by linarith : 0 < rankScale)).eventually
+      (eventually_ge_atTop 1)
+  have hrankSub := eventually_logarithmicHiddenRank_cast_le_fortiethPower rankScale
+  have hexpSub := eventually_abs_log_rpow_le_fortiethPower lambda
+  have hzetaSub := eventually_abs_log_rpow_le_fortiethPower zeta
+  have hkSub := eventually_abs_log_rpow_le_fortiethPower (Q + lambda)
+  have hellSub := eventually_abs_log_rpow_le_fortiethPower 1
+  have hnCap : ∀ᶠ n : ℕ in atTop, 8 * energyCap ≤ (n : ℝ) :=
+    tendsto_natCast_atTop_atTop.eventually (eventually_ge_atTop (8 * energyCap))
+  filter_upwards [eventually_ge_atTop (40 : ℕ), hrankOne, hrankSub, hexpSub,
+    hzetaSub, hkSub, hellSub, hnCap] with n hn hrankOne hrankSub hexpSub hzetaSub
+      hkSub hellSub hnCap
+  let r := logarithmicHiddenRank rankScale n
+  let ell := Real.log (n : ℝ)
+  let epsilon := logarithmicTailTolerance n zeta
+  let nmu := (n : ℝ) * ell ^ (-(Q + lambda))
+  have hnreal : 0 < (n : ℝ) := by exact_mod_cast (show 0 < n by omega)
+  have hnrealOne : 1 ≤ (n : ℝ) := by exact_mod_cast (show 1 ≤ n by omega)
+  have hellpos : 0 < ell := by
+    dsimp [ell]
+    exact Real.log_pos (by exact_mod_cast (show 1 < n by omega))
+  have hrankOne' : 1 ≤ r := by simpa only [r] using hrankOne
+  have hrankSmall : (r : ℝ) ≤ (n : ℝ) ^ ((1 : ℝ) / 40) := by
+    simpa only [r] using hrankSub
+  have hrankOneReal : (1 : ℝ) ≤ (r : ℝ) := by exact_mod_cast hrankOne'
+  have hroot : Real.sqrt (r : ℝ) ≤ (r : ℝ) := by
+    apply Real.sqrt_le_iff.mpr
+    constructor
+    · positivity
+    · nlinarith [hrankOneReal]
+  have hrootSmall : Real.sqrt (r : ℝ) ≤ (n : ℝ) ^ ((1 : ℝ) / 40) :=
+    hroot.trans hrankSmall
+  have hexpNonneg : 0 ≤ ell ^ lambda := Real.rpow_nonneg hellpos.le _
+  have hexpSmall : ell ^ lambda ≤ (n : ℝ) ^ ((1 : ℝ) / 40) := by
+    simpa only [ell, abs_of_nonneg hexpNonneg] using hexpSub
+  have hnPowProduct :
+      (n : ℝ) ^ ((1 : ℝ) / 40) * (n : ℝ) ^ ((1 : ℝ) / 40) =
+        (n : ℝ) ^ ((1 : ℝ) / 20) := by
+    rw [← Real.rpow_add hnreal]
+    congr 1
+    norm_num
+  have hnPowLe : (n : ℝ) ^ ((1 : ℝ) / 20) ≤ (n : ℝ) := by
+    have hpow := Real.rpow_le_rpow_of_exponent_le hnrealOne
+      (show (1 : ℝ) / 20 ≤ 1 by norm_num)
+    simpa only [Real.rpow_one] using hpow
+  have hkickNumerator :
+      Real.sqrt (r : ℝ) * ell ^ lambda ≤ (n : ℝ) := by
+    calc
+      _ ≤ (n : ℝ) ^ ((1 : ℝ) / 40) * (n : ℝ) ^ ((1 : ℝ) / 40) :=
+        mul_le_mul hrootSmall hexpSmall hexpNonneg (by positivity)
+      _ = (n : ℝ) ^ ((1 : ℝ) / 20) := hnPowProduct
+      _ ≤ (n : ℝ) := hnPowLe
+  have hkick : etaKick n r (ell ^ lambda) ≤ 1 := by
+    unfold etaKick
+    apply (div_le_iff₀ hnreal).2
+    simpa only [one_mul] using hkickNumerator
+  have hlogPower : 0 ≤ ell ^ (Q + lambda) := Real.rpow_nonneg hellpos.le _
+  have hlogPowerSmall : ell ^ (Q + lambda) ≤ (n : ℝ) ^ ((1 : ℝ) / 40) := by
+    simpa only [ell, abs_of_nonneg hlogPower] using hkSub
+  have hzetaPower : 0 ≤ ell ^ zeta := Real.rpow_nonneg hellpos.le _
+  have hzetaPowerSmall : ell ^ zeta ≤ (n : ℝ) ^ ((1 : ℝ) / 40) := by
+    simpa only [ell, abs_of_nonneg hzetaPower] using hzetaSub
+  have hellSmall : ell ≤ (n : ℝ) ^ ((1 : ℝ) / 40) := by
+    have hpow : 0 ≤ ell ^ (1 : ℝ) := Real.rpow_nonneg hellpos.le _
+    simpa only [ell, Real.rpow_one, abs_of_nonneg hellpos.le] using hellSub
+  have hepsilonPos : 0 < epsilon := by
+    dsimp only [epsilon]
+    exact logarithmicTailTolerance_pos (by omega) zeta
+  have hepsilonInv : epsilon⁻¹ = ell ^ zeta := by
+    dsimp only [epsilon, logarithmicTailTolerance]
+    rw [Real.rpow_neg hellpos.le]
+    simp
+  have hnmuPos : 0 < nmu := by
+    dsimp only [nmu]
+    exact mul_pos hnreal (Real.rpow_pos_of_pos hellpos _)
+  have hlogRatio : ∀ E, epsilon ≤ E → E ≤ energyCap →
+      0 ≤ Real.log (2 * E / epsilon) ∧
+        Real.log (2 * E / epsilon) ≤ 2 * energyCap * (n : ℝ) ^ ((1 : ℝ) / 40) := by
+    intro E hEmin hEcap
+    have hEpos : 0 < E := lt_of_lt_of_le hepsilonPos hEmin
+    have hratioPos : 0 < 2 * E / epsilon := by positivity
+    have hratioOne : 1 ≤ 2 * E / epsilon := by
+      apply (le_div_iff₀ hepsilonPos).2
+      nlinarith
+    have hratioEq : 2 * E / epsilon = 2 * E * ell ^ zeta := by
+      rw [div_eq_mul_inv, hepsilonInv]
+    have hratioCap : 2 * E / epsilon ≤ 2 * energyCap * (n : ℝ) ^ ((1 : ℝ) / 40) := by
+      rw [hratioEq]
+      have hmul := mul_le_mul hEcap hzetaPowerSmall hzetaPower henergyCap.le
+      calc
+        2 * E * ell ^ zeta = 2 * (E * ell ^ zeta) := by ring
+        _ ≤ 2 * (energyCap * (n : ℝ) ^ ((1 : ℝ) / 40)) :=
+          mul_le_mul_of_nonneg_left hmul (by norm_num)
+        _ = 2 * energyCap * (n : ℝ) ^ ((1 : ℝ) / 40) := by ring
+    refine ⟨Real.log_nonneg hratioOne, ?_⟩
+    exact (Real.log_le_self hratioPos.le).trans hratioCap
+  have hratioScale : nmu = (n : ℝ) / ell ^ (Q + lambda) := by
+    dsimp only [nmu]
+    rw [Real.rpow_neg hellpos.le]
+    ring
+  have hradiusSq : ∀ E, epsilon ≤ E → E ≤ energyCap →
+      paperStoppedRadius E epsilon nmu ^ 2 ≤ (n : ℝ) ^ 2 := by
+    intro E hEmin hEcap
+    have hEpos : 0 < E := lt_of_lt_of_le hepsilonPos hEmin
+    have hlog := (hlogRatio E hEmin hEcap).1
+    have hlogUpper := (hlogRatio E hEmin hEcap).2
+    have hformula := paperStoppedRadius_sq hEpos.le hnmuPos hlog
+    have hKpos : 0 < ell ^ (Q + lambda) := Real.rpow_pos_of_pos hellpos _
+    have hratio :
+        32 * E / nmu * Real.log (2 * E / epsilon) =
+          (32 * E * ell ^ (Q + lambda) / (n : ℝ)) *
+            Real.log (2 * E / epsilon) := by
+      rw [hratioScale]
+      field_simp [hnreal.ne', hKpos.ne']
+    rw [hformula, hratio]
+    have hcoefficient :
+        32 * E * ell ^ (Q + lambda) / (n : ℝ) ≤
+          32 * energyCap * (n : ℝ) ^ ((1 : ℝ) / 40) / (n : ℝ) := by
+      apply div_le_div_of_nonneg_right _ hnreal.le
+      have hmul := mul_le_mul hEcap hlogPowerSmall hlogPower henergyCap.le
+      calc
+        32 * E * ell ^ (Q + lambda) = 32 * (E * ell ^ (Q + lambda)) := by ring
+        _ ≤ 32 * (energyCap * (n : ℝ) ^ ((1 : ℝ) / 40)) :=
+          mul_le_mul_of_nonneg_left hmul (by norm_num)
+        _ = 32 * energyCap * (n : ℝ) ^ ((1 : ℝ) / 40) := by ring
+    have hcoeffNonneg : 0 ≤ 32 * E * ell ^ (Q + lambda) / (n : ℝ) := by positivity
+    have hcoeffCapNonneg :
+        0 ≤ 32 * energyCap * (n : ℝ) ^ ((1 : ℝ) / 40) / (n : ℝ) := by positivity
+    have hproduct := mul_le_mul hcoefficient hlogUpper hlog hcoeffCapNonneg
+    have hpowprod :
+        (n : ℝ) ^ ((1 : ℝ) / 40) * (n : ℝ) ^ ((1 : ℝ) / 40) =
+          (n : ℝ) ^ ((1 : ℝ) / 20) := hnPowProduct
+    have hpowratio : (n : ℝ) ^ ((1 : ℝ) / 20) / (n : ℝ) ≤ 1 :=
+      (div_le_iff₀ hnreal).2 (by nlinarith [hnPowLe])
+    have hconstant :
+        (32 * energyCap * (n : ℝ) ^ ((1 : ℝ) / 40) / (n : ℝ)) *
+            (2 * energyCap * (n : ℝ) ^ ((1 : ℝ) / 40)) ≤ 64 * energyCap ^ 2 := by
+      calc
+        _ = 64 * energyCap ^ 2 *
+            (((n : ℝ) ^ ((1 : ℝ) / 40) * (n : ℝ) ^ ((1 : ℝ) / 40)) /
+              (n : ℝ)) := by ring
+        _ = 64 * energyCap ^ 2 * ((n : ℝ) ^ ((1 : ℝ) / 20) / (n : ℝ)) := by
+          rw [hnPowProduct]
+        _ ≤ 64 * energyCap ^ 2 := by
+          exact (mul_le_mul_of_nonneg_left hpowratio (by positivity)).trans_eq (by ring)
+    have hfinal : 64 * energyCap ^ 2 ≤ (n : ℝ) ^ 2 := by
+      have hnCap' : 8 * energyCap ≤ (n : ℝ) := by simpa using hnCap
+      have hsquare := (sq_le_sq₀ (by positivity : 0 ≤ 8 * energyCap)
+        (by positivity : 0 ≤ (n : ℝ))).2 hnCap'
+      nlinarith [hsquare]
+    exact hproduct.trans (hconstant.trans hfinal)
+  refine ⟨hkick, ?_⟩
+  intro E hEmin hEcap
+  refine ⟨paperStoppedRadius_nonneg E epsilon nmu, ?_⟩
+  have hsquares := hradiusSq E hEmin hEcap
+  exact (sq_le_sq₀ (paperStoppedRadius_nonneg E epsilon nmu) (Nat.cast_nonneg n)).mp
+    hsquares
+
+/-- The actual choices from `lem: final scalar check` fit the scalar
+caps used in Proposition `prop: regularity ball`.  Here `Q`, `lambda`, the
+anchor exponent, and the rank exponent are substituted from the manuscript's
+selected ledger; the stopped-radius estimate is uniform over the entry-energy
+range `epsilon ≤ E ≤ energyCap`. -/
+theorem eventually_paperRegularityBall_selectedLedgerCaps
+    {zeta Keff Ktgt Ksh deltaExp energyCap : ℝ}
+    (hzeta : 0 < zeta) (hKeff : 0 ≤ Keff) (hKtgt : 0 ≤ Ktgt)
+    (hKsh : 0 ≤ Ksh) (hdelta : 0 < deltaExp) (henergyCap : 0 < energyCap) :
+    ∀ᶠ n : ℕ in atTop,
+      let Q := selectedQExponent zeta Keff deltaExp
+      let lambda := selectedLambdaExponent zeta Ktgt Ksh deltaExp
+      let Kanc := selectedAnchorExponent lambda
+      let R := selectedRankExponent Kanc Q lambda zeta deltaExp
+      let r := logarithmicHiddenRank R n
+      let ell := Real.log (n : ℝ)
+      let epsilon := logarithmicTailTolerance n zeta
+      let nmu := (n : ℝ) * ell ^ (-(Q + lambda))
+      etaKick n r (ell ^ lambda) ≤ 1 ∧
+        ∀ E, epsilon ≤ E → E ≤ energyCap →
+          0 ≤ paperStoppedRadius E epsilon nmu ∧
+            paperStoppedRadius E epsilon nmu ≤ (n : ℝ) := by
+  have hQ : 0 < selectedQExponent zeta Keff deltaExp :=
+    selectedQExponent_pos hzeta.le hKeff hdelta
+  have hlambda :
+      0 < selectedLambdaExponent zeta Ktgt Ksh deltaExp :=
+    selectedLambdaExponent_pos hzeta.le hKtgt hKsh hdelta
+  have hKanc :
+      1 ≤ selectedAnchorExponent
+        (selectedLambdaExponent zeta Ktgt Ksh deltaExp) := le_max_left _ _
+  have hR : 2 ≤ selectedRankExponent
+      (selectedAnchorExponent (selectedLambdaExponent zeta Ktgt Ksh deltaExp))
+      (selectedQExponent zeta Keff deltaExp)
+      (selectedLambdaExponent zeta Ktgt Ksh deltaExp) zeta deltaExp := by
+    simp only [selectedRankExponent]
+    linarith
+  have hgeneric := eventually_paperRegularityBall_selectedKickAndRadiusCaps
+    (rankScale := selectedRankExponent
+      (selectedAnchorExponent (selectedLambdaExponent zeta Ktgt Ksh deltaExp))
+      (selectedQExponent zeta Keff deltaExp)
+      (selectedLambdaExponent zeta Ktgt Ksh deltaExp) zeta deltaExp)
+    (Q := selectedQExponent zeta Keff deltaExp)
+    (lambda := selectedLambdaExponent zeta Ktgt Ksh deltaExp)
+    (zeta := zeta) (energyCap := energyCap) hR henergyCap
+  simpa only [selectedQExponent, selectedLambdaExponent,
+    selectedAnchorExponent, selectedRankExponent] using hgeneric
+
 /-- The scheduled analytic-core, derivative-field, and row-moment events
 instantiate Proposition `prop: regularity ball` on the first post-entry ball.
-The remaining radius-fit inequality is stated explicitly for the scalar
-schedule to discharge; no event is strengthened by assumption. -/
+The scalar schedule supplies the first-kick polynomial cap; no event is
+strengthened by assumption. -/
 theorem initializedPostEntryRegularityBounds_on_trainableBall_of_scheduledEvent
     (target : RealTrigPolynomial) {n d L netN : ℕ} (rankScale D : ℝ)
     (B A W H coreRadius step epsilonNet scoreRadius residualFloor sourceRadius
       etaKick etaInfinity ballRadius : ℝ)
-    (hB : 0 ≤ B) (hA : 0 ≤ A) (hW : 0 ≤ W) (hetaKick : 0 ≤ etaKick)
+    (hB : 0 ≤ B) (hA : 0 ≤ A) (hW : 0 ≤ W) (hH0 : 0 ≤ H)
+    (hetaKick : 0 ≤ etaKick)
     (hballRadius : 0 ≤ ballRadius)
-    (hfieldRadius : initializedPostEntryBallHiddenSiteRadius n
-      (logarithmicHiddenRank rankScale n) H
-      (etaKick * Real.sqrt (fullEntryGradientNormSqCap target n
-        (logarithmicHiddenRank rankScale n) B A W)) ballRadius ≤
-        2 * (n : ℝ) ^ 5)
+    (hn : 40 ≤ n) (hBcap : B ≤ 2) (hAcap : A ≤ 2) (hWcap : W ≤ 2)
+    (hHcap : H ≤ 2)
+    (hrank : (logarithmicHiddenRank rankScale n : ℝ) ≤ 2 * (n : ℝ))
+    (htarget : target.coefficientSum ≤ (n : ℝ)) (hetaKickCap : etaKick ≤ 1)
+    (hballRadiusCap : ballRadius ≤ (n : ℝ))
     (sample : InitializationCoordinate n (logarithmicHiddenRank rankScale n) → ℝ)
     (hcore : sample ∈ target.initializationPostKickAnalyticCurveNetCoreGoodEvent
       n (logarithmicHiddenRank rankScale n) d L netN B A W H coreRadius step epsilonNet
@@ -1075,6 +1429,20 @@ theorem initializedPostEntryRegularityBounds_on_trainableBall_of_scheduledEvent
   have hsiteRadius : 0 ≤ initializedPostEntryBallHiddenSiteRadius n r H
       (etaKick * Real.sqrt (fullEntryGradientNormSqCap target n r B A W)) ballRadius :=
     Real.sqrt_nonneg _
+  have hkickNonneg : 0 ≤ etaKick * Real.sqrt
+      (fullEntryGradientNormSqCap target n r B A W) :=
+    mul_nonneg hetaKick (Real.sqrt_nonneg _)
+  have hgradientRoot := sqrt_fullEntryGradientNormSqCap_le_pow_four_of_caps
+    target hn B A W hB hBcap hA hAcap hW hWcap hrank htarget
+  have hkickCap : etaKick * Real.sqrt (fullEntryGradientNormSqCap target n r B A W) ≤
+      (n : ℝ) ^ 4 := by
+    calc
+      _ ≤ 1 * Real.sqrt (fullEntryGradientNormSqCap target n r B A W) :=
+        mul_le_mul_of_nonneg_right hetaKickCap (Real.sqrt_nonneg _)
+      _ ≤ (n : ℝ) ^ 4 := by simpa [r] using hgradientRoot
+  have hfieldRadius := initializedPostEntryBallHiddenSiteRadius_le_two_mul_pow_five_of_kickCap
+    hn H (etaKick * Real.sqrt (fullEntryGradientNormSqCap target n r B A W)) ballRadius
+      hH0 hHcap hrank hkickNonneg hkickCap hballRadius hballRadiusCap
   have hfield := initializationPostKickCombinedFieldGoodEvent_of_largerRadius
     hsiteRadius hfieldRadius hevents.1
   have hmoments := initializationOuterRowFourthConcreteGoodEvent_bounds sample hevents.2
@@ -1097,6 +1465,10 @@ theorem initializedPostEntryRegularityBounds_on_trainableBall_of_scheduledEvent
 #print axioms outputAmplitudeEnergy_trainableBall_le
 #print axioms initializationOuterRowFourthConcreteGoodEvent_bounds
 #print axioms networkRegularityBounds_on_trainableBall_of_centerCaps
+#print axioms initializedPostEntryBallHiddenSiteRadius_le_two_mul_pow_five_of_kickCap
+#print axioms eventually_initializedPostEntryRegularityBall_selectedScheduleCaps
+#print axioms eventually_paperRegularityBall_selectedKickAndRadiusCaps
+#print axioms eventually_paperRegularityBall_selectedLedgerCaps
 #print axioms initializedPostEntryRegularityBounds_on_trainableBall_of_fullEntry
 #print axioms initializedPostEntryRegularityBounds_on_trainableBall_of_scheduledEvent
 
