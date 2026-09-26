@@ -90,7 +90,35 @@ theorem eventually_postKickFineGrid_logarithmicShell_card_le_width_pow (R : ℝ)
   exact postKickMatrixFieldCalibratedFineGrid_card_le_width_pow_of_energy_le_width
     hn hr (by positivity) le_rfl hE le_rfl
 
+/-- With the physical unit-energy shell, the fine mesh still has the
+polynomial floor required by the paired-grid entropy estimate. -/
+theorem eventually_postKickFineGrid_unitEnergyShell_mesh_floor :
+    ∀ᶠ n : ℕ in atTop,
+      1 / (n : ℝ) ^ 3 ≤ postKickMatrixFieldFineMesh n 1 (1 / (n : ℝ)) := by
+  filter_upwards [eventually_ge_atTop 16] with n hn
+  exact postKickMatrixFieldFineMesh_ge_inv_width_cube_of_energy_le_width
+    hn (by exact_mod_cast (show 1 ≤ n by omega)) le_rfl
+
+/-- At logarithmic hidden rank, the unit-energy-shell paired grid still has
+at most `n^(15r)` sites and directions. -/
+theorem eventually_postKickFineGrid_unitEnergyShell_card_le_width_pow (R : ℝ) :
+    ∀ᶠ n : ℕ in atTop,
+      Fintype.card
+        (hiddenSiteBallGridIndex (logarithmicHiddenRank R n)
+            (2 * (n : ℝ) ^ 5)
+            (postKickMatrixFieldFineMesh n 1 (1 / (n : ℝ))) ×
+          fineUnitSphereGridIndex (logarithmicHiddenRank R n)
+            (postKickMatrixFieldFineMesh n 1 (1 / (n : ℝ)))) ≤
+        n ^ (15 * logarithmicHiddenRank R n) := by
+  filter_upwards [eventually_ge_atTop 16,
+    eventually_logarithmicHiddenRank_succ_le_width R] with n hn hr
+  exact postKickMatrixFieldCalibratedFineGrid_card_le_width_pow_of_energy_le_width
+    hn hr (by positivity) le_rfl
+      (by exact_mod_cast (show 1 ≤ n by omega)) le_rfl
+
 #print axioms eventually_postKickFineGrid_logarithmicShell_card_le_width_pow
+#print axioms eventually_postKickFineGrid_unitEnergyShell_mesh_floor
+#print axioms eventually_postKickFineGrid_unitEnergyShell_card_le_width_pow
 
 end
 

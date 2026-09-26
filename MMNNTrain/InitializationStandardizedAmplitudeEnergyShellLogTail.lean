@@ -1,4 +1,5 @@
 import MMNNTrain.InitializationStandardizedAmplitudeEnergyShellLogThreshold
+import MMNNTrain.InitializationPhysicalAmplitudeEnergyShell
 import MMNNTrain.LogarithmicHiddenRank
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
@@ -107,7 +108,45 @@ theorem eventually_standardizedAmplitudeEnergyShell_logThreshold_failure_le_inve
     _ ≤ 2 / Real.sqrt (n : ℝ) := hcompare
     _ ≤ (Real.log (n : ℝ)) ^ (-D) := hrate.le
 
+/-- Exponential concentration of the physical amplitude norm implies every
+fixed polynomial width-tail budget for the unit shell used in the manuscript. -/
+theorem eventually_standardizedAmplitudeEnergyShell_one_failure_le_inverseWidthPow
+    (R D : ℝ) :
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      (initializationProbabilitySpace n r :
+        Measure (InitializationCoordinate n r → ℝ)).real
+          (initializationStandardizedOutputAmplitudeEnergyShellEvent n r 1)ᶜ ≤
+        ((n : ℝ) ^ D)⁻¹ := by
+  have hdecay : Tendsto (fun x : ℝ ↦
+      x ^ D * Real.exp (-(1 / 4 : ℝ) * x)) atTop (𝓝 0) :=
+    tendsto_rpow_mul_exp_neg_mul_atTop_nhds_zero D (1 / 4)
+      (by norm_num : (0 : ℝ) < 1 / 4)
+  have hsmall : ∀ᶠ n : ℕ in atTop,
+      (n : ℝ) ^ D * Real.exp (-(1 / 4 : ℝ) * (n : ℝ)) < 1 :=
+    (hdecay.comp tendsto_natCast_atTop_atTop).eventually
+      (Iio_mem_nhds zero_lt_one)
+  filter_upwards [hsmall, eventually_ge_atTop 1] with n hsmall hn
+  let r := logarithmicHiddenRank R n
+  have hnreal : 0 < (n : ℝ) := by exact_mod_cast (Nat.zero_lt_of_lt hn)
+  have hp : 0 < (n : ℝ) ^ D := Real.rpow_pos_of_pos hnreal D
+  have hscalar : Real.exp (-(n : ℝ) / 4) < ((n : ℝ) ^ D)⁻¹ := by
+    have hlt : Real.exp (-(n : ℝ) / 4) < 1 / ((n : ℝ) ^ D) :=
+      (lt_div_iff₀ hp).2 (by
+        simpa only [show -(1 / 4 : ℝ) * (n : ℝ) = -(n : ℝ) / 4 by ring,
+          mul_comm] using hsmall)
+    simpa only [one_div] using hlt
+  calc
+    (initializationProbabilitySpace n r :
+        Measure (InitializationCoordinate n r → ℝ)).real
+          (initializationStandardizedOutputAmplitudeEnergyShellEvent n r 1)ᶜ ≤
+        Real.exp (-(n : ℝ) / 4) :=
+      initialization_standardizedOutputAmplitudeEnergyShell_one_compl_measureReal_le_exp_neg_width_div_four
+        n r (by omega)
+    _ ≤ ((n : ℝ) ^ D)⁻¹ := hscalar.le
+
 #print axioms eventually_standardizedAmplitudeEnergyShell_logThreshold_failure_le_inverseLog
+#print axioms eventually_standardizedAmplitudeEnergyShell_one_failure_le_inverseWidthPow
 
 end
 

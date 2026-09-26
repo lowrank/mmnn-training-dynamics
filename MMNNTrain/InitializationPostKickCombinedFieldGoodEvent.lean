@@ -175,6 +175,22 @@ theorem measurableSet_initializationPostKickCombinedFieldScheduledGoodEvent
     MeasurableSet (initializationPostKickCombinedFieldScheduledGoodEvent R D n) :=
   measurableSet_initializationPostKickCombinedFieldGoodEvent _ _ _ _ _ _
 
+/-- Polynomial-tail version of the common event. The two-step exponent reserve
+absorbs the union of the first- and matrix-field failures. -/
+def initializationPostKickCombinedFieldPolynomialGoodEvent
+    (R D : ℝ) (n : ℕ) :
+    Set (InitializationCoordinate n (logarithmicHiddenRank R n) → ℝ) :=
+  initializationPostKickCombinedFieldGoodEvent n (logarithmicHiddenRank R n)
+    (2 * (n : ℝ) ^ 5)
+    (postKickFirstFieldGaussianGridThreshold n (D + 2 + 2))
+    (postKickMatrixFieldGaussianGridThreshold n (logarithmicHiddenRank R n) (D + 2 + 2))
+    (1 / (n : ℝ))
+
+theorem measurableSet_initializationPostKickCombinedFieldPolynomialGoodEvent
+    (R D : ℝ) (n : ℕ) :
+    MeasurableSet (initializationPostKickCombinedFieldPolynomialGoodEvent R D n) := by
+  exact measurableSet_initializationPostKickCombinedFieldGoodEvent _ _ _ _ _ _
+
 /-- Both initialized derivative fields satisfy their whole-ball caps outside
 an explicit inverse-logarithmic exceptional event. -/
 theorem eventually_initializationPostKickCombinedFieldScheduledGoodEvent_failure_le
@@ -214,6 +230,55 @@ theorem eventually_initializationPostKickCombinedFieldScheduledGoodEvent_failure
     μ.real (first ∪ matrix) ≤ μ.real first + μ.real matrix := measureReal_union_le _ _
     _ ≤ 6 * q + 6 * q := add_le_add hf hm
     _ = 12 * q := by ring
+
+/-- The two adaptive whole-ball fields fail together with any prescribed
+fixed-polynomial width tail. -/
+theorem eventually_initializationPostKickCombinedFieldPolynomialGoodEvent_failure_le
+    (R D : ℝ) (hR : 2 ≤ R) (hD : 0 ≤ D) :
+    ∀ᶠ n : ℕ in atTop,
+      (initializationProbabilitySpace n (logarithmicHiddenRank R n) :
+        Measure (InitializationCoordinate n (logarithmicHiddenRank R n) → ℝ)).real
+        (initializationPostKickCombinedFieldPolynomialGoodEvent R D n)ᶜ ≤
+          ((n : ℝ) ^ D)⁻¹ := by
+  have hfirst :=
+    eventually_initializationPostKickFirstFieldBallBadEvent_measureReal_le_inverseWidthPow
+      R (D + 2) hR (by linarith)
+  have hmatrix :=
+    eventually_initializationPostKickMatrixFieldBallBadEvent_measureReal_le_inverseWidthPow
+      R (D + 2) hR (by linarith)
+  filter_upwards [hfirst, hmatrix, eventually_ge_atTop 2] with n hfirst hmatrix hn
+  let r := logarithmicHiddenRank R n
+  let μ : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
+  let q := ((n : ℝ) ^ (D + 2))⁻¹
+  let first := initializationPostKickFirstFieldBallBadEvent n r
+    (2 * (n : ℝ) ^ 5) (postKickFirstFieldGaussianGridThreshold n (D + 2 + 2))
+    (1 / (n : ℝ))
+  let matrix := initializationPostKickMatrixFieldBallBadEvent n r
+    (2 * (n : ℝ) ^ 5)
+    (postKickMatrixFieldGaussianGridThreshold n r (D + 2 + 2)) (1 / (n : ℝ))
+  have hfirst' : μ.real first ≤ q := by
+    simpa only [μ, first, r, q] using hfirst
+  have hmatrix' : μ.real matrix ≤ q := by
+    simpa only [μ, matrix, r, q] using hmatrix
+  have hcompl : (initializationPostKickCombinedFieldPolynomialGoodEvent R D n)ᶜ =
+      first ∪ matrix := by
+    simp only [initializationPostKickCombinedFieldPolynomialGoodEvent,
+      initializationPostKickCombinedFieldGoodEvent, compl_inter, compl_compl,
+      first, matrix, r]
+  have hq : 0 ≤ q := by positivity
+  have hsum : 2 * q ≤ ((n : ℝ) ^ D)⁻¹ := by
+    calc
+      2 * q ≤ 4 * q := by nlinarith
+      _ ≤ ((n : ℝ) ^ D)⁻¹ := by
+        simpa only [q] using four_mul_inverseWidthPow_add_two_le n hn D
+  change μ.real (initializationPostKickCombinedFieldPolynomialGoodEvent R D n)ᶜ ≤
+    ((n : ℝ) ^ D)⁻¹
+  rw [hcompl]
+  calc
+    μ.real (first ∪ matrix) ≤ μ.real first + μ.real matrix := measureReal_union_le _ _
+    _ ≤ q + q := add_le_add hfirst' hmatrix'
+    _ = 2 * q := by ring
+    _ ≤ ((n : ℝ) ^ D)⁻¹ := hsum
 
 /-- The scheduled bridge for `prop: regularity ball`, consumed downstream by
 `MMNNTrain.Paper.RegularityBall`. It combines the first- and matrix-field
@@ -884,6 +949,7 @@ theorem initializationPostKickTA1PointwiseFieldBounds
   simpa only [updated, r, E] using hpoint
 
 #print axioms eventually_initializationPostKickCombinedFieldScheduledGoodEvent_failure_le
+#print axioms eventually_initializationPostKickCombinedFieldPolynomialGoodEvent_failure_le
 #print axioms eventually_initializationPostKickRegularityBallScheduledGoodEvent_failure_le
 #print axioms initializationPostKickRegularityBallScheduledGoodEvent_elim
 

@@ -107,7 +107,71 @@ theorem eventually_initializationOuterRowAllUnitFourthManuscriptBadEvent_measure
     _ ≤ δ := initializationOuterRowAllUnitFourthBadEvent_measureReal_le_inverseLog
       n r (by omega) hrank D hD hlog
 
+/-- At logarithmic rank, the manuscript all-direction fourth-moment event has
+a tail smaller than every fixed inverse width power. -/
+theorem eventually_initializationOuterRowAllUnitFourthManuscriptBadEvent_measureReal_le_inverseWidthPow
+    (R D : ℝ) (hR : 2 ≤ R) :
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      (initializationProbabilitySpace n r :
+        Measure (InitializationCoordinate n r → ℝ)).real
+          (initializationOuterRowAllUnitFourthManuscriptBadEvent n r) ≤
+        ((n : ℝ) ^ D)⁻¹ := by
+  have htolerance :=
+    eventually_outerRowFourthNetTolerance_logSquare_le_gaussianBaseline R hR
+  have hrank : ∀ᶠ n : ℕ in atTop, 16 ≤ logarithmicHiddenRank R n :=
+    (tendsto_logarithmicHiddenRank_atTop (by linarith : 0 < R)).eventually
+      (eventually_ge_atTop 16)
+  have hlog : ∀ᶠ n : ℕ in atTop, D ≤ Real.log (n : ℝ) :=
+    (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop).eventually
+      (eventually_ge_atTop D)
+  filter_upwards [htolerance, hrank, hlog, eventually_ge_atTop 3] with
+    n htolerance hrank hlog hn
+  let r := logarithmicHiddenRank R n
+  let ell := Real.log (n : ℝ)
+  let δ := Real.exp (-ell ^ 2)
+  let ε := outerRowFourthNetTolerance n r δ
+  have hnreal : 0 < (n : ℝ) := by exact_mod_cast (by omega : 0 < n)
+  have hell : 0 < ell := Real.log_pos (by exact_mod_cast (by omega : 1 < n))
+  have hδ : 0 < δ := by positivity
+  have hδone : δ ≤ 1 := by
+    dsimp [δ]
+    calc
+      Real.exp (-ell ^ 2) ≤ Real.exp 0 :=
+        Real.exp_le_exp.mpr (by nlinarith [sq_nonneg ell])
+      _ = 1 := by simp
+  have hεnonneg : 0 ≤ ε := by
+    dsimp [ε, outerRowFourthNetTolerance]
+    positivity
+  have hεcap : ε ≤ (n : ℝ) * (outerWeightVariance r : ℝ) ^ 2 := by
+    simpa only [ε, δ, r, ell] using htolerance
+  have hsubset := initializationOuterRowAllUnitFourthManuscriptBadEvent_subset_calibrated
+    n r (by omega) ε hεnonneg hεcap
+  have hcompare : δ ≤ ((n : ℝ) ^ D)⁻¹ := by
+    have hquad : D * ell ≤ ell ^ 2 := by
+      have hmul := mul_le_mul_of_nonneg_right hlog hell.le
+      nlinarith
+    calc
+      δ = Real.exp (-ell ^ 2) := rfl
+      _ ≤ Real.exp (-D * ell) := Real.exp_le_exp.mpr (by nlinarith [hquad])
+      _ = ((n : ℝ) ^ D)⁻¹ := by
+        rw [Real.rpow_def_of_pos hnreal, ← Real.exp_neg]
+        congr 1
+        ring
+  let μ : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
+  calc
+    μ.real (initializationOuterRowAllUnitFourthManuscriptBadEvent n r) ≤
+        μ.real (initializationOuterRowAllUnitFourthBadEvent n r ε) :=
+      measureReal_mono hsubset (measure_ne_top _ _)
+    _ ≤ δ := by
+      simpa only [μ, ε, δ, r, ell] using
+        initializationOuterRowAllUnitFourthBadEvent_measureReal_le_calibrated
+          n r (by omega) hrank hδ hδone
+    _ ≤ ((n : ℝ) ^ D)⁻¹ := hcompare
+
 #print axioms eventually_initializationOuterRowAllUnitFourthManuscriptBadEvent_measureReal_le_inverseLog
+#print axioms
+  eventually_initializationOuterRowAllUnitFourthManuscriptBadEvent_measureReal_le_inverseWidthPow
 
 end
 

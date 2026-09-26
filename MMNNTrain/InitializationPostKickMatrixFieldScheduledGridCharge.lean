@@ -45,7 +45,33 @@ theorem eventually_postKickMatrixField_scheduledGridCharge_le_inverseLog
   exact postKickFineGrid_explicitThreshold_charge_le hn hr hrn
     (by positivity) le_rfl hεpos hmesh hεpos hmesh hD
 
+/-- Under the manuscript's unit physical-amplitude shell, the scheduled
+matrix-field grid charge has any prescribed polynomial width tail. -/
+theorem eventually_postKickMatrixField_unitEnergyShellGridCharge_le_inverseWidthPow
+    (R D : ℝ) (hR : 0 < R) (hD : 0 ≤ D) :
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let ε := postKickMatrixFieldFineMesh n 1 (1 / (n : ℝ))
+      (Fintype.card
+        (hiddenSiteBallGridIndex r (2 * (n : ℝ) ^ 5) ε ×
+          fineUnitSphereGridIndex r ε) : ℝ) *
+          2 * Real.exp (-(postKickMatrixFieldGaussianGridThreshold n r D ^ 2 /
+            (2 * (2 / (3 * (r : ℝ) ^ 2))))) ≤ ((n : ℝ) ^ D)⁻¹ := by
+  have hrank : ∀ᶠ n : ℕ in atTop, 1 ≤ logarithmicHiddenRank R n :=
+    (tendsto_logarithmicHiddenRank_atTop hR).eventually (eventually_ge_atTop 1)
+  filter_upwards [eventually_ge_atTop 16,
+    eventually_logarithmicHiddenRank_succ_le_width R,
+    eventually_postKickFineGrid_unitEnergyShell_mesh_floor, hrank]
+      with n hn hrn hmesh hr
+  let r := logarithmicHiddenRank R n
+  let ε := postKickMatrixFieldFineMesh n 1 (1 / (n : ℝ))
+  have hεpos : 0 < ε :=
+    (postKickMatrixFieldFineMesh_pos_le_one n 1 (1 / (n : ℝ)) (by positivity)).1
+  exact postKickFineGrid_explicitThreshold_charge_le_inverseWidthPow
+    hn hr hrn (by positivity) le_rfl hεpos hmesh hεpos hmesh hD
+
 #print axioms eventually_postKickMatrixField_scheduledGridCharge_le_inverseLog
+#print axioms eventually_postKickMatrixField_unitEnergyShellGridCharge_le_inverseWidthPow
 
 end
 

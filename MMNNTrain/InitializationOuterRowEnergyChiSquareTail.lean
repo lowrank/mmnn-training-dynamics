@@ -294,6 +294,71 @@ theorem eventually_allOuterWeight_rowEnergy_one_measureReal_le_inverseWidthPow
 
 #print axioms eventually_allOuterWeight_rowEnergy_one_measureReal_le_inverseWidthPow
 
+/-- The common row-energy and directional fourth-moment event fails with a
+polynomial width tail at the manuscript logarithmic-rank schedule. -/
+theorem eventually_outerRowFourthConcreteGoodEvent_failure_measureReal_le_inverseWidthPow
+    (R D : ℝ) (hR : 2 ≤ R) (hD : 0 ≤ D) :
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      (initializationProbabilitySpace n r :
+        Measure (InitializationCoordinate n r → ℝ)).real
+          (initializationOuterRowFourthConcreteGoodEvent n r)ᶜ ≤
+        ((n : ℝ) ^ D)⁻¹ := by
+  have hrow :=
+    eventually_allOuterWeight_rowEnergy_one_measureReal_le_inverseWidthPow
+      R (D + 1) hR (by linarith)
+  have hfourth :=
+    eventually_initializationOuterRowAllUnitFourthManuscriptBadEvent_measureReal_le_inverseWidthPow
+      R (D + 1) hR
+  have hlog : ∀ᶠ n : ℕ in atTop, 0 < Real.log (n : ℝ) :=
+    (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop).eventually
+      (eventually_gt_atTop 0)
+  filter_upwards [hrow, hfourth, hlog, eventually_ge_atTop 2] with
+    n hrow hfourth hlog hn
+  let r := logarithmicHiddenRank R n
+  let μ : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
+  let energyBad := allOuterWeightRowEnergyTailEvent n r 1
+  let fourthBad := initializationOuterRowAllUnitFourthManuscriptBadEvent n r
+  have hrow' : μ.real energyBad ≤ ((n : ℝ) ^ (D + 1))⁻¹ := by
+    simpa only [μ, energyBad, r] using hrow
+  have hfourth' : μ.real fourthBad ≤ ((n : ℝ) ^ (D + 1))⁻¹ := by
+    simpa only [μ, fourthBad, r] using hfourth
+  have hnreal : 0 < (n : ℝ) := by exact_mod_cast (by omega : 0 < n)
+  have hell : 0 < Real.log (n : ℝ) := hlog
+  have hpow (E : ℝ) : ((n : ℝ) ^ E)⁻¹ = Real.exp (-E * Real.log (n : ℝ)) := by
+    rw [Real.rpow_def_of_pos hnreal, ← Real.exp_neg]
+    congr 1
+    ring
+  have hfactor : 2 * ((n : ℝ) ^ (D + 1))⁻¹ ≤ ((n : ℝ) ^ D)⁻¹ := by
+    have hn2 : (2 : ℝ) ≤ Real.exp (Real.log (n : ℝ)) := by
+      rw [Real.exp_log hnreal]
+      exact_mod_cast hn
+    calc
+      2 * ((n : ℝ) ^ (D + 1))⁻¹ =
+          2 * Real.exp (-(D + 1) * Real.log (n : ℝ)) := by rw [hpow]
+      _ ≤ Real.exp (Real.log (n : ℝ)) *
+          Real.exp (-(D + 1) * Real.log (n : ℝ)) :=
+        mul_le_mul_of_nonneg_right hn2 (Real.exp_nonneg _)
+      _ = Real.exp (-D * Real.log (n : ℝ)) := by
+        calc
+          _ = Real.exp (Real.log (n : ℝ) + (-(D + 1) * Real.log (n : ℝ))) :=
+            (Real.exp_add _ _).symm
+          _ = _ := by congr 1 <;> ring
+      _ = ((n : ℝ) ^ D)⁻¹ := (hpow D).symm
+  have hsubset : (initializationOuterRowFourthConcreteGoodEvent n r)ᶜ ⊆
+      energyBad ∪ fourthBad :=
+    initializationOuterRowFourthConcreteGoodEvent_compl_subset n r
+  calc
+    μ.real (initializationOuterRowFourthConcreteGoodEvent n r)ᶜ ≤
+        μ.real (energyBad ∪ fourthBad) :=
+      measureReal_mono hsubset (measure_ne_top _ _)
+    _ ≤ μ.real energyBad + μ.real fourthBad := measureReal_union_le _ _
+    _ ≤ ((n : ℝ) ^ (D + 1))⁻¹ + ((n : ℝ) ^ (D + 1))⁻¹ := add_le_add hrow' hfourth'
+    _ ≤ ((n : ℝ) ^ D)⁻¹ := by nlinarith [hfactor]
+
+#print axioms
+  eventually_outerRowFourthConcreteGoodEvent_failure_measureReal_le_inverseWidthPow
+
 /-- Combining the rank-exponential row tail with the manuscript fourth tail
 gives an inverse-log failure budget up to a factor of two. -/
 theorem eventually_outerRowFourthConcreteGoodEvent_failure_measureReal_le_two_inverseLog

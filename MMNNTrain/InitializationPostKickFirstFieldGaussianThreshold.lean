@@ -83,7 +83,38 @@ theorem postKickFineGrid_firstFieldExplicitThreshold_charge_le
     hR hRcap hε hεfloor hδ hδfloor hD
       (postKickFirstFieldGaussianGridThreshold_budget hn hr hD)
 
+/-- The same first-field threshold leaves a polynomial width-tail charge. -/
+theorem postKickFineGrid_firstFieldExplicitThreshold_charge_le_inverseWidthPow
+    {n r : ℕ} {R ε δ D : ℝ}
+    (hn : 16 ≤ n) (hr : 1 ≤ r) (hrn : r + 1 ≤ n)
+    (hR : 0 ≤ R) (hRcap : R ≤ 2 * (n : ℝ) ^ 5)
+    (hε : 0 < ε) (hεfloor : 1 / (n : ℝ) ^ 3 ≤ ε)
+    (hδ : 0 < δ) (hδfloor : 1 / (n : ℝ) ^ 3 ≤ δ)
+    (hD : 0 ≤ D) :
+    (Fintype.card (hiddenSiteBallGridIndex r R ε × fineUnitSphereGridIndex r δ) : ℝ) *
+        2 * Real.exp (-(postKickFirstFieldGaussianGridThreshold n D ^ 2 /
+          (2 * (1 / (r : ℝ))))) ≤ ((n : ℝ) ^ D)⁻¹ := by
+  have hrpos : (0 : ℝ) < r := by exact_mod_cast (show 0 < r by omega)
+  let s := Real.sqrt (2 / (3 * (r : ℝ))) *
+    postKickFirstFieldGaussianGridThreshold n D
+  have harg : 0 ≤ 2 / (3 * (r : ℝ)) := by positivity
+  have hexponent : (3 / 4 : ℝ) * (r : ℝ) ^ 2 * s ^ 2 =
+      postKickFirstFieldGaussianGridThreshold n D ^ 2 /
+        (2 * (1 / (r : ℝ))) := by
+    dsimp [s]
+    rw [mul_pow, Real.sq_sqrt harg]
+    field_simp
+    <;> ring
+  have hbudget : (D + 16) * (r : ℝ) * Real.log (n : ℝ) ≤
+      (3 / 4 : ℝ) * (r : ℝ) ^ 2 * s ^ 2 := by
+    rw [hexponent]
+    exact postKickFirstFieldGaussianGridThreshold_budget hn hr hD
+  have hcharge := postKickFineGrid_gaussianCharge_le_inverseWidthPow hn hr hrn
+    hR hRcap hε hεfloor hδ hδfloor hD hbudget
+  simpa only [hexponent] using hcharge
+
 #print axioms postKickFineGrid_firstFieldExplicitThreshold_charge_le
+#print axioms postKickFineGrid_firstFieldExplicitThreshold_charge_le_inverseWidthPow
 
 end
 

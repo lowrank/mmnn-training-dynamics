@@ -53,8 +53,26 @@ theorem postKickFineGrid_explicitThreshold_charge_le
   rw [postKickFineGrid_manuscriptVariance_exponent hr]
   exact postKickMatrixFieldGaussianGridThreshold_budget hn hr hD
 
+/-- The explicit matrix-field threshold leaves a polynomial width-tail
+charge after paying the paired-grid entropy. -/
+theorem postKickFineGrid_explicitThreshold_charge_le_inverseWidthPow
+    {n r : ℕ} {R ε δ D : ℝ}
+    (hn : 16 ≤ n) (hr : 1 ≤ r) (hrn : r + 1 ≤ n)
+    (hR : 0 ≤ R) (hRcap : R ≤ 2 * (n : ℝ) ^ 5)
+    (hε : 0 < ε) (hεfloor : 1 / (n : ℝ) ^ 3 ≤ ε)
+    (hδ : 0 < δ) (hδfloor : 1 / (n : ℝ) ^ 3 ≤ δ)
+    (hD : 0 ≤ D) :
+    (Fintype.card (hiddenSiteBallGridIndex r R ε × fineUnitSphereGridIndex r δ) : ℝ) *
+        2 * Real.exp (-(postKickMatrixFieldGaussianGridThreshold n r D ^ 2 /
+          (2 * (2 / (3 * (r : ℝ) ^ 2))))) ≤ ((n : ℝ) ^ D)⁻¹ := by
+  have hbudget := postKickMatrixFieldGaussianGridThreshold_budget hn hr hD
+  have hcharge := postKickFineGrid_gaussianCharge_le_inverseWidthPow hn hr hrn
+    hR hRcap hε hεfloor hδ hδfloor hD hbudget
+  simpa only [postKickFineGrid_manuscriptVariance_exponent hr] using hcharge
+
 #print axioms postKickMatrixFieldGaussianGridThreshold_budget
 #print axioms postKickFineGrid_explicitThreshold_charge_le
+#print axioms postKickFineGrid_explicitThreshold_charge_le_inverseWidthPow
 
 end
 
