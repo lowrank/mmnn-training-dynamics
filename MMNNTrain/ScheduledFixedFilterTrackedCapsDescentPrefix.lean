@@ -240,10 +240,11 @@ theorem ScheduledMMNNRun.smoothSpectralLowFilter_residual_bound_of_trackedCaps_h
     {mu : ℝ} (hmu : 0 < mu)
     (hInfinity : 0 < run.etaInfinity)
     (hKick : run.etaInfinity < run.etaKick)
-    (hstepNorm : ∀ m,
+    (j : ℕ)
+    (hstepNorm : ∀ m < j,
       learningRate run.etaKick run.etaInfinity (m + 1) *
         ‖simultaneousGDTangentOperator run.fixed run.postEntryTrajectory m‖ ≤ 2)
-    (j : ℕ) (E radius acceptedRadius stepRadius centerOutputCap rowEnergy : ℝ)
+    (E radius acceptedRadius stepRadius centerOutputCap rowEnergy : ℝ)
     (hradius : 0 ≤ radius) (hcenterCap : 0 ≤ centerOutputCap)
     (houtput : ∀ k,
       |(run.postEntryTrajectory 0).outputAmplitude k| ≤ centerOutputCap)
@@ -295,7 +296,7 @@ theorem ScheduledMMNNRun.smoothSpectralLowFilter_residual_bound_of_trackedCaps_h
     intro m hm
     have hb := learningRate_postEntry_bounds
       (Nat.succ_le_succ (Nat.zero_le m)) hInfinity hKick
-    exact ⟨(lt_trans hInfinity hb.1).le, hstepNorm m⟩
+    exact ⟨(lt_trans hInfinity hb.1).le, hstepNorm m hm⟩
   have hsecond0 := run.postEntryNetworkSecondVariation_bound_of_trackedCaps
     j radius acceptedRadius stepRadius centerOutputCap rowEnergy
     hradius hcenterCap houtput hrow hstepRadius haccepted hcomplete hmargin
