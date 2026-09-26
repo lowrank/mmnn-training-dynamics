@@ -48,9 +48,9 @@ The entry and covariance sequence is `lem: surrogate five nondegeneracy`,
 `lem: deterministic tube renewal`, `lem: entry split`,
 `prop: readable adaptive field`, and `lem: sharp entry energy`.
 The old--new covariance statement `lem: deterministic tube renewal` is
-distinct from both exact-kick estimates and currently has no canonical
-`Paper/` owner; its target is `Paper/DeterministicTubeRenewal.lean`.
-Its proof owner will follow the four steps in the TeX proof rather than
+distinct from both exact-kick estimates and is owned by
+`Paper/DeterministicTubeRenewal.lean`. Its proof follows the four steps in the
+TeX proof rather than
 restate assumptions: (1) compute the three population cross-block kernels,
 (2) prove one direct-sum Hilbert--Schmidt deviation event over the deterministic
 analytic tube net, (3) interpolate using the row second/fourth-moment bounds,
@@ -64,11 +64,11 @@ weighted sine moment. The existing initialized-row Gaussian/phase scaffold
 coordinate-valued extension:
 for a Gaussian row `W` with coordinate variance `v`,
 `E[W_j sin(t Σᵢ aᵢ Wᵢ)] = v aⱼ t exp(-v t² Σᵢ aᵢ² / 2)`.
-The existing row covariance module now combines it with full-period phase
-averaging to prove both coordinatewise weighted old--new kernels; with the
-already-proved sine--sine factor, this closes Step 1 of the TeX proof for every
-nonzero chord. These edited Lean 4.34.0-rc2 files compile, and their
-standard-axiom audits pass. Steps 2--4 remain: direct-sum concentration on the
+The paper-lemma owner now combines it with full-period phase averaging to prove
+both coordinatewise weighted old--new kernels; with the already-proved
+sine--sine factor, this closes Step 1 of the TeX proof for every nonzero chord.
+The moved proofs and generic covariance module compile under Lean 4.34.0-rc2,
+and their standard-axiom audits pass. Steps 2--4 remain: direct-sum concentration on the
 deterministic tube net, interpolation, and only then adaptive substitution.
 For `lem: exact kick lower`, `Paper/ExactKick.lean` owns
 `measure_exactFirstKickUniformDisplacementEnergyLowerEvent_compl_le`. It applies
@@ -258,7 +258,7 @@ stay within the total module budget.
 | `lem: exact kick lower`, `lem: exact kick upper` | `Paper/ExactKick.lean` |
 | `lem: deterministic tube renewal` | `Paper/DeterministicTubeRenewal.lean` |
 | Step 1 input for `lem: deterministic tube renewal` (coordinate-weighted row sine moment) | `InitializationOuterWeightRowParametricGaussianPhase.lean` |
-| Step 1 population cross-kernels for `lem: deterministic tube renewal` | `InitializationOuterFeatureRowAffineGaussianCovariance.lean` |
+| Step 1 population cross-kernels for `lem: deterministic tube renewal` | `Paper/DeterministicTubeRenewal.lean` (the canonical owner; proofs moved out of the generic covariance module) |
 | `lem: T A_1` | `Paper/EntryAmplitude.lean` |
 | `lem: entry split` | `Paper/ConditionalEntrySplit.lean` |
 | `prop: readable adaptive field` | `Paper/AdaptiveEntryField.lean` |
