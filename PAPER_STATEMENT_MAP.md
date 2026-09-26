@@ -52,6 +52,14 @@ normalization. The edited file compiles and its axiom audit reports only
 standard axioms. Rank gap, shared-energy/calibration, mesh, and score-radius
 conditions remain explicit, as does the shared-event complement charge; the
 full scheduled probability ledger is not yet discharged here.
+For `lem: exact kick upper`, `Paper/ExactKick.lean` now proves
+`initialHiddenKickDisplacementDividedDifference_eq_amplitudePolynomial`: the
+literal simultaneous-update chord score is exactly linear-plus-quadratic in
+the initialized amplitudes, retaining the initialized residual dependence.
+Targeted Lean 4.34.0-rc2 verification passes and the axiom printout contains
+only standard axioms. This is the algebraic chaos decomposition, not the
+uniform log-scale tail: dimension-free degree-two Gaussian moment control and
+the required point-derivative bounds through order eight remain open.
 For `lem: surrogate five nondegeneracy`, a deterministic reference five-test
 margin is now proved in
 `Paper/SurrogateFiveNondegeneracy.lean`: compactness gives a
@@ -153,7 +161,7 @@ open.
 
 ## Canonical module boundaries
 
-The source tree currently has 2,293 Lean modules, far more than the 39 named
+The source tree currently has 2,292 Lean modules, far more than the 39 named
 paper statements. This is a source-organization problem, not evidence of 2,291
 independent mathematical results. The following is the desired paper-facing
 layout: each file owns the theorem(s) named in its first column and their

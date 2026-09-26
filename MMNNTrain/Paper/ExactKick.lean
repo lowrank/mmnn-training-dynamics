@@ -1,5 +1,6 @@
 import MMNNTrain.InitializationFrozenHiddenTaylorChordJetExactScoreSmallTail
 import MMNNTrain.InitializationCompactifiedHiddenKickBridge
+import MMNNTrain.InitializationFirstKickScoreAmplitudePolynomialIntegrability
 
 /-!
 # Exact first-kick lower bound
@@ -176,6 +177,38 @@ theorem measure_exactFirstKickUniformDisplacementEnergyLowerEvent_compl_le
       simpa [μ, shared, scoreSmall, hfreqBad] using hsum
 
 #print axioms measure_exactFirstKickUniformDisplacementEnergyLowerEvent_compl_le
+
+/-- The literal divided-difference kick is a degree-two polynomial in the
+initialized output amplitudes.  This is the exact compactified-chord
+specialization of the simultaneous-update identity and the score expansion;
+it does not freeze the residual or discard its amplitude dependence. -/
+theorem initialHiddenKickDisplacementDividedDifference_eq_amplitudePolynomial
+    {n r : ℕ} (z : InitializationCoordinate n r → ℝ)
+    (target : RealTrigPolynomial) (hn : n ≠ 0) (expansion x y : ℝ)
+    (hfrequency : ∀ j, |(decodeInitialization z).1.innerFrequency j| ≤ 1)
+    (i : Fin r) :
+    initialHiddenKickDisplacementDividedDifference z target.eval expansion x y i =
+      -Real.sqrt (r : ℝ) * expansion *
+        ((∑ l, initializationOutputAmplitudeVector n r z l *
+          initialHiddenKickScoreLinearCoefficient (nonAmplitudeEnvironmentTuple n r z)
+            target.eval (innerKernelCompactifiedChord (decodeInitialization z).1 x y) i l) +
+        ∑ k, ∑ l, initializationOutputAmplitudeVector n r z k *
+          initializationOutputAmplitudeVector n r z l *
+          initialHiddenKickScoreQuadraticCoefficient
+            (nonAmplitudeEnvironmentTuple n r z)
+            (innerKernelCompactifiedChord (decodeInitialization z).1 x y) i k l) := by
+  let e := nonAmplitudeEnvironmentTuple n r z
+  let a := initializationOutputAmplitudeVector n r z
+  let fixed := (decodeInitialization z).1
+  have hpoly := initialHiddenKickScore_eq_amplitude_linear_add_quadratic_of_continuous
+    e target.eval a (innerKernelCompactifiedChord fixed x y) i target.continuous_eval
+    (continuous_innerKernelCompactifiedChord_right fixed x y)
+  have hkick := initialHiddenKickDisplacementDividedDifference_eq_compactifiedChordScore
+    z target.continuous_eval hn expansion x y hfrequency i
+  simpa only [e, a, fixed, initialHiddenKickCompactifiedChordScore] using
+    hkick.trans (congrArg (fun q : ℝ ↦ -Real.sqrt (r : ℝ) * expansion * q) hpoly)
+
+#print axioms initialHiddenKickDisplacementDividedDifference_eq_amplitudePolynomial
 
 end
 
