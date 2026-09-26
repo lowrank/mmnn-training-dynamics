@@ -12,7 +12,7 @@ listed statement has an unconditional Lean proof.
 | --- | --- | --- |
 | `thm: main` | Finite-width first hitting | `MainTheorem` and initialized headline modules prove conditional certificate-to-hitting implications; the unconditional quantified theorem is open. |
 | `lem: decay` | Capture from trajectory conditions | Generic deterministic trajectory implication exists in `Trajectory`. |
-| `lem: decay iii` | Capture from uniform spatial conditions | Candidate-segment tube bootstrap exists in `StoppedCandidateRegion`; concrete numerical inputs remain. |
+| `lem: decay iii` | Capture from uniform spatial conditions | `Paper/StoppedTubeCapture.lean`, declaration `initializedMMNNStoppedRegionCertificate_of_fullEntryPaperTubeInputs`, owns the certificate assembly and derives the manuscript finite-horizon radius budget from `epsilon < E`, the logarithmic horizon, and the stopped-radius formula; callers no longer supply that scalar budget separately. Targeted `lake env lean` verification passes; the axiom audit reports only `propext`, `Classical.choice`, and `Quot.sound`. The full-entry event, entry descent, tube margin, curvature, and PL estimates remain explicit analytic inputs, so this is not yet the unconditional paper lemma. |
 | `lem: readable effective dimension` | Shell effective dimension | Existing spectral modules; source-to-theorem audit pending. |
 | `lem: readable target parametrix` | Population target parametrix | Existing ridge modules; shrinking actual-filter estimate still needed for entry. |
 | `lem: readable target ridge` | Empirical target ridge | Empirical-to-population transfer exists; quantitative event calibration remains. |
