@@ -1,4 +1,6 @@
 import MMNNTrain.InitializationOuterRowFourthEnvironmentEvent
+import MMNNTrain.InitializationProjectedRowNetScheduledScaleBudget
+import MMNNTrain.InitializationOuterWeightUniformProjectedEnergySharp
 import MMNNTrain.PopulationLoss
 import Mathlib.Analysis.InnerProductSpace.Adjoint
 import Mathlib.MeasureTheory.Function.LpSeminorm.Basic
@@ -8,15 +10,15 @@ import Mathlib.MeasureTheory.Function.LpSeminorm.Basic
 
 This paper-result file records the simultaneous sine and cosine-tangent
 synthesis estimates on the exact row-covariance condition used in the proof.
-The existing outer-row fourth-moment event supplies its row-norm side.  The
-sample-covariance probability estimate at the manuscript's sharp constant is
-kept separate: until that concentration ledger is formalized, the theorem is
-the exact conditional deterministic implication.
+The finite Gaussian sphere net supplies the sample-covariance event. Its
+sharp threshold transfers to the full row operator by absorbing the net error
+into the operator norm. A separate row-fourth wrapper retains the row-norm
+cap for downstream uses; the displayed synthesis bounds need only covariance.
 -/
 
 namespace MMNNTrain
 
-open MeasureTheory
+open Filter MeasureTheory Topology
 
 noncomputable section
 
@@ -170,16 +172,10 @@ private theorem eLpNorm_le_of_forall_norm_bound {F : Type*} [NormedAddCommGroup 
   rw [normalizedIntervalMeasure_univ] at h
   simpa using h
 
-/-- TeX `lem: S op`: assuming the stated row-covariance condition, both
-syntheses have the manuscript bounds for every hidden curve.
-The row-fourth event is included to retain the accompanying max-row control;
-the displayed synthesis inequalities themselves use only covariance. -/
-theorem initializationUniformSynthesisBounds_of_rowCovariance
+private theorem initializationUniformSynthesisOperatorBounds_of_rowCovariance
     {n r : ℕ} (hr : 0 < r)
     (W : Fin n → Fin r → ℝ) (B : Fin n → ℝ) (Θ : ℝ → Fin r → ℝ)
-    (hrow : ∀ k, ∑ i, W k i ^ 2 ≤ 1)
     (hcov : paperOuterRowCovarianceBound W) :
-    (∀ k, ∑ i, W k i ^ 2 ≤ 1) ∧
     (∀ v : EuclideanSpace ℝ (Fin n),
       eLpNorm (paperSineSynthesisPoint W B Θ v) 2 normalizedIntervalMeasure ≤
         ENNReal.ofReal (2 * Real.sqrt (n : ℝ) * ‖v‖)) ∧
@@ -242,7 +238,7 @@ theorem initializationUniformSynthesisBounds_of_rowCovariance
     have hcoef' : Real.sqrt (2 * (n : ℝ) / (3 * (r : ℝ))) ≤
         2 * Real.sqrt ((n : ℝ) / (r : ℝ)) := by simpa [hroot] using hsqrt
     exact mul_le_mul_of_nonneg_right hcoef' (norm_nonneg v)
-  refine ⟨hrow, ?_, ?_, ?_⟩
+  refine ⟨?_, ?_, ?_⟩
   · intro v
     apply le_trans (eLpNorm_le_of_forall_norm_bound
       (paperSineSynthesisPoint W B Θ v) (Real.sqrt (n : ℝ) * ‖v‖) (hSbound v))
@@ -258,6 +254,301 @@ theorem initializationUniformSynthesisBounds_of_rowCovariance
       ‖paperCosineTangentSynthesisPoint W B Θ v x‖ ≤
           Real.sqrt (2 * (n : ℝ) / (3 * (r : ℝ))) * ‖v‖ := hTpoint v x
       _ ≤ 2 * Real.sqrt ((n : ℝ) / (r : ℝ)) * ‖v‖ := hTreal v
+
+/-- TeX `lem: S op`: assuming the stated row-covariance condition, both
+syntheses have the manuscript bounds for every hidden curve.
+The row-fourth event is included to retain the accompanying max-row control;
+the displayed synthesis inequalities themselves use only covariance. -/
+theorem initializationUniformSynthesisBounds_of_rowCovariance
+    {n r : ℕ} (hr : 0 < r)
+    (W : Fin n → Fin r → ℝ) (B : Fin n → ℝ) (Θ : ℝ → Fin r → ℝ)
+    (hrow : ∀ k, ∑ i, W k i ^ 2 ≤ 1)
+    (hcov : paperOuterRowCovarianceBound W) :
+    (∀ k, ∑ i, W k i ^ 2 ≤ 1) ∧
+    (∀ v : EuclideanSpace ℝ (Fin n),
+      eLpNorm (paperSineSynthesisPoint W B Θ v) 2 normalizedIntervalMeasure ≤
+        ENNReal.ofReal (2 * Real.sqrt (n : ℝ) * ‖v‖)) ∧
+    (∀ v : EuclideanSpace ℝ (Fin n),
+      eLpNorm (paperCosineTangentSynthesisPoint W B Θ v) 2
+        normalizedIntervalMeasure ≤
+        ENNReal.ofReal (2 * Real.sqrt ((n : ℝ) / (r : ℝ)) * ‖v‖)) ∧
+    (∀ v x, ‖paperCosineTangentSynthesisPoint W B Θ v x‖ ≤
+      2 * Real.sqrt ((n : ℝ) / (r : ℝ)) * ‖v‖) := by
+  exact ⟨hrow, initializationUniformSynthesisOperatorBounds_of_rowCovariance
+    hr W B Θ hcov⟩
+
+/-- A unit-sphere net estimate controls the full outer-row operator without
+paying a Frobenius-energy truncation term.  The mesh error is absorbed into
+the operator norm itself. -/
+private theorem norm_paperOuterRowLinearMap_le_of_projectedEnergyGridBound
+    {n r : ℕ} (hr : 25 ≤ r) (W : Fin n → Fin r → ℝ) {T : ℝ}
+    (hgrid : ∀ v ∈ finiteUnitSphereGridFunctions r,
+      ∑ k, (∑ i, v i * W k i) ^ 2 ≤ T) :
+    ‖paperOuterRowLinearMap W‖ ≤ (10 / 9 : ℝ) * Real.sqrt T := by
+  have hrpos : 0 < r := by omega
+  have hrReal : (25 : ℝ) ≤ (r : ℝ) := by exact_mod_cast hr
+  have hT : 0 ≤ T := by
+    let i₀ : Fin r := ⟨0, by omega⟩
+    let w : Fin r → ℝ := fun i ↦ if i = i₀ then 1 else 0
+    have hw : ∑ i, w i ^ 2 = 1 := by simp [w]
+    obtain ⟨v, hv, _⟩ := exists_finiteUnitSphereGridFunctions_cover hrpos w hw
+    exact (Finset.sum_nonneg fun k _ ↦ sq_nonneg _).trans (hgrid v hv)
+  let F := paperOuterRowLinearMap W
+  let N : ℝ := ‖F‖
+  have hunit (x : EuclideanSpace ℝ (Fin r)) (hx : ‖x‖ = 1) :
+      ‖F x‖ ≤ Real.sqrt T + N / 10 := by
+    have hxSq : ∑ i, x i ^ 2 = 1 := by
+      rw [← EuclideanSpace.real_norm_sq_eq, hx]
+      norm_num
+    obtain ⟨v, hv, hvdist⟩ := exists_finiteUnitSphereGridFunctions_cover hrpos
+      (fun i ↦ x i) hxSq
+    change v ∈ Finset.univ.image (finiteUnitSphereGridFunction r) at hv
+    obtain ⟨j, _, rfl⟩ := Finset.mem_image.mp hv
+    let y : EuclideanSpace ℝ (Fin r) :=
+      WithLp.toLp 2 (finiteUnitSphereGridFunction r j)
+    have hySq : ‖y‖ ^ 2 = 1 := by
+      rw [EuclideanSpace.real_norm_sq_eq]
+      simpa [y] using finiteUnitSphereGridFunction_unit j
+    have hy : ‖y‖ = 1 := by nlinarith [norm_nonneg y]
+    have hdistSq : ‖x - y‖ ^ 2 ≤ 1 / (4 * (r : ℝ)) := by
+      rw [EuclideanSpace.real_norm_sq_eq]
+      simpa [y] using hvdist
+    have hradSq : 1 / (4 * (r : ℝ)) ≤ (1 / 10 : ℝ) ^ 2 := by
+      rw [div_le_iff₀ (by positivity : (0 : ℝ) < 4 * (r : ℝ))]
+      nlinarith
+    have hdist : ‖x - y‖ ≤ 1 / 10 := by
+      apply (sq_le_sq₀ (norm_nonneg _) (by norm_num)).mp
+      nlinarith
+    have hFySq : ‖F y‖ ^ 2 ≤ T := by
+      rw [EuclideanSpace.real_norm_sq_eq]
+      simpa [F, paperOuterRowLinearMap, y, mul_comm] using
+        hgrid (finiteUnitSphereGridFunction r j)
+          (Finset.mem_image.mpr ⟨j, Finset.mem_univ _, rfl⟩)
+    have hFy : ‖F y‖ ≤ Real.sqrt T := by
+      apply (sq_le_sq₀ (norm_nonneg _) (Real.sqrt_nonneg _)).mp
+      calc
+        ‖F y‖ ^ 2 ≤ T := hFySq
+        _ = Real.sqrt T ^ 2 := (Real.sq_sqrt hT).symm
+    have hdecomp : F x = F y + F (x - y) := by
+      calc
+        F x = F (y + (x - y)) := by congr 1; abel
+        _ = F y + F (x - y) := map_add F y (x - y)
+    calc
+      ‖F x‖ = ‖F y + F (x - y)‖ := by rw [hdecomp]
+      _ ≤ ‖F y‖ + ‖F (x - y)‖ := norm_add_le _ _
+      _ ≤ Real.sqrt T + N / 10 := by
+        have hdiff := ContinuousLinearMap.le_opNorm F (x - y)
+        have hdiff' : ‖F (x - y)‖ ≤ N / 10 := by
+          calc
+            ‖F (x - y)‖ ≤ N * ‖x - y‖ := by simpa [N] using hdiff
+            _ ≤ N * (1 / 10 : ℝ) :=
+              mul_le_mul_of_nonneg_left hdist (norm_nonneg F)
+            _ = N / 10 := by ring
+        exact add_le_add hFy hdiff'
+  have hC : 0 ≤ Real.sqrt T + N / 10 :=
+    add_nonneg (Real.sqrt_nonneg _) (div_nonneg (norm_nonneg _) (by norm_num))
+  have hbound (x : EuclideanSpace ℝ (Fin r)) :
+      ‖F x‖ ≤ (Real.sqrt T + N / 10) * ‖x‖ := by
+    by_cases hx : x = 0
+    · simp [hx]
+    have hxnorm : 0 < ‖x‖ := norm_pos_iff.mpr hx
+    let u : EuclideanSpace ℝ (Fin r) := ‖x‖⁻¹ • x
+    have hu : ‖u‖ = 1 := by
+      dsimp [u]
+      rw [norm_smul, Real.norm_eq_abs, abs_of_pos (inv_pos.mpr hxnorm)]
+      exact inv_mul_cancel₀ hxnorm.ne'
+    have hxEq : x = ‖x‖ • u := by
+      dsimp [u]
+      rw [smul_smul, mul_inv_cancel₀ hxnorm.ne', one_smul]
+    calc
+      ‖F x‖ = ‖F (‖x‖ • u)‖ := congrArg (fun v ↦ ‖F v‖) hxEq
+      _ = ‖x‖ * ‖F u‖ := by
+        rw [map_smul, norm_smul, Real.norm_of_nonneg (norm_nonneg x)]
+      _ ≤ ‖x‖ * (Real.sqrt T + N / 10) :=
+        mul_le_mul_of_nonneg_left (hunit u hu) (norm_nonneg x)
+      _ = (Real.sqrt T + N / 10) * ‖x‖ := by ring
+  have hN : N ≤ Real.sqrt T + N / 10 := by
+    simpa [N, F] using ContinuousLinearMap.opNorm_le_bound
+      (paperOuterRowLinearMap W) hC hbound
+  change ‖F‖ ≤ (10 / 9 : ℝ) * Real.sqrt T
+  dsimp [N] at hN
+  nlinarith [Real.sqrt_nonneg T]
+
+/-- The finite-net covariance event implies the sharp row-covariance cap
+used in `lem: S op`. -/
+theorem paperOuterRowCovarianceBound_of_projectedEnergyGridBound
+    {n r : ℕ} (hr : 25 ≤ r) (z : InitializationCoordinate n r → ℝ)
+    {T : ℝ} (hT : T ≤ (n : ℝ) / (2 * (r : ℝ)))
+    (hgrid : ∀ v ∈ finiteUnitSphereGridFunctions r,
+      initializationOuterWeightProjectedEnergy n r v z ≤ T) :
+    paperOuterRowCovarianceBound (fun k i ↦ z (.outerWeight k i)) := by
+  let W : Fin n → Fin r → ℝ := fun k i ↦ z (.outerWeight k i)
+  have hgrid' : ∀ v ∈ finiteUnitSphereGridFunctions r,
+      ∑ k, (∑ i, v i * W k i) ^ 2 ≤ T := by
+    intro v hv
+    simpa [W, initializationOuterWeightProjectedEnergy] using hgrid v hv
+  have hN := norm_paperOuterRowLinearMap_le_of_projectedEnergyGridBound hr W hgrid'
+  have hrpos : (0 : ℝ) < (r : ℝ) := by exact_mod_cast (show 0 < r by omega)
+  have hT0 : 0 ≤ T := by
+    obtain ⟨v, hv, _⟩ := exists_finiteUnitSphereGridFunctions_cover
+      (show 0 < r by omega) (fun i : Fin r ↦ if i = ⟨0, by omega⟩ then 1 else 0) (by simp)
+    exact (Finset.sum_nonneg fun k _ ↦ sq_nonneg _).trans (hgrid' v hv)
+  have hN2 : ‖paperOuterRowLinearMap W‖ ^ 2 ≤ (100 / 81 : ℝ) * T := by
+    have hsq := (sq_le_sq₀ (norm_nonneg (paperOuterRowLinearMap W))
+      (mul_nonneg (by norm_num) (Real.sqrt_nonneg T))).mpr hN
+    nlinarith [Real.sq_sqrt hT0]
+  have hratio : (50 / 81 : ℝ) * ((n : ℝ) / (r : ℝ)) ≤
+      (2 / 3 : ℝ) * ((n : ℝ) / (r : ℝ)) := by
+    have hnr : 0 ≤ (n : ℝ) / (r : ℝ) := div_nonneg (Nat.cast_nonneg _) hrpos.le
+    nlinarith
+  have hNbound : ‖paperOuterRowLinearMap W‖ ^ 2 ≤
+      2 * (n : ℝ) / (3 * (r : ℝ)) := by
+    calc
+      ‖paperOuterRowLinearMap W‖ ^ 2 ≤ (100 / 81 : ℝ) * T := hN2
+      _ ≤ (100 / 81 : ℝ) * ((n : ℝ) / (2 * (r : ℝ))) :=
+        mul_le_mul_of_nonneg_left hT (by norm_num)
+      _ = (50 / 81 : ℝ) * ((n : ℝ) / (r : ℝ)) := by
+        field_simp [ne_of_gt hrpos]
+        ring
+      _ ≤ (2 / 3 : ℝ) * ((n : ℝ) / (r : ℝ)) := hratio
+      _ = 2 * (n : ℝ) / (3 * (r : ℝ)) := by ring
+  intro u
+  let q : EuclideanSpace ℝ (Fin r) := WithLp.toLp 2 u
+  have henergy :
+      ∑ k, (∑ i, u i * z (.outerWeight k i)) ^ 2 =
+        ‖paperOuterRowLinearMap W q‖ ^ 2 := by
+    rw [EuclideanSpace.real_norm_sq_eq]
+    simp [W, q, paperOuterRowLinearMap, mul_comm]
+  have hmap : ‖paperOuterRowLinearMap W q‖ ^ 2 ≤
+      ‖paperOuterRowLinearMap W‖ ^ 2 * ‖q‖ ^ 2 := by
+    calc
+      ‖paperOuterRowLinearMap W q‖ ^ 2 ≤
+          (‖paperOuterRowLinearMap W‖ * ‖q‖) ^ 2 :=
+        (sq_le_sq₀ (norm_nonneg _)
+          (mul_nonneg (norm_nonneg _) (norm_nonneg _))).mpr
+            (ContinuousLinearMap.le_opNorm _ _)
+      _ = ‖paperOuterRowLinearMap W‖ ^ 2 * ‖q‖ ^ 2 := by ring
+  calc
+    ∑ k, (∑ i, u i * z (.outerWeight k i)) ^ 2 =
+        ‖paperOuterRowLinearMap W q‖ ^ 2 := henergy
+    _ ≤ ‖paperOuterRowLinearMap W‖ ^ 2 * ‖q‖ ^ 2 := hmap
+    _ ≤ (2 * (n : ℝ) / (3 * (r : ℝ))) * ‖q‖ ^ 2 :=
+      mul_le_mul_of_nonneg_right hNbound (sq_nonneg _)
+    _ = (2 * (n : ℝ) / (3 * (r : ℝ))) * ∑ i, u i ^ 2 := by
+      rw [EuclideanSpace.real_norm_sq_eq]
+
+/-- Off the finite-net bad event, the row-covariance cap follows pathwise. -/
+theorem paperOuterRowCovarianceBound_of_not_projectedEnergyFiniteNetBadEvent
+    {n r : ℕ} (hr : 25 ≤ r) (z : InitializationCoordinate n r → ℝ)
+    {T : ℝ} (hT : T ≤ (n : ℝ) / (2 * (r : ℝ)))
+    (hz : z ∉ initializationOuterWeightProjectedEnergyFiniteNetBadEvent n r T) :
+    paperOuterRowCovarianceBound (fun k i ↦ z (.outerWeight k i)) := by
+  have hnot : ∀ u : finiteUnitSphereGridIndex r,
+      ¬ T ≤ initializationOuterWeightProjectedEnergy n r
+        (finiteUnitSphereGridFunction r u) z := by
+    simpa [initializationOuterWeightProjectedEnergyFiniteNetBadEvent] using hz
+  apply paperOuterRowCovarianceBound_of_projectedEnergyGridBound hr z hT
+  intro v hv
+  change v ∈ Finset.univ.image (finiteUnitSphereGridFunction r) at hv
+  obtain ⟨u, _, rfl⟩ := Finset.mem_image.mp hv
+  exact le_of_lt (lt_of_not_ge (hnot u))
+
+/-- A calibrated projected-energy sphere net gives both the sharp
+row-covariance cap off its bad event and the finite-net probability charge. -/
+theorem paperOuterRowCovarianceFiniteNetEvent
+    {n r : ℕ} (hr : 25 ≤ r) {δ : ℝ} (hδ : 0 < δ)
+    (hT : initializationOuterWeightProjectedEnergyNetThreshold n r δ ≤
+      (n : ℝ) / (2 * (r : ℝ))) :
+    let bad := initializationOuterWeightProjectedEnergyFiniteNetBadEvent n r
+      (initializationOuterWeightProjectedEnergyNetThreshold n r δ)
+    (∀ z ∉ bad,
+      paperOuterRowCovarianceBound (fun k i ↦ z (.outerWeight k i))) ∧
+    (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).real
+      bad ≤ δ := by
+  let bad := initializationOuterWeightProjectedEnergyFiniteNetBadEvent n r
+    (initializationOuterWeightProjectedEnergyNetThreshold n r δ)
+  refine ⟨?_, ?_⟩
+  · intro z hz
+    exact paperOuterRowCovarianceBound_of_not_projectedEnergyFiniteNetBadEvent hr z hT
+      (by simpa [bad] using hz)
+  · exact (initializationOuterWeightProjectedEnergy_finiteNetBadEvent_measureReal_le
+      n r (by omega) hδ)
+
+/-- Along the manuscript's logarithmic-rank schedule, the covariance cap
+fails with probability at most `n⁻ᴰ` for every fixed `D > 0`. -/
+theorem eventually_paperOuterRowCovarianceNetEvent
+    (R D : ℝ) (hR : 0 < R) (hD : 0 < D) :
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let δ := (n : ℝ) ^ (-D)
+      let bad := initializationOuterWeightProjectedEnergyFiniteNetBadEvent n r
+        (initializationOuterWeightProjectedEnergyNetThreshold n r δ)
+      (∀ z ∉ bad,
+        paperOuterRowCovarianceBound (fun k i ↦ z (.outerWeight k i))) ∧
+      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).real
+        bad ≤ δ := by
+  have hscale := eventually_projectedRowNet_threshold_le_half_div_power_failure R D hR hD
+  have hrank := (tendsto_logarithmicHiddenRank_atTop hR).eventually
+    (eventually_ge_atTop 25)
+  filter_upwards [hscale, hrank, eventually_ge_atTop 2] with n hscale hrank hn
+  let r := logarithmicHiddenRank R n
+  let δ := (n : ℝ) ^ (-D)
+  have hδ : 0 < δ := by
+    dsimp [δ]
+    exact Real.rpow_pos_of_pos (by exact_mod_cast (show 0 < n by omega)) _
+  have hT : initializationOuterWeightProjectedEnergyNetThreshold n r δ ≤
+      (n : ℝ) / (2 * (r : ℝ)) := by
+    simpa [r, δ] using hscale
+  simpa [r, δ] using
+    (paperOuterRowCovarianceFiniteNetEvent (n := n) (r := r) hrank hδ hT)
+
+/-- TeX `lem: S op`, now with its probability event assembled: every hidden
+curve satisfies both synthesis bounds outside a set of probability at most
+`n⁻ᴰ`. -/
+theorem eventually_initializationUniformSynthesisBounds
+    (R D : ℝ) (hR : 0 < R) (hD : 0 < D) :
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let δ := (n : ℝ) ^ (-D)
+      let bad := initializationOuterWeightProjectedEnergyFiniteNetBadEvent n r
+        (initializationOuterWeightProjectedEnergyNetThreshold n r δ)
+      (∀ z ∉ bad, ∀ Θ : ℝ → Fin r → ℝ,
+        (∀ v : EuclideanSpace ℝ (Fin n),
+          eLpNorm (paperSineSynthesisPoint
+            (fun k i ↦ z (.outerWeight k i))
+            (fun k ↦ z (.outerBias k)) Θ v) 2 normalizedIntervalMeasure ≤
+            ENNReal.ofReal (2 * Real.sqrt (n : ℝ) * ‖v‖)) ∧
+        (∀ v : EuclideanSpace ℝ (Fin n),
+          eLpNorm (paperCosineTangentSynthesisPoint
+            (fun k i ↦ z (.outerWeight k i))
+            (fun k ↦ z (.outerBias k)) Θ v) 2 normalizedIntervalMeasure ≤
+            ENNReal.ofReal (2 * Real.sqrt ((n : ℝ) / (r : ℝ)) * ‖v‖)) ∧
+        (∀ v x, ‖paperCosineTangentSynthesisPoint
+          (fun k i ↦ z (.outerWeight k i))
+          (fun k ↦ z (.outerBias k)) Θ v x‖ ≤
+            2 * Real.sqrt ((n : ℝ) / (r : ℝ)) * ‖v‖)) ∧
+      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).real
+        bad ≤ δ := by
+  have hcovEvent := eventually_paperOuterRowCovarianceNetEvent R D hR hD
+  have hrankPos : ∀ᶠ n : ℕ in atTop, 0 < logarithmicHiddenRank R n :=
+    (tendsto_logarithmicHiddenRank_atTop hR).eventually
+      (eventually_gt_atTop 0)
+  filter_upwards [hcovEvent, hrankPos] with n hcovEvent hrankPos
+  let r := logarithmicHiddenRank R n
+  let δ := (n : ℝ) ^ (-D)
+  let bad := initializationOuterWeightProjectedEnergyFiniteNetBadEvent n r
+    (initializationOuterWeightProjectedEnergyNetThreshold n r δ)
+  change (∀ z ∉ bad, paperOuterRowCovarianceBound
+      (fun k i ↦ z (.outerWeight k i))) ∧
+    (initializationProbabilitySpace n r :
+      Measure (InitializationCoordinate n r → ℝ)).real bad ≤ δ at hcovEvent
+  refine ⟨?_, hcovEvent.2⟩
+  intro z hz Θ
+  have hcov := hcovEvent.1 z (by simpa [bad] using hz)
+  have hr : 0 < r := by simpa [r] using hrankPos
+  exact initializationUniformSynthesisOperatorBounds_of_rowCovariance
+    hr (fun k i ↦ z (.outerWeight k i))
+      (fun k ↦ z (.outerBias k)) Θ hcov
 
 /-- The conditional lemma can be installed on the existing concrete
 row-fourth good event; its first conjunct is precisely the row norm cap in
@@ -289,6 +580,10 @@ theorem initializationUniformSynthesisBounds_of_rowFourthEvent
 
 #print axioms initializationUniformSynthesisBounds_of_rowCovariance
 #print axioms initializationUniformSynthesisBounds_of_rowFourthEvent
+#print axioms paperOuterRowCovarianceBound_of_projectedEnergyGridBound
+#print axioms paperOuterRowCovarianceFiniteNetEvent
+#print axioms eventually_paperOuterRowCovarianceNetEvent
+#print axioms eventually_initializationUniformSynthesisBounds
 
 end
 
