@@ -128,6 +128,12 @@ proof steps that share the same definitions and consumers; it was removed
 after redirecting its four direct imports. This is a scaffold consolidation,
 not a new paper theorem or a change to the theorem's proof assumptions.
 
+A second consolidation moves the source-interval/interior partition lemma
+into `InitializationPostKickPopulationGaussianConcreteL2Defect.lean`, its sole
+consumer. The separate partition module did not state a paper result or an
+independent reusable theorem; the owner now imports the boundary-layer
+definition directly.
+
 This layout is deliberately not one file per auxiliary line or per tactic.
 Short helpers belong beside the paper theorem that consumes them; they become
 a scaffold only when their statement is independent of the MMNN proof and has
