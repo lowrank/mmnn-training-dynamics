@@ -128,6 +128,29 @@ result is actually needed. In particular, do not substitute scalar kernel
 Hoeffding bounds for uniform Hilbert--Schmidt/operator convergence of the
 compressed covariance operators.
 
+There is also a separate chord-only route in the legacy dependency layer:
+`exists_eventually_scaledFactorialAdaptedChordGridDetEvent_tail_logarithmicRank_quarterRank`
+and `exists_eventually_scheduledAdaptedChordGoodEnvironment_tail_logarithmicRank_quarterRank`
+can use the same quarter-rank schedule. Together with
+`measure_frozenReferenceCosineCompactifiedField_continuumSmallBall_le_canonical`,
+they give a scheduled fifth-margin/cubic small-ball package for the
+`frozenReferenceCosineCompactifiedField`. This is not the manuscript's
+compressed-phase field `Y_v`, and it does not cover the point chart, so it is
+not counted as closing `lem: surrogate five nondegeneracy`. Importing the
+package into the current paper owner also creates a cycle through
+`InitializationFrozenHiddenTaylorCosineKernelAdaptedQuantitativeMargin`; a
+dependency refactor is required before consolidation.
+
+For `lem: Bern`, `Scaffold/HilbertBernstein.lean` currently proves the
+dimension-free Chernoff conversion from a cosh-norm MGF bound, including the
+manuscript's optimized Bernstein radius and exponent. The edited file passes
+`lake env lean MMNNTrain/Scaffold/HilbertBernstein.lean` and contains no
+`sorry`, `admit`, or custom axiom. This is a reusable scaffold substep, not the
+full Hilbert-space Bernstein lemma: deriving the cosh-MGF bound from
+independent centered Hilbert-valued summands and the aggregate all-orders
+moment hypotheses (radial Taylor estimate and conditional iteration) remains
+open.
+
 ## Canonical module boundaries
 
 The source tree currently has 2,293 Lean modules, far more than the 39 named
