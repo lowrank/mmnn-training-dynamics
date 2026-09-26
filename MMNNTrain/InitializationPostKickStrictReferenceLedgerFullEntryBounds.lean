@@ -4,6 +4,8 @@ import MMNNTrain.InitializationActualStrictHighSourceTail
 import MMNNTrain.InitializationPostKickStrictReferenceComplementErrorBound
 import MMNNTrain.InitializationResidualOffsetL2FullEntry
 import MMNNTrain.InitializationStandardizedAmplitudeNormBound
+import MMNNTrain.InitializationPostKickAnalyticCurveNetOperatorBound
+import MMNNTrain.InitializationPostKickAnalyticCurveNetParametrixRidge
 
 /-!
 Full-entry bounds for the elementary terms of the strict-reference ridge
@@ -754,6 +756,133 @@ theorem mem_initializationPostFirstKickStrictReferenceHalfRidgeComponentEvent_of
   simp only [initializationPostFirstKickStrictReferenceHalfRidgeComponentEvent,
     Set.mem_inter_iff, Set.mem_setOf_eq]
   exact ⟨⟨⟨⟨hentry, htarget⟩, hfrozen_le⟩, hstrictHigh⟩, herror⟩
+
+/-- The concrete target parametrix, analytic-curve-net covariance event, and
+existing full-entry/source-tail component bounds give the canonical ridge
+reconstruction budget for the literal residual.  Scalar budget inequalities
+and every failure event remain explicit; this is a deterministic assembly,
+not a probability estimate. -/
+theorem InitializationPostFirstKickStrictReferenceCondition.hasRidgeReconstructionBudget_of_targetParametrix_entryTails_and_frozenEnergy
+    {n r M d L N : ℕ} {target : RealTrigPolynomial} {expansion tau mu zeta delta : ℝ}
+    {shell : Set (InitializationCoordinate n r → ℝ)}
+    {dimensionBound covarianceError : ℝ} {hmu : 0 < mu}
+    (condition : InitializationPostFirstKickStrictReferenceCondition
+      target (etaKick n r expansion) M tau mu hmu shell dimensionBound covarianceError)
+    (hreference : condition.referenceFeatureMap =
+      initializationPostFirstKickStrictReferenceCandidateFeatureMap target
+        (etaKick n r expansion))
+    (hn : n ≠ 0) (hr : r ≠ 0) (hN : 0 < N)
+    {B A W H step epsilon lower upper scale cutoff : ℝ}
+    {fullRadius complementRadius : ℝ}
+    (hB : 0 ≤ B) (hA : 0 ≤ A) (hW : 0 ≤ W) (hH : 0 ≤ H)
+    (hstep : 0 < step) (hepsilon : 0 ≤ epsilon)
+    (hreach :
+      2 * initializationPostFirstKickAnalyticTaylorCoefficientRadius
+        n r B A W H target expansion ≤ step * L)
+    (hlower : 0 < lower) (hupper : 0 ≤ upper) (hscale : 0 < scale)
+    (hcutoff : 0 ≤ cutoff) (htau : 0 < tau)
+    {z : InitializationCoordinate n r → ℝ}
+    (hzShell : z ∈ shell)
+    (hzNet : z ∈ initializationPostKickAnalyticCurveNetGoodEvent
+      n r d L N B A W H
+        (initializationPostFirstKickAnalyticTaylorCoefficientRadius
+          n r B A W H target expansion) step epsilon)
+    (hzLower : z ∈ initializationPostFirstKickCompactifiedChordUniformEnergyLowerEvent
+      n r target expansion lower)
+    (hzUpper : z ∈ initializationPostFirstKickCompactifiedChordUniformNormUpperEvent
+      n r target expansion upper)
+    (hcenteredEnergy : 0 < target.centeredTargetL2Energy)
+    (hentry : z ∈ fullEntryEvent n r B A W H)
+    (hfullTail : z ∉ initializationSourceInitialAmplitudeL2HilbertTailEvent n r
+      fullRadius)
+    (hcomplementTail : z ∉
+      initializationActualStrictComplementSourceTailEvent n r M tau complementRadius)
+    (threshold targetEnergy frozenEnergy strictHighBound errorBound : ℝ)
+    (hparamBudget :
+      initializationPostFirstKickStrictReferenceTargetParametrixRidgeEnergyBound
+          target mu
+          (target.initializationPostFirstKickTargetHardCutoffParametrixNormConstant
+            hr expansion hlower hupper hscale hcutoff hzLower hzUpper)
+          (target.initializationPostFirstKickTargetHardCutoffDefectConstant
+              hr expansion hlower hupper hscale hcutoff hzLower hzUpper +
+            (initializationPostKickAnalyticCurveNetOperatorError
+                n r d L N B A W H step epsilon target expansion + covarianceError) *
+              target.initializationPostFirstKickTargetHardCutoffParametrixNormConstant
+                hr expansion hlower hupper hscale hcutoff hzLower hzUpper) ≤
+        targetEnergy)
+    (hfrozen : z ∉ initializationPostFirstKickStrictReferenceComplementRidgeEnergyEvent
+      condition (mu / 2) (by linarith) threshold)
+    (hfrozenBudget : mu * threshold ≤ frozenEnergy)
+    (hstrictHighBudget : (fullRadius + complementRadius) / tau ≤
+      strictHighBound)
+    (herrorBudget :
+      (((n : ℝ) * A) * ((r : ℝ) * W *
+        (Real.sqrt (r : ℝ) * |expansion| *
+          (2 * complementRadius *
+            (B + target.coefficientSum +
+              2 * (fullRadius + complementRadius) + complementRadius))))) ≤ errorBound)
+    (hledgerBudget :
+      16 * targetEnergy + 8 * frozenEnergy + 16 * strictHighBound ^ 2 +
+        16 * errorBound ^ 2 + 32 * B ^ 2 +
+          8 * (|etaKick n r expansion| *
+            (B + (n : ℝ) * A + target.coefficientSum)) ^ 2 +
+          8 * (|etaKick n r expansion| *
+            ((n : ℝ) * (B + (n : ℝ) * A + target.coefficientSum))) ^ 2 ≤
+        zeta ^ 2 / 2)
+    (hzeta : 0 ≤ zeta) {residualUpper residualFloor : ℝ}
+    (hresidualUpper : ‖initializationPostFirstKickOutputResidual target
+      (etaKick n r expansion) z‖ ≤ residualUpper)
+    (hfloor_nonneg : 0 ≤ residualFloor)
+    (hresidualFloor : residualFloor ≤ ‖initializationPostFirstKickOutputResidual target
+      (etaKick n r expansion) z‖)
+    (hbudget : 2 * zeta * residualUpper + 2 * zeta ^ 2 ≤
+      delta ^ 2 * residualFloor ^ 2) :
+    condition.HasRidgeReconstructionBudget z delta := by
+  have hpopulationError :
+      ‖finiteSourceFeatureCovariance
+          (initializationPostFirstKickOutputFeatureEuclideanSynthesis target
+            (etaKick n r expansion) z) -
+        postKickPopulationGaussianCovarianceOperator hr
+          (initializationPostFirstKickHiddenCurveContinuousMap target expansion z)‖ ≤
+        initializationPostKickAnalyticCurveNetOperatorError
+          n r d L N B A W H step epsilon target expansion := by
+    have h := norm_initializationPostFirstKickOutputFeatureCovariance_sub_population_le_of_analyticCurveNet
+      hn hr hN hB hA hW hH hstep hepsilon target expansion hreach hzNet
+    rw [finiteSourceFeatureCovariance_initializationPostFirstKickOutputFeatureEuclideanSynthesis
+      target hn]
+    exact h
+  have htarget := initializationPostFirstKickStrictReference_targetRidgeEnergy_le_targetParametrix
+    condition hn hr expansion hlower hupper hscale hcutoff hzShell hzLower hzUpper
+      hcenteredEnergy
+      (initializationPostKickAnalyticCurveNetOperatorError
+        n r d L N B A W H step epsilon target expansion) hpopulationError
+  have hcomponents :=
+    mem_initializationPostFirstKickStrictReferenceHalfRidgeComponentEvent_of_fullEntry_sourceTails_not_frozenEnergy
+      expansion condition hreference hn B A W H fullRadius complementRadius threshold
+      hA hW htau hentry hfullTail hcomplementTail hfrozen
+  simp only [initializationPostFirstKickStrictReferenceHalfRidgeComponentEvent,
+    Set.mem_inter_iff, Set.mem_setOf_eq] at hcomponents
+  rcases hcomponents with ⟨⟨⟨⟨_, _⟩, hfrozenExact⟩, hstrictHighExact⟩, herrorExact⟩
+  have hstrictHigh :
+      ‖initializationPostFirstKickOutputStrictHighField target (M := M)
+          (etaKick n r expansion) tau z‖ ≤ strictHighBound :=
+    hstrictHighExact.trans hstrictHighBudget
+  have herror :
+      ‖initializationPostFirstKickStrictComplementFieldError condition z‖ ≤ errorBound :=
+    herrorExact.trans herrorBudget
+  have hcomponent :
+      z ∈ initializationPostFirstKickStrictReferenceHalfRidgeComponentEvent condition
+        B A W H targetEnergy frozenEnergy strictHighBound errorBound := by
+    simp only [initializationPostFirstKickStrictReferenceHalfRidgeComponentEvent,
+      Set.mem_inter_iff, Set.mem_setOf_eq]
+    exact ⟨⟨⟨⟨hentry, htarget.trans hparamBudget⟩,
+      hfrozenExact.trans hfrozenBudget⟩, hstrictHigh⟩, herror⟩
+  have hledger :=
+    mem_initializationPostFirstKickStrictReferenceHalfRidgeLedgerEvent_of_memComponentEvent
+      condition B A W H targetEnergy frozenEnergy strictHighBound errorBound hB hA
+      hledgerBudget hcomponent
+  exact condition.hasRidgeReconstructionBudget_of_memHalfRidgeLedger
+    hn hzeta hledger hresidualUpper hfloor_nonneg hresidualFloor hbudget
 
 end
 
