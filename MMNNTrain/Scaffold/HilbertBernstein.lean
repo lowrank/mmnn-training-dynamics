@@ -1,5 +1,8 @@
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Series
+import Mathlib.Analysis.Convex.Mul
+import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.MeasureTheory.Integral.Bochner.Set
 
 /-!
@@ -17,6 +20,145 @@ namespace MMNNTrain
 open MeasureTheory
 
 noncomputable section
+
+private lemma hasSum_cosh_sqrt_series {q t : ℝ} (hq : 0 ≤ q) :
+    HasSum (fun k : ℕ ↦ (t ^ 2) ^ k * q ^ k / (Nat.factorial (2 * k) : ℝ))
+      (Real.cosh (t * Real.sqrt q)) := by
+  simpa only [pow_mul, mul_pow, Real.sq_sqrt hq] using
+    (Real.hasSum_cosh (t * Real.sqrt q))
+
+/-- Convexity of the radial hyperbolic cosine as a function of squared radius.
+
+The proof expands `cosh (sqrt q)` into its nonnegative power series. Each power
+of `q` is convex on the nonnegative half-line, so the limit is convex too. This
+scalar lemma is the radial calculus input for the Hilbert-space Taylor bound. -/
+theorem cosh_sqrt_convex_bound {t q₀ q₁ a b : ℝ}
+    (hq₀ : 0 ≤ q₀) (hq₁ : 0 ≤ q₁)
+    (ha : 0 ≤ a) (hb : 0 ≤ b) (hab : a + b = 1) :
+    Real.cosh (t * Real.sqrt (a * q₀ + b * q₁)) ≤
+      a * Real.cosh (t * Real.sqrt q₀) + b * Real.cosh (t * Real.sqrt q₁) := by
+  have hq : 0 ≤ a * q₀ + b * q₁ := by positivity
+  have hseries q (hq : 0 ≤ q) := hasSum_cosh_sqrt_series (t := t) hq
+  have hs₀ := (hseries q₀ hq₀).summable
+  have hs₁ := (hseries q₁ hq₁).summable
+  have hs := (hseries (a * q₀ + b * q₁) hq).summable
+  have hterm (k : ℕ) :
+      (t ^ 2) ^ k * (a * q₀ + b * q₁) ^ k / (Nat.factorial (2 * k) : ℝ) ≤
+        a * ((t ^ 2) ^ k * q₀ ^ k / (Nat.factorial (2 * k) : ℝ)) +
+          b * ((t ^ 2) ^ k * q₁ ^ k / (Nat.factorial (2 * k) : ℝ)) := by
+    have hp := (convexOn_pow k).2 (show q₀ ∈ Set.Ici (0 : ℝ) from hq₀)
+      (show q₁ ∈ Set.Ici (0 : ℝ) from hq₁) ha hb hab
+    have hc : 0 ≤ (t ^ 2) ^ k / (Nat.factorial (2 * k) : ℝ) := by positivity
+    have hp' : (a * q₀ + b * q₁) ^ k ≤ a * q₀ ^ k + b * q₁ ^ k := by
+      simpa [smul_eq_mul] using hp
+    have := mul_le_mul_of_nonneg_left hp' hc
+    calc
+      (t ^ 2) ^ k * (a * q₀ + b * q₁) ^ k /
+          (Nat.factorial (2 * k) : ℝ) =
+        ((t ^ 2) ^ k / (Nat.factorial (2 * k) : ℝ)) *
+          (a * q₀ + b * q₁) ^ k := by ring
+      _ ≤ ((t ^ 2) ^ k / (Nat.factorial (2 * k) : ℝ)) *
+          (a * q₀ ^ k + b * q₁ ^ k) := this
+      _ = a * ((t ^ 2) ^ k * q₀ ^ k / (Nat.factorial (2 * k) : ℝ)) +
+          b * ((t ^ 2) ^ k * q₁ ^ k / (Nat.factorial (2 * k) : ℝ)) := by ring
+  have hsum := hs.tsum_le_tsum hterm ((hs₀.mul_left a).add (hs₁.mul_left b))
+  calc
+    Real.cosh (t * Real.sqrt (a * q₀ + b * q₁)) =
+        ∑' k, (t ^ 2) ^ k * (a * q₀ + b * q₁) ^ k /
+          (Nat.factorial (2 * k) : ℝ) := (hseries _ hq).tsum_eq.symm
+    _ ≤ ∑' k, (
+        a * ((t ^ 2) ^ k * q₀ ^ k / (Nat.factorial (2 * k) : ℝ)) +
+          b * ((t ^ 2) ^ k * q₁ ^ k / (Nat.factorial (2 * k) : ℝ))) := hsum
+    _ = a * Real.cosh (t * Real.sqrt q₀) + b * Real.cosh (t * Real.sqrt q₁) := by
+      rw [(hs₀.mul_left a).tsum_add (hs₁.mul_left b)]
+      rw [hs₀.tsum_mul_left a, hs₁.tsum_mul_left b,
+        ← (hseries q₀ hq₀).tsum_eq, ← (hseries q₁ hq₁).tsum_eq]
+
+/-- A single all-orders moment hypothesis controls its corresponding term in
+the geometric cumulant series. This is the algebraic step used after the
+radial Taylor estimate; it does not assume a cosh-MGF bound. -/
+theorem hilbertBernstein_momentTerm_le_geometric
+    {p : ℕ} {t sigmaSquared L moment : ℝ}
+    (hp : 2 ≤ p) (ht : 0 ≤ t)
+    (hmoment : moment ≤ (p.factorial : ℝ) * sigmaSquared * L ^ (p - 2) / 2) :
+    t ^ p * moment / (p.factorial : ℝ) ≤
+      sigmaSquared * t ^ 2 / 2 * (t * L) ^ (p - 2) := by
+  have hfac : 0 < (p.factorial : ℝ) := by positivity
+  have hpEq : p = (p - 2) + 2 := by omega
+  have hpSub : p - 2 + 2 - 2 = p - 2 := by omega
+  have htp : t ^ p = t ^ (p - 2) * t ^ 2 := by rw [hpEq, pow_add, hpSub]
+  apply (div_le_iff₀ hfac).2
+  calc
+    t ^ p * moment ≤ t ^ p *
+        ((p.factorial : ℝ) * sigmaSquared * L ^ (p - 2) / 2) :=
+      mul_le_mul_of_nonneg_left hmoment (pow_nonneg ht _)
+    _ = (sigmaSquared * t ^ 2 / 2 * (t * L) ^ (p - 2)) *
+        (p.factorial : ℝ) := by
+      rw [htp, mul_pow]
+      ring
+
+private theorem sinh_le_mul_cosh_of_nonneg {z : ℝ} (hz : 0 ≤ z) :
+    Real.sinh z ≤ z * Real.cosh z := by
+  let f := fun x : ℝ ↦ x * Real.cosh x - Real.sinh x
+  have hcont : ContinuousOn f (Set.Ici 0) := by fun_prop
+  have hdiff : DifferentiableOn ℝ f (interior (Set.Ici 0)) := by fun_prop
+  have hderiv : ∀ x ∈ interior (Set.Ici 0), 0 ≤ deriv f x := by
+    intro x hx
+    rw [interior_Ici, Set.mem_Ioi] at hx
+    have hformula : deriv f x = x * Real.sinh x := by
+      dsimp [f]
+      rw [deriv_fun_sub (by fun_prop) (by fun_prop)]
+      rw [deriv_fun_mul (by fun_prop) (by fun_prop)]
+      simp only [deriv_id'', Real.deriv_cosh, Real.deriv_sinh]
+      ring
+    rw [hformula]
+    exact mul_nonneg hx.le (Real.sinh_nonneg_iff.mpr hx.le)
+  have hmono := monotoneOn_of_deriv_nonneg (convex_Ici 0) hcont hdiff hderiv
+  have h := hmono (show (0 : ℝ) ∈ Set.Ici 0 by simp) (show z ∈ Set.Ici 0 by simpa)
+    hz
+  dsimp [f] at h
+  simpa using h
+
+/-- The radial Hessian of `x ↦ cosh (t ‖x‖)` is bounded by `t² cosh (t‖x‖)`.
+
+This is the scalar quadratic-form estimate for a nonzero radial point. The
+remaining analytic issue for the manuscript proof is extending the radial
+derivative formulas through the origin and applying Taylor's theorem along a
+segment. -/
+theorem radialCoshHessian_quadratic_bound
+    {t r w d : ℝ} (ht : 0 ≤ t) (hr : 0 < r)
+    (hd : d ^ 2 ≤ 4 * r ^ 2 * w) :
+    (t * Real.sinh (t * r) / r) * w +
+        (t ^ 2 * Real.cosh (t * r) - t * Real.sinh (t * r) / r) *
+          (d ^ 2 / (4 * r ^ 2)) ≤ t ^ 2 * Real.cosh (t * r) * w := by
+  let z := t * r
+  have hz : 0 ≤ z := mul_nonneg ht hr.le
+  have hsinh := sinh_le_mul_cosh_of_nonneg hz
+  have hdiv : t * Real.sinh z / r ≤ t ^ 2 * Real.cosh z := by
+    apply (div_le_iff₀ hr).2
+    calc
+      t * Real.sinh z ≤ t * (z * Real.cosh z) := mul_le_mul_of_nonneg_left hsinh ht
+      _ = t ^ 2 * Real.cosh z * r := by dsimp [z]; ring
+  have hA : 0 ≤ t * Real.sinh z / r := by
+    apply div_nonneg
+    · exact mul_nonneg ht (Real.sinh_nonneg_iff.mpr hz)
+    · exact hr.le
+  have hB : 0 ≤ t ^ 2 * Real.cosh z - t * Real.sinh z / r := sub_nonneg.mpr hdiv
+  have hquot : d ^ 2 / (4 * r ^ 2) ≤ w := by
+    apply (div_le_iff₀ (by positivity : 0 < 4 * r ^ 2)).2
+    nlinarith
+  calc
+    (t * Real.sinh (t * r) / r) * w +
+        (t ^ 2 * Real.cosh (t * r) - t * Real.sinh (t * r) / r) *
+          (d ^ 2 / (4 * r ^ 2)) =
+      (t * Real.sinh z / r) * w +
+        (t ^ 2 * Real.cosh z - t * Real.sinh z / r) * (d ^ 2 / (4 * r ^ 2)) := by
+          simp only [z]
+    _ ≤ (t * Real.sinh z / r) * w +
+        (t ^ 2 * Real.cosh z - t * Real.sinh z / r) * w :=
+      add_le_add le_rfl (mul_le_mul_of_nonneg_left hquot hB)
+    _ = t ^ 2 * Real.cosh z * w := by ring
+    _ = t ^ 2 * Real.cosh (t * r) * w := by rfl
 
 /-- The Bernstein threshold appearing in the manuscript. -/
 def hilbertBernsteinRadius (sigmaSquared L x : ℝ) : ℝ :=

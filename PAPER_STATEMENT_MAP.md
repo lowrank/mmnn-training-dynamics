@@ -162,13 +162,16 @@ dependency refactor is required before consolidation.
 
 For `lem: Bern`, `Scaffold/HilbertBernstein.lean` currently proves the
 dimension-free Chernoff conversion from a cosh-norm MGF bound, including the
-manuscript's optimized Bernstein radius and exponent. The edited file passes
-`lake env lean MMNNTrain/Scaffold/HilbertBernstein.lean` and contains no
-`sorry`, `admit`, or custom axiom. This is a reusable scaffold substep, not the
-full Hilbert-space Bernstein lemma: deriving the cosh-MGF bound from
-independent centered Hilbert-valued summands and the aggregate all-orders
-moment hypotheses (radial Taylor estimate and conditional iteration) remains
-open.
+manuscript's optimized Bernstein radius and exponent. It now also proves a
+series-based convexity inequality for `cosh (t * sqrt q)`, the exact geometric
+term bound from the manuscript's all-orders moment hypothesis, and a
+nonzero-radius radial Hessian quadratic-form bound. Targeted Lean 4.34.0-rc2
+verification and axiom audits for these declarations pass (standard axioms
+only); no `sorry`, `admit`, or custom axiom is used. This remains a reusable
+scaffold substep, not the full Hilbert-space Bernstein lemma: connecting the
+Hessian estimate to the radial function along a segment, treating the origin,
+and deriving and iterating the cosh-MGF bound from centered independent
+Hilbert-valued summands remain open.
 
 ## Canonical module boundaries
 
