@@ -4,6 +4,9 @@ import MMNNTrain.InitializationPostKickFirstFieldGaussianThreshold
 import MMNNTrain.InitializationPostKickMatrixFieldGaussianThreshold
 import MMNNTrain.InitializationPostKickFineGridLogarithmicSchedule
 import MMNNTrain.InitializationPostKickNormalizedTargetSharpEntry
+import MMNNTrain.InitializationDeterministicAnalyticCurveNet
+import Mathlib.Analysis.InnerProductSpace.Rayleigh
+import Mathlib.Analysis.InnerProductSpace.Symmetric
 
 /-!
 # Lemma `lem: T A₁`: schedule-calibrated entry fields
@@ -602,6 +605,418 @@ theorem eventually_initializationPostKickTA1_curveResponseL2
   simpa only [r, Λ, L₁] using hL2
 
 #print axioms eventually_initializationPostKickTA1_curveResponseL2
+
+private theorem postKickTA1_analyticSineCurve_ballBound
+    {n r : ℕ} (hn : 1 ≤ n) (c : EuclideanSpace ℝ (Fin r))
+    (a : Fin n → EuclideanSpace ℝ (Fin r)) (ω β : Fin n → ℝ)
+    (hbudget : ‖c‖ + analyticSineColumnFrobeniusNorm a ≤ (n : ℝ) ^ 4)
+    (x : ℝ) :
+    (∑ i, (analyticSineCurve c a ω β x i) ^ 2) ≤ (2 * (n : ℝ) ^ 5) ^ 2 := by
+  have hnorm := norm_analyticSineCurve_le_pow_five_of_budget hn c a ω β hbudget x
+  have hnormSq : ‖analyticSineCurve c a ω β x‖ ^ 2 ≤ ((n : ℝ) ^ 5) ^ 2 := by
+    nlinarith [hnorm, norm_nonneg (analyticSineCurve c a ω β x)]
+  calc
+    (∑ i, (analyticSineCurve c a ω β x i) ^ 2) =
+        ‖analyticSineCurve c a ω β x‖ ^ 2 := by
+      simp only [EuclideanSpace.real_norm_sq_eq]
+    _ ≤ ((n : ℝ) ^ 5) ^ 2 := hnormSq
+    _ ≤ (2 * (n : ℝ) ^ 5) ^ 2 := by nlinarith [sq_nonneg ((n : ℝ) ^ 5)]
+
+set_option maxHeartbeats 1000000 in
+/-- The source-`L²` part of `lem: T A₁` for the manuscript class
+`Θ = c + a Φ`, using the exact coefficient budget from `𝔠_an(4)`. -/
+theorem eventually_initializationPostKickTA1_analyticSineCurveResponseL2
+    {R D lam : ℝ} (hR : 2 ≤ R) (hD : 0 < D) (hlam : 0 < lam)
+    (target : RealTrigPolynomial)
+    (htarget : populationNormSq target.eval = 1) :
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let Λ := (Real.log (n : ℝ)) ^ lam
+      let L₁ := 100 * (D + 20) *
+        (Real.log (n : ℝ) / Real.sqrt (Real.log (Real.log (n : ℝ))) +
+          Λ * Real.sqrt (Real.log (Real.log (n : ℝ))))
+      ∀ (sample : InitializationCoordinate n r → ℝ),
+        sample ∈ initializationPostKickTA1InputGoodEvent R D target n →
+        ∀ (c : EuclideanSpace ℝ (Fin r))
+          (a : Fin n → EuclideanSpace ℝ (Fin r)) (ω β : Fin n → ℝ),
+          ‖c‖ + analyticSineColumnFrobeniusNorm a ≤ (n : ℝ) ^ 4 →
+          Real.sqrt (∫ x, ∑ i,
+            (postKickTA1ResponseField (decodeInitialization sample).1.outerWeight
+              (decodeInitialization sample).1.outerBias
+              (simultaneousStep (decodeInitialization sample).2
+                (populationGradient (decodeInitialization sample).1
+                  (decodeInitialization sample).2 target.eval)
+                (etaKick n r Λ)).outputAmplitude
+              (fun y j ↦ analyticSineCurve c a ω β y j) x i) ^ 2
+            ∂normalizedIntervalMeasure) ≤ L₁ := by
+  have hbase := eventually_initializationPostKickTA1_curveResponseL2
+    hR hD hlam target htarget
+  filter_upwards [hbase, eventually_ge_atTop 1] with n hbase hn
+  dsimp only at hbase ⊢
+  intro sample hgood c a ω β hbudget
+  let theta : ℝ → Fin (logarithmicHiddenRank R n) → ℝ :=
+    fun x i ↦ analyticSineCurve c a ω β x i
+  have hcurve : Continuous (analyticSineCurve c a ω β) :=
+    (contDiff_analyticSineCurve 0 c a ω β).continuous
+  have htheta : Continuous theta := by
+    apply continuous_pi
+    intro i
+    exact (PiLp.continuous_apply (p := 2) (β := fun _ : Fin _ ↦ ℝ) i).comp hcurve
+  have hthetaBound : ∀ x, (∑ i, theta x i ^ 2) ≤
+      (2 * (n : ℝ) ^ 5) ^ 2 := by
+    intro x
+    simpa only [theta] using postKickTA1_analyticSineCurve_ballBound
+      hn c a ω β hbudget x
+  have h := hbase sample hgood theta htheta hthetaBound
+  simpa only [theta] using h
+
+#print axioms eventually_initializationPostKickTA1_analyticSineCurveResponseL2
+
+/-- The symmetric Euclidean operator represented by the manuscript's
+post-kick matrix field. Its Rayleigh form is the exposed row quadratic sum. -/
+def postKickTA1MatrixFieldOperator {n r : ℕ}
+    (W : Fin n → Fin r → ℝ) (B : Fin n → ℝ) (z : Fin r → ℝ)
+    (A : Fin n → ℝ) : EuclideanSpace ℝ (Fin r) →L[ℝ] EuclideanSpace ℝ (Fin r) :=
+  ∑ k, (A k * Real.sin (B k + ∑ i, W k i * z i)) •
+    InnerProductSpace.rankOne ℝ
+      ((WithLp.toLp 2 (fun i ↦ W k i)) : EuclideanSpace ℝ (Fin r))
+      ((WithLp.toLp 2 (fun i ↦ W k i)) : EuclideanSpace ℝ (Fin r))
+
+private theorem postKickTA1MatrixFieldOperator_inner
+    {n r : ℕ} (W : Fin n → Fin r → ℝ) (B : Fin n → ℝ)
+    (z : Fin r → ℝ) (A : Fin n → ℝ) (u : EuclideanSpace ℝ (Fin r)) :
+    inner ℝ (postKickTA1MatrixFieldOperator W B z A u) u =
+      postKickAnchoredMatrixFieldQuadratic W B z (fun i ↦ u i) A := by
+  simp [postKickTA1MatrixFieldOperator, postKickAnchoredMatrixFieldQuadratic,
+    InnerProductSpace.rankOne_apply, PiLp.inner_apply]
+  simp_rw [Finset.mul_sum]
+  rw [Finset.sum_comm]
+  apply Finset.sum_congr rfl
+  intro k hk
+  have hdot : (∑ i, u i * W k i) = ∑ i, W k i * u i := by
+    apply Finset.sum_congr rfl
+    intro i hi
+    ring
+  calc
+    (∑ i, u i * (A k * Real.sin (B k + ∑ i, W k i * z i) *
+        ((∑ x, u x * W k x) * W k i))) =
+        (∑ i, u i * W k i) *
+          (A k * Real.sin (B k + ∑ i, W k i * z i) * ∑ x, u x * W k x) := by
+      rw [Finset.sum_mul]
+      apply Finset.sum_congr rfl
+      intro i hi
+      ring
+    _ = A k * (Real.sin (B k + ∑ i, W k i * z i) *
+        (∑ i, u i * W k i) ^ 2) := by ring_nf
+    _ = A k * (Real.sin (B k + ∑ i, W k i * z i) *
+        (∑ i, W k i * u i) ^ 2) := by
+      conv_rhs => rw [← hdot]
+    _ = (∑ i, u i * W k i) ^ 2 *
+        Real.sin (B k + ∑ i, W k i * z i) * A k := by
+      conv_lhs => rw [← hdot]
+      ring
+
+private theorem postKickTA1MatrixFieldOperator_isSymmetric
+    {n r : ℕ} (W : Fin n → Fin r → ℝ) (B : Fin n → ℝ)
+    (z : Fin r → ℝ) (A : Fin n → ℝ) :
+    (postKickTA1MatrixFieldOperator W B z A).toLinearMap.IsSymmetric := by
+  unfold postKickTA1MatrixFieldOperator
+  simp only [ContinuousLinearMap.toLinearMap_sum]
+  apply LinearMap.isSymmetric_sum (s := Finset.univ)
+  intro k hk
+  apply LinearMap.IsSymmetric.smul
+  · simp
+  · exact InnerProductSpace.isSymmetric_rankOne_self _
+
+private theorem opNorm_le_of_unit_inner_quadratic
+    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    (T : E →L[ℝ] E) (hT : (T : E →ₗ[ℝ] E).IsSymmetric)
+    {C : ℝ} (hC : 0 ≤ C)
+    (hquad : ∀ x, ‖x‖ = 1 → |inner ℝ (T x) x| ≤ C) :
+    ‖T‖ ≤ C := by
+  rw [ContinuousLinearMap.norm_eq_iSup_rayleighQuotient T hT]
+  apply ciSup_le
+  intro x
+  by_cases hx : x = 0
+  · simpa [hx] using hC
+  have hxnorm : 0 < ‖x‖ := norm_pos_iff.mpr hx
+  let c : ℝ := ‖x‖⁻¹
+  have hc : c ≠ 0 := by simp [c, hxnorm.ne']
+  have hcx : ‖c • x‖ = 1 := by
+    rw [norm_smul, Real.norm_eq_abs, abs_of_pos]
+    · dsimp [c]
+      exact inv_mul_cancel₀ hxnorm.ne'
+    · positivity
+  have hreal (y : E) : T.reApplyInnerSelf y = inner ℝ (T y) y := by
+    simpa using hT.coe_reApplyInnerSelf_apply y
+  calc
+    |T.rayleighQuotient x| = |T.rayleighQuotient (c • x)| := by
+      rw [T.rayleigh_smul x hc]
+    _ = |inner ℝ (T (c • x)) (c • x)| := by
+      rw [ContinuousLinearMap.rayleighQuotient, hcx, one_pow, div_one, hreal]
+    _ ≤ C := hquad (c • x) hcx
+
+private theorem postKickTA1MatrixFieldOperator_norm_le
+    {n r : ℕ} (W : Fin n → Fin r → ℝ) (B : Fin n → ℝ)
+    (z : Fin r → ℝ) (A : Fin n → ℝ) {C : ℝ} (hC : 0 ≤ C)
+    (hunit : ∀ u : Fin r → ℝ, (∑ i, u i ^ 2) = 1 →
+      |postKickAnchoredMatrixFieldQuadratic W B z u A| ≤ C) :
+    ‖postKickTA1MatrixFieldOperator W B z A‖ ≤ C := by
+  apply opNorm_le_of_unit_inner_quadratic _
+    (postKickTA1MatrixFieldOperator_isSymmetric W B z A) hC
+  intro u hu
+  have hcoords : (∑ i, u i ^ 2) = 1 := by
+    calc
+      (∑ i, u i ^ 2) = ‖u‖ ^ 2 := (EuclideanSpace.real_norm_sq_eq u).symm
+      _ = 1 ^ 2 := congrArg (fun t : ℝ ↦ t ^ 2) hu
+      _ = 1 := by ring
+  rw [postKickTA1MatrixFieldOperator_inner]
+  exact hunit (fun i ↦ u i) hcoords
+
+set_option maxHeartbeats 1000000 in
+/-- The directional matrix-field estimate from the common `T A₁` event is the
+operator-norm estimate in the manuscript, uniformly on `𝔠_an(4)`. -/
+theorem eventually_initializationPostKickTA1_analyticSineCurveMatrixOperatorNorm
+    {R D lam : ℝ} (hR : 2 ≤ R) (hD : 0 < D) (hlam : 0 < lam)
+    (target : RealTrigPolynomial)
+    (htarget : populationNormSq target.eval = 1) :
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let Λ := (Real.log (n : ℝ)) ^ lam
+      let L₁ := 100 * (D + 20) *
+        (Real.log (n : ℝ) / Real.sqrt (Real.log (Real.log (n : ℝ))) +
+          Λ * Real.sqrt (Real.log (Real.log (n : ℝ))))
+      ∀ (sample : InitializationCoordinate n r → ℝ),
+        sample ∈ initializationPostKickTA1InputGoodEvent R D target n →
+        ∀ (c : EuclideanSpace ℝ (Fin r))
+          (a : Fin n → EuclideanSpace ℝ (Fin r)) (ω β : Fin n → ℝ),
+          ‖c‖ + analyticSineColumnFrobeniusNorm a ≤ (n : ℝ) ^ 4 →
+          ∀ x, ‖postKickTA1MatrixFieldOperator
+            (decodeInitialization sample).1.outerWeight
+            (decodeInitialization sample).1.outerBias
+            (fun i ↦ analyticSineCurve c a ω β x i)
+            (simultaneousStep (decodeInitialization sample).2
+              (populationGradient (decodeInitialization sample).1
+                (decodeInitialization sample).2 target.eval)
+              (etaKick n r Λ)).outputAmplitude‖ ≤ L₁ / Real.sqrt r := by
+  have hfields := eventually_initializationPostKickTA1_event_and_uniform_pointwise_fields
+    hR hD hlam target htarget
+  have hlog : Tendsto (fun n : ℕ ↦ Real.log (n : ℝ)) atTop atTop :=
+    Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
+  have hloglog : Tendsto (fun n : ℕ ↦ Real.log (Real.log (n : ℝ))) atTop atTop :=
+    Real.tendsto_log_atTop.comp hlog
+  have hrank := (tendsto_logarithmicHiddenRank_atTop
+    (lt_of_lt_of_le (by norm_num) hR)).eventually (eventually_ge_atTop 1)
+  filter_upwards [hfields, hlog.eventually (eventually_ge_atTop 1),
+    hloglog.eventually (eventually_ge_atTop 1), hrank, eventually_ge_atTop 1] with
+      n hfields hlogn hloglogn hrankn hn
+  dsimp only at hfields ⊢
+  let r := logarithmicHiddenRank R n
+  let Λ := (Real.log (n : ℝ)) ^ lam
+  let L₁ := 100 * (D + 20) *
+    (Real.log (n : ℝ) / Real.sqrt (Real.log (Real.log (n : ℝ))) +
+      Λ * Real.sqrt (Real.log (Real.log (n : ℝ))))
+  have hr : 0 < r := lt_of_lt_of_le Nat.zero_lt_one hrankn
+  have hL₁ : 0 ≤ L₁ := by
+    dsimp [L₁]
+    positivity
+  rcases hfields with ⟨_, hfields⟩
+  intro sample hgood c a ω β hbudget x
+  let z : Fin r → ℝ := fun i ↦ analyticSineCurve c a ω β x i
+  have hz : (∑ i, z i ^ 2) ≤ (2 * (n : ℝ) ^ 5) ^ 2 := by
+    simpa only [z] using postKickTA1_analyticSineCurve_ballBound
+      hn c a ω β hbudget x
+  have hunit : ∀ u : Fin r → ℝ, (∑ i, u i ^ 2) = 1 →
+      |postKickAnchoredMatrixFieldQuadratic
+        (decodeInitialization sample).1.outerWeight
+        (decodeInitialization sample).1.outerBias z u
+        (simultaneousStep (decodeInitialization sample).2
+          (populationGradient (decodeInitialization sample).1
+            (decodeInitialization sample).2 target.eval)
+          (etaKick n r Λ)).outputAmplitude| ≤ L₁ / Real.sqrt r := by
+    intro u hu
+    exact (hfields sample hgood z u hz hu).2
+  have hbound := postKickTA1MatrixFieldOperator_norm_le
+    (decodeInitialization sample).1.outerWeight
+    (decodeInitialization sample).1.outerBias z
+    (simultaneousStep (decodeInitialization sample).2
+      (populationGradient (decodeInitialization sample).1
+        (decodeInitialization sample).2 target.eval)
+      (etaKick n r Λ)).outputAmplitude
+    (div_nonneg hL₁ (Real.sqrt_nonneg _)) hunit
+  simpa only [z] using hbound
+
+set_option maxHeartbeats 1000000 in
+/-- Complete paper-facing form of `lem: T A₁`. A single scheduled event
+simultaneously controls amplitude displacement, source-`L²` response, and the
+operator norm of the response derivative for every curve in the coefficient
+description of `𝔠_an(4)`. The common failure charge and all three bounds use the
+same explicit constant `100 * (D + 20)`. -/
+theorem eventually_initializationPostKickTA1_paperLemma
+    {R D lam : ℝ} (hR : 2 ≤ R) (hD : 0 < D) (hlam : 0 < lam)
+    (target : RealTrigPolynomial)
+    (htarget : populationNormSq target.eval = 1) :
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let Λ := (Real.log (n : ℝ)) ^ lam
+      let δ := logarithmicTailTolerance n D
+      let C := 100 * (D + 20)
+      let L₁ := C *
+        (Real.log (n : ℝ) / Real.sqrt (Real.log (Real.log (n : ℝ))) +
+          Λ * Real.sqrt (Real.log (Real.log (n : ℝ))))
+      (initializationProbabilitySpace n r :
+        Measure (InitializationCoordinate n r → ℝ)).real
+          (initializationPostKickTA1InputGoodEvent R D target n)ᶜ ≤ C * δ ∧
+      ∀ (sample : InitializationCoordinate n r → ℝ),
+        sample ∈ initializationPostKickTA1InputGoodEvent R D target n →
+        ‖(EuclideanSpace.equiv (Fin n) ℝ).symm
+            ((simultaneousStep (decodeInitialization sample).2
+              (populationGradient (decodeInitialization sample).1
+                (decodeInitialization sample).2 target.eval)
+              (etaKick n r Λ)).outputAmplitude -
+              (decodeInitialization sample).2.outputAmplitude)‖ ≤
+          2 * C * Real.sqrt r * Λ *
+            Real.sqrt (Real.log (Real.log (n : ℝ))) / Real.sqrt (n : ℝ) ∧
+        ∀ (c : EuclideanSpace ℝ (Fin r))
+          (a : Fin n → EuclideanSpace ℝ (Fin r)) (ω β : Fin n → ℝ),
+          ‖c‖ + analyticSineColumnFrobeniusNorm a ≤ (n : ℝ) ^ 4 →
+          Real.sqrt (∫ x, ∑ i,
+            (postKickTA1ResponseField (decodeInitialization sample).1.outerWeight
+              (decodeInitialization sample).1.outerBias
+              (simultaneousStep (decodeInitialization sample).2
+                (populationGradient (decodeInitialization sample).1
+                  (decodeInitialization sample).2 target.eval)
+                (etaKick n r Λ)).outputAmplitude
+              (fun y j ↦ analyticSineCurve c a ω β y j) x i) ^ 2
+            ∂normalizedIntervalMeasure) ≤ L₁ ∧
+          ∀ x, ‖postKickTA1MatrixFieldOperator
+            (decodeInitialization sample).1.outerWeight
+            (decodeInitialization sample).1.outerBias
+            (fun i ↦ analyticSineCurve c a ω β x i)
+            (simultaneousStep (decodeInitialization sample).2
+              (populationGradient (decodeInitialization sample).1
+                (decodeInitialization sample).2 target.eval)
+              (etaKick n r Λ)).outputAmplitude‖ ≤ L₁ / Real.sqrt r := by
+  have hprob := eventually_initializationPostKickTA1InputGoodEvent_failure_le
+    (target := target) hR hD
+  have hresponse := eventually_initializationPostKickTA1_analyticSineCurveResponseL2
+    hR hD hlam target htarget
+  have hoperator := eventually_initializationPostKickTA1_analyticSineCurveMatrixOperatorNorm
+    hR hD hlam target htarget
+  have hthreshold :=
+    eventually_fullEntryGaussianTrainableThreshold_logarithmicRank_le_two
+      (R := R) (D := D) hD.le
+  have hloglog : Tendsto (fun n : ℕ ↦ Real.log (Real.log (n : ℝ))) atTop atTop :=
+    Real.tendsto_log_atTop.comp
+      (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop)
+  have hlog : Tendsto (fun n : ℕ ↦ Real.log (n : ℝ)) atTop atTop :=
+    Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
+  have hrank := (tendsto_logarithmicHiddenRank_atTop
+    (lt_of_lt_of_le (by norm_num) hR)).eventually (eventually_ge_atTop 1)
+  filter_upwards [eventually_ge_atTop 2, hprob, hresponse, hoperator,
+    hthreshold, hloglog.eventually (eventually_ge_atTop 1),
+    hlog.eventually (eventually_ge_atTop 1), hrank]
+    with n hn hprob hresponse hoperator hthreshold hloglogn hlogn hrankn
+  dsimp only at hprob hresponse hoperator hthreshold ⊢
+  let r := logarithmicHiddenRank R n
+  let Λ := (Real.log (n : ℝ)) ^ lam
+  let δ := logarithmicTailTolerance n D
+  let C := 100 * (D + 20)
+  let L₁ := C *
+    (Real.log (n : ℝ) / Real.sqrt (Real.log (Real.log (n : ℝ))) +
+      Λ * Real.sqrt (Real.log (Real.log (n : ℝ))))
+  have hnpos : 0 < n := by omega
+  have hnlarge : 1 < n := by omega
+  have hrle : 1 ≤ r := by simpa only [r] using hrankn
+  have hrpos : 0 < r := by omega
+  have hq : 1 ≤ Real.log (Real.log (n : ℝ)) := by simpa using hloglogn
+  have hqnonneg : 0 ≤ Real.log (Real.log (n : ℝ)) := hq.trans' (by norm_num)
+  have hrootq : 1 ≤ Real.sqrt (Real.log (Real.log (n : ℝ))) := by
+    have hsqrt := Real.sqrt_le_sqrt hq
+    simpa only [Real.sqrt_one] using hsqrt
+  have hB : fullEntryGaussianTrainableThreshold n r δ ≤ 2 := by
+    simpa only [r, δ] using hthreshold
+  have hΛ : 0 ≤ Λ := by
+    dsimp [Λ]
+    exact Real.rpow_nonneg (by linarith) _
+  have htargetNorm : ‖target.evalL2‖ = 1 :=
+    RealTrigPolynomial.norm_evalL2_eq_one_of_populationNormSq_eq_one target htarget
+  have hcoeff : 0 ≤ 2 * (D + 2) := by positivity
+  have hcoeffSqrt : Real.sqrt (2 * (D + 2)) ≤ D + 3 := by
+    apply Real.sqrt_le_iff.mpr
+    constructor <;> nlinarith
+  have hresidualCap :
+      fullEntryGaussianTrainableThreshold n r δ + ‖target.evalL2‖ +
+          Real.sqrt (2 * (D + 2) * Real.log (Real.log (n : ℝ))) ≤
+        (D + 6) * Real.sqrt (Real.log (Real.log (n : ℝ))) := by
+    rw [Real.sqrt_mul hcoeff, htargetNorm]
+    have hbase : fullEntryGaussianTrainableThreshold n r δ + 1 ≤ 3 := by
+      linarith [hB]
+    have hroot := mul_le_mul_of_nonneg_right hcoeffSqrt
+      (Real.sqrt_nonneg (Real.log (Real.log (n : ℝ))))
+    calc
+      fullEntryGaussianTrainableThreshold n r δ + 1 +
+          Real.sqrt (2 * (D + 2)) *
+            Real.sqrt (Real.log (Real.log (n : ℝ))) ≤
+        3 + (D + 3) * Real.sqrt (Real.log (Real.log (n : ℝ))) :=
+          add_le_add hbase hroot
+      _ ≤ (D + 6) * Real.sqrt (Real.log (Real.log (n : ℝ))) := by
+        nlinarith [mul_nonneg (by positivity : 0 ≤ D + 3)
+          (sub_nonneg.mpr hrootq)]
+  have hC : D + 6 ≤ 2 * C := by dsimp [C]; nlinarith
+  have hCprob : 16 ≤ C := by dsimp [C]; nlinarith
+  have hδnonneg : 0 ≤ δ := (logarithmicTailTolerance_pos hnlarge D).le
+  have hprob' :
+      (initializationProbabilitySpace n r :
+        Measure (InitializationCoordinate n r → ℝ)).real
+          (initializationPostKickTA1InputGoodEvent R D target n)ᶜ ≤ C * δ := by
+    calc
+      _ ≤ 16 * δ := by simpa only [r, δ] using hprob
+      _ ≤ C * δ := mul_le_mul_of_nonneg_right hCprob hδnonneg
+  refine ⟨hprob', ?_⟩
+  intro sample hgood
+  have hresidual := (initializationPostKickTA1InputGoodEvent_elim hgood).1
+  have hmovement :=
+    initializationFirstKick_outputAmplitude_displacement_norm_le_of_gaussianResidualCap
+      (by omega) sample target Λ (D + 6) hΛ (by positivity)
+      hqnonneg (by exact hresidual.trans hresidualCap)
+  have hmovement' :
+      ‖(EuclideanSpace.equiv (Fin n) ℝ).symm
+          ((simultaneousStep (decodeInitialization sample).2
+            (populationGradient (decodeInitialization sample).1
+              (decodeInitialization sample).2 target.eval)
+            (etaKick n r Λ)).outputAmplitude -
+            (decodeInitialization sample).2.outputAmplitude)‖ ≤
+        2 * C * Real.sqrt r * Λ *
+          Real.sqrt (Real.log (Real.log (n : ℝ))) / Real.sqrt (n : ℝ) := by
+    have hΛ : 0 ≤ Λ := by dsimp [Λ]; positivity
+    have hscale :
+        Real.sqrt r * Λ * (D + 6) *
+            Real.sqrt (Real.log (Real.log (n : ℝ))) ≤
+          2 * C * Real.sqrt r * Λ *
+            Real.sqrt (Real.log (Real.log (n : ℝ))) := by
+      calc
+        _ = (D + 6) * (Real.sqrt r * Λ *
+            Real.sqrt (Real.log (Real.log (n : ℝ)))) := by ring
+        _ ≤ (2 * C) * (Real.sqrt r * Λ *
+            Real.sqrt (Real.log (Real.log (n : ℝ)))) :=
+          mul_le_mul_of_nonneg_right hC (by positivity)
+        _ = _ := by ring
+    calc
+      _ ≤ Real.sqrt r * Λ * (D + 6) *
+          Real.sqrt (Real.log (Real.log (n : ℝ))) / Real.sqrt (n : ℝ) := by
+        simpa only [r, Λ] using hmovement
+      _ ≤ 2 * C * Real.sqrt r * Λ *
+          Real.sqrt (Real.log (Real.log (n : ℝ))) / Real.sqrt (n : ℝ) := by
+        exact div_le_div_of_nonneg_right hscale (Real.sqrt_nonneg _)
+  refine ⟨hmovement', ?_⟩
+  intro c a ω β hbudget
+  have hresponse' := hresponse sample hgood c a ω β hbudget
+  have hoperator' := hoperator sample hgood c a ω β hbudget
+  exact ⟨hresponse', hoperator'⟩
+
+#print axioms eventually_initializationPostKickTA1_analyticSineCurveMatrixOperatorNorm
+#print axioms eventually_initializationPostKickTA1_paperLemma
 
 end
 
