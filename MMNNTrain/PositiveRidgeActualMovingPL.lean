@@ -51,6 +51,50 @@ noncomputable def normalizedTangentSmoothSpectralLowFilter
   exact finiteRangeSmoothSpectralMultiplier K
     (normalizedL2TangentOperator_isSelfAdjoint fixed entry) chi mu f
 
+/-- Bundled version of the manuscript's smooth low filter.  The bundled map
+is used when composing the filter with the moving tangent operators in the
+fixed-filter recurrence. -/
+noncomputable def normalizedTangentSmoothSpectralLowFilterCLM
+    {n r : ℕ} (fixed : FixedParameters n r)
+    (entry : TrainableParameters n r) (chi : ℝ → ℝ) (mu : ℝ) :
+    Lp ℝ 2 normalizedIntervalMeasure →L[ℝ] Lp ℝ 2 normalizedIntervalMeasure := by
+  let K := normalizedL2TangentOperator fixed entry
+  let U := l2TangentCoordinateSpan fixed entry
+  letI : FiniteDimensional ℝ U := by
+    unfold U l2TangentCoordinateSpan
+    exact FiniteDimensional.span_of_finite ℝ
+      (Set.finite_range (tangentCoordinateFeatureL2 fixed entry))
+  have hrange : K.toLinearMap.range ≤ U := by
+    intro y hy
+    obtain ⟨x, rfl⟩ := LinearMap.mem_range.mp hy
+    exact normalizedL2TangentOperator_mem_l2TangentCoordinateSpan fixed entry x
+  letI : FiniteDimensional ℝ K.toLinearMap.range :=
+    Submodule.finiteDimensional_of_le hrange
+  exact finiteRangeSmoothSpectralMultiplierCLM K
+    (normalizedL2TangentOperator_isSelfAdjoint fixed entry) chi mu
+
+/-- The bundled and pointwise smooth low filters have the same action. -/
+theorem normalizedTangentSmoothSpectralLowFilterCLM_apply
+    {n r : ℕ} (fixed : FixedParameters n r)
+    (entry : TrainableParameters n r) (chi : ℝ → ℝ) (mu : ℝ) (f :
+      Lp ℝ 2 normalizedIntervalMeasure) :
+    normalizedTangentSmoothSpectralLowFilterCLM fixed entry chi mu f =
+      normalizedTangentSmoothSpectralLowFilter fixed entry chi mu f := by
+  let K := normalizedL2TangentOperator fixed entry
+  let U := l2TangentCoordinateSpan fixed entry
+  letI : FiniteDimensional ℝ U := by
+    unfold U l2TangentCoordinateSpan
+    exact FiniteDimensional.span_of_finite ℝ
+      (Set.finite_range (tangentCoordinateFeatureL2 fixed entry))
+  have hrange : K.toLinearMap.range ≤ U := by
+    intro y hy
+    obtain ⟨x, rfl⟩ := LinearMap.mem_range.mp hy
+    exact normalizedL2TangentOperator_mem_l2TangentCoordinateSpan fixed entry x
+  letI : FiniteDimensional ℝ K.toLinearMap.range :=
+    Submodule.finiteDimensional_of_le hrange
+  exact finiteRangeSmoothSpectralMultiplierCLM_apply K
+    (normalizedL2TangentOperator_isSelfAdjoint fixed entry) chi mu f
+
 /-- Scalar form of the manuscript's high/low spectral split.  Below
 `3 mu / 2`, the prescribed cutoff is at least one half; above it, the
 quadratic form itself pays the threshold. -/
@@ -433,6 +477,7 @@ theorem populationGradient_pl_above_threshold_of_positiveRidgeLowFilter
   exact hlow.trans (div_le_div_of_nonneg_right hsqrt (by norm_num))
 
 #print axioms inner_populationL2TangentOperator_residualL2_eq_trainableNormSq
+#print axioms normalizedTangentSmoothSpectralLowFilterCLM_apply
 #print axioms populationGradient_pl_of_positiveRidgeLowFilter_and_movingKernel
 #print axioms populationGradient_pl_above_threshold_of_positiveRidgeLowFilter
 

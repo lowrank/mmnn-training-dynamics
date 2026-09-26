@@ -1,5 +1,7 @@
 import MMNNTrain.PositiveTangentStepContraction
 import MMNNTrain.SimultaneousStepNetworkTaylorQuadraticBound
+import MMNNTrain.PositiveRidgeActualMovingPL
+import MMNNTrain.FixedEntryFilterResidualRecursion
 
 /-!
 # A finite-prefix fixed-filter budget with quadratic Taylor forcing
@@ -74,6 +76,111 @@ theorem simultaneousGD_positiveRidgeLowFilter_residual_bound_of_quadraticTaylorP
       intro m hm
       exact add_le_add (le_refl _) (hTaylor m hm)
 
+/-- The manuscript's smooth spectral low filter along the literal
+simultaneous-GD trajectory.  This is the exact `lem: Plow e_m` recurrence
+specialized to the actual residual update, with the Taylor forcing replaced
+by its segment-Hessian envelope. -/
+theorem simultaneousGD_smoothSpectralLowFilter_residual_bound_of_quadraticTaylorPrefix
+    {n r : ℕ} (fixed : FixedParameters n r) (target : RealTrigPolynomial)
+    (trajectory : ℕ → TrainableParameters n r) (eta : ℕ → ℝ)
+    (hn : n ≠ 0)
+    (hGD : IsExactSimultaneousGD
+      (fun parameters ↦ populationGradient fixed parameters target.eval) eta trajectory)
+    (chi : ℝ → ℝ) (hcut : TeXSmoothSpectralCutoff chi)
+    {mu : ℝ} (hmu : 0 < mu)
+    (j : ℕ)
+    (hstep : ∀ m < j, 0 ≤ eta m ∧
+      eta m * ‖simultaneousGDTangentOperator fixed trajectory m‖ ≤ 2)
+    (Hf : ℝ) (hHf : 0 ≤ Hf)
+    (hsecond : ∀ m < j, ∀ x t, t ∈ Icc (0 : ℝ) 1 →
+      |networkSecondVariationAlong fixed (trajectory m)
+        (populationGradient fixed (trajectory m) target.eval) (-eta m * t) x| ≤
+          Hf * trainableNormSq
+            (populationGradient fixed (trajectory m) target.eval)) :
+    ‖normalizedTangentSmoothSpectralLowFilterCLM fixed (trajectory 0) chi mu
+        (simultaneousGDResidualL2 fixed target trajectory j)‖ ≤
+      ‖normalizedTangentSmoothSpectralLowFilterCLM fixed (trajectory 0) chi mu
+        (simultaneousGDResidualL2 fixed target trajectory 0)‖ +
+        ∑ m ∈ Finset.range j,
+          (|eta m| *
+            (2 * ‖simultaneousGDTangentOperator fixed trajectory m -
+              simultaneousGDTangentOperator fixed trajectory 0‖ *
+                ‖simultaneousGDResidualL2 fixed target trajectory m‖) +
+            (Hf * trainableNormSq
+              (populationGradient fixed (trajectory m) target.eval)) * eta m ^ 2 / 2) := by
+  let S := normalizedL2TangentOperator fixed (trajectory 0)
+  let K := simultaneousGDTangentOperator fixed trajectory
+  let e := simultaneousGDResidualL2 fixed target trajectory
+  let remainder := simultaneousGDTaylorRemainderL2 fixed target trajectory eta
+  let U := l2TangentCoordinateSpan fixed (trajectory 0)
+  letI : FiniteDimensional ℝ U := by
+    unfold U l2TangentCoordinateSpan
+    exact FiniteDimensional.span_of_finite ℝ
+      (Set.finite_range (tangentCoordinateFeatureL2 fixed (trajectory 0)))
+  have hrange : S.toLinearMap.range ≤ U := by
+    intro y hy
+    obtain ⟨x, rfl⟩ := LinearMap.mem_range.mp hy
+    exact normalizedL2TangentOperator_mem_l2TangentCoordinateSpan fixed (trajectory 0) x
+  letI : FiniteDimensional ℝ S.toLinearMap.range :=
+    Submodule.finiteDimensional_of_le hrange
+  let P := normalizedTangentSmoothSpectralLowFilterCLM fixed (trajectory 0) chi mu
+  have hP_apply (v : Lp ℝ 2 normalizedIntervalMeasure) :
+      P v = finiteRangeSmoothSpectralMultiplierCLM S
+        (normalizedL2TangentOperator_isSelfAdjoint fixed (trajectory 0)) chi mu v := by
+    rfl
+  have hpositiveS : ∀ v : Lp ℝ 2 normalizedIntervalMeasure,
+      0 ≤ inner ℝ (S v) v := by
+    intro v
+    simpa only [S] using
+      normalizedL2TangentOperator_quadratic_nonneg fixed (trajectory 0) v
+  have hentryScale : K 0 = (n : ℝ) • S := by
+    simp only [K, S, simultaneousGDTangentOperator, populationL2TangentOperator]
+  have hupdate : ∀ m < j,
+      e (m + 1) = e m - eta m • K m (e m) + remainder m := by
+    intro m hm
+    simpa only [e, K, remainder] using
+      simultaneousGDResidualL2_update fixed target trajectory eta hn hGD m
+  have hcontract : ∀ m < j, ∀ v : Lp ℝ 2 normalizedIntervalMeasure,
+      ‖v - eta m • K m v‖ ≤ ‖v‖ := by
+    intro m hm v
+    exact positiveSelfAdjoint_step_contract
+      (K m)
+      (populationL2TangentOperator_isSelfAdjoint fixed (trajectory m))
+      (populationL2TangentOperator_quadratic_nonneg fixed (trajectory m))
+      (eta m) (hstep m hm).1 (hstep m hm).2 v
+  have hchiZero : chi 0 = 1 := by
+    exact hcut.one_below_one 0 (by norm_num) (by norm_num)
+  have hbase := finiteRangeSmoothSpectralMultiplier_residual_bound_of_drift_prefix
+    S (normalizedL2TangentOperator_isSelfAdjoint fixed (trajectory 0)) hpositiveS
+    chi hchiZero hcut.bounded hmu (n : ℝ) K hentryScale e remainder eta j
+    hupdate hcontract
+  have hbaseP :
+      ‖P (e j)‖ ≤ ‖P (e 0)‖ +
+        ∑ m ∈ Finset.range j,
+          (|eta m| * (2 * ‖K m - K 0‖ * ‖e m‖) + ‖remainder m‖) := by
+    simpa only [P, hP_apply] using hbase
+  have hTaylor (m : ℕ) (hm : m ∈ Finset.range j) :
+      ‖remainder m‖ ≤
+        (Hf * trainableNormSq
+          (populationGradient fixed (trajectory m) target.eval)) * eta m ^ 2 / 2 := by
+    unfold remainder simultaneousGDTaylorRemainderL2
+    exact norm_simultaneousStepNetworkTaylorRemainderL2_le_of_secondVariation
+      fixed (trajectory m) (populationGradient fixed (trajectory m) target.eval)
+      (eta m) (Hf * trainableNormSq
+        (populationGradient fixed (trajectory m) target.eval))
+      (mul_nonneg hHf (trainableNormSq_nonneg _))
+      (hsecond m (Finset.mem_range.mp hm))
+  simpa only [P, e, K] using
+    calc
+      ‖P (e j)‖ ≤ ‖P (e 0)‖ +
+        ∑ m ∈ Finset.range j,
+          (|eta m| * (2 * ‖K m - K 0‖ * ‖e m‖) + ‖remainder m‖) := hbaseP
+      _ ≤ _ := by
+        apply add_le_add (le_refl _)
+        apply Finset.sum_le_sum
+        intro m hm
+        exact add_le_add (le_refl _) (hTaylor m hm)
+
 /-- The quadratic Taylor sum reduces to the standard weighted-gradient
 energy when every accepted step is at most `2 η∞`. -/
 theorem sum_quadraticTaylorPrefix_le_weightedGradientEnergy
@@ -108,4 +215,5 @@ end
 end MMNNTrain
 
 #print axioms MMNNTrain.simultaneousGD_positiveRidgeLowFilter_residual_bound_of_quadraticTaylorPrefix
+#print axioms MMNNTrain.simultaneousGD_smoothSpectralLowFilter_residual_bound_of_quadraticTaylorPrefix
 #print axioms MMNNTrain.sum_quadraticTaylorPrefix_le_weightedGradientEnergy

@@ -662,6 +662,223 @@ noncomputable def finiteRangeSmoothSpectralMultiplier
   exact (U.subtypeL (finiteSpectralCutoff b (fun i ↦ chi (kappa i / mu))
       (U.orthogonalProjectionOnto f))) + chi 0 • Uᗮ.starProjection f
 
+/-- Continuous-linear-map form of the finite-rank smooth spectral multiplier.
+This is the reusable operator interface needed by the exact fixed-filter
+recurrence in TeX Lemmas `lem: Plow e_m` and `lem: decay ii`. -/
+noncomputable def finiteRangeSmoothSpectralMultiplierCLM
+    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
+    (K : H →L[ℝ] H) [FiniteDimensional ℝ K.toLinearMap.range]
+    (hself : IsSelfAdjoint K) (chi : ℝ → ℝ) (mu : ℝ) : H →L[ℝ] H := by
+  let U := K.toLinearMap.range
+  let hU : ∀ x ∈ U, K.toLinearMap x ∈ U := by
+    intro x hx
+    exact LinearMap.mem_range_self K.toLinearMap x
+  let hKU := hself.isSymmetric.restrict_invariant hU
+  let b := hKU.eigenvectorBasis rfl
+  let kappa := hKU.eigenvalues rfl
+  let P : U →L[ℝ] U :=
+    ∑ i, (innerSL ℝ (b i)).smulRight ((chi (kappa i / mu)) • b i)
+  exact U.subtypeL.comp (P.comp U.orthogonalProjectionOnto) +
+    chi 0 • Uᗮ.starProjection
+
+/-- The bundled multiplier has the pointwise action used by the finite-rank
+spectral estimates above. -/
+theorem finiteRangeSmoothSpectralMultiplierCLM_apply
+    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
+    (K : H →L[ℝ] H) [FiniteDimensional ℝ K.toLinearMap.range]
+    (hself : IsSelfAdjoint K) (chi : ℝ → ℝ) (mu : ℝ) (f : H) :
+    finiteRangeSmoothSpectralMultiplierCLM K hself chi mu f =
+      finiteRangeSmoothSpectralMultiplier K hself chi mu f := by
+  let U := K.toLinearMap.range
+  let hU : ∀ x ∈ U, K.toLinearMap x ∈ U := by
+    intro x hx
+    exact LinearMap.mem_range_self K.toLinearMap x
+  let hKU := hself.isSymmetric.restrict_invariant hU
+  let b := hKU.eigenvectorBasis rfl
+  let kappa := hKU.eigenvalues rfl
+  have hP (x : U) :
+      (∑ i, (innerSL ℝ (b i)).smulRight ((chi (kappa i / mu)) • b i)) x =
+        finiteSpectralCutoff b (fun i ↦ chi (kappa i / mu)) x := by
+    simp only [sum_apply, ContinuousLinearMap.smulRight_apply, innerSL_apply_apply]
+    change (∑ i, inner ℝ (b i) x • ((chi (kappa i / mu)) • b i)) = _
+    simp only [finiteSpectralCutoff]
+    apply Finset.sum_congr rfl
+    intro i hi
+    rw [smul_smul]
+    exact congrArg (fun a : ℝ => a • b i) (by ring)
+  change U.subtypeL
+      ((∑ i, (innerSL ℝ (b i)).smulRight ((chi (kappa i / mu)) • b i))
+        (U.orthogonalProjectionOnto f)) + chi 0 • Uᗮ.starProjection f =
+    U.subtypeL (finiteSpectralCutoff b (fun i ↦ chi (kappa i / mu))
+      (U.orthogonalProjectionOnto f)) + chi 0 • Uᗮ.starProjection f
+  rw [hP]
+
+/-- A smooth cutoff taking values in `[0,1]` defines a contraction on the
+ambient Hilbert space; the orthogonal-complement action is the identity. -/
+theorem finiteRangeSmoothSpectralMultiplierCLM_opNorm_le_one
+    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
+    (K : H →L[ℝ] H) [FiniteDimensional ℝ K.toLinearMap.range]
+    (hself : IsSelfAdjoint K)
+    (hpositive : ∀ x : H, 0 ≤ inner ℝ (K x) x)
+    (chi : ℝ → ℝ) (hchi_zero : chi 0 = 1)
+    (hchi_range : ∀ t : ℝ, 0 ≤ t → 0 ≤ chi t ∧ chi t ≤ 1)
+    {mu : ℝ} (hmu : 0 < mu) :
+    ‖finiteRangeSmoothSpectralMultiplierCLM K hself chi mu‖ ≤ 1 := by
+  apply ContinuousLinearMap.opNorm_le_bound _ (by norm_num)
+  intro f
+  let U := K.toLinearMap.range
+  let hU : ∀ x ∈ U, K.toLinearMap x ∈ U := by
+    intro x hx
+    exact LinearMap.mem_range_self K.toLinearMap x
+  let hKU := hself.isSymmetric.restrict_invariant hU
+  let b := hKU.eigenvectorBasis rfl
+  let kappa := hKU.eigenvalues rfl
+  have heigenU (i : Fin (Module.finrank ℝ U)) :
+      (K.toLinearMap.restrict hU) (b i) = kappa i • b i :=
+    hKU.apply_eigenvectorBasis rfl i
+  have hkappa (i : Fin (Module.finrank ℝ U)) : 0 ≤ kappa i := by
+    have heigen : K (b i : H) = kappa i • (b i : H) :=
+      congrArg Subtype.val (heigenU i)
+    have hnonneg := hpositive (b i : H)
+    rw [heigen, real_inner_smul_left, real_inner_self_eq_norm_sq] at hnonneg
+    have hnorm : ‖(b i : H)‖ = 1 := by
+      simpa only [Submodule.norm_coe] using b.orthonormal.norm_eq_one i
+    simpa [hnorm] using hnonneg
+  have hcutoff (x : U) :
+      ‖finiteSpectralCutoff b (fun i ↦ chi (kappa i / mu)) x‖ ^ 2 ≤ ‖x‖ ^ 2 := by
+    have hcoeff (i : Fin (Module.finrank ℝ U)) :
+        (chi (kappa i / mu)) ^ 2 ≤ 1 := by
+      have hratio : 0 ≤ kappa i / mu := div_nonneg (hkappa i) hmu.le
+      have hargs := hchi_range _ hratio
+      nlinarith [sq_nonneg (chi (kappa i / mu) - 1)]
+    have hfinite := finiteSpectralCutoff_sq_norm_le_resolvent_quadratic
+      b (0 : U →L[ℝ] U) (1 : U →L[ℝ] U)
+      (fun i ↦ chi (kappa i / mu)) (fun _ ↦ 0) (mu := (1 : ℝ)) (C := (1 : ℝ)) x
+      (by intro y; simp) (by norm_num) (by intro y; simp)
+      (by intro i; simp) (by intro i; norm_num)
+      (by intro i; simpa using hcoeff i)
+    simpa [real_inner_self_eq_norm_sq] using hfinite
+  have hleft :
+      ‖U.subtypeL (finiteSpectralCutoff b (fun i ↦ chi (kappa i / mu))
+          (U.orthogonalProjectionOnto f))‖ ^ 2 ≤
+        ‖U.orthogonalProjectionOnto f‖ ^ 2 := by
+    change ‖finiteSpectralCutoff b (fun i ↦ chi (kappa i / mu))
+      (U.orthogonalProjectionOnto f)‖ ^ 2 ≤ _
+    exact hcutoff (U.orthogonalProjectionOnto f)
+  have hright :
+      ‖chi 0 • Uᗮ.starProjection f‖ ^ 2 ≤ ‖Uᗮ.starProjection f‖ ^ 2 := by
+    rw [hchi_zero]
+    simp
+  have hleft_mem :
+      U.subtypeL (finiteSpectralCutoff b (fun i ↦ chi (kappa i / mu))
+        (U.orthogonalProjectionOnto f)) ∈ U := by
+    simp
+  have hright_mem : chi 0 • Uᗮ.starProjection f ∈ Uᗮ :=
+    Submodule.smul_mem _ _ (Submodule.starProjection_apply_mem _ _)
+  have horth : inner ℝ
+      (U.subtypeL (finiteSpectralCutoff b (fun i ↦ chi (kappa i / mu))
+        (U.orthogonalProjectionOnto f))) (chi 0 • Uᗮ.starProjection f) = 0 :=
+    (U.mem_orthogonal _).mp hright_mem _ hleft_mem
+  have hfilter : finiteRangeSmoothSpectralMultiplier K hself chi mu f =
+      U.subtypeL (finiteSpectralCutoff b (fun i ↦ chi (kappa i / mu))
+        (U.orthogonalProjectionOnto f)) + chi 0 • Uᗮ.starProjection f := by
+    rfl
+  have hsq :
+      ‖finiteRangeSmoothSpectralMultiplierCLM K hself chi mu f‖ ^ 2 ≤ ‖f‖ ^ 2 := by
+    rw [finiteRangeSmoothSpectralMultiplierCLM_apply, hfilter]
+    simp only [sq]
+    rw [norm_add_sq_eq_norm_sq_add_norm_sq_of_inner_eq_zero _ _ horth]
+    calc
+      _ ≤ ‖U.orthogonalProjectionOnto f‖ * ‖U.orthogonalProjectionOnto f‖ +
+          ‖Uᗮ.starProjection f‖ * ‖Uᗮ.starProjection f‖ := by
+        simpa only [sq] using add_le_add hleft hright
+      _ = ‖f‖ * ‖f‖ := by
+        simpa only [sq, Submodule.starProjection_apply, Submodule.norm_coe] using
+          (U.norm_sq_eq_add_norm_sq_starProjection f).symm
+  have hnorm :
+      ‖finiteRangeSmoothSpectralMultiplierCLM K hself chi mu f‖ ≤ ‖f‖ := by
+    nlinarith [norm_nonneg (finiteRangeSmoothSpectralMultiplierCLM K hself chi mu f),
+      norm_nonneg f]
+  calc
+    ‖finiteRangeSmoothSpectralMultiplierCLM K hself chi mu f‖ ≤ ‖f‖ := hnorm
+    _ = 1 * ‖f‖ := by ring
+
+/-- The smooth spectral multiplier commutes with the self-adjoint operator
+whose finite-range eigenspaces define it. -/
+theorem finiteRangeSmoothSpectralMultiplierCLM_commutes
+    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
+    (K : H →L[ℝ] H) [FiniteDimensional ℝ K.toLinearMap.range]
+    (hself : IsSelfAdjoint K) (chi : ℝ → ℝ) (mu : ℝ) :
+    (finiteRangeSmoothSpectralMultiplierCLM K hself chi mu).comp K =
+      K.comp (finiteRangeSmoothSpectralMultiplierCLM K hself chi mu) := by
+  ext f
+  let U := K.toLinearMap.range
+  let hU : ∀ x ∈ U, K.toLinearMap x ∈ U := by
+    intro x hx
+    exact LinearMap.mem_range_self K.toLinearMap x
+  let hKU := hself.isSymmetric.restrict_invariant hU
+  let b := hKU.eigenvectorBasis rfl
+  let kappa := hKU.eigenvalues rfl
+  let KU : U →L[ℝ] U := K.restrict hU
+  have heigenU (i : Fin (Module.finrank ℝ U)) : KU (b i) = kappa i • b i :=
+    hKU.apply_eigenvectorBasis rfl i
+  let v : U := U.orthogonalProjectionOnto f
+  let q : H := Uᗮ.starProjection f
+  have hq : q ∈ Uᗮ := Submodule.starProjection_apply_mem Uᗮ f
+  have hKq : K q = 0 := by
+    have hker : q ∈ K.toLinearMap.ker := by
+      rw [← hself.isSymmetric.orthogonal_range]
+      exact hq
+    exact LinearMap.mem_ker.mp hker
+  have hsplit : f = (v : H) + q := by
+    dsimp [v, q]
+    simpa only [Submodule.starProjection_apply] using
+      (U.starProjection_add_starProjection_orthogonal f).symm
+  have hKf : K f = (KU v : H) := by
+    rw [hsplit, map_add, hKq, add_zero]
+    rfl
+  have hprojKf : U.orthogonalProjectionOnto (K f) = KU v := by
+    rw [hKf]
+    exact U.orthogonalProjectionOnto_mem_subspace_eq_self (KU v)
+  have hcompKf : Uᗮ.starProjection (K f) = 0 := by
+    rw [hKf]
+    exact U.starProjection_orthogonal_apply_eq_zero (KU v).property
+  have hfilter (x : H) :
+      finiteRangeSmoothSpectralMultiplierCLM K hself chi mu x =
+        U.subtypeL (finiteSpectralCutoff b (fun i ↦ chi (kappa i / mu))
+          (U.orthogonalProjectionOnto x)) + chi 0 • Uᗮ.starProjection x := by
+    rw [finiteRangeSmoothSpectralMultiplierCLM_apply]
+    rfl
+  have hcoef (i : Fin (Module.finrank ℝ U)) :
+      inner ℝ (b i) (KU v) = kappa i * inner ℝ (b i) v := by
+    calc
+      inner ℝ (b i) (KU v) = inner ℝ (KU (b i)) v := (hKU (b i) v).symm
+      _ = inner ℝ (kappa i • b i) v := by rw [heigenU i]
+      _ = kappa i * inner ℝ (b i) v := by rw [real_inner_smul_left]
+  have hcutComm :
+      finiteSpectralCutoff b (fun i ↦ chi (kappa i / mu)) (KU v) =
+        KU (finiteSpectralCutoff b (fun i ↦ chi (kappa i / mu)) v) := by
+    simp only [finiteSpectralCutoff, map_sum, map_smul, heigenU]
+    apply Finset.sum_congr rfl
+    intro i hi
+    rw [hcoef i, smul_smul]
+    exact congrArg (fun a : ℝ => a • b i) (by ring)
+  have hfilterF :
+      finiteRangeSmoothSpectralMultiplierCLM K hself chi mu f =
+        U.subtypeL (finiteSpectralCutoff b (fun i ↦ chi (kappa i / mu)) v) + chi 0 • q := by
+    rw [hfilter]
+  calc
+    finiteRangeSmoothSpectralMultiplierCLM K hself chi mu (K f) =
+        U.subtypeL (finiteSpectralCutoff b (fun i ↦ chi (kappa i / mu)) (KU v)) := by
+          rw [hfilter, hprojKf, hcompKf]
+          simp
+    _ = K (finiteRangeSmoothSpectralMultiplierCLM K hself chi mu f) := by
+          rw [hfilterF]
+          simp only [map_add, map_smul, hKq, smul_zero, add_zero]
+          change U.subtypeL (finiteSpectralCutoff b (fun i ↦ chi (kappa i / mu)) (KU v)) =
+            U.subtypeL (KU (finiteSpectralCutoff b (fun i ↦ chi (kappa i / mu)) v))
+          exact congrArg U.subtypeL hcutComm
+
 /-- On the operator's finite-dimensional range, the smooth spectral
 multiplier is exactly its diagonal eigenbasis cutoff. -/
 theorem finiteRangeSmoothSpectralMultiplier_apply_range
@@ -880,3 +1097,7 @@ theorem finiteRangeSmoothSpectralMultiplier_sq_norm_le_resolvent_quadratic
 end
 
 end MMNNTrain
+
+#print axioms MMNNTrain.finiteRangeSmoothSpectralMultiplierCLM_apply
+#print axioms MMNNTrain.finiteRangeSmoothSpectralMultiplierCLM_opNorm_le_one
+#print axioms MMNNTrain.finiteRangeSmoothSpectralMultiplierCLM_commutes
