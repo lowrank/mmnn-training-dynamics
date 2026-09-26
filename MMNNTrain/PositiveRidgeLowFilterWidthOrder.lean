@@ -55,6 +55,45 @@ theorem positiveRidgeLowFilter_widthScale
   congr 1
   ring
 
+/-- The quadratic form of the positive resolvent is antitone in the positive
+operator order.  This is the resolvent-order input for transferring the
+smooth spectral cutoff estimate from the normalized tangent operator to a
+smaller output-covariance reference. -/
+theorem positiveRidgeResolvent_quadratic_antitone
+    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
+    (Ksmall Klarge : E →L[ℝ] E)
+    (hself : IsSelfAdjoint Ksmall)
+    (hsmall : ∀ f : E, 0 ≤ inner ℝ (Ksmall f) f)
+    (hlarge : ∀ f : E, 0 ≤ inner ℝ (Klarge f) f)
+    (horder : ∀ f : E, inner ℝ (Ksmall f) f ≤ inner ℝ (Klarge f) f)
+    {mu : ℝ} (hmu : 0 < mu) (f : E) :
+    inner ℝ (positiveRidgeResolvent Klarge hlarge hmu f) f ≤
+      inner ℝ (positiveRidgeResolvent Ksmall hsmall hmu f) f := by
+  have hshiftSelf : IsSelfAdjoint (positiveRidgeShift Ksmall mu) := by
+    rw [positiveRidgeShift, ContinuousLinearMap.isSelfAdjoint_iff']
+    simp only [map_add, map_smul, hself.adjoint_eq,
+      ContinuousLinearMap.adjoint_id]
+  have hshiftPositive (K : E →L[ℝ] E)
+      (hK : ∀ f : E, 0 ≤ inner ℝ (K f) f) (u : E) :
+      0 ≤ inner ℝ (positiveRidgeShift K mu u) u := by
+    rw [positiveRidgeShift, add_apply, smul_apply,
+      ContinuousLinearMap.id_apply, inner_add_left, real_inner_smul_left,
+      real_inner_self_eq_norm_sq]
+    exact add_nonneg (hK u) (mul_nonneg hmu.le (sq_nonneg _))
+  have hshiftOrder (u : E) :
+      inner ℝ (positiveRidgeShift Ksmall mu u) u ≤
+        inner ℝ (positiveRidgeShift Klarge mu u) u := by
+    simp only [positiveRidgeShift, add_apply, smul_apply,
+      ContinuousLinearMap.id_apply, inner_add_left, real_inner_smul_left]
+    exact add_le_add (horder u) (le_refl _)
+  exact inner_rightInverse_le_of_quadratic_order
+    (positiveRidgeShift Ksmall mu) (positiveRidgeShift Klarge mu)
+    (positiveRidgeResolvent Ksmall hsmall hmu)
+    (positiveRidgeResolvent Klarge hlarge hmu)
+    hshiftSelf (hshiftPositive Ksmall hsmall) hshiftOrder
+    (positiveRidgeShift_mul_resolvent Ksmall hsmall hmu)
+    (positiveRidgeShift_mul_resolvent Klarge hlarge hmu) f
+
 /-- A positive-block quadratic order reverses under ridge inversion and
 therefore bounds the low filter of the larger operator by the smaller
 operator's ridge quadratic form. -/
@@ -209,6 +248,7 @@ theorem InitializationPostFirstKickStrictReferenceCondition.sq_norm_fullActualLo
         hn hz hsmall v h remainder hreconstruct)
 
 #print axioms positiveRidgeLowFilter_widthScale
+#print axioms positiveRidgeResolvent_quadratic_antitone
 #print axioms sq_norm_positiveRidgeLowFilter_le_orderedRidgeQuadratic
 #print axioms sq_norm_populationL2TangentOperator_positiveRidgeLowFilter_le_outputRidgeQuadratic
 #print axioms sq_norm_postFirstKickFullActualLowFilter_le_outputRidgeQuadratic

@@ -6,11 +6,12 @@ import MMNNTrain.L2TangentRange
 import MMNNTrain.NormalizedL2TangentEnergyBridge
 
 /-!
-# Actual population-gradient PL from a fixed rational low filter
+# Actual population-gradient PL from a fixed smooth spectral low filter
 
-The low filter is fixed at the entry tangent operator.  Its small action on
-the current residual and a small moving-operator drift imply the manuscript's
-PL inequality for the literal four-block population gradient.
+The manuscript's smooth low filter is fixed at the entry tangent operator.
+Its small action on the current residual and a small moving-operator drift
+imply the PL inequality for the literal four-block population gradient; the
+rational ridge variant is retained as a reusable comparison interface.
 -/
 
 namespace MMNNTrain
@@ -94,6 +95,59 @@ theorem normalizedTangentSmoothSpectralLowFilterCLM_apply
     Submodule.finiteDimensional_of_le hrange
   exact finiteRangeSmoothSpectralMultiplierCLM_apply K
     (normalizedL2TangentOperator_isSelfAdjoint fixed entry) chi mu f
+
+/-- The bounded, compactly supported cutoff contract implies the scalar
+resolvent domination `chi(t)^2 ≤ 3/(1+t)` used by the finite-rank filter
+estimate. -/
+theorem TeXSmoothSpectralCutoff.squared_le_three_div_one_add
+    {chi : ℝ → ℝ} (hcut : TeXSmoothSpectralCutoff chi)
+    {t : ℝ} (ht : 0 ≤ t) : chi t ^ 2 ≤ 3 / (1 + t) := by
+  by_cases htop : t < 2
+  · have hrange := hcut.bounded t ht
+    have hchiSq : chi t ^ 2 ≤ 1 := by
+      nlinarith [sq_nonneg (chi t - 1)]
+    have hdenom : 0 < 1 + t := by linarith
+    have hscalar : 1 ≤ 3 / (1 + t) := by
+      apply (le_div_iff₀ hdenom).2
+      linarith
+    exact hchiSq.trans hscalar
+  · rw [hcut.zero_above_two t (le_of_not_gt htop)]
+    have hdenom : 0 ≤ 1 + t := by linarith
+    simpa using div_nonneg (by norm_num : (0 : ℝ) ≤ 3) hdenom
+
+/-- The manuscript smooth filter's squared norm is controlled by the
+positive-resolvent quadratic form of the normalized entry tangent operator.
+This is the pointwise bridge used to import the strict-reference entry ridge. -/
+theorem normalizedTangentSmoothSpectralLowFilter_sq_norm_le_resolvent_quadratic
+    {n r : ℕ} (fixed : FixedParameters n r) (entry : TrainableParameters n r)
+    (chi : ℝ → ℝ) (hcut : TeXSmoothSpectralCutoff chi)
+    {mu : ℝ} (hmu : 0 < mu) (f : Lp ℝ 2 normalizedIntervalMeasure) :
+    ‖normalizedTangentSmoothSpectralLowFilter fixed entry chi mu f‖ ^ 2 ≤
+      3 * mu * inner ℝ
+        (positiveRidgeResolvent (normalizedL2TangentOperator fixed entry)
+          (normalizedL2TangentOperator_quadratic_nonneg fixed entry) hmu f) f := by
+  let K := normalizedL2TangentOperator fixed entry
+  let U := l2TangentCoordinateSpan fixed entry
+  letI : FiniteDimensional ℝ U := by
+    unfold U l2TangentCoordinateSpan
+    exact FiniteDimensional.span_of_finite ℝ
+      (Set.finite_range (tangentCoordinateFeatureL2 fixed entry))
+  have hrange : K.toLinearMap.range ≤ U := by
+    intro y hy
+    obtain ⟨x, rfl⟩ := LinearMap.mem_range.mp hy
+    exact normalizedL2TangentOperator_mem_l2TangentCoordinateSpan fixed entry x
+  letI : FiniteDimensional ℝ K.toLinearMap.range :=
+    Submodule.finiteDimensional_of_le hrange
+  have hchiZero : chi 0 = 1 := by
+    exact hcut.one_below_one 0 (by norm_num) (by norm_num)
+  have hchiBound : ∀ t : ℝ, 0 ≤ t → chi t ^ 2 ≤ 3 / (1 + t) := by
+    intro t ht
+    exact hcut.squared_le_three_div_one_add ht
+  simpa only [K, normalizedTangentSmoothSpectralLowFilter] using
+    finiteRangeSmoothSpectralMultiplier_sq_norm_le_resolvent_quadratic
+      K (normalizedL2TangentOperator_isSelfAdjoint fixed entry)
+      (normalizedL2TangentOperator_quadratic_nonneg fixed entry)
+      chi hchiZero hchiBound hmu f
 
 /-- Scalar form of the manuscript's high/low spectral split.  Below
 `3 mu / 2`, the prescribed cutoff is at least one half; above it, the
@@ -478,6 +532,10 @@ theorem populationGradient_pl_above_threshold_of_positiveRidgeLowFilter
 
 #print axioms inner_populationL2TangentOperator_residualL2_eq_trainableNormSq
 #print axioms normalizedTangentSmoothSpectralLowFilterCLM_apply
+#print axioms TeXSmoothSpectralCutoff.squared_le_three_div_one_add
+#print axioms normalizedTangentSmoothSpectralLowFilter_sq_norm_le_resolvent_quadratic
+#print axioms populationGradient_pl_of_smoothSpectralLowFilter_and_movingKernel
+#print axioms populationGradient_pl_above_threshold_of_smoothSpectralLowFilter
 #print axioms populationGradient_pl_of_positiveRidgeLowFilter_and_movingKernel
 #print axioms populationGradient_pl_above_threshold_of_positiveRidgeLowFilter
 
