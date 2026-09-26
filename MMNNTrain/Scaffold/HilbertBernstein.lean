@@ -150,6 +150,46 @@ theorem hilbertBernstein_momentSeries_le_geometric
       dsimp [q]
       field_simp [ne_of_lt htL]
 
+/-- The all-orders moment hypothesis bounds the full nonnegative power series
+used in the Hilbert cosh-MGF estimate. -/
+theorem hilbertBernstein_infiniteMomentSeries_le_geometric
+    {t sigmaSquared L : ℝ} {moment : ℕ → ℝ}
+    (hsigma : 0 ≤ sigmaSquared) (hL : 0 ≤ L) (ht : 0 ≤ t)
+    (htL : t * L < 1)
+    (hmoment_nonneg : ∀ p, 2 ≤ p → 0 ≤ moment p)
+    (hmoment : ∀ p, 2 ≤ p →
+      moment p ≤ (p.factorial : ℝ) * sigmaSquared * L ^ (p - 2) / 2) :
+    ∑' k : ℕ, t ^ (k + 2) * moment (k + 2) / ((k + 2).factorial : ℝ) ≤
+      sigmaSquared * t ^ 2 / (2 * (1 - t * L)) := by
+  let q : ℝ := t * L
+  let A : ℝ := sigmaSquared * t ^ 2 / 2
+  have hq0 : 0 ≤ q := mul_nonneg ht hL
+  have hq1 : q < 1 := by simpa [q] using htL
+  have hA : 0 ≤ A := by positivity
+  have hgeom : Summable fun k : ℕ ↦ A * q ^ k :=
+    (summable_geometric_of_lt_one hq0 hq1).mul_left A
+  have hterm (k : ℕ) :
+      t ^ (k + 2) * moment (k + 2) / ((k + 2).factorial : ℝ) ≤ A * q ^ k := by
+    have hk : 2 ≤ k + 2 := by omega
+    have h := hilbertBernstein_momentTerm_le_geometric
+      (p := k + 2) (t := t) (sigmaSquared := sigmaSquared) (L := L)
+      (moment := moment (k + 2)) hk ht (hmoment (k + 2) hk)
+    simpa [A, q] using h
+  have hseries : Summable fun k : ℕ ↦
+      t ^ (k + 2) * moment (k + 2) / ((k + 2).factorial : ℝ) :=
+    Summable.of_nonneg_of_le
+      (fun k ↦ div_nonneg
+        (mul_nonneg (pow_nonneg ht _) (hmoment_nonneg (k + 2) (by omega))) (by positivity))
+      hterm hgeom
+  calc
+    ∑' k : ℕ, t ^ (k + 2) * moment (k + 2) / ((k + 2).factorial : ℝ) ≤
+        ∑' k : ℕ, A * q ^ k := hseries.tsum_le_tsum hterm hgeom
+    _ = A * (1 - q)⁻¹ := by
+      rw [tsum_mul_left, tsum_geometric_of_lt_one hq0 hq1]
+    _ = sigmaSquared * t ^ 2 / (2 * (1 - t * L)) := by
+      dsimp [A, q]
+      field_simp [ne_of_lt htL]
+
 private theorem sinh_le_mul_cosh_of_nonneg {z : ℝ} (hz : 0 ≤ z) :
     Real.sinh z ≤ z * Real.cosh z := by
   let f := fun x : ℝ ↦ x * Real.cosh x - Real.sinh x
