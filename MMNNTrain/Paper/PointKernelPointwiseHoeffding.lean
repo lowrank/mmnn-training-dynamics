@@ -4,6 +4,7 @@ import MMNNTrain.InnerKernelCrossBounds
 import MMNNTrain.InitializationAllFrequencySupport
 import MMNNTrain.CompactifiedChordFiniteGrid
 import MMNNTrain.InitializationFiniteSourceGridUnion
+import MMNNTrain.PolynomialExponentialNatDecay
 
 /-!
 # Pointwise empirical point-kernel concentration
@@ -16,7 +17,7 @@ finite kernel and concentrate only the empirical sine-product average.
 
 namespace MMNNTrain
 
-open MeasureTheory ProbabilityTheory Set
+open Filter MeasureTheory ProbabilityTheory Set
 
 noncomputable section
 
@@ -513,8 +514,59 @@ theorem initializationPointKernelSquareUniformTailEvent_measureReal_le
           push_cast
           ring
 
+/-- At any fixed grid resolution and positive pointwise tolerance, the
+uniform point-kernel failure is eventually below every inverse width power. -/
+theorem eventually_initializationPointKernelSquareUniformTailEvent_measureReal_lt_inv_pow
+    (rank : ℕ → ℕ) {N : ℕ} (hN : 0 < N) {ε : ℝ} (hε : 0 < ε) (m : ℕ) :
+    ∀ᶠ n : ℕ in atTop,
+      (initializationProbabilitySpace n (rank n) :
+        Measure (InitializationCoordinate n (rank n) → ℝ)).real
+          (initializationPointKernelSquareUniformTailEvent n (rank n) N ε) <
+            ((n : ℝ) ^ m)⁻¹ := by
+  let c : ℝ := ε ^ 2 / 2
+  let K : ℝ := (((N + 1 : ℕ) : ℝ) ^ 2) * 2
+  have hc : 0 < c := by
+    dsimp only [c]
+    positivity
+  have hsum {n : ℕ} :
+      (∑ _j : Fin n, boundedIntervalSubgaussianVariance (-1) 1) =
+        (1 : NNReal) * (n : NNReal) := by
+    norm_num [boundedIntervalSubgaussianVariance, Finset.sum_const, nsmul_eq_mul]
+  have hpowtail := eventually_natCast_pow_mul_exp_neg_mul_lt_inv_pow K c 0 m hc
+  filter_upwards [(eventually_gt_atTop 0).and hpowtail] with n hn
+  have hpowtail_n := hn.2
+  have hn := hn.1
+  have hnReal : 0 < (n : ℝ) := by exact_mod_cast hn
+  have hquadratic :
+      -((n : ℝ) * ε) ^ 2 /
+          (2 * ∑ _j ∈ (Finset.univ : Finset (Fin n)),
+            boundedIntervalSubgaussianVariance (-1) 1) =
+        -(c * (n : ℝ)) := by
+    rw [hsum]
+    dsimp only [c]
+    push_cast
+    field_simp [hnReal.ne']
+  have htail := initializationPointKernelSquareUniformTailEvent_measureReal_le
+    (n := n) (r := rank n) (N := N) (Nat.ne_of_gt hn) hN ε hε.le
+  calc
+    (initializationProbabilitySpace n (rank n) :
+      Measure (InitializationCoordinate n (rank n) → ℝ)).real
+        (initializationPointKernelSquareUniformTailEvent n (rank n) N ε) ≤
+      (((N + 1 : ℕ) : ℝ) ^ 2) *
+        (2 * Real.exp (-((n : ℝ) * ε) ^ 2 /
+          (2 * ∑ _j ∈ (Finset.univ : Finset (Fin n)),
+            boundedIntervalSubgaussianVariance (-1) 1))) := htail
+    _ = K * Real.exp (-(c * (n : ℝ))) := by
+      rw [hquadratic]
+      dsimp only [K]
+      ring
+    _ < ((n : ℝ) ^ m)⁻¹ := by
+      simpa only [K, pow_zero, one_mul] using hpowtail_n
+
 #print axioms initializationPointKernel_pointwise_absTail_measureReal_le
 #print axioms initializationPointKernelSquareUniformTailEvent_measureReal_le
+#print axioms
+  eventually_initializationPointKernelSquareUniformTailEvent_measureReal_lt_inv_pow
 
 end
 

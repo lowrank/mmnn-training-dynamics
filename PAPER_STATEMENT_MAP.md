@@ -51,9 +51,11 @@ finite-width/rank theorem transfers that floor to the finite reference matrix,
 and a trace bound yields the five-direction eigenvalue floor. The point-kernel
 module also proves the uniform empirical-to-population tail on `[-1,1]²` by a
 Cartesian grid transfer, with explicit charge
-`(N+1)^2 * 2 * exp(-(n ε)^2 / (2 Σ σ²))`; its changed-file check and axiom
-audit pass. What remains is to calibrate `N` and `ε` at the paper's schedule and
-transfer this uniform scalar-kernel control to a fifth-singular-value floor for
+`(N+1)^2 * 2 * exp(-(n ε)^2 / (2 Σ σ²))`. For each fixed positive `N` and
+`ε`, the exponential-decay scaffold makes that charge smaller than every
+inverse width power eventually; the edited modules compile and their axiom
+audits report only standard axioms. What remains is to choose `N` and `ε` at
+the paper's margin scale and transfer this uniform scalar-kernel control to a fifth-singular-value floor for
 the actual random compressed-phase point field. This differs from the
 deterministic limiting triple-kernel reference floor just proved. These point
 estimates are distinct from the divided-difference/chord estimates and are
@@ -115,6 +117,7 @@ current declarations have already been migrated or re-proved there.
 | `lem: Phi_r`, `lem: gauss`, `lem: gauss ii`, `lem: row fourth` | `Scaffold/OuterGaussianRows.lean` |
 | `lem: Bern` | `Scaffold/HilbertBernstein.lean` |
 | `lem: analytic net` | `Scaffold/AnalyticCurveNet.lean` |
+| Polynomial-times-exponential inverse-power comparison (generic scaffold) | `Scaffold/PolynomialExponentialDecay.lean` (currently `PolynomialExponentialNatDecay.lean`) |
 
 This layout is deliberately not one file per auxiliary line or per tactic.
 Short helpers belong beside the paper theorem that consumes them; they become
