@@ -298,3 +298,27 @@ Lean files under Lean 4.34.0-rc2. Remove a legacy source file only after its
 declarations have a checked home and its reverse imports are gone. Until then,
 the target table describes the architecture to converge to, not completed
 consolidation.
+
+### Measured migration scope (2026-09-26)
+
+A static scan of the current source imports finds 2,292 project Lean modules.
+The transitive internal-module closure of the eight current `Paper/` owners is
+1,433 modules; the certificate-only `InitializedMainTheorem` bridge by itself
+has a 29-module closure. Another 859 modules are outside the current `Paper/`
+owners' closure. These counts measure the present source graph, not a
+mathematical lower bound: the paper owners still import legacy chains of small
+proof-step files, so many declarations can be retained while their helpers are
+consolidated into the actual lemma owner.
+
+The migration budget is fewer than 200 source modules total: at most one
+paper-facing owner per LaTeX statement (fewer where tightly coupled labels
+share an owner), plus only the common model and genuinely reusable scaffold
+modules. The sequence is: (1) record each theorem's exact Lean declaration,
+direct dependencies, and reverse importers; (2) move consumer-local steps into
+the canonical LaTeX owner, preserving theorem statements and public names;
+(3) retain a shared scaffold only when multiple paper owners use a
+paper-independent result; and (4) retire a legacy file only after its checked
+declarations have moved and no imports remain. Each cluster is verified at the
+edited-file level before proceeding. Thus a lower file count is an explicit
+refactoring target, not a claim that the current 1,433-module closure is
+already minimal or that the headline proof is complete.

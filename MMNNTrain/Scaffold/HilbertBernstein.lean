@@ -1,6 +1,7 @@
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Series
+import Mathlib.Algebra.Ring.GeomSum
 import Mathlib.Analysis.Convex.Mul
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.InnerProductSpace.Calculus
@@ -117,14 +118,9 @@ theorem hilbertBernstein_momentSeries_le_geometric
   have hq0 : 0 ≤ q := mul_nonneg ht hL
   have hq1 : q < 1 := by simpa [q] using htL
   have hden : 0 < 1 - q := sub_pos.mpr hq1
-  have hgeom (n : ℕ) :
-      (∑ k ∈ Finset.range n, q ^ k) = (1 - q ^ n) / (1 - q) := by
-    induction n with
-    | zero => simp
-    | succ n ih =>
-        rw [Finset.sum_range_succ, ih, pow_succ]
-        field_simp [ne_of_gt hden]
-        ring
+  have hgeom :
+      (∑ k ∈ Finset.range N, q ^ k) = (1 - q ^ N) / (1 - q) :=
+    eq_div_of_mul_eq hden.ne' (geom_sum_mul_of_le_one hq1.le N)
   have hgeomBound :
       (∑ k ∈ Finset.range N, q ^ k) ≤ 1 / (1 - q) := by
     rw [hgeom]
