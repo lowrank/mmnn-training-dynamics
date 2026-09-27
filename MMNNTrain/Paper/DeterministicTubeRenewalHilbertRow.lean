@@ -1256,6 +1256,50 @@ theorem measureReal_norm_ge_le_deterministicTubeRenewalRowPair
     measureReal_norm_ge_le_of_cosh_mgf_bernstein ν S hsigma (by norm_num) hx
       hCosh hMgf
 
+/-- A finite deterministic family of separated curve pairs pays only the
+union-bound factor over the fixed-curve Hilbert tail. This is the concentration
+step used before selecting an adaptive curve from a deterministic net. -/
+theorem measureReal_iUnion_norm_ge_le_deterministicTubeRenewalRowPair
+    {n r : ℕ} {ι : Type*} [Fintype ι]
+    (hn : n ≠ 0) (hr : r ≠ 0)
+    (Theta Psi : ι → ℝ → Fin r → ℝ)
+    (hTheta : ∀ i, Continuous (Theta i)) (hPsi : ∀ i, Continuous (Psi i))
+    (hsep : ∀ i, ∀ xy : deterministicTubeRenewalSourceSquare,
+      0 < ∑ j, (Theta i xy.1.1 j - Psi i xy.2.1 j) ^ 2)
+    (x : ℝ) (hx : 0 < x) :
+    let ν : Measure (Fin n → ℝ × (Fin r → ℝ)) :=
+      (initializationProbabilitySpace n r :
+        Measure (InitializationCoordinate n r → ℝ)).map
+          (initializationOuterFeatureMatrix n r)
+    ν.real (⋃ i, {rows | hilbertBernsteinRadius
+      ((n : ℝ) * (128 * (2 * Real.exp (7 / 4)))) 8 x ≤
+        ‖∑ k, deterministicTubeRenewalThreeBlockRowL2PairCentered
+          (Theta i) (Psi i) (hTheta i) (hPsi i) (rows k)‖}) ≤
+      Fintype.card ι * (2 * Real.exp (-x)) := by
+  dsimp
+  let ν : Measure (Fin n → ℝ × (Fin r → ℝ)) :=
+    (initializationProbabilitySpace n r :
+      Measure (InitializationCoordinate n r → ℝ)).map
+        (initializationOuterFeatureMatrix n r)
+  calc
+    ν.real (⋃ i, {rows | hilbertBernsteinRadius
+        ((n : ℝ) * (128 * (2 * Real.exp (7 / 4)))) 8 x ≤
+          ‖∑ k, deterministicTubeRenewalThreeBlockRowL2PairCentered
+            (Theta i) (Psi i) (hTheta i) (hPsi i) (rows k)‖}) ≤
+      ∑ i, ν.real {rows | hilbertBernsteinRadius
+          ((n : ℝ) * (128 * (2 * Real.exp (7 / 4)))) 8 x ≤
+            ‖∑ k, deterministicTubeRenewalThreeBlockRowL2PairCentered
+              (Theta i) (Psi i) (hTheta i) (hPsi i) (rows k)‖} :=
+        measureReal_iUnion_fintype_le _
+    _ ≤ ∑ _i : ι, 2 * Real.exp (-x) := by
+      apply Finset.sum_le_sum
+      intro i _
+      simpa [ν] using
+        measureReal_norm_ge_le_deterministicTubeRenewalRowPair
+          (n := n) (r := r) hn hr (Theta i) (Psi i) (hTheta i) (hPsi i)
+            (hsep i) x hx
+    _ = Fintype.card ι * (2 * Real.exp (-x)) := by simp
+
 end
 
 end MMNNTrain

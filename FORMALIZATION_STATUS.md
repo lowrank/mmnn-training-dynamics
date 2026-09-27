@@ -13,8 +13,12 @@ Both changed Lean sources pass direct Lean 4.34.0-rc2 checks
 with at most two threads. No project-wide build was run. The optimized
 Chernoff specialization now gives the fixed-curve tail `2 * exp (-x)` at the
 radius `sqrt (2 * n * sigmaSquared * x) + 16*x`, with `sigmaSquared =
-128 * (2 * exp (7/4))`. The finite-net union bound at the paper schedule,
-empirical tube-Lipschitz event, and adaptive substitution remain open.
+128 * (2 * exp (7/4))`. The row owner now also union-bounds the fixed-curve
+Hilbert tail over any finite deterministic family of separated curve pairs,
+with failure at most `|I| * 2 * exp(-x)`; this edited module passes a targeted
+Lean 4.34.0-rc2 check. The paper's analytic net is not yet instantiated for
+this centered three-block row. Samplewise interpolation via the empirical
+tube-Lipschitz event and adaptive substitution therefore remain open.
 
 ### Hilbert-valued renewal concentration scaffold (2026-09-27)
 
