@@ -530,6 +530,118 @@ def scheduledPostEntryKernelMotionEnvelope (target : RealTrigPolynomial) (n r : 
       Real.sqrt (2 * ((n : ℝ) + 1) * ballRadius ^ 2)
   exact 8 * dρ + 4 * Uρ * (2 * Lρ + Uρ)
 
+/-- Residual cap carried by the common `T A₁` event. -/
+def scheduledTA1ResidualCap (target : RealTrigPolynomial) (n r : ℕ) (D : ℝ) : ℝ :=
+  fullEntryGaussianTrainableThreshold n r (logarithmicTailTolerance n D) +
+    ‖target.evalL2‖ + Real.sqrt (2 * (D + 2) * Real.log (Real.log (n : ℝ)))
+
+/-- The exact first-step output-amplitude energy following from the residual
+cap in `lem: T A₁`; unlike the polynomial full-gradient cap, it decays at
+the selected logarithmic-rank schedule. -/
+def scheduledTA1CenterAmplitudeEnergy (target : RealTrigPolynomial) (n r : ℕ)
+    (D etaKick : ℝ) : ℝ :=
+  (|etaKick| * Real.sqrt (n : ℝ) * scheduledTA1ResidualCap target n r D) ^ 2
+
+private theorem sum_sq_eq_euclideanAmplitudeNorm_sq {n : ℕ} (a : Fin n → ℝ) :
+    (∑ k, a k ^ 2) = ‖(EuclideanSpace.equiv (Fin n) ℝ).symm a‖ ^ 2 := by
+  let E := EuclideanSpace.equiv (Fin n) ℝ
+  let x : EuclideanSpace ℝ (Fin n) := WithLp.toLp 2 a
+  have hx : x = E.symm a := by
+    apply E.injective
+    ext k
+    rfl
+  rw [← hx, EuclideanSpace.real_norm_sq_eq]
+
+/-- `lem: T A₁`'s exact residual event improves the center amplitude energy
+used by both regularity and kernel-transport bounds. -/
+theorem initializationPostKickTA1Event_centerAmplitudeEnergy_le
+    {n : ℕ} {rankScale D etaKick etaInfinity : ℝ} (hn : n ≠ 0)
+    (target : RealTrigPolynomial)
+    (sample : InitializationCoordinate n (logarithmicHiddenRank rankScale n) → ℝ)
+    (hgood : sample ∈ initializationPostKickTA1InputGoodEvent rankScale D target n) :
+    (∑ k, (((initializedPopulationGradientRun target etaKick etaInfinity sample).postEntryTrajectory
+      0).outputAmplitude k -
+      initializationOutputAmplitudeVector n (logarithmicHiddenRank rankScale n) sample k) ^ 2) ≤
+      scheduledTA1CenterAmplitudeEnergy target n (logarithmicHiddenRank rankScale n) D etaKick := by
+  let r := logarithmicHiddenRank rankScale n
+  let cap := scheduledTA1ResidualCap target n r D
+  let center :=
+    (initializedPopulationGradientRun target etaKick etaInfinity sample).postEntryTrajectory 0
+  have hresidual := (initializationPostKickTA1InputGoodEvent_elim hgood).1
+  have hresidual' :
+      ‖residualL2 (decodeInitialization sample).1 (decodeInitialization sample).2
+        target.continuous_eval‖ ≤ cap := by
+    simpa only [cap, scheduledTA1ResidualCap, r] using hresidual
+  have hstep : center = simultaneousStep (decodeInitialization sample).2
+      (populationGradient (decodeInitialization sample).1 (decodeInitialization sample).2
+        target.eval) etaKick := by
+    change (exactPopulationGradientRun (decodeInitialization sample).1 target etaKick etaInfinity
+      (decodeInitialization sample).2).trajectory 1 = _
+    rw [exactPopulationGradientRun_first_update]
+  have hinitialAmplitude :
+      initializationOutputAmplitudeVector n r sample =
+        (decodeInitialization sample).2.outputAmplitude := by
+    ext k
+    rfl
+  have hmovement :=
+    initializationFirstKick_outputAmplitude_displacement_norm_le_of_residualCap
+      hn sample target etaKick cap hresidual'
+  have hmovement' :
+      ‖(EuclideanSpace.equiv (Fin n) ℝ).symm
+          (center.outputAmplitude - initializationOutputAmplitudeVector n r sample)‖ ≤
+        |etaKick| * Real.sqrt (n : ℝ) * cap := by
+    rw [hstep, hinitialAmplitude]
+    exact hmovement
+  have hcapNonneg : 0 ≤ cap := by
+    unfold cap scheduledTA1ResidualCap fullEntryGaussianTrainableThreshold
+    positivity
+  have hboundNonneg : 0 ≤ |etaKick| * Real.sqrt (n : ℝ) * cap :=
+    mul_nonneg (mul_nonneg (abs_nonneg _) (Real.sqrt_nonneg _)) hcapNonneg
+  calc
+    _ = ‖(EuclideanSpace.equiv (Fin n) ℝ).symm
+        (center.outputAmplitude - initializationOutputAmplitudeVector n r sample)‖ ^ 2 :=
+      sum_sq_eq_euclideanAmplitudeNorm_sq _
+    _ ≤ (|etaKick| * Real.sqrt (n : ℝ) * cap) ^ 2 :=
+      (sq_le_sq₀ (norm_nonneg _) hboundNonneg).2 hmovement'
+    _ = scheduledTA1CenterAmplitudeEnergy target n r D etaKick := rfl
+
+/-- Jacobian envelope after charging the actual center-amplitude energy from
+the `T A₁` residual event. -/
+def scheduledTA1JacobianEnvelope (target : RealTrigPolynomial) (n r : ℕ)
+    (D etaKick ballRadius : ℝ) : ℝ :=
+  let centerEnergy := scheduledTA1CenterAmplitudeEnergy target n r D etaKick
+  Real.sqrt (1 + (n : ℝ) + ((n : ℝ) + 1) *
+    (2 * ((postKickFirstFieldGaussianGridThreshold n D + 1 / (n : ℝ)) ^ 2 +
+      (n : ℝ) * (2 * ballRadius ^ 2 + 2 * centerEnergy))))
+
+/-- Network-Hessian envelope using the residual-event center energy. -/
+def scheduledTA1NetworkHessianEnvelope (target : RealTrigPolynomial) (n r : ℕ)
+    (D etaKick ballRadius : ℝ) : ℝ :=
+  let centerEnergy := scheduledTA1CenterAmplitudeEnergy target n r D etaKick
+  2 * Real.sqrt ((n : ℝ) * ((n : ℝ) + 1)) + ((n : ℝ) + 1) *
+    (postKickMatrixFieldGaussianGridThreshold n r D + 1 / (n : ℝ) +
+      Real.sqrt ((2 * (n : ℝ) / (r : ℝ) ^ 2) *
+        (2 * ballRadius ^ 2 + 2 * centerEnergy)))
+
+/-- Uniform normalized tangent-kernel motion envelope using the actual
+first-kick amplitude energy supplied by `lem: T A₁`. -/
+def scheduledTA1KernelMotionEnvelope (target : RealTrigPolynomial) (n r : ℕ)
+    (D etaKick ballRadius : ℝ) : ℝ := by
+  let centerEnergy := scheduledTA1CenterAmplitudeEnergy target n r D etaKick
+  let rowCap := 2 * (n : ℝ) / (r : ℝ)
+  let fourthCap := 2 * (n : ℝ) / (r : ℝ) ^ 2
+  let amplitudeCap := 2 * ballRadius ^ 2 + 2 * centerEnergy
+  let amplitudeKickCap := Real.sqrt (fourthCap * centerEnergy)
+  let Tfirst := postKickFirstFieldGaussianGridThreshold n D
+  let Tmatrix := postKickMatrixFieldGaussianGridThreshold n r D
+  let Hfield := 1 / (n : ℝ)
+  let dρ := 2 * Real.sqrt ((n : ℝ) / (r : ℝ)) * ballRadius
+  let Lρ := Real.sqrt (2 * ((Tfirst + Hfield) ^ 2 + rowCap * amplitudeCap))
+  let Uρ := Real.sqrt rowCap * ballRadius +
+    (Tmatrix + Hfield + amplitudeKickCap) *
+      Real.sqrt (2 * ((n : ℝ) + 1) * ballRadius ^ 2)
+  exact 8 * dρ + 4 * Uρ * (2 * Lρ + Uρ)
+
 /-- On the scheduled regularity-ball event, the selected first/matrix-field
 and row-moment events give the complete spatial package required by
 `lem: decay iii`.  The remaining numerical premise is exactly the paper-scale
@@ -610,6 +722,156 @@ theorem readableShellSpatialBounds_of_scheduledEvents
     ballRadius E J Hf delta hB hA hW hH0 hetaKick hballRadius hn hBcap hAcap hWcap hHcap
     hrank htargetCoeff hetaKickCap hballRadiusCap hE hJ hHf sample hcore hgood hregularity
     hmoveBudget'
+
+/-- The residual cap in `lem: T A₁` supplies the sharp amplitude energy for
+the same spatial assembly. This removes the coarse polynomial full-gradient
+cap from the regularity and kernel-motion envelopes; only the resulting
+scalar kernel-motion fit remains to be scheduled. -/
+theorem readableShellSpatialBounds_of_scheduledTA1Event
+    (target : RealTrigPolynomial) {n d L netN : ℕ} (rankScale D : ℝ)
+    (B A W H coreRadius step epsilonNet scoreRadius residualFloor sourceRadius
+      etaKick etaInfinity ballRadius E delta : ℝ)
+    (hB : 0 ≤ B) (hA : 0 ≤ A) (hW : 0 ≤ W) (hH0 : 0 ≤ H)
+    (hetaKick : 0 ≤ etaKick) (hballRadius : 0 ≤ ballRadius)
+    (hn : 40 ≤ n)
+    (hBcap : B ≤ 2) (hAcap : A ≤ 2) (hWcap : W ≤ 2)
+    (hHcap : H ≤ 2)
+    (hrank : (logarithmicHiddenRank rankScale n : ℝ) ≤ 2 * (n : ℝ))
+    (htargetCoeff : target.coefficientSum ≤ (n : ℝ))
+    (hetaKickCap : etaKick ≤ 1) (hballRadiusCap : ballRadius ≤ (n : ℝ))
+    (hE : 0 ≤ E)
+    (sample : InitializationCoordinate n (logarithmicHiddenRank rankScale n) → ℝ)
+    (hcore : sample ∈ target.initializationPostKickAnalyticCurveNetCoreGoodEvent
+      n (logarithmicHiddenRank rankScale n) d L netN B A W H coreRadius step
+      epsilonNet scoreRadius residualFloor sourceRadius)
+    (hTA1 : sample ∈ initializationPostKickTA1InputGoodEvent rankScale D target n)
+    (hmoveBudget : scheduledTA1KernelMotionEnvelope target n
+      (logarithmicHiddenRank rankScale n) D etaKick ballRadius ≤ delta) :
+    let r := logarithmicHiddenRank rankScale n
+    let J := scheduledTA1JacobianEnvelope target n r D etaKick ballRadius
+    let Hf := scheduledTA1NetworkHessianEnvelope target n r D etaKick ballRadius
+    ReadableShellSpatialBounds (decodeInitialization sample).1
+      ((initializedPopulationGradientRun target etaKick etaInfinity sample).postEntryTrajectory 0)
+      target.eval ballRadius E J (populationLossDirectionalRegularityBound E J Hf) Hf delta := by
+  let r := logarithmicHiddenRank rankScale n
+  let fixed := (decodeInitialization sample).1
+  let center :=
+    (initializedPopulationGradientRun target etaKick etaInfinity sample).postEntryTrajectory 0
+  let centerEnergy := scheduledTA1CenterAmplitudeEnergy target n r D etaKick
+  let J := scheduledTA1JacobianEnvelope target n r D etaKick ballRadius
+  let Hf := scheduledTA1NetworkHessianEnvelope target n r D etaKick ballRadius
+  have hJ : 0 ≤ J := by
+    dsimp [J, scheduledTA1JacobianEnvelope]
+    positivity
+  have hHf : 0 ≤ Hf := by
+    have hT := postKickMatrixFieldGaussianGridThreshold_nonneg n r D
+    dsimp [Hf, scheduledTA1NetworkHessianEnvelope]
+    positivity
+  have hTA1Parts := initializationPostKickTA1InputGoodEvent_elim hTA1
+  have hcenterAmplitude := initializationPostKickTA1Event_centerAmplitudeEnergy_le
+    (rankScale := rankScale) (D := D) (etaKick := etaKick) (etaInfinity := etaInfinity)
+    (hn := by omega) target sample hTA1
+  have hregularityEvent :=
+    initializedPostEntryRegularityBounds_on_trainableBall_of_scheduledEvent_of_centerAmplitudeEnergy
+      target rankScale D B A W H coreRadius step epsilonNet scoreRadius residualFloor sourceRadius
+      etaKick etaInfinity ballRadius centerEnergy
+      hB hA hW hH0 hetaKick hballRadius hn hBcap hAcap hWcap hHcap hrank htargetCoeff
+      hetaKickCap hballRadiusCap sample hcore hTA1Parts.2
+      (by simpa [r, centerEnergy] using hcenterAmplitude)
+  have hregularity : NetworkRegularityOnTrainableBall fixed center ballRadius J Hf := by
+    intro p hp
+    have h := hregularityEvent p hp
+    constructor
+    · simpa [J, scheduledTA1JacobianEnvelope, centerEnergy, fixed, center, r] using h.1
+    · simpa [Hf, scheduledTA1NetworkHessianEnvelope, centerEnergy, fixed, center, r] using h.2
+  let rowCap := 2 * (n : ℝ) / (r : ℝ)
+  let fourthCap := 2 * (n : ℝ) / (r : ℝ) ^ 2
+  let amplitudeCap := 2 * ballRadius ^ 2 + 2 * centerEnergy
+  let amplitudeKickCap := Real.sqrt (fourthCap * centerEnergy)
+  let Tfirst := postKickFirstFieldGaussianGridThreshold n D
+  let Tmatrix := postKickMatrixFieldGaussianGridThreshold n r D
+  let Hfield := 1 / (n : ℝ)
+  let dρ := 2 * Real.sqrt ((n : ℝ) / (r : ℝ)) * ballRadius
+  let Lρ := Real.sqrt (2 * ((Tfirst + Hfield) ^ 2 + rowCap * amplitudeCap))
+  let Uρ := Real.sqrt rowCap * ballRadius +
+    (Tmatrix + Hfield + amplitudeKickCap) *
+      Real.sqrt (2 * ((n : ℝ) + 1) * ballRadius ^ 2)
+  let uρ := fun parameters : TrainableParameters n r ↦
+    Real.sqrt rowCap * Real.sqrt (∑ k,
+      (parameters.outputAmplitude k - center.outputAmplitude k) ^ 2) +
+      (Tmatrix + Hfield + amplitudeKickCap) *
+        Real.sqrt (2 * ((n : ℝ) + 1) * ballRadius ^ 2)
+  have hnReal : 0 < (n : ℝ) := by exact_mod_cast (show 0 < n by omega)
+  have hr : 0 < r := by
+    have hnreal40 : (40 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
+    have hlog : 0 < Real.log (n : ℝ) := Real.log_pos (by linarith)
+    unfold r logarithmicHiddenRank
+    exact Nat.ceil_pos.2 (Real.rpow_pos_of_pos hlog rankScale)
+  have hrReal : 0 < (r : ℝ) := by exact_mod_cast hr
+  have hrowCap : 0 ≤ rowCap := by dsimp [rowCap]; positivity
+  have hcenterEnergy : 0 ≤ centerEnergy := by dsimp [centerEnergy, scheduledTA1CenterAmplitudeEnergy]; positivity
+  have hTmatrix : 0 ≤ Tmatrix := postKickMatrixFieldGaussianGridThreshold_nonneg n r D
+  have hHfield : 0 ≤ Hfield := by dsimp [Hfield]; positivity
+  have hAmplitudeKick : 0 ≤ amplitudeKickCap := by dsimp [amplitudeKickCap]; positivity
+  have hU : 0 ≤ Uρ := by
+    dsimp [Uρ]
+    apply add_nonneg
+    · exact mul_nonneg (Real.sqrt_nonneg _) hballRadius
+    · exact mul_nonneg (add_nonneg (add_nonneg hTmatrix hHfield) hAmplitudeKick)
+        (Real.sqrt_nonneg _)
+  have hL : 0 ≤ Lρ := by dsimp [Lρ]; positivity
+  have hmoveBudget' : 8 * dρ + 4 * Uρ * (2 * Lρ + Uρ) ≤ delta := by
+    simpa [scheduledTA1KernelMotionEnvelope, centerEnergy, rowCap, fourthCap,
+      amplitudeCap, amplitudeKickCap, Tfirst, Tmatrix, Hfield, dρ, Lρ, Uρ, r] using
+      hmoveBudget
+  have hkernel : ∀ p,
+      trainableEuclideanDistance center p ≤ ballRadius →
+      populationLoss fixed p target.eval ≤ 2 * E →
+      ‖normalizedL2TangentOperator fixed p - normalizedL2TangentOperator fixed center‖ ≤ delta := by
+    intro p hp _
+    have hmove :=
+      initializedPostEntry_kernelMovement_le_of_scheduledRegularityBallEvent_of_centerAmplitudeEnergy
+        target rankScale D B A W H coreRadius step epsilonNet scoreRadius residualFloor
+        sourceRadius etaKick etaInfinity ballRadius centerEnergy
+        hB hA hW hH0 hetaKick hballRadius hn hBcap hAcap hWcap hHcap hrank htargetCoeff
+        hetaKickCap hballRadiusCap sample hcore hTA1Parts.2
+        (by simpa [r, centerEnergy] using hcenterAmplitude) p hp
+    have hAmpSq :
+        (∑ k, (p.outputAmplitude k - center.outputAmplitude k) ^ 2) ≤
+          trainableDistanceSq center p := by
+      unfold trainableDistanceSq
+      have hBias : 0 ≤ (p.outputBias - center.outputBias) ^ 2 := sq_nonneg _
+      have hHiddenBias : 0 ≤ ∑ i, (p.hiddenBias i - center.hiddenBias i) ^ 2 :=
+        Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
+      have hHiddenWeight : 0 ≤ ∑ i, ∑ j,
+          (p.hiddenWeight i j - center.hiddenWeight i j) ^ 2 :=
+        Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
+      linarith
+    have hdistSqrt : Real.sqrt (trainableDistanceSq center p) ≤ ballRadius := by
+      rw [← trainableEuclideanDistance_eq_sqrt_trainableDistanceSq]
+      exact hp
+    have hAmpNorm :
+        Real.sqrt (∑ k, (p.outputAmplitude k - center.outputAmplitude k) ^ 2) ≤ ballRadius := by
+      calc
+        _ ≤ Real.sqrt (trainableDistanceSq center p) := Real.sqrt_le_sqrt hAmpSq
+        _ ≤ ballRadius := hdistSqrt
+    have hu : uρ p ≤ Uρ := by
+      dsimp [uρ]
+      exact add_le_add
+        (mul_le_mul_of_nonneg_left hAmpNorm (Real.sqrt_nonneg _)) le_rfl
+    have hu0 : 0 ≤ uρ p := by dsimp [uρ]; positivity
+    have hfactor : 0 ≤ 2 * Lρ + Uρ + uρ p := by positivity
+    have hproduct : uρ p * (2 * Lρ + uρ p) ≤ Uρ * (2 * Lρ + Uρ) := by
+      nlinarith [mul_nonneg (sub_nonneg.mpr hu) hfactor]
+    have hmove' :
+        ‖normalizedL2TangentOperator fixed p - normalizedL2TangentOperator fixed center‖ ≤
+          8 * dρ + 4 * uρ p * (2 * Lρ + uρ p) := by
+      simpa only [dρ, Lρ, rowCap, amplitudeCap, amplitudeKickCap, Tfirst, Tmatrix,
+        Hfield, uρ, fourthCap, centerEnergy] using hmove
+    exact hmove'.trans (by nlinarith [hproduct, hmoveBudget'])
+  exact readableShellSpatialBounds_of_regularityBall_and_kernelMovement
+    fixed center target.continuous_eval ballRadius E J Hf delta hE hJ hHf
+    hregularity hkernel
 
 /-- Re-centering the network's second variation along the same affine
 parameter direction preserves its time coordinate. -/

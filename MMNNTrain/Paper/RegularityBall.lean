@@ -1349,6 +1349,141 @@ theorem eventually_paperRegularityBall_selectedLedgerCaps
 instantiate Proposition `prop: regularity ball` on the first post-entry ball.
 The scalar schedule supplies the first-kick polynomial cap; no event is
 strengthened by assumption. -/
+theorem initializedPostEntryRegularityBounds_on_trainableBall_of_scheduledEvent_of_centerAmplitudeEnergy
+    (target : RealTrigPolynomial) {n d L netN : ℕ} (rankScale D : ℝ)
+    (B A W H coreRadius step epsilonNet scoreRadius residualFloor sourceRadius
+      etaKick etaInfinity ballRadius centerAmplitudeEnergy : ℝ)
+    (hB : 0 ≤ B) (hA : 0 ≤ A) (hW : 0 ≤ W) (hH0 : 0 ≤ H)
+    (hetaKick : 0 ≤ etaKick)
+    (hballRadius : 0 ≤ ballRadius)
+    (hn : 40 ≤ n) (hBcap : B ≤ 2) (hAcap : A ≤ 2) (hWcap : W ≤ 2)
+    (hHcap : H ≤ 2)
+    (hrank : (logarithmicHiddenRank rankScale n : ℝ) ≤ 2 * (n : ℝ))
+    (htarget : target.coefficientSum ≤ (n : ℝ)) (hetaKickCap : etaKick ≤ 1)
+    (hballRadiusCap : ballRadius ≤ (n : ℝ))
+    (sample : InitializationCoordinate n (logarithmicHiddenRank rankScale n) → ℝ)
+    (hcore : sample ∈ target.initializationPostKickAnalyticCurveNetCoreGoodEvent
+      n (logarithmicHiddenRank rankScale n) d L netN B A W H coreRadius step epsilonNet
+      scoreRadius residualFloor sourceRadius)
+    (hgood : sample ∈ initializationPostKickRegularityBallScheduledGoodEvent
+      rankScale D n)
+    (hcenterAmplitude :
+      (∑ k, (((initializedPopulationGradientRun target etaKick etaInfinity sample).postEntryTrajectory
+        0).outputAmplitude k -
+        initializationOutputAmplitudeVector n (logarithmicHiddenRank rankScale n) sample k) ^ 2) ≤
+          centerAmplitudeEnergy) :
+    ∀ parameters,
+      trainableEuclideanDistance
+        ((initializedPopulationGradientRun target etaKick etaInfinity sample).postEntryTrajectory 0)
+        parameters ≤ ballRadius →
+      NetworkJacobianEnergyBound (decodeInitialization sample).1 parameters
+        (Real.sqrt (1 + (n : ℝ) + ((n : ℝ) + 1) *
+          (2 * ((postKickFirstFieldGaussianGridThreshold n D + 1 / (n : ℝ)) ^ 2 +
+            (n : ℝ) * (2 * ballRadius ^ 2 + 2 * centerAmplitudeEnergy))))) ∧
+      PointwiseNetworkHessianBound (decodeInitialization sample).1 parameters
+        (2 * Real.sqrt ((n : ℝ) * ((n : ℝ) + 1)) + ((n : ℝ) + 1) *
+          (postKickMatrixFieldGaussianGridThreshold n
+              (logarithmicHiddenRank rankScale n) D + 1 / (n : ℝ) +
+            Real.sqrt ((2 * (n : ℝ) /
+              (logarithmicHiddenRank rankScale n : ℝ) ^ 2) *
+              (2 * ballRadius ^ 2 + 2 * centerAmplitudeEnergy)))) := by
+  let r := logarithmicHiddenRank rankScale n
+  let fixed := (decodeInitialization sample).1
+  let initial := (decodeInitialization sample).2
+  let center :=
+    (initializedPopulationGradientRun target etaKick etaInfinity sample).postEntryTrajectory 0
+  let kickRadius := etaKick * Real.sqrt (fullEntryGradientNormSqCap target n r B A W)
+  let centerSiteRadius := initializedPostEntryCenterHiddenSiteRadius n r H kickRadius
+  let Tfirst := postKickFirstFieldGaussianGridThreshold n D
+  let Tmatrix := postKickMatrixFieldGaussianGridThreshold n r D
+  let Hfield := 1 / (n : ℝ)
+  let Rrow := (n : ℝ)
+  let Ffourth := 2 * (n : ℝ) / (r : ℝ) ^ 2
+  have hcoreGood : sample ∈ initializationPostKickAnalyticCurveNetGoodEvent
+      n r d L netN B A W H coreRadius step epsilonNet := hcore.1.1
+  have hfull : sample ∈ fullEntryEvent n r B A W H :=
+    (mem_initializationPostKickAnalyticCurveNetGoodEvent hcoreGood).1
+  have hevents := initializationPostKickRegularityBallScheduledGoodEvent_elim hgood
+  have hkicked := fullEntryEvent_trainableEuclideanDistance_initial_to_postEntry_zero_le
+    target B A W H etaKick etaInfinity hB hA hW hetaKick sample hfull
+  have hkicked' : trainableEuclideanDistance initial center ≤ kickRadius := by
+    simpa only [initial, center, kickRadius, r] using hkicked
+  have hkickedNonneg : 0 ≤ kickRadius := mul_nonneg hetaKick (Real.sqrt_nonneg _)
+  have hcenterSq : 0 ≤ 2 * (r : ℝ) * (((n : ℝ) + 1) * H) ^ 2 +
+      4 * ((n : ℝ) + 1) * kickRadius ^ 2 := by positivity
+  have hcenterSite : ∀ x : ℝ,
+      (∑ i, hiddenCurve fixed center x i ^ 2) ≤ centerSiteRadius ^ 2 := by
+    intro x
+    have hinitial := fullEntryEvent_sum_sq_decoded_hiddenCoordinate_le
+      B A W H sample hfull x
+    have hinitial' :
+        (∑ i, hiddenCurve fixed initial x i ^ 2) ≤
+          (r : ℝ) * (((n : ℝ) + 1) * H) ^ 2 := by
+      simpa only [hiddenCurve, fixed, initial] using hinitial
+    have hmove := hiddenCurve_trainableBall_increment_sq_le
+      fixed initial center kickRadius x hkickedNonneg hkicked'
+    have hpoint (i : Fin r) :
+        hiddenCurve fixed center x i ^ 2 ≤
+          2 * hiddenCurve fixed initial x i ^ 2 +
+            2 * (hiddenCurve fixed center x i - hiddenCurve fixed initial x i) ^ 2 := by
+      have heq : hiddenCurve fixed center x i = hiddenCurve fixed initial x i +
+          (hiddenCurve fixed center x i - hiddenCurve fixed initial x i) := by ring
+      rw [heq]
+      nlinarith [sq_nonneg (hiddenCurve fixed initial x i -
+        (hiddenCurve fixed center x i - hiddenCurve fixed initial x i))]
+    have hsum :
+        (∑ i, hiddenCurve fixed center x i ^ 2) ≤
+          2 * (∑ i, hiddenCurve fixed initial x i ^ 2) +
+            2 * (∑ i, (hiddenCurve fixed center x i -
+              hiddenCurve fixed initial x i) ^ 2) := by
+      calc
+        _ ≤ ∑ i, (2 * hiddenCurve fixed initial x i ^ 2 +
+            2 * (hiddenCurve fixed center x i - hiddenCurve fixed initial x i) ^ 2) :=
+          Finset.sum_le_sum fun i _ ↦ hpoint i
+        _ = _ := by rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum]
+    calc
+      _ ≤ 2 * ((r : ℝ) * (((n : ℝ) + 1) * H) ^ 2) +
+          2 * (2 * ((n : ℝ) + 1) * kickRadius ^ 2) := by
+        exact hsum.trans (add_le_add
+          (mul_le_mul_of_nonneg_left hinitial' (by norm_num))
+          (mul_le_mul_of_nonneg_left hmove (by norm_num)))
+      _ = centerSiteRadius ^ 2 := by
+        dsimp only [centerSiteRadius]
+        rw [initializedPostEntryCenterHiddenSiteRadius, Real.sq_sqrt hcenterSq]
+        ring
+  have hcenterAmplitude' :
+      (∑ k, (center.outputAmplitude k -
+        initializationOutputAmplitudeVector n r sample k) ^ 2) ≤ centerAmplitudeEnergy := by
+    simpa only [center, r] using hcenterAmplitude
+  have hkickRoot := sqrt_fullEntryGradientNormSqCap_le_pow_four_of_caps
+    target hn B A W hB hBcap hA hAcap hW hWcap hrank htarget
+  have hkickCap : kickRadius ≤ (n : ℝ) ^ 4 := by
+    dsimp [kickRadius]
+    calc
+      _ ≤ 1 * Real.sqrt (fullEntryGradientNormSqCap target n r B A W) :=
+        mul_le_mul_of_nonneg_right hetaKickCap (Real.sqrt_nonneg _)
+      _ ≤ (n : ℝ) ^ 4 := by simpa [r] using hkickRoot
+  have hsiteRadiusCap := initializedPostEntryBallHiddenSiteRadius_le_two_mul_pow_five_of_kickCap
+    hn H kickRadius ballRadius hH0 hHcap hrank hkickedNonneg
+      hkickCap hballRadius hballRadiusCap
+  have hfieldRadius : 0 ≤ initializedPostEntryBallHiddenSiteRadius n r H kickRadius ballRadius :=
+    Real.sqrt_nonneg _
+  have hfield := initializationPostKickCombinedFieldGoodEvent_of_largerRadius
+    hfieldRadius hsiteRadiusCap hevents.1
+  have hmoments := initializationOuterRowFourthConcreteGoodEvent_bounds sample hevents.2
+  have hfirst : 0 ≤ Tfirst + Hfield :=
+    add_nonneg (postKickFirstFieldGaussianGridThreshold_nonneg n D) (by positivity)
+  have hmatrix : 0 ≤ Tmatrix + Hfield :=
+    add_nonneg (postKickMatrixFieldGaussianGridThreshold_nonneg n r D) (by positivity)
+  have hR : 0 ≤ Rrow := by dsimp [Rrow]; exact Nat.cast_nonneg _
+  have hF : 0 ≤ Ffourth := by dsimp [Ffourth]; positivity
+  have hregularity := networkRegularityBounds_on_trainableBall_of_centerCaps
+    sample center ballRadius centerSiteRadius centerAmplitudeEnergy Tfirst Tmatrix Hfield
+    Rrow Ffourth hfield hballRadius (Real.sqrt_nonneg _) hfirst hmatrix hR hF
+    hcenterSite hcenterAmplitude' hmoments.1 hmoments.2
+  simpa [r, fixed, center, Tfirst, Tmatrix, Hfield, Rrow, Ffourth] using hregularity
+
+/-- The scheduled regularity bound in its original coarse-kick form. -/
 theorem initializedPostEntryRegularityBounds_on_trainableBall_of_scheduledEvent
     (target : RealTrigPolynomial) {n d L netN : ℕ} (rankScale D : ℝ)
     (B A W H coreRadius step epsilonNet scoreRadius residualFloor sourceRadius
@@ -1387,47 +1522,35 @@ theorem initializedPostEntryRegularityBounds_on_trainableBall_of_scheduledEvent
                 (etaKick * Real.sqrt (fullEntryGradientNormSqCap target n
                   (logarithmicHiddenRank rankScale n) B A W)) ballRadius))) := by
   let r := logarithmicHiddenRank rankScale n
-  let Tfirst := postKickFirstFieldGaussianGridThreshold n D
-  let Tmatrix := postKickMatrixFieldGaussianGridThreshold n r D
-  let Hfield := 1 / (n : ℝ)
-  let Rrow := (n : ℝ)
-  let Ffourth := 2 * (n : ℝ) / (r : ℝ) ^ 2
-  have hcoreGood : sample ∈ initializationPostKickAnalyticCurveNetGoodEvent
-      n r d L netN B A W H coreRadius step epsilonNet := hcore.1.1
+  let initial := (decodeInitialization sample).2
+  let center :=
+    (initializedPopulationGradientRun target etaKick etaInfinity sample).postEntryTrajectory 0
+  let kickRadius := etaKick * Real.sqrt (fullEntryGradientNormSqCap target n r B A W)
   have hfull : sample ∈ fullEntryEvent n r B A W H :=
-    (mem_initializationPostKickAnalyticCurveNetGoodEvent hcoreGood).1
-  have hevents := initializationPostKickRegularityBallScheduledGoodEvent_elim hgood
-  have hsiteRadius : 0 ≤ initializedPostEntryBallHiddenSiteRadius n r H
-      (etaKick * Real.sqrt (fullEntryGradientNormSqCap target n r B A W)) ballRadius :=
-    Real.sqrt_nonneg _
-  have hkickNonneg : 0 ≤ etaKick * Real.sqrt
-      (fullEntryGradientNormSqCap target n r B A W) :=
-    mul_nonneg hetaKick (Real.sqrt_nonneg _)
-  have hgradientRoot := sqrt_fullEntryGradientNormSqCap_le_pow_four_of_caps
-    target hn B A W hB hBcap hA hAcap hW hWcap hrank htarget
-  have hkickCap : etaKick * Real.sqrt (fullEntryGradientNormSqCap target n r B A W) ≤
-      (n : ℝ) ^ 4 := by
-    calc
-      _ ≤ 1 * Real.sqrt (fullEntryGradientNormSqCap target n r B A W) :=
-        mul_le_mul_of_nonneg_right hetaKickCap (Real.sqrt_nonneg _)
-      _ ≤ (n : ℝ) ^ 4 := by simpa [r] using hgradientRoot
-  have hfieldRadius := initializedPostEntryBallHiddenSiteRadius_le_two_mul_pow_five_of_kickCap
-    hn H (etaKick * Real.sqrt (fullEntryGradientNormSqCap target n r B A W)) ballRadius
-      hH0 hHcap hrank hkickNonneg hkickCap hballRadius hballRadiusCap
-  have hfield := initializationPostKickCombinedFieldGoodEvent_of_largerRadius
-    hsiteRadius hfieldRadius hevents.1
-  have hmoments := initializationOuterRowFourthConcreteGoodEvent_bounds sample hevents.2
-  have hfirst : 0 ≤ Tfirst + Hfield :=
-    add_nonneg (postKickFirstFieldGaussianGridThreshold_nonneg n D) (by positivity)
-  have hmatrix : 0 ≤ Tmatrix + Hfield :=
-    add_nonneg (postKickMatrixFieldGaussianGridThreshold_nonneg n r D) (by positivity)
-  have hR : 0 ≤ Rrow := by dsimp [Rrow]; exact Nat.cast_nonneg _
-  have hF : 0 ≤ Ffourth := by dsimp [Ffourth]; positivity
-  have hregularity := initializedPostEntryRegularityBounds_on_trainableBall_of_fullEntry
-    target B A W H etaKick etaInfinity ballRadius Tfirst Tmatrix Hfield Rrow Ffourth
-    hB hA hW hetaKick hballRadius hfirst hmatrix hR hF sample hfull hfield
-    hmoments.1 hmoments.2
-  simpa [r, Tfirst, Tmatrix, Hfield, Rrow, Ffourth] using hregularity
+    (mem_initializationPostKickAnalyticCurveNetGoodEvent hcore.1.1).1
+  have hkicked := fullEntryEvent_trainableEuclideanDistance_initial_to_postEntry_zero_le
+    target B A W H etaKick etaInfinity hB hA hW hetaKick sample hfull
+  have hkicked' : trainableEuclideanDistance initial center ≤ kickRadius := by
+    simpa only [initial, center, kickRadius, r] using hkicked
+  have hkickedNonneg : 0 ≤ kickRadius := mul_nonneg hetaKick (Real.sqrt_nonneg _)
+  have hinitialAmplitude :
+      (∑ k, (initial.outputAmplitude k -
+        initializationOutputAmplitudeVector n r sample k) ^ 2) ≤ 0 := by
+    simp [initial, initializationOutputAmplitudeVector, decodeInitialization]
+  have hcenterAmplitude :
+      (∑ k, (center.outputAmplitude k -
+        initializationOutputAmplitudeVector n r sample k) ^ 2) ≤ 2 * kickRadius ^ 2 := by
+    have hbound := outputAmplitudeEnergy_trainableBall_le initial center
+      (initializationOutputAmplitudeVector n r sample) kickRadius 0
+      hkickedNonneg hinitialAmplitude hkicked'
+    simpa [mul_zero, add_zero] using hbound
+  have hgeneral :=
+    initializedPostEntryRegularityBounds_on_trainableBall_of_scheduledEvent_of_centerAmplitudeEnergy
+      target rankScale D B A W H coreRadius step epsilonNet scoreRadius residualFloor
+      sourceRadius etaKick etaInfinity ballRadius (2 * kickRadius ^ 2)
+      hB hA hW hH0 hetaKick hballRadius hn hBcap hAcap hWcap hHcap hrank htarget hetaKickCap
+      hballRadiusCap sample hcore hgood (by simpa only [r] using hcenterAmplitude)
+  simpa [r, kickRadius, initializedPostEntryBallAmplitudeEnergy] using hgeneral
 
 /-- The selected manuscript ledger closes all scalar side conditions needed
 to apply the regularity-ball proposition at the first post-entry iterate.
