@@ -8651,3 +8651,23 @@ expansion is greater than `1/4`; since the manuscript expansion grows, the
 endgame must replace that coarse descent-based entry-energy estimate by a
 direct bound for the exact first update rather than attempt to calibrate the
 impossible condition.
+
+### Readable effective-dimension pointwise chain (2026-09-27)
+
+The reusable equal-cell source projection and row-covariance derivative
+contraction are now composed with the literal post-first-kick hidden curve.
+`InitializationPostKickReadableEffectiveDimension.lean` proves the manuscript's
+constant-5 half-ridge effective-dimension estimate from the selected mesh
+width/rank bounds, the row-covariance event, and the sharp uniform
+compactified-chord cap `3 * sqrt r * Λ * ell`. Its proof reuses the diagonal
+chord-to-hidden-derivative identity, converts hidden derivative energy to
+normalized output-feature derivative energy, and applies the finite-source
+cell-average projection bound. The target file passed direct Lean 4.34.0-rc2
+verification and is registered in `MMNNTrain.lean`.
+
+This is a conditional pointwise estimate, not the shell event itself: proving
+the sharp chord cap with the paper's probability charge, fitting the event to
+the strict-reference environment/high-amplitude quantifiers, and closing the
+selected probability ledger remain open, as do moving-feature stopped-ball
+curvature and the unconditional main theorem. Verification used one Lean job
+restricted to two CPUs; no whole-project build was run.

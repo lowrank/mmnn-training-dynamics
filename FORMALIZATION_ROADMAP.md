@@ -18783,3 +18783,23 @@ in `InitializationTargetRidgeStoppedBallRelativeTransport.lean`. This path
 still depends on the unresolved actual score-tail probability and its scalar
 schedule; it does not by itself instantiate the final high-probability
 certificate.
+
+### Readable effective-dimension pointwise chain (2026-09-27)
+
+The effective-dimension estimate now has a paper-facing pointwise composition
+in `InitializationPostKickReadableEffectiveDimension.lean`. Reuse the
+equal-cell finite-rank projection and ridge residual estimate, the actual
+outer-feature derivative formula, and the row-covariance contraction; the
+diagonal of the post-first-kick compactified chord supplies the hidden
+derivative energy. Under the sharp shell input
+`‖chord‖ ≤ 3 * sqrt r * Λ * ell`, and the manuscript mesh conditions
+`2/J ≤ q^(1/3)/(Λ ell)` and `J ≤ 3 Λ ell/q^(1/3)`, the file proves the
+half-ridge bound `d_eff ≤ 5 Λ ell/q^(1/3)`. Its targeted Lean check passed, and
+the module is exposed by the project umbrella.
+
+The sharp chord upper event is still an explicit premise: the available
+full-entry bound has not been shown to give this shell-scale cap with the
+required probability. The event's compatibility with the strict-reference
+high-amplitude quantifiers, selected-ledger integration, and stopped-ball
+curvature are also unresolved. This pointwise theorem therefore does not
+close the paper's effective-dimension event or the main theorem.
