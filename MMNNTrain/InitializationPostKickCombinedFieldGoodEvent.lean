@@ -628,6 +628,19 @@ private theorem postKick_projectedRowEnergy_of_concreteEvent
         nlinarith [mul_nonneg (sq_nonneg s) (sub_nonneg.mpr hfactor)]
   nlinarith [sq_nonneg ((∑ k, q k ^ 2) - (2 * (n : ℝ) / r) * s)]
 
+/-- The regularity-ball event's row-fourth component supplies the aggregate
+projected-row covariance bound used by both response and amplitude transport. -/
+theorem initializationPostKickRegularityBallScheduledGoodEvent_projectedRowEnergy
+    {R D : ℝ} {n : ℕ}
+    {sample : InitializationCoordinate n (logarithmicHiddenRank R n) → ℝ}
+    (hgood : sample ∈ initializationPostKickRegularityBallScheduledGoodEvent R D n)
+    (hr : 0 < logarithmicHiddenRank R n) :
+    ∀ u : Fin (logarithmicHiddenRank R n) → ℝ,
+      (∑ k, (∑ i, u i * (decodeInitialization sample).1.outerWeight k i) ^ 2) ≤
+        (2 * (n : ℝ) / logarithmicHiddenRank R n) * ∑ i, u i ^ 2 := by
+  exact postKick_projectedRowEnergy_of_concreteEvent sample
+    (initializationPostKickRegularityBallScheduledGoodEvent_elim hgood).2 hr
+
 /-- Perturbing the initialized amplitudes by Euclidean size `E` transports
 both whole-ball fields to the post-kick amplitude vector. The response loss
 uses the projected-row consequence of the fourth-moment event; the matrix
@@ -952,6 +965,7 @@ theorem initializationPostKickTA1PointwiseFieldBounds
 #print axioms eventually_initializationPostKickCombinedFieldPolynomialGoodEvent_failure_le
 #print axioms eventually_initializationPostKickRegularityBallScheduledGoodEvent_failure_le
 #print axioms initializationPostKickRegularityBallScheduledGoodEvent_elim
+#print axioms initializationPostKickRegularityBallScheduledGoodEvent_projectedRowEnergy
 
 /-- A unit-direction bound on the signed matrix field extends to every
 direction by quadratic homogeneity. -/

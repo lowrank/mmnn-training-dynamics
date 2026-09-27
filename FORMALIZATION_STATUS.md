@@ -1,5 +1,43 @@
 # Formalization status: verified implementation boundary
 
+### Actual two-block kernel transport (2026-09-26)
+
+`InitializationPostKickNormalizedKernelTransport.lean` now has the reusable
+finite-column synthesis estimate in normalized source `L²`: operator norm is
+bounded by the square-sum of column norms, and synthesis displacement by the
+square-sum of column displacements. The amplitude block is bounded by `√n`;
+its movement now uses the existing projected-row theorem at the manuscript
+scale `dρ = 2√(n/r)ρ`. The regularity event's row-fourth component exposes the
+needed aggregate covariance cap `2n/r`, so this does not add a probability
+charge or rely on the coarser per-row `ℓ¹` chord estimate. For the hidden block,
+each hidden-weight column displacement is bounded by its matching hidden-bias
+column, so the full displacement is reduced to the aggregate hidden-bias
+response energy with factor `√(n+1)`.
+
+The existing trainable-ball hidden-site estimate has also been extracted as
+`hiddenCurve_trainableBall_energy_le_of_centerEnergy` and reused by the
+regularity proof, removing its duplicate square-expansion argument. The
+localized matrix-field transport now derives both the hidden-site interpolation
+path and the hidden-coordinate displacement from a trainable-ball bound, then
+reuses the existing event-to-response-energy theorem. The path-transfer gap is
+closed at this interface; the row covariance scale, directional fourth
+moment, center amplitude, and center-site caps remain explicit inputs. The hidden block's
+absolute norm is now also reduced to the same response field: its `n+1`
+columns cost at most `√(n+1)` times the source-`L²` bias-response norm, and the
+existing first-field ball event supplies a uniform absolute bound throughout
+the ball. The conditional assembly
+`norm_normalizedL2TangentOperator_sub_le_of_firstAndMatrixFieldBallEvents`
+now uses the TeX scale for `d`; the separate calibration
+`R(n+1) ≤ 4n²/r` is immediate for the regularity-event value `R=2n/r` and
+`n≥1`. It concludes `8d + 4u(2L+u)` from the actual first-field,
+matrix-field, and row-fourth bounds, without free synthesis-operator
+hypotheses. What remains is to fit `T,H,Q,F,MΔ` and the center/site caps to
+the manuscript's `L₁,uρ` schedule scales and combine the event charges. Both
+edited Lean owners pass direct Lean 4.34.0-rc2 source checks, and the new
+declarations' printed axiom lists contain only
+`propext`, `Classical.choice`, and `Quot.sound`. This still does not prove the
+unconditional stopped kernel-movement hypothesis or the main theorem.
+
 ### Reuse-first exact-score and Bernstein checkpoint (2026-09-26)
 
 The existing `Paper/ExactKick.lean` owner now assembles a fixed-section tail

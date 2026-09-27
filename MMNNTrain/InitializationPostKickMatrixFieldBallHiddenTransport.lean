@@ -3,6 +3,7 @@ import MMNNTrain.InitializationPostKickAmplitudeSplitMatrixFieldBridge
 import MMNNTrain.Paper.RegularityBall
 import MMNNTrain.PopulationLossCandidateTaylor
 import MMNNTrain.InitializationPostKickNormalizedKernelTransport
+import MMNNTrain.InitializationPostKickSelfBoundAmplitudeTransport
 
 /-!
 # Actual hidden-response transport from the localized matrix-field event
@@ -378,50 +379,51 @@ first-field and matrix-field ball events. The amplitude and hidden synthesis
 bounds are instantiated from their concrete feature columns, rather than
 left as six independent operator hypotheses. -/
 theorem norm_normalizedL2TangentOperator_sub_le_of_firstAndMatrixFieldBallEvents
-    {n r : ℕ} (hn : 0 < n) (sample : InitializationCoordinate n r → ℝ)
+    {n r : ℕ} (hn : 0 < n) (hr : 0 < r)
+    (sample : InitializationCoordinate n r → ℝ)
     (center parameters : TrainableParameters n r)
-    {centerEnergy ballRadius siteRadius T H R Rrow F MΔ Q : ℝ}
+    {centerEnergy ballRadius siteRadius Tfirst Tmatrix H R F MΔ Q : ℝ}
     (hballRadius : 0 ≤ ballRadius)
     (hcenter : ∀ x : ℝ,
       (∑ i, hiddenCurve (decodeInitialization sample).1 center x i ^ 2) ≤ centerEnergy)
-    (hfirst : sample ∉ initializationPostKickFirstFieldBallBadEvent n r siteRadius T H)
+    (hfirst : sample ∉ initializationPostKickFirstFieldBallBadEvent
+      n r siteRadius Tfirst H)
     (hmatrix : sample ∉ initializationPostKickMatrixFieldBallBadEvent n r
-      (Real.sqrt (2 * centerEnergy + 4 * ((n : ℝ) + 1) * ballRadius ^ 2)) T H)
+      (Real.sqrt (2 * centerEnergy + 4 * ((n : ℝ) + 1) * ballRadius ^ 2)) Tmatrix H)
     (hball : trainableEuclideanDistance center parameters ≤ ballRadius)
-    (hC : 0 ≤ T + H) (hR : 0 ≤ R)
+    (hC : 0 ≤ Tfirst + H) (hR : 0 ≤ R)
     (hrow : ∀ u : Fin r → ℝ,
       (∑ k, (∑ i, u i * (decodeInitialization sample).1.outerWeight k i) ^ 2) ≤
         R * ∑ i, u i ^ 2)
-    (hrowSquare : ∀ k : Fin n,
-      ∑ i, (decodeInitialization sample).1.outerWeight k i ^ 2 ≤ Rrow)
+    (hrowCalibration : R * ((n : ℝ) + 1) ≤ 4 * (n : ℝ) ^ 2 / (r : ℝ))
     (hsite : ∀ p, trainableEuclideanDistance center p ≤ ballRadius →
       ∀ x ∈ Set.Icc (-1 : ℝ) 1,
         (∑ i, hiddenCurve (decodeInitialization sample).1 p x i ^ 2) ≤ siteRadius ^ 2)
     (hamplitudeQ : ∀ p, trainableEuclideanDistance center p ≤ ballRadius →
       (∑ k, (p.outputAmplitude k -
         initializationOutputAmplitudeVector n r sample k) ^ 2) ≤ Q)
-    (hM : 0 ≤ T + H + MΔ) (hMΔ : 0 ≤ MΔ)
+    (hM : 0 ≤ Tmatrix + H + MΔ) (hMΔ : 0 ≤ MΔ)
     (hfourth : ∀ u : Fin r → ℝ,
       (∑ k, (∑ i, u i * (decodeInitialization sample).1.outerWeight k i) ^ 4) ≤
         F * (∑ i, u i ^ 2) ^ 2)
     (hamplitude : F * (∑ k,
       (center.outputAmplitude k - initializationOutputAmplitudeVector n r sample k) ^ 2) ≤
         MΔ ^ 2) :
-    let d := Real.sqrt Rrow * Real.sqrt (r : ℝ) * ((n : ℝ) + 1) * ballRadius
-    let L := Real.sqrt (2 * ((T + H) ^ 2 + R * Q))
+    let d := 2 * Real.sqrt ((n : ℝ) / (r : ℝ)) * ballRadius
+    let L := Real.sqrt (2 * ((Tfirst + H) ^ 2 + R * Q))
     let u := Real.sqrt R * Real.sqrt (∑ k,
       (parameters.outputAmplitude k - center.outputAmplitude k) ^ 2) +
-      (T + H + MΔ) * Real.sqrt (2 * ((n : ℝ) + 1) * ballRadius ^ 2)
+      (Tmatrix + H + MΔ) * Real.sqrt (2 * ((n : ℝ) + 1) * ballRadius ^ 2)
     ‖normalizedL2TangentOperator (decodeInitialization sample).1 parameters -
       normalizedL2TangentOperator (decodeInitialization sample).1 center‖ ≤
         8 * d + 4 * u * (2 * L + u) := by
   dsimp only
   let s := Real.sqrt (n : ℝ)
-  let d := Real.sqrt Rrow * Real.sqrt (r : ℝ) * ((n : ℝ) + 1) * ballRadius
-  let L := Real.sqrt (2 * ((T + H) ^ 2 + R * Q))
+  let d := 2 * Real.sqrt ((n : ℝ) / (r : ℝ)) * ballRadius
+  let L := Real.sqrt (2 * ((Tfirst + H) ^ 2 + R * Q))
   let u := Real.sqrt R * Real.sqrt (∑ k,
     (parameters.outputAmplitude k - center.outputAmplitude k) ^ 2) +
-    (T + H + MΔ) * Real.sqrt (2 * ((n : ℝ) + 1) * ballRadius ^ 2)
+    (Tmatrix + H + MΔ) * Real.sqrt (2 * ((n : ℝ) + 1) * ballRadius ^ 2)
   have hnReal : 0 < (n : ℝ) := by exact_mod_cast hn
   have hnOne : (1 : ℝ) ≤ (n : ℝ) := by
     exact_mod_cast (Nat.one_le_iff_ne_zero.mpr (Nat.ne_of_gt hn))
@@ -456,18 +458,63 @@ theorem norm_normalizedL2TangentOperator_sub_le_of_firstAndMatrixFieldBallEvents
       (decodeInitialization sample).1 center
     dsimp [s]
     nlinarith [h, Real.sqrt_nonneg (n : ℝ)]
+  have hAmpGood : sample ∉
+      initializationOuterWeightUniformProjectedEnergySelfBoundBadEvent n r (R / 4) := by
+    intro hbad
+    rcases hbad with ⟨w, hw, hlarge⟩
+    have hprojected : initializationOuterWeightProjectedEnergy n r w sample ≤ R := by
+      have h := hrow w
+      simpa [initializationOuterWeightProjectedEnergy, decodeInitialization, hw] using h
+    have hlarge' : R < initializationOuterWeightProjectedEnergy n r w sample := by
+      calc
+        R = 4 * (R / 4) := by ring
+        _ < initializationOuterWeightProjectedEnergy n r w sample := hlarge
+    exact (not_lt_of_ge hprojected) hlarge'
+  have hAmpCalibration : 4 * (R / 4) * ((n : ℝ) + 1) ≤
+      4 * (n : ℝ) ^ 2 / (r : ℝ) := by
+    calc
+      4 * (R / 4) * ((n : ℝ) + 1) = R * ((n : ℝ) + 1) := by ring
+      _ ≤ 4 * (n : ℝ) ^ 2 / (r : ℝ) := hrowCalibration
+  have hAmplitudeScale (p : TrainableParameters n r) :
+      tangentAmplitudeBlockSynthesis (decodeInitialization sample).1 p =
+        Real.sqrt (n : ℝ) • normalizedOutputFeatureEuclideanSynthesis
+          (decodeInitialization sample).1 p := by
+    apply ContinuousLinearMap.ext
+    intro ξ
+    change (∑ k, (EuclideanSpace.equiv (Fin n) ℝ ξ) k •
+        tangentCoordinateFeatureL2 (decodeInitialization sample).1 p (.outputAmplitude k)) =
+      Real.sqrt (n : ℝ) • normalizedOutputFeatureEuclideanSynthesis
+        (decodeInitialization sample).1 p ξ
+    rw [normalizedOutputFeatureEuclideanSynthesis_apply, smul_smul,
+      mul_inv_cancel₀ (ne_of_gt (Real.sqrt_pos.2 hnReal)), one_smul,
+      outerFeatureSynthesis]
+    apply Finset.sum_congr rfl
+    intro k _
+    rw [outerFeatureL2_eq_tangentCoordinateFeatureL2_outputAmplitude]
+  have hnormalizedAmplitude :=
+    initialization_norm_sub_normalizedOutputFeatureEuclideanSynthesis_le_of_selfBound
+      (Nat.ne_of_gt hn) hr sample (R / 4) ballRadius hAmpGood hAmpCalibration
+      center parameters hball
   have hAdiff :
       ‖tangentAmplitudeBlockSynthesis (decodeInitialization sample).1 parameters -
         tangentAmplitudeBlockSynthesis (decodeInitialization sample).1 center‖ ≤ 2 * s * d := by
-    have h := norm_tangentAmplitudeBlockSynthesis_sub_le_of_trainableBall
-      (decodeInitialization sample).1 center parameters hrowSquare hballRadius hball
-    have hscale : Real.sqrt (n : ℝ) ≤ 2 * s := by
-      dsimp [s]
-      nlinarith [Real.sqrt_nonneg (n : ℝ)]
-    have h' := mul_le_mul_of_nonneg_right hscale hd
-    simpa only [s, d] using le_trans h h'
+    rw [hAmplitudeScale parameters, hAmplitudeScale center, ← smul_sub, norm_smul,
+      Real.norm_eq_abs, abs_of_nonneg hsNonneg]
+    calc
+      Real.sqrt (n : ℝ) *
+          ‖normalizedOutputFeatureEuclideanSynthesis (decodeInitialization sample).1 parameters -
+            normalizedOutputFeatureEuclideanSynthesis (decodeInitialization sample).1 center‖ ≤
+        Real.sqrt (n : ℝ) * (2 * Real.sqrt ((n : ℝ) / (r : ℝ)) * ballRadius) :=
+          mul_le_mul_of_nonneg_left hnormalizedAmplitude (Real.sqrt_nonneg _)
+      _ ≤ 2 * Real.sqrt (n : ℝ) *
+          (2 * Real.sqrt ((n : ℝ) / (r : ℝ)) * ballRadius) := by
+            have hnonneg : 0 ≤ 2 * Real.sqrt ((n : ℝ) / (r : ℝ)) * ballRadius := by
+              positivity
+            have hsroot : 0 ≤ Real.sqrt (n : ℝ) := Real.sqrt_nonneg _
+            nlinarith
+      _ = 2 * s * d := by dsimp [s, d]
   have hHbase := hiddenBlockSynthesis_norm_le_on_trainableBall_of_firstFieldEvent
-    sample center ballRadius siteRadius T H R Q hfirst hC hR hrow hsite hamplitudeQ
+    sample center ballRadius siteRadius Tfirst H R Q hfirst hC hR hrow hsite hamplitudeQ
   have hHpoint := hHbase parameters hball
   have hH : ‖tangentHiddenBlockSynthesis (decodeInitialization sample).1 parameters‖ ≤
       2 * s * (L + u) := by
@@ -479,7 +526,7 @@ theorem norm_normalizedL2TangentOperator_sub_le_of_firstAndMatrixFieldBallEvents
         have hs2 : 0 ≤ 2 * s := by positivity
         nlinarith [mul_nonneg hs2 hu]
   have hH₁base := hiddenBlockSynthesis_norm_le_on_trainableBall_of_firstFieldEvent
-    sample center ballRadius siteRadius T H R Q hfirst hC hR hrow hsite hamplitudeQ
+    sample center ballRadius siteRadius Tfirst H R Q hfirst hC hR hrow hsite hamplitudeQ
   have hH₁point := hH₁base center hcenterBall
   have hH₁ : ‖tangentHiddenBlockSynthesis (decodeInitialization sample).1 center‖ ≤
       2 * s * L := by
