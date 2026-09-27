@@ -1,4 +1,5 @@
 import MMNNTrain.ConditionalPhaseProduct
+import MMNNTrain.InitializationPostKickPopulationGaussianFixedCurveKernelInterpolation
 import MMNNTrain.InitializationOuterFeatureRowAffineGaussianCovariance
 import MMNNTrain.InitializationOuterWeightRowParametricGaussianPhase
 
@@ -16,6 +17,134 @@ namespace MMNNTrain
 open MeasureTheory ProbabilityTheory
 
 noncomputable section
+
+/-- One empirical weighted old--new cosine--sine coordinate row. -/
+def postKickMixedCurveWeightedCosSinCoordinateRow {r : ℕ}
+    (a b : Fin r → ℝ) (p : ℝ × (Fin r → ℝ)) (j : Fin r) : ℝ :=
+  p.2 j * Real.cos (p.1 + ∑ i, p.2 i * a i) *
+    Real.sin (p.1 + ∑ i, p.2 i * b i)
+
+/-- The empirical weighted old--new cosine--sine coordinate kernel. -/
+def postKickMixedCurveEmpiricalWeightedCosSinCoordinateKernel {n r : ℕ}
+    (a b : Fin r → ℝ) (rows : Fin n → ℝ × (Fin r → ℝ)) (j : Fin r) : ℝ :=
+  (n : ℝ)⁻¹ * ∑ k,
+    postKickMixedCurveWeightedCosSinCoordinateRow a b (rows k) j
+
+private theorem abs_weighted_vector_sum_sub_le
+    {r : ℕ} (w A B : Fin r → ℝ) {R D : ℝ}
+    (hD : 0 ≤ D) (hw : ∑ i, |w i| ≤ R)
+    (hAB : ∀ i, |A i - B i| ≤ D) :
+    |∑ i, w i * A i - ∑ i, w i * B i| ≤ R * D := by
+  rw [← Finset.sum_sub_distrib]
+  calc
+    |∑ i, (w i * A i - w i * B i)| =
+        |∑ i, w i * (A i - B i)| := by
+          congr 2
+          funext i
+          ring
+    _ ≤ ∑ i, |w i * (A i - B i)| := Finset.abs_sum_le_sum_abs _ _
+    _ = ∑ i, |w i| * |A i - B i| := by simp only [abs_mul]
+    _ ≤ ∑ i, |w i| * D := by
+      gcongr with i
+      exact hAB i
+    _ = (∑ i, |w i|) * D := by rw [Finset.sum_mul]
+    _ ≤ R * D := mul_le_mul_of_nonneg_right hw hD
+
+private theorem abs_postKickMixedCurveWeightedCosSinCoordinateRow_sub_le
+    {r : ℕ} (a b a' b' : Fin r → ℝ) (p : ℝ × (Fin r → ℝ)) (j : Fin r)
+    {R Da Db : ℝ} (hDa : 0 ≤ Da) (hDb : 0 ≤ Db)
+    (hrow : ∑ i, |p.2 i| ≤ R)
+    (ha : ∀ i, |a i - a' i| ≤ Da)
+    (hb : ∀ i, |b i - b' i| ≤ Db) :
+    |postKickMixedCurveWeightedCosSinCoordinateRow a b p j -
+        postKickMixedCurveWeightedCosSinCoordinateRow a' b' p j| ≤
+      R ^ 2 * (Da + Db) := by
+  let ca := Real.cos (p.1 + ∑ i, p.2 i * a i)
+  let sa := Real.sin (p.1 + ∑ i, p.2 i * b i)
+  let ca' := Real.cos (p.1 + ∑ i, p.2 i * a' i)
+  let sa' := Real.sin (p.1 + ∑ i, p.2 i * b' i)
+  have hR : 0 ≤ R :=
+    (Finset.sum_nonneg fun _ _ ↦ abs_nonneg _).trans hrow
+  have hphaseA :
+      |(p.1 + ∑ i, p.2 i * a i) - (p.1 + ∑ i, p.2 i * a' i)| ≤ R * Da := by
+    calc
+      _ = |∑ i, p.2 i * a i - ∑ i, p.2 i * a' i| := by congr 1 <;> ring
+      _ ≤ R * Da := abs_weighted_vector_sum_sub_le p.2 a a' hDa hrow ha
+  have hphaseB :
+      |(p.1 + ∑ i, p.2 i * b i) - (p.1 + ∑ i, p.2 i * b' i)| ≤ R * Db := by
+    calc
+      _ = |∑ i, p.2 i * b i - ∑ i, p.2 i * b' i| := by congr 1 <;> ring
+      _ ≤ R * Db := abs_weighted_vector_sum_sub_le p.2 b b' hDb hrow hb
+  have hca : |ca - ca'| ≤ R * Da := by
+    dsimp only [ca, ca']
+    exact (Real.abs_cos_sub_cos_le _ _).trans hphaseA
+  have hsa : |sa - sa'| ≤ R * Db := by
+    dsimp only [sa, sa']
+    exact (Real.abs_sin_sub_sin_le _ _).trans hphaseB
+  have hprod : |ca * sa - ca' * sa'| ≤ R * (Da + Db) := by
+    calc
+      |ca * sa - ca' * sa'| =
+          |(ca - ca') * sa + ca' * (sa - sa')| := by ring_nf
+      _ ≤ |ca - ca'| * |sa| + |ca'| * |sa - sa'| := by
+        simpa only [abs_mul] using abs_add_le ((ca - ca') * sa) (ca' * (sa - sa'))
+      _ ≤ (R * Da) * 1 + 1 * (R * Db) := by
+        apply add_le_add
+        · calc
+            |ca - ca'| * |sa| ≤ (R * Da) * |sa| :=
+              mul_le_mul_of_nonneg_right hca (abs_nonneg _)
+            _ ≤ (R * Da) * 1 := by gcongr; exact Real.abs_sin_le_one _
+        · calc
+            |ca'| * |sa - sa'| ≤ 1 * |sa - sa'| :=
+              mul_le_mul_of_nonneg_right (Real.abs_cos_le_one _) (abs_nonneg _)
+            _ ≤ 1 * (R * Db) := by gcongr
+      _ = R * (Da + Db) := by ring
+  have hcoefficient : |p.2 j| ≤ R := by
+    calc
+      |p.2 j| ≤ ∑ i, |p.2 i| :=
+        Finset.single_le_sum (s := Finset.univ)
+          (fun i _ ↦ abs_nonneg (p.2 i)) (Finset.mem_univ j)
+      _ ≤ R := hrow
+  unfold postKickMixedCurveWeightedCosSinCoordinateRow
+  change |p.2 j * ca * sa - p.2 j * ca' * sa'| ≤ _
+  rw [show p.2 j * ca * sa - p.2 j * ca' * sa' =
+      p.2 j * (ca * sa - ca' * sa') by ring, abs_mul]
+  calc
+    |p.2 j| * |ca * sa - ca' * sa'| ≤ R * (R * (Da + Db)) :=
+      mul_le_mul hcoefficient hprod (abs_nonneg _) (by positivity)
+    _ = R ^ 2 * (Da + Db) := by ring
+
+/-- On the row `ℓ¹` event, the weighted coordinate empirical kernel is
+Lipschitz in its two deterministic hidden vectors. -/
+theorem abs_postKickMixedCurveEmpiricalWeightedCosSinCoordinateKernel_sub_le
+    {n r : ℕ} (hn : n ≠ 0) (a b a' b' : Fin r → ℝ)
+    (rows : Fin n → ℝ × (Fin r → ℝ)) (j : Fin r) {R Da Db : ℝ}
+    (hrows : postKickFixedCurveRowL1Bound rows R)
+    (hDa : 0 ≤ Da) (hDb : 0 ≤ Db)
+    (ha : ∀ i, |a i - a' i| ≤ Da)
+    (hb : ∀ i, |b i - b' i| ≤ Db) :
+    |postKickMixedCurveEmpiricalWeightedCosSinCoordinateKernel a b rows j -
+        postKickMixedCurveEmpiricalWeightedCosSinCoordinateKernel a' b' rows j| ≤
+      R ^ 2 * (Da + Db) := by
+  have hnpos : 0 < (n : ℝ) := Nat.cast_pos.mpr (Nat.pos_of_ne_zero hn)
+  unfold postKickMixedCurveEmpiricalWeightedCosSinCoordinateKernel
+  rw [← mul_sub, ← Finset.sum_sub_distrib, abs_mul,
+    abs_of_pos (inv_pos.mpr hnpos)]
+  calc
+    (n : ℝ)⁻¹ *
+        |∑ k, (postKickMixedCurveWeightedCosSinCoordinateRow a b (rows k) j -
+          postKickMixedCurveWeightedCosSinCoordinateRow a' b' (rows k) j)| ≤
+      (n : ℝ)⁻¹ * ∑ k,
+        |postKickMixedCurveWeightedCosSinCoordinateRow a b (rows k) j -
+          postKickMixedCurveWeightedCosSinCoordinateRow a' b' (rows k) j| := by
+        gcongr
+        exact Finset.abs_sum_le_sum_abs _ _
+    _ ≤ (n : ℝ)⁻¹ * ∑ _k : Fin n, R ^ 2 * (Da + Db) := by
+      gcongr with k
+      exact abs_postKickMixedCurveWeightedCosSinCoordinateRow_sub_le
+        a b a' b' (rows k) j hDa hDb (hrows k) ha hb
+    _ = R ^ 2 * (Da + Db) := by
+      simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+      field_simp
 
 /-- The first weighted old--new population kernel in Step 1 of
 `lem: deterministic tube renewal`. -/
