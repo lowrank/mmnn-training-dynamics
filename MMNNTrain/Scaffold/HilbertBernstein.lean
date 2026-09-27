@@ -757,6 +757,54 @@ private lemma exp_remainder_eq_tsum {z : ℝ} :
   dsimp [f] at hexp
   linarith
 
+/-- An exponential-norm moment bound supplies every polynomial norm moment.
+This is convenient for Gaussian rows, where the squared-radius Laplace transform
+is usually shorter than differentiating its MGF repeatedly. -/
+theorem integrable_norm_pow_and_integral_le_of_exp_norm
+    {Ω E : Type*} [MeasurableSpace Ω] [NormedAddCommGroup E]
+    (μ : Measure Ω) (X : Ω → E) (p : ℕ) {t K : ℝ}
+    (ht : 0 < t) (hX : AEStronglyMeasurable X μ)
+    (hExp : Integrable (fun ω ↦ Real.exp (t * ‖X ω‖)) μ)
+    (hExpBound : ∫ ω, Real.exp (t * ‖X ω‖) ∂μ ≤ K) :
+    Integrable (fun ω ↦ ‖X ω‖ ^ p) μ ∧
+      ∫ ω, ‖X ω‖ ^ p ∂μ ≤ (p.factorial : ℝ) * (t⁻¹) ^ p * K := by
+  let C : ℝ := (p.factorial : ℝ) * (t⁻¹) ^ p
+  have hC : 0 ≤ C := by positivity
+  have hpoint (ω : Ω) : ‖X ω‖ ^ p ≤ C * Real.exp (t * ‖X ω‖) := by
+    have hx : 0 ≤ t * ‖X ω‖ := mul_nonneg ht.le (norm_nonneg _)
+    have hTaylor := Real.pow_div_factorial_le_exp (t * ‖X ω‖) hx p
+    have hFactorial : 0 < (p.factorial : ℝ) := by exact_mod_cast Nat.factorial_pos p
+    have hScaled : (t * ‖X ω‖) ^ p ≤ (p.factorial : ℝ) *
+        Real.exp (t * ‖X ω‖) := by
+      simpa only [mul_comm] using (div_le_iff₀ hFactorial).mp hTaylor
+    have hInv : (t⁻¹) ^ p * t ^ p = 1 := by
+      rw [← mul_pow]
+      simp [ne_of_gt ht]
+    calc
+      ‖X ω‖ ^ p = (t⁻¹) ^ p * (t * ‖X ω‖) ^ p := by
+        rw [mul_pow]
+        calc
+          ‖X ω‖ ^ p = ((t⁻¹) ^ p * t ^ p) * ‖X ω‖ ^ p := by rw [hInv, one_mul]
+          _ = (t⁻¹) ^ p * (t ^ p * ‖X ω‖ ^ p) := by ring
+      _ ≤ (t⁻¹) ^ p * ((p.factorial : ℝ) * Real.exp (t * ‖X ω‖)) :=
+        mul_le_mul_of_nonneg_left hScaled (pow_nonneg (inv_nonneg.mpr ht.le) p)
+      _ = C * Real.exp (t * ‖X ω‖) := by dsimp [C]; ring
+  have hPowerMeas : AEStronglyMeasurable (fun ω ↦ ‖X ω‖ ^ p) μ :=
+    (hX.norm.aemeasurable.pow_const p).aestronglyMeasurable
+  have hPower : Integrable (fun ω ↦ ‖X ω‖ ^ p) μ := by
+    apply Integrable.mono' (hExp.const_mul C) hPowerMeas
+    filter_upwards with ω
+    rw [Real.norm_eq_abs, abs_of_nonneg (pow_nonneg (norm_nonneg _) p)]
+    exact hpoint ω
+  constructor
+  · exact hPower
+  · calc
+      ∫ ω, ‖X ω‖ ^ p ∂μ ≤ ∫ ω, C * Real.exp (t * ‖X ω‖) ∂μ :=
+        integral_mono hPower (hExp.const_mul C) hpoint
+      _ = C * ∫ ω, Real.exp (t * ‖X ω‖) ∂μ := integral_const_mul C _
+      _ ≤ C * K := mul_le_mul_of_nonneg_left hExpBound hC
+      _ = (p.factorial : ℝ) * (t⁻¹) ^ p * K := by simp [C, mul_assoc]
+
 /-- Integrating the scalar exponential remainder term-by-term converts the
 all-orders Hilbert-norm moment hypothesis into the geometric Bernstein factor.
 The integrability assumptions are explicit so this lemma can be reused for
