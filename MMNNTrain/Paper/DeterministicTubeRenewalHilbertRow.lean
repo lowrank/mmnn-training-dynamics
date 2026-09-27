@@ -1187,6 +1187,75 @@ theorem integrable_and_integral_coshNormSum_deterministicTubeRenewalRowPair_init
       congr 1
       ring
 
+/-- Fixed-curve Bernstein tail for the actual initialized outer-row array.
+This is the one-net-point probability estimate used in Step 2 of
+`lem: deterministic tube renewal`. -/
+theorem measureReal_norm_ge_le_deterministicTubeRenewalRowPair
+    {n r : ℕ} (hn : n ≠ 0) (hr : r ≠ 0) (Theta Psi : ℝ → Fin r → ℝ)
+    (hTheta : Continuous Theta) (hPsi : Continuous Psi)
+    (hsep : ∀ xy : deterministicTubeRenewalSourceSquare,
+      0 < ∑ i, (Theta xy.1.1 i - Psi xy.2.1 i) ^ 2)
+    (x : ℝ) (hx : 0 < x) :
+    let ν : Measure (Fin n → ℝ × (Fin r → ℝ)) :=
+      (initializationProbabilitySpace n r :
+        Measure (InitializationCoordinate n r → ℝ)).map
+          (initializationOuterFeatureMatrix n r)
+    let Y : Fin n → (ℝ × (Fin r → ℝ)) → deterministicTubeRenewalHilbertSchmidtSpace r :=
+      fun k p ↦ deterministicTubeRenewalThreeBlockRowL2PairCentered
+        Theta Psi hTheta hPsi p
+    let S : (Fin n → ℝ × (Fin r → ℝ)) → deterministicTubeRenewalHilbertSchmidtSpace r :=
+      fun rows ↦ ∑ k, Y k (rows k)
+    ν.real {rows | hilbertBernsteinRadius
+      ((n : ℝ) * (128 * (2 * Real.exp (7 / 4)))) 8 x ≤ ‖S rows‖} ≤
+      2 * Real.exp (-x) := by
+  dsimp
+  let ν : Measure (Fin n → ℝ × (Fin r → ℝ)) :=
+    (initializationProbabilitySpace n r :
+      Measure (InitializationCoordinate n r → ℝ)).map
+        (initializationOuterFeatureMatrix n r)
+  let Y : Fin n → (ℝ × (Fin r → ℝ)) → deterministicTubeRenewalHilbertSchmidtSpace r :=
+    fun k p ↦ deterministicTubeRenewalThreeBlockRowL2PairCentered
+      Theta Psi hTheta hPsi p
+  let S : (Fin n → ℝ × (Fin r → ℝ)) → deterministicTubeRenewalHilbertSchmidtSpace r :=
+    fun rows ↦ ∑ k, Y k (rows k)
+  let sigmaSquared : ℝ := (n : ℝ) * (128 * (2 * Real.exp (7 / 4)))
+  let u : ℝ := hilbertBernsteinRadius sigmaSquared 8 x
+  let t : ℝ := hilbertBernsteinTilt sigmaSquared 8 x
+  have hν : IsProbabilityMeasure ν := by
+    dsimp [ν]
+    exact Measure.isProbabilityMeasure_map
+      (measurable_initializationOuterFeatureMatrix n r).aemeasurable
+  have hsigma : 0 < sigmaSquared := by
+    dsimp [sigmaSquared]
+    exact mul_pos (Nat.cast_pos.mpr (Nat.pos_of_ne_zero hn)) (by positivity)
+  have hu : 0 < u := by
+    dsimp [u, hilbertBernsteinRadius]
+    positivity
+  have hden : 0 < sigmaSquared + 8 * u := by positivity
+  have ht : 0 < t := by
+    dsimp [t, hilbertBernsteinTilt]
+    exact div_pos hu hden
+  have htL : t * 8 < 1 := by
+    have hteq : t = u / (sigmaSquared + 8 * u) := by rfl
+    rw [hteq, div_mul_eq_mul_div]
+    apply (div_lt_one hden).2
+    linarith [hsigma]
+  have hrow :=
+    integrable_and_integral_coshNormSum_deterministicTubeRenewalRowPair_initialization_bound
+      (n := n) hr Theta Psi ht.le htL hTheta hPsi hsep
+  have hCosh : Integrable (fun rows ↦ Real.cosh (t * ‖S rows‖)) ν := by
+    change Integrable (hilbertBernsteinCoshNormSum t Y) ν
+    exact hrow.1
+  have hMgf :
+      ∫ rows, Real.cosh (t * ‖S rows‖) ∂ν ≤
+        Real.exp (sigmaSquared * t ^ 2 / (2 * (1 - t * 8))) := by
+    change (∫ rows, hilbertBernsteinCoshNormSum t Y rows ∂ν) ≤
+      Real.exp (sigmaSquared * t ^ 2 / (2 * (1 - t * 8)))
+    simpa [sigmaSquared, mul_assoc] using hrow.2
+  simpa [S, Y, sigmaSquared] using
+    measureReal_norm_ge_le_of_cosh_mgf_bernstein ν S hsigma (by norm_num) hx
+      hCosh hMgf
+
 end
 
 end MMNNTrain

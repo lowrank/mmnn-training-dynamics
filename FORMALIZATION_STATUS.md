@@ -11,7 +11,9 @@ constant is `128 * (2 * exp (7/4))`, with linear scale `8`; the product factor
 is formally simplified to `exp (n * sigmaSquared * t^2 / (2 * (1 - 8*t)))`.
 Both changed Lean sources pass direct Lean 4.34.0-rc2 checks
 with at most two threads. No project-wide build was run. The optimized
-Bernstein-tail specialization, finite-net union bound at the paper schedule,
+Chernoff specialization now gives the fixed-curve tail `2 * exp (-x)` at the
+radius `sqrt (2 * n * sigmaSquared * x) + 16*x`, with `sigmaSquared =
+128 * (2 * exp (7/4))`. The finite-net union bound at the paper schedule,
 empirical tube-Lipschitz event, and adaptive substitution remain open.
 
 ### Hilbert-valued renewal concentration scaffold (2026-09-27)
