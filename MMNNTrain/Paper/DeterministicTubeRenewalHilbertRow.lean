@@ -1,8 +1,11 @@
 import MMNNTrain.Paper.DeterministicTubeRenewal
+import MMNNTrain.InitializationOuterRowEnergyMomentBounds
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.MeasureTheory.Function.LpSpace.ContinuousFunctions
 import Mathlib.MeasureTheory.Function.LpSpace.Basic
 import Mathlib.Topology.CompactOpen
+import Mathlib.Topology.ContinuousMap.SecondCountableSpace
+import Mathlib.Topology.ContinuousMap.Compact
 import Mathlib.Topology.Order.ProjIcc
 import Mathlib.Tactic
 
@@ -176,8 +179,17 @@ theorem continuous_deterministicTubeRenewalThreeBlockRowValue
 
 private theorem sourceIcc_le : (-1 : ℝ) ≤ 1 := by norm_num
 
-private abbrev deterministicTubeRenewalSourceSquare :=
+/-- The compact square of normalized source coordinates. -/
+abbrev deterministicTubeRenewalSourceSquare :=
   Set.Icc (-1 : ℝ) 1 × Set.Icc (-1 : ℝ) 1
+
+private instance {r : ℕ} :
+    MeasurableSpace (C(deterministicTubeRenewalSourceSquare,
+      deterministicTubeRenewalFiber r)) := borel _
+
+private instance {r : ℕ} :
+    BorelSpace (C(deterministicTubeRenewalSourceSquare,
+      deterministicTubeRenewalFiber r)) := ⟨rfl⟩
 
 private def deterministicTubeRenewalSourceSquareValue :
     C(deterministicTubeRenewalSourceSquare, ℝ × ℝ) where
@@ -194,7 +206,7 @@ private def deterministicTubeRenewalSourceSquareClamp :
 
 set_option maxHeartbeats 800000 in
 /-- Restrict one complete three-block row to the compact source square. -/
-private def deterministicTubeRenewalThreeBlockRowSourceMap {r : ℕ}
+def deterministicTubeRenewalThreeBlockRowSourceMap {r : ℕ}
     (Theta Psi : ℝ → Fin r → ℝ) (p : ℝ × (Fin r → ℝ))
     (hTheta : Continuous Theta) (hPsi : Continuous Psi) :
   C(deterministicTubeRenewalSourceSquare, deterministicTubeRenewalFiber r) where
@@ -260,7 +272,9 @@ private noncomputable def deterministicTubeRenewalSourceSquareExtensionCLM
         deterministicTubeRenewalSourceSquare
         (deterministicTubeRenewalFiber r) ℝ).toContinuousLinearEquiv.toContinuousLinearMap
 
-private noncomputable def deterministicTubeRenewalSourceSquareToL2CLM
+/-- The compact-source row's canonical continuous inclusion into normalized
+source-pair `L²`. -/
+noncomputable def deterministicTubeRenewalSourceSquareToL2CLM
     {r : ℕ} :
     C(deterministicTubeRenewalSourceSquare, deterministicTubeRenewalFiber r) →L[ℝ]
       deterministicTubeRenewalHilbertSchmidtSpace r :=
@@ -386,6 +400,301 @@ theorem measurable_initializationOuterFeatureRowPair_deterministicTubeRenewalThr
   exact (measurable_pi_apply _).prodMk
     (measurable_pi_lambda _ fun i ↦ measurable_pi_apply _)
 
+/-- The compact-source row is Bochner integrable under the actual initialized
+law. Its norm is dominated by a constant plus the already-integrable outer-row
+energy. -/
+theorem integrable_initializationOuterFeatureRowPair_deterministicTubeRenewalThreeBlockRowSourceMap
+    {n r : ℕ} (hr : r ≠ 0) (k : Fin n) (Theta Psi : ℝ → Fin r → ℝ)
+    (hTheta : Continuous Theta) (hPsi : Continuous Psi) :
+    Integrable
+      (fun z : InitializationCoordinate n r → ℝ ↦
+        deterministicTubeRenewalThreeBlockRowSourceMap Theta Psi
+          (initializationOuterFeatureRowPair n r k z) hTheta hPsi)
+      (initializationProbabilitySpace n r) := by
+  let μ : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
+  let energy : (InitializationCoordinate n r → ℝ) → ℝ :=
+    fun z ↦ ∑ i : Fin r, z (.outerWeight k i) ^ 2
+  have henergy : Integrable energy μ := by
+    simpa [energy, μ] using
+      initializationOuterWeightRowEnergy_integrable_pow n r hr k 1
+  have hp : Measurable (fun z : InitializationCoordinate n r → ℝ ↦
+      initializationOuterFeatureRowPair n r k z) := by
+    exact (measurable_pi_apply _).prodMk
+      (measurable_pi_lambda _ fun i ↦ measurable_pi_apply _)
+  let row : (InitializationCoordinate n r → ℝ) →
+      C(deterministicTubeRenewalSourceSquare, deterministicTubeRenewalFiber r) :=
+    fun z ↦ deterministicTubeRenewalThreeBlockRowSourceMap Theta Psi
+      (initializationOuterFeatureRowPair n r k z) hTheta hPsi
+  have hrow_meas : Measurable row := by
+    exact (continuous_deterministicTubeRenewalThreeBlockRowSourceMap
+      Theta Psi hTheta hPsi).measurable.comp hp
+  have hrow_aemeas : AEStronglyMeasurable row μ := hrow_meas.aestronglyMeasurable
+  have hnorm_weight (z : InitializationCoordinate n r → ℝ) :
+      ‖(WithLp.toLp 2 (fun i : Fin r ↦ z (.outerWeight k i)) :
+        EuclideanSpace ℝ (Fin r))‖ ≤ 1 + energy z := by
+    let w : EuclideanSpace ℝ (Fin r) :=
+      WithLp.toLp 2 (fun i : Fin r ↦ z (.outerWeight k i))
+    have hsum : energy z = ‖w‖ ^ 2 := by
+      dsimp [energy, w]
+      exact (EuclideanSpace.real_norm_sq_eq
+        (w : EuclideanSpace ℝ (Fin r))).symm
+    have henergy_nonneg : 0 ≤ energy z :=
+      Finset.sum_nonneg fun i _ ↦ sq_nonneg _
+    have hnorm_nonneg : 0 ≤ ‖w‖ := norm_nonneg _
+    nlinarith [sq_nonneg (‖w‖ - (1 / 2 : ℝ))]
+  have hnorm_row (z : InitializationCoordinate n r → ℝ) :
+      ‖row z‖ ≤ 3 + 2 * energy z := by
+    have hsup : ‖row z‖ ≤ 1 + 2 *
+        ‖(WithLp.toLp 2 (fun i : Fin r ↦ z (.outerWeight k i)) :
+          EuclideanSpace ℝ (Fin r))‖ := by
+      apply (ContinuousMap.norm_le (row z) (by positivity)).mpr
+      intro xy
+      exact norm_deterministicTubeRenewalThreeBlockRowValue_le
+        Theta Psi (initializationOuterFeatureRowPair n r k z) xy.1.1 xy.2.1
+    have hweight := hnorm_weight z
+    dsimp [row]
+    linarith
+  have hmajor : Integrable (fun z ↦ (3 : ℝ) + 2 * energy z) μ := by
+    have hconst : Integrable (fun _ : InitializationCoordinate n r → ℝ ↦ (3 : ℝ)) μ :=
+      integrable_const _
+    simpa [mul_add] using hconst.add (henergy.const_mul 2)
+  exact hmajor.mono' hrow_aemeas (Filter.Eventually.of_forall hnorm_row)
+
+/-- The exact old--new population row, assembled from the sine covariance and
+the two weighted Gaussian cross-kernels. -/
+def deterministicTubeRenewalThreeBlockPopulationValue {r : ℕ}
+    (a b : Fin r → ℝ) : deterministicTubeRenewalFiber r :=
+  deterministicTubeRenewalDirectSumValue
+    (Real.exp (-((outerWeightVariance r : ℝ) * ∑ i, (a i - b i) ^ 2 / 2)) / 2)
+    (postKickMixedCurvePopulationWeightedCosSinVector r a b)
+    (postKickMixedCurvePopulationWeightedCosSinVector r b a)
+
+/-- The continuous source-square field of exact old--new population rows. -/
+def deterministicTubeRenewalThreeBlockPopulationSourceMap {r : ℕ}
+    (Theta Psi : ℝ → Fin r → ℝ) (hTheta : Continuous Theta) (hPsi : Continuous Psi) :
+    C(deterministicTubeRenewalSourceSquare, deterministicTubeRenewalFiber r) where
+  toFun xy := deterministicTubeRenewalThreeBlockPopulationValue
+    (Theta xy.1.1) (Psi xy.2.1)
+  continuous_toFun := by
+    unfold deterministicTubeRenewalThreeBlockPopulationValue
+      deterministicTubeRenewalDirectSumValue
+    refine (PiLp.continuous_toLp (2 : ℝ≥0∞)
+      (fun _ : Fin 1 ⊕ (Fin r ⊕ Fin r) ↦ ℝ)).comp ?_
+    apply continuous_pi
+    intro q
+    rcases q with q | q
+    · fin_cases q
+      simp
+      fun_prop
+    · rcases q with q | q
+      · simp [postKickMixedCurvePopulationWeightedCosSinVector]
+        fun_prop
+      · simp [postKickMixedCurvePopulationWeightedCosSinVector]
+        fun_prop
+
+/-- Evaluating the Bochner mean of the compact-source row is the same as
+integrating its pointwise row under the initialized row-pair law. -/
+private theorem integral_initializationOuterFeatureRowPair_deterministicTubeRenewalThreeBlockRowSourceMap_eval
+    {n r : ℕ} (hr : r ≠ 0) (k : Fin n) (Theta Psi : ℝ → Fin r → ℝ)
+    (hTheta : Continuous Theta) (hPsi : Continuous Psi)
+    (xy : deterministicTubeRenewalSourceSquare) :
+    (∫ z, deterministicTubeRenewalThreeBlockRowSourceMap Theta Psi
+        (initializationOuterFeatureRowPair n r k z) hTheta hPsi
+        ∂(initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))) xy =
+      ∫ p, deterministicTubeRenewalThreeBlockRowValue Theta Psi p xy.1.1 xy.2.1
+        ∂((initializationProbabilitySpace n r :
+          Measure (InitializationCoordinate n r → ℝ)).map
+            (initializationOuterFeatureRowPair n r k)) := by
+  let μ : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
+  let row : (InitializationCoordinate n r → ℝ) →
+      C(deterministicTubeRenewalSourceSquare, deterministicTubeRenewalFiber r) :=
+    fun z ↦ deterministicTubeRenewalThreeBlockRowSourceMap Theta Psi
+      (initializationOuterFeatureRowPair n r k z) hTheta hPsi
+  have hrow_int :=
+    integrable_initializationOuterFeatureRowPair_deterministicTubeRenewalThreeBlockRowSourceMap
+      hr k Theta Psi hTheta hPsi
+  have hp : Measurable (fun z : InitializationCoordinate n r → ℝ ↦
+      initializationOuterFeatureRowPair n r k z) := by
+    exact (measurable_pi_apply _).prodMk
+      (measurable_pi_lambda _ fun i ↦ measurable_pi_apply _)
+  have hf : AEStronglyMeasurable
+      (fun p : ℝ × (Fin r → ℝ) ↦
+        deterministicTubeRenewalThreeBlockRowValue Theta Psi p xy.1.1 xy.2.1)
+      (Measure.map (initializationOuterFeatureRowPair n r k) μ) := by
+    apply Measurable.aestronglyMeasurable
+    unfold deterministicTubeRenewalThreeBlockRowValue
+      deterministicTubeRenewalDirectSumValue
+    refine (PiLp.continuous_toLp (2 : ℝ≥0∞)
+      (fun _ : Fin 1 ⊕ (Fin r ⊕ Fin r) ↦ ℝ)).measurable.comp ?_
+    apply measurable_pi_lambda
+    intro q
+    rcases q with q | q
+    · fin_cases q
+      simp
+      fun_prop
+    · rcases q with q | q
+      · simp
+        fun_prop
+      · simp
+        fun_prop
+  have hmap :
+      ∫ p, deterministicTubeRenewalThreeBlockRowValue Theta Psi p xy.1.1 xy.2.1
+        ∂Measure.map (initializationOuterFeatureRowPair n r k) μ =
+      ∫ z, deterministicTubeRenewalThreeBlockRowValue Theta Psi
+        (initializationOuterFeatureRowPair n r k z) xy.1.1 xy.2.1 ∂μ :=
+    MeasureTheory.integral_map hp.aemeasurable hf
+  calc
+    (∫ z, row z ∂μ) xy =
+        ∫ z, (ContinuousMap.evalCLM (R := ℝ) xy) (row z) ∂μ := by
+          exact ((ContinuousMap.evalCLM (R := ℝ) xy).integral_comp_comm hrow_int).symm
+    _ = ∫ z, deterministicTubeRenewalThreeBlockRowValue Theta Psi
+          (initializationOuterFeatureRowPair n r k z) xy.1.1 xy.2.1 ∂μ := by
+        apply integral_congr_ae
+        filter_upwards with z
+        rfl
+    _ = ∫ p, deterministicTubeRenewalThreeBlockRowValue Theta Psi p xy.1.1 xy.2.1
+          ∂Measure.map (initializationOuterFeatureRowPair n r k) μ := hmap.symm
+
+/-- The pointwise Bochner mean of the three-block source row is the exact
+Gaussian population row from Step 1 of `lem: deterministic tube renewal`. -/
+theorem integral_initializationOuterFeatureRowPair_deterministicTubeRenewalThreeBlockRowSourceMap_eq_population
+    {n r : ℕ} (hr : r ≠ 0) (k : Fin n) (Theta Psi : ℝ → Fin r → ℝ)
+    (hTheta : Continuous Theta) (hPsi : Continuous Psi)
+    (hsep : ∀ xy : deterministicTubeRenewalSourceSquare,
+      0 < ∑ i, (Theta xy.1.1 i - Psi xy.2.1 i) ^ 2) :
+    (∫ z, deterministicTubeRenewalThreeBlockRowSourceMap Theta Psi
+        (initializationOuterFeatureRowPair n r k z) hTheta hPsi
+        ∂(initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))) =
+      deterministicTubeRenewalThreeBlockPopulationSourceMap Theta Psi hTheta hPsi := by
+  apply ContinuousMap.ext
+  intro xy
+  rw [integral_initializationOuterFeatureRowPair_deterministicTubeRenewalThreeBlockRowSourceMap_eval
+    hr k Theta Psi hTheta hPsi xy]
+  let μ : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
+  let ν : Measure (ℝ × (Fin r → ℝ)) :=
+    μ.map (initializationOuterFeatureRowPair n r k)
+  let f : (ℝ × (Fin r → ℝ)) → deterministicTubeRenewalFiber r :=
+    fun p ↦ deterministicTubeRenewalThreeBlockRowValue Theta Psi p xy.1.1 xy.2.1
+  have hp : Measurable (fun z : InitializationCoordinate n r → ℝ ↦
+      initializationOuterFeatureRowPair n r k z) := by
+    exact (measurable_pi_apply _).prodMk
+      (measurable_pi_lambda _ fun i ↦ measurable_pi_apply _)
+  have hf : AEStronglyMeasurable f ν := by
+    apply Measurable.aestronglyMeasurable
+    dsimp [f]
+    unfold deterministicTubeRenewalThreeBlockRowValue
+      deterministicTubeRenewalDirectSumValue
+    refine (PiLp.continuous_toLp (2 : ℝ≥0∞)
+      (fun _ : Fin 1 ⊕ (Fin r ⊕ Fin r) ↦ ℝ)).measurable.comp ?_
+    apply measurable_pi_lambda
+    intro q
+    rcases q with q | q
+    · fin_cases q
+      simp
+      fun_prop
+    · rcases q with q | q
+      · simp
+        fun_prop
+      · simp
+        fun_prop
+  have hsource_row_integrable :=
+    integrable_initializationOuterFeatureRowPair_deterministicTubeRenewalThreeBlockRowSourceMap
+      hr k Theta Psi hTheta hPsi
+  have hrow_integrable : Integrable f ν := by
+    apply (integrable_map_measure hf hp.aemeasurable).2
+    have hcomp := (ContinuousMap.evalCLM (R := ℝ) xy).integrable_comp
+      hsource_row_integrable
+    simpa [f, μ, Function.comp_def, deterministicTubeRenewalThreeBlockRowSourceMap] using hcomp
+  ext q
+  let coord : deterministicTubeRenewalFiber r →L[ℝ] ℝ :=
+    PiLp.proj (𝕜 := ℝ) (2 : ℝ≥0∞)
+      (fun _ : Fin 1 ⊕ (Fin r ⊕ Fin r) ↦ ℝ) q
+  have hcoord := coord.integral_comp_comm hrow_integrable
+  change coord (∫ p, f p ∂ν) = coord
+    (deterministicTubeRenewalThreeBlockPopulationValue
+      (Theta xy.1.1) (Psi xy.2.1))
+  rw [← hcoord]
+  rcases q with q | q
+  · fin_cases q
+    have hscalar := integral_outerFeatureRowPair_sine_affine_covariance_eq_gaussian
+      k (Theta xy.1.1) (Psi xy.2.1)
+    simpa [coord, f, ν, μ, deterministicTubeRenewalThreeBlockRowValue,
+      deterministicTubeRenewalThreeBlockPopulationValue,
+      deterministicTubeRenewalDirectSumValue] using hscalar
+  · rcases q with q | q
+    · have hleft := integral_outerFeatureRowPair_weighted_cos_sin_affine_covariance_eq_gaussian
+        k (Theta xy.1.1) (Psi xy.2.1) q (hsep xy)
+      simpa [coord, f, ν, μ, deterministicTubeRenewalThreeBlockRowValue,
+        deterministicTubeRenewalThreeBlockPopulationValue,
+        deterministicTubeRenewalDirectSumValue,
+        postKickMixedCurvePopulationWeightedCosSinVector] using hleft
+    · let a := Theta xy.1.1
+      let b := Psi xy.2.1
+      have hright := integral_outerFeatureRowPair_weighted_sin_cos_affine_covariance_eq_gaussian
+        k a b q (hsep xy)
+      have hsquares : ∑ i, (b i - a i) ^ 2 / 2 =
+          ∑ i, (a i - b i) ^ 2 / 2 := by
+        apply Finset.sum_congr rfl
+        intro i _
+        ring
+      calc
+        ∫ p, Real.sin (p.1 + ∑ i, p.2 i * a i) * p.2 q *
+            Real.cos (p.1 + ∑ i, p.2 i * b i) ∂ν =
+          ∫ p, Real.sin (p.1 + ∑ i, p.2 i * a i) *
+            Real.cos (p.1 + ∑ i, p.2 i * b i) * p.2 q ∂ν := by
+              apply integral_congr_ae
+              filter_upwards with p
+              ring
+        _ = ((outerWeightVariance r : ℝ) * (a q - b q) / 2) *
+            Real.exp (-((outerWeightVariance r : ℝ) *
+              ∑ i, (a i - b i) ^ 2 / 2)) := by
+                simpa [a, b, ν, μ] using hright
+        _ = -((outerWeightVariance r : ℝ) * (b q - a q) / 2) *
+            Real.exp (-((outerWeightVariance r : ℝ) *
+              ∑ i, (b i - a i) ^ 2 / 2)) := by
+                rw [← hsquares]
+                ring
+
+/-- The Bochner mean of the actual initialized `L²(I²)` row is the image of
+the explicit Gaussian population row. -/
+theorem integral_initializationOuterFeatureRowPair_deterministicTubeRenewalThreeBlockRowL2_eq_population
+    {n r : ℕ} (hr : r ≠ 0) (k : Fin n) (Theta Psi : ℝ → Fin r → ℝ)
+    (hTheta : Continuous Theta) (hPsi : Continuous Psi)
+    (hsep : ∀ xy : deterministicTubeRenewalSourceSquare,
+      0 < ∑ i, (Theta xy.1.1 i - Psi xy.2.1 i) ^ 2) :
+    (∫ z, deterministicTubeRenewalThreeBlockRowL2 Theta Psi
+        (initializationOuterFeatureRowPair n r k z) hTheta hPsi
+        ∂(initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))) =
+      deterministicTubeRenewalSourceSquareToL2CLM
+        (deterministicTubeRenewalThreeBlockPopulationSourceMap Theta Psi hTheta hPsi) := by
+  have hrow_integrable :=
+    integrable_initializationOuterFeatureRowPair_deterministicTubeRenewalThreeBlockRowSourceMap
+      hr k Theta Psi hTheta hPsi
+  have hmean :=
+    integral_initializationOuterFeatureRowPair_deterministicTubeRenewalThreeBlockRowSourceMap_eq_population
+      hr k Theta Psi hTheta hPsi hsep
+  calc
+    (∫ z, deterministicTubeRenewalThreeBlockRowL2 Theta Psi
+        (initializationOuterFeatureRowPair n r k z) hTheta hPsi
+        ∂(initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))) =
+      ∫ z, deterministicTubeRenewalSourceSquareToL2CLM
+        (deterministicTubeRenewalThreeBlockRowSourceMap Theta Psi
+          (initializationOuterFeatureRowPair n r k z) hTheta hPsi)
+        ∂(initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)) := by
+          apply integral_congr_ae
+          filter_upwards with z
+          exact (deterministicTubeRenewalSourceSquareToL2_eq_rowL2
+            Theta Psi (initializationOuterFeatureRowPair n r k z) hTheta hPsi).symm
+    _ = deterministicTubeRenewalSourceSquareToL2CLM
+          (∫ z, deterministicTubeRenewalThreeBlockRowSourceMap Theta Psi
+            (initializationOuterFeatureRowPair n r k z) hTheta hPsi
+            ∂(initializationProbabilitySpace n r :
+              Measure (InitializationCoordinate n r → ℝ))) :=
+        deterministicTubeRenewalSourceSquareToL2CLM.integral_comp_comm hrow_integrable
+    _ = deterministicTubeRenewalSourceSquareToL2CLM
+          (deterministicTubeRenewalThreeBlockPopulationSourceMap Theta Psi hTheta hPsi) :=
+        congrArg deterministicTubeRenewalSourceSquareToL2CLM hmean
+
 /-- The L²(I²) row norm has the same envelope as the pointwise direct-sum
 row, because the normalized source-pair measure has mass one. -/
 theorem norm_deterministicTubeRenewalThreeBlockRowL2_le
@@ -416,7 +725,7 @@ theorem norm_deterministicTubeRenewalThreeBlockRowL2_le
         ((normalizedIntervalMeasure.prod normalizedIntervalMeasure) Set.univ ^
           (2 : ℝ≥0∞).toReal⁻¹ * ENNReal.ofReal C) :=
       ENNReal.toReal_mono (by simp) hbound
-    _ = C := by simp [C, normalizedIntervalMeasure_univ, hC]
+    _ = C := by simp [C, hC]
 
 end
 

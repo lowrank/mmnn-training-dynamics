@@ -22,13 +22,15 @@ outer-weight row energy, and passes a direct source check. The new
 blocks as one Euclidean direct-sum-valued `L²(I²)` row and proves its norm is
 bounded by `1 + 2‖W‖`; that target also passes a direct source check. The
 row now depends continuously on the sampled phase/weight vector in `L²`, and
-the actual initialized row map is measurable. The moment bound is not yet
-transferred to centered Hilbert-valued row increments, and the Bochner mean
-has not yet been identified with the paper's population cross-kernel vector;
-the actual one-step Bernstein hypothesis therefore remains open. So do the
-product/net concentration, interpolation over the tube, adaptive substitution,
-and the unconditional main theorem. Verification was file-targeted with at
-most two CPUs; no whole-project build was run.
+the actual initialized row map is measurable. The compact-source row family is
+now Bochner integrable under the initialized law, with its norm controlled by
+the integrable outer-row energy. Under positive chord separation, its
+continuous-function-space mean is identified with the exact three-block
+Gaussian population field, and the canonical map into `L²(I²)` identifies the
+mean of the actual Hilbert--Schmidt row. The centered Hilbert-valued moment/MGF
+bound is still open, as are product/net concentration, interpolation over the
+tube, adaptive substitution, and the unconditional main theorem. Verification
+was file-targeted with at most two CPUs; no whole-project build was run.
 
 ### Actual two-block kernel transport (2026-09-26)
 
