@@ -16,9 +16,16 @@ radius `sqrt (2 * n * sigmaSquared * x) + 16*x`, with `sigmaSquared =
 128 * (2 * exp (7/4))`. The row owner now also union-bounds the fixed-curve
 Hilbert tail over any finite deterministic family of separated curve pairs,
 with failure at most `|I| * 2 * exp(-x)`; this edited module passes a targeted
-Lean 4.34.0-rc2 check. The paper's analytic net is not yet instantiated for
-this centered three-block row. Samplewise interpolation via the empirical
-tube-Lipschitz event and adaptive substitution therefore remain open.
+Lean 4.34.0-rc2 check. It now also centers arbitrary deterministic curve pairs
+by their exact initialized-law row mean, so the product MGF and Chernoff tail
+need no separation at net centers. `Paper/DeterministicTubeRenewalHilbertGrid.lean`
+instantiates that result on the existing Taylor-coefficient grid and reuses the
+manuscript's renewal entropy schedule to obtain the `exp(-n^(1/5)/4)` grid-tail
+bound, retaining the old endpoint-mesh factor as slack. Both row and grid
+targets pass direct Lean 4.34.0-rc2 checks with at most two threads; no
+project-wide build was run. The remaining gaps in this branch are lifting the
+product-law bound into the paper's initialized event ledger, samplewise grid
+interpolation via the empirical tube-Lipschitz event, and adaptive substitution.
 
 ### Hilbert-valued renewal concentration scaffold (2026-09-27)
 
@@ -51,10 +58,11 @@ Gaussian population field, and the canonical map into `L²(I²)` identifies the
 mean of the actual Hilbert--Schmidt row. The centered actual row now has a
 rank-uniform exponential norm moment, and its all-order moments instantiate the
 generic Hilbert one-step cosh-MGF theorem with `K = 2 exp(7/4)` and tilt
-`1/16`. The remaining concentration gap is to transfer this bound to the
-actual row-pair law, apply the finite-product theorem, and derive the paper's
-finite-net tail and empirical tube-Lipschitz event. Adaptive substitution and
-the unconditional main theorem remain open. Verification was file-targeted
+`1/16`. The finite-product row-pair MGF, Chernoff tail, arbitrary
+finite-family union, and existing Taylor-grid renewal-schedule bound are now
+proved. The product-law bound is not yet assembled into the paper's initialized
+event ledger; samplewise grid-to-tube interpolation, adaptive substitution,
+and the unconditional main theorem remain open. Verification was file-targeted
 with at most two CPUs; no umbrella build was run.
 
 ### Actual two-block kernel transport (2026-09-26)
