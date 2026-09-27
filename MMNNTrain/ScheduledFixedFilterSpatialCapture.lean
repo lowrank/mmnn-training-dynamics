@@ -3,6 +3,8 @@ import MMNNTrain.ScheduledFixedFilterCaptureOrPLPrefix
 import MMNNTrain.PopulationLossTrainableBallInitializedStepMargin
 import MMNNTrain.PopulationLossLineTaylorDescent
 import MMNNTrain.CandidateRadiusBudget
+import MMNNTrain.InitializationPostKickMatrixFieldBallHiddenTransport
+import MMNNTrain.Paper.RegularityBall
 import Mathlib.Analysis.InnerProductSpace.Rayleigh
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Analysis.Complex.ExponentialBounds
@@ -306,6 +308,309 @@ structure ReadableShellSpatialBounds {n r : ℕ}
     ‖normalizedL2TangentOperator fixed p -
       normalizedL2TangentOperator fixed center‖ ≤ delta
 
+/-- A ballwise Jacobian/network-Hessian certificate supplies all geometric
+fields of the readable-shell package except the independent tangent-operator
+movement estimate. The loss-Hessian field is derived in its absolute form,
+so callers provide only the actual network regularity and kernel movement. -/
+theorem readableShellSpatialBounds_of_regularityBall_and_kernelMovement
+    {n r : ℕ} (fixed : FixedParameters n r)
+    (center : TrainableParameters n r) {target : ℝ → ℝ}
+    (htarget : Continuous target) (radius E J Hf delta : ℝ)
+    (hE : 0 ≤ E) (hJ : 0 ≤ J) (hHf : 0 ≤ Hf)
+    (hregularity : NetworkRegularityOnTrainableBall fixed center radius J Hf)
+    (hkernel : ∀ p,
+      trainableEuclideanDistance center p ≤ radius →
+      populationLoss fixed p target ≤ 2 * E →
+      ‖normalizedL2TangentOperator fixed p -
+        normalizedL2TangentOperator fixed center‖ ≤ delta) :
+    ReadableShellSpatialBounds fixed center target radius E J
+      (populationLossDirectionalRegularityBound E J Hf) Hf delta := by
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · intro p hp _
+    exact (hregularity p hp).1
+  · intro p hp hloss direction
+    have hreg := hregularity p hp
+    have hfirstEnergy :
+        ∫ x, networkFirstVariationAlong fixed p direction 0 x ^ 2
+          ∂normalizedIntervalMeasure ≤ J ^ 2 * trainableNormSq direction := by
+      simpa only [networkFirstVariationAlong_zero, populationNormSq] using
+        hreg.1 direction
+    have hsecond : ∀ x,
+        |networkSecondVariationAlong fixed p direction 0 x| ≤
+          Hf * trainableNormSq direction := hreg.2 direction
+    simpa only [populationLossDirectionalRegularityBound, parameterPerturb_zero] using
+      abs_populationLossLineSecondVariationAlong_le_of_jacobianEnergy_networkHessian
+        fixed p direction htarget 0 E J Hf hE hJ hHf
+        (by simpa only [parameterPerturb_zero] using hloss)
+        hfirstEnergy hsecond
+  · intro p hp _
+    exact (hregularity p hp).2
+  · exact hkernel
+
+/-- The scheduled matrix-field event supplies the tangent-kernel component of
+the readable-shell package.  Its only additional scalar input is the paper's
+kernel-motion budget at the explicit ball envelope.  The Jacobian and
+network-Hessian certificate can be instantiated from the existing scheduled
+regularity-ball theorem, so callers need not assume a free kernel movement
+estimate. -/
+theorem readableShellSpatialBounds_of_scheduledKernelTransport
+    (target : RealTrigPolynomial) {n d L netN : ℕ} (rankScale D : ℝ)
+    (B A W H coreRadius step epsilonNet scoreRadius residualFloor sourceRadius
+      etaKick etaInfinity ballRadius E J Hf delta : ℝ)
+    (hB : 0 ≤ B) (hA : 0 ≤ A) (hW : 0 ≤ W) (hH0 : 0 ≤ H)
+    (hetaKick : 0 ≤ etaKick) (hballRadius : 0 ≤ ballRadius)
+    (hn : 40 ≤ n)
+    (hBcap : B ≤ 2) (hAcap : A ≤ 2) (hWcap : W ≤ 2)
+    (hHcap : H ≤ 2)
+    (hrank : (logarithmicHiddenRank rankScale n : ℝ) ≤ 2 * (n : ℝ))
+    (htargetCoeff : target.coefficientSum ≤ (n : ℝ))
+    (hetaKickCap : etaKick ≤ 1) (hballRadiusCap : ballRadius ≤ (n : ℝ))
+    (hE : 0 ≤ E) (hJ : 0 ≤ J) (hHf : 0 ≤ Hf)
+    (sample : InitializationCoordinate n (logarithmicHiddenRank rankScale n) → ℝ)
+    (hcore : sample ∈ target.initializationPostKickAnalyticCurveNetCoreGoodEvent
+      n (logarithmicHiddenRank rankScale n) d L netN B A W H coreRadius step
+      epsilonNet scoreRadius residualFloor sourceRadius)
+    (hgood : sample ∈ initializationPostKickRegularityBallScheduledGoodEvent
+      rankScale D n)
+    (hregularity : NetworkRegularityOnTrainableBall
+      (decodeInitialization sample).1
+      ((initializedPopulationGradientRun target etaKick etaInfinity sample).postEntryTrajectory 0)
+      ballRadius J Hf)
+    (hmoveBudget :
+      let r := logarithmicHiddenRank rankScale n
+      let kickRadius := etaKick * Real.sqrt (fullEntryGradientNormSqCap target n r B A W)
+      let rowCap := 2 * (n : ℝ) / (r : ℝ)
+      let amplitudeCap := initializedPostEntryBallAmplitudeEnergy kickRadius ballRadius
+      let amplitudeKickCap := Real.sqrt ((2 * (n : ℝ) / (r : ℝ) ^ 2) *
+        (2 * kickRadius ^ 2))
+      let Tfirst := postKickFirstFieldGaussianGridThreshold n D
+      let Tmatrix := postKickMatrixFieldGaussianGridThreshold n r D
+      let Hfield := 1 / (n : ℝ)
+      let dρ := 2 * Real.sqrt ((n : ℝ) / (r : ℝ)) * ballRadius
+      let Lρ := Real.sqrt (2 * ((Tfirst + Hfield) ^ 2 + rowCap * amplitudeCap))
+      let Uρ := Real.sqrt rowCap * ballRadius +
+        (Tmatrix + Hfield + amplitudeKickCap) *
+          Real.sqrt (2 * ((n : ℝ) + 1) * ballRadius ^ 2)
+      8 * dρ + 4 * Uρ * (2 * Lρ + Uρ) ≤ delta) :
+    ReadableShellSpatialBounds (decodeInitialization sample).1
+      ((initializedPopulationGradientRun target etaKick etaInfinity sample).postEntryTrajectory 0)
+      target.eval ballRadius E J (populationLossDirectionalRegularityBound E J Hf) Hf delta := by
+  let r := logarithmicHiddenRank rankScale n
+  let fixed := (decodeInitialization sample).1
+  let center := (initializedPopulationGradientRun target etaKick etaInfinity sample).postEntryTrajectory 0
+  let kickRadius := etaKick * Real.sqrt (fullEntryGradientNormSqCap target n r B A W)
+  let rowCap := 2 * (n : ℝ) / (r : ℝ)
+  let amplitudeCap := initializedPostEntryBallAmplitudeEnergy kickRadius ballRadius
+  let amplitudeKickCap := Real.sqrt ((2 * (n : ℝ) / (r : ℝ) ^ 2) * (2 * kickRadius ^ 2))
+  let Tfirst := postKickFirstFieldGaussianGridThreshold n D
+  let Tmatrix := postKickMatrixFieldGaussianGridThreshold n r D
+  let Hfield := 1 / (n : ℝ)
+  let dρ := 2 * Real.sqrt ((n : ℝ) / (r : ℝ)) * ballRadius
+  let Lρ := Real.sqrt (2 * ((Tfirst + Hfield) ^ 2 + rowCap * amplitudeCap))
+  let Uρ := Real.sqrt rowCap * ballRadius +
+    (Tmatrix + Hfield + amplitudeKickCap) * Real.sqrt (2 * ((n : ℝ) + 1) * ballRadius ^ 2)
+  let uρ := fun parameters : TrainableParameters n r ↦
+    Real.sqrt rowCap * Real.sqrt (∑ k,
+      (parameters.outputAmplitude k - center.outputAmplitude k) ^ 2) +
+      (Tmatrix + Hfield + amplitudeKickCap) *
+        Real.sqrt (2 * ((n : ℝ) + 1) * ballRadius ^ 2)
+  have hnReal : 0 < (n : ℝ) := by
+    exact_mod_cast (show 0 < n by omega)
+  have hr : 0 < r := by
+    have hnreal40 : (40 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
+    have hlog : 0 < Real.log (n : ℝ) := Real.log_pos (by linarith)
+    unfold r logarithmicHiddenRank
+    exact Nat.ceil_pos.2 (Real.rpow_pos_of_pos hlog rankScale)
+  have hrReal : 0 < (r : ℝ) := by exact_mod_cast hr
+  have hrowCap : 0 ≤ rowCap := by dsimp [rowCap]; positivity
+  have hTmatrix : 0 ≤ Tmatrix := by
+    dsimp [Tmatrix]
+    exact postKickMatrixFieldGaussianGridThreshold_nonneg n r D
+  have hHfield : 0 ≤ Hfield := by dsimp [Hfield]; positivity
+  have hAmplitudeKick : 0 ≤ amplitudeKickCap := by
+    dsimp [amplitudeKickCap]
+    positivity
+  have hU : 0 ≤ Uρ := by
+    dsimp [Uρ]
+    apply add_nonneg
+    · exact mul_nonneg (Real.sqrt_nonneg _) hballRadius
+    · exact mul_nonneg (add_nonneg (add_nonneg hTmatrix hHfield) hAmplitudeKick)
+        (Real.sqrt_nonneg _)
+  have hL : 0 ≤ Lρ := by dsimp [Lρ]; positivity
+  change 8 * dρ + 4 * Uρ * (2 * Lρ + Uρ) ≤ delta at hmoveBudget
+  have hregularity' :
+      NetworkRegularityOnTrainableBall fixed center ballRadius J Hf := hregularity
+  have hkernel : ∀ p,
+      trainableEuclideanDistance center p ≤ ballRadius →
+      populationLoss fixed p target.eval ≤ 2 * E →
+      ‖normalizedL2TangentOperator fixed p -
+        normalizedL2TangentOperator fixed center‖ ≤ delta := by
+    intro p hp _
+    have hmove := initializedPostEntry_kernelMovement_le_of_scheduledRegularityBallEvent
+      target rankScale D B A W H coreRadius step epsilonNet scoreRadius residualFloor
+      sourceRadius etaKick etaInfinity ballRadius hB hA hW hH0 hetaKick hballRadius hn
+      hBcap hAcap hWcap hHcap hrank htargetCoeff hetaKickCap hballRadiusCap
+      sample hcore hgood p hp
+    have hAmpSq :
+        (∑ k, (p.outputAmplitude k - center.outputAmplitude k) ^ 2) ≤
+          trainableDistanceSq center p := by
+      unfold trainableDistanceSq
+      have hBias : 0 ≤ (p.outputBias - center.outputBias) ^ 2 := sq_nonneg _
+      have hHiddenBias : 0 ≤ ∑ i,
+          (p.hiddenBias i - center.hiddenBias i) ^ 2 :=
+        Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
+      have hHiddenWeight : 0 ≤ ∑ i, ∑ j,
+          (p.hiddenWeight i j - center.hiddenWeight i j) ^ 2 :=
+        Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
+      linarith
+    have hdistSqrt : Real.sqrt (trainableDistanceSq center p) ≤ ballRadius := by
+      rw [← trainableEuclideanDistance_eq_sqrt_trainableDistanceSq]
+      exact hp
+    have hAmpNorm :
+        Real.sqrt (∑ k, (p.outputAmplitude k - center.outputAmplitude k) ^ 2) ≤
+          ballRadius := by
+      calc
+        _ ≤ Real.sqrt (trainableDistanceSq center p) := Real.sqrt_le_sqrt hAmpSq
+        _ ≤ ballRadius := hdistSqrt
+    have hu : uρ p ≤ Uρ := by
+      dsimp [uρ]
+      exact add_le_add
+        (mul_le_mul_of_nonneg_left hAmpNorm (Real.sqrt_nonneg _)) le_rfl
+    have hu0 : 0 ≤ uρ p := by
+      dsimp [uρ]
+      positivity
+    have hfactor : 0 ≤ 2 * Lρ + Uρ + uρ p := by positivity
+    have hproduct : uρ p * (2 * Lρ + uρ p) ≤ Uρ * (2 * Lρ + Uρ) := by
+      nlinarith [mul_nonneg (sub_nonneg.mpr hu) hfactor]
+    have hmove' :
+        ‖normalizedL2TangentOperator fixed p -
+          normalizedL2TangentOperator fixed center‖ ≤
+            8 * dρ + 4 * uρ p * (2 * Lρ + uρ p) := by
+      simpa only [dρ, Lρ, rowCap, amplitudeCap, kickRadius, Tfirst, Tmatrix,
+        Hfield, amplitudeKickCap, uρ] using hmove
+    exact hmove'.trans (by nlinarith [hproduct, hmoveBudget])
+  exact readableShellSpatialBounds_of_regularityBall_and_kernelMovement
+    fixed center target.continuous_eval ballRadius E J Hf delta hE hJ hHf
+    hregularity' hkernel
+
+/-- The scheduled Jacobian envelope supplied by the regularity-ball event. -/
+def scheduledPostEntryJacobianEnvelope (target : RealTrigPolynomial) (n r : ℕ)
+    (D B A W etaKick ballRadius : ℝ) : ℝ :=
+  Real.sqrt (1 + (n : ℝ) + ((n : ℝ) + 1) *
+    (2 * ((postKickFirstFieldGaussianGridThreshold n D + 1 / (n : ℝ)) ^ 2 +
+      (n : ℝ) * initializedPostEntryBallAmplitudeEnergy
+        (etaKick * Real.sqrt (fullEntryGradientNormSqCap target n r B A W)) ballRadius)))
+
+/-- The scheduled pointwise-network-Hessian envelope supplied by the
+regularity-ball event. -/
+def scheduledPostEntryNetworkHessianEnvelope (target : RealTrigPolynomial) (n r : ℕ)
+    (D B A W etaKick ballRadius : ℝ) : ℝ :=
+  2 * Real.sqrt ((n : ℝ) * ((n : ℝ) + 1)) + ((n : ℝ) + 1) *
+    (postKickMatrixFieldGaussianGridThreshold n r D + 1 / (n : ℝ) +
+      Real.sqrt ((2 * (n : ℝ) / (r : ℝ) ^ 2) *
+        initializedPostEntryBallAmplitudeEnergy
+          (etaKick * Real.sqrt (fullEntryGradientNormSqCap target n r B A W)) ballRadius))
+
+/-- The uniform ball envelope for the scheduled normalized tangent-kernel
+motion estimate.  The amplitude-block displacement is charged by the ball
+radius, rather than by a coordinatewise `√n` loss. -/
+def scheduledPostEntryKernelMotionEnvelope (target : RealTrigPolynomial) (n r : ℕ)
+    (D B A W etaKick ballRadius : ℝ) : ℝ := by
+  let kickRadius := etaKick * Real.sqrt (fullEntryGradientNormSqCap target n r B A W)
+  let rowCap := 2 * (n : ℝ) / (r : ℝ)
+  let amplitudeCap := initializedPostEntryBallAmplitudeEnergy kickRadius ballRadius
+  let amplitudeKickCap := Real.sqrt ((2 * (n : ℝ) / (r : ℝ) ^ 2) * (2 * kickRadius ^ 2))
+  let Tfirst := postKickFirstFieldGaussianGridThreshold n D
+  let Tmatrix := postKickMatrixFieldGaussianGridThreshold n r D
+  let Hfield := 1 / (n : ℝ)
+  let dρ := 2 * Real.sqrt ((n : ℝ) / (r : ℝ)) * ballRadius
+  let Lρ := Real.sqrt (2 * ((Tfirst + Hfield) ^ 2 + rowCap * amplitudeCap))
+  let Uρ := Real.sqrt rowCap * ballRadius +
+    (Tmatrix + Hfield + amplitudeKickCap) *
+      Real.sqrt (2 * ((n : ℝ) + 1) * ballRadius ^ 2)
+  exact 8 * dρ + 4 * Uρ * (2 * Lρ + Uρ)
+
+/-- On the scheduled regularity-ball event, the selected first/matrix-field
+and row-moment events give the complete spatial package required by
+`lem: decay iii`.  The remaining numerical premise is exactly the paper-scale
+kernel-motion envelope fitting below `delta`. -/
+theorem readableShellSpatialBounds_of_scheduledEvents
+    (target : RealTrigPolynomial) {n d L netN : ℕ} (rankScale D : ℝ)
+    (B A W H coreRadius step epsilonNet scoreRadius residualFloor sourceRadius
+      etaKick etaInfinity ballRadius E delta : ℝ)
+    (hB : 0 ≤ B) (hA : 0 ≤ A) (hW : 0 ≤ W) (hH0 : 0 ≤ H)
+    (hetaKick : 0 ≤ etaKick) (hballRadius : 0 ≤ ballRadius)
+    (hn : 40 ≤ n)
+    (hBcap : B ≤ 2) (hAcap : A ≤ 2) (hWcap : W ≤ 2)
+    (hHcap : H ≤ 2)
+    (hrank : (logarithmicHiddenRank rankScale n : ℝ) ≤ 2 * (n : ℝ))
+    (htargetCoeff : target.coefficientSum ≤ (n : ℝ))
+    (hetaKickCap : etaKick ≤ 1) (hballRadiusCap : ballRadius ≤ (n : ℝ))
+    (hE : 0 ≤ E)
+    (sample : InitializationCoordinate n (logarithmicHiddenRank rankScale n) → ℝ)
+    (hcore : sample ∈ target.initializationPostKickAnalyticCurveNetCoreGoodEvent
+      n (logarithmicHiddenRank rankScale n) d L netN B A W H coreRadius step
+      epsilonNet scoreRadius residualFloor sourceRadius)
+    (hgood : sample ∈ initializationPostKickRegularityBallScheduledGoodEvent
+      rankScale D n)
+    (hmoveBudget : scheduledPostEntryKernelMotionEnvelope target n
+      (logarithmicHiddenRank rankScale n) D B A W etaKick ballRadius ≤ delta) :
+    let J := scheduledPostEntryJacobianEnvelope target n
+      (logarithmicHiddenRank rankScale n) D B A W etaKick ballRadius
+    let Hf := scheduledPostEntryNetworkHessianEnvelope target n
+      (logarithmicHiddenRank rankScale n) D B A W etaKick ballRadius
+    ReadableShellSpatialBounds (decodeInitialization sample).1
+      ((initializedPopulationGradientRun target etaKick etaInfinity sample).postEntryTrajectory 0)
+      target.eval ballRadius E J (populationLossDirectionalRegularityBound E J Hf) Hf delta := by
+  let r := logarithmicHiddenRank rankScale n
+  let fixed := (decodeInitialization sample).1
+  let center := (initializedPopulationGradientRun target etaKick etaInfinity sample).postEntryTrajectory 0
+  let J := scheduledPostEntryJacobianEnvelope target n r D B A W etaKick ballRadius
+  let Hf := scheduledPostEntryNetworkHessianEnvelope target n r D B A W etaKick ballRadius
+  have hJ : 0 ≤ J := by
+    dsimp [J, scheduledPostEntryJacobianEnvelope]
+    positivity
+  have hHf : 0 ≤ Hf := by
+    have hT : 0 ≤ postKickMatrixFieldGaussianGridThreshold n r D :=
+      postKickMatrixFieldGaussianGridThreshold_nonneg n r D
+    dsimp [Hf, scheduledPostEntryNetworkHessianEnvelope]
+    positivity
+  have hregularityEvent := initializedPostEntryRegularityBounds_on_trainableBall_of_scheduledEvent
+    target rankScale D B A W H coreRadius step epsilonNet scoreRadius residualFloor
+    sourceRadius etaKick etaInfinity ballRadius hB hA hW hH0 hetaKick hballRadius hn
+    hBcap hAcap hWcap hHcap hrank htargetCoeff hetaKickCap hballRadiusCap
+    sample hcore hgood
+  have hregularity : NetworkRegularityOnTrainableBall fixed center ballRadius J Hf := by
+    intro p hp
+    have h := hregularityEvent p hp
+    constructor
+    · simpa [J, scheduledPostEntryJacobianEnvelope, fixed, center, r] using h.1
+    · simpa [Hf, scheduledPostEntryNetworkHessianEnvelope, fixed, center, r] using h.2
+  have hmoveBudget' :
+      let r := logarithmicHiddenRank rankScale n
+      let kickRadius := etaKick * Real.sqrt (fullEntryGradientNormSqCap target n r B A W)
+      let rowCap := 2 * (n : ℝ) / (r : ℝ)
+      let amplitudeCap := initializedPostEntryBallAmplitudeEnergy kickRadius ballRadius
+      let amplitudeKickCap := Real.sqrt ((2 * (n : ℝ) / (r : ℝ) ^ 2) *
+        (2 * kickRadius ^ 2))
+      let Tfirst := postKickFirstFieldGaussianGridThreshold n D
+      let Tmatrix := postKickMatrixFieldGaussianGridThreshold n r D
+      let Hfield := 1 / (n : ℝ)
+      let dρ := 2 * Real.sqrt ((n : ℝ) / (r : ℝ)) * ballRadius
+      let Lρ := Real.sqrt (2 * ((Tfirst + Hfield) ^ 2 + rowCap * amplitudeCap))
+      let Uρ := Real.sqrt rowCap * ballRadius +
+        (Tmatrix + Hfield + amplitudeKickCap) *
+          Real.sqrt (2 * ((n : ℝ) + 1) * ballRadius ^ 2)
+      8 * dρ + 4 * Uρ * (2 * Lρ + Uρ) ≤ delta := by
+    simpa [scheduledPostEntryKernelMotionEnvelope, r] using hmoveBudget
+  change ReadableShellSpatialBounds fixed center target.eval ballRadius E J
+    (populationLossDirectionalRegularityBound E J Hf) Hf delta
+  exact readableShellSpatialBounds_of_scheduledKernelTransport target rankScale D B A W H
+    coreRadius step epsilonNet scoreRadius residualFloor sourceRadius etaKick etaInfinity
+    ballRadius E J Hf delta hB hA hW hH0 hetaKick hballRadius hn hBcap hAcap hWcap hHcap
+    hrank htargetCoeff hetaKickCap hballRadiusCap hE hJ hHf sample hcore hgood hregularity
+    hmoveBudget'
+
 /-- Re-centering the network's second variation along the same affine
 parameter direction preserves its time coordinate. -/
 theorem networkSecondVariationAlong_recenter {n r : ℕ}
@@ -421,13 +726,104 @@ theorem populationLoss_gradientStep_candidateTaylor_of_readableShell_firstExit
       _ = populationLoss fixed parameters target -
           eta * (1 - HL * eta / 2) * q := by ring
 
+/-- The manuscript's selected kernel-motion test absorbs the ceiling term in
+the paper horizon and supplies the finite-prefix drift budget for the
+low-filter residual recurrence. -/
+theorem readableShell_driftBudget_of_selectedKernelMotionTest
+    {n : ℕ} (hn : n ≠ 0) {mu eps E eta delta : ℝ}
+    (hmu : 0 < mu) (heps : 0 < eps) (hthreshold : eps < E)
+    (heta : 0 < eta) (hsmall : eta * ((n : ℝ) * mu) ≤ 1 / 4)
+    (hdelta : 0 ≤ delta)
+    (hdeltaTest : delta ≤ mu * Real.sqrt eps /
+      (1024 * Real.sqrt (2 * E) * Real.log (2 * E / eps))) :
+    4 * ((n : ℝ) * delta) *
+        (paperHorizon E eps (eta * ((n : ℝ) * mu) / 2) : ℝ) *
+          eta * Real.sqrt (2 * E) ≤ Real.sqrt eps / 32 := by
+  let L : ℝ := Real.log (2 * E / eps)
+  let nmu : ℝ := (n : ℝ) * mu
+  let N : ℕ := paperHorizon E eps (eta * nmu / 2)
+  have hnreal : 0 < (n : ℝ) := by exact_mod_cast Nat.pos_of_ne_zero hn
+  have hnmu : 0 < nmu := by dsimp [nmu]; positivity
+  have hrate : 0 < eta * nmu := mul_pos heta hnmu
+  have hE : 0 < E := lt_trans heps hthreshold
+  have hlogTwo : (1 / 2 : ℝ) ≤ Real.log 2 := by
+    have h := Real.log_two_gt_d9
+    norm_num at h ⊢
+    linarith
+  have hratio : 2 ≤ 2 * E / eps := by
+    apply (le_div_iff₀ heps).2
+    nlinarith
+  have hlog : (1 / 2 : ℝ) ≤ L := by
+    dsimp [L]
+    exact hlogTwo.trans (Real.log_le_log (by norm_num) hratio)
+  have hceil : (N : ℝ) < 4 / (eta * nmu) * L + 1 := by
+    have hsource : 0 ≤ (4 / (eta * nmu)) * L := by positivity
+    have hceil := Nat.ceil_lt_add_one hsource
+    have hrewrite : (2 / (eta * nmu / 2)) * L =
+        (4 / (eta * nmu)) * L := by
+      field_simp [ne_of_gt hrate]
+      ring
+    dsimp [N, paperHorizon]
+    rw [hrewrite]
+    exact hceil
+  have hrateLeLog : eta * nmu ≤ L := by
+    dsimp [L]
+    nlinarith [hsmall]
+  have hNrate : (N : ℝ) * (eta * nmu) ≤ 5 * L := by
+    have hNceil : (N : ℝ) ≤ 4 / (eta * nmu) * L + 1 := hceil.le
+    have hmul := mul_le_mul_of_nonneg_right hNceil hrate.le
+    have hrewrite : (4 / (eta * nmu) * L + 1) * (eta * nmu) =
+        4 * L + eta * nmu := by
+      field_simp [ne_of_gt hrate]
+    have hNrate' : (N : ℝ) * (eta * nmu) ≤ 4 * L + eta * nmu :=
+      hmul.trans_eq hrewrite
+    nlinarith [hrateLeLog]
+  have hdriftCeiling :
+      4 * ((n : ℝ) * delta) * (N : ℝ) * eta * Real.sqrt (2 * E) ≤
+        20 * delta / mu * L * Real.sqrt (2 * E) := by
+    have hrewrite :
+        4 * ((n : ℝ) * delta) * (N : ℝ) * eta =
+          (4 * delta / mu) * ((N : ℝ) * (eta * nmu)) := by
+      dsimp [nmu]
+      field_simp [ne_of_gt hmu]
+    have hcoef : 0 ≤ 4 * delta / mu := by positivity
+    calc
+      _ = ((4 * delta / mu) * ((N : ℝ) * (eta * nmu))) *
+          Real.sqrt (2 * E) := by rw [← hrewrite]
+      _ ≤ ((4 * delta / mu) * (5 * L)) * Real.sqrt (2 * E) := by
+        exact mul_le_mul_of_nonneg_right
+          (mul_le_mul_of_nonneg_left hNrate hcoef) (by positivity)
+      _ = 20 * delta / mu * L * Real.sqrt (2 * E) := by ring
+  have hscale : 20 * delta / mu * L * Real.sqrt (2 * E) ≤ Real.sqrt eps / 32 := by
+    have hfactor : 0 ≤ (20 / mu) * L * Real.sqrt (2 * E) := by positivity
+    have hmul := mul_le_mul_of_nonneg_right hdeltaTest hfactor
+    calc
+      _ = delta * ((20 / mu) * L * Real.sqrt (2 * E)) := by ring
+      _ ≤ (mu * Real.sqrt eps /
+          (1024 * Real.sqrt (2 * E) * L)) *
+            ((20 / mu) * L * Real.sqrt (2 * E)) := hmul
+      _ = (20 / 1024) * Real.sqrt eps := by
+        dsimp [L]
+        field_simp [ne_of_gt hmu, ne_of_gt heps, ne_of_gt hE,
+          ne_of_gt (Real.sqrt_pos.2 (by positivity : 0 < 2 * E)),
+          ne_of_gt (Real.log_pos
+            (show (1 : ℝ) < 2 * E / eps by linarith [hratio]))]
+      _ ≤ Real.sqrt eps / 32 := by
+        nlinarith [Real.sqrt_nonneg eps]
+  calc
+    _ = 4 * ((n : ℝ) * delta) * (N : ℝ) * eta * Real.sqrt (2 * E) := by
+      dsimp [N, nmu]
+    _ ≤ 20 * delta / mu * L * Real.sqrt (2 * E) := hdriftCeiling
+    _ ≤ Real.sqrt eps / 32 := hscale
+
 /-- Paper Lemma `lem: decay iii` (`Capture from uniform spatial conditions`).
 
 The run is the exact scheduled simultaneous-GD run.  The single spatial
 certificate is restricted to the manuscript's radius-and-loss tube; the
 candidate margin and first-crossing argument below prove that every complete
-update segment is eligible before using its Taylor estimate.  The aggregate
-low-filter residual budget is kept in the manuscript's unsplit form. -/
+update segment is eligible before using its Taylor estimate.  The entry
+low-filter charge, finite-prefix drift budget, and Taylor budget are exposed
+separately, matching the tracked residual recurrence. -/
 theorem ScheduledMMNNRun.postEntry_captureBy_paperHorizon_of_readableShell
     {n r : ℕ} (run : ScheduledMMNNRun n r) (hn : n ≠ 0)
     (hgradient : ∀ parameters,
@@ -446,13 +842,17 @@ theorem ScheduledMMNNRun.postEntry_captureBy_paperHorizon_of_readableShell
     (hdelta : delta ≤ mu / 8)
     (hmargin : 4 * run.etaInfinity * Real.sqrt E * J ≤
       paperStoppedRadius E eps ((n : ℝ) * mu) / 10)
-    (haggregate :
+    (hentryFilter :
       ‖normalizedTangentSmoothSpectralLowFilter run.fixed
           (run.postEntryTrajectory 0) chi mu
           (residualL2 run.fixed (run.postEntryTrajectory 0)
-            run.target.continuous_eval)‖ +
-        (32 * delta / mu) * Real.log (2 * E / eps) * Real.sqrt (2 * E) +
-          2 * Hf * run.etaInfinity * E ≤ Real.sqrt eps / 8)
+            run.target.continuous_eval)‖ ≤ Real.sqrt eps / 16)
+    (hdriftBudget :
+      4 * ((n : ℝ) * delta) *
+        (paperHorizon E eps (run.etaInfinity * ((n : ℝ) * mu) / 2) : ℝ) *
+          run.etaInfinity * Real.sqrt (2 * E) ≤ Real.sqrt eps / 32)
+    (hTaylorBudget :
+      2 * Hf * run.etaInfinity * E ≤ Real.sqrt eps / 32)
     (hspatial : ReadableShellSpatialBounds run.fixed
       (run.postEntryTrajectory 0) run.target.eval
       (paperStoppedRadius E eps ((n : ℝ) * mu)) E J HL Hf delta) :
@@ -740,106 +1140,29 @@ theorem ScheduledMMNNRun.postEntry_captureBy_paperHorizon_of_readableShell
       (fun t ht => hlocalDescent t (Nat.lt_of_lt_of_le ht hm)
         (hregion t (Nat.le_trans ht.le hm)).1
         (hregion t (Nat.le_trans ht.le hm)).2)
-    have hlogCeil : (N : ℝ) < 4 / (run.etaInfinity * nmu) *
-        Real.log (2 * E / eps) + 1 := by
-      have hsource : 0 ≤ (4 / (run.etaInfinity * nmu)) *
-          Real.log (2 * E / eps) := by positivity
-      have hceil := Nat.ceil_lt_add_one hsource
-      have hrewrite : (2 / (run.etaInfinity * nmu / 2)) *
-          Real.log (2 * E / eps) =
-          (4 / (run.etaInfinity * nmu)) * Real.log (2 * E / eps) := by
-        field_simp
-        ring
-      dsimp [N, paperHorizon]
-      rw [hrewrite]
-      exact hceil
+    have hmreal : (m : ℝ) ≤ N := by exact_mod_cast hm
+    have hcoeff : 0 ≤ 4 * ((n : ℝ) * delta) * run.etaInfinity *
+        Real.sqrt (2 * E) := by positivity
     have hdrift : 4 * ((n : ℝ) * delta) * (m : ℝ) * run.etaInfinity *
-          Real.sqrt (2 * E) ≤
-        (32 * delta / mu) * Real.log (2 * E / eps) * Real.sqrt (2 * E) := by
-      have hcoeff : 0 ≤ 4 * ((n : ℝ) * delta) * run.etaInfinity * Real.sqrt (2 * E) := by
-        positivity
-      have hmN : (m : ℝ) ≤ N := by exact_mod_cast hm
-      have hlinear : 4 * ((n : ℝ) * delta) * (m : ℝ) * run.etaInfinity ≤
-          (32 * delta / mu) * Real.log (2 * E / eps) := by
-        let coeff := 4 * ((n : ℝ) * delta) * run.etaInfinity
-        have hcoeff' : 0 ≤ coeff := by dsimp [coeff]; positivity
-        have hleft : 4 * ((n : ℝ) * delta) * (m : ℝ) * run.etaInfinity ≤
-            4 * ((n : ℝ) * delta) * (N : ℝ) * run.etaInfinity := by
-          calc
-            4 * ((n : ℝ) * delta) * (m : ℝ) * run.etaInfinity =
-                coeff * m := by dsimp [coeff]; ring
-            _ ≤ coeff * N := mul_le_mul_of_nonneg_left hmN hcoeff'
-            _ = 4 * ((n : ℝ) * delta) * (N : ℝ) * run.etaInfinity := by
-              dsimp [coeff]
-              ring
-        have hscale : coeff *
-            (4 / (run.etaInfinity * nmu) * Real.log (2 * E / eps) + 1) ≤
-            (32 * delta / mu) * Real.log (2 * E / eps) := by
-          have hsmall' : run.etaInfinity * nmu ≤ 1 / 4 := hsmall
-          have hcalc :
-              coeff * (4 / (run.etaInfinity * nmu) * Real.log (2 * E / eps) + 1) =
-              (16 * delta / mu) * Real.log (2 * E / eps) +
-                4 * ((n : ℝ) * delta) * run.etaInfinity := by
-            dsimp [nmu] at *
-            dsimp [coeff]
-            field_simp
-            ring
-          rw [hcalc]
-          have hround : 4 * ((n : ℝ) * delta) * run.etaInfinity ≤ delta / mu := by
-            apply (le_div_iff₀ hmu).2
-            have hmul := mul_le_mul_of_nonneg_left hsmall'
-              (show 0 ≤ 4 * delta by positivity)
-            calc
-              4 * ((n : ℝ) * delta) * run.etaInfinity * mu =
-                  (4 * delta) * (run.etaInfinity * nmu) := by
-                    dsimp [nmu]
-                    ring
-              _ ≤ (4 * delta) * (1 / 4) := hmul
-              _ = delta := by ring
-          have hquotient : 0 ≤ delta / mu := div_nonneg hdeltaNonneg hmu.le
-          have hfactor : 1 ≤ 16 * Real.log (2 * E / eps) := by
-            nlinarith [hlog]
-          have hquotientLog : delta / mu ≤
-              16 * (delta / mu) * Real.log (2 * E / eps) := by
-            calc
-              delta / mu = (delta / mu) * 1 := by ring
-              _ ≤ (delta / mu) * (16 * Real.log (2 * E / eps)) :=
-                mul_le_mul_of_nonneg_left hfactor hquotient
-              _ = 16 * (delta / mu) * Real.log (2 * E / eps) := by ring
-          calc
-            16 * delta / mu * Real.log (2 * E / eps) +
-                4 * ((n : ℝ) * delta) * run.etaInfinity ≤
-                16 * delta / mu * Real.log (2 * E / eps) + delta / mu :=
-              add_le_add (le_refl _) hround
-            _ ≤ 16 * delta / mu * Real.log (2 * E / eps) +
-                16 * (delta / mu) * Real.log (2 * E / eps) :=
-              add_le_add (le_refl _) hquotientLog
-            _ = 32 * delta / mu * Real.log (2 * E / eps) := by ring
-        calc
-          _ ≤ coeff * N := by
-            convert hleft using 1 <;> ring
-          _ ≤ coeff * (4 / (run.etaInfinity * nmu) * Real.log (2 * E / eps) + 1) :=
-            mul_le_mul_of_nonneg_left hlogCeil.le hcoeff'
-          _ ≤ (32 * delta / mu) * Real.log (2 * E / eps) := hscale
+        Real.sqrt (2 * E) ≤ Real.sqrt eps / 32 := by
       calc
         4 * ((n : ℝ) * delta) * (m : ℝ) * run.etaInfinity * Real.sqrt (2 * E) =
-            (4 * ((n : ℝ) * delta) * (m : ℝ) * run.etaInfinity) *
-              Real.sqrt (2 * E) := by ring
-        _ ≤ ((32 * delta / mu) * Real.log (2 * E / eps)) * Real.sqrt (2 * E) :=
-          mul_le_mul_of_nonneg_right hlinear (Real.sqrt_nonneg _)
-        _ = (32 * delta / mu) * Real.log (2 * E / eps) * Real.sqrt (2 * E) := by ring
+            (4 * ((n : ℝ) * delta) * run.etaInfinity * Real.sqrt (2 * E)) * m := by ring
+        _ ≤ (4 * ((n : ℝ) * delta) * run.etaInfinity * Real.sqrt (2 * E)) * N :=
+          mul_le_mul_of_nonneg_left hmreal hcoeff
+        _ = 4 * ((n : ℝ) * delta) * (N : ℝ) * run.etaInfinity *
+            Real.sqrt (2 * E) := by ring
+        _ ≤ Real.sqrt eps / 32 := by
+          simpa [N, nmu] using hdriftBudget
     have hbaseBudget :
         ‖normalizedTangentSmoothSpectralLowFilter run.fixed center chi mu
           (residualL2 run.fixed center run.target.continuous_eval)‖ +
         4 * ((n : ℝ) * delta) * (m : ℝ) * run.etaInfinity * Real.sqrt (2 * E) +
           2 * Hf * run.etaInfinity * E ≤ Real.sqrt eps / 8 := by
       calc
-        _ ≤ ‖normalizedTangentSmoothSpectralLowFilter run.fixed center chi mu
-              (residualL2 run.fixed center run.target.continuous_eval)‖ +
-            (32 * delta / mu) * Real.log (2 * E / eps) * Real.sqrt (2 * E) +
-              2 * Hf * run.etaInfinity * E := by
-          nlinarith [hdrift]
-        _ ≤ Real.sqrt eps / 8 := haggregate
+        _ ≤ Real.sqrt eps / 16 + Real.sqrt eps / 32 + Real.sqrt eps / 32 :=
+          add_le_add (add_le_add hentryFilter hdrift) hTaylorBudget
+        _ = Real.sqrt eps / 8 := by ring
     calc
       _ ≤ ‖normalizedTangentSmoothSpectralLowFilter run.fixed center chi mu
             (residualL2 run.fixed center run.target.continuous_eval)‖ +
