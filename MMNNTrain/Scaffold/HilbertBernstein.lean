@@ -3,9 +3,13 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Series
 import Mathlib.Algebra.Ring.GeomSum
 import Mathlib.Analysis.Convex.Mul
+import Mathlib.Analysis.Convex.Deriv
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
+import Mathlib.Analysis.Complex.Trigonometric
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.MeasureTheory.Integral.Bochner.Set
+import Mathlib.MeasureTheory.Integral.DominatedConvergence
+import Mathlib.MeasureTheory.Function.L2Space
 
 /-!
 # Hilbert-space Bernstein concentration
@@ -426,6 +430,115 @@ private theorem deriv2_normCosh_line_le
     simp [hz]
   · exact deriv2_normCosh_line_le_of_ne_zero x y t s ht hz
 
+private theorem hasDerivAt_normCosh_line_all
+    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    (x y : E) (t s : ℝ) :
+    HasDerivAt (fun u : ℝ ↦ Real.cosh (t * ‖x + u • y‖))
+      (deriv (fun u : ℝ ↦ Real.cosh (t * ‖x + u • y‖)) s) s := by
+  by_cases hz : x + s • y = 0
+  · let k := t * ‖y‖
+    let F : ℝ → ℝ := fun u ↦ Real.cosh (t * ‖x + u • y‖)
+    let G : ℝ → ℝ := fun u ↦ Real.cosh (k * (u - s))
+    have hx : x = -(s • y) := by
+      calc
+        x = (x + s • y) - s • y := by module
+        _ = 0 - s • y := congrArg (fun z : E ↦ z - s • y) hz
+        _ = -(s • y) := by simp
+    have hline (u : ℝ) : x + u • y = (u - s) • y := by
+      rw [hx, sub_smul]
+      module
+    have harg (u : ℝ) : Real.cosh (t * ‖x + u • y‖) =
+        Real.cosh (k * (u - s)) := by
+      rw [hline, norm_smul, Real.norm_eq_abs]
+      dsimp [k]
+      calc
+        Real.cosh (t * (|u - s| * ‖y‖)) =
+            Real.cosh |t * (|u - s| * ‖y‖)| := (Real.cosh_abs _).symm
+        _ = Real.cosh |(t * ‖y‖) * (u - s)| := by
+          congr 1
+          calc
+            |t * (|u - s| * ‖y‖)| = |t| * |u - s| * ‖y‖ := by
+              rw [abs_mul, abs_mul, abs_abs, abs_of_nonneg (norm_nonneg y)]
+              ring
+            _ = |(t * ‖y‖) * (u - s)| := by
+              rw [abs_mul, abs_mul, abs_of_nonneg (norm_nonneg y)]
+              ring
+        _ = Real.cosh ((t * ‖y‖) * (u - s)) := Real.cosh_abs _
+    have hFG : F = G := by
+      funext u
+      dsimp [F, G]
+      exact harg u
+    have hlin (u : ℝ) : HasDerivAt (fun v : ℝ ↦ k * (v - s)) k u := by
+      simpa using ((hasDerivAt_id u).sub_const s).const_mul k
+    have hG : HasDerivAt G 0 s := by
+      convert (hlin s).cosh using 1 <;> simp [G]
+    have hF := hG.congr_of_eventuallyEq (Filter.EventuallyEq.of_eq hFG)
+    exact hF.congr_deriv hF.deriv.symm
+  · have hF := hasDerivAt_normCosh_line x y t s hz
+    exact hF.congr_deriv hF.deriv.symm
+
+private theorem hasDerivAt_deriv_normCosh_line_all
+    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    (x y : E) (t s : ℝ) :
+    HasDerivAt (deriv (fun u : ℝ ↦ Real.cosh (t * ‖x + u • y‖)))
+      (deriv (deriv (fun u : ℝ ↦ Real.cosh (t * ‖x + u • y‖))) s) s := by
+  let F : ℝ → ℝ := fun u ↦ Real.cosh (t * ‖x + u • y‖)
+  by_cases hz : x + s • y = 0
+  · let k := t * ‖y‖
+    let G : ℝ → ℝ := fun u ↦ Real.cosh (k * (u - s))
+    have hx : x = -(s • y) := by
+      calc
+        x = (x + s • y) - s • y := by module
+        _ = 0 - s • y := congrArg (fun z : E ↦ z - s • y) hz
+        _ = -(s • y) := by simp
+    have hline (u : ℝ) : x + u • y = (u - s) • y := by
+      rw [hx, sub_smul]
+      module
+    have harg (u : ℝ) : Real.cosh (t * ‖x + u • y‖) =
+        Real.cosh (k * (u - s)) := by
+      rw [hline, norm_smul, Real.norm_eq_abs]
+      dsimp [k]
+      calc
+        Real.cosh (t * (|u - s| * ‖y‖)) =
+            Real.cosh |t * (|u - s| * ‖y‖)| := (Real.cosh_abs _).symm
+        _ = Real.cosh |(t * ‖y‖) * (u - s)| := by
+          congr 1
+          calc
+            |t * (|u - s| * ‖y‖)| = |t| * |u - s| * ‖y‖ := by
+              rw [abs_mul, abs_mul, abs_abs, abs_of_nonneg (norm_nonneg y)]
+              ring
+            _ = |(t * ‖y‖) * (u - s)| := by
+              rw [abs_mul, abs_mul, abs_of_nonneg (norm_nonneg y)]
+              ring
+        _ = Real.cosh ((t * ‖y‖) * (u - s)) := Real.cosh_abs _
+    have hFG : F = G := by
+      funext u
+      dsimp [F, G]
+      exact harg u
+    have hlin (u : ℝ) : HasDerivAt (fun v : ℝ ↦ k * (v - s)) k u := by
+      simpa using ((hasDerivAt_id u).sub_const s).const_mul k
+    have hderiv : deriv G = fun u : ℝ ↦ Real.sinh (k * (u - s)) * k := by
+      funext u
+      exact (hlin u).cosh.deriv
+    have hFG' : deriv F = fun u : ℝ ↦ Real.sinh (k * (u - s)) * k := by
+      rw [hFG, hderiv]
+    have hsecond := ((hlin s).sinh).mul_const k
+    have hsecond' : HasDerivAt (deriv F)
+        ((Real.cosh (k * (s - s)) * k) * k) s := by
+      exact hsecond.congr_of_eventuallyEq (Filter.EventuallyEq.of_eq hFG')
+    exact hsecond'.congr_deriv hsecond'.deriv.symm
+  · let G : ℝ → ℝ := fun u ↦ Real.sinh (t * ‖x + u • y‖) *
+      (t * inner ℝ (x + u • y) y / ‖x + u • y‖)
+    have hnormCont : ContinuousAt (fun u : ℝ ↦ ‖x + u • y‖) s := by fun_prop
+    have hpos : ∀ᶠ u in 𝓝 s, 0 < ‖x + u • y‖ :=
+      hnormCont.eventually (Ioi_mem_nhds (norm_pos_iff.mpr hz))
+    have hEq : deriv F =ᶠ[𝓝 s] G := by
+      filter_upwards [hpos] with u hu
+      exact (hasDerivAt_normCosh_line x y t u (norm_pos_iff.mp hu)).deriv
+    have hG := hasDerivAt_normCoshSlope_line x y t s hz
+    have hsecond := hG.congr_of_eventuallyEq hEq
+    exact hsecond.congr_deriv hsecond.deriv.symm
+
 /-- The Bernstein threshold appearing in the manuscript. -/
 def hilbertBernsteinRadius (sigmaSquared L x : ℝ) : ℝ :=
   Real.sqrt (2 * sigmaSquared * x) + 2 * L * x
@@ -440,6 +553,409 @@ private lemma cosh_le_of_nonneg_le {a b : ℝ} (ha : 0 ≤ a) (hab : a ≤ b) :
   rw [Real.cosh_le_cosh]
   rw [abs_of_nonneg ha, abs_of_nonneg (le_trans ha hab)]
   exact hab
+
+private lemma cosh_add_le_cosh_mul_exp {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) :
+    Real.cosh (a + b) ≤ Real.cosh a * Real.exp b := by
+  rw [Real.cosh_add]
+  have hsa : Real.sinh a ≤ Real.cosh a := (Real.sinh_lt_cosh a).le
+  have hsb : 0 ≤ Real.sinh b := Real.sinh_nonneg_iff.mpr hb
+  calc
+    Real.cosh a * Real.cosh b + Real.sinh a * Real.sinh b ≤
+        Real.cosh a * Real.cosh b + Real.cosh a * Real.sinh b :=
+      add_le_add le_rfl (mul_le_mul_of_nonneg_right hsa hsb)
+    _ = Real.cosh a * Real.exp b := by rw [← mul_add, Real.cosh_add_sinh]
+
+private lemma normCosh_line_growth
+    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    (x y : E) (t s : ℝ) (ht : 0 ≤ t) (hs : 0 ≤ s) :
+    Real.cosh (t * ‖x + s • y‖) ≤
+      Real.cosh (t * ‖x‖) * Real.exp (t * ‖y‖ * s) := by
+  have hnorm : ‖x + s • y‖ ≤ ‖x‖ + s * ‖y‖ := by
+    calc
+      ‖x + s • y‖ ≤ ‖x‖ + ‖s • y‖ := norm_add_le _ _
+      _ = ‖x‖ + s * ‖y‖ := by rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg hs]
+  have harg : t * ‖x + s • y‖ ≤ t * ‖x‖ + t * ‖y‖ * s := by
+    calc
+      t * ‖x + s • y‖ ≤ t * (‖x‖ + s * ‖y‖) := mul_le_mul_of_nonneg_left hnorm ht
+      _ = t * ‖x‖ + t * ‖y‖ * s := by ring
+  have hx : 0 ≤ t * ‖x‖ := mul_nonneg ht (norm_nonneg _)
+  have hleft : 0 ≤ t * ‖x + s • y‖ := mul_nonneg ht (norm_nonneg _)
+  have hy : 0 ≤ t * ‖y‖ * s := by positivity
+  calc
+    Real.cosh (t * ‖x + s • y‖) ≤
+        Real.cosh (t * ‖x‖ + t * ‖y‖ * s) := cosh_le_of_nonneg_le hleft harg
+    _ ≤ Real.cosh (t * ‖x‖) * Real.exp (t * ‖y‖ * s) := cosh_add_le_cosh_mul_exp hx hy
+
+/-- Exact second-order remainder bound for the radial cosh along a Hilbert line.
+The first-order term is retained explicitly; after expectation it vanishes for
+a centered increment, while the final term has the manuscript's sharp
+`exp (t * ‖y‖) - 1 - t * ‖y‖` dependence. -/
+theorem normCosh_line_taylor_bound
+    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    (x y : E) (t : ℝ) (ht : 0 ≤ t) :
+    Real.cosh (t * ‖x + y‖) ≤
+      Real.cosh (t * ‖x‖) +
+        deriv (fun s : ℝ ↦ Real.cosh (t * ‖x + s • y‖)) 0 +
+          Real.cosh (t * ‖x‖) * (Real.exp (t * ‖y‖) - 1 - t * ‖y‖) := by
+  let g : ℝ → ℝ := fun s ↦ Real.cosh (t * ‖x + s • y‖)
+  let g₀ := g 0
+  let d := deriv g 0
+  let a := t * ‖y‖
+  let r : ℝ → ℝ := fun s ↦ Real.exp (a * s) - 1 - a * s
+  let r' : ℝ → ℝ := fun s ↦ Real.exp (a * s) * a - a
+  let H : ℝ → ℝ := fun s ↦ g s - g₀ - d * s - g₀ * r s
+  let H' : ℝ → ℝ := fun s ↦ deriv g s - d - g₀ * r' s
+  have hg (s : ℝ) : HasDerivAt g (deriv g s) s := by
+    simpa only [g] using hasDerivAt_normCosh_line_all x y t s
+  have hg' (s : ℝ) : HasDerivAt (deriv g) (deriv (deriv g) s) s := by
+    simpa only [g] using hasDerivAt_deriv_normCosh_line_all x y t s
+  have hr (s : ℝ) : HasDerivAt r (r' s) s := by
+    have hid : HasDerivAt (fun u : ℝ ↦ a * u) a s := by
+      simpa using (hasDerivAt_id s).const_mul a
+    have hexp : HasDerivAt (fun u : ℝ ↦ Real.exp (a * u))
+        (Real.exp (a * s) * a) s := by
+      exact (Real.hasDerivAt_exp (a * s)).comp s hid
+    have hlin : HasDerivAt (fun u : ℝ ↦ a * u) a s := hid
+    change HasDerivAt (fun u : ℝ ↦ (Real.exp (a * u) - 1) - a * u)
+      (Real.exp (a * s) * a - a) s
+    exact (hexp.sub_const 1).sub hlin
+  have hr' (s : ℝ) : HasDerivAt r' (a ^ 2 * Real.exp (a * s)) s := by
+    have hid : HasDerivAt (fun u : ℝ ↦ a * u) a s := by
+      simpa using (hasDerivAt_id s).const_mul a
+    have hexp : HasDerivAt (fun u : ℝ ↦ Real.exp (a * u))
+        (Real.exp (a * s) * a) s := by
+      exact (Real.hasDerivAt_exp (a * s)).comp s hid
+    have hscaled := (HasDerivAt.const_mul a hexp).sub_const a
+    simpa [r', pow_two, mul_assoc, mul_left_comm, mul_comm] using hscaled
+  have hH (s : ℝ) : HasDerivAt H (H' s) s := by
+    have hlin : HasDerivAt (fun u : ℝ ↦ d * u) d s := by
+      simpa using (hasDerivAt_id s).const_mul d
+    change HasDerivAt (fun u : ℝ ↦ ((g u - g₀) - d * u) - g₀ * r u)
+      (deriv g s - d - g₀ * r' s) s
+    exact (((hg s).sub_const g₀).sub hlin).sub (HasDerivAt.const_mul g₀ (hr s))
+  have hH' (s : ℝ) : HasDerivAt H'
+      (deriv (deriv g) s - g₀ * (a ^ 2 * Real.exp (a * s))) s := by
+    change HasDerivAt (fun u : ℝ ↦ (deriv g u - d) - g₀ * r' u)
+      (deriv (deriv g) s - g₀ * (a ^ 2 * Real.exp (a * s))) s
+    exact ((hg' s).sub_const d).sub (HasDerivAt.const_mul g₀ (hr' s))
+  have hI : interior (Set.Icc (0 : ℝ) 1) = Set.Ioo 0 1 := by ext; simp
+  have hHcont : ContinuousOn H (Set.Icc (0 : ℝ) 1) := by
+    dsimp [H, g, g₀, d, r]
+    fun_prop
+  have hsecond (s : ℝ) (hs : s ∈ interior (Set.Icc (0 : ℝ) 1)) :
+      deriv (deriv g) s - g₀ * (a ^ 2 * Real.exp (a * s)) ≤ 0 := by
+    rw [hI] at hs
+    have hs0 : 0 ≤ s := hs.1.le
+    have hderiv := deriv2_normCosh_line_le x y t s ht
+    have hgrowth := normCosh_line_growth x y t s ht hs0
+    have hcoef : t ^ 2 * ‖y‖ ^ 2 = a ^ 2 := by dsimp [a]; ring
+    have hmul := mul_le_mul_of_nonneg_right hgrowth
+      (mul_nonneg (sq_nonneg t) (sq_nonneg ‖y‖))
+    have hrew : t ^ 2 * Real.cosh (t * ‖x + s • y‖) * ‖y‖ ^ 2 ≤
+        g₀ * (a ^ 2 * Real.exp (a * s)) := by
+      calc
+        t ^ 2 * Real.cosh (t * ‖x + s • y‖) * ‖y‖ ^ 2 =
+            (t ^ 2 * ‖y‖ ^ 2) * Real.cosh (t * ‖x + s • y‖) := by ring
+        _ = a ^ 2 * Real.cosh (t * ‖x + s • y‖) := by rw [hcoef]
+        _ ≤ a ^ 2 * (Real.cosh (t * ‖x‖) * Real.exp (t * ‖y‖ * s)) :=
+          mul_le_mul_of_nonneg_left hgrowth (sq_nonneg a)
+        _ = g₀ * (a ^ 2 * Real.exp (a * s)) := by
+          simp only [g₀, g, a, zero_smul, add_zero]
+          ring
+    dsimp [g₀, g] at hrew
+    linarith
+  have hconcave : ConcaveOn ℝ (Set.Icc (0 : ℝ) 1) H := by
+    apply concaveOn_of_hasDerivWithinAt2_nonpos (convex_Icc 0 1) hHcont
+    · intro s hs
+      exact (hH s).hasDerivWithinAt
+    · intro s hs
+      exact (hH' s).hasDerivWithinAt
+    · exact hsecond
+  have hHderiv0 : HasDerivAt H 0 0 := by
+    have hzero : H' 0 = 0 := by simp [H', r', d]
+    simpa [hzero] using hH 0
+  have hsecant := hconcave.slope_le_of_hasDerivAt
+    (by simp : (0 : ℝ) ∈ Set.Icc (0 : ℝ) 1)
+    (by simp : (1 : ℝ) ∈ Set.Icc (0 : ℝ) 1) (by norm_num) hHderiv0
+  have hHone : H 1 ≤ 0 := by
+    have hslope : slope H 0 1 = H 1 - H 0 := by simp [slope_def_field]
+    have hHzero : H 0 = 0 := by simp [H, r, g₀, d]
+    rw [hslope, hHzero] at hsecant
+    simpa using hsecant
+  have hresult := hHone
+  dsimp [H, r, g₀, d, a, g] at hresult
+  simp only [zero_smul, add_zero] at hresult
+  simp only [one_smul, mul_one] at hresult
+  linarith
+
+private lemma deriv_normCosh_line_at_zero_of_base_zero
+    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    (y : E) (t : ℝ) :
+    deriv (fun s : ℝ ↦ Real.cosh (t * ‖(0 : E) + s • y‖)) 0 = 0 := by
+  classical
+  let k := t * ‖y‖
+  have hcosh (s : ℝ) :
+      Real.cosh (t * ‖(0 : E) + s • y‖) = Real.cosh (k * s) := by
+    rw [zero_add, norm_smul, Real.norm_eq_abs]
+    dsimp [k]
+    rw [← Real.cosh_abs (t * (|s| * ‖y‖)), ← Real.cosh_abs ((t * ‖y‖) * s)]
+    congr 1
+    calc
+      |t * (|s| * ‖y‖)| = |t| * |s| * ‖y‖ := by
+        rw [abs_mul, abs_mul, abs_abs, abs_of_nonneg (norm_nonneg y)]
+        ring
+      _ = |(t * ‖y‖) * s| := by
+        rw [abs_mul, abs_mul, abs_of_nonneg (norm_nonneg y)]
+        ring
+  have hlin : HasDerivAt (fun s : ℝ ↦ k * s) k (0 : ℝ) := by
+    simpa using (hasDerivAt_id (0 : ℝ)).const_mul k
+  have hcosh' : HasDerivAt (fun s : ℝ ↦ Real.cosh (k * s))
+      (Real.sinh (k * (0 : ℝ)) * k) (0 : ℝ) := hlin.cosh
+  have hEq : (fun s : ℝ ↦ Real.cosh (t * ‖(0 : E) + s • y‖)) =ᶠ[𝓝 (0 : ℝ)]
+      (fun s : ℝ ↦ Real.cosh (k * s)) := Filter.Eventually.of_forall hcosh
+  have hderiv := (hcosh'.congr_of_eventuallyEq hEq).deriv
+  simpa using hderiv
+
+private lemma deriv_normCosh_line_at_zero_formula
+    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [DecidableEq E]
+    (x y : E) (t : ℝ) :
+    deriv (fun s : ℝ ↦ Real.cosh (t * ‖x + s • y‖)) 0 =
+      if x = 0 then 0 else
+        (t * Real.sinh (t * ‖x‖) / ‖x‖) * inner ℝ x y := by
+  classical
+  by_cases hx : x = 0
+  · subst x
+    simpa using deriv_normCosh_line_at_zero_of_base_zero y t
+  · have hz : x + (0 : ℝ) • y ≠ 0 := by simpa using hx
+    have hderiv := (hasDerivAt_normCosh_line x y t (0 : ℝ) hz).deriv
+    rw [if_neg hx]
+    calc
+      deriv (fun s : ℝ ↦ Real.cosh (t * ‖x + s • y‖)) 0 =
+          Real.sinh (t * ‖x‖) * (t * inner ℝ x y / ‖x‖) := by
+            simpa using hderiv
+      _ = (t * Real.sinh (t * ‖x‖) / ‖x‖) * inner ℝ x y := by
+            field_simp [ne_of_gt (norm_pos_iff.mpr hx)]
+
+private lemma exp_remainder_eq_tsum {z : ℝ} :
+    Real.exp z - 1 - z =
+      ∑' k : ℕ, z ^ (k + 2) / ((k + 2).factorial : ℝ) := by
+  let f : ℕ → ℝ := fun n ↦ z ^ n / (n.factorial : ℝ)
+  have hs : Summable f := by
+    simpa [f] using NormedSpace.expSeries_div_summable z
+  have hsplit := hs.sum_add_tsum_nat_add 2
+  have hfirst : ∑ n ∈ Finset.range 2, f n = 1 + z := by
+    norm_num [f, Finset.sum_range_succ]
+  have hexpFun : Real.exp =
+      fun w : ℝ ↦ ∑' n : ℕ, w ^ n / (n.factorial : ℝ) := by
+    rw [Real.exp_eq_exp_ℝ, NormedSpace.exp_eq_tsum_div]
+  have hexp : Real.exp z = ∑ n ∈ Finset.range 2, f n + ∑' k, f (k + 2) := by
+    calc
+      Real.exp z = ∑' n, f n := by
+        simpa [f] using congrFun hexpFun z
+      _ = ∑ n ∈ Finset.range 2, f n + ∑' k, f (k + 2) := hsplit.symm
+  rw [hfirst] at hexp
+  dsimp [f] at hexp
+  linarith
+
+/-- Integrating the scalar exponential remainder term-by-term converts the
+all-orders Hilbert-norm moment hypothesis into the geometric Bernstein factor.
+The integrability assumptions are explicit so this lemma can be reused for
+non-Gaussian increments as well. -/
+theorem integral_exp_norm_remainder_le_of_all_moments
+    {Ω E : Type*} [MeasurableSpace Ω] [NormedAddCommGroup E]
+    (μ : Measure Ω) (X : Ω → E) {t sigmaSquared L : ℝ}
+    (hsigma : 0 ≤ sigmaSquared) (hL : 0 ≤ L) (ht : 0 ≤ t)
+    (htL : t * L < 1)
+    (hPower : ∀ p, 2 ≤ p → Integrable (fun ω ↦ ‖X ω‖ ^ p) μ)
+    (hMoment : ∀ p, 2 ≤ p →
+      ∫ ω, ‖X ω‖ ^ p ∂μ ≤ (p.factorial : ℝ) * sigmaSquared * L ^ (p - 2) / 2) :
+    ∫ ω, Real.exp (t * ‖X ω‖) - 1 - t * ‖X ω‖ ∂μ ≤
+      sigmaSquared * t ^ 2 / (2 * (1 - t * L)) := by
+  let moment : ℕ → ℝ := fun p ↦ ∫ ω, ‖X ω‖ ^ p ∂μ
+  let term : ℕ → Ω → ℝ := fun k ω ↦
+    (t ^ (k + 2) / ((k + 2).factorial : ℝ)) * ‖X ω‖ ^ (k + 2)
+  let q := t * L
+  let A := sigmaSquared * t ^ 2 / 2
+  have hq0 : 0 ≤ q := mul_nonneg ht hL
+  have hq1 : q < 1 := by simpa [q] using htL
+  have hA : 0 ≤ A := by positivity
+  have hmNonneg : ∀ p, 2 ≤ p → 0 ≤ moment p := by
+    intro p hp
+    apply integral_nonneg
+    intro ω
+    exact pow_nonneg (norm_nonneg (X ω)) p
+  have hmBound : ∀ p, 2 ≤ p →
+      moment p ≤ (p.factorial : ℝ) * sigmaSquared * L ^ (p - 2) / 2 := by
+    intro p hp
+    exact hMoment p hp
+  have hgeom : Summable fun k : ℕ ↦ A * q ^ k :=
+    (summable_geometric_of_lt_one hq0 hq1).mul_left A
+  have hMomentSeries :=
+    hilbertBernstein_infiniteMomentSeries_le_geometric hsigma hL ht htL
+      hmNonneg hmBound
+  have htermInt (k : ℕ) : Integrable (term k) μ := by
+    dsimp [term]
+    exact (hPower (k + 2) (by omega)).const_mul
+      (t ^ (k + 2) / ((k + 2).factorial : ℝ))
+  have htermNonneg (k : ℕ) (ω : Ω) : 0 ≤ term k ω := by
+    dsimp [term]
+    positivity
+  have htermIntegral (k : ℕ) :
+      ∫ ω, term k ω ∂μ =
+        t ^ (k + 2) * moment (k + 2) / ((k + 2).factorial : ℝ) := by
+    simp [term, moment, integral_const_mul]
+    ring
+  have htermNormIntegral (k : ℕ) :
+      ∫ ω, ‖term k ω‖ ∂μ =
+        t ^ (k + 2) * moment (k + 2) / ((k + 2).factorial : ℝ) := by
+    calc
+      ∫ ω, ‖term k ω‖ ∂μ = ∫ ω, term k ω ∂μ := by
+        apply integral_congr_ae
+        filter_upwards with ω
+        rw [Real.norm_eq_abs, abs_of_nonneg (htermNonneg k ω)]
+      _ = _ := htermIntegral k
+  have htermBound (k : ℕ) :
+      ∫ ω, ‖term k ω‖ ∂μ ≤ A * q ^ k := by
+    have hk : 2 ≤ k + 2 := by omega
+    have h := hilbertBernstein_momentTerm_le_geometric
+      (p := k + 2) (t := t) (sigmaSquared := sigmaSquared) (L := L)
+      (moment := moment (k + 2)) hk ht (hmBound (k + 2) hk)
+    calc
+      ∫ ω, ‖term k ω‖ ∂μ =
+          t ^ (k + 2) * moment (k + 2) / ((k + 2).factorial : ℝ) :=
+        htermNormIntegral k
+      _ ≤ A * q ^ k := by simpa [A, q] using h
+  have htermSummable : Summable fun k : ℕ ↦ ∫ ω, ‖term k ω‖ ∂μ :=
+    Summable.of_nonneg_of_le (fun k ↦ integral_nonneg fun ω ↦ norm_nonneg (term k ω))
+      htermBound hgeom
+  have hIntegralTsum :=
+    MeasureTheory.integral_tsum_of_summable_integral_norm htermInt htermSummable
+  have hPointwise (ω : Ω) :
+      Real.exp (t * ‖X ω‖) - 1 - t * ‖X ω‖ = ∑' k, term k ω := by
+    calc
+      Real.exp (t * ‖X ω‖) - 1 - t * ‖X ω‖ =
+          ∑' k, (t * ‖X ω‖) ^ (k + 2) / ((k + 2).factorial : ℝ) :=
+        exp_remainder_eq_tsum (z := t * ‖X ω‖)
+      _ = ∑' k, term k ω := tsum_congr fun k ↦ by
+        dsimp [term]
+        rw [mul_pow]
+        ring
+  have hIntegralEq :
+      (∫ ω, Real.exp (t * ‖X ω‖) - 1 - t * ‖X ω‖ ∂μ) =
+        ∑' k, ∫ ω, term k ω ∂μ := by
+    calc
+      _ = ∫ ω, ∑' k, term k ω ∂μ :=
+        integral_congr_ae (Filter.Eventually.of_forall hPointwise)
+      _ = _ := hIntegralTsum.symm
+  have hSeriesEq :
+      (∑' k, ∫ ω, term k ω ∂μ) =
+        ∑' k, t ^ (k + 2) * moment (k + 2) / ((k + 2).factorial : ℝ) :=
+    tsum_congr fun k ↦ htermIntegral k
+  calc
+    ∫ ω, Real.exp (t * ‖X ω‖) - 1 - t * ‖X ω‖ ∂μ =
+        ∑' k, ∫ ω, term k ω ∂μ := hIntegralEq
+    _ = ∑' k, t ^ (k + 2) * moment (k + 2) / ((k + 2).factorial : ℝ) := hSeriesEq
+    _ ≤ sigmaSquared * t ^ 2 / (2 * (1 - t * L)) := hMomentSeries
+
+/-- The linear Taylor term of the radial Hilbert-space cosh has zero expectation
+under a Bochner-centered increment. -/
+theorem integral_deriv_normCosh_line_eq_zero_of_centered
+    {Ω E : Type*} [MeasurableSpace Ω] [NormedAddCommGroup E]
+    [InnerProductSpace ℝ E] [CompleteSpace E]
+    (μ : Measure Ω) (X : Ω → E) (x : E) (t : ℝ)
+    (hX : Integrable X μ) (hXmean : ∫ ω, X ω ∂μ = 0) :
+    ∫ ω, deriv (fun s : ℝ ↦ Real.cosh (t * ‖x + s • X ω‖)) 0 ∂μ = 0 := by
+  classical
+  by_cases hx : x = 0
+  · have hEq : (fun ω ↦ deriv
+        (fun s : ℝ ↦ Real.cosh (t * ‖x + s • X ω‖)) 0) = fun _ ↦ (0 : ℝ) := by
+      funext ω
+      rw [deriv_normCosh_line_at_zero_formula]
+      simp [hx]
+    rw [hEq]
+    simp
+  · let c := t * Real.sinh (t * ‖x‖) / ‖x‖
+    have hEq : (fun ω ↦ deriv
+        (fun s : ℝ ↦ Real.cosh (t * ‖x + s • X ω‖)) 0) =
+        fun ω ↦ c * inner ℝ x (X ω) := by
+      funext ω
+      rw [deriv_normCosh_line_at_zero_formula, if_neg hx]
+    rw [hEq, integral_const_mul, integral_inner hX x, hXmean]
+    simp [c]
+
+/-- One Taylor step in the Hilbert-space Bernstein proof.  Once the exponential
+remainder has the all-orders-moment bound, centering cancels the linear term and
+the cosh moment-generating function grows by at most the scalar Bernstein
+factor.  This isolates the analytic integration step from the later iteration
+over independent summands. -/
+theorem integral_cosh_norm_add_le_of_remainder_moment_bound
+    {Ω E : Type*} [MeasurableSpace Ω] [NormedAddCommGroup E]
+    [InnerProductSpace ℝ E] [CompleteSpace E]
+    (μ : Measure Ω) [IsProbabilityMeasure μ] (X : Ω → E) (x : E)
+    {t C : ℝ} (ht : 0 ≤ t)
+    (hX : Integrable X μ) (hXmean : ∫ ω, X ω ∂μ = 0)
+    (hCosh : Integrable (fun ω ↦ Real.cosh (t * ‖x + X ω‖)) μ)
+    (hRemainder : Integrable
+      (fun ω ↦ Real.exp (t * ‖X ω‖) - 1 - t * ‖X ω‖) μ)
+    (hRemainderMoment :
+      ∫ ω, Real.exp (t * ‖X ω‖) - 1 - t * ‖X ω‖ ∂μ ≤
+        C) :
+    ∫ ω, Real.cosh (t * ‖x + X ω‖) ∂μ ≤
+      Real.cosh (t * ‖x‖) * Real.exp C := by
+  classical
+  let d : Ω → ℝ := fun ω ↦
+    deriv (fun s : ℝ ↦ Real.cosh (t * ‖x + s • X ω‖)) 0
+  let R : Ω → ℝ := fun ω ↦ Real.exp (t * ‖X ω‖) - 1 - t * ‖X ω‖
+  let c := Real.cosh (t * ‖x‖)
+  have hdmean : ∫ ω, d ω ∂μ = 0 :=
+    integral_deriv_normCosh_line_eq_zero_of_centered μ X x t hX hXmean
+  have hdint : Integrable d μ := by
+    by_cases hx : x = 0
+    · have hEq : d = fun _ ↦ (0 : ℝ) := by
+        funext ω
+        dsimp [d]
+        rw [deriv_normCosh_line_at_zero_formula]
+        simp [hx]
+      rw [hEq]
+      exact integrable_const _
+    · let a := t * Real.sinh (t * ‖x‖) / ‖x‖
+      have hEq : d = fun ω ↦ a * inner ℝ x (X ω) := by
+        funext ω
+        dsimp [d, a]
+        rw [deriv_normCosh_line_at_zero_formula, if_neg hx]
+      rw [hEq]
+      exact (hX.const_inner x).const_mul a
+  have hCDint : Integrable (fun ω ↦ c + d ω) μ :=
+    (integrable_const c).add hdint
+  have hCRint : Integrable (fun ω ↦ c * R ω) μ :=
+    hRemainder.const_mul c
+  have hGint : Integrable (fun ω ↦ c + d ω + c * R ω) μ :=
+    hCDint.add hCRint
+  have hpoint : ∀ ω, Real.cosh (t * ‖x + X ω‖) ≤ c + d ω + c * R ω := by
+    intro ω
+    simpa [c, d, R] using normCosh_line_taylor_bound x (X ω) t ht
+  have hint := integral_mono_ae hCosh hGint (Filter.Eventually.of_forall hpoint)
+  have hGintEq :
+      (∫ ω, c + d ω + c * R ω ∂μ) = c + c * (∫ ω, R ω ∂μ) := by
+    rw [integral_add hCDint hCRint]
+    rw [integral_add (integrable_const c) hdint]
+    rw [integral_const, hdmean, integral_const_mul]
+    simp
+  have hRemainderMoment' : (∫ ω, R ω ∂μ) ≤ C := by
+    change (∫ ω, Real.exp (t * ‖X ω‖) - 1 - t * ‖X ω‖ ∂μ) ≤ C
+    exact hRemainderMoment
+  have hFactor : 1 + (∫ ω, R ω ∂μ) ≤ Real.exp C := by
+    calc
+      1 + (∫ ω, R ω ∂μ) ≤ Real.exp (∫ ω, R ω ∂μ) := by
+        linarith [Real.add_one_le_exp (∫ ω, R ω ∂μ)]
+      _ ≤ Real.exp C := Real.exp_le_exp.mpr hRemainderMoment'
+  have hc : 0 ≤ c := (Real.cosh_pos _).le
+  calc
+    ∫ ω, Real.cosh (t * ‖x + X ω‖) ∂μ ≤ ∫ ω, c + d ω + c * R ω ∂μ := hint
+    _ = c + c * (∫ ω, R ω ∂μ) := hGintEq
+    _ = c * (1 + ∫ ω, R ω ∂μ) := by ring
+    _ ≤ c * Real.exp C := mul_le_mul_of_nonneg_left hFactor hc
+    _ = Real.cosh (t * ‖x‖) * Real.exp C := by rfl
 
 /-- Chernoff's inequality for a norm-valued random variable, using a bound on
 its cosh moment-generating function.  This step is valid for any normed space;
@@ -593,6 +1109,7 @@ theorem measureReal_norm_ge_le_of_cosh_mgf_bernstein
     hTail.trans hTiltBound
 
 #print axioms deriv2_normCosh_line_le
+#print axioms normCosh_line_taylor_bound
 #print axioms measureReal_norm_ge_le_of_cosh_mgf_bernstein
 
 end
