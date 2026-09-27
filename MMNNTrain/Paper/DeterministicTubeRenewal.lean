@@ -30,6 +30,13 @@ def postKickMixedCurveEmpiricalWeightedCosSinCoordinateKernel {n r : ℕ}
   (n : ℝ)⁻¹ * ∑ k,
     postKickMixedCurveWeightedCosSinCoordinateRow a b (rows k) j
 
+/-- The weighted population cross-kernel, packaged as one hidden-coordinate
+vector rather than a family of scalar coordinates. -/
+def postKickMixedCurvePopulationWeightedCosSinVector
+    (r : ℕ) (a b : Fin r → ℝ) : Fin r → ℝ :=
+  fun j ↦ -((outerWeightVariance r : ℝ) * (a j - b j) / 2) *
+    Real.exp (-((outerWeightVariance r : ℝ) * ∑ i, (a i - b i) ^ 2 / 2))
+
 private theorem abs_weighted_vector_sum_sub_le
     {r : ℕ} (w A B : Fin r → ℝ) {R D : ℝ}
     (hD : 0 ≤ D) (hw : ∑ i, |w i| ≤ R)
@@ -296,6 +303,57 @@ theorem integral_outerFeatureRowPair_weighted_sin_cos_affine_covariance_eq_gauss
       rw [hsquares]
       ring
 
+/-- The scalar weighted population identities assemble coordinatewise into
+the exact Euclidean old--new cross-kernel vector. -/
+theorem integral_outerFeatureRowPair_weighted_cos_sin_affine_covariance_vector_eq_gaussian
+    {n r : ℕ} (k : Fin n) (a b : Fin r → ℝ)
+    (hsep : 0 < ∑ i, (a i - b i) ^ 2) :
+    (fun j ↦ ∫ p, p.2 j * Real.cos (p.1 + ∑ i, p.2 i * a i) *
+      Real.sin (p.1 + ∑ i, p.2 i * b i)
+      ∂((initializationProbabilitySpace n r :
+        Measure (InitializationCoordinate n r → ℝ)).map
+          (initializationOuterFeatureRowPair n r k))) =
+      postKickMixedCurvePopulationWeightedCosSinVector r a b := by
+  funext j
+  exact integral_outerFeatureRowPair_weighted_cos_sin_affine_covariance_eq_gaussian
+    k a b j hsep
+
+/-- Exact size of the weighted population cross-kernel vector. -/
+theorem norm_postKickMixedCurvePopulationWeightedCosSinVector_eq
+    {r : ℕ} (a b : Fin r → ℝ) :
+    ‖(WithLp.toLp 2 (postKickMixedCurvePopulationWeightedCosSinVector r a b) :
+        EuclideanSpace ℝ (Fin r))‖ =
+      (outerWeightVariance r : ℝ) *
+        Real.sqrt (∑ i, (a i - b i) ^ 2) / 2 *
+        Real.exp (-((outerWeightVariance r : ℝ) * ∑ i, (a i - b i) ^ 2 / 2)) := by
+  let d : Fin r → ℝ := fun i ↦ a i - b i
+  let raw : ℝ := (outerWeightVariance r : ℝ) * ∑ i, d i ^ 2 / 2
+  let c : ℝ := -((outerWeightVariance r : ℝ) / 2) * Real.exp (-raw)
+  have hvector :
+      (WithLp.toLp 2 (postKickMixedCurvePopulationWeightedCosSinVector r a b) :
+          EuclideanSpace ℝ (Fin r)) = c • (WithLp.toLp 2 d : EuclideanSpace ℝ (Fin r)) := by
+    ext j
+    simp [postKickMixedCurvePopulationWeightedCosSinVector, c, raw, d]
+    ring
+  have hdnorm : ‖(WithLp.toLp 2 d : EuclideanSpace ℝ (Fin r))‖ =
+      Real.sqrt (∑ i, d i ^ 2) := by
+    rw [EuclideanSpace.norm_eq]
+    simp [d, Real.norm_eq_abs, sq_abs]
+  have hcoefficient : |c| =
+      (outerWeightVariance r : ℝ) / 2 * Real.exp (-raw) := by
+    dsimp [c]
+    rw [abs_mul, abs_neg, abs_div,
+      abs_of_nonneg NNReal.zero_le_coe,
+      abs_of_pos (by norm_num : (0 : ℝ) < 2), abs_of_pos (Real.exp_pos _)]
+  calc
+    ‖(WithLp.toLp 2 (postKickMixedCurvePopulationWeightedCosSinVector r a b) :
+        EuclideanSpace ℝ (Fin r))‖ =
+      ‖c • (WithLp.toLp 2 d : EuclideanSpace ℝ (Fin r))‖ := congrArg norm hvector
+    _ = |c| * Real.sqrt (∑ i, d i ^ 2) := by rw [norm_smul, Real.norm_eq_abs, hdnorm]
+    _ = (outerWeightVariance r : ℝ) * Real.sqrt (∑ i, d i ^ 2) / 2 *
+          Real.exp (-raw) := by rw [hcoefficient]; ring
+    _ = _ := by simp only [raw, d]
+
 /-- The renewal margin beats any quadratic prefactor in the Gaussian chord
 factor, giving the paper's `n^(-21)` envelope. -/
 theorem renewal_population_exponential_prefactor_le
@@ -321,6 +379,24 @@ theorem renewal_population_exponential_prefactor_le
       congr 1
       ring
     _ ≤ Real.exp (-21 * Real.log n) := Real.exp_le_exp.mpr hmargin'
+
+/-- The exact weighted population vector enjoys the manuscript's `n⁻²¹`
+renewal envelope whenever its Euclidean prefactor is at most `n²`. -/
+theorem norm_postKickMixedCurvePopulationWeightedCosSinVector_le_renewal_envelope
+    {n r : ℕ} (hn : 1 ≤ n) (a b : Fin r → ℝ)
+    (hprefactor : (outerWeightVariance r : ℝ) *
+      Real.sqrt (∑ i, (a i - b i) ^ 2) / 2 ≤ (n : ℝ) ^ 2)
+    (hmargin : 5000 * Real.log n ≤
+      216 * ((outerWeightVariance r : ℝ) * ∑ i, (a i - b i) ^ 2 / 2)) :
+    ‖(WithLp.toLp 2 (postKickMixedCurvePopulationWeightedCosSinVector r a b) :
+        EuclideanSpace ℝ (Fin r))‖ ≤ Real.exp (-21 * Real.log n) := by
+  rw [norm_postKickMixedCurvePopulationWeightedCosSinVector_eq]
+  have htail := renewal_population_exponential_prefactor_le hn hprefactor hmargin
+  have hexp :
+      -(216 * ((outerWeightVariance r : ℝ) * ∑ i, (a i - b i) ^ 2 / 2)) / 216 =
+        -((outerWeightVariance r : ℝ) * ∑ i, (a i - b i) ^ 2 / 2) := by ring
+  rw [hexp] at htail
+  exact htail
 
 /-- The renewal margin turns the exact old--new sine population covariance
 into the paper's `n^(-21)` envelope. -/
