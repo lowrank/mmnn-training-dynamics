@@ -193,6 +193,129 @@ theorem renewal_population_exponential_prefactor_le
       ring
     _ ≤ Real.exp (-21 * Real.log n) := Real.exp_le_exp.mpr hmargin'
 
+/-- The renewal margin turns the exact old--new sine population covariance
+into the paper's `n^(-21)` envelope. -/
+theorem integral_outerFeatureRowPair_sine_affine_covariance_abs_le_renewal_envelope
+    {n r : ℕ} (hn : 1 ≤ n) (k : Fin n) (a b : Fin r → ℝ)
+    (hmargin : 5000 * Real.log n ≤
+      216 * ((outerWeightVariance r : ℝ) * ∑ i, (a i - b i) ^ 2 / 2)) :
+    |∫ p, Real.sin (p.1 + ∑ i, p.2 i * a i) *
+      Real.sin (p.1 + ∑ i, p.2 i * b i)
+      ∂((initializationProbabilitySpace n r :
+        Measure (InitializationCoordinate n r → ℝ)).map
+          (initializationOuterFeatureRowPair n r k))| ≤
+      Real.exp (-21 * Real.log n) := by
+  let raw : ℝ := (outerWeightVariance r : ℝ) * ∑ i, (a i - b i) ^ 2 / 2
+  have hnreal : (1 : ℝ) ≤ n := by exact_mod_cast hn
+  have hprefactor : (1 / 2 : ℝ) ≤ (n : ℝ) ^ 2 := by
+    nlinarith [sq_nonneg ((n : ℝ) - 1)]
+  have htail := renewal_population_exponential_prefactor_le hn
+    (prefactor := (1 / 2 : ℝ)) (exponent := 216 * raw) hprefactor
+    (by simpa [raw] using hmargin)
+  have hexp : -(216 * raw) / 216 = -raw := by ring
+  rw [show (∫ p, Real.sin (p.1 + ∑ i, p.2 i * a i) *
+      Real.sin (p.1 + ∑ i, p.2 i * b i)
+      ∂((initializationProbabilitySpace n r :
+        Measure (InitializationCoordinate n r → ℝ)).map
+          (initializationOuterFeatureRowPair n r k))) =
+      Real.exp (-raw) / 2 by
+        simpa [raw] using
+          integral_outerFeatureRowPair_sine_affine_covariance_eq_gaussian k a b]
+  rw [hexp] at htail
+  calc
+    |Real.exp (-raw) / 2| = (1 / 2 : ℝ) * Real.exp (-raw) := by
+      rw [abs_of_nonneg (by positivity)]
+      ring
+    _ ≤ Real.exp (-21 * Real.log n) := htail
+
+/-- Each coordinate of the weighted cosine--sine population cross-kernel has
+the same polynomially absorbed renewal envelope. -/
+theorem integral_outerFeatureRowPair_weighted_cos_sin_affine_covariance_abs_le_renewal_envelope
+    {n r : ℕ} (hn : 1 ≤ n) (k : Fin n) (a b : Fin r → ℝ) (j : Fin r)
+    (hsep : 0 < ∑ i, (a i - b i) ^ 2)
+    (hcoordinate : (outerWeightVariance r : ℝ) * |a j - b j| / 2 ≤ (n : ℝ) ^ 2)
+    (hmargin : 5000 * Real.log n ≤
+      216 * ((outerWeightVariance r : ℝ) * ∑ i, (a i - b i) ^ 2 / 2)) :
+    |∫ p, p.2 j * Real.cos (p.1 + ∑ i, p.2 i * a i) *
+      Real.sin (p.1 + ∑ i, p.2 i * b i)
+      ∂((initializationProbabilitySpace n r :
+        Measure (InitializationCoordinate n r → ℝ)).map
+          (initializationOuterFeatureRowPair n r k))| ≤
+      Real.exp (-21 * Real.log n) := by
+  let raw : ℝ := (outerWeightVariance r : ℝ) * ∑ i, (a i - b i) ^ 2 / 2
+  have htail := renewal_population_exponential_prefactor_le hn hcoordinate
+    (exponent := 216 * raw) (by simpa [raw] using hmargin)
+  have hexp : -(216 * raw) / 216 = -raw := by ring
+  have hformula :=
+    integral_outerFeatureRowPair_weighted_cos_sin_affine_covariance_eq_gaussian
+      k a b j hsep
+  have habsolute :
+      abs (-((outerWeightVariance r : ℝ) * (a j - b j) / 2) * Real.exp (-raw)) =
+        ((outerWeightVariance r : ℝ) * |a j - b j| / 2) * Real.exp (-raw) := by
+    have hvariance : 0 ≤ (outerWeightVariance r : ℝ) := NNReal.zero_le_coe
+    rw [abs_mul, abs_neg, abs_div, abs_mul,
+      abs_of_nonneg hvariance, abs_of_pos (by norm_num : (0 : ℝ) < 2),
+      abs_of_pos (Real.exp_pos _)]
+  rw [show (∫ p, p.2 j * Real.cos (p.1 + ∑ i, p.2 i * a i) *
+      Real.sin (p.1 + ∑ i, p.2 i * b i)
+      ∂((initializationProbabilitySpace n r :
+        Measure (InitializationCoordinate n r → ℝ)).map
+          (initializationOuterFeatureRowPair n r k))) =
+      -((outerWeightVariance r : ℝ) * (a j - b j) / 2) * Real.exp (-raw) by
+        simpa [raw] using hformula]
+  rw [habsolute]
+  rw [hexp] at htail
+  exact htail
+
+/-- The transposed weighted sine--cosine population cross-kernel has the same
+renewal envelope, by exchanging the two deterministic hidden vectors. -/
+theorem integral_outerFeatureRowPair_weighted_sin_cos_affine_covariance_abs_le_renewal_envelope
+    {n r : ℕ} (hn : 1 ≤ n) (k : Fin n) (a b : Fin r → ℝ) (j : Fin r)
+    (hsep : 0 < ∑ i, (a i - b i) ^ 2)
+    (hcoordinate : (outerWeightVariance r : ℝ) * |a j - b j| / 2 ≤ (n : ℝ) ^ 2)
+    (hmargin : 5000 * Real.log n ≤
+      216 * ((outerWeightVariance r : ℝ) * ∑ i, (a i - b i) ^ 2 / 2)) :
+    |∫ p, Real.sin (p.1 + ∑ i, p.2 i * a i) *
+      Real.cos (p.1 + ∑ i, p.2 i * b i) * p.2 j
+      ∂((initializationProbabilitySpace n r :
+        Measure (InitializationCoordinate n r → ℝ)).map
+          (initializationOuterFeatureRowPair n r k))| ≤
+      Real.exp (-21 * Real.log n) := by
+  have hsep' : 0 < ∑ i, (b i - a i) ^ 2 := by
+    convert hsep using 1
+    apply Finset.sum_congr rfl
+    intro i _
+    ring
+  have hsquaresHalved : ∑ i, (b i - a i) ^ 2 / 2 =
+      ∑ i, (a i - b i) ^ 2 / 2 := by
+    apply Finset.sum_congr rfl
+    intro i _
+    ring
+  have hcoordinate' :
+      (outerWeightVariance r : ℝ) * |b j - a j| / 2 ≤ (n : ℝ) ^ 2 := by
+    simpa only [abs_sub_comm] using hcoordinate
+  have hmargin' : 5000 * Real.log n ≤
+      216 * ((outerWeightVariance r : ℝ) * ∑ i, (b i - a i) ^ 2 / 2) := by
+    simpa only [hsquaresHalved] using hmargin
+  have h := integral_outerFeatureRowPair_weighted_cos_sin_affine_covariance_abs_le_renewal_envelope
+    hn k b a j hsep' hcoordinate' hmargin'
+  calc
+    |∫ p, Real.sin (p.1 + ∑ i, p.2 i * a i) *
+        Real.cos (p.1 + ∑ i, p.2 i * b i) * p.2 j
+        ∂((initializationProbabilitySpace n r :
+          Measure (InitializationCoordinate n r → ℝ)).map
+            (initializationOuterFeatureRowPair n r k))| =
+      |∫ p, p.2 j * Real.cos (p.1 + ∑ i, p.2 i * b i) *
+        Real.sin (p.1 + ∑ i, p.2 i * a i)
+        ∂((initializationProbabilitySpace n r :
+          Measure (InitializationCoordinate n r → ℝ)).map
+            (initializationOuterFeatureRowPair n r k))| := by
+          congr 1
+          apply integral_congr_ae
+          filter_upwards with p
+          ring
+    _ ≤ Real.exp (-21 * Real.log n) := h
+
 end
 
 end MMNNTrain
