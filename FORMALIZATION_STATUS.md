@@ -1,5 +1,19 @@
 # Formalization status: verified implementation boundary
 
+### Complete-row-law Bernstein MGF (2026-09-27)
+
+The Hilbert renewal row now has a parameterized, quadratic-in-tilt Bernstein
+MGF bound, rather than only a fixed-tilt exponential-norm bound. Reusing the
+existing complete phase/weight `HasLaw` and finite-product row-array law, the
+paper-facing row module proves the finite-product cosh-MGF bound both under
+`Measure.pi` and under the initialized full row-array law. Its one-row variance
+constant is `128 * (2 * exp (7/4))`, with linear scale `8`; the product factor
+is formally simplified to `exp (n * sigmaSquared * t^2 / (2 * (1 - 8*t)))`.
+Both changed Lean sources pass direct Lean 4.34.0-rc2 checks
+with at most two threads. No project-wide build was run. The optimized
+Bernstein-tail specialization, finite-net union bound at the paper schedule,
+empirical tube-Lipschitz event, and adaptive substitution remain open.
+
 ### Hilbert-valued renewal concentration scaffold (2026-09-27)
 
 Reuse-first progress: the existing `InitializationOuterRowEnergyChiSquareTail.lean`

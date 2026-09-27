@@ -1,6 +1,8 @@
 import MMNNTrain.Paper.DeterministicTubeRenewal
 import MMNNTrain.InitializationOuterRowEnergyMomentBounds
+import MMNNTrain.InitializationOuterFeatureMatrixConditionalLaw
 import MMNNTrain.Scaffold.HilbertBernstein
+import MMNNTrain.Scaffold.HilbertBernsteinProduct
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.MeasureTheory.Function.LpSpace.ContinuousFunctions
 import Mathlib.MeasureTheory.Function.LpSpace.Basic
@@ -930,6 +932,260 @@ theorem integrable_and_integral_cosh_norm_add_deterministicTubeRenewalThreeBlock
   have hconstant : (2 * Real.exp (7 / 4)) / 2 = Real.exp (7 / 4) := by ring
   rw [hconstant] at hstep
   simpa [μ, centered, deterministicTubeRenewalThreeBlockRowL2Centered] using hstep
+
+/-- Bernstein-form one-step MGF for the actual centered renewal row at an
+arbitrary admissible tilt. The quadratic dependence on the tilt is essential
+for obtaining concentration at the paper's `n^(-1/2)` scale. -/
+theorem integrable_and_integral_cosh_norm_add_deterministicTubeRenewalThreeBlockRowL2Centered_le_of_lt
+    {n r : ℕ} (hr : r ≠ 0) (k : Fin n) (Theta Psi : ℝ → Fin r → ℝ)
+    (hTheta : Continuous Theta) (hPsi : Continuous Psi) {t : ℝ}
+    (ht : 0 ≤ t) (htL : t * 8 < 1)
+    (x : deterministicTubeRenewalHilbertSchmidtSpace r) :
+    Integrable
+        (fun z ↦ Real.cosh (t *
+          ‖x + deterministicTubeRenewalThreeBlockRowL2Centered
+            k Theta Psi hTheta hPsi z‖))
+        (initializationProbabilitySpace n r) ∧
+      ∫ z, Real.cosh (t *
+          ‖x + deterministicTubeRenewalThreeBlockRowL2Centered
+            k Theta Psi hTheta hPsi z‖)
+        ∂(initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)) ≤
+        Real.cosh (t * ‖x‖) *
+          Real.exp ((128 * (2 * Real.exp (7 / 4))) * t ^ 2 /
+            (2 * (1 - t * 8))) := by
+  let μ : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
+  let centered : (InitializationCoordinate n r → ℝ) →
+      deterministicTubeRenewalHilbertSchmidtSpace r :=
+    deterministicTubeRenewalThreeBlockRowL2Centered k Theta Psi hTheta hPsi
+  have hμ : IsProbabilityMeasure μ := by
+    dsimp [μ]
+    infer_instance
+  have hcenter :=
+    integrable_exp_norm_deterministicTubeRenewalThreeBlockRowL2Centered
+      hr k Theta Psi hTheta hPsi
+  have hcenterMeas : Measurable centered := by
+    dsimp [centered, deterministicTubeRenewalThreeBlockRowL2Centered]
+    exact measurable_initializationOuterFeatureRowPair_deterministicTubeRenewalThreeBlockRowL2
+      k Theta Psi hTheta hPsi |>.sub measurable_const
+  have hstep := integrable_and_integral_cosh_norm_add_le_of_exp_norm_bound_of_lt
+    μ centered x (t := t) (K := 2 * Real.exp (7 / 4)) ht htL (by positivity)
+    hcenterMeas hcenter.1 hcenter.2.1 hcenter.2.2.1 hcenter.2.2.2
+  simpa [μ, centered, deterministicTubeRenewalThreeBlockRowL2Centered] using hstep
+
+/-- Center a phase/weight pair's Hilbert row by the explicit Gaussian
+population row. Under chord separation this agrees with centering by its
+initialized-law mean. -/
+def deterministicTubeRenewalThreeBlockRowL2PairCentered
+    {r : ℕ} (Theta Psi : ℝ → Fin r → ℝ)
+    (hTheta : Continuous Theta) (hPsi : Continuous Psi)
+    (p : ℝ × (Fin r → ℝ)) : deterministicTubeRenewalHilbertSchmidtSpace r :=
+  deterministicTubeRenewalThreeBlockRowL2 Theta Psi p hTheta hPsi -
+    deterministicTubeRenewalSourceSquareToL2CLM
+      (deterministicTubeRenewalThreeBlockPopulationSourceMap
+        Theta Psi hTheta hPsi)
+
+/-- The one-step Hilbert cosh-MGF bound transfers from the initialized
+environment to the actual complete-row law. The only analytic side condition
+is the same positive chord separation used to identify the population mean. -/
+theorem integrable_and_integral_cosh_norm_add_deterministicTubeRenewalThreeBlockRowL2PairCentered_le
+    {n r : ℕ} (hr : r ≠ 0) (k : Fin n) (Theta Psi : ℝ → Fin r → ℝ)
+    (hTheta : Continuous Theta) (hPsi : Continuous Psi) {t : ℝ}
+    (ht : 0 ≤ t) (htL : t * 8 < 1)
+    (hsep : ∀ xy : deterministicTubeRenewalSourceSquare,
+      0 < ∑ i, (Theta xy.1.1 i - Psi xy.2.1 i) ^ 2)
+    (x : deterministicTubeRenewalHilbertSchmidtSpace r) :
+    Integrable
+        (fun p ↦ Real.cosh (t *
+          ‖x + deterministicTubeRenewalThreeBlockRowL2PairCentered
+            Theta Psi hTheta hPsi p‖))
+        ((initializationProbabilitySpace n r :
+          Measure (InitializationCoordinate n r → ℝ)).map
+            (initializationOuterFeatureRowPair n r k)) ∧
+      ∫ p, Real.cosh (t *
+        ‖x + deterministicTubeRenewalThreeBlockRowL2PairCentered
+          Theta Psi hTheta hPsi p‖)
+        ∂((initializationProbabilitySpace n r :
+          Measure (InitializationCoordinate n r → ℝ)).map
+            (initializationOuterFeatureRowPair n r k)) ≤
+        Real.cosh (t * ‖x‖) *
+          Real.exp ((128 * (2 * Real.exp (7 / 4))) * t ^ 2 /
+            (2 * (1 - t * 8))) := by
+  let μ : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
+  let pair : (InitializationCoordinate n r → ℝ) → ℝ × (Fin r → ℝ) :=
+    initializationOuterFeatureRowPair n r k
+  let ν : Measure (ℝ × (Fin r → ℝ)) := μ.map pair
+  let f : (ℝ × (Fin r → ℝ)) → ℝ := fun p ↦
+    Real.cosh (t *
+      ‖x + deterministicTubeRenewalThreeBlockRowL2PairCentered
+        Theta Psi hTheta hPsi p‖)
+  have hpair : Measurable pair := by
+    dsimp [pair]
+    exact (measurable_pi_apply _).prodMk
+      (measurable_pi_lambda _ fun i ↦ measurable_pi_apply _)
+  have hcenter : Measurable
+      (deterministicTubeRenewalThreeBlockRowL2PairCentered
+        Theta Psi hTheta hPsi) := by
+    exact (continuous_deterministicTubeRenewalThreeBlockRowL2
+      Theta Psi hTheta hPsi).measurable.sub measurable_const
+  have hf : Measurable f := by
+    dsimp [f]
+    exact Real.continuous_cosh.measurable.comp
+      (measurable_const.mul
+        (continuous_norm.measurable.comp
+          (measurable_const.add hcenter)))
+  have hmean :=
+    integral_initializationOuterFeatureRowPair_deterministicTubeRenewalThreeBlockRowL2_eq_population
+      hr k Theta Psi hTheta hPsi hsep
+  have hcenterComp (z : InitializationCoordinate n r → ℝ) :
+      deterministicTubeRenewalThreeBlockRowL2PairCentered
+          Theta Psi hTheta hPsi (pair z) =
+        deterministicTubeRenewalThreeBlockRowL2Centered
+          k Theta Psi hTheta hPsi z := by
+    dsimp [deterministicTubeRenewalThreeBlockRowL2PairCentered,
+      deterministicTubeRenewalThreeBlockRowL2Centered, pair]
+    rw [← hmean]
+  have hstep :=
+    integrable_and_integral_cosh_norm_add_deterministicTubeRenewalThreeBlockRowL2Centered_le_of_lt
+      hr k Theta Psi hTheta hPsi ht htL x
+  have hcompInt : Integrable (fun z ↦ f (pair z)) μ := by
+    have hcompEq : (fun z ↦ f (pair z)) = fun z ↦
+        Real.cosh (t *
+          ‖x + deterministicTubeRenewalThreeBlockRowL2Centered
+            k Theta Psi hTheta hPsi z‖) := by
+      funext z
+      simp only [f]
+      rw [← hcenterComp z]
+    rw [hcompEq]
+    simpa [μ] using hstep.1
+  have htargetInt : Integrable f ν := by
+    apply (integrable_map_measure hf.aestronglyMeasurable hpair.aemeasurable).2
+    simpa [ν, Function.comp_def] using hcompInt
+  have hmap : ∫ p, f p ∂ν = ∫ z, f (pair z) ∂μ :=
+    MeasureTheory.integral_map hpair.aemeasurable hf.aestronglyMeasurable
+  refine ⟨?_, ?_⟩
+  · simpa [f, ν, μ, pair] using htargetInt
+  · calc
+      ∫ p, f p ∂ν = ∫ z, f (pair z) ∂μ := hmap
+      _ = ∫ z, Real.cosh (t *
+            ‖x + deterministicTubeRenewalThreeBlockRowL2Centered
+              k Theta Psi hTheta hPsi z‖) ∂μ := by
+          apply integral_congr_ae
+          filter_upwards with z
+          rw [← hcenterComp z]
+      _ ≤ Real.cosh (t * ‖x‖) *
+            Real.exp ((128 * (2 * Real.exp (7 / 4))) * t ^ 2 /
+              (2 * (1 - t * 8))) := by
+          simpa [μ] using hstep.2
+
+/-- Finite-product Hilbert concentration for the independent complete
+phase/weight rows, centered at their exact Gaussian population fields. This
+is the paper's `lem: Bern` estimate for one fixed separated tube point. -/
+theorem hilbertBernstein_coshNormSum_deterministicTubeRenewalRowPair_pi_bound
+    {n r : ℕ} (hr : r ≠ 0) (Theta Psi : ℝ → Fin r → ℝ) {t : ℝ}
+    (ht : 0 ≤ t) (htL : t * 8 < 1)
+    (hTheta : Continuous Theta) (hPsi : Continuous Psi)
+    (hsep : ∀ xy : deterministicTubeRenewalSourceSquare,
+      0 < ∑ i, (Theta xy.1.1 i - Psi xy.2.1 i) ^ 2) :
+    let μ : Fin n → Measure (ℝ × (Fin r → ℝ)) := fun k ↦
+      (initializationProbabilitySpace n r :
+        Measure (InitializationCoordinate n r → ℝ)).map
+          (initializationOuterFeatureRowPair n r k)
+    let Y : Fin n → (ℝ × (Fin r → ℝ)) → deterministicTubeRenewalHilbertSchmidtSpace r :=
+      fun k p ↦ deterministicTubeRenewalThreeBlockRowL2PairCentered
+        Theta Psi hTheta hPsi p
+    Integrable (hilbertBernsteinCoshNormSum t Y) (Measure.pi μ) ∧
+      ∫ ω, hilbertBernsteinCoshNormSum t Y ω ∂(Measure.pi μ) ≤
+        ∏ _ : Fin n,
+          Real.exp ((128 * (2 * Real.exp (7 / 4))) * t ^ 2 /
+            (2 * (1 - t * 8))) := by
+  dsimp
+  let source : Measure (InitializationCoordinate n r → ℝ) :=
+    initializationProbabilitySpace n r
+  let μ : Fin n → Measure (ℝ × (Fin r → ℝ)) := fun k ↦
+    source.map (initializationOuterFeatureRowPair n r k)
+  let Y : Fin n → (ℝ × (Fin r → ℝ)) → deterministicTubeRenewalHilbertSchmidtSpace r :=
+    fun k p ↦ deterministicTubeRenewalThreeBlockRowL2PairCentered
+      Theta Psi hTheta hPsi p
+  let c : Fin n → ℝ := fun _ ↦
+    Real.exp ((128 * (2 * Real.exp (7 / 4))) * t ^ 2 /
+      (2 * (1 - t * 8)))
+  have hsource : IsProbabilityMeasure source := by
+    dsimp [source]
+    infer_instance
+  have hμ : ∀ k, IsProbabilityMeasure (μ k) := by
+    intro k
+    exact Measure.isProbabilityMeasure_map
+      (initialization_outerFeatureRowPair_hasLaw n r k).aemeasurable
+  have hY : ∀ k, Measurable (Y k) := by
+    intro k
+    dsimp [Y]
+    exact (continuous_deterministicTubeRenewalThreeBlockRowL2
+      Theta Psi hTheta hPsi).measurable.sub measurable_const
+  have hc : ∀ k, 0 ≤ c k := by
+    intro k
+    dsimp [c]
+    positivity
+  have hstepInt : ∀ k x, Integrable
+      (fun p ↦ Real.cosh (t * ‖x + Y k p‖)) (μ k) := by
+    intro k x
+    simpa [Y, μ, source] using
+      (integrable_and_integral_cosh_norm_add_deterministicTubeRenewalThreeBlockRowL2PairCentered_le
+        hr k Theta Psi hTheta hPsi ht htL hsep x).1
+  have hstep : ∀ k x,
+      ∫ p, Real.cosh (t * ‖x + Y k p‖) ∂(μ k) ≤
+        c k * Real.cosh (t * ‖x‖) := by
+    intro k x
+    have h :=
+      (integrable_and_integral_cosh_norm_add_deterministicTubeRenewalThreeBlockRowL2PairCentered_le
+        hr k Theta Psi hTheta hPsi ht htL hsep x).2
+    simpa [Y, μ, source, c, mul_comm] using h
+  exact hilbertBernstein_coshNormSum_pi_integrable_and_bound
+    n μ Y c t hμ ht hY hc hstepInt hstep
+
+/-- The fixed-curve Hilbert MGF bound holds under the actual initialized
+outer-row array law, by reusing its proved finite-product row-pair law. -/
+theorem integrable_and_integral_coshNormSum_deterministicTubeRenewalRowPair_initialization_bound
+    {n r : ℕ} (hr : r ≠ 0) (Theta Psi : ℝ → Fin r → ℝ) {t : ℝ}
+    (ht : 0 ≤ t) (htL : t * 8 < 1)
+    (hTheta : Continuous Theta) (hPsi : Continuous Psi)
+    (hsep : ∀ xy : deterministicTubeRenewalSourceSquare,
+      0 < ∑ i, (Theta xy.1.1 i - Psi xy.2.1 i) ^ 2) :
+    let Y : Fin n → (ℝ × (Fin r → ℝ)) → deterministicTubeRenewalHilbertSchmidtSpace r :=
+      fun k p ↦ deterministicTubeRenewalThreeBlockRowL2PairCentered
+        Theta Psi hTheta hPsi p
+    Integrable (hilbertBernsteinCoshNormSum t Y)
+      ((initializationProbabilitySpace n r :
+        Measure (InitializationCoordinate n r → ℝ)).map
+          (initializationOuterFeatureMatrix n r)) ∧
+      ∫ rows, hilbertBernsteinCoshNormSum t Y rows
+        ∂((initializationProbabilitySpace n r :
+          Measure (InitializationCoordinate n r → ℝ)).map
+            (initializationOuterFeatureMatrix n r)) ≤
+        Real.exp (((n : ℝ) * (128 * (2 * Real.exp (7 / 4))) * t ^ 2) /
+          (2 * (1 - t * 8))) := by
+  dsimp
+  rw [initialization_outerFeatureMatrix_map_eq_pi_rowPair n r]
+  obtain ⟨hIntegrable, hBound⟩ :=
+    hilbertBernstein_coshNormSum_deterministicTubeRenewalRowPair_pi_bound
+      hr Theta Psi ht htL hTheta hPsi hsep
+  refine ⟨hIntegrable, ?_⟩
+  calc
+    ∫ rows, hilbertBernsteinCoshNormSum t
+        (fun k p ↦ deterministicTubeRenewalThreeBlockRowL2PairCentered
+          Theta Psi hTheta hPsi p) rows
+        ∂(Measure.pi fun k ↦
+          (initializationProbabilitySpace n r :
+            Measure (InitializationCoordinate n r → ℝ)).map
+              (initializationOuterFeatureRowPair n r k)) ≤
+      ∏ _ : Fin n,
+        Real.exp ((128 * (2 * Real.exp (7 / 4))) * t ^ 2 /
+          (2 * (1 - t * 8))) := hBound
+    _ = Real.exp (((n : ℝ) * (128 * (2 * Real.exp (7 / 4))) * t ^ 2) /
+        (2 * (1 - t * 8))) := by
+      simp only [Finset.prod_const, Finset.card_univ, Fintype.card_fin]
+      rw [← Real.exp_nat_mul]
+      congr 1
+      ring
 
 end
 
