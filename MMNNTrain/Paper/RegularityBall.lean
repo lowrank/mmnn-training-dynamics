@@ -15,6 +15,7 @@ import MMNNTrain.CandidateRadiusBudget
 import MMNNTrain.ExponentLedger
 import MMNNTrain.ManuscriptExponentSchedule
 import MMNNTrain.InitializationPositiveStrictLocalizedProjectionErrorScale
+import MMNNTrain.InitializationPostKickNormalizedKernelTransport
 
 /-!
 # Proposition `prop: regularity ball`: Jacobian and network-Hessian components
@@ -282,6 +283,35 @@ theorem hiddenResponseEnergy_le_on_trainableBall_of_firstFieldEvent
             hiddenTangentCoefficient fixed frozen i x) ^ 2) := by
       rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum]
     _ ≤ 2 * ((T + H) ^ 2 + R * Q) := by nlinarith
+
+/-- The same whole-ball first-field event bounds the absolute synthesis norm
+of every hidden tangent block in the ball. The source-`L²` conversion and the
+`√(n+1)` finite-column lift are reused from the kernel-transport owner. -/
+theorem hiddenBlockSynthesis_norm_le_on_trainableBall_of_firstFieldEvent
+    {n r : ℕ} (sample : InitializationCoordinate n r → ℝ)
+    (center : TrainableParameters n r)
+    (ballRadius siteRadius T H R Q : ℝ)
+    (hgood : sample ∉ initializationPostKickFirstFieldBallBadEvent n r siteRadius T H)
+    (hC : 0 ≤ T + H) (hR : 0 ≤ R)
+    (hrow : ∀ u : Fin r → ℝ,
+      (∑ k, (∑ i, u i * (decodeInitialization sample).1.outerWeight k i) ^ 2) ≤
+        R * ∑ i, u i ^ 2)
+    (hsite : ∀ p, trainableEuclideanDistance center p ≤ ballRadius →
+      ∀ x ∈ Set.Icc (-1 : ℝ) 1,
+        (∑ i, hiddenCurve (decodeInitialization sample).1 p x i ^ 2) ≤ siteRadius ^ 2)
+    (hamplitude : ∀ p, trainableEuclideanDistance center p ≤ ballRadius →
+      (∑ k, (p.outputAmplitude k -
+        initializationOutputAmplitudeVector n r sample k) ^ 2) ≤ Q) :
+    ∀ p, trainableEuclideanDistance center p ≤ ballRadius →
+      ‖tangentHiddenBlockSynthesis (decodeInitialization sample).1 p‖ ≤
+        Real.sqrt ((n : ℝ) + 1) *
+          Real.sqrt (2 * ((T + H) ^ 2 + R * Q)) := by
+  intro parameters hball
+  apply norm_tangentHiddenBlockSynthesis_le_of_pointwise_hiddenResponseEnergy
+  intro x hx
+  exact hiddenResponseEnergy_le_on_trainableBall_of_firstFieldEvent
+    sample center parameters ballRadius siteRadius T H R Q hgood hC hR hrow hsite
+    hamplitude hball x hx
 
 /-- The Jacobian conclusion of Proposition `prop: regularity ball`, at the
 sharp whole-ball first-field/projected-row scale. -/
@@ -641,6 +671,41 @@ theorem hiddenCurve_trainableBall_increment_sq_le
     _ ≤ 2 * ((n : ℝ) + 1) * radius ^ 2 := by
       exact mul_le_mul_of_nonneg_left hD (by positivity)
 
+/-- A center hidden-site energy bound extends across a trainable ball, using
+the exact hidden-curve increment estimate. -/
+theorem hiddenCurve_trainableBall_energy_le_of_centerEnergy
+    {n r : ℕ} (fixed : FixedParameters n r)
+    (center parameters : TrainableParameters n r) (radius centerEnergy x : ℝ)
+    (hradius : 0 ≤ radius)
+    (hcenter : (∑ i, hiddenCurve fixed center x i ^ 2) ≤ centerEnergy)
+    (hball : trainableEuclideanDistance center parameters ≤ radius) :
+    (∑ i, hiddenCurve fixed parameters x i ^ 2) ≤
+      2 * centerEnergy + 4 * ((n : ℝ) + 1) * radius ^ 2 := by
+  have hmove := hiddenCurve_trainableBall_increment_sq_le
+    fixed center parameters radius x hradius hball
+  have hpoint (i : Fin r) :
+      hiddenCurve fixed parameters x i ^ 2 ≤
+        2 * hiddenCurve fixed center x i ^ 2 +
+          2 * (hiddenCurve fixed parameters x i - hiddenCurve fixed center x i) ^ 2 := by
+    have heq : hiddenCurve fixed parameters x i = hiddenCurve fixed center x i +
+        (hiddenCurve fixed parameters x i - hiddenCurve fixed center x i) := by ring
+    rw [heq]
+    nlinarith [sq_nonneg (hiddenCurve fixed center x i -
+      (hiddenCurve fixed parameters x i - hiddenCurve fixed center x i))]
+  calc
+    _ ≤ 2 * (∑ i, hiddenCurve fixed center x i ^ 2) +
+        2 * (∑ i, (hiddenCurve fixed parameters x i -
+          hiddenCurve fixed center x i) ^ 2) := by
+      calc
+        _ ≤ ∑ i, (2 * hiddenCurve fixed center x i ^ 2 +
+            2 * (hiddenCurve fixed parameters x i - hiddenCurve fixed center x i) ^ 2) :=
+          Finset.sum_le_sum fun i _ ↦ hpoint i
+        _ = _ := by rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum]
+    _ ≤ 2 * centerEnergy + 2 * (2 * ((n : ℝ) + 1) * radius ^ 2) :=
+      add_le_add (mul_le_mul_of_nonneg_left hcenter (by norm_num))
+        (mul_le_mul_of_nonneg_left hmove (by norm_num))
+    _ = 2 * centerEnergy + 4 * ((n : ℝ) + 1) * radius ^ 2 := by ring
+
 /-- The output-amplitude displacement from the initialized vector is bounded
 by its center displacement plus the trainable-ball radius. -/
 theorem outputAmplitudeEnergy_trainableBall_le
@@ -746,36 +811,14 @@ theorem networkRegularityBounds_on_trainableBall_of_centerCaps
           (Real.sqrt (2 * centerSiteBound ^ 2 +
             4 * ((n : ℝ) + 1) * ballRadius ^ 2)) ^ 2 := by
     intro parameters hparameters x
-    have hmove := hiddenCurve_trainableBall_increment_sq_le
-      (decodeInitialization sample).1 center parameters ballRadius x hballRadius hparameters
-    have hpoint (i : Fin r) :
-        hiddenCurve (decodeInitialization sample).1 parameters x i =
-          hiddenCurve (decodeInitialization sample).1 center x i +
-            (hiddenCurve (decodeInitialization sample).1 parameters x i -
-              hiddenCurve (decodeInitialization sample).1 center x i) := by ring
+    have henergy := hiddenCurve_trainableBall_energy_le_of_centerEnergy
+      (decodeInitialization sample).1 center parameters ballRadius (centerSiteBound ^ 2) x
+      hballRadius (hcenterSite x) hparameters
     calc
-      _ ≤ 2 * (∑ i, hiddenCurve (decodeInitialization sample).1 center x i ^ 2) +
-          2 * (∑ i, (hiddenCurve (decodeInitialization sample).1 parameters x i -
-            hiddenCurve (decodeInitialization sample).1 center x i) ^ 2) := by
-        calc
-          _ ≤ ∑ i, (2 * hiddenCurve (decodeInitialization sample).1 center x i ^ 2 +
-              2 * (hiddenCurve (decodeInitialization sample).1 parameters x i -
-                hiddenCurve (decodeInitialization sample).1 center x i) ^ 2) := by
-            apply Finset.sum_le_sum
-            intro i _
-            rw [hpoint i]
-            nlinarith [sq_nonneg (hiddenCurve (decodeInitialization sample).1 center x i -
-              (hiddenCurve (decodeInitialization sample).1 parameters x i -
-                hiddenCurve (decodeInitialization sample).1 center x i))]
-          _ = _ := by rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum]
-      _ ≤ 2 * centerSiteBound ^ 2 +
-          2 * (2 * ((n : ℝ) + 1) * ballRadius ^ 2) :=
-        add_le_add (mul_le_mul_of_nonneg_left (hcenterSite x) (by norm_num))
-          (mul_le_mul_of_nonneg_left hmove (by norm_num))
+      _ ≤ 2 * centerSiteBound ^ 2 + 4 * ((n : ℝ) + 1) * ballRadius ^ 2 := henergy
       _ = (Real.sqrt (2 * centerSiteBound ^ 2 +
           4 * ((n : ℝ) + 1) * ballRadius ^ 2)) ^ 2 := by
         rw [Real.sq_sqrt hsiteBoundSq]
-        ring
   have hamp : ∀ parameters,
       trainableEuclideanDistance center parameters ≤ ballRadius →
       (∑ k, (parameters.outputAmplitude k -
@@ -1386,7 +1429,141 @@ theorem initializedPostEntryRegularityBounds_on_trainableBall_of_scheduledEvent
     hmoments.1 hmoments.2
   simpa [r, Tfirst, Tmatrix, Hfield, Rrow, Ffourth] using hregularity
 
+/-- The selected manuscript ledger closes all scalar side conditions needed
+to apply the regularity-ball proposition at the first post-entry iterate.
+The analytic curve-net core event and the scheduled derivative-field event
+remain explicit inputs; this theorem only removes the redundant scalar-cap
+hypotheses from the paper-facing regularity implication. -/
+theorem eventually_initializedPostEntryRegularityBounds_on_trainableBall_of_selectedLedgerEvent
+    (target : RealTrigPolynomial)
+    {zeta Keff Ktgt Ksh deltaExp Dfield energyCap : ℝ}
+    (hzeta : 0 < zeta) (hKeff : 0 ≤ Keff) (hKtgt : 0 ≤ Ktgt)
+    (hKsh : 0 ≤ Ksh) (hdelta : 0 < deltaExp) (hDfield : 0 < Dfield)
+    (henergyCap : 0 < energyCap) :
+    ∀ᶠ n : ℕ in atTop,
+      let Q := selectedQExponent zeta Keff deltaExp
+      let lambda := selectedLambdaExponent zeta Ktgt Ksh deltaExp
+      let Kanc := selectedAnchorExponent lambda
+      let rankScale := selectedRankExponent Kanc Q lambda zeta deltaExp
+      let r := logarithmicHiddenRank rankScale n
+      let ell := Real.log (n : ℝ)
+      let epsilon := logarithmicTailTolerance n zeta
+      let nmu := (n : ℝ) * ell ^ (-(Q + lambda))
+      let delta := logarithmicTailTolerance n Dfield
+      let B := fullEntryGaussianTrainableThreshold n r delta
+      let A := fullEntryGaussianTrainableThreshold n r delta
+      let W := fullEntryGaussianOuterThreshold n r delta
+      let H := fullEntryGaussianTrainableThreshold n r delta
+      etaKick n r (ell ^ lambda) ≤ 1 ∧
+        ∀ E, epsilon ≤ E → E ≤ energyCap →
+          0 ≤ paperStoppedRadius E epsilon nmu ∧
+            paperStoppedRadius E epsilon nmu ≤ (n : ℝ) ∧
+            ∀ d L netN (coreRadius step epsilonNet scoreRadius residualFloor
+                sourceRadius : ℝ)
+              (sample : InitializationCoordinate n r → ℝ),
+              sample ∈ target.initializationPostKickAnalyticCurveNetCoreGoodEvent
+                n r d L netN B A W H coreRadius step epsilonNet scoreRadius residualFloor
+                sourceRadius →
+              sample ∈ initializationPostKickRegularityBallScheduledGoodEvent
+                rankScale Dfield n →
+              ∀ parameters,
+                trainableEuclideanDistance
+                  ((initializedPopulationGradientRun target
+                    (etaKick n r (ell ^ lambda))
+                    (etaInfinity n (selectedStepExponent Kanc deltaExp))
+                    sample).postEntryTrajectory 0)
+                  parameters ≤ paperStoppedRadius E epsilon nmu →
+                NetworkJacobianEnergyBound (decodeInitialization sample).1 parameters
+                  (Real.sqrt (1 + (n : ℝ) + ((n : ℝ) + 1) *
+                    (2 * ((postKickFirstFieldGaussianGridThreshold n Dfield +
+                      1 / (n : ℝ)) ^ 2 +
+                      (n : ℝ) * initializedPostEntryBallAmplitudeEnergy
+                        (etaKick n r (ell ^ lambda) *
+                          Real.sqrt (fullEntryGradientNormSqCap target n r B A W))
+                        (paperStoppedRadius E epsilon nmu))))) ∧
+                PointwiseNetworkHessianBound (decodeInitialization sample).1 parameters
+                  (2 * Real.sqrt ((n : ℝ) * ((n : ℝ) + 1)) + ((n : ℝ) + 1) *
+                    (postKickMatrixFieldGaussianGridThreshold n r Dfield +
+                      1 / (n : ℝ) +
+                    Real.sqrt ((2 * (n : ℝ) / (r : ℝ) ^ 2) *
+                      initializedPostEntryBallAmplitudeEnergy
+                        (etaKick n r (ell ^ lambda) *
+                          Real.sqrt (fullEntryGradientNormSqCap target n r B A W))
+                        (paperStoppedRadius E epsilon nmu)))) := by
+  have hQ : 0 < selectedQExponent zeta Keff deltaExp :=
+    selectedQExponent_pos hzeta.le hKeff hdelta
+  have hlambda : 0 < selectedLambdaExponent zeta Ktgt Ksh deltaExp :=
+    selectedLambdaExponent_pos hzeta.le hKtgt hKsh hdelta
+  have hKanc : 1 ≤ selectedAnchorExponent
+      (selectedLambdaExponent zeta Ktgt Ksh deltaExp) := le_max_left _ _
+  have hRankScale : 2 ≤ selectedRankExponent
+      (selectedAnchorExponent (selectedLambdaExponent zeta Ktgt Ksh deltaExp))
+      (selectedQExponent zeta Keff deltaExp)
+      (selectedLambdaExponent zeta Ktgt Ksh deltaExp) zeta deltaExp := by
+    simp only [selectedRankExponent]
+    have hQnonneg : 0 ≤ selectedQExponent zeta Keff deltaExp := hQ.le
+    have hlamNonneg : 0 ≤ selectedLambdaExponent zeta Ktgt Ksh deltaExp := hlambda.le
+    nlinarith [hKanc, hzeta.le, hdelta.le, hQnonneg, hlamNonneg]
+  have hquantiles := eventually_initializedPostEntryRegularityBall_selectedScheduleCaps
+    target (rankScale := selectedRankExponent
+      (selectedAnchorExponent (selectedLambdaExponent zeta Ktgt Ksh deltaExp))
+      (selectedQExponent zeta Keff deltaExp)
+      (selectedLambdaExponent zeta Ktgt Ksh deltaExp) zeta deltaExp)
+      (D := Dfield) hRankScale hDfield
+  have hledger := eventually_paperRegularityBall_selectedLedgerCaps
+    hzeta hKeff hKtgt hKsh hdelta henergyCap
+  filter_upwards [hquantiles, hledger] with n hquantiles hledger
+  let Q := selectedQExponent zeta Keff deltaExp
+  let lambda := selectedLambdaExponent zeta Ktgt Ksh deltaExp
+  let Kanc := selectedAnchorExponent lambda
+  let rankScale := selectedRankExponent Kanc Q lambda zeta deltaExp
+  let r := logarithmicHiddenRank rankScale n
+  let ell := Real.log (n : ℝ)
+  let epsilon := logarithmicTailTolerance n zeta
+  let nmu := (n : ℝ) * ell ^ (-(Q + lambda))
+  let delta := logarithmicTailTolerance n Dfield
+  let B := fullEntryGaussianTrainableThreshold n r delta
+  let A := fullEntryGaussianTrainableThreshold n r delta
+  let W := fullEntryGaussianOuterThreshold n r delta
+  let H := fullEntryGaussianTrainableThreshold n r delta
+  have hquantiles' :
+      40 ≤ n ∧ (r : ℝ) ≤ 2 * (n : ℝ) ∧ target.coefficientSum ≤ (n : ℝ) ∧
+      0 ≤ B ∧ B ≤ 2 ∧ 0 ≤ A ∧ A ≤ 2 ∧ 0 ≤ W ∧ W ≤ 2 ∧ 0 ≤ H ∧ H ≤ 2 := by
+    simpa only [r, delta, B, A, W, H, rankScale] using hquantiles
+  rcases hquantiles' with
+    ⟨hn, hrank, htarget, hB0, hBcap, hA0, hAcap, hW0, hWcap, hH0, hHcap⟩
+  have hledger' :
+      etaKick n r (ell ^ lambda) ≤ 1 ∧
+        ∀ E, epsilon ≤ E → E ≤ energyCap →
+          0 ≤ paperStoppedRadius E epsilon nmu ∧
+            paperStoppedRadius E epsilon nmu ≤ (n : ℝ) := by
+    simpa only [Q, lambda, Kanc, rankScale, r, ell, epsilon, nmu] using hledger
+  rcases hledger' with ⟨hkickCap, hradiusCaps⟩
+  refine ⟨hkickCap, ?_⟩
+  intro E hEmin hEcap
+  have hradius := hradiusCaps E hEmin hEcap
+  refine ⟨hradius.1, hradius.2, ?_⟩
+  intro d L netN coreRadius step epsilonNet scoreRadius residualFloor sourceRadius
+      sample hcore hgood parameters hparameters
+  have hell : 0 < ell := by
+    dsimp only [ell]
+    exact Real.log_pos (by exact_mod_cast (show 1 < n by omega))
+  have hkickNonneg : 0 ≤ etaKick n r (ell ^ lambda) := by
+    unfold etaKick
+    exact div_nonneg
+      (mul_nonneg (Real.sqrt_nonneg _) (Real.rpow_nonneg hell.le _))
+      (Nat.cast_nonneg n)
+  have hregularity := initializedPostEntryRegularityBounds_on_trainableBall_of_scheduledEvent
+    target rankScale Dfield B A W H coreRadius step epsilonNet scoreRadius residualFloor
+      sourceRadius (etaKick n r (ell ^ lambda))
+      (etaInfinity n (selectedStepExponent Kanc deltaExp))
+      (paperStoppedRadius E epsilon nmu)
+      hB0 hA0 hW0 hH0 hkickNonneg hradius.1 hn hBcap hAcap hWcap hHcap
+      hrank htarget hkickCap hradius.2 sample hcore hgood
+  exact hregularity parameters hparameters
+
 #print axioms tangentKernel_diagonal_le_hiddenResponseEnergy
+#print axioms hiddenBlockSynthesis_norm_le_on_trainableBall_of_firstFieldEvent
 #print axioms networkJacobianEnergyBound_on_trainableBall_of_firstFieldEvent
 #print axioms pointwiseNetworkHessianBound_on_trainableBall_of_matrixFieldEvent
 #print axioms hiddenCurve_trainableBall_increment_sq_le
@@ -1398,6 +1575,8 @@ theorem initializedPostEntryRegularityBounds_on_trainableBall_of_scheduledEvent
 #print axioms eventually_paperRegularityBall_selectedLedgerCaps
 #print axioms initializedPostEntryRegularityBounds_on_trainableBall_of_fullEntry
 #print axioms initializedPostEntryRegularityBounds_on_trainableBall_of_scheduledEvent
+#print axioms
+  eventually_initializedPostEntryRegularityBounds_on_trainableBall_of_selectedLedgerEvent
 
 end
 
