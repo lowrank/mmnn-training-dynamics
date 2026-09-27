@@ -262,6 +262,183 @@ noncomputable def tangentHiddenBlockSynthesis {n r : ℕ}
       Lp ℝ 2 normalizedIntervalMeasure :=
   finiteL2FeatureSynthesis (hiddenTangentCoordinateFeatureL2 fixed parameters)
 
+private theorem norm_sq_tangentCoordinateFeatureL2_eq_integral
+    {n r : ℕ} (fixed : FixedParameters n r)
+    (parameters : TrainableParameters n r) (c : TangentCoordinate n r) :
+    ‖tangentCoordinateFeatureL2 fixed parameters c‖ ^ 2 =
+      ∫ x, tangentCoordinateFeature fixed parameters c x ^ 2
+        ∂normalizedIntervalMeasure := by
+  rw [← real_inner_self_eq_norm_sq, L2.inner_def]
+  apply integral_congr_ae
+  filter_upwards [tangentCoordinateFeatureL2_coeFn_ae fixed parameters c] with x hx
+  rw [hx, Real.inner_apply]
+  ring
+
+/-- The hidden-block Hilbert--Schmidt energy is at most `n+1` times the
+source-`L²` energy of its bias-response field: each weight column is the
+matching bias column multiplied by a sine bounded by one. -/
+theorem sum_sq_hiddenTangentCoordinateFeatureL2_le_hiddenBiasEnergy
+    {n r : ℕ} (fixed : FixedParameters n r) (parameters : TrainableParameters n r) :
+    (∑ q : HiddenTangentCoordinate n r,
+      ‖hiddenTangentCoordinateFeatureL2 fixed parameters q‖ ^ 2) ≤
+      ((n : ℝ) + 1) *
+        ∑ i, ‖tangentCoordinateFeatureL2 fixed parameters (.hiddenBias i)‖ ^ 2 := by
+  classical
+  simp only [HiddenTangentCoordinate, Fintype.sum_sum_type, Fintype.sum_prod_type,
+    hiddenTangentCoordinateFeatureL2]
+  change (∑ i : Fin r,
+      ‖tangentCoordinateFeatureL2 fixed parameters (.hiddenBias i)‖ ^ 2) +
+    ∑ i : Fin r, ∑ j : Fin n,
+      ‖tangentCoordinateFeatureL2 fixed parameters (.hiddenWeight i j)‖ ^ 2 ≤ _
+  have hweights :
+      (∑ i : Fin r, ∑ j : Fin n,
+        ‖tangentCoordinateFeatureL2 fixed parameters (.hiddenWeight i j)‖ ^ 2) ≤
+        (n : ℝ) *
+          ∑ i : Fin r,
+            ‖tangentCoordinateFeatureL2 fixed parameters (.hiddenBias i)‖ ^ 2 := by
+    calc
+      _ ≤ ∑ i : Fin r, ∑ _j : Fin n,
+          ‖tangentCoordinateFeatureL2 fixed parameters (.hiddenBias i)‖ ^ 2 := by
+          apply Finset.sum_le_sum
+          intro i _
+          apply Finset.sum_le_sum
+          intro j _
+          have hweightInt : Integrable
+              (fun x ↦ tangentCoordinateFeature fixed parameters (.hiddenWeight i j) x ^ 2)
+              normalizedIntervalMeasure := by
+            rw [normalizedIntervalMeasure]
+            exact (continuous_tangentCoordinateFeature fixed parameters
+              (.hiddenWeight i j)).pow 2 |>.integrableOn_Icc |>.smul_measure (by norm_num)
+          have hbiasInt : Integrable
+              (fun x ↦ tangentCoordinateFeature fixed parameters (.hiddenBias i) x ^ 2)
+              normalizedIntervalMeasure := by
+            rw [normalizedIntervalMeasure]
+            exact (continuous_tangentCoordinateFeature fixed parameters
+              (.hiddenBias i)).pow 2 |>.integrableOn_Icc |>.smul_measure (by norm_num)
+          rw [norm_sq_tangentCoordinateFeatureL2_eq_integral,
+            norm_sq_tangentCoordinateFeatureL2_eq_integral]
+          apply integral_mono hweightInt hbiasInt
+          intro x
+          change (hiddenTangentCoefficient fixed parameters i x *
+            innerFeature fixed j x) ^ 2 ≤
+              hiddenTangentCoefficient fixed parameters i x ^ 2
+          have hinner : innerFeature fixed j x ^ 2 ≤ 1 := by
+            unfold innerFeature
+            exact Real.sin_sq_le_one _
+          nlinarith [sq_nonneg (hiddenTangentCoefficient fixed parameters i x)]
+      _ = (n : ℝ) *
+          ∑ i : Fin r,
+            ‖tangentCoordinateFeatureL2 fixed parameters (.hiddenBias i)‖ ^ 2 := by
+          simp only [Finset.sum_const, nsmul_eq_mul, Finset.card_univ,
+            Fintype.card_fin]
+          rw [← Finset.mul_sum]
+  have hbiasNonneg : 0 ≤ ∑ i : Fin r,
+      ‖tangentCoordinateFeatureL2 fixed parameters (.hiddenBias i)‖ ^ 2 :=
+    Finset.sum_nonneg fun i _ ↦ sq_nonneg _
+  nlinarith [hweights]
+
+/-- The manuscript's hidden-response lift estimate: its finite hidden-block
+synthesis operator norm is controlled by `√(n+1)` times the source-`L²`
+norm of the bias-response field. -/
+theorem norm_tangentHiddenBlockSynthesis_le_of_hiddenResponseL2
+    {n r : ℕ} (fixed : FixedParameters n r) (parameters : TrainableParameters n r)
+    {L : ℝ}
+    (hresponse : Real.sqrt
+      (∫ x, ∑ i, hiddenTangentCoefficient fixed parameters i x ^ 2
+        ∂normalizedIntervalMeasure) ≤ L) :
+    ‖tangentHiddenBlockSynthesis fixed parameters‖ ≤
+      Real.sqrt ((n : ℝ) + 1) * L := by
+  let _ : IsFiniteMeasure normalizedIntervalMeasure :=
+    ⟨by rw [normalizedIntervalMeasure_univ]; norm_num⟩
+  have hcolumn := sum_sq_hiddenTangentCoordinateFeatureL2_le_hiddenBiasEnergy
+    fixed parameters
+  have hsourceInt (i : Fin r) :
+    Integrable (fun x ↦ hiddenTangentCoefficient fixed parameters i x ^ 2)
+        normalizedIntervalMeasure := by
+    change Integrable (fun x ↦
+      tangentCoordinateFeature fixed parameters (.hiddenBias i) x ^ 2)
+      normalizedIntervalMeasure
+    rw [normalizedIntervalMeasure]
+    exact (continuous_tangentCoordinateFeature fixed parameters (.hiddenBias i)).pow 2
+      |>.integrableOn_Icc |>.smul_measure (by norm_num)
+  have hsumInt : Integrable (fun x ↦ ∑ i,
+      hiddenTangentCoefficient fixed parameters i x ^ 2) normalizedIntervalMeasure :=
+    integrable_finsetSum _ (fun i _ ↦ hsourceInt i)
+  have hnorm :
+      (∑ i, ‖tangentCoordinateFeatureL2 fixed parameters (.hiddenBias i)‖ ^ 2) =
+        ∫ x, ∑ i, hiddenTangentCoefficient fixed parameters i x ^ 2
+          ∂normalizedIntervalMeasure := by
+    calc
+      _ = ∑ i, ∫ x, hiddenTangentCoefficient fixed parameters i x ^ 2
+            ∂normalizedIntervalMeasure := by
+        apply Finset.sum_congr rfl
+        intro i _
+        simpa [tangentCoordinateFeature, tangentFeatureCoordinateValue,
+          networkTangentFeature] using
+          norm_sq_tangentCoordinateFeatureL2_eq_integral fixed parameters (.hiddenBias i)
+      _ = _ := by
+        rw [integral_finsetSum Finset.univ (by
+          intro i _
+          exact hsourceInt i)]
+  calc
+    ‖tangentHiddenBlockSynthesis fixed parameters‖ ≤
+        Real.sqrt (∑ q : HiddenTangentCoordinate n r,
+          ‖hiddenTangentCoordinateFeatureL2 fixed parameters q‖ ^ 2) := by
+      rw [tangentHiddenBlockSynthesis]
+      exact finiteL2FeatureSynthesis_norm_le_columnEnergy _
+    _ ≤ Real.sqrt (((n : ℝ) + 1) *
+          ∑ i, ‖tangentCoordinateFeatureL2 fixed parameters (.hiddenBias i)‖ ^ 2) :=
+      Real.sqrt_le_sqrt hcolumn
+    _ = Real.sqrt ((n : ℝ) + 1) *
+          Real.sqrt (∫ x, ∑ i, hiddenTangentCoefficient fixed parameters i x ^ 2
+            ∂normalizedIntervalMeasure) := by
+      rw [← hnorm, Real.sqrt_mul (by positivity)]
+    _ ≤ Real.sqrt ((n : ℝ) + 1) * L :=
+      mul_le_mul_of_nonneg_left hresponse (Real.sqrt_nonneg _)
+
+/-- The pointwise version of the hidden-response event supplies the source
+`L²` input to the hidden-block lift without introducing a new field. -/
+theorem norm_tangentHiddenBlockSynthesis_le_of_pointwise_hiddenResponseEnergy
+    {n r : ℕ} (fixed : FixedParameters n r) (parameters : TrainableParameters n r)
+    {C : ℝ}
+    (hresponse : ∀ x ∈ Set.Icc (-1 : ℝ) 1,
+      (∑ i, hiddenTangentCoefficient fixed parameters i x ^ 2) ≤ C) :
+    ‖tangentHiddenBlockSynthesis fixed parameters‖ ≤
+      Real.sqrt ((n : ℝ) + 1) * Real.sqrt C := by
+  let _ : IsFiniteMeasure normalizedIntervalMeasure :=
+    ⟨by rw [normalizedIntervalMeasure_univ]; norm_num⟩
+  have hC : 0 ≤ C := by
+    have hsum : 0 ≤ ∑ i, hiddenTangentCoefficient fixed parameters i 0 ^ 2 :=
+      Finset.sum_nonneg fun i _ ↦ sq_nonneg _
+    exact hsum.trans (hresponse 0 (by norm_num))
+  have hsourceInt (i : Fin r) :
+      Integrable (fun x ↦ hiddenTangentCoefficient fixed parameters i x ^ 2)
+        normalizedIntervalMeasure := by
+    change Integrable (fun x ↦
+      tangentCoordinateFeature fixed parameters (.hiddenBias i) x ^ 2)
+      normalizedIntervalMeasure
+    rw [normalizedIntervalMeasure]
+    exact (continuous_tangentCoordinateFeature fixed parameters (.hiddenBias i)).pow 2
+      |>.integrableOn_Icc |>.smul_measure (by norm_num)
+  have hsumInt : Integrable (fun x ↦ ∑ i,
+      hiddenTangentCoefficient fixed parameters i x ^ 2) normalizedIntervalMeasure :=
+    integrable_finsetSum _ (fun i _ ↦ hsourceInt i)
+  have haeSource : ∀ᵐ x ∂normalizedIntervalMeasure, x ∈ Set.Icc (-1 : ℝ) 1 := by
+    rw [normalizedIntervalMeasure]
+    exact Measure.ae_smul_measure (ae_restrict_mem measurableSet_Icc) (1 / 2 : ENNReal)
+  have haeBound : ∀ᵐ x ∂normalizedIntervalMeasure,
+      (∑ i, hiddenTangentCoefficient fixed parameters i x ^ 2) ≤ C := by
+    filter_upwards [haeSource] with x hx
+    exact hresponse x hx
+  have henergy := integral_mono_ae hsumInt (integrable_const C) haeBound
+  have henergy' :
+      (∫ x, ∑ i, hiddenTangentCoefficient fixed parameters i x ^ 2
+        ∂normalizedIntervalMeasure) ≤ C := by
+    simpa only [integral_const, normalizedIntervalMeasure_univ, Measure.real,
+      ENNReal.toReal_one, one_smul] using henergy
+  exact norm_tangentHiddenBlockSynthesis_le_of_hiddenResponseL2 fixed parameters
+    (Real.sqrt_le_sqrt henergy')
+
 /-- The squared `L²` norm of a difference of concrete tangent coordinates is
 the integral of the squared pointwise difference. -/
 private theorem norm_sq_tangentCoordinateFeatureL2_sub_eq_integral
@@ -680,6 +857,9 @@ theorem norm_normalizedL2TangentOperator_sub_le_of_actual_synthesis_bounds
 #print axioms norm_normalizedTwoBlockCovariance_sub_le
 #print axioms normalizedL2TangentOperator_eq_actual_block_covariances
 #print axioms norm_tangentAmplitudeBlockSynthesis_sub_le_of_trainableBall
+#print axioms sum_sq_hiddenTangentCoordinateFeatureL2_le_hiddenBiasEnergy
+#print axioms norm_tangentHiddenBlockSynthesis_le_of_hiddenResponseL2
+#print axioms norm_tangentHiddenBlockSynthesis_le_of_pointwise_hiddenResponseEnergy
 #print axioms norm_tangentHiddenBlockSynthesis_sub_le_of_hiddenBiasEnergy
 #print axioms norm_normalizedL2TangentOperator_sub_le_of_actual_synthesis_bounds
 
