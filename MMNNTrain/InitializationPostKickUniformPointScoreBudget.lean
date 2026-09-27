@@ -1,4 +1,5 @@
 import MMNNTrain.InitializationPointScoreFiniteGridLowerCertificate
+import MMNNTrain.InitializationPointScoreSampleMeasurability
 import MMNNTrain.InitializationPostKickMixedPointScoreGoodEventMeasurable
 
 /-!
@@ -34,16 +35,6 @@ open MeasureTheory Set
 
 noncomputable section
 
-/-- The exact point-score lower certificate on a finite source grid, with the
-sample's own decoded fixed parameters.  This is the grid event relevant to
-`initializationPostKickMixedPointScoreGoodEvent`; it is not the frozen-`fixed`
-event used by the existing five-row probability theorem. -/
-def initializationPostKickMixedPointScoreFiniteGridLowerEvent
-    (target : RealTrigPolynomial) (n r m : ℕ) (grid : Fin m → ℝ) (t : ℝ) :
-    Set (InitializationCoordinate n r → ℝ) :=
-  {z | z ∈ initializationPointScoreFiniteGridLowerEvent target.eval
-    (decodeInitialization z).1 grid t}
-
 /-- Full entry and the decoded finite-grid certificate imply the literal
 point-score lower event at every point of `[-1,1]`.  The mesh budget is the
 existing full-entry Euclidean score modulus, with no change of score quantity.
@@ -57,15 +48,22 @@ theorem initializationPostKickMixedPointScoreFiniteGridLowerEvent_subset_uniform
     (hbudget : u + Real.sqrt (r : ℝ) *
       fullEntryCompactifiedExactScoreCoordinateUpper n B A W target * mesh ≤ t) :
     fullEntryEvent n r B A W H ∩
-      initializationPostKickMixedPointScoreFiniteGridLowerEvent target n r m grid t ⊆
+      initializationActualPointScoreFiniteGridLowerEvent target.eval grid (t ^ 2) ⊆
     initializationPostKickMixedPointScoreGoodEvent target n r (u ^ 2) := by
   intro z hz
   change z ∈ fullEntryEvent n r B A W H ∧
-    z ∈ initializationPostKickMixedPointScoreFiniteGridLowerEvent target n r m grid t at hz
+    (∀ j, t ^ 2 < ∑ i,
+      (initialHiddenKickPointScore (nonAmplitudeEnvironmentTuple n r z) target.eval
+        (initializationOutputAmplitudeVector n r z) (decodeInitialization z).1
+        (grid j) i) ^ 2) at hz
   rw [initializationPostKickMixedPointScoreGoodEvent]
   intro x hx
   have hgrid : z ∈ initializationPointScoreFiniteGridLowerEvent target.eval
       (decodeInitialization z).1 grid t := by
+    change ∀ j, t ^ 2 < ∑ i,
+      (initialHiddenKickPointScore (nonAmplitudeEnvironmentTuple n r z) target.eval
+        (initializationOutputAmplitudeVector n r z) (decodeInitialization z).1
+        (grid j) i) ^ 2
     exact hz.2
   exact fullEntryEvent_finiteGridLowerEvent_uniformPointScoreEnergyAtLeast
     B A W H hB hA hW z hz.1 target hn grid mesh u t hmesh hu ht hcover
@@ -90,8 +88,8 @@ theorem measureReal_initializationPostKickMixedPointScoreGoodEvent_compl_le_of_d
     (hgrid :
       (initializationProbabilitySpace n r :
         Measure (InitializationCoordinate n r → ℝ)).real
-        (initializationPostKickMixedPointScoreFiniteGridLowerEvent
-          target n r m grid t)ᶜ ≤ gridFailure) :
+        (initializationActualPointScoreFiniteGridLowerEvent
+          target.eval grid (t ^ 2))ᶜ ≤ gridFailure) :
     (initializationProbabilitySpace n r :
       Measure (InitializationCoordinate n r → ℝ)).real
       (initializationPostKickMixedPointScoreGoodEvent target n r (u ^ 2))ᶜ ≤
@@ -100,8 +98,8 @@ theorem measureReal_initializationPostKickMixedPointScoreGoodEvent_compl_le_of_d
   have hbad :
       (initializationPostKickMixedPointScoreGoodEvent target n r (u ^ 2))ᶜ ⊆
         (fullEntryEvent n r B A W H)ᶜ ∪
-          (initializationPostKickMixedPointScoreFiniteGridLowerEvent
-            target n r m grid t)ᶜ := by
+          (initializationActualPointScoreFiniteGridLowerEvent
+            target.eval grid (t ^ 2))ᶜ := by
     intro z hz
     by_contra hnot
     simp only [Set.mem_union, Set.mem_compl_iff, not_or, not_not] at hnot
@@ -112,11 +110,11 @@ theorem measureReal_initializationPostKickMixedPointScoreGoodEvent_compl_le_of_d
   calc
     μ.real (initializationPostKickMixedPointScoreGoodEvent target n r (u ^ 2))ᶜ ≤
         μ.real ((fullEntryEvent n r B A W H)ᶜ ∪
-          (initializationPostKickMixedPointScoreFiniteGridLowerEvent
-            target n r m grid t)ᶜ) := measureReal_mono hbad (measure_ne_top _ _)
+          (initializationActualPointScoreFiniteGridLowerEvent
+            target.eval grid (t ^ 2))ᶜ) := measureReal_mono hbad (measure_ne_top _ _)
     _ ≤ μ.real (fullEntryEvent n r B A W H)ᶜ +
-          μ.real (initializationPostKickMixedPointScoreFiniteGridLowerEvent
-            target n r m grid t)ᶜ := measureReal_union_le _ _
+          μ.real (initializationActualPointScoreFiniteGridLowerEvent
+            target.eval grid (t ^ 2))ᶜ := measureReal_union_le _ _
     _ ≤ entryFailure + gridFailure := add_le_add hentry hgrid
 
 end

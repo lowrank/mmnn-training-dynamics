@@ -18691,3 +18691,57 @@ Gram with the conditional covariance of this finite Hilbert field; apply
 the existing trace and operator bounds to the Gaussian tail and then the
 manuscript's mesh interpolation. The first two coefficient derivative
 identities are already verified.
+
+### Decoded point-score tail boundary (2026-09-27)
+
+The finite-grid-to-uniform bridge in
+`InitializationPostKickUniformPointScoreBudget.lean` now reuses the existing
+measurable decoded-sample event
+`initializationActualPointScoreFiniteGridLowerEvent`; it does not introduce a
+second grid-event definition. Its deterministic mesh implication and union
+ledger are locally checked, but the grid-tail input remains open. In
+particular, the fixed-parameter five-row theorem cannot be applied with the
+sample's decoded kernel substituted for its fixed parameter.
+
+The exact sample-selected alternative is more developed: the conditional-law
+module identifies the decoded point-kernel row Gram with complete outer rows
+conditioned on the actual common environment, and its tail theorem reduces
+failure to the complement of the environment-selected truncated-mean
+determinant event plus explicit outer-row concentration charges. Existing
+pairing-witness lemmas prove strict positivity of that determinant from five
+nonzero residual--kernel pairings, but give neither a quantitative determinant
+floor nor a probability/rate for that floor. Moreover, the row-Gram tail is
+not itself a small-box theorem for the actual decoded score; the existing
+small-box disintegration has fixed-kernel hypotheses. The sample-dependent
+grid tail still needs a valid quantitative route.
+
+The simple pairing route cannot be repaired by inserting a uniform
+environmentwise positive floor. For one row, the bare kernel pairing has the
+form `q(x) = (1/n) * (1 + Σ_j sin(ω_j x + φ_j) sin(φ_j) sinc(ω_j))`.
+At `x = 1`, frequencies near `1` and phases near `-ω_j/2` make each summand
+negative; for `n ≥ 6` this can make `q(1) < 0`, whereas phases `φ_j = 0`
+give `q(1) = 1/n > 0`. Continuity therefore permits legal interior
+environments with `q(1) = 0` (and, for target zero, the residual--kernel
+pairing vanishes there). This rules out that pathwise shortcut, not a
+high-probability Gram floor: the zero configurations may have measure zero.
+The exact missing result is quantitative anti-concentration over the random
+environment, followed by a quantitative conversion to the selected
+truncated-mean Gram determinant floor. The trace side is already available
+from `sourceInitialHiddenKickQuadraticLiteralLinearizationRowGram_trace_le_of_fullEntry`,
+and `literalLinearizationRowGram_eigenvalue_lower_of_det_lower_trace_upper`
+converts a determinant floor and that trace cap to the linear variance margin
+needed by the exact Gaussian-polynomial small-ball route.
+
+The literal compactified-chord coefficient Gram atlas is not a substitute:
+its determinant is identically zero, as recorded by
+`InitializationActualScoreAtlasEndpointObstruction.lean`. Separately, the
+current fixed-endpoint inverse-log score tail and full-entry endpoint modulus
+can require a polynomial-size mesh, so a naive union bound is also
+insufficient. An arbitrary polynomially small factorial charge is available
+in the existing scaled-factorial theorem, but the other energy, upper-tail,
+and atlas charges in the assembled node estimate still need retuning before
+that absorbs a polynomial mesh. The next score milestone must therefore
+close an actual-sample small-box estimate with a sufficiently strong rate,
+including its energy and atlas ledger, or prove a sharper/simultaneous
+endpoint estimate that avoids that polynomial mesh loss. The analytic grid
+bridge itself is not the remaining problem.
