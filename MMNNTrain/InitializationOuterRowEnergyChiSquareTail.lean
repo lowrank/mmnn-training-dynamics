@@ -23,7 +23,9 @@ private theorem outerRowCoordinates_iIndepFun (n r : ℕ) (k : Fin n) :
     (g := fun i : Fin r => (InitializationCoordinate.outerWeight k i))
     (by intro i j h; cases h; rfl)
 
-private theorem outerRowEnergy_integral_exp
+/-- Exact chi-square Laplace transform of the squared radius of one initialized
+outer-weight row. -/
+theorem initializationOuterWeightRowEnergy_integral_exp_div_two
     (n r : ℕ) (k : Fin n) (c : ℝ)
     (hcv : c * (outerWeightVariance r : ℝ) < 1) :
     ∫ z, Real.exp (c * (∑ i : Fin r,
@@ -71,7 +73,8 @@ private theorem outerRowEnergy_integral_exp
       hY.integral_fun_prod_eq_prod_integral hYmeas
     _ = _ := by simp_rw [hcoord]; simp
 
-private theorem outerRowEnergy_integrable_exp
+/-- Integrability on the full chi-square Laplace-transform domain. -/
+theorem initializationOuterWeightRowEnergy_integrable_exp_div_two
     (n r : ℕ) (k : Fin n) (c : ℝ)
     (hcv : c * (outerWeightVariance r : ℝ) < 1) :
     Integrable (fun z => Real.exp (c * (∑ i : Fin r,
@@ -126,8 +129,8 @@ theorem initialization_outerWeight_rowEnergy_one_measureReal_le_exp_rank
     rw [outerWeightVariance_coe]
     field_simp
     norm_num
-  have hmgf := outerRowEnergy_integral_exp n r k c hcv
-  have hintegrable := outerRowEnergy_integrable_exp n r k c hcv
+  have hmgf := initializationOuterWeightRowEnergy_integral_exp_div_two n r k c hcv
+  have hintegrable := initializationOuterWeightRowEnergy_integrable_exp_div_two n r k c hcv
   have htail : μ.real {z | 1 ≤ energy z} ≤
       Real.exp (-(c / 2)) *
         (Real.sqrt (1 - c * (outerWeightVariance r : ℝ)))⁻¹ ^ r := by
