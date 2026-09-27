@@ -6,6 +6,7 @@ import MMNNTrain.InitializationEnvironmentDependentActualCommonSectionVolumeAtla
 import MMNNTrain.InitializationCompactifiedActualScoreSharedEnergyBand
 import MMNNTrain.InitializationFullEntryCompactifiedExactScoreFiniteNetTail
 import MMNNTrain.InitializationKernelAdaptedChordCubicCalibration
+import MMNNTrain.InitializationStrictLocalizedCovarianceFineShrinkingShell
 
 /-!
 # TeX target: `lem: readable shell renewal`
@@ -861,6 +862,47 @@ theorem measure_compactifiedExactScoreEndpointSmallEvent_le_sharedEnergyBand_atl
     B A W H hB hA hW target hn hN u shared charge hnode
 
 #print axioms measure_compactifiedExactScoreEndpointSmallEvent_le_sharedEnergyBand_atlas
+
+/-- The selected fine schedule supplies the paper's exact-score tail and a
+shrinking strict-reference covariance shell. This is the covariance-shell
+component of `lem: readable shell renewal`; the kick-coordinate and higher
+derivative estimates in the full TeX lemma remain separate components. -/
+theorem eventually_shellRenewal_fineStrictReferenceCovarianceLedger
+    (target : RealTrigPolynomial) (Dnet : ℕ)
+    {R D : ℝ} (hR : 2 ≤ R) (hD : 0 ≤ D) :
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let M := generalDeltaStrictTailDegree n r
+        (logarithmicTailTolerance n (D + 5)) 1 (1 / (n : ℝ) ^ 20)
+      let shell := strictLocalizedCovarianceFineShrinkingEnvironmentShell
+        target Dnet R D n
+      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+          (compactifiedExactScoreEndpointSmallEvent target
+            (logarithmicTailTolerance n (D + 4))) ≤
+        ENNReal.ofReal (9 * logarithmicTailTolerance n D) ∧
+      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+          {z | initializationActualStrictEnvironmentHigh M 0 z ∉ shell} ≤
+        ENNReal.ofReal (10 * logarithmicTailTolerance n D) ∧
+      MeasurableSet shell ∧
+      let expansion := (Real.log (n : ℝ)) ^ (manuscriptLambdaExponent (D + 4) 1 1)
+      ∀ (e : NonAmplitudeEnvironment n r) (high : InitialAmplitudeEuclideanSpace n),
+        (e, high) ∈ shell →
+          ‖finiteSourceFeatureCovariance
+            (initializationPostFirstKickStrictReferenceCandidateFeatureMap target
+              (etaKick n r expansion) e high)‖ ≤ logarithmicTailTolerance n 2 / 64 := by
+  obtain ⟨_, _, _, _, hscore⟩ :=
+    exists_eventually_compactifiedExactScoreEndpointSmallEvent_le_diskNineLogTail
+      hR hD target
+  have hfailure := eventually_measure_fineShrinkingEnvironmentShell_failure_le_tenLogTail
+    target Dnet hR hD
+  have hcovariance := eventually_fineShrinkingEnvironmentShell_covariance_le_inverseLogSq
+    target Dnet hR hD
+  have hmeasurable := measurableSet_strictLocalizedCovarianceFineShrinkingEnvironmentShell
+    target Dnet R D
+  filter_upwards [hscore, hfailure, hcovariance] with n hscore hfailure hcovariance
+  dsimp only at hscore hfailure hcovariance ⊢
+  refine ⟨hscore, hfailure, hmeasurable n, ?_⟩
+  exact hcovariance
 
 end
 

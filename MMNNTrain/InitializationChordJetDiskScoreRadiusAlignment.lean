@@ -1,5 +1,6 @@
 import MMNNTrain.InitializationFrozenHiddenTaylorChordJetScheduledExactScoreSmallTail
 import MMNNTrain.InitializationInitialHiddenDiskStrictProjectionScheduleBridge
+import MMNNTrain.InitializationInitialHiddenDiskCalibratedTail
 
 /-!
 # Aligning the chart-jet score tail with the initial-disk chord schedule
@@ -14,6 +15,55 @@ namespace MMNNTrain
 open Filter MeasureTheory Set
 
 noncomputable section
+
+/-- The calibrated complex-disk event used by the strict-chord ledger has
+failure at most the scheduled inverse-log budget.  The node, energy, and
+bias thresholds are exactly those in the paper-facing disk certificate. -/
+theorem eventually_measure_chordJet_scheduledFullHiddenDiskGoodEvent_compl_le
+    {R D : ℝ} (hR : 2 ≤ R) (hD : 0 ≤ D) (_target : RealTrigPolynomial) :
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let q := logarithmicTailTolerance n (D + 5)
+      let nodeBound := complexDiskLatticeNodeThreshold r 2 n (q / 2)
+      let energyBound := complexDiskLatticeEnergyThreshold n r (q / 2)
+      let biasBound := initializationComplexDiskLatticeFullHiddenBiasThreshold n r q
+      (initializationProbabilitySpace n r :
+        Measure (InitializationCoordinate n r → ℝ))
+        (initializationComplexDiskLatticeFullHiddenGoodEvent n r 2 n
+          nodeBound energyBound biasBound)ᶜ ≤ ENNReal.ofReal q := by
+  have htol := eventually_logarithmicTailTolerance_lt
+    (show 0 < D + 5 by linarith) (by norm_num : (0 : ℝ) < 1)
+  have hrank := (tendsto_logarithmicHiddenRank_atTop
+    (show 0 < R by linarith)).eventually (eventually_ge_atTop 1)
+  filter_upwards [eventually_gt_atTop (1 : ℕ), htol, hrank] with n hn htol hrank
+  dsimp only at htol ⊢
+  let r := logarithmicHiddenRank R n
+  let q := logarithmicTailTolerance n (D + 5)
+  have hn0 : n ≠ 0 := by omega
+  have hr0 : r ≠ 0 := by
+    dsimp [r]
+    omega
+  have hN : 0 < n := by omega
+  have hrReal : 1 ≤ (r : ℝ) := by exact_mod_cast hrank
+  have hnReal : 1 ≤ (n : ℝ) := by
+    exact_mod_cast (show (1 : ℕ) ≤ n by omega)
+  have hqPos : 0 < q := logarithmicTailTolerance_pos (by omega) (D + 5)
+  have hqLe : q ≤ 1 := htol.le
+  have hnodeCount : 0 < complexDiskLatticeNodeTailCount r n := by
+    unfold complexDiskLatticeNodeTailCount
+    positivity
+  have hnodeBudget : q / 2 <
+      8 * (complexDiskLatticeNodeTailCount r n : ℝ) := by
+    have hcount : (1 : ℝ) ≤ (complexDiskLatticeNodeTailCount r n : ℝ) := by
+      exact_mod_cast Nat.succ_le_of_lt hnodeCount
+    nlinarith
+  have henergyBudget : q / 2 ≤ 4 * (r : ℝ) * (n : ℝ) := by nlinarith
+  have hbiasBudget : q ≤ 4 * (r : ℝ) := by nlinarith
+  simpa only [r, q, complexDiskLatticeNodeThreshold,
+    complexDiskLatticeEnergyThreshold,
+    initializationComplexDiskLatticeFullHiddenBiasThreshold] using
+    measure_initializationComplexDiskLatticeFullHiddenGoodEvent_compl_le_calibrated
+      n r 2 n hn0 hr0 hN hqPos hnodeBudget henergyBudget hbiasBudget
 
 /-- The disk schedule's score radius is eventually below the radius of the
 unconditional chart-jet exact-score tail. -/
