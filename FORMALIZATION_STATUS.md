@@ -8,8 +8,9 @@ integrability theorem; the edited owner passes a targeted Lean 4.34.0-rc2
 check. `Scaffold/HilbertBernstein.lean` now proves the radial cosh Taylor
 remainder, the all-orders scalar moment-series bound, the centered one-step
 cosh-MGF estimate, and Chernoff conversion. `Scaffold/HilbertBernsteinProduct.lean`
-separately proves finite-product iteration from one-step bounds. Both scaffold
-targets pass direct checks. The existing
+separately proves finite-product iteration from one-step bounds and now has a
+finite-net-to-tube transfer with the finite-union probability bound; both
+scaffold targets pass direct checks. The existing
 `Paper/DeterministicTubeRenewal.lean` owner also packages the exact weighted
 old--new population cross-kernel vector and its `n^(-21)` envelope; that target
 passes a direct check.
@@ -27,10 +28,14 @@ now Bochner integrable under the initialized law, with its norm controlled by
 the integrable outer-row energy. Under positive chord separation, its
 continuous-function-space mean is identified with the exact three-block
 Gaussian population field, and the canonical map into `L²(I²)` identifies the
-mean of the actual Hilbert--Schmidt row. The centered Hilbert-valued moment/MGF
-bound is still open, as are product/net concentration, interpolation over the
-tube, adaptive substitution, and the unconditional main theorem. Verification
-was file-targeted with at most two CPUs; no whole-project build was run.
+mean of the actual Hilbert--Schmidt row. The centered actual row now has a
+rank-uniform exponential norm moment, and its all-order moments instantiate the
+generic Hilbert one-step cosh-MGF theorem with `K = 2 exp(7/4)` and tilt
+`1/16`. The remaining concentration gap is to transfer this bound to the
+actual row-pair law, apply the finite-product theorem, and derive the paper's
+finite-net tail and empirical tube-Lipschitz event. Adaptive substitution and
+the unconditional main theorem remain open. Verification was file-targeted
+with at most two CPUs; no umbrella build was run.
 
 ### Actual two-block kernel transport (2026-09-26)
 

@@ -1,5 +1,6 @@
 import MMNNTrain.Paper.DeterministicTubeRenewal
 import MMNNTrain.InitializationOuterRowEnergyMomentBounds
+import MMNNTrain.Scaffold.HilbertBernstein
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.MeasureTheory.Function.LpSpace.ContinuousFunctions
 import Mathlib.MeasureTheory.Function.LpSpace.Basic
@@ -726,6 +727,209 @@ theorem norm_deterministicTubeRenewalThreeBlockRowL2_le
           (2 : ℝ≥0∞).toReal⁻¹ * ENNReal.ofReal C) :=
       ENNReal.toReal_mono (by simp) hbound
     _ = C := by simp [C, hC]
+
+/-- Center one actual initialized three-block row by its Bochner mean in
+`L²(I²)`. -/
+noncomputable def deterministicTubeRenewalThreeBlockRowL2Centered
+    {n r : ℕ} (k : Fin n) (Theta Psi : ℝ → Fin r → ℝ)
+    (hTheta : Continuous Theta) (hPsi : Continuous Psi)
+    (z : InitializationCoordinate n r → ℝ) :
+    deterministicTubeRenewalHilbertSchmidtSpace r :=
+  deterministicTubeRenewalThreeBlockRowL2 Theta Psi
+      (initializationOuterFeatureRowPair n r k z) hTheta hPsi -
+    ∫ z', deterministicTubeRenewalThreeBlockRowL2 Theta Psi
+      (initializationOuterFeatureRowPair n r k z') hTheta hPsi
+      ∂(initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+
+/-- The actual centered Hilbert row has a rank-uniform exponential norm moment.
+This is the row-specific bridge from the exact outer-weight chi-square
+transform to the abstract Hilbert--Bernstein scaffold. -/
+theorem integrable_exp_norm_deterministicTubeRenewalThreeBlockRowL2Centered
+    {n r : ℕ} (hr : r ≠ 0) (k : Fin n) (Theta Psi : ℝ → Fin r → ℝ)
+    (hTheta : Continuous Theta) (hPsi : Continuous Psi) :
+    Integrable
+        (fun z ↦ deterministicTubeRenewalThreeBlockRowL2Centered
+          k Theta Psi hTheta hPsi z)
+        (initializationProbabilitySpace n r) ∧
+      (∫ z, deterministicTubeRenewalThreeBlockRowL2Centered
+          k Theta Psi hTheta hPsi z
+          ∂(initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))) =
+        0 ∧
+      Integrable
+        (fun z ↦ Real.exp ((1 / 8 : ℝ) *
+          ‖deterministicTubeRenewalThreeBlockRowL2Centered
+            k Theta Psi hTheta hPsi z‖))
+        (initializationProbabilitySpace n r) ∧
+      ∫ z, Real.exp ((1 / 8 : ℝ) *
+        ‖deterministicTubeRenewalThreeBlockRowL2Centered
+          k Theta Psi hTheta hPsi z‖)
+        ∂(initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)) ≤
+        2 * Real.exp (7 / 4) := by
+  let μ : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
+  let energy : (InitializationCoordinate n r → ℝ) → ℝ :=
+    fun z ↦ ∑ i : Fin r, z (.outerWeight k i) ^ 2
+  let row : (InitializationCoordinate n r → ℝ) →
+      deterministicTubeRenewalHilbertSchmidtSpace r :=
+    fun z ↦ deterministicTubeRenewalThreeBlockRowL2 Theta Psi
+      (initializationOuterFeatureRowPair n r k z) hTheta hPsi
+  let mean : deterministicTubeRenewalHilbertSchmidtSpace r := ∫ z, row z ∂μ
+  let centered : (InitializationCoordinate n r → ℝ) →
+      deterministicTubeRenewalHilbertSchmidtSpace r := fun z ↦ row z - mean
+  have hμ : IsProbabilityMeasure μ := by
+    dsimp [μ]
+    infer_instance
+  have henergy : Integrable energy μ := by
+    simpa [energy, μ] using
+      initializationOuterWeightRowEnergy_integrable_pow n r hr k 1
+  have henergyExpInt : Integrable (fun z ↦ Real.exp (energy z / 2)) μ := by
+    have hvar : (1 : ℝ) * (outerWeightVariance r : ℝ) < 1 := by
+      rw [outerWeightVariance_coe]
+      have hrone : (1 : ℝ) ≤ (r : ℝ) := by
+        exact_mod_cast (Nat.one_le_iff_ne_zero.mpr hr)
+      have hden : 0 < 3 * (r : ℝ) := by positivity
+      rw [one_mul, div_lt_iff₀ hden]
+      nlinarith
+    simpa [energy, μ] using
+      initializationOuterWeightRowEnergy_integrable_exp_div_two n r k 1 hvar
+  have henergyExpBound : ∫ z, Real.exp (energy z / 2) ∂μ ≤ 2 := by
+    simpa [energy, μ] using
+      initializationOuterWeightRowEnergy_integral_exp_half_le_two n r hr k
+  have henergyNonneg (z : InitializationCoordinate n r → ℝ) : 0 ≤ energy z :=
+    Finset.sum_nonneg fun i _ ↦ sq_nonneg _
+  have hrowMeas : Measurable row := by
+    exact measurable_initializationOuterFeatureRowPair_deterministicTubeRenewalThreeBlockRowL2
+      k Theta Psi hTheta hPsi
+  have hnormRow (z : InitializationCoordinate n r → ℝ) :
+      ‖row z‖ ≤ 3 + 2 * energy z := by
+    let weights : Fin r → ℝ := initializationOuterWeightRowVector n r k z
+    let w : EuclideanSpace ℝ (Fin r) := WithLp.toLp 2 weights
+    have henergyEq : energy z = ‖w‖ ^ 2 := by
+      simpa [energy, w, weights, initializationOuterWeightRowVector] using
+        (EuclideanSpace.real_norm_sq_eq w).symm
+    have hweight : ‖w‖ ≤ 1 + energy z := by
+      have hw := norm_nonneg w
+      nlinarith [sq_nonneg (‖w‖ - (1 / 2 : ℝ)), henergyEq, henergyNonneg z]
+    have hrow := norm_deterministicTubeRenewalThreeBlockRowL2_le
+      Theta Psi (initializationOuterFeatureRowPair n r k z) hTheta hPsi
+    have hrow' : ‖row z‖ ≤ 1 + 2 * ‖w‖ := by
+      simpa [row, initializationOuterFeatureRowPair, weights, w] using hrow
+    linarith
+  have hmajor : Integrable (fun z ↦ (3 : ℝ) + 2 * energy z) μ := by
+    have hconst : Integrable (fun _ : InitializationCoordinate n r → ℝ ↦ (3 : ℝ)) μ :=
+      integrable_const _
+    simpa [mul_add] using hconst.add (henergy.const_mul 2)
+  have hrowInt : Integrable row μ :=
+    hmajor.mono' hrowMeas.aestronglyMeasurable
+      (Filter.Eventually.of_forall fun z ↦ hnormRow z)
+  have hcenterEq : centered = fun z ↦ row z - ∫ z, row z ∂μ := by
+    funext z
+    rfl
+  have hcenterInt : Integrable centered μ := by
+    rw [hcenterEq]
+    exact hrowInt.sub (integrable_const _)
+  have hcenterMean : ∫ z, centered z ∂μ = 0 := by
+    rw [hcenterEq, integral_sub hrowInt (integrable_const _)]
+    simp [μ]
+  have henergyMean : ∫ z, energy z ∂μ ≤ 4 := by
+    have h := initializationOuterWeightRowEnergy_integral_pow_le_factorial_mul_pow
+      n r hr k 1
+    norm_num [energy, μ] at h ⊢
+    exact h
+  have hmajorMean : ∫ z, (3 + 2 * energy z) ∂μ ≤ 11 := by
+    have heq : ∫ z, (3 + 2 * energy z) ∂μ =
+        3 + 2 * ∫ z, energy z ∂μ := by
+      rw [integral_add (integrable_const _) (henergy.const_mul 2),
+        integral_const_mul, integral_const]
+      simp [μ]
+    rw [heq]
+    linarith
+  have hmeanNorm : ‖mean‖ ≤ 11 := by
+    calc
+      ‖mean‖ ≤ ∫ z, ‖row z‖ ∂μ := norm_integral_le_integral_norm row
+      _ ≤ ∫ z, (3 + 2 * energy z) ∂μ :=
+        integral_mono_ae hrowInt.norm hmajor
+          (Filter.Eventually.of_forall fun z ↦ hnormRow z)
+      _ ≤ 11 := hmajorMean
+  have hcenterNorm (z : InitializationCoordinate n r → ℝ) :
+      ‖centered z‖ ≤ 14 + 2 * energy z := by
+    have h := norm_sub_le (row z) mean
+    dsimp [centered]
+    linarith [hnormRow z, hmeanNorm]
+  have hcenterMeas : Measurable centered :=
+    hrowMeas.sub measurable_const
+  have hexpMeas : Measurable (fun z ↦ Real.exp ((1 / 8 : ℝ) * ‖centered z‖)) :=
+    Real.continuous_exp.measurable.comp
+      (measurable_const.mul (continuous_norm.measurable.comp hcenterMeas))
+  have hexpMajor : Integrable
+      (fun z ↦ Real.exp (7 / 4) * Real.exp (energy z / 2)) μ :=
+    henergyExpInt.const_mul (Real.exp (7 / 4))
+  have hexpPoint (z : InitializationCoordinate n r → ℝ) :
+      Real.exp ((1 / 8 : ℝ) * ‖centered z‖) ≤
+        Real.exp (7 / 4) * Real.exp (energy z / 2) := by
+    calc
+      Real.exp ((1 / 8 : ℝ) * ‖centered z‖) ≤
+          Real.exp (7 / 4 + energy z / 2) :=
+        Real.exp_le_exp.mpr (by nlinarith [hcenterNorm z, henergyNonneg z])
+      _ = Real.exp (7 / 4) * Real.exp (energy z / 2) := by rw [Real.exp_add]
+  have hexpInt : Integrable
+      (fun z ↦ Real.exp ((1 / 8 : ℝ) * ‖centered z‖)) μ := by
+    apply hexpMajor.mono' hexpMeas.aestronglyMeasurable
+    filter_upwards with z
+    rw [Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)]
+    exact hexpPoint z
+  have hexpBound : ∫ z, Real.exp ((1 / 8 : ℝ) * ‖centered z‖) ∂μ ≤
+      2 * Real.exp (7 / 4) := by
+    calc
+      ∫ z, Real.exp ((1 / 8 : ℝ) * ‖centered z‖) ∂μ ≤
+          ∫ z, Real.exp (7 / 4) * Real.exp (energy z / 2) ∂μ :=
+        integral_mono hexpInt hexpMajor hexpPoint
+      _ = Real.exp (7 / 4) * ∫ z, Real.exp (energy z / 2) ∂μ := by
+        rw [integral_const_mul]
+      _ ≤ 2 * Real.exp (7 / 4) := by
+        calc
+          Real.exp (7 / 4) * ∫ z, Real.exp (energy z / 2) ∂μ ≤
+              Real.exp (7 / 4) * 2 :=
+            mul_le_mul_of_nonneg_left henergyExpBound (Real.exp_pos _).le
+          _ = 2 * Real.exp (7 / 4) := by ring
+  simpa [μ, centered, row, mean, deterministicTubeRenewalThreeBlockRowL2Centered] using
+    And.intro hcenterInt (And.intro hcenterMean (And.intro hexpInt hexpBound))
+
+/-- Uniform one-step Hilbert cosh-MGF bound for the actual centered renewal
+row. It is ready to instantiate the finite-product iteration scaffold. -/
+theorem integrable_and_integral_cosh_norm_add_deterministicTubeRenewalThreeBlockRowL2Centered_le
+    {n r : ℕ} (hr : r ≠ 0) (k : Fin n) (Theta Psi : ℝ → Fin r → ℝ)
+    (hTheta : Continuous Theta) (hPsi : Continuous Psi)
+    (x : deterministicTubeRenewalHilbertSchmidtSpace r) :
+    Integrable
+        (fun z ↦ Real.cosh ((1 / 16 : ℝ) *
+          ‖x + deterministicTubeRenewalThreeBlockRowL2Centered
+            k Theta Psi hTheta hPsi z‖))
+        (initializationProbabilitySpace n r) ∧
+    ∫ z, Real.cosh ((1 / 16 : ℝ) *
+        ‖x + deterministicTubeRenewalThreeBlockRowL2Centered
+          k Theta Psi hTheta hPsi z‖)
+        ∂(initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)) ≤
+        Real.cosh ((1 / 16 : ℝ) * ‖x‖) * Real.exp (Real.exp (7 / 4)) := by
+  let μ : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
+  let centered : (InitializationCoordinate n r → ℝ) →
+      deterministicTubeRenewalHilbertSchmidtSpace r :=
+    deterministicTubeRenewalThreeBlockRowL2Centered k Theta Psi hTheta hPsi
+  have hμ : IsProbabilityMeasure μ := by
+    dsimp [μ]
+    infer_instance
+  have hcenter :=
+    integrable_exp_norm_deterministicTubeRenewalThreeBlockRowL2Centered
+      hr k Theta Psi hTheta hPsi
+  have hcenterMeas : Measurable centered := by
+    dsimp [centered, deterministicTubeRenewalThreeBlockRowL2Centered]
+    exact measurable_initializationOuterFeatureRowPair_deterministicTubeRenewalThreeBlockRowL2
+      k Theta Psi hTheta hPsi |>.sub measurable_const
+  have hstep := integrable_and_integral_cosh_norm_add_le_of_exp_norm_bound
+    μ centered x (2 * Real.exp (7 / 4)) (by positivity) hcenterMeas
+    hcenter.1 hcenter.2.1 hcenter.2.2.1 hcenter.2.2.2
+  have hconstant : (2 * Real.exp (7 / 4)) / 2 = Real.exp (7 / 4) := by ring
+  rw [hconstant] at hstep
+  simpa [μ, centered, deterministicTubeRenewalThreeBlockRowL2Centered] using hstep
 
 end
 

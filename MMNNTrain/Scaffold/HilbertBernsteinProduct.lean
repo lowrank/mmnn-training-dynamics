@@ -1,5 +1,6 @@
 import Mathlib.Analysis.Complex.Trigonometric
 import Mathlib.MeasureTheory.Integral.Pi
+import Mathlib.MeasureTheory.OuterMeasure.Basic
 
 /-!
 # Finite-product iteration for Hilbert cosh moment bounds
@@ -12,6 +13,7 @@ work needed to establish the one-step hypothesis is kept separate.
 namespace MMNNTrain
 
 open MeasureTheory
+open scoped ENNReal
 
 noncomputable section
 
@@ -160,6 +162,63 @@ theorem hilbertBernstein_coshNormSum_pi_integrable_and_bound
           _ = ∫ w, ∫ x, F (x, w) ∂(μ 0) ∂(Measure.pi μ') := hpairIntegral
           _ ≤ c 0 * ∏ j : Fin n, c j.succ := houterBound
           _ = ∏ i : Fin (n + 1), c i := by rw [Fin.prod_univ_succ]
+
+/-- A finite metric net transfers a pointwise norm bound to the whole tube,
+with the sharp additive error `L * δ` from an `L`-Lipschitz envelope. The
+chosen net representatives are required to lie in the tube so only its local
+Lipschitz control is needed. -/
+theorem hilbertBernstein_norm_le_of_finiteNet
+    {β E I : Type*} [PseudoMetricSpace β] [NormedAddCommGroup E] [Fintype I]
+    (f : β → E) (tube : Set β) (net : I → β) {epsilon L delta : ℝ}
+    (hL : 0 ≤ L) (hdelta : 0 ≤ delta)
+    (hLip : ∀ x ∈ tube, ∀ y ∈ tube, ‖f x - f y‖ ≤ L * dist x y)
+    (hcover : ∀ x ∈ tube, ∃ i, net i ∈ tube ∧ dist x (net i) ≤ delta)
+    (hnet : ∀ i, ‖f (net i)‖ ≤ epsilon) :
+    ∀ x ∈ tube, ‖f x‖ ≤ epsilon + L * delta := by
+  intro x hx
+  obtain ⟨i, hiTube, hdist⟩ := hcover x hx
+  calc
+    ‖f x‖ = ‖(f x - f (net i)) + f (net i)‖ := by rw [sub_add_cancel]
+    _ ≤ ‖f x - f (net i)‖ + ‖f (net i)‖ := norm_add_le _ _
+    _ ≤ L * dist x (net i) + epsilon := add_le_add (hLip x hx (net i) hiTube) (hnet i)
+    _ ≤ L * delta + epsilon :=
+      add_le_add (mul_le_mul_of_nonneg_left hdist hL) le_rfl
+    _ = epsilon + L * delta := by ring
+
+/-- Pointwise tail estimates on a finite net imply a tube-wide norm bound outside
+the sum of those tail probabilities, provided the samplewise Lipschitz envelope
+is deterministic. No measurability of the tube-wide event is needed for this
+outer-measure union bound. -/
+theorem hilbertBernstein_measure_compl_uniformNetGoodEvent_le
+    {Ω β E I : Type*} [MeasurableSpace Ω] [PseudoMetricSpace β]
+    [NormedAddCommGroup E] [Fintype I]
+    (μ : Measure Ω) (tube : Set β) (net : I → β) (f : β → Ω → E)
+    {epsilon L delta : ℝ} (hL : 0 ≤ L) (hdelta : 0 ≤ delta)
+    (hLip : ∀ ω x, x ∈ tube → ∀ y ∈ tube,
+      ‖f x ω - f y ω‖ ≤ L * dist x y)
+    (hcover : ∀ x ∈ tube, ∃ i, net i ∈ tube ∧ dist x (net i) ≤ delta)
+    (tail : I → ℝ≥0∞)
+    (htail : ∀ i, μ {ω | epsilon < ‖f (net i) ω‖} ≤ tail i) :
+    μ {ω | ∀ x ∈ tube, ‖f x ω‖ ≤ epsilon + L * delta}ᶜ ≤ ∑ i, tail i := by
+  let netBad : I → Set Ω := fun i ↦ {ω | epsilon < ‖f (net i) ω‖}
+  have hbadSubset :
+      {ω | ∀ x ∈ tube, ‖f x ω‖ ≤ epsilon + L * delta}ᶜ ⊆ ⋃ i, netBad i := by
+    intro ω hω
+    by_contra hnot
+    have hnet : ∀ i, ‖f (net i) ω‖ ≤ epsilon := by
+      intro i
+      by_contra hbad
+      apply hnot
+      exact Set.mem_iUnion.mpr ⟨i, (lt_of_not_ge hbad)⟩
+    apply hω
+    exact hilbertBernstein_norm_le_of_finiteNet
+      (fun x ↦ f x ω) tube net hL hdelta
+      (fun x hx y hy ↦ hLip ω x hx y hy) hcover hnet
+  calc
+    μ {ω | ∀ x ∈ tube, ‖f x ω‖ ≤ epsilon + L * delta}ᶜ ≤ μ (⋃ i, netBad i) :=
+      measure_mono hbadSubset
+    _ ≤ ∑ i, μ (netBad i) := measure_iUnion_fintype_le μ netBad
+    _ ≤ ∑ i, tail i := Finset.sum_le_sum fun i _ ↦ htail i
 
 end
 

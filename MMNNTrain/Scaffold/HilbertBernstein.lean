@@ -1005,6 +1005,110 @@ theorem integral_cosh_norm_add_le_of_remainder_moment_bound
     _ ≤ c * Real.exp C := mul_le_mul_of_nonneg_left hFactor hc
     _ = Real.cosh (t * ‖x‖) * Real.exp C := by rfl
 
+private lemma real_cosh_le_exp_abs (x : ℝ) : Real.cosh x ≤ Real.exp |x| := by
+  rw [Real.cosh_eq]
+  apply (div_le_iff₀ (by norm_num : (0 : ℝ) < 2)).2
+  have hx := Real.exp_le_exp.mpr (le_abs_self x)
+  have hnx := Real.exp_le_exp.mpr (by simpa [abs_neg] using (le_abs_self (-x)))
+  nlinarith
+
+/-- Exponential integrability of a centered Hilbert increment yields the
+uniform one-step cosh-MGF bound. The proof transfers the exponential moment to
+all polynomial moments, sums the Taylor remainder, and applies the radial
+cosh estimate. -/
+theorem integrable_and_integral_cosh_norm_add_le_of_exp_norm_bound
+    {Ω E : Type*} [MeasurableSpace Ω] [MeasurableSpace E] [NormedAddCommGroup E]
+    [InnerProductSpace ℝ E] [CompleteSpace E] [OpensMeasurableSpace E]
+    [SecondCountableTopology E] [MeasurableAdd₂ E]
+    (μ : Measure Ω) [IsProbabilityMeasure μ] (X : Ω → E) (x : E) (K : ℝ)
+    (hK : 0 ≤ K) (hXmeas : Measurable X) (hX : Integrable X μ)
+    (hXmean : ∫ ω, X ω ∂μ = 0)
+    (hExp : Integrable (fun ω ↦ Real.exp ((1 / 8 : ℝ) * ‖X ω‖)) μ)
+    (hExpBound : ∫ ω, Real.exp ((1 / 8 : ℝ) * ‖X ω‖) ∂μ ≤ K) :
+    Integrable (fun ω ↦ Real.cosh ((1 / 16 : ℝ) * ‖x + X ω‖)) μ ∧
+      ∫ ω, Real.cosh ((1 / 16 : ℝ) * ‖x + X ω‖) ∂μ ≤
+        Real.cosh ((1 / 16 : ℝ) * ‖x‖) * Real.exp (K / 2) := by
+  have hlowMeas : Measurable (fun ω ↦ Real.exp ((1 / 16 : ℝ) * ‖X ω‖)) :=
+    Real.continuous_exp.measurable.comp
+      (measurable_const.mul (continuous_norm.measurable.comp hXmeas))
+  have hlowExp : Integrable (fun ω ↦ Real.exp ((1 / 16 : ℝ) * ‖X ω‖)) μ := by
+    apply hExp.mono' hlowMeas.aestronglyMeasurable
+    filter_upwards with ω
+    change ‖Real.exp ((1 / 16 : ℝ) * ‖X ω‖)‖ ≤
+      Real.exp ((1 / 8 : ℝ) * ‖X ω‖)
+    rw [Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)]
+    exact Real.exp_le_exp.mpr (by nlinarith [norm_nonneg (X ω)])
+  have hpowerData (p : ℕ) :
+      Integrable (fun ω ↦ ‖X ω‖ ^ p) μ ∧
+        ∫ ω, ‖X ω‖ ^ p ∂μ ≤ (p.factorial : ℝ) * 8 ^ p * K := by
+    have h := integrable_norm_pow_and_integral_le_of_exp_norm μ X p
+      (by norm_num) hXmeas.aestronglyMeasurable hExp hExpBound
+    simpa using h
+  have hpower : ∀ p, 2 ≤ p → (8 : ℝ) ^ p = 64 * 8 ^ (p - 2) := by
+    intro p hp
+    rw [show p = (p - 2) + 2 by omega, pow_add]
+    norm_num
+    ring
+  have hMoment : ∀ p, 2 ≤ p → Integrable (fun ω ↦ ‖X ω‖ ^ p) μ :=
+    fun p _ ↦ (hpowerData p).1
+  have hBernsteinMoment : ∀ p, 2 ≤ p →
+      ∫ ω, ‖X ω‖ ^ p ∂μ ≤
+        (p.factorial : ℝ) * (128 * K) * 8 ^ (p - 2) / 2 := by
+    intro p hp
+    calc
+      ∫ ω, ‖X ω‖ ^ p ∂μ ≤ (p.factorial : ℝ) * 8 ^ p * K := (hpowerData p).2
+      _ = (p.factorial : ℝ) * (128 * K) * 8 ^ (p - 2) / 2 := by
+        rw [hpower p hp]
+        ring
+  have hRemainder : Integrable
+      (fun ω ↦ Real.exp ((1 / 16 : ℝ) * ‖X ω‖) - 1 -
+        (1 / 16 : ℝ) * ‖X ω‖) μ := by
+    exact (hlowExp.sub (integrable_const _)).sub
+      (hX.norm.const_mul (1 / 16 : ℝ))
+  have hRemainderBound :
+      ∫ ω, Real.exp ((1 / 16 : ℝ) * ‖X ω‖) - 1 -
+        (1 / 16 : ℝ) * ‖X ω‖ ∂μ ≤ K / 2 := by
+    have h := integral_exp_norm_remainder_le_of_all_moments
+      (μ := μ) (X := X) (t := (1 / 16 : ℝ)) (sigmaSquared := 128 * K) (L := 8)
+      (mul_nonneg (by norm_num) hK) (by norm_num) (by norm_num) (by norm_num)
+      hMoment hBernsteinMoment
+    have hconst :
+        (128 * K) * (1 / 16 : ℝ) ^ 2 /
+          (2 * (1 - (1 / 16 : ℝ) * 8)) = K / 2 := by
+      norm_num
+      ring
+    rw [hconst] at h
+    exact h
+  have hshiftMeas : Measurable (fun ω ↦ x + X ω) := measurable_const.add hXmeas
+  have hcoshMeas : Measurable
+      (fun ω ↦ Real.cosh ((1 / 16 : ℝ) * ‖x + X ω‖)) :=
+    Real.continuous_cosh.measurable.comp
+      (measurable_const.mul (continuous_norm.measurable.comp hshiftMeas))
+  have hcoshMajor : Integrable
+      (fun ω ↦ Real.exp ((1 / 16 : ℝ) * ‖x‖) *
+        Real.exp ((1 / 16 : ℝ) * ‖X ω‖)) μ := hlowExp.const_mul _
+  have hcoshPoint (ω : Ω) :
+      Real.cosh ((1 / 16 : ℝ) * ‖x + X ω‖) ≤
+        Real.exp ((1 / 16 : ℝ) * ‖x‖) * Real.exp ((1 / 16 : ℝ) * ‖X ω‖) := by
+    calc
+      Real.cosh ((1 / 16 : ℝ) * ‖x + X ω‖) ≤
+          Real.exp |(1 / 16 : ℝ) * ‖x + X ω‖| := real_cosh_le_exp_abs _
+      _ = Real.exp ((1 / 16 : ℝ) * ‖x + X ω‖) := by
+        rw [abs_of_nonneg (by positivity)]
+      _ ≤ Real.exp ((1 / 16 : ℝ) * (‖x‖ + ‖X ω‖)) :=
+        Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_left (norm_add_le _ _) (by norm_num))
+      _ = Real.exp ((1 / 16 : ℝ) * ‖x‖) *
+          Real.exp ((1 / 16 : ℝ) * ‖X ω‖) := by rw [mul_add, Real.exp_add]
+  have hCosh : Integrable (fun ω ↦ Real.cosh ((1 / 16 : ℝ) * ‖x + X ω‖)) μ := by
+    apply hcoshMajor.mono' hcoshMeas.aestronglyMeasurable
+    filter_upwards with ω
+    rw [Real.norm_eq_abs, abs_of_nonneg (Real.cosh_pos _).le]
+    exact hcoshPoint ω
+  have hstep := integral_cosh_norm_add_le_of_remainder_moment_bound
+    (μ := μ) (X := X) (x := x) (t := (1 / 16 : ℝ)) (C := K / 2)
+    (by norm_num) hX hXmean hCosh hRemainder hRemainderBound
+  exact ⟨hCosh, hstep⟩
+
 /-- Chernoff's inequality for a norm-valued random variable, using a bound on
 its cosh moment-generating function.  This step is valid for any normed space;
 the Hilbert structure is needed in the preceding MGF estimate. -/
