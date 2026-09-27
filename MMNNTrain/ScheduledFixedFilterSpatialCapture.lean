@@ -612,13 +612,13 @@ def scheduledTA1JacobianEnvelope (target : RealTrigPolynomial) (n r : ℕ)
   let centerEnergy := scheduledTA1CenterAmplitudeEnergy target n r D etaKick
   Real.sqrt (1 + (n : ℝ) + ((n : ℝ) + 1) *
     (2 * ((postKickFirstFieldGaussianGridThreshold n D + 1 / (n : ℝ)) ^ 2 +
-      (n : ℝ) * (2 * ballRadius ^ 2 + 2 * centerEnergy))))
+      (2 * (n : ℝ) / (r : ℝ) * (2 * ballRadius ^ 2 + 2 * centerEnergy)))))
 
 /-- Network-Hessian envelope using the residual-event center energy. -/
 def scheduledTA1NetworkHessianEnvelope (target : RealTrigPolynomial) (n r : ℕ)
     (D etaKick ballRadius : ℝ) : ℝ :=
   let centerEnergy := scheduledTA1CenterAmplitudeEnergy target n r D etaKick
-  2 * Real.sqrt ((n : ℝ) * ((n : ℝ) + 1)) + ((n : ℝ) + 1) *
+  2 * Real.sqrt ((2 * (n : ℝ) / (r : ℝ)) * ((n : ℝ) + 1)) + ((n : ℝ) + 1) *
     (postKickMatrixFieldGaussianGridThreshold n r D + 1 / (n : ℝ) +
       Real.sqrt ((2 * (n : ℝ) / (r : ℝ) ^ 2) *
         (2 * ballRadius ^ 2 + 2 * centerEnergy)))
@@ -771,12 +771,18 @@ theorem readableShellSpatialBounds_of_scheduledTA1Event
   have hcenterAmplitude := initializationPostKickTA1Event_centerAmplitudeEnergy_le
     (rankScale := rankScale) (D := D) (etaKick := etaKick) (etaInfinity := etaInfinity)
     (hn := by omega) target sample hTA1
+  have hr : 0 < r := by
+    have hnreal40 : (40 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
+    have hlog : 0 < Real.log (n : ℝ) := Real.log_pos (by linarith)
+    unfold r logarithmicHiddenRank
+    exact Nat.ceil_pos.2 (Real.rpow_pos_of_pos hlog rankScale)
   have hregularityEvent :=
-    initializedPostEntryRegularityBounds_on_trainableBall_of_scheduledEvent_of_centerAmplitudeEnergy
+    initializedPostEntryRegularityBounds_on_trainableBall_of_scheduledEvent_of_centerAmplitudeEnergy_sharpRows
       target rankScale D B A W H coreRadius step epsilonNet scoreRadius residualFloor sourceRadius
       etaKick etaInfinity ballRadius centerEnergy
       hB hA hW hH0 hetaKick hballRadius hn hBcap hAcap hWcap hHcap hrank htargetCoeff
       hetaKickCap hballRadiusCap sample hcore hTA1Parts.2
+      (by simpa only [r] using hr)
       (by simpa [r, centerEnergy] using hcenterAmplitude)
   have hregularity : NetworkRegularityOnTrainableBall fixed center ballRadius J Hf := by
     intro p hp
@@ -802,11 +808,6 @@ theorem readableShellSpatialBounds_of_scheduledTA1Event
       (Tmatrix + Hfield + amplitudeKickCap) *
         Real.sqrt (2 * ((n : ℝ) + 1) * ballRadius ^ 2)
   have hnReal : 0 < (n : ℝ) := by exact_mod_cast (show 0 < n by omega)
-  have hr : 0 < r := by
-    have hnreal40 : (40 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
-    have hlog : 0 < Real.log (n : ℝ) := Real.log_pos (by linarith)
-    unfold r logarithmicHiddenRank
-    exact Nat.ceil_pos.2 (Real.rpow_pos_of_pos hlog rankScale)
   have hrReal : 0 < (r : ℝ) := by exact_mod_cast hr
   have hrowCap : 0 ≤ rowCap := by dsimp [rowCap]; positivity
   have hcenterEnergy : 0 ≤ centerEnergy := by dsimp [centerEnergy, scheduledTA1CenterAmplitudeEnergy]; positivity
