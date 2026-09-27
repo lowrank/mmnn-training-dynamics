@@ -18732,6 +18732,20 @@ and `literalLinearizationRowGram_eigenvalue_lower_of_det_lower_trace_upper`
 converts a determinant floor and that trace cap to the linear variance margin
 needed by the exact Gaussian-polynomial small-ball route.
 
+The one-node selected-mean matrix has the exact form
+`A_ij = E[1_good * w_i * w_j * I_x(w)^2]`, where
+`I_x(w) = ∫ g_x(y) cos(θ + Σ_l w_l h_l(y)) dy`; phase integration writes this
+as a Gaussian-weighted second moment of the Fourier field
+`F_x(w) = ∫ g_x(y) exp(i Σ_l w_l h_l(y)) dy`. Thus `I_x(0) ≠ 0` is only a
+qualitative witness. Restricting all `r` Gaussian coordinates to a small
+neighborhood of zero incurs a factor on the order of `η² ρ^(r+2)`, which is
+too small when `r` grows polylogarithmically. The useful missing estimate is a
+uniform lower bound on the smallest eigenvalue of this actual, truncated,
+environment-dependent weighted moment matrix, with at least an inverse-
+polynomial or sufficiently strong inverse-log rate on a high-probability
+environment event. Existing raw source-population covariance and frozen or
+candidate covariance theorems do not establish that estimate.
+
 The literal compactified-chord coefficient Gram atlas is not a substitute:
 its determinant is identically zero, as recorded by
 `InitializationActualScoreAtlasEndpointObstruction.lean`. Separately, the
@@ -18745,3 +18759,27 @@ close an actual-sample small-box estimate with a sufficiently strong rate,
 including its energy and atlas ledger, or prove a sharper/simultaneous
 endpoint estimate that avoids that polynomial mesh loss. The analytic grid
 bridge itself is not the remaining problem.
+
+### Stopped-ball PL reuse audit (2026-09-27)
+
+The actual-run bridge to
+`ProductTangentKernelEnergyLowerOnTrainableBall` is already implemented in
+`InitializationPostKickRefinedSafeCorePL.lean`; a second bridge module would
+duplicate it. On the analytic-core/refined-second-derivative event it reuses
+the safe parametrix budget, target-subspace ridge, source alignment, and
+relative-residual transport to get the exact product-tangent energy lower
+bound at the literal post-kick center and radius `3ρ/4`.
+
+The remaining work on this branch is quantitative schedule/event closure, not
+the pointwise PL bridge: close the residual-transport inequality
+`alpha*(B+n*A+target.coefficientSum) + 2*movementCap ≤
+beta*(residualFloor-movementCap)`, the safe-ball coefficient floor
+`nmu ≤ initializationPostKickAnalyticCurveNetSafeStoppedBallConstant`, and
+the safe-parametrix calibration fields (coordinate cap, local defect,
+constant/cosine defect, centered defect, and analytic-net operator error).
+The transport theorem to reuse is
+`initializationLowerShell_relativeTargetProjectionResidual_on_postKickBall`
+in `InitializationTargetRidgeStoppedBallRelativeTransport.lean`. This path
+still depends on the unresolved actual score-tail probability and its scalar
+schedule; it does not by itself instantiate the final high-probability
+certificate.
