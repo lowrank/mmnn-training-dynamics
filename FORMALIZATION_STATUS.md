@@ -1,5 +1,33 @@
 # Formalization status: verified implementation boundary
 
+### Hilbert-valued renewal concentration scaffold (2026-09-27)
+
+Reuse-first progress: the existing `InitializationOuterRowEnergyChiSquareTail.lean`
+now publicly exposes its exact initialized-row energy Laplace transform and
+integrability theorem; the edited owner passes a targeted Lean 4.34.0-rc2
+check. `Scaffold/HilbertBernstein.lean` now proves the radial cosh Taylor
+remainder, the all-orders scalar moment-series bound, the centered one-step
+cosh-MGF estimate, and Chernoff conversion. `Scaffold/HilbertBernsteinProduct.lean`
+separately proves finite-product iteration from one-step bounds. Both scaffold
+targets pass direct checks. The existing
+`Paper/DeterministicTubeRenewal.lean` owner also packages the exact weighted
+old--new population cross-kernel vector and its `n^(-21)` envelope; that target
+passes a direct check.
+
+This is not yet the paper's full `lem: Bern` or deterministic-tube renewal.
+`InitializationOuterRowEnergyMomentBounds.lean` now converts the exact
+chi-square Laplace transform into all-order factorial moments of the actual
+outer-weight row energy, and passes a direct source check. The new
+`Paper/DeterministicTubeRenewalHilbertRow.lean` packages all three old--new
+blocks as one Euclidean direct-sum-valued `L²(I²)` row and proves its norm is
+bounded by `1 + 2‖W‖`; that target also passes a direct source check. The
+moment bound is not yet transferred to the centered Hilbert-valued row
+increments: measurability as a row varies, Bochner-mean identification, and
+the actual one-step Bernstein hypothesis remain open. So do the product/net
+concentration, interpolation over the tube, adaptive substitution, and the
+unconditional main theorem. Verification was file-targeted with at most two
+CPUs; no whole-project build was run.
+
 ### Actual two-block kernel transport (2026-09-26)
 
 `InitializationPostKickNormalizedKernelTransport.lean` now has the reusable
