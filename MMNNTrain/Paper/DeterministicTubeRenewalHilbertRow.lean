@@ -1,6 +1,9 @@
 import MMNNTrain.Paper.DeterministicTubeRenewal
 import Mathlib.Analysis.InnerProductSpace.PiL2
+import Mathlib.MeasureTheory.Function.LpSpace.ContinuousFunctions
 import Mathlib.MeasureTheory.Function.LpSpace.Basic
+import Mathlib.Topology.CompactOpen
+import Mathlib.Topology.Order.ProjIcc
 import Mathlib.Tactic
 
 /-!
@@ -15,6 +18,7 @@ namespace MMNNTrain
 
 open MeasureTheory
 open scoped ENNReal
+open scoped BoundedContinuousFunction
 
 noncomputable section
 
@@ -34,6 +38,13 @@ right-weighted old--new kernels. -/
 abbrev deterministicTubeRenewalHilbertSchmidtSpace (r : ℕ) :=
   Lp (deterministicTubeRenewalFiber r) 2
     (normalizedIntervalMeasure.prod normalizedIntervalMeasure)
+
+private instance {r : ℕ} :
+    MeasurableSpace (deterministicTubeRenewalHilbertSchmidtSpace r) :=
+  borel (deterministicTubeRenewalHilbertSchmidtSpace r)
+
+private instance {r : ℕ} :
+    BorelSpace (deterministicTubeRenewalHilbertSchmidtSpace r) := ⟨rfl⟩
 
 /-- Assemble a scalar and two vector blocks using the Euclidean direct-sum
 norm, rather than the max norm on a product. -/
@@ -163,6 +174,116 @@ theorem continuous_deterministicTubeRenewalThreeBlockRowValue
     · simp
       fun_prop
 
+private theorem sourceIcc_le : (-1 : ℝ) ≤ 1 := by norm_num
+
+private abbrev deterministicTubeRenewalSourceSquare :=
+  Set.Icc (-1 : ℝ) 1 × Set.Icc (-1 : ℝ) 1
+
+private def deterministicTubeRenewalSourceSquareValue :
+    C(deterministicTubeRenewalSourceSquare, ℝ × ℝ) where
+  toFun xy := (xy.1.1, xy.2.1)
+  continuous_toFun :=
+    (continuous_subtype_val.comp continuous_fst).prodMk
+      (continuous_subtype_val.comp continuous_snd)
+
+private def deterministicTubeRenewalSourceSquareClamp :
+    C(ℝ × ℝ, deterministicTubeRenewalSourceSquare) where
+  toFun xy := (Set.projIcc (-1 : ℝ) 1 sourceIcc_le xy.1,
+    Set.projIcc (-1 : ℝ) 1 sourceIcc_le xy.2)
+  continuous_toFun := continuous_projIcc.prodMap continuous_projIcc
+
+set_option maxHeartbeats 800000 in
+/-- Restrict one complete three-block row to the compact source square. -/
+private def deterministicTubeRenewalThreeBlockRowSourceMap {r : ℕ}
+    (Theta Psi : ℝ → Fin r → ℝ) (p : ℝ × (Fin r → ℝ))
+    (hTheta : Continuous Theta) (hPsi : Continuous Psi) :
+  C(deterministicTubeRenewalSourceSquare, deterministicTubeRenewalFiber r) where
+  toFun xy := deterministicTubeRenewalThreeBlockRowValue
+    Theta Psi p xy.1.1 xy.2.1
+  continuous_toFun := by
+    unfold deterministicTubeRenewalThreeBlockRowValue deterministicTubeRenewalDirectSumValue
+    refine (PiLp.continuous_toLp (2 : ℝ≥0∞)
+      (fun _ : Fin 1 ⊕ (Fin r ⊕ Fin r) ↦ ℝ)).comp ?_
+    apply continuous_pi
+    intro q
+    rcases q with q | q
+    · fin_cases q
+      simp
+      fun_prop
+    · rcases q with q | q
+      · simp
+        fun_prop
+      · simp
+        fun_prop
+
+set_option maxHeartbeats 800000 in
+private theorem continuous_deterministicTubeRenewalThreeBlockRowSourceMap
+    {r : ℕ} (Theta Psi : ℝ → Fin r → ℝ)
+    (hTheta : Continuous Theta) (hPsi : Continuous Psi) :
+    Continuous (fun p : ℝ × (Fin r → ℝ) ↦
+      deterministicTubeRenewalThreeBlockRowSourceMap Theta Psi p hTheta hPsi) := by
+  refine ContinuousMap.continuous_of_continuous_uncurry
+    (fun p ↦ deterministicTubeRenewalThreeBlockRowSourceMap Theta Psi p hTheta hPsi) ?_
+  change Continuous (fun q : (ℝ × (Fin r → ℝ)) × deterministicTubeRenewalSourceSquare ↦
+    deterministicTubeRenewalThreeBlockRowValue Theta Psi q.1 q.2.1.1 q.2.2.1)
+  unfold deterministicTubeRenewalThreeBlockRowValue deterministicTubeRenewalDirectSumValue
+  refine (PiLp.continuous_toLp (2 : ℝ≥0∞)
+    (fun _ : Fin 1 ⊕ (Fin r ⊕ Fin r) ↦ ℝ)).comp ?_
+  apply continuous_pi
+  intro q
+  rcases q with q | q
+  · fin_cases q
+    simp
+    fun_prop
+  · rcases q with q | q
+    · simp
+      fun_prop
+    · simp
+      fun_prop
+
+private noncomputable def deterministicTubeRenewalSourceSquareExtension
+    {r : ℕ} (f : C(deterministicTubeRenewalSourceSquare,
+      deterministicTubeRenewalFiber r)) :
+  (ℝ × ℝ) →ᵇ deterministicTubeRenewalFiber r :=
+  ((ContinuousMap.linearIsometryBoundedOfCompact
+    deterministicTubeRenewalSourceSquare
+    (deterministicTubeRenewalFiber r) ℝ) f).compContinuous
+      deterministicTubeRenewalSourceSquareClamp
+
+private noncomputable def deterministicTubeRenewalSourceSquareExtensionCLM
+    {r : ℕ} :
+    C(deterministicTubeRenewalSourceSquare, deterministicTubeRenewalFiber r) →L[ℝ]
+      ((ℝ × ℝ) →ᵇ deterministicTubeRenewalFiber r) :=
+  (BoundedContinuousFunction.compContinuousCLM (deterministicTubeRenewalFiber r) ℝ
+    deterministicTubeRenewalSourceSquareClamp).comp
+      (ContinuousMap.linearIsometryBoundedOfCompact
+        deterministicTubeRenewalSourceSquare
+        (deterministicTubeRenewalFiber r) ℝ).toContinuousLinearEquiv.toContinuousLinearMap
+
+private noncomputable def deterministicTubeRenewalSourceSquareToL2CLM
+    {r : ℕ} :
+    C(deterministicTubeRenewalSourceSquare, deterministicTubeRenewalFiber r) →L[ℝ]
+      deterministicTubeRenewalHilbertSchmidtSpace r :=
+  (BoundedContinuousFunction.toLp 2
+    (normalizedIntervalMeasure.prod normalizedIntervalMeasure) ℝ).comp
+      deterministicTubeRenewalSourceSquareExtensionCLM
+
+private theorem ae_normalizedIntervalMeasure_prod_mem_sourceSquare :
+    ∀ᵐ xy ∂(normalizedIntervalMeasure.prod normalizedIntervalMeasure),
+      xy.1 ∈ Set.Icc (-1 : ℝ) 1 ∧ xy.2 ∈ Set.Icc (-1 : ℝ) 1 := by
+  have hIcc : ∀ᵐ x ∂normalizedIntervalMeasure, x ∈ Set.Icc (-1 : ℝ) 1 := by
+    rw [normalizedIntervalMeasure]
+    exact Measure.ae_smul_measure (ae_restrict_mem measurableSet_Icc)
+      (1 / 2 : ℝ≥0∞)
+  refine (Measure.ae_prod_iff_ae_ae
+    (p := fun xy : ℝ × ℝ ↦
+      xy.1 ∈ Set.Icc (-1 : ℝ) 1 ∧ xy.2 ∈ Set.Icc (-1 : ℝ) 1) ?_).2 ?_
+  · exact (measurableSet_Icc.preimage measurable_fst).inter
+      (measurableSet_Icc.preimage measurable_snd)
+  · filter_upwards [hIcc] with x hx
+    filter_upwards [hIcc] with y hy
+    exact ⟨hx, hy⟩
+
 private theorem memLp_deterministicTubeRenewalThreeBlockRowValue
     {r : ℕ} (Theta Psi : ℝ → Fin r → ℝ)
     (p : ℝ × (Fin r → ℝ)) (hTheta : Continuous Theta) (hPsi : Continuous Psi) :
@@ -185,6 +306,85 @@ def deterministicTubeRenewalThreeBlockRowL2
   (memLp_deterministicTubeRenewalThreeBlockRowValue Theta Psi p hTheta hPsi).toLp
     (fun xy : ℝ × ℝ ↦
       deterministicTubeRenewalThreeBlockRowValue Theta Psi p xy.1 xy.2)
+
+/-- The compact-source `Lp` construction agrees with the direct `MemLp`
+representative of the row. -/
+private theorem deterministicTubeRenewalSourceSquareToL2_eq_rowL2
+    {r : ℕ} (Theta Psi : ℝ → Fin r → ℝ)
+    (p : ℝ × (Fin r → ℝ)) (hTheta : Continuous Theta) (hPsi : Continuous Psi) :
+    deterministicTubeRenewalSourceSquareToL2CLM
+      (deterministicTubeRenewalThreeBlockRowSourceMap Theta Psi p hTheta hPsi) =
+        deterministicTubeRenewalThreeBlockRowL2 Theta Psi p hTheta hPsi := by
+  change BoundedContinuousFunction.toLp (E := deterministicTubeRenewalFiber r)
+      (p := 2) (μ := normalizedIntervalMeasure.prod normalizedIntervalMeasure) ℝ
+        (deterministicTubeRenewalSourceSquareExtension
+          (deterministicTubeRenewalThreeBlockRowSourceMap Theta Psi p hTheta hPsi)) =
+    (memLp_deterministicTubeRenewalThreeBlockRowValue Theta Psi p hTheta hPsi).toLp
+      (fun xy : ℝ × ℝ ↦
+        deterministicTubeRenewalThreeBlockRowValue Theta Psi p xy.1 xy.2)
+  apply Lp.ext
+  have hrow :
+      (fun xy : ℝ × ℝ ↦
+        deterministicTubeRenewalSourceSquareExtension
+          (deterministicTubeRenewalThreeBlockRowSourceMap Theta Psi p hTheta hPsi) xy) =ᵐ[
+            normalizedIntervalMeasure.prod normalizedIntervalMeasure]
+        (fun xy ↦ deterministicTubeRenewalThreeBlockRowValue
+          Theta Psi p xy.1 xy.2) := by
+    filter_upwards [ae_normalizedIntervalMeasure_prod_mem_sourceSquare] with xy hxy
+    simp [deterministicTubeRenewalSourceSquareExtension,
+      deterministicTubeRenewalThreeBlockRowSourceMap,
+      deterministicTubeRenewalSourceSquareClamp,
+      Set.projIcc_of_mem, hxy.1, hxy.2]
+  filter_upwards [
+    BoundedContinuousFunction.coeFn_toLp (p := 2)
+      (μ := normalizedIntervalMeasure.prod normalizedIntervalMeasure) (𝕜 := ℝ)
+      (deterministicTubeRenewalSourceSquareExtension
+        (deterministicTubeRenewalThreeBlockRowSourceMap Theta Psi p hTheta hPsi)),
+    (memLp_deterministicTubeRenewalThreeBlockRowValue
+      Theta Psi p hTheta hPsi).coeFn_toLp,
+    hrow] with xy hlp hmem hrow
+  change _ = deterministicTubeRenewalSourceSquareExtension
+    (deterministicTubeRenewalThreeBlockRowSourceMap Theta Psi p hTheta hPsi) xy at hlp
+  change _ = deterministicTubeRenewalThreeBlockRowValue Theta Psi p xy.1 xy.2 at hmem
+  rw [hlp, hmem]
+  exact hrow
+
+/-- The Hilbert-valued row is continuous as its initialized phase and weight
+row vary. This supplies the strong-measurability bridge for row concentration. -/
+theorem continuous_deterministicTubeRenewalThreeBlockRowL2
+    {r : ℕ} (Theta Psi : ℝ → Fin r → ℝ)
+    (hTheta : Continuous Theta) (hPsi : Continuous Psi) :
+    Continuous (fun p : ℝ × (Fin r → ℝ) ↦
+      deterministicTubeRenewalThreeBlockRowL2 Theta Psi p hTheta hPsi) := by
+  have hsource := continuous_deterministicTubeRenewalThreeBlockRowSourceMap
+    Theta Psi hTheta hPsi
+  have hcont := deterministicTubeRenewalSourceSquareToL2CLM.continuous.comp hsource
+  exact hcont.congr fun p ↦
+    deterministicTubeRenewalSourceSquareToL2_eq_rowL2 Theta Psi p hTheta hPsi
+
+/-- Any measurable phase/weight row gives a measurable Hilbert-valued
+three-block row. -/
+theorem measurable_deterministicTubeRenewalThreeBlockRowL2_of_measurable
+    {Ω : Type*} [MeasurableSpace Ω] {r : ℕ}
+    (Theta Psi : ℝ → Fin r → ℝ) (hTheta : Continuous Theta) (hPsi : Continuous Psi)
+    [BorelSpace (ℝ × (Fin r → ℝ))]
+    (p : Ω → ℝ × (Fin r → ℝ)) (hp : Measurable p) :
+    Measurable (fun ω ↦
+      deterministicTubeRenewalThreeBlockRowL2 Theta Psi (p ω) hTheta hPsi) :=
+  (continuous_deterministicTubeRenewalThreeBlockRowL2 Theta Psi hTheta hPsi).measurable.comp hp
+
+/-- The actual initialized outer phase/weight row induces a measurable
+Hilbert-valued old--new feature row. -/
+theorem measurable_initializationOuterFeatureRowPair_deterministicTubeRenewalThreeBlockRowL2
+    {n r : ℕ} (k : Fin n) (Theta Psi : ℝ → Fin r → ℝ)
+    (hTheta : Continuous Theta) (hPsi : Continuous Psi) :
+    Measurable (fun z : InitializationCoordinate n r → ℝ ↦
+      deterministicTubeRenewalThreeBlockRowL2 Theta Psi
+        (initializationOuterFeatureRowPair n r k z) hTheta hPsi) := by
+  apply measurable_deterministicTubeRenewalThreeBlockRowL2_of_measurable
+    Theta Psi hTheta hPsi
+  exact (measurable_pi_apply _).prodMk
+    (measurable_pi_lambda _ fun i ↦ measurable_pi_apply _)
 
 /-- The L²(I²) row norm has the same envelope as the pointwise direct-sum
 row, because the normalized source-pair measure has mass one. -/
