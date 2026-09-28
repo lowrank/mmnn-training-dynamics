@@ -23,9 +23,10 @@ instantiates that result on the existing Taylor-coefficient grid and reuses the
 manuscript's renewal entropy schedule to obtain the `exp(-n^(1/5)/4)` grid-tail
 bound, retaining the old endpoint-mesh factor as slack. Both row and grid
 targets pass direct Lean 4.34.0-rc2 checks with at most two threads; no
-project-wide build was run. The remaining gaps in this branch are lifting the
-product-law bound into the paper's initialized event ledger, samplewise grid
-interpolation via the empirical tube-Lipschitz event, and adaptive substitution.
+project-wide build was run. The product-law tail now transports to the literal
+initialization measure through the proved law of the complete outer-row array.
+The remaining gaps in this branch are samplewise grid interpolation via the
+empirical tube-Lipschitz event and adaptive substitution.
 
 ### Hilbert-valued renewal concentration scaffold (2026-09-27)
 
@@ -60,10 +61,11 @@ rank-uniform exponential norm moment, and its all-order moments instantiate the
 generic Hilbert one-step cosh-MGF theorem with `K = 2 exp(7/4)` and tilt
 `1/16`. The finite-product row-pair MGF, Chernoff tail, arbitrary
 finite-family union, and existing Taylor-grid renewal-schedule bound are now
-proved. The product-law bound is not yet assembled into the paper's initialized
-event ledger; samplewise grid-to-tube interpolation, adaptive substitution,
-and the unconditional main theorem remain open. Verification was file-targeted
-with at most two CPUs; no umbrella build was run.
+proved. Its finite-grid tail is now transported into the paper's initialized
+event ledger by the existing complete-row-array pushforward theorem.
+Samplewise grid-to-tube interpolation, adaptive substitution, and the
+unconditional main theorem remain open. Verification was file-targeted with at
+most two CPUs; no umbrella build was run.
 
 ### Actual two-block kernel transport (2026-09-26)
 

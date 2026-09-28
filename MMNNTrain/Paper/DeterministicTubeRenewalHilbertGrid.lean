@@ -1,5 +1,6 @@
 import MMNNTrain.InitializationPostKickAnalyticCurveNetGoodEvent
 import MMNNTrain.InitializationPostKickMixedAnalyticCurveNetSchedule
+import MMNNTrain.InitializationOuterFeatureMatrixConditionalLaw
 import MMNNTrain.Paper.DeterministicTubeRenewalHilbertRow
 
 /-!
@@ -41,6 +42,58 @@ private theorem renewal_accuracy_exponent_grid
     _ = (n : ℝ) ^ (-(4 : ℝ) / 5 + 1) / 2 := by
       rw [Real.rpow_add hnreal]
     _ = (n : ℝ) ^ ((1 : ℝ) / 5) / 2 := by norm_num
+
+/-- The event that some pair of Taylor-grid centers has a large centered
+three-block Hilbert renewal row. -/
+def postKickAnalyticTaylorGridHilbertBadEvent
+    (n r d L : ℕ) (Rnew Rold step x : ℝ) :
+    Set (Fin n → ℝ × (Fin r → ℝ)) :=
+  ⋃ ij : analyticCoefficientGridIndex (r * (d + 1)) L ×
+      analyticCoefficientGridIndex (r * (d + 1)) L,
+    {rows | hilbertBernsteinRadius
+        ((n : ℝ) * (128 * (2 * Real.exp (7 / 4)))) 8 x ≤
+      ‖∑ k, deterministicTubeRenewalThreeBlockRowL2PairMeanCentered
+        k (postKickAnalyticTaylorCoefficientGrid r d L Rnew step ij.1)
+        (postKickAnalyticTaylorCoefficientGrid r d L Rold step ij.2)
+        (continuous_postKickAnalyticTaylorCoefficientGrid r d L Rnew step ij.1)
+        (continuous_postKickAnalyticTaylorCoefficientGrid r d L Rold step ij.2)
+        (rows k)‖}
+
+/-- The finite Taylor-grid Hilbert tail is a Borel event in the row array. -/
+theorem measurableSet_postKickAnalyticTaylorGridHilbertBadEvent
+    {n r d L : ℕ} (Rnew Rold step x : ℝ) :
+    MeasurableSet
+      (postKickAnalyticTaylorGridHilbertBadEvent n r d L Rnew Rold step x) := by
+  unfold postKickAnalyticTaylorGridHilbertBadEvent
+  apply MeasurableSet.iUnion
+  intro ij
+  let Theta := postKickAnalyticTaylorCoefficientGrid r d L Rnew step ij.1
+  let Psi := postKickAnalyticTaylorCoefficientGrid r d L Rold step ij.2
+  have hTheta : Continuous Theta :=
+    continuous_postKickAnalyticTaylorCoefficientGrid r d L Rnew step ij.1
+  have hPsi : Continuous Psi :=
+    continuous_postKickAnalyticTaylorCoefficientGrid r d L Rold step ij.2
+  have hcenter (k : Fin n) : Continuous
+      (fun p : ℝ × (Fin r → ℝ) ↦
+        deterministicTubeRenewalThreeBlockRowL2PairMeanCentered
+          k Theta Psi hTheta hPsi p) := by
+    exact (continuous_deterministicTubeRenewalThreeBlockRowL2
+      Theta Psi hTheta hPsi).sub continuous_const
+  have hsum : Continuous
+      (fun rows : Fin n → ℝ × (Fin r → ℝ) ↦
+        ∑ k, deterministicTubeRenewalThreeBlockRowL2PairMeanCentered
+          k Theta Psi hTheta hPsi (rows k)) := by
+    exact continuous_finsetSum Finset.univ fun k _ ↦
+      (hcenter k).comp (continuous_apply k)
+  have hnorm := continuous_norm.comp hsum
+  apply measurableSet_le measurable_const hnorm.measurable
+
+/-- The same finite-grid event pulled back to the literal initialization. -/
+def initializationPostKickAnalyticTaylorGridHilbertBadEvent
+    (n r d L : ℕ) (Rnew Rold step x : ℝ) :
+    Set (InitializationCoordinate n r → ℝ) :=
+  initializationOuterFeatureMatrix n r ⁻¹'
+    postKickAnalyticTaylorGridHilbertBadEvent n r d L Rnew Rold step x
 
 /-- The existing deterministic Taylor coefficient grid supports the
 three-block Hilbert--Bernstein route. Every new/old polynomial-center pair is
@@ -193,6 +246,38 @@ theorem measureReal_postKickAnalyticTaylorGrid_renewalSchedule_le
       rw [hacc]
       exact hfactor
     _ ≤ Real.exp (-(T / 4)) := hbudget'
+
+/-- The product row-law tail transports exactly to the full initialized
+experiment through the existing law of the complete outer-row array. -/
+theorem measureReal_initializationPostKickAnalyticTaylorGridHilbertBadEvent_renewalSchedule_le
+    {K M N₀ D r n : ℕ} (hn : 2 ≤ n) (hr : r ≠ 0)
+    (hell : 0 < Real.log (Real.log n))
+    (hready : MixedAnalyticCurveNetRenewalHoeffdingReadyAtRank
+      K M N₀ D r n)
+    (Rnew Rold step : ℝ) :
+    let d := analyticCurveNetTaylorDegree (K + M + N₀ + D + 2) n
+    let L := analyticCurveNetPolynomialGridParameter (K + M + 2) n
+    let T := (n : ℝ) ^ ((1 : ℝ) / 5)
+    (initializationProbabilitySpace n r :
+      Measure (InitializationCoordinate n r → ℝ)).real
+      (initializationPostKickAnalyticTaylorGridHilbertBadEvent
+        n r d L Rnew Rold step (T / 2)) ≤
+      Real.exp (-(T / 4)) := by
+  dsimp
+  let A : ℕ := K + M + N₀ + D + 2
+  let P : ℕ := K + M + 2
+  let d : ℕ := analyticCurveNetTaylorDegree A n
+  let L : ℕ := analyticCurveNetPolynomialGridParameter P n
+  let T : ℝ := (n : ℝ) ^ ((1 : ℝ) / 5)
+  have hgrid := measureReal_postKickAnalyticTaylorGrid_renewalSchedule_le
+    (n := n) (r := r) hn hr hell hready Rnew Rold step
+  unfold initializationPostKickAnalyticTaylorGridHilbertBadEvent
+  rw [← map_measureReal_apply]
+  · rw [initialization_outerFeatureMatrix_map_eq_pi_rowPair n r]
+    simpa [postKickAnalyticTaylorGridHilbertBadEvent, d, L, T] using hgrid
+  · exact measurable_initializationOuterFeatureMatrix n r
+  · exact measurableSet_postKickAnalyticTaylorGridHilbertBadEvent
+      (n := n) (r := r) (d := d) (L := L) Rnew Rold step (T / 2)
 
 end
 
