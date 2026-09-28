@@ -418,6 +418,75 @@ theorem norm_sum_hilbertRenewal_le_of_analyticSineAmbientClass_of_curveEnvelopes
     cNew cOld aNew aOld omegaNew omegaOld betaNew betaOld
     hfreqNew hfreqOld hbudgetNew hbudgetOld hlower hupper
 
+/-- Paper-facing deterministic-tube renewal estimate.  The two pointwise
+shell envelopes give the chord upper bound, while the shell's old--new
+separation and scalar margins supply the Gaussian population estimate.  The
+uniform grid event then controls every such analytic pair at once. -/
+theorem norm_sum_hilbertRenewal_le_of_shellSeparatedAnalyticPair
+    {n r d L : ℕ} (hn : 1 ≤ n) (hr : r ≠ 0)
+    (B A W H step x Lambda s : ℝ) (ell : ℝ) (hstep : 0 < step)
+    (hreach : 2 * (n : ℝ) ^ 5 ≤ step * L)
+    {z : InitializationCoordinate n r → ℝ}
+    (hgood : z ∈ initializationPostKickHilbertRenewalGoodEvent
+      n r d L B A W H ((n : ℝ) ^ 5) ((n : ℝ) ^ 5) step x)
+    (hLambda : 0 < Lambda) (hs : 0 < s)
+    (hprefactor : Lambda * ell / Real.sqrt (r : ℝ) ≤ (n : ℝ) ^ 2)
+    (hmargin : 5000 * Real.log n ≤ Lambda ^ 2 / s ^ 4)
+    (cNew cOld : EuclideanSpace ℝ (Fin r))
+    (aNew aOld : Fin n → EuclideanSpace ℝ (Fin r))
+    (omegaNew omegaOld betaNew betaOld : Fin n → ℝ)
+    (hfreqNew : ∀ j, |omegaNew j| ≤ 1)
+    (hfreqOld : ∀ j, |omegaOld j| ≤ 1)
+    (hbudgetNew : ‖cNew‖ + analyticSineColumnFrobeniusNorm aNew ≤ (n : ℝ) ^ 4)
+    (hbudgetOld : ‖cOld‖ + analyticSineColumnFrobeniusNorm aOld ≤ (n : ℝ) ^ 4)
+    (hnewEnvelope : ∀ t ∈ Icc (-1 : ℝ) 1,
+      ‖analyticSineCurve cNew aNew omegaNew betaNew t‖ /
+        Real.sqrt (r : ℝ) ≤ 3 * Lambda * ell)
+    (holdEnvelope : ∀ t ∈ Icc (-1 : ℝ) 1,
+      ‖analyticSineCurve cOld aOld omegaOld betaOld t‖ /
+        Real.sqrt (r : ℝ) ≤ 3 * Lambda * ell)
+    (hseparation : ∀ xy : deterministicTubeRenewalSourceSquare,
+      Lambda / (6 * s ^ 2) ≤ Real.sqrt (∑ i,
+        (analyticSineCurve cNew aNew omegaNew betaNew xy.1.1 i -
+          analyticSineCurve cOld aOld omegaOld betaOld xy.2.1 i) ^ 2) /
+        Real.sqrt (r : ℝ)) :
+    ‖∑ k, deterministicTubeRenewalThreeBlockRowL2
+        (fun t i ↦ analyticSineCurve cNew aNew omegaNew betaNew t i)
+        (fun t i ↦ analyticSineCurve cOld aOld omegaOld betaOld t i)
+        (initializationOuterFeatureMatrix n r z k)
+        (continuous_analyticSineCurveCoordinateFunction cNew aNew omegaNew betaNew)
+        (continuous_analyticSineCurveCoordinateFunction cOld aOld omegaOld betaOld)‖ ≤
+      hilbertBernsteinRadius
+          ((n : ℝ) * (128 * (2 * Real.exp (7 / 4)))) 8 x +
+        16 * (n : ℝ) * (r : ℝ) *
+          (analyticSineAmbientGridApproximationError n r d aNew step +
+            analyticSineAmbientGridApproximationError n r d aOld step) +
+        3 * (n : ℝ) * Real.exp (-21 * Real.log n) := by
+  have hrpos : 0 < Real.sqrt (r : ℝ) :=
+    Real.sqrt_pos.2 (by exact_mod_cast Nat.pos_of_ne_zero hr)
+  have hsne : s ≠ 0 := ne_of_gt hs
+  have hc : 0 < Lambda / (6 * s ^ 2) := by positivity
+  have hprefactor' : (3 * Lambda * ell + 3 * Lambda * ell) /
+      (6 * Real.sqrt (r : ℝ)) ≤ (n : ℝ) ^ 2 := by
+    have hidentity : (3 * Lambda * ell + 3 * Lambda * ell) /
+        (6 * Real.sqrt (r : ℝ)) = Lambda * ell / Real.sqrt (r : ℝ) := by
+      field_simp [ne_of_gt hrpos]
+      ring
+    rw [hidentity]
+    exact hprefactor
+  have hmargin' : 5000 * Real.log n ≤ 36 * (Lambda / (6 * s ^ 2)) ^ 2 := by
+    have hidentity : 36 * (Lambda / (6 * s ^ 2)) ^ 2 = Lambda ^ 2 / s ^ 4 := by
+      field_simp [hsne]
+      ring
+    rw [hidentity]
+    exact hmargin
+  exact norm_sum_hilbertRenewal_le_of_analyticSineAmbientClass_of_curveEnvelopes
+    hn hr B A W H step x (Lambda / (6 * s ^ 2)) (3 * Lambda * ell)
+    (3 * Lambda * ell) hstep hreach hgood hc hprefactor' hmargin'
+    cNew cOld aNew aOld omegaNew omegaOld betaNew betaOld
+    hfreqNew hfreqOld hbudgetNew hbudgetOld hnewEnvelope holdEnvelope
+    (by simpa using hseparation)
+
 /-- The manuscript degree and mesh schedule make the ambient analytic-grid
 approximation error at most `n⁻²⁵`, uniformly over the `n^4` coefficient ball. -/
 theorem analyticSineAmbientGridApproximationError_le_n25_of_schedule
