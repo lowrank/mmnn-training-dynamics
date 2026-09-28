@@ -970,6 +970,126 @@ theorem norm_sum_initializationPostFirstKickThreeBlockRowL2_le_of_hilbertRenewal
     target hn hr B A W H expansion step x (Lambda / (2 * s ^ 2)) U
     hB hA hW hH hstep hnewReach holdReach hgood hc hprefactor hmargin hlower hupper
 
+private theorem initializationPostFirstKick_normalizedChord_upper_of_fullEntry
+    (target : RealTrigPolynomial) {n r : ℕ} (hr : r ≠ 0)
+    (B A W H expansion : ℝ) (hB : 0 ≤ B) (hA : 0 ≤ A)
+    (hW : 0 ≤ W) (hH : 0 ≤ H) (z : InitializationCoordinate n r → ℝ)
+    (hentry : z ∈ fullEntryEvent n r B A W H) :
+    ∀ xy : deterministicTubeRenewalSourceSquare,
+      Real.sqrt (∑ i,
+        ((initializationPostFirstKickHiddenCurveContinuousMap target expansion z)
+            xy.1.1 i -
+          (initializationInitialHiddenCurveContinuousMap z) xy.2.1 i) ^ 2) /
+        Real.sqrt (r : ℝ) ≤
+          ((n : ℝ) + 1) *
+            (postFirstKickHiddenWeightCoordinateUpper
+              n r B A W H target expansion + H) := by
+  let P := postFirstKickHiddenWeightCoordinateUpper n r B A W H target expansion
+  let U := ((n : ℝ) + 1) * (P + H)
+  have hP : 0 ≤ P :=
+    postFirstKickHiddenWeightCoordinateUpper_nonneg n r B A W H target expansion
+      hB hA hW hH
+  have hU : 0 ≤ U := by dsimp [U]; positivity
+  have hrpos : 0 < (r : ℝ) := Nat.cast_pos.mpr (Nat.pos_of_ne_zero hr)
+  have hrootRpos : 0 < Real.sqrt (r : ℝ) := Real.sqrt_pos.2 hrpos
+  intro xy
+  have hcoordinate (i : Fin r) :
+      |initializationPostFirstKickHiddenCurveContinuousMap target expansion z
+          xy.1.1 i - initializationInitialHiddenCurveContinuousMap z xy.2.1 i| ≤ U := by
+    calc
+      _ ≤
+          |initializationPostFirstKickHiddenCurveContinuousMap target expansion z
+              xy.1.1 i| +
+            |initializationInitialHiddenCurveContinuousMap z xy.2.1 i| := abs_sub _ _
+      _ ≤ ((n : ℝ) + 1) * P + ((n : ℝ) + 1) * H :=
+        add_le_add
+          (fullEntryEvent_initializationPostFirstKickHiddenCurve_apply_abs_le
+            B A W H hB hA hW hH z hentry target expansion xy.1.1 i)
+          (fullEntryEvent_initializationInitialHiddenCurve_apply_abs_le
+            B A W H hH z hentry xy.2.1 i)
+      _ = U := by dsimp [U, P]; ring
+  have henergy :
+      ∑ i,
+        ((initializationPostFirstKickHiddenCurveContinuousMap target expansion z)
+            xy.1.1 i -
+          (initializationInitialHiddenCurveContinuousMap z) xy.2.1 i) ^ 2 ≤
+        (r : ℝ) * U ^ 2 := by
+    calc
+      _ ≤ ∑ _i : Fin r, U ^ 2 := by
+        apply Finset.sum_le_sum
+        intro i _
+        have hsq := (sq_le_sq₀ (abs_nonneg _) hU).2 (hcoordinate i)
+        simpa only [sq_abs] using hsq
+      _ = (r : ℝ) * U ^ 2 := by simp
+  have hroot :
+      Real.sqrt (∑ i,
+          ((initializationPostFirstKickHiddenCurveContinuousMap target expansion z)
+              xy.1.1 i -
+            (initializationInitialHiddenCurveContinuousMap z) xy.2.1 i) ^ 2) ≤
+        Real.sqrt (r : ℝ) * U := by
+    calc
+      _ ≤ Real.sqrt ((r : ℝ) * U ^ 2) := Real.sqrt_le_sqrt henergy
+      _ = Real.sqrt (r : ℝ) * U := by
+        rw [Real.sqrt_mul (Nat.cast_nonneg r), Real.sqrt_sq_eq_abs,
+          abs_of_nonneg hU]
+  exact (div_le_iff₀ hrootRpos).2
+    (by simpa [U, P, mul_assoc, mul_comm, mul_left_comm] using hroot)
+
+/-- The full-entry coordinate caps give the upper chord endpoint explicitly,
+so the actual first-kick renewal estimate needs only the score-shell lower
+separation and two scalar schedule inequalities. -/
+theorem norm_sum_initializationPostFirstKickThreeBlockRowL2_le_of_hilbertRenewalGoodEvent_of_score_and_fullEntry
+    (target : RealTrigPolynomial) {n r d Lgrid : ℕ} (hn : 1 ≤ n) (hr : r ≠ 0)
+    (B A W H expansion step x q Lambda s : ℝ)
+    (hB : 0 ≤ B) (hA : 0 ≤ A) (hW : 0 ≤ W) (hH : 0 ≤ H)
+    (hstep : 0 < step)
+    (hnewReach :
+      2 * initializationPostFirstKickAnalyticTaylorCoefficientRadius
+        n r B A W H target expansion ≤ step * Lgrid)
+    (holdReach : 2 * initializationInitialAnalyticTaylorCoefficientRadius n r H ≤
+      step * Lgrid)
+    {z : InitializationCoordinate n r → ℝ}
+    (hgood : z ∈ initializationPostKickHilbertRenewalGoodEvent
+      n r d Lgrid B A W H
+      (initializationPostFirstKickAnalyticTaylorCoefficientRadius
+        n r B A W H target expansion)
+      (initializationInitialAnalyticTaylorCoefficientRadius n r H) step x)
+    (hq : 0 ≤ q)
+    (hscore : ∀ a ∈ Set.Icc (-1 : ℝ) 1,
+      initialHiddenKickPointScoreEnergyAtLeast
+        (nonAmplitudeEnvironmentTuple n r z) target.eval
+        (initializationOutputAmplitudeVector n r z) (decodeInitialization z).1 a q)
+    (hs : 2 ≤ s) (hLambda : 8 * s ^ 2 ≤ Lambda)
+    (hkick : Lambda / s ≤
+      Real.sqrt ((r : ℝ) * expansion ^ 2 * q) / Real.sqrt (r : ℝ))
+    (hold : Real.sqrt ((r : ℝ) * (((n : ℝ) + 1) * H) ^ 2) /
+      Real.sqrt (r : ℝ) ≤ s)
+    (hprefactor :
+      (((n : ℝ) + 1) *
+        (postFirstKickHiddenWeightCoordinateUpper n r B A W H target expansion + H)) /
+        (6 * Real.sqrt (r : ℝ)) ≤ (n : ℝ) ^ 2)
+    (hmargin : 5000 * Real.log n ≤ 36 * (Lambda / (2 * s ^ 2)) ^ 2) :
+    ‖∑ k, deterministicTubeRenewalThreeBlockRowL2
+        (initializationPostFirstKickHiddenCurveContinuousMap target expansion z)
+        (initializationInitialHiddenCurveContinuousMap z)
+        (initializationOuterFeatureMatrix n r z k)
+        (initializationPostFirstKickHiddenCurveContinuousMap target expansion z).continuous_toFun
+        (initializationInitialHiddenCurveContinuousMap z).continuous_toFun‖ ≤
+      hilbertBernsteinRadius
+          ((n : ℝ) * (128 * (2 * Real.exp (7 / 4)))) 8 x +
+        32 * (n : ℝ) * (r : ℝ) *
+          postKickMixedAnalyticCurveCommonApproximationError
+            target n r d B A W H step expansion +
+        3 * (n : ℝ) * Real.exp (-21 * Real.log n) := by
+  let U := ((n : ℝ) + 1) *
+    (postFirstKickHiddenWeightCoordinateUpper n r B A W H target expansion + H)
+  have hupper := initializationPostFirstKick_normalizedChord_upper_of_fullEntry
+    target hr B A W H expansion hB hA hW hH z hgood.1
+  exact norm_sum_initializationPostFirstKickThreeBlockRowL2_le_of_hilbertRenewalGoodEvent_of_score_and_chordUpper
+    target hn hr B A W H expansion step x q Lambda s U
+    hB hA hW hH hstep hnewReach holdReach hgood hq hscore hs hLambda hkick hold
+    (by simpa [U] using hprefactor) hmargin (by simpa [U] using hupper)
+
 end
 
 end MMNNTrain
