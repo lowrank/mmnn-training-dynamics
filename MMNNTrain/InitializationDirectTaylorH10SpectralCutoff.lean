@@ -334,6 +334,73 @@ theorem sq_norm_sourceDirectTaylorH10Compression_strictHighProjection_lower
   rw [← range_sourceDirectTaylorH10StrictHighProjectionMatrix]
   exact ⟨x, rfl⟩
 
+/-- The direct-Taylor compression energy on the strict-high projection is no
+larger than its energy on the original amplitude. -/
+theorem norm_sourceDirectTaylorH10Compression_strictHighProjection_le
+    {n r : ℕ} (e : NonAmplitudeEnvironment n r) (M : ℕ) (tau : ℝ)
+    (x : InitialAmplitudeEuclideanSpace n) :
+    ‖sourceInitialAmplitudeDirectTaylorH10JetEuclideanCompression e M
+        ((sourceDirectTaylorH10StrictHighProjectionMatrix e M tau).toEuclideanLin x)‖ ≤
+      ‖sourceInitialAmplitudeDirectTaylorH10JetEuclideanCompression e M x‖ := by
+  let K : Submodule ℝ (InitialAmplitudeEuclideanSpace n) := LinearMap.range
+    (sourceDirectTaylorH10GramPositiveCutoff e M (tau ^ 2)).toEuclideanLin
+  let _ : CompleteSpace K := FiniteDimensional.complete ℝ K
+  have hprojection :
+      (sourceDirectTaylorH10StrictHighProjectionMatrix e M tau).toEuclideanLin =
+        K.starProjection := by
+    simpa only [K] using
+      (sourceDirectTaylorH10StrictHighProjectionMatrix_toEuclideanLin_eq e M tau)
+  have hgram_invariant : ∀ {u : InitialAmplitudeEuclideanSpace n}, u ∈ K →
+      sourceInitialAmplitudeDirectTaylorH10JetEuclideanGram e M u ∈ K := by
+    intro u hu
+    rcases hu with ⟨v, rfl⟩
+    rw [sourceDirectTaylorH10Gram_apply_eq_shift_add e M (tau ^ 2)]
+    refine ⟨(sourceDirectTaylorH10GramPositiveCutoff e M (tau ^ 2)).toEuclideanLin v +
+      (tau ^ 2) • v, ?_⟩
+    have hcutoff := congrArg (fun T :
+        Module.End ℝ (InitialAmplitudeEuclideanSpace n) ↦ T v)
+      (sourceDirectTaylorH10GramShift_toEuclideanLin_compPositiveCutoff_eq e M (tau ^ 2))
+    have hshift :
+        (sourceDirectTaylorH10GramShift e M (tau ^ 2)).toEuclideanLin
+            ((sourceDirectTaylorH10GramPositiveCutoff e M (tau ^ 2)).toEuclideanLin v) =
+          (sourceDirectTaylorH10GramPositiveCutoff e M (tau ^ 2)).toEuclideanLin
+            ((sourceDirectTaylorH10GramPositiveCutoff e M (tau ^ 2)).toEuclideanLin v) := by
+      simpa only [LinearMap.comp_apply] using hcutoff
+    rw [hshift, map_add, map_smul]
+
+  let S := sourceInitialAmplitudeDirectTaylorH10JetEuclideanCompression e M
+  have hcross (u v : InitialAmplitudeEuclideanSpace n) :
+      inner ℝ (S u) (S v) =
+        inner ℝ (sourceInitialAmplitudeDirectTaylorH10JetEuclideanGram e M u) v := by
+    let _ : FiniteDimensional ℝ (directTaylorH10HilbertSubspace r M) :=
+      finiteDimensional_directTaylorH10HilbertSubspace r M
+    change inner ℝ (S u) (S v) =
+      inner ℝ ((sourceInitialAmplitudeDirectTaylorH10JetEuclideanCompressionAdjoint e M ∘ₗ
+        S) u) v
+    rw [sourceInitialAmplitudeDirectTaylorH10JetEuclideanCompressionAdjoint]
+    simp only [LinearMap.comp_apply]
+    rw [LinearMap.adjoint_inner_left]
+
+  have horth : inner ℝ
+      (S (K.starProjection x)) (S (x - K.starProjection x)) = 0 := by
+    rw [hcross]
+    apply Submodule.inner_right_of_mem_orthogonal
+      (hgram_invariant (Submodule.starProjection_apply_mem K x))
+    exact Submodule.sub_starProjection_mem_orthogonal (K := K) x
+  have hsplit : S x = S (K.starProjection x) + S (x - K.starProjection x) := by
+    rw [← map_add]
+    congr 1
+    abel
+  have hpyth : ‖S x‖ ^ 2 = ‖S (K.starProjection x)‖ ^ 2 +
+      ‖S (x - K.starProjection x)‖ ^ 2 := by
+    rw [hsplit]
+    simpa only [sq] using norm_add_sq_eq_norm_sq_add_norm_sq_of_inner_eq_zero _ _ horth
+  rw [hprojection]
+  have henergy : ‖S (K.starProjection x)‖ ^ 2 ≤ ‖S x‖ ^ 2 := by
+    rw [hpyth]
+    nlinarith [sq_nonneg ‖S (x - K.starProjection x)‖]
+  exact (sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)).mp henergy
+
 /-- The complementary direct-Taylor `H^10` matrix is the orthogonal
 complementary projection of the strict high range. -/
 theorem sourceDirectTaylorH10StrictHighComplementMatrix_toEuclideanLin_eq

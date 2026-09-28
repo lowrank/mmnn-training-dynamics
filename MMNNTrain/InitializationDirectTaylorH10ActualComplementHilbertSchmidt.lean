@@ -23,6 +23,90 @@ noncomputable def sourceInitialAmplitudeDirectTaylorH10JetEuclideanContinuousLin
   (directTaylorH10HilbertSubspace r M).subtypeL.comp
     (sourceInitialAmplitudeDirectTaylorH10JetEuclideanCompression e M).toContinuousLinearMap
 
+set_option maxHeartbeats 1000000 in
+/-- The full-Hilbert-space strict-high operator is controlled by its
+old/new cross operator with the compressed initialized field. -/
+theorem opNorm_comp_sourceDirectTaylorH10StrictHighProjection_le
+    {n r : ℕ} (e : NonAmplitudeEnvironment n r) (M : ℕ) {tau : ℝ}
+    (htau : 0 < tau) {F : Type*} [NormedAddCommGroup F]
+    [InnerProductSpace ℝ F] [CompleteSpace F]
+    (T : InitialAmplitudeEuclideanSpace n →L[ℝ] F) :
+    ‖T.comp (Matrix.toEuclideanCLM (n := Fin n) (𝕜 := ℝ)
+        (sourceDirectTaylorH10StrictHighProjectionMatrix e M tau))‖ ≤
+      tau⁻¹ * ‖T.comp
+        (sourceInitialAmplitudeDirectTaylorH10JetEuclideanContinuousLinearMap e M).adjoint‖ := by
+  let K : Submodule ℝ (InitialAmplitudeEuclideanSpace n) := LinearMap.range
+    (sourceDirectTaylorH10GramPositiveCutoff e M (tau ^ 2)).toEuclideanLin
+  let _ : CompleteSpace K := FiniteDimensional.complete ℝ K
+  let P : InitialAmplitudeEuclideanSpace n →L[ℝ] InitialAmplitudeEuclideanSpace n :=
+    Matrix.toEuclideanCLM (n := Fin n) (𝕜 := ℝ)
+      (sourceDirectTaylorH10StrictHighProjectionMatrix e M tau)
+  let S := sourceInitialAmplitudeDirectTaylorH10JetEuclideanContinuousLinearMap e M
+  have hPlinear :
+      (sourceDirectTaylorH10StrictHighProjectionMatrix e M tau).toEuclideanLin =
+        K.starProjection.toLinearMap := by
+    simpa only [K] using
+      (sourceDirectTaylorH10StrictHighProjectionMatrix_toEuclideanLin_eq e M tau)
+  have hP : P = K.starProjection := by
+    apply ContinuousLinearMap.ext
+    intro x
+    exact congrArg (fun f : Module.End ℝ (InitialAmplitudeEuclideanSpace n) ↦ f x) hPlinear
+  have hPadjoint : P.adjoint = P := by
+    rw [hP]
+    exact LinearMap.IsSymmetric.clm_adjoint_eq K.starProjection_isSymmetric
+  have hhigh (x : InitialAmplitudeEuclideanSpace n) :
+      tau * ‖P x‖ ≤ ‖S x‖ := by
+    have hlower : tau ^ 2 * ‖P x‖ ^ 2 ≤ ‖S (P x)‖ ^ 2 := by
+      change tau ^ 2 *
+          ‖(sourceDirectTaylorH10StrictHighProjectionMatrix e M tau).toEuclideanLin x‖ ^ 2 ≤
+        ‖(sourceInitialAmplitudeDirectTaylorH10JetEuclideanCompression e M
+          ((sourceDirectTaylorH10StrictHighProjectionMatrix e M tau).toEuclideanLin x) :
+            InitialAmplitudeH10JetHilbertField r)‖ ^ 2
+      rw [Submodule.norm_coe]
+      exact sq_norm_sourceDirectTaylorH10Compression_strictHighProjection_lower e M tau x
+    have hcontract : ‖S (P x)‖ ≤ ‖S x‖ := by
+      change ‖(sourceInitialAmplitudeDirectTaylorH10JetEuclideanCompression e M
+          ((sourceDirectTaylorH10StrictHighProjectionMatrix e M tau).toEuclideanLin x) :
+            InitialAmplitudeH10JetHilbertField r)‖ ≤
+        ‖(sourceInitialAmplitudeDirectTaylorH10JetEuclideanCompression e M x :
+            InitialAmplitudeH10JetHilbertField r)‖
+      rw [Submodule.norm_coe, Submodule.norm_coe]
+      exact norm_sourceDirectTaylorH10Compression_strictHighProjection_le e M tau x
+    have hsquare : (tau * ‖P x‖) ^ 2 ≤ ‖S x‖ ^ 2 := by
+      rw [mul_pow]
+      calc
+        tau ^ 2 * ‖P x‖ ^ 2 ≤ ‖S (P x)‖ ^ 2 := hlower
+        _ ≤ ‖S x‖ ^ 2 := by
+          nlinarith [hcontract, norm_nonneg (S (P x)), norm_nonneg (S x)]
+    exact (sq_le_sq₀ (mul_nonneg htau.le (norm_nonneg _)) (norm_nonneg _)).mp hsquare
+  have hAdjointBound :
+      ‖(T.comp P).adjoint‖ ≤ tau⁻¹ * ‖S.comp T.adjoint‖ := by
+    apply ContinuousLinearMap.opNorm_le_bound (T.comp P).adjoint
+      (mul_nonneg (inv_nonneg.mpr htau.le) (norm_nonneg _))
+    intro y
+    rw [ContinuousLinearMap.adjoint_comp, hPadjoint]
+    calc
+      ‖P (T.adjoint y)‖ ≤ ‖S (T.adjoint y)‖ / tau := by
+        apply (le_div_iff₀ htau).2
+        simpa [mul_comm] using hhigh (T.adjoint y)
+      _ = tau⁻¹ * ‖S.comp T.adjoint y‖ := by
+        rw [ContinuousLinearMap.comp_apply, div_eq_mul_inv]
+        ring
+      _ ≤ tau⁻¹ * (‖S.comp T.adjoint‖ * ‖y‖) :=
+        mul_le_mul_of_nonneg_left ((S.comp T.adjoint).le_opNorm y)
+          (inv_nonneg.mpr htau.le)
+      _ = (tau⁻¹ * ‖S.comp T.adjoint‖) * ‖y‖ := by ring
+  have hcrossNorm : ‖S.comp T.adjoint‖ = ‖T.comp S.adjoint‖ := by
+    calc
+      ‖S.comp T.adjoint‖ = ‖(T.comp S.adjoint).adjoint‖ := by
+        rw [ContinuousLinearMap.adjoint_comp, ContinuousLinearMap.adjoint_adjoint]
+      _ = ‖T.comp S.adjoint‖ := ContinuousLinearMap.adjoint.norm_map _
+  calc
+    ‖T.comp P‖ = ‖(T.comp P).adjoint‖ :=
+      (ContinuousLinearMap.adjoint.norm_map _).symm
+    _ ≤ tau⁻¹ * ‖S.comp T.adjoint‖ := hAdjointBound
+    _ = tau⁻¹ * ‖T.comp S.adjoint‖ := by rw [hcrossNorm]
+
 /-- The analytic direct-Taylor remainder operator with the Euclidean amplitude
 domain and the common ambient `H^10` jet-field codomain. -/
 noncomputable def sourceInitialAmplitudeDirectTaylorRemainderH10JetEuclideanContinuousLinearMap
