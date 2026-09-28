@@ -13,7 +13,7 @@ errors remain explicit; no shell membership is inferred here.
 
 namespace MMNNTrain
 
-open Set
+open Set MeasureTheory
 
 noncomputable section
 
@@ -414,6 +414,238 @@ theorem norm_sum_hilbertRenewal_le_of_analyticSineAmbientClass_of_curveEnvelopes
     hn hr B A W H step x c (Anew + Aold) hstep hreach hgood hc hprefactor hmargin
     cNew cOld aNew aOld omegaNew omegaOld betaNew betaOld
     hfreqNew hfreqOld hbudgetNew hbudgetOld hlower hupper
+
+/-- The manuscript degree and mesh schedule make the ambient analytic-grid
+approximation error at most `n⁻²⁵`, uniformly over the `n^4` coefficient ball. -/
+theorem analyticSineAmbientGridApproximationError_le_n25_of_schedule
+    (Dnet : ℕ) {n r : ℕ} (hn : 2 ≤ n) (hr : (r : ℝ) ≤ 2 * (n : ℝ))
+    (hready : AnalyticCurveNetCalibrationReady (41 + Dnet) 1 n)
+    (htwo : (2 : ℝ) ^
+      (analyticCurveNetTaylorDegree (41 + Dnet) n + 1) ≤ (n : ℝ))
+    (hexptwo : Real.exp 2 ≤ (n : ℝ))
+    (hlarge : 280 ≤ (n : ℝ) ^ 4)
+    {step : ℝ} (hstep0 : 0 ≤ step)
+    (hstep : step ≤ 66 / (n : ℝ) ^ 32)
+    (c : EuclideanSpace ℝ (Fin r))
+    (a : Fin n → EuclideanSpace ℝ (Fin r))
+    (hbudget : ‖c‖ + analyticSineColumnFrobeniusNorm a ≤ (n : ℝ) ^ 4) :
+    analyticSineAmbientGridApproximationError n r
+      (analyticCurveNetTaylorDegree (41 + Dnet) n) a step ≤ 1 / (n : ℝ) ^ 25 := by
+  let d := analyticCurveNetTaylorDegree (41 + Dnet) n
+  have hnpos : 0 < (n : ℝ) := by positivity
+  have hnreal : 1 ≤ (n : ℝ) := by exact_mod_cast (show 1 ≤ n by omega)
+  have hsqrt : Real.sqrt (n : ℝ) ≤ (n : ℝ) :=
+    Real.sqrt_le_self_iff.mpr (Or.inr hnreal)
+  have hFnonneg : 0 ≤ analyticSineColumnFrobeniusNorm a := by
+    unfold analyticSineColumnFrobeniusNorm
+    positivity
+  have hFbudget : analyticSineColumnFrobeniusNorm a ≤ (n : ℝ) ^ 4 := by
+    linarith [hbudget, norm_nonneg c]
+  have hambient : Real.sqrt (n : ℝ) * analyticSineColumnFrobeniusNorm a ≤
+      16 * (n : ℝ) ^ 8 := by
+    calc
+      _ ≤ (n : ℝ) * analyticSineColumnFrobeniusNorm a :=
+        mul_le_mul_of_nonneg_right hsqrt hFnonneg
+      _ ≤ (n : ℝ) * (n : ℝ) ^ 4 :=
+        mul_le_mul_of_nonneg_left hFbudget (by positivity)
+      _ = (n : ℝ) ^ 5 := by ring
+      _ ≤ (n : ℝ) ^ 8 := by
+        exact pow_le_pow_right₀ hnreal (by omega)
+      _ ≤ 16 * (n : ℝ) ^ 8 := by
+        nlinarith [pow_nonneg (show 0 ≤ (n : ℝ) from by positivity) 8]
+  have hready' : AnalyticCurveNetCalibrationReady
+      (8 + 30 + 1 + Dnet + 2) 1 n := by
+    simpa only [show 8 + 30 + 1 + Dnet + 2 = 41 + Dnet by omega] using hready
+  have hfacRem := analyticCurveNetTaylorDegree_remainder_le 8 30 1 Dnet n hn hready'
+  have hd1 : 1 ≤ d := by
+    have hrdy : 2 * ((1 + 1 : ℕ) : ℝ) ≤
+        10 * ((41 + Dnet : ℕ) : ℝ) * Real.log n /
+          Real.log (Real.log n) := by
+      simpa only [AnalyticCurveNetCalibrationReady, Nat.cast_add, Nat.cast_one] using
+        hready.1
+    have hceil := Nat.le_ceil
+      (10 * ((41 + Dnet : ℕ) : ℝ) * Real.log n / Real.log (Real.log n))
+    have hdreal : (1 : ℝ) ≤ (d : ℝ) := by
+      calc
+        (1 : ℝ) ≤ 10 * ((41 + Dnet : ℕ) : ℝ) * Real.log n /
+            Real.log (Real.log n) := by linarith
+        _ ≤ (d : ℝ) := by
+          simpa only [d, analyticCurveNetTaylorDegree] using hceil
+    exact_mod_cast hdreal
+  have hfacRem' : (2 * (n : ℝ) ^ 9) / (d.factorial : ℝ) ≤
+      1 / (n : ℝ) ^ 32 := by
+    simpa only [show 8 + 30 + 1 + Dnet + 2 = 41 + Dnet by omega,
+      show 8 + 1 = 9 by omega, show 30 + 2 = 32 by omega,
+      Nat.sub_add_cancel hd1, d] using hfacRem
+  have hTaylorRatio : (2 : ℝ) ^ (d + 1) / (d.factorial : ℝ) ≤
+      1 / (2 * (n : ℝ) ^ 40) := by
+    have hfacpos : 0 < (d.factorial : ℝ) := by positivity
+    calc
+      (2 : ℝ) ^ (d + 1) / (d.factorial : ℝ) ≤
+          (n : ℝ) / (d.factorial : ℝ) :=
+        div_le_div_of_nonneg_right htwo hfacpos.le
+      _ = ((n : ℝ) / (2 * (n : ℝ) ^ 9)) *
+          ((2 * (n : ℝ) ^ 9) / (d.factorial : ℝ)) := by
+            field_simp [hnpos.ne', hfacpos.ne']
+      _ ≤ ((n : ℝ) / (2 * (n : ℝ) ^ 9)) * (1 / (n : ℝ) ^ 32) := by gcongr
+      _ = 1 / (2 * (n : ℝ) ^ 40) := by field_simp
+  have hsqrtr : Real.sqrt (r : ℝ) ≤ (n : ℝ) := by
+    rw [Real.sqrt_le_iff]
+    constructor
+    · positivity
+    · nlinarith [sq_nonneg ((n : ℝ) - 2)]
+  have hnat : ∀ m : ℕ, m ≤ 2 ^ m := by
+    intro m
+    induction m with
+    | zero => simp
+    | succ m ih =>
+        calc
+          m + 1 ≤ 2 ^ m + 1 := Nat.add_le_add_right ih 1
+          _ ≤ 2 ^ m + 2 ^ m := Nat.add_le_add_left Nat.one_le_two_pow _
+          _ = 2 ^ (m + 1) := by rw [Nat.pow_succ]; omega
+  have hdcast : ((d + 1 : ℕ) : ℝ) ≤ (n : ℝ) := by
+    have hdpow : ((d + 1 : ℕ) : ℝ) ≤ (2 : ℝ) ^ (d + 1) := by
+      exact_mod_cast hnat (d + 1)
+    exact hdpow.trans htwo
+  have hsqrtrd : Real.sqrt ((r * (d + 1) : ℕ) : ℝ) ≤ 2 * (n : ℝ) := by
+    rw [Real.sqrt_le_iff]
+    constructor
+    · positivity
+    · push_cast
+      calc
+        (r : ℝ) * ((d : ℝ) + 1) ≤ (2 * (n : ℝ)) * (n : ℝ) := by
+          exact mul_le_mul hr (by simpa using hdcast) (by positivity) (by positivity)
+        _ ≤ (2 * (n : ℝ)) ^ 2 := by nlinarith
+  have hsum : (∑ k ∈ Finset.range (d + 1),
+      (2 : ℝ) ^ k / k.factorial) ≤ (n : ℝ) :=
+    (analyticTaylorValueSeries_le_exp_two d).trans hexptwo
+  have herror : analyticSineAmbientGridApproximationError n r d a step ≤
+      8 / (n : ℝ) ^ 32 + 132 / (n : ℝ) ^ 29 := by
+    unfold analyticSineAmbientGridApproximationError
+    calc
+      _ = (Real.sqrt (n : ℝ) * analyticSineColumnFrobeniusNorm a) *
+          ((2 : ℝ) ^ (d + 1) / (d.factorial : ℝ)) +
+          (∑ k ∈ Finset.range (d + 1), (2 : ℝ) ^ k / k.factorial) *
+            (Real.sqrt r * (Real.sqrt (r * (d + 1) : ℕ) * step)) := by ring
+      _ ≤ (16 * (n : ℝ) ^ 8) * (1 / (2 * (n : ℝ) ^ 40)) +
+          (n : ℝ) * ((n : ℝ) * ((2 * (n : ℝ)) * step)) := by
+        apply add_le_add
+        · exact mul_le_mul_of_nonneg_right hambient (by positivity) |>.trans
+            (mul_le_mul_of_nonneg_left hTaylorRatio (by positivity))
+        · gcongr
+      _ ≤ (16 * (n : ℝ) ^ 8) * (1 / (2 * (n : ℝ) ^ 40)) +
+          (n : ℝ) * ((n : ℝ) * ((2 * (n : ℝ)) *
+            (66 / (n : ℝ) ^ 32))) := by gcongr
+      _ = 8 / (n : ℝ) ^ 32 + 132 / (n : ℝ) ^ 29 := by
+        field_simp [hnpos.ne']
+        ring
+  calc
+    analyticSineAmbientGridApproximationError n r d a step ≤
+        8 / (n : ℝ) ^ 32 + 132 / (n : ℝ) ^ 29 := herror
+    _ ≤ 1 / (n : ℝ) ^ 25 := by
+      have hden : 0 < (n : ℝ) ^ 32 := pow_pos hnpos 32
+      apply le_of_mul_le_mul_right _ hden
+      calc
+        _ = 8 + 132 * (n : ℝ) ^ 3 := by
+          field_simp [hnpos.ne']
+        _ ≤ (n : ℝ) ^ 7 := by
+          nlinarith [hlarge, one_le_pow₀ hnreal (n := 3)]
+        _ = (1 / (n : ℝ) ^ 25) * (n : ℝ) ^ 32 := by
+          field_simp [hnpos.ne']
+
+/-! Fixed degree and mesh choices for the ambient radius-n^5 renewal grid. -/
+
+def deterministicTubeRenewalTaylorDegree (Dnet n : ℕ) : ℕ :=
+  analyticCurveNetTaylorDegree (41 + Dnet) n
+
+def deterministicTubeRenewalGridParameter (n : ℕ) : ℕ :=
+  analyticCurveNetPolynomialGridParameter 40 n
+
+def deterministicTubeRenewalGridStep (n : ℕ) : ℝ :=
+  (2 * (n : ℝ) ^ 5 + 1) / (deterministicTubeRenewalGridParameter n : ℝ)
+
+/-- The ambient coefficient box is reached with a mesh small enough for the
+n^-25 analytic approximation error. -/
+theorem deterministicTubeRenewalGridStep_schedule_bounds
+    {n : ℕ} (hn : 2 ≤ n) :
+    0 < deterministicTubeRenewalGridStep n ∧
+      2 * (n : ℝ) ^ 5 ≤
+        deterministicTubeRenewalGridStep n *
+          (deterministicTubeRenewalGridParameter n : ℝ) ∧
+      deterministicTubeRenewalGridStep n ≤ 66 / (n : ℝ) ^ 32 := by
+  have hnreal : (1 : ℝ) ≤ (n : ℝ) := by exact_mod_cast (show 1 ≤ n by omega)
+  have hnpos : 0 < (n : ℝ) := by positivity
+  have hL : 0 < deterministicTubeRenewalGridParameter n := by
+    unfold deterministicTubeRenewalGridParameter
+    exact analyticCurveNetPolynomialGridParameter_pos (by norm_num) hn
+  have hLreal : 0 < (deterministicTubeRenewalGridParameter n : ℝ) := by
+    exact_mod_cast hL
+  have hLcast : (deterministicTubeRenewalGridParameter n : ℝ) =
+      (n : ℝ) ^ 40 - 1 := by
+    unfold deterministicTubeRenewalGridParameter analyticCurveNetPolynomialGridParameter
+    have hone : 1 ≤ n ^ 40 := one_le_pow₀ (by omega)
+    rw [Nat.cast_sub hone]
+    norm_num
+  have hLlower : (n : ℝ) ^ 40 / 2 ≤
+      (deterministicTubeRenewalGridParameter n : ℝ) := by
+    rw [hLcast]
+    have hn2 : (2 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
+    have hpowtwo : (2 : ℝ) ≤ (n : ℝ) ^ 40 :=
+      hn2.trans (le_self_pow₀ hnreal (by omega))
+    linarith
+  have hstepPos : 0 < deterministicTubeRenewalGridStep n := by
+    unfold deterministicTubeRenewalGridStep
+    exact div_pos (by positivity) hLreal
+  have hstepEq : deterministicTubeRenewalGridStep n *
+      (deterministicTubeRenewalGridParameter n : ℝ) =
+        2 * (n : ℝ) ^ 5 + 1 := by
+    unfold deterministicTubeRenewalGridStep
+    field_simp [hLreal.ne']
+  have hnum : 2 * (n : ℝ) ^ 5 + 1 ≤ 3 * (n : ℝ) ^ 5 := by
+    have hone : 1 ≤ (n : ℝ) ^ 5 := one_le_pow₀ hnreal
+    linarith
+  have hstepSmall : deterministicTubeRenewalGridStep n ≤ 6 / (n : ℝ) ^ 35 := by
+    unfold deterministicTubeRenewalGridStep
+    apply (div_le_iff₀ hLreal).2
+    calc
+      2 * (n : ℝ) ^ 5 + 1 ≤ 3 * (n : ℝ) ^ 5 := hnum
+      _ = (6 / (n : ℝ) ^ 35) * ((n : ℝ) ^ 40 / 2) := by
+        field_simp [hnpos.ne']
+        ring
+      _ ≤ (6 / (n : ℝ) ^ 35) *
+          (deterministicTubeRenewalGridParameter n : ℝ) :=
+        mul_le_mul_of_nonneg_left hLlower (by positivity)
+  have hstepBound : deterministicTubeRenewalGridStep n ≤ 66 / (n : ℝ) ^ 32 := by
+    calc
+      deterministicTubeRenewalGridStep n ≤ 6 / (n : ℝ) ^ 35 := hstepSmall
+      _ ≤ 66 / (n : ℝ) ^ 32 := by
+        field_simp [hnpos.ne']
+        nlinarith [one_le_pow₀ hnreal (n := 3)]
+  exact ⟨hstepPos, by rw [hstepEq]; linarith, hstepBound⟩
+
+theorem measureReal_initializationPostKickAnalyticTaylorGridHilbertBadEvent_fixedAmbientRenewalSchedule_le
+    {Dnet r n : ℕ} (hn : 2 ≤ n) (hr : r ≠ 0)
+    (hell : 0 < Real.log (Real.log n))
+    (hready : MixedAnalyticCurveNetRenewalHoeffdingReadyAtRank 38 0 1 Dnet r n) :
+    let d := deterministicTubeRenewalTaylorDegree Dnet n
+    let L := deterministicTubeRenewalGridParameter n
+    let step := deterministicTubeRenewalGridStep n
+    let T := (n : ℝ) ^ ((1 : ℝ) / 5)
+    (initializationProbabilitySpace n r :
+      Measure (InitializationCoordinate n r → ℝ)).real
+      (initializationPostKickAnalyticTaylorGridHilbertBadEvent
+        n r d L ((n : ℝ) ^ 5) ((n : ℝ) ^ 5) step (T / 2)) ≤
+      Real.exp (-(T / 4)) := by
+  dsimp
+  simpa only [deterministicTubeRenewalTaylorDegree,
+    deterministicTubeRenewalGridParameter, deterministicTubeRenewalGridStep,
+    show 38 + 0 + 1 + Dnet + 2 = 41 + Dnet by omega,
+    show 38 + 0 + 2 = 40 by omega] using
+    (measureReal_initializationPostKickAnalyticTaylorGridHilbertBadEvent_renewalSchedule_le
+      (K := 38) (M := 0) (N₀ := 1) (D := Dnet) hn hr hell hready
+      ((n : ℝ) ^ 5) ((n : ℝ) ^ 5)
+      ((2 * (n : ℝ) ^ 5 + 1) /
+        (analyticCurveNetPolynomialGridParameter 40 n : ℝ)))
 
 end
 
