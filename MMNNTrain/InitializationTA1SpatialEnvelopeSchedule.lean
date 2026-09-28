@@ -792,6 +792,179 @@ theorem eventually_selectedTA1KernelMotionEnvelope_fits_decayTolerance
   rw [hminimum]
   exact henvTol
 
+set_option maxHeartbeats 1000000 in
+/-- The selected TA1 schedule makes the manuscript stopped radius fit inside
+the hidden-curve tube needed by the renewal margin.  This uses the already
+proved first-kick kernel-motion envelope and the shell exponent margin; it
+does not assert that the actual stopped trajectory is in the parameter ball
+or that the center has the required old--new margin. -/
+theorem eventually_selectedTA1StoppedRadius_fits_hiddenRenewalTube
+    (target : RealTrigPolynomial)
+    {zeta Keff Ktgt Ksh deltaExp Dfield energyCap : ℝ}
+    (hzeta : 0 < zeta) (hKeff : 0 ≤ Keff) (hKtgt : 0 ≤ Ktgt)
+    (hKsh : 0 ≤ Ksh) (hdelta : 0 < deltaExp) (hDfield : 0 < Dfield)
+    (henergyCap : 0 < energyCap)
+    (htarget : populationNormSq target.eval = 1) :
+    ∀ᶠ n : ℕ in atTop,
+      let Q := selectedQExponent zeta Keff deltaExp
+      let lambda := selectedLambdaExponent zeta Ktgt Ksh deltaExp
+      let Kanc := selectedAnchorExponent lambda
+      let R := selectedRankExponent Kanc Q lambda zeta deltaExp
+      let r := logarithmicHiddenRank R n
+      let ell := Real.log (n : ℝ)
+      let epsilon := logarithmicTailTolerance n zeta
+      let mu := ell ^ (-(Q + lambda))
+      ∀ E, epsilon ≤ E → E ≤ energyCap →
+        Real.sqrt (2 * ((n : ℝ) + 1)) *
+            paperStoppedRadius E epsilon ((n : ℝ) * mu) /
+              Real.sqrt (r : ℝ) ≤
+          ell ^ lambda / (3 * (ell ^ Ksh) ^ 2) := by
+  have hQpos : 0 < selectedQExponent zeta Keff deltaExp :=
+    selectedQExponent_pos hzeta.le hKeff hdelta
+  have hlampos : 0 < selectedLambdaExponent zeta Ktgt Ksh deltaExp :=
+    selectedLambdaExponent_pos hzeta.le hKtgt hKsh hdelta
+  have hlamMargin :
+      2 * Ksh + (1 / 2) + deltaExp ≤
+        selectedLambdaExponent zeta Ktgt Ksh deltaExp := by
+    unfold selectedLambdaExponent
+    exact le_max_right _ _
+  let Q := selectedQExponent zeta Keff deltaExp
+  let lambda := selectedLambdaExponent zeta Ktgt Ksh deltaExp
+  let Kanc := selectedAnchorExponent lambda
+  let R := selectedRankExponent Kanc Q lambda zeta deltaExp
+  have hmotion := eventually_selectedTA1KernelMotionEnvelope_fits_decayTolerance
+    target hzeta hKeff hKtgt hKsh hdelta hDfield henergyCap htarget
+  have hlog : Tendsto (fun n : ℕ ↦ Real.log (n : ℝ)) atTop atTop :=
+    Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
+  have hlogLarge : ∀ᶠ n : ℕ in atTop, 1 ≤ Real.log (n : ℝ) :=
+    hlog.eventually (eventually_ge_atTop (1 : ℝ))
+  have hgapPos : 0 < lambda - 2 * Ksh := by
+    dsimp [lambda]
+    linarith [hlamMargin]
+  have hscaleLarge : ∀ᶠ n : ℕ in atTop,
+      3 ≤ (Real.log (n : ℝ)) ^ (lambda - 2 * Ksh) := by
+    have hpow : Tendsto
+        (fun n : ℕ ↦ (Real.log (n : ℝ)) ^ (lambda - 2 * Ksh)) atTop atTop :=
+      (tendsto_rpow_atTop hgapPos).comp hlog
+    exact hpow.eventually (eventually_ge_atTop (3 : ℝ))
+  filter_upwards [hmotion, hlogLarge, hscaleLarge,
+    eventually_ge_atTop (40 : ℕ)] with n hmotion hlogLarge hscaleLarge hn
+  dsimp only
+  let r := logarithmicHiddenRank R n
+  let ell := Real.log (n : ℝ)
+  let epsilon := logarithmicTailTolerance n zeta
+  let mu := ell ^ (-(Q + lambda))
+  have hell : 1 ≤ ell := by simpa [ell] using hlogLarge
+  have hellpos : 0 < ell := by linarith
+  have hmuLeOne : mu ≤ 1 := by
+    dsimp [mu]
+    exact Real.rpow_le_one_of_one_le_of_nonpos hell (by linarith [hQpos, hlampos])
+  have hrankLower : ell ^ R ≤ (r : ℝ) := by
+    dsimp [r, logarithmicHiddenRank]
+    exact Nat.le_ceil _
+  have hrankPos : 0 < (r : ℝ) := by
+    exact (Real.rpow_pos_of_pos hellpos R).trans_le hrankLower
+  have hrhoFit :
+      1 ≤ ell ^ lambda / (3 * (ell ^ Ksh) ^ 2) := by
+    apply (le_div_iff₀ (by positivity : 0 < 3 * (ell ^ Ksh) ^ 2)).2
+    have hpowKshSq : (ell ^ Ksh) ^ 2 = ell ^ (2 * Ksh) := by
+      calc
+        (ell ^ Ksh) ^ 2 = ell ^ (Ksh * 2) := by
+          rw [← Real.rpow_two, ← Real.rpow_mul hellpos.le]
+        _ = ell ^ (2 * Ksh) := by congr 1 <;> ring
+    have hpowSplit : ell ^ lambda =
+        ell ^ (lambda - 2 * Ksh) * ell ^ (2 * Ksh) := by
+      rw [← Real.rpow_add hellpos]
+      congr 1 <;> ring
+    rw [hpowKshSq, hpowSplit]
+    have hpowNonneg : 0 ≤ ell ^ (2 * Ksh) := Real.rpow_nonneg hellpos.le _
+    have hmul := mul_le_mul_of_nonneg_right hscaleLarge hpowNonneg
+    nlinarith
+  intro E hEmin hEcap
+  let rho := paperStoppedRadius E epsilon ((n : ℝ) * mu)
+  let d := paperNormalizedStoppedDisplacement n r rho
+  let envelope := scheduledTA1KernelMotionEnvelope target n r Dfield
+    (etaKick n r (ell ^ lambda)) rho
+  have hrhoNonneg : 0 ≤ rho := paperStoppedRadius_nonneg E epsilon ((n : ℝ) * mu)
+  have hdNonneg : 0 ≤ d := paperNormalizedStoppedDisplacement_nonneg n r hrhoNonneg
+  have hnreal : 0 < (n : ℝ) := by exact_mod_cast (by omega : 0 < n)
+  have hTfirst : 0 ≤ postKickFirstFieldGaussianGridThreshold n Dfield :=
+    postKickFirstFieldGaussianGridThreshold_nonneg n Dfield
+  have hTmatrix : 0 ≤ postKickMatrixFieldGaussianGridThreshold n r Dfield :=
+    postKickMatrixFieldGaussianGridThreshold_nonneg n r Dfield
+  let centerEnergy := scheduledTA1CenterAmplitudeEnergy target n r Dfield
+    (etaKick n r (ell ^ lambda))
+  let rowCap := 2 * (n : ℝ) / (r : ℝ)
+  let fourthCap := 2 * (n : ℝ) / (r : ℝ) ^ 2
+  let amplitudeCap := 2 * rho ^ 2 + 2 * centerEnergy
+  let amplitudeKickCap := Real.sqrt (fourthCap * centerEnergy)
+  let Tmatrix := postKickMatrixFieldGaussianGridThreshold n r Dfield
+  let Hfield := 1 / (n : ℝ)
+  let Lρ := Real.sqrt (2 * ((postKickFirstFieldGaussianGridThreshold n Dfield +
+    Hfield) ^ 2 + rowCap * amplitudeCap))
+  let Uρ := Real.sqrt rowCap * rho + (Tmatrix + Hfield + amplitudeKickCap) *
+    Real.sqrt (2 * ((n : ℝ) + 1) * rho ^ 2)
+  have hHfield : 0 ≤ Hfield := by dsimp [Hfield]; positivity
+  have hUρ : 0 ≤ Uρ := by
+    change 0 ≤ Real.sqrt rowCap * rho +
+      (Tmatrix + Hfield + amplitudeKickCap) *
+        Real.sqrt (2 * ((n : ℝ) + 1) * rho ^ 2)
+    exact add_nonneg
+      (mul_nonneg (Real.sqrt_nonneg _) hrhoNonneg)
+      (mul_nonneg
+        (add_nonneg (add_nonneg hTmatrix hHfield) (Real.sqrt_nonneg _))
+        (Real.sqrt_nonneg _))
+  have hLρ : 0 ≤ Lρ := by
+    change 0 ≤ Real.sqrt _
+    exact Real.sqrt_nonneg _
+  have hEnvelopeLower : 8 * d ≤ envelope := by
+    have hrest : 0 ≤ envelope - 8 * d := by
+      change 0 ≤
+        (8 * (2 * Real.sqrt ((n : ℝ) / (r : ℝ)) * rho) +
+          4 * Uρ * (2 * Lρ + Uρ)) -
+          8 * (2 * Real.sqrt ((n : ℝ) / (r : ℝ)) * rho)
+      have hsum : 0 ≤ 2 * Lρ + Uρ :=
+        add_nonneg (mul_nonneg (show (0 : ℝ) ≤ 2 by norm_num) hLρ) hUρ
+      have hterm : 0 ≤ 4 * Uρ * (2 * Lρ + Uρ) :=
+        mul_nonneg (mul_nonneg (show (0 : ℝ) ≤ 4 by norm_num) hUρ) hsum
+      linarith
+    linarith
+  have hEnvelopeUpper : envelope ≤ mu / 8 := by
+    have h := hmotion E hEmin hEcap
+    exact h.trans (min_le_left _ _)
+  have hdLeOne : d ≤ 1 := by
+    have hscaled := hEnvelopeLower.trans hEnvelopeUpper
+    nlinarith [hmuLeOne]
+  have hcurveRadius :
+      Real.sqrt (2 * ((n : ℝ) + 1)) * rho / Real.sqrt (r : ℝ) ≤ d := by
+    have hnrealOne : (1 : ℝ) ≤ n := by exact_mod_cast (by omega : 1 ≤ n)
+    have hcoeff :
+        Real.sqrt (2 * ((n : ℝ) + 1)) / Real.sqrt (r : ℝ) ≤
+          2 * Real.sqrt ((n : ℝ) / (r : ℝ)) := by
+      apply (sq_le_sq₀ (by positivity) (by positivity)).mp
+      have hleftSq :
+          (Real.sqrt (2 * ((n : ℝ) + 1)) / Real.sqrt (r : ℝ)) ^ 2 =
+            2 * ((n : ℝ) + 1) / (r : ℝ) := by
+        rw [div_pow, Real.sq_sqrt (by positivity), Real.sq_sqrt hrankPos.le]
+      have hrightSq :
+          (2 * Real.sqrt ((n : ℝ) / (r : ℝ))) ^ 2 =
+            4 * ((n : ℝ) / (r : ℝ)) := by
+        rw [mul_pow, Real.sq_sqrt (by positivity)]
+        ring
+      rw [hleftSq, hrightSq]
+      apply (div_le_iff₀ hrankPos).2
+      calc
+        2 * ((n : ℝ) + 1) ≤ 4 * (n : ℝ) := by linarith
+        _ = 4 * ((n : ℝ) / (r : ℝ)) * (r : ℝ) := by
+          field_simp [hrankPos.ne']
+    calc
+      Real.sqrt (2 * ((n : ℝ) + 1)) * rho / Real.sqrt (r : ℝ) =
+          (Real.sqrt (2 * ((n : ℝ) + 1)) / Real.sqrt (r : ℝ)) * rho := by ring
+      _ ≤ (2 * Real.sqrt ((n : ℝ) / (r : ℝ))) * rho :=
+        mul_le_mul_of_nonneg_right hcoeff hrhoNonneg
+      _ = d := by simp [d, paperNormalizedStoppedDisplacement]
+  exact hcurveRadius.trans (hdLeOne.trans hrhoFit)
+
 end
 
 end MMNNTrain
