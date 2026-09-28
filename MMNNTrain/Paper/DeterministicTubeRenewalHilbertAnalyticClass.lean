@@ -360,6 +360,61 @@ theorem normalizedEuclideanChord_le_of_norm_bounds
     _ = ‖u‖ / Real.sqrt (r : ℝ) + ‖v‖ / Real.sqrt (r : ℝ) := by rw [add_div]
     _ ≤ A + B := add_le_add hu hv
 
+/-- A uniform curve-norm tube around a cross-separated center preserves the
+normalized old--new chord margin.  The constants `1/2`, `1/3`, and `1/6`
+match the center, tube-radius, and deterministic-shell margins. -/
+theorem normalizedEuclideanChord_ge_of_centerMargin_tube
+    {r : ℕ} (hr : r ≠ 0) (Lambda s : ℝ) (hs : 0 < s)
+    (center new old : ℝ → EuclideanSpace ℝ (Fin r))
+    (hcenter : ∀ x ∈ Icc (-1 : ℝ) 1, ∀ y ∈ Icc (-1 : ℝ) 1,
+      Lambda / (2 * s ^ 2) ≤
+        ‖center x - old y‖ / Real.sqrt (r : ℝ))
+    (htube : ∀ x ∈ Icc (-1 : ℝ) 1,
+      ‖new x - center x‖ / Real.sqrt (r : ℝ) ≤ Lambda / (3 * s ^ 2)) :
+    ∀ x ∈ Icc (-1 : ℝ) 1, ∀ y ∈ Icc (-1 : ℝ) 1,
+      Lambda / (6 * s ^ 2) ≤
+        Real.sqrt (∑ i, (new x i - old y i) ^ 2) / Real.sqrt (r : ℝ) := by
+  have hrroot : 0 < Real.sqrt (r : ℝ) :=
+    Real.sqrt_pos.2 (by exact_mod_cast Nat.pos_of_ne_zero hr)
+  have hnormEq (u v : EuclideanSpace ℝ (Fin r)) :
+      ‖u - v‖ = Real.sqrt (∑ i, (u i - v i) ^ 2) := by
+    rw [EuclideanSpace.norm_eq]
+    simp [Real.norm_eq_abs, sq_abs]
+  intro x hx y hy
+  have hcenterNorm : Lambda / (2 * s ^ 2) ≤
+      ‖center x - old y‖ / Real.sqrt (r : ℝ) := hcenter x hx y hy
+  have htriangle : ‖center x - old y‖ ≤
+      ‖center x - new x‖ + ‖new x - old y‖ := by
+    calc
+      ‖center x - old y‖ = ‖(center x - new x) + (new x - old y)‖ := by
+        congr 1
+        module
+      _ ≤ ‖center x - new x‖ + ‖new x - old y‖ := norm_add_le _ _
+  have htriangleNorm : Lambda / (2 * s ^ 2) ≤
+      ‖center x - new x‖ / Real.sqrt (r : ℝ) +
+        ‖new x - old y‖ / Real.sqrt (r : ℝ) := by
+    calc
+      Lambda / (2 * s ^ 2) ≤ ‖center x - old y‖ / Real.sqrt (r : ℝ) := hcenterNorm
+      _ ≤ (‖center x - new x‖ + ‖new x - old y‖) / Real.sqrt (r : ℝ) :=
+        div_le_div_of_nonneg_right htriangle hrroot.le
+      _ = _ := by rw [add_div]
+  have hclose : ‖center x - new x‖ / Real.sqrt (r : ℝ) ≤
+      Lambda / (3 * s ^ 2) := by
+    calc
+      ‖center x - new x‖ / Real.sqrt (r : ℝ) =
+          ‖new x - center x‖ / Real.sqrt (r : ℝ) := by rw [norm_sub_rev]
+      _ ≤ Lambda / (3 * s ^ 2) := htube x hx
+  have hmargin : Lambda / (6 * s ^ 2) =
+      Lambda / (2 * s ^ 2) - Lambda / (3 * s ^ 2) := by
+    field_simp [ne_of_gt (sq_pos_of_pos hs)]
+    ring
+  have hnew : Lambda / (6 * s ^ 2) ≤
+      ‖new x - old y‖ / Real.sqrt (r : ℝ) := by
+    rw [hmargin]
+    linarith
+  rw [← hnormEq (new x) (old y)]
+  exact hnew
+
 /-- The upper chord condition in the deterministic tube follows directly
 from its pointwise curve envelopes.  This leaves only the tube's cross
 separation and the two scalar schedule margins as population-kernel inputs. -/
@@ -486,6 +541,71 @@ theorem norm_sum_hilbertRenewal_le_of_shellSeparatedAnalyticPair
     cNew cOld aNew aOld omegaNew omegaOld betaNew betaOld
     hfreqNew hfreqOld hbudgetNew hbudgetOld hnewEnvelope holdEnvelope
     (by simpa using hseparation)
+
+/-- The shell-renewal estimate applies uniformly throughout a curve-norm
+tube around a center whose cross-separation margin is `Lambda / (2 s^2)`.
+The `Lambda / (3 s^2)` tube radius leaves exactly the paper's
+`Lambda / (6 s^2)` separation required by the population-kernel estimate. -/
+theorem norm_sum_hilbertRenewal_le_of_centerSeparatedCurveTube
+    {n r d L : ℕ} (hn : 1 ≤ n) (hr : r ≠ 0)
+    (B A W H step x Lambda s : ℝ) (ell : ℝ) (hstep : 0 < step)
+    (hreach : 2 * (n : ℝ) ^ 5 ≤ step * L)
+    {z : InitializationCoordinate n r → ℝ}
+    (hgood : z ∈ initializationPostKickHilbertRenewalGoodEvent
+      n r d L B A W H ((n : ℝ) ^ 5) ((n : ℝ) ^ 5) step x)
+    (hLambda : 0 < Lambda) (hs : 0 < s)
+    (hprefactor : Lambda * ell / Real.sqrt (r : ℝ) ≤ (n : ℝ) ^ 2)
+    (hmargin : 5000 * Real.log n ≤ Lambda ^ 2 / s ^ 4)
+    (center : ℝ → EuclideanSpace ℝ (Fin r))
+    (cNew cOld : EuclideanSpace ℝ (Fin r))
+    (aNew aOld : Fin n → EuclideanSpace ℝ (Fin r))
+    (omegaNew omegaOld betaNew betaOld : Fin n → ℝ)
+    (hfreqNew : ∀ j, |omegaNew j| ≤ 1)
+    (hfreqOld : ∀ j, |omegaOld j| ≤ 1)
+    (hbudgetNew : ‖cNew‖ + analyticSineColumnFrobeniusNorm aNew ≤ (n : ℝ) ^ 4)
+    (hbudgetOld : ‖cOld‖ + analyticSineColumnFrobeniusNorm aOld ≤ (n : ℝ) ^ 4)
+    (hcenter : ∀ xy : deterministicTubeRenewalSourceSquare,
+      Lambda / (2 * s ^ 2) ≤
+        ‖center xy.1.1 - analyticSineCurve cOld aOld omegaOld betaOld xy.2.1‖ /
+          Real.sqrt (r : ℝ))
+    (hnewEnvelope : ∀ t ∈ Icc (-1 : ℝ) 1,
+      ‖analyticSineCurve cNew aNew omegaNew betaNew t‖ /
+        Real.sqrt (r : ℝ) ≤ 3 * Lambda * ell)
+    (holdEnvelope : ∀ t ∈ Icc (-1 : ℝ) 1,
+      ‖analyticSineCurve cOld aOld omegaOld betaOld t‖ /
+        Real.sqrt (r : ℝ) ≤ 3 * Lambda * ell)
+    (htube : ∀ t ∈ Icc (-1 : ℝ) 1,
+      ‖analyticSineCurve cNew aNew omegaNew betaNew t - center t‖ /
+        Real.sqrt (r : ℝ) ≤ Lambda / (3 * s ^ 2)) :
+    ‖∑ k, deterministicTubeRenewalThreeBlockRowL2
+        (fun t i ↦ analyticSineCurve cNew aNew omegaNew betaNew t i)
+        (fun t i ↦ analyticSineCurve cOld aOld omegaOld betaOld t i)
+        (initializationOuterFeatureMatrix n r z k)
+        (continuous_analyticSineCurveCoordinateFunction cNew aNew omegaNew betaNew)
+        (continuous_analyticSineCurveCoordinateFunction cOld aOld omegaOld betaOld)‖ ≤
+      hilbertBernsteinRadius
+          ((n : ℝ) * (128 * (2 * Real.exp (7 / 4)))) 8 x +
+        16 * (n : ℝ) * (r : ℝ) *
+          (analyticSineAmbientGridApproximationError n r d aNew step +
+            analyticSineAmbientGridApproximationError n r d aOld step) +
+        3 * (n : ℝ) * Real.exp (-21 * Real.log n) := by
+  apply norm_sum_hilbertRenewal_le_of_shellSeparatedAnalyticPair
+    hn hr B A W H step x Lambda s ell hstep hreach hgood hLambda hs hprefactor hmargin
+    cNew cOld aNew aOld omegaNew omegaOld betaNew betaOld
+    hfreqNew hfreqOld hbudgetNew hbudgetOld hnewEnvelope holdEnvelope
+  have hcenter' : ∀ t ∈ Icc (-1 : ℝ) 1, ∀ u ∈ Icc (-1 : ℝ) 1,
+      Lambda / (2 * s ^ 2) ≤
+        ‖center t - analyticSineCurve cOld aOld omegaOld betaOld u‖ /
+          Real.sqrt (r : ℝ) := by
+    intro t ht u hu
+    let xy : deterministicTubeRenewalSourceSquare := (⟨t, ht⟩, ⟨u, hu⟩)
+    simpa only [xy] using hcenter xy
+  have hseparation := normalizedEuclideanChord_ge_of_centerMargin_tube hr Lambda s hs center
+    (analyticSineCurve cNew aNew omegaNew betaNew)
+    (fun y ↦ analyticSineCurve cOld aOld omegaOld betaOld y)
+    hcenter' htube
+  intro xy
+  exact hseparation xy.1.1 xy.1.2 xy.2.1 xy.2.2
 
 /-- The manuscript degree and mesh schedule make the ambient analytic-grid
 approximation error at most `n⁻²⁵`, uniformly over the `n^4` coefficient ball. -/
