@@ -825,6 +825,81 @@ theorem eventually_selectedTubeRenewalPopulationMargins
   filter_upwards [hmargins, hrank] with n hmargins hrank
   exact hmargins (logarithmicHiddenRank R n) hrank
 
+/-- The same selected schedule supplies the actual deterministic-tube lower
+cross-separation constant `Lambda / 6`; the weaker `Lambda / 2` margin above
+is only the literal first-kick separation. -/
+theorem eventually_selectedTubeRenewalTubePopulationMargins
+    {D : ℕ} {zeta Ktgt deltaExp R : ℝ}
+    (hdelta : 0 < deltaExp) (hR : 2 ≤ R) :
+    ∀ᶠ n : ℕ in atTop,
+      5000 * Real.log (n : ℝ) ≤
+          36 * (((Real.log (n : ℝ)) ^
+              (selectedLambdaExponent zeta Ktgt
+                (selectedShellExponent (D : ℝ) deltaExp) deltaExp) / 6) *
+            (Real.log (n : ℝ)) ^
+              (-2 * selectedShellExponent (D : ℝ) deltaExp)) ^ 2 ∧
+        ((3 * (Real.log (n : ℝ)) ^
+              (selectedLambdaExponent zeta Ktgt
+                (selectedShellExponent (D : ℝ) deltaExp) deltaExp) *
+              (Real.log (n : ℝ)) ^
+                (2 * selectedShellExponent (D : ℝ) deltaExp) +
+            (Real.log (n : ℝ)) ^ selectedShellExponent (D : ℝ) deltaExp) /
+            (6 * Real.sqrt (logarithmicHiddenRank R n : ℝ))) ≤ (n : ℝ) ^ 2 := by
+  let Ksh := selectedShellExponent (D : ℝ) deltaExp
+  let lambda := selectedLambdaExponent zeta Ktgt Ksh deltaExp
+  have hlambda : 2 * Ksh + (1 / 2) + deltaExp ≤ lambda := by
+    dsimp [lambda]
+    exact le_max_right _ _
+  have hlog : Tendsto (fun n : ℕ ↦ Real.log (n : ℝ)) atTop atTop :=
+    Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
+  have hexponent : 0 < 2 * lambda - 4 * Ksh - 1 := by linarith
+  have hlarge : ∀ᶠ n : ℕ in atTop,
+      5000 ≤ (Real.log (n : ℝ)) ^ (2 * lambda - 4 * Ksh - 1) :=
+    ((tendsto_rpow_atTop hexponent).comp hlog).eventually
+      (eventually_ge_atTop (5000 : ℝ))
+  have hlogLarge : ∀ᶠ n : ℕ in atTop, 1 ≤ Real.log (n : ℝ) :=
+    hlog.eventually (eventually_ge_atTop (1 : ℝ))
+  have hmargins := eventually_selectedTubeRenewalPopulationMargins
+    (D := D) (zeta := zeta) (Ktgt := Ktgt) (R := R) hdelta hR
+  filter_upwards [hlarge, hlogLarge, hmargins] with n hlarge hlogLarge hmargins
+  refine ⟨?_, hmargins.2⟩
+  let s := Real.log (n : ℝ)
+  have hspos : 0 < s := by dsimp [s]; linarith
+  have hratio : s ^ lambda * s ^ (-2 * Ksh) = s ^ (lambda - 2 * Ksh) := by
+    rw [← Real.rpow_add hspos]
+    congr 1
+    ring
+  have hratioSq : (s ^ (lambda - 2 * Ksh)) ^ 2 =
+      s ^ ((lambda - 2 * Ksh) * 2) := by
+    rw [← Real.rpow_natCast, ← Real.rpow_mul hspos.le]
+    norm_num
+  have hexact : 36 * ((s ^ lambda / 6) * s ^ (-2 * Ksh)) ^ 2 =
+      s ^ (2 * lambda - 4 * Ksh) := by
+    calc
+      _ = (s ^ lambda * s ^ (-2 * Ksh)) ^ 2 := by ring
+      _ = (s ^ (lambda - 2 * Ksh)) ^ 2 := by rw [hratio]
+      _ = s ^ ((lambda - 2 * Ksh) * 2) := hratioSq
+      _ = s ^ (2 * lambda - 4 * Ksh) := by congr 1; ring
+  have hmarginBase : 5000 * s ≤ s ^ (2 * lambda - 4 * Ksh) := by
+    calc
+      5000 * s ≤ s ^ (2 * lambda - 4 * Ksh - 1) * s :=
+        mul_le_mul_of_nonneg_right (by simpa [s] using hlarge) hspos.le
+      _ = s ^ (2 * lambda - 4 * Ksh) := by
+        calc
+          s ^ (2 * lambda - 4 * Ksh - 1) * s =
+              s ^ (2 * lambda - 4 * Ksh - 1) * s ^ (1 : ℝ) := by
+                rw [Real.rpow_one]
+          _ = s ^ (2 * lambda - 4 * Ksh - 1 + 1) := by
+            rw [← Real.rpow_add hspos]
+          _ = s ^ (2 * lambda - 4 * Ksh) := by congr 1; ring
+  have hmargin : 5000 * Real.log (n : ℝ) ≤
+      36 * ((s ^ lambda / 6) * s ^ (-2 * Ksh)) ^ 2 := by
+    calc
+      5000 * Real.log (n : ℝ) = 5000 * s := by rfl
+      _ ≤ s ^ (2 * lambda - 4 * Ksh) := hmarginBase
+      _ = 36 * ((s ^ lambda / 6) * s ^ (-2 * Ksh)) ^ 2 := hexact.symm
+  simpa [Ksh, lambda, s] using hmargin
+
 end
 
 end MMNNTrain
