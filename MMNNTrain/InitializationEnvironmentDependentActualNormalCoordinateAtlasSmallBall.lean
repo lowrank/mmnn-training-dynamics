@@ -6,6 +6,7 @@ import MMNNTrain.InitializationOuterWeightNormalProjectionCoordinateVolumePartit
 import MMNNTrain.InitializationCompactifiedActualScoreSharedEnergyUpperBound
 import MMNNTrain.InitializationEnvironmentDependentFrozenHiddenTaylorCommonSectionNormalGram
 import MMNNTrain.InitializationSelectedScoreEnergyAntiConcentration
+import MMNNTrain.InitializationFrozenScaledFactorialScoreComparisonErrorEnvelope
 
 /-!
 The adaptive normal-coordinate small-ball bound for the actual hidden score.
@@ -413,6 +414,130 @@ theorem measure_envActual_normalCoordinateAtlasBox_le_of_coeff_det_trace
                 n r M A W H R V)))) ^ 5 := by
       rfl
 
+/-- The covariance-chart transfer core, parameterized by its good event and
+deterministic score-comparison error. -/
+theorem measure_envActual_normalVolumeAtlasBox_le_of_covariance_cover_core
+    {n r M : ℕ} {target : ℝ → ℝ}
+    (v : OuterWeightMatrixEnvironment n r → Fin 5 → ℝ → ℝ)
+    (htarget : Continuous target) (hvcont : ∀ e j, Continuous (v e j))
+    (hvmeas : ∀ j,
+      Measurable (fun ex : OuterWeightMatrixEnvironment n r × ℝ ↦ v ex.1 j ex.2))
+    (good : Set (InitializationCoordinate n r → ℝ)) (ε sigma t0 : ℝ)
+    (hperturb : ∀ z ∈ good, ∀ k i,
+      |initializationEnvironmentDependentActualHiddenKickScoreFamily n r 5 target v
+        (outerWeightMatrixEnvironmentHiddenTaylorNormalCoordinateChartTuple r k) z i -
+        initializationEnvironmentDependentFrozenHiddenTaylorCandidateScoreFamilyWithCovectors
+          n r M 5 target v
+          (outerWeightNormalCoordinateTuple r
+            (outerWeightMatrixEnvironmentHiddenTaylorNormalCoordinateChartTuple r k)) z i| ≤ ε)
+    (E : Fin (outerWeightMatrixEnvironmentHiddenTaylorNormalCoordinateChartCount r) →
+      Set (OuterWeightMatrixEnvironment n r × (Fin n → Fin r → ℝ)))
+    (hE : ∀ k, MeasurableSet (E k))
+    (hEsub : ∀ k, E k ⊆
+      outerWeightMatrixEnvironmentHiddenTaylorNormalCoordinateVolumeFiniteStratumLift
+        n r M (1 / 32) k)
+    (hEdisjoint : ∀ ⦃k l⦄, k ≠ l → Disjoint (E k) (E l))
+    (hcertificate : ∀ k,
+      HasEnvironmentDependentFrozenCandidateFiveCovarianceCertificateOn
+        n r M target v htarget hvmeas
+        (outerWeightNormalCoordinateTuple r
+          (outerWeightMatrixEnvironmentHiddenTaylorNormalCoordinateChartTuple r k))
+        sigma (E k))
+    (bad : Set (InitializationCoordinate n r → ℝ))
+    (hchart : ∀ z ∈ good, z ∉ bad → ∃ k,
+      (outerWeightMatrixEnvironmentTuple n r z,
+        (initializationOuterWeightMatrixEnvironmentHiddenTaylorProjectionPairFunctional
+          n r M z).fst) ∈ E k)
+    (ht0 : 0 ≤ t0) (hsigma : 0 < sigma) :
+    (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+      (initializationEnvironmentDependentActualNormalVolumeAtlasSmallBoxEvent
+        n r M target v (t0 - ε)) ≤
+      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+        goodᶜ +
+      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)) bad +
+        (ENNReal.ofReal ((√(2 * Real.pi) * sigma)⁻¹) *
+          ENNReal.ofReal (2 * (Real.sqrt (5 : ℝ) * t0))) ^ 5 := by
+  let μ : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
+  let badTotal := goodᶜ ∪ bad
+  let X := fun z : InitializationCoordinate n r → ℝ ↦
+    (outerWeightMatrixEnvironmentTuple n r z,
+      (initializationOuterWeightMatrixEnvironmentHiddenTaylorProjectionPairFunctional
+        n r M z).fst)
+  have hcover :
+      initializationEnvironmentDependentActualNormalVolumeAtlasSmallBoxEvent
+          n r M target v (t0 - ε) ⊆
+        badTotal ∪ ⋃ k : Fin (outerWeightMatrixEnvironmentHiddenTaylorNormalCoordinateChartCount r),
+          ({z | ∀ i,
+            |initializationEnvironmentDependentFrozenHiddenTaylorCandidateScoreFamilyWithCovectors
+              n r M 5 target v
+              (outerWeightNormalCoordinateTuple r
+                (outerWeightMatrixEnvironmentHiddenTaylorNormalCoordinateChartTuple r k)) z i| ≤
+                t0} ∩ X ⁻¹' E k) := by
+    intro z hz
+    by_cases hg : z ∈ good
+    · by_cases hb : z ∈ bad
+      · exact Or.inl (Or.inr hb)
+      · obtain ⟨k, hk⟩ := hchart z hg hb
+        apply Or.inr
+        apply Set.mem_iUnion.2
+        refine ⟨k, ⟨?_, ?_⟩⟩
+        · intro i
+          have hstratum := hEsub k hk
+          have hactual :
+              |initializationEnvironmentDependentActualHiddenKickScoreFamily n r 5 target v
+                (outerWeightMatrixEnvironmentHiddenTaylorNormalCoordinateChartTuple r k) z i| ≤
+                t0 - ε := by
+            have hz' := hz
+            change ∀ k', X z ∈
+              outerWeightMatrixEnvironmentHiddenTaylorNormalCoordinateVolumeFiniteStratumLift
+                n r M (1 / 32) k' → ∀ i,
+              |initializationEnvironmentDependentActualHiddenKickScoreFamily n r 5 target v
+                (outerWeightMatrixEnvironmentHiddenTaylorNormalCoordinateChartTuple r k') z i| ≤
+                t0 - ε at hz'
+            exact hz' k (by simpa only [X] using hstratum) i
+          let actualScore :=
+            initializationEnvironmentDependentActualHiddenKickScoreFamily n r 5 target v
+              (outerWeightMatrixEnvironmentHiddenTaylorNormalCoordinateChartTuple r k) z i
+          let candidateScore :=
+            initializationEnvironmentDependentFrozenHiddenTaylorCandidateScoreFamilyWithCovectors
+              n r M 5 target v
+              (outerWeightNormalCoordinateTuple r
+                (outerWeightMatrixEnvironmentHiddenTaylorNormalCoordinateChartTuple r k)) z i
+          calc
+            |candidateScore| = |actualScore - (actualScore - candidateScore)| := by ring
+            _ ≤ |actualScore| + |actualScore - candidateScore| := by
+              calc
+                |actualScore - (actualScore - candidateScore)| = |candidateScore| := by
+                  congr 1 <;> ring
+                _ ≤ |candidateScore - actualScore| + |actualScore| := by
+                  simpa using abs_sub_le candidateScore actualScore (0 : ℝ)
+                _ = |actualScore - candidateScore| + |actualScore| := by
+                  rw [abs_sub_comm]
+                _ = |actualScore| + |actualScore - candidateScore| := by
+                  rw [add_comm]
+            _ ≤ (t0 - ε) + ε := add_le_add hactual (hperturb z hg k i)
+            _ = t0 := by ring
+        · change X z ∈ E k
+          exact hk
+    · exact Or.inl (Or.inl (by simpa only [Set.mem_compl_iff] using hg))
+  have hbound :=
+    measure_le_of_covariance_weighted_disjoint_chart_cover n r M v htarget hvcont hvmeas
+      (A := initializationEnvironmentDependentActualNormalVolumeAtlasSmallBoxEvent
+        n r M target v (t0 - ε)) (bad := badTotal) E hE hEdisjoint hcertificate hcover ht0 hsigma
+  calc
+    μ (initializationEnvironmentDependentActualNormalVolumeAtlasSmallBoxEvent
+        n r M target v (t0 - ε)) ≤ μ badTotal +
+        (ENNReal.ofReal ((√(2 * Real.pi) * sigma)⁻¹) *
+          ENNReal.ofReal (2 * (Real.sqrt (5 : ℝ) * t0))) ^ 5 := by
+      simpa only [μ, badTotal] using hbound
+    _ ≤ μ goodᶜ + μ bad +
+      (ENNReal.ofReal ((√(2 * Real.pi) * sigma)⁻¹) *
+          ENNReal.ofReal (2 * (Real.sqrt (5 : ℝ) * t0))) ^ 5 := by
+      dsimp only [badTotal]
+      have hunion : μ (goodᶜ ∪ bad) ≤ μ goodᶜ + μ bad := measure_union_le _ _
+      exact add_le_add_left hunion _
+    _ = _ := by rfl
+
 /-- The actual-score transfer with covariance charts localized to the good
 environment. This is the version used when a determinant margin is available
 only outside a scheduled exceptional event, rather than on every point of a
@@ -462,17 +587,8 @@ theorem measure_envActual_normalVolumeAtlasBox_le_of_covariance_cover
       (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)) bad +
         (ENNReal.ofReal ((√(2 * Real.pi) * sigma)⁻¹) *
           ENNReal.ofReal (2 * (Real.sqrt (5 : ℝ) * t0))) ^ 5 := by
-  let μ : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
-  let ε := initializationFullEntryHiddenTaylorScoreComparisonEnvelope n r M A W H R V
-  let goodEntry := initializationFullEntryFactorialCauchyHiddenGoodEvent n r B A W H
-  let actual := initializationEnvironmentDependentActualNormalVolumeAtlasSmallBoxEvent
-    n r M target v (t0 - ε)
   let good := initializationFullEntryFactorialCauchyHiddenGoodEvent n r B A W H
-  let badTotal := goodᶜ ∪ bad
-  let X := fun z : InitializationCoordinate n r → ℝ ↦
-    (outerWeightMatrixEnvironmentTuple n r z,
-      (initializationOuterWeightMatrixEnvironmentHiddenTaylorProjectionPairFunctional
-        n r M z).fst)
+  let ε := initializationFullEntryHiddenTaylorScoreComparisonEnvelope n r M A W H R V
   have hperturb : ∀ z ∈ good, ∀ k i,
       |initializationEnvironmentDependentActualHiddenKickScoreFamily n r 5 target v
         (outerWeightMatrixEnvironmentHiddenTaylorNormalCoordinateChartTuple r k) z i -
@@ -481,8 +597,7 @@ theorem measure_envActual_normalVolumeAtlasBox_le_of_covariance_cover
           (outerWeightNormalCoordinateTuple r
             (outerWeightMatrixEnvironmentHiddenTaylorNormalCoordinateChartTuple r k)) z i| ≤ ε := by
     intro z hz k i
-    have hz' : z ∈
-        initializationFullEntryFactorialCauchyHiddenGoodEvent n r B A W H := by
+    have hz' : z ∈ initializationFullEntryFactorialCauchyHiddenGoodEvent n r B A W H := by
       simpa only [good] using hz
     simpa only [ε, initializationEnvironmentDependentActualHiddenKickScoreFamily,
       initializationEnvironmentDependentFrozenHiddenTaylorCandidateScoreFamily,
@@ -494,78 +609,98 @@ theorem measure_envActual_normalVolumeAtlasBox_le_of_covariance_cover
         htarget hvcont (hresidual z hz') (hsection z hz') i).trans
         (fullEntryEvent_initializationFullEntryHiddenTaylorScoreComparisonError_le
           B A W H R V hA hW hH hR hV z hz'.1 M)
-  have hcover : actual ⊆ badTotal ∪ ⋃ k : Fin
-      (outerWeightMatrixEnvironmentHiddenTaylorNormalCoordinateChartCount r),
-        ({z | ∀ i,
-          |initializationEnvironmentDependentFrozenHiddenTaylorCandidateScoreFamilyWithCovectors
-            n r M 5 target v
-            (outerWeightNormalCoordinateTuple r
-              (outerWeightMatrixEnvironmentHiddenTaylorNormalCoordinateChartTuple r k)) z i| ≤ t0} ∩
-          X ⁻¹' E k) := by
-    intro z hz
-    by_cases hg : z ∈ good
-    · by_cases hb : z ∈ bad
-      · exact Or.inl (Or.inr hb)
-      · obtain ⟨k, hk⟩ := hchart z (by simpa only [good] using hg) hb
-        apply Or.inr
-        apply Set.mem_iUnion.2
-        refine ⟨k, ⟨?_, ?_⟩⟩
-        · intro i
-          have hstratum := hEsub k hk
-          have hactual :
-              |initializationEnvironmentDependentActualHiddenKickScoreFamily n r 5 target v
-                (outerWeightMatrixEnvironmentHiddenTaylorNormalCoordinateChartTuple r k) z i| ≤
-                t0 - ε := by
-            have hz' := hz
-            change ∀ k', X z ∈
-              outerWeightMatrixEnvironmentHiddenTaylorNormalCoordinateVolumeFiniteStratumLift
-                n r M (1 / 32) k' → ∀ i,
-              |initializationEnvironmentDependentActualHiddenKickScoreFamily n r 5 target v
-                (outerWeightMatrixEnvironmentHiddenTaylorNormalCoordinateChartTuple r k') z i| ≤
-                t0 - ε at hz'
-            exact hz' k (by simpa only [X] using hstratum) i
-          let actualScore :=
-            initializationEnvironmentDependentActualHiddenKickScoreFamily n r 5 target v
-              (outerWeightMatrixEnvironmentHiddenTaylorNormalCoordinateChartTuple r k) z i
-          let candidateScore :=
-            initializationEnvironmentDependentFrozenHiddenTaylorCandidateScoreFamilyWithCovectors
-              n r M 5 target v
-              (outerWeightNormalCoordinateTuple r
-                (outerWeightMatrixEnvironmentHiddenTaylorNormalCoordinateChartTuple r k)) z i
-          calc
-            |candidateScore| = |actualScore - (actualScore - candidateScore)| := by ring
-            _ ≤ |actualScore| + |actualScore - candidateScore| := by
-              calc
-                |actualScore - (actualScore - candidateScore)| = |candidateScore| := by
-                  congr 1 <;> ring
-                _ ≤ |candidateScore - actualScore| + |actualScore| := by
-                  simpa using abs_sub_le candidateScore actualScore (0 : ℝ)
-                _ = |actualScore - candidateScore| + |actualScore| := by
-                  rw [abs_sub_comm]
-                _ = |actualScore| + |actualScore - candidateScore| := by
-                  rw [add_comm]
-            _ ≤ (t0 - ε) + ε := add_le_add hactual (hperturb z hg k i)
-            _ = t0 := by ring
-        · change X z ∈ E k
-          exact hk
-    · exact Or.inl (Or.inl (by simpa only [Set.mem_compl_iff] using hg))
-  have hbound :=
-    measure_le_of_covariance_weighted_disjoint_chart_cover n r M v htarget hvcont hvmeas
-      (A := actual) (bad := badTotal) E hE hEdisjoint hcertificate hcover ht0 hsigma
-  calc
-    μ actual ≤ μ badTotal +
+  have hchart' : ∀ z ∈ good, z ∉ bad → ∃ k,
+      (outerWeightMatrixEnvironmentTuple n r z,
+        (initializationOuterWeightMatrixEnvironmentHiddenTaylorProjectionPairFunctional
+          n r M z).fst) ∈ E k := by
+    intro z hz hb
+    exact hchart z (by simpa only [good] using hz) hb
+  simpa only [good, ε] using
+    measure_envActual_normalVolumeAtlasBox_le_of_covariance_cover_core
+      v htarget hvcont hvmeas good ε sigma t0 hperturb E hE hEsub hEdisjoint
+      hcertificate bad hchart' ht0 hsigma
+
+/-- The scaled-factorial event version of the localized covariance-chart
+transfer. It reuses the weighted atlas proof and keeps the calibrated Taylor
+comparison envelope explicit. -/
+theorem measure_envActual_normalVolumeAtlasBox_le_of_covariance_cover_scaledFactorial
+    {n r : ℕ} (B A W H R V : ℝ) {L : ℝ} (M : ℕ) {target : ℝ → ℝ}
+    (v : OuterWeightMatrixEnvironment n r → Fin 5 → ℝ → ℝ)
+    (htarget : Continuous target) (hvcont : ∀ e j, Continuous (v e j))
+    (hvmeas : ∀ j,
+      Measurable (fun ex : OuterWeightMatrixEnvironment n r × ℝ ↦ v ex.1 j ex.2))
+    (hL : 1 ≤ L) (hcenter : 1 ≤ ((n : ℝ) + 1) * H)
+    (hA : 0 ≤ A) (hW : 0 ≤ W) (hH : 0 ≤ H) (hR : 0 ≤ R) (hV : 0 ≤ V)
+    (hresidual : ∀ z ∈ initializationFullEntryScaledFactorialCauchyHiddenGoodEvent
+      n r B A W H L, ∀ y ∈ Icc (-1 : ℝ) 1,
+        |initialResidualOffset (nonAmplitudeEnvironmentTuple n r z) target y| ≤ R)
+    (hsection : ∀ z ∈ initializationFullEntryScaledFactorialCauchyHiddenGoodEvent
+      n r B A W H L, ∀ j : Fin 5, ∀ y ∈ Icc (-1 : ℝ) 1,
+        |v (outerWeightMatrixEnvironmentTuple n r z) j y| ≤ V)
+    (E : Fin (outerWeightMatrixEnvironmentHiddenTaylorNormalCoordinateChartCount r) →
+      Set (OuterWeightMatrixEnvironment n r × (Fin n → Fin r → ℝ)))
+    (hE : ∀ k, MeasurableSet (E k))
+    (hEsub : ∀ k, E k ⊆
+      outerWeightMatrixEnvironmentHiddenTaylorNormalCoordinateVolumeFiniteStratumLift
+        n r M (1 / 32) k)
+    (hEdisjoint : ∀ ⦃k l⦄, k ≠ l → Disjoint (E k) (E l))
+    {sigma : ℝ}
+    (hcertificate : ∀ k,
+      HasEnvironmentDependentFrozenCandidateFiveCovarianceCertificateOn
+        n r M target v htarget hvmeas
+        (outerWeightNormalCoordinateTuple r
+          (outerWeightMatrixEnvironmentHiddenTaylorNormalCoordinateChartTuple r k))
+        sigma (E k))
+    (bad : Set (InitializationCoordinate n r → ℝ))
+    (hchart : ∀ z ∈ initializationFullEntryScaledFactorialCauchyHiddenGoodEvent
+      n r B A W H L, z ∉ bad → ∃ k,
+      (outerWeightMatrixEnvironmentTuple n r z,
+        (initializationOuterWeightMatrixEnvironmentHiddenTaylorProjectionPairFunctional
+          n r M z).fst) ∈ E k)
+    {t0 : ℝ} (ht0 : 0 ≤ t0) (hsigma : 0 < sigma) :
+    (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+      (initializationEnvironmentDependentActualNormalVolumeAtlasSmallBoxEvent
+        n r M target v (t0 -
+          initializationFullEntryScaledFactorialCauchyHiddenTaylorScoreComparisonEnvelope
+            n r M A L W H R V)) ≤
+      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+        (initializationFullEntryScaledFactorialCauchyHiddenGoodEvent n r B A W H L)ᶜ +
+      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)) bad +
         (ENNReal.ofReal ((√(2 * Real.pi) * sigma)⁻¹) *
           ENNReal.ofReal (2 * (Real.sqrt (5 : ℝ) * t0))) ^ 5 := by
-      simpa only [μ, actual, badTotal] using hbound
-    _ ≤ μ goodEntryᶜ + μ bad +
-      (ENNReal.ofReal ((√(2 * Real.pi) * sigma)⁻¹) *
-          ENNReal.ofReal (2 * (Real.sqrt (5 : ℝ) * t0))) ^ 5 := by
-      dsimp only [badTotal, good, goodEntry]
-      have hunion : μ (goodEntryᶜ ∪ bad) ≤ μ goodEntryᶜ + μ bad :=
-        measure_union_le (μ := μ) _ _
-      exact add_le_add_left hunion _
-    _ = _ := by rfl
-
+  let good := initializationFullEntryScaledFactorialCauchyHiddenGoodEvent n r B A W H L
+  let ε := initializationFullEntryScaledFactorialCauchyHiddenTaylorScoreComparisonEnvelope
+    n r M A L W H R V
+  have hperturb : ∀ z ∈ good, ∀ k i,
+      |initializationEnvironmentDependentActualHiddenKickScoreFamily n r 5 target v
+        (outerWeightMatrixEnvironmentHiddenTaylorNormalCoordinateChartTuple r k) z i -
+        initializationEnvironmentDependentFrozenHiddenTaylorCandidateScoreFamilyWithCovectors
+          n r M 5 target v
+          (outerWeightNormalCoordinateTuple r
+            (outerWeightMatrixEnvironmentHiddenTaylorNormalCoordinateChartTuple r k)) z i| ≤ ε := by
+    intro z hz k i
+    have hz' : z ∈ initializationFullEntryScaledFactorialCauchyHiddenGoodEvent
+        n r B A W H L := by simpa only [good] using hz
+    simpa only [ε, initializationEnvironmentDependentActualHiddenKickScoreFamily,
+      initializationEnvironmentDependentFrozenHiddenTaylorCandidateScoreFamily,
+      initializationEnvironmentDependentFrozenHiddenTaylorCandidateScoreFamilyWithCovectors,
+      initializationCoordinateCovectorFamily_eq_outerWeightNormalCoordinateTuple] using
+      (abs_initializationEnvironmentDependentActualHiddenKickScoreFamily_sub_scaledFactorialCandidate_le
+        B A W H R V hL hcenter hW hR hz' M target v
+        (outerWeightMatrixEnvironmentHiddenTaylorNormalCoordinateChartTuple r k)
+        htarget hvcont (hresidual z hz') (hsection z hz') i).trans
+        (fullEntryEvent_initializationScoreComparisonErrorOfTail_le_scaledFactorialCauchyEnvelope
+          B A W H R V hA hW hH hR hV hL z hz'.1 M)
+  have hchart' : ∀ z ∈ good, z ∉ bad → ∃ k,
+      (outerWeightMatrixEnvironmentTuple n r z,
+        (initializationOuterWeightMatrixEnvironmentHiddenTaylorProjectionPairFunctional
+          n r M z).fst) ∈ E k := by
+    intro z hz hb
+    exact hchart z (by simpa only [good] using hz) hb
+  simpa only [good, ε] using
+    measure_envActual_normalVolumeAtlasBox_le_of_covariance_cover_core
+      v htarget hvcont hvmeas good ε sigma t0 hperturb E hE hEsub hEdisjoint
+      hcertificate bad hchart' ht0 hsigma
 
 /-- Convenience form of the localized actual-score transfer: it suffices to
 exhibit one volume stratum with the full covariance determinant and trace
