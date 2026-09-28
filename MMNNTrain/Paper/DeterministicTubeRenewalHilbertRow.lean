@@ -158,6 +158,199 @@ theorem norm_deterministicTubeRenewalThreeBlockRowValue_le
             (Real.abs_cos_le_one _)) (abs_nonneg _)
       _ = |p.2 j| := by ring
 
+private theorem norm_deterministicTubeRenewalDirectSumValue_le_abs_add
+    {r : ℕ} (a : ℝ) (b c : Fin r → ℝ) :
+    ‖deterministicTubeRenewalDirectSumValue a b c‖ ≤
+      |a| + ‖(WithLp.toLp 2 b : EuclideanSpace ℝ (Fin r))‖ +
+        ‖(WithLp.toLp 2 c : EuclideanSpace ℝ (Fin r))‖ := by
+  let z := deterministicTubeRenewalDirectSumValue a b c
+  let b₂ : EuclideanSpace ℝ (Fin r) := WithLp.toLp 2 b
+  let c₂ : EuclideanSpace ℝ (Fin r) := WithLp.toLp 2 c
+  have hnormsq : ‖z‖ ^ 2 = a ^ 2 + (∑ i, b i ^ 2) + ∑ i, c i ^ 2 := by
+    rw [EuclideanSpace.real_norm_sq_eq]
+    simp [z, deterministicTubeRenewalDirectSumValue, Fintype.sum_sum_type]
+    ring
+  have hb : ‖b₂‖ ^ 2 = ∑ i, b i ^ 2 := by
+    simpa [b₂] using (EuclideanSpace.real_norm_sq_eq b₂)
+  have hc : ‖c₂‖ ^ 2 = ∑ i, c i ^ 2 := by
+    simpa [c₂] using (EuclideanSpace.real_norm_sq_eq c₂)
+  have hrhs : 0 ≤ |a| + ‖b₂‖ + ‖c₂‖ := by positivity
+  apply (sq_le_sq₀ (norm_nonneg z) hrhs).mp
+  rw [hnormsq, ← hb, ← hc]
+  nlinarith [sq_abs a, mul_nonneg (abs_nonneg a) (norm_nonneg b₂),
+    mul_nonneg (abs_nonneg a) (norm_nonneg c₂),
+    mul_nonneg (norm_nonneg b₂) (norm_nonneg c₂)]
+
+private theorem abs_weightedCurvePhase_sub_le
+    {r : ℕ} (w : Fin r → ℝ) (f g : ℝ → Fin r → ℝ)
+    {x δ : ℝ}
+    (hfg : ∀ i, |f x i - g x i| ≤ δ) :
+    |∑ i, w i * f x i - ∑ i, w i * g x i| ≤
+      (∑ i, |w i|) * δ := by
+  calc
+    |∑ i, w i * f x i - ∑ i, w i * g x i| =
+        |∑ i, (w i * f x i - w i * g x i)| := by rw [← Finset.sum_sub_distrib]
+    _ = |∑ i, w i * (f x i - g x i)| := by congr 2; funext i; ring
+    _ ≤
+        ∑ i, |w i| * |f x i - g x i| := by
+      calc
+        _ ≤ ∑ i, |w i * (f x i - g x i)| := Finset.abs_sum_le_sum_abs _ _
+        _ = _ := by simp [abs_mul]
+    _ ≤ ∑ i, |w i| * δ := by
+      apply Finset.sum_le_sum
+      intro i hi
+      exact mul_le_mul_of_nonneg_left (hfg i) (abs_nonneg _)
+    _ = (∑ i, |w i|) * δ := by rw [Finset.sum_mul]
+
+private theorem abs_mul_trig_sub_mul_le
+    (f g : ℝ → ℝ) (a a' b b' : ℝ)
+    (hf : ∀ x, |f x| ≤ 1) (hg : ∀ x, |g x| ≤ 1)
+    (hfd : |f a - f a'| ≤ |a - a'|)
+    (hgd : |g b - g b'| ≤ |b - b'|) :
+    |f a * g b - f a' * g b'| ≤ |a - a'| + |b - b'| := by
+  calc
+    |f a * g b - f a' * g b'| =
+        |(f a - f a') * g b + f a' * (g b - g b')| := by ring_nf
+    _ ≤ |f a - f a'| * |g b| + |f a'| * |g b - g b'| := by
+      calc
+        _ ≤ |(f a - f a') * g b| + |f a' * (g b - g b')| := abs_add_le _ _
+        _ = _ := by simp [abs_mul]
+    _ ≤ |a - a'| + |b - b'| := by
+      calc
+        _ ≤ |a - a'| * 1 + 1 * |b - b'| := add_le_add
+          (mul_le_mul hfd (hg b) (abs_nonneg _) (by positivity))
+          (mul_le_mul (hf a') hgd (by positivity) (by norm_num))
+        _ = _ := by ring
+
+private theorem norm_deterministicTubeRenewalThreeBlockRowValue_sub_le
+    {r : ℕ} (Theta Theta' Psi Psi' : ℝ → Fin r → ℝ)
+    (p : ℝ × (Fin r → ℝ)) {x y deltaTheta deltaPsi : ℝ}
+    (hdeltaTheta : 0 ≤ deltaTheta) (hdeltaPsi : 0 ≤ deltaPsi)
+    (hTheta : ∀ i, |Theta x i - Theta' x i| ≤ deltaTheta)
+    (hPsi : ∀ i, |Psi y i - Psi' y i| ≤ deltaPsi) :
+    ‖deterministicTubeRenewalThreeBlockRowValue Theta Psi p x y -
+        deterministicTubeRenewalThreeBlockRowValue Theta' Psi' p x y‖ ≤
+      (r : ℝ) * ‖(WithLp.toLp 2 p.2 : EuclideanSpace ℝ (Fin r))‖ *
+        (1 + 2 * ‖(WithLp.toLp 2 p.2 : EuclideanSpace ℝ (Fin r))‖) *
+          (deltaTheta + deltaPsi) := by
+  let w₂ : EuclideanSpace ℝ (Fin r) := WithLp.toLp 2 p.2
+  let l1 : ℝ := ∑ i, |p.2 i|
+  let d : ℝ := deltaTheta + deltaPsi
+  let alpha := p.1 + ∑ i, p.2 i * Theta x i
+  let alpha' := p.1 + ∑ i, p.2 i * Theta' x i
+  let beta := p.1 + ∑ i, p.2 i * Psi y i
+  let beta' := p.1 + ∑ i, p.2 i * Psi' y i
+  have hl1 : 0 ≤ l1 := by dsimp [l1]; positivity
+  have hd : 0 ≤ d := by dsimp [d]; positivity
+  have hl1_le : l1 ≤ (r : ℝ) * ‖w₂‖ := by
+    calc
+      l1 = ∑ i : Fin r, |p.2 i| := rfl
+      _ ≤ ∑ _i : Fin r, ‖w₂‖ := by
+        apply Finset.sum_le_sum
+        intro i hi
+        simpa [w₂, Real.norm_eq_abs] using
+          (PiLp.norm_apply_le (w₂ : EuclideanSpace ℝ (Fin r)) i)
+      _ = (r : ℝ) * ‖w₂‖ := by simp
+  have hAlpha : |alpha - alpha'| ≤ l1 * deltaTheta := by
+    dsimp [alpha, alpha']
+    calc
+      |(p.1 + ∑ i, p.2 i * Theta x i) -
+          (p.1 + ∑ i, p.2 i * Theta' x i)| =
+          |∑ i, p.2 i * Theta x i - ∑ i, p.2 i * Theta' x i| := by congr 1 <;> ring
+      _ ≤ l1 * deltaTheta :=
+        abs_weightedCurvePhase_sub_le p.2 Theta Theta' hTheta
+  have hBeta : |beta - beta'| ≤ l1 * deltaPsi := by
+    dsimp [beta, beta']
+    calc
+      |(p.1 + ∑ i, p.2 i * Psi y i) -
+          (p.1 + ∑ i, p.2 i * Psi' y i)| =
+          |∑ i, p.2 i * Psi y i - ∑ i, p.2 i * Psi' y i| := by congr 1 <;> ring
+      _ ≤ l1 * deltaPsi :=
+        abs_weightedCurvePhase_sub_le p.2 Psi Psi' hPsi
+  have hsinSin :
+      |Real.sin alpha * Real.sin beta - Real.sin alpha' * Real.sin beta'| ≤
+        l1 * d := by
+    calc
+      _ ≤ |alpha - alpha'| + |beta - beta'| :=
+        abs_mul_trig_sub_mul_le Real.sin Real.sin alpha alpha' beta beta'
+          (fun _ ↦ Real.abs_sin_le_one _) (fun _ ↦ Real.abs_sin_le_one _)
+          ((Real.abs_sin_sub_sin_le alpha) alpha')
+          ((Real.abs_sin_sub_sin_le beta) beta')
+      _ ≤ l1 * d := by dsimp [d]; nlinarith [hAlpha, hBeta]
+  have hcosSin :
+      |Real.cos alpha * Real.sin beta - Real.cos alpha' * Real.sin beta'| ≤
+        l1 * d := by
+    calc
+      _ ≤ |alpha - alpha'| + |beta - beta'| :=
+        abs_mul_trig_sub_mul_le Real.cos Real.sin alpha alpha' beta beta'
+          (fun _ ↦ Real.abs_cos_le_one _) (fun _ ↦ Real.abs_sin_le_one _)
+          ((Real.abs_cos_sub_cos_le alpha) alpha')
+          ((Real.abs_sin_sub_sin_le beta) beta')
+      _ ≤ l1 * d := by dsimp [d]; nlinarith [hAlpha, hBeta]
+  have hsinCos :
+      |Real.sin alpha * Real.cos beta - Real.sin alpha' * Real.cos beta'| ≤
+        l1 * d := by
+    calc
+      _ ≤ |alpha - alpha'| + |beta - beta'| :=
+        abs_mul_trig_sub_mul_le Real.sin Real.cos alpha alpha' beta beta'
+          (fun _ ↦ Real.abs_sin_le_one _) (fun _ ↦ Real.abs_cos_le_one _)
+          ((Real.abs_sin_sub_sin_le alpha) alpha')
+          ((Real.abs_cos_sub_cos_le beta) beta')
+      _ ≤ l1 * d := by dsimp [d]; nlinarith [hAlpha, hBeta]
+  let b : Fin r → ℝ := fun j ↦ p.2 j *
+    (Real.cos alpha * Real.sin beta - Real.cos alpha' * Real.sin beta')
+  let c : Fin r → ℝ := fun j ↦ p.2 j *
+    (Real.sin alpha * Real.cos beta - Real.sin alpha' * Real.cos beta')
+  have hb : ‖(WithLp.toLp 2 b : EuclideanSpace ℝ (Fin r))‖ ≤ l1 * d * ‖w₂‖ := by
+    have hbEq : (WithLp.toLp 2 b : EuclideanSpace ℝ (Fin r)) =
+        (Real.cos alpha * Real.sin beta - Real.cos alpha' * Real.sin beta') • w₂ := by
+      ext j
+      simp [b, w₂, PiLp.smul_apply, smul_eq_mul]
+      ring
+    rw [hbEq, norm_smul, Real.norm_eq_abs]
+    exact mul_le_mul_of_nonneg_right hcosSin (norm_nonneg _)
+  have hc : ‖(WithLp.toLp 2 c : EuclideanSpace ℝ (Fin r))‖ ≤ l1 * d * ‖w₂‖ := by
+    have hcEq : (WithLp.toLp 2 c : EuclideanSpace ℝ (Fin r)) =
+        (Real.sin alpha * Real.cos beta - Real.sin alpha' * Real.cos beta') • w₂ := by
+      ext j
+      simp [c, w₂, PiLp.smul_apply, smul_eq_mul]
+      ring
+    rw [hcEq, norm_smul, Real.norm_eq_abs]
+    exact mul_le_mul_of_nonneg_right hsinCos (norm_nonneg _)
+  have hvalue :
+      deterministicTubeRenewalThreeBlockRowValue Theta Psi p x y -
+        deterministicTubeRenewalThreeBlockRowValue Theta' Psi' p x y =
+      deterministicTubeRenewalDirectSumValue
+        (Real.sin alpha * Real.sin beta - Real.sin alpha' * Real.sin beta') b c := by
+    ext q
+    rcases q with q | q
+    · fin_cases q
+      simp [deterministicTubeRenewalThreeBlockRowValue,
+        deterministicTubeRenewalDirectSumValue, alpha, alpha', beta, beta', b, c]
+    · rcases q with q | q
+      · simp [deterministicTubeRenewalThreeBlockRowValue,
+          deterministicTubeRenewalDirectSumValue, alpha, alpha', beta, beta', b, c]
+        ring
+      · simp [deterministicTubeRenewalThreeBlockRowValue,
+          deterministicTubeRenewalDirectSumValue, alpha, alpha', beta, beta', b, c]
+        ring
+  calc
+    _ = ‖deterministicTubeRenewalDirectSumValue
+        (Real.sin alpha * Real.sin beta - Real.sin alpha' * Real.sin beta') b c‖ :=
+          congrArg norm hvalue
+    _ ≤ |Real.sin alpha * Real.sin beta - Real.sin alpha' * Real.sin beta'| +
+        ‖(WithLp.toLp 2 b : EuclideanSpace ℝ (Fin r))‖ +
+          ‖(WithLp.toLp 2 c : EuclideanSpace ℝ (Fin r))‖ :=
+        norm_deterministicTubeRenewalDirectSumValue_le_abs_add _ _ _
+    _ ≤ l1 * d + (l1 * d * ‖w₂‖) + (l1 * d * ‖w₂‖) := by
+      nlinarith [hsinSin, hb, hc]
+    _ = l1 * d * (1 + 2 * ‖w₂‖) := by ring
+    _ ≤ (r : ℝ) * ‖w₂‖ * d * (1 + 2 * ‖w₂‖) := by
+      apply mul_le_mul_of_nonneg_right _ (by positivity)
+      exact mul_le_mul_of_nonneg_right hl1_le hd
+    _ = (r : ℝ) * ‖w₂‖ * (1 + 2 * ‖w₂‖) * d := by ring
+    _ = _ := by dsimp [d]
+
 /-- For continuous deterministic curves, the direct-sum row field is
 continuous in the two source variables. -/
 theorem continuous_deterministicTubeRenewalThreeBlockRowValue
@@ -729,6 +922,73 @@ theorem norm_deterministicTubeRenewalThreeBlockRowL2_le
           (2 : ℝ≥0∞).toReal⁻¹ * ENNReal.ofReal C) :=
       ENNReal.toReal_mono (by simp) hbound
     _ = C := by simp [C, hC]
+
+/-- Uniform-coordinate perturbations of the two deterministic curves give an
+explicit Lipschitz bound for the full three-block row in `L²(I²)`. -/
+theorem norm_deterministicTubeRenewalThreeBlockRowL2_sub_le
+    {r : ℕ} (Theta Theta' Psi Psi' : ℝ → Fin r → ℝ)
+    (p : ℝ × (Fin r → ℝ))
+    (hTheta : Continuous Theta) (hTheta' : Continuous Theta')
+    (hPsi : Continuous Psi) (hPsi' : Continuous Psi')
+    {deltaTheta deltaPsi : ℝ} (hdeltaTheta : 0 ≤ deltaTheta)
+    (hdeltaPsi : 0 ≤ deltaPsi)
+    (hThetaClose : ∀ x ∈ Set.Icc (-1 : ℝ) 1, ∀ i,
+      |Theta x i - Theta' x i| ≤ deltaTheta)
+    (hPsiClose : ∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ i,
+      |Psi y i - Psi' y i| ≤ deltaPsi) :
+    ‖deterministicTubeRenewalThreeBlockRowL2 Theta Psi p hTheta hPsi -
+        deterministicTubeRenewalThreeBlockRowL2 Theta' Psi' p hTheta' hPsi'‖ ≤
+      (r : ℝ) * ‖(WithLp.toLp 2 p.2 : EuclideanSpace ℝ (Fin r))‖ *
+        (1 + 2 * ‖(WithLp.toLp 2 p.2 : EuclideanSpace ℝ (Fin r))‖) *
+          (deltaTheta + deltaPsi) := by
+  let μ := normalizedIntervalMeasure.prod normalizedIntervalMeasure
+  let f : ℝ × ℝ → deterministicTubeRenewalFiber r := fun xy ↦
+    deterministicTubeRenewalThreeBlockRowValue Theta Psi p xy.1 xy.2 -
+      deterministicTubeRenewalThreeBlockRowValue Theta' Psi' p xy.1 xy.2
+  let C := (r : ℝ) * ‖(WithLp.toLp 2 p.2 : EuclideanSpace ℝ (Fin r))‖ *
+    (1 + 2 * ‖(WithLp.toLp 2 p.2 : EuclideanSpace ℝ (Fin r))‖) *
+      (deltaTheta + deltaPsi)
+  have hC : 0 ≤ C := by positivity
+  have hmem₁ := memLp_deterministicTubeRenewalThreeBlockRowValue
+    Theta Psi p hTheta hPsi
+  have hmem₂ := memLp_deterministicTubeRenewalThreeBlockRowValue
+    Theta' Psi' p hTheta' hPsi'
+  have hfcont : Continuous f := by
+    dsimp [f]
+    exact (continuous_deterministicTubeRenewalThreeBlockRowValue
+      Theta Psi p hTheta hPsi).sub
+      (continuous_deterministicTubeRenewalThreeBlockRowValue
+        Theta' Psi' p hTheta' hPsi')
+  have hmem : MemLp f 2 μ := by
+    apply MemLp.of_bound hfcont.aestronglyMeasurable C
+    filter_upwards [ae_normalizedIntervalMeasure_prod_mem_sourceSquare] with xy hxy
+    dsimp [f, μ]
+    exact norm_deterministicTubeRenewalThreeBlockRowValue_sub_le
+      Theta Theta' Psi Psi' p hdeltaTheta hdeltaPsi
+      (hThetaClose xy.1 hxy.1) (hPsiClose xy.2 hxy.2)
+  have hrow :
+      deterministicTubeRenewalThreeBlockRowL2 Theta Psi p hTheta hPsi -
+        deterministicTubeRenewalThreeBlockRowL2 Theta' Psi' p hTheta' hPsi' =
+      hmem.toLp f := by
+    change hmem₁.toLp _ - hmem₂.toLp _ = hmem.toLp _
+    apply Lp.ext
+    filter_upwards [Lp.coeFn_sub (hmem₁.toLp _)
+      (hmem₂.toLp _), hmem₁.coeFn_toLp, hmem₂.coeFn_toLp,
+      hmem.coeFn_toLp] with xy hsub h₁ h₂ h₃
+    rw [hsub, Pi.sub_apply, h₁, h₂, h₃]
+  rw [hrow, Lp.norm_toLp]
+  have hbound : eLpNorm f 2 μ ≤ μ Set.univ ^ ((2 : ℝ≥0∞).toReal)⁻¹ * ENNReal.ofReal C := by
+    apply eLpNorm_le_of_ae_bound (p := (2 : ℝ≥0∞)) (μ := μ) (f := f) (C := C)
+    filter_upwards [ae_normalizedIntervalMeasure_prod_mem_sourceSquare] with xy hxy
+    dsimp [f, C, μ]
+    exact norm_deterministicTubeRenewalThreeBlockRowValue_sub_le
+      Theta Theta' Psi Psi' p hdeltaTheta hdeltaPsi
+      (hThetaClose xy.1 hxy.1) (hPsiClose xy.2 hxy.2)
+  calc
+    ENNReal.toReal (eLpNorm f 2 μ) ≤
+        ENNReal.toReal (μ Set.univ ^ ((2 : ℝ≥0∞).toReal)⁻¹ * ENNReal.ofReal C) :=
+      ENNReal.toReal_mono (by simp) hbound
+    _ = C := by simp [C, hC, μ]
 
 /-- Center one actual initialized three-block row by its Bochner mean in
 `L²(I²)`. -/
@@ -1321,6 +1581,240 @@ noncomputable def deterministicTubeRenewalThreeBlockRowL2PairMeanCentered
   deterministicTubeRenewalThreeBlockRowL2 Theta Psi p hTheta hPsi -
     deterministicTubeRenewalThreeBlockRowL2PairMean
       k Theta Psi hTheta hPsi
+
+/-- The initialized-law mean moves at most thirteen row scales under a
+uniform coordinate perturbation of the two curves. The estimate uses only
+the first moment of outer-row energy and holds even for zero-chord net centers. -/
+theorem norm_deterministicTubeRenewalThreeBlockRowL2PairMean_sub_le
+    {n r : ℕ} (hr : r ≠ 0) (k : Fin n)
+    (Theta Theta' Psi Psi' : ℝ → Fin r → ℝ)
+    (hTheta : Continuous Theta) (hTheta' : Continuous Theta')
+    (hPsi : Continuous Psi) (hPsi' : Continuous Psi')
+    {deltaTheta deltaPsi : ℝ} (hdeltaTheta : 0 ≤ deltaTheta)
+    (hdeltaPsi : 0 ≤ deltaPsi)
+    (hThetaClose : ∀ x ∈ Set.Icc (-1 : ℝ) 1, ∀ i,
+      |Theta x i - Theta' x i| ≤ deltaTheta)
+    (hPsiClose : ∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ i,
+      |Psi y i - Psi' y i| ≤ deltaPsi) :
+    ‖deterministicTubeRenewalThreeBlockRowL2PairMean
+        k Theta Psi hTheta hPsi -
+      deterministicTubeRenewalThreeBlockRowL2PairMean
+        k Theta' Psi' hTheta' hPsi'‖ ≤
+      13 * (r : ℝ) * (deltaTheta + deltaPsi) := by
+  let μ : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
+  let energy : (InitializationCoordinate n r → ℝ) → ℝ :=
+    fun z ↦ ∑ i : Fin r, z (.outerWeight k i)
+        ^ 2
+  let L := (r : ℝ) * (deltaTheta + deltaPsi)
+  let F : (InitializationCoordinate n r → ℝ) →
+      deterministicTubeRenewalHilbertSchmidtSpace r :=
+    fun z ↦ deterministicTubeRenewalThreeBlockRowL2 Theta Psi
+      (initializationOuterFeatureRowPair n r k z) hTheta hPsi
+  let G : (InitializationCoordinate n r → ℝ) →
+      deterministicTubeRenewalHilbertSchmidtSpace r :=
+    fun z ↦ deterministicTubeRenewalThreeBlockRowL2 Theta' Psi'
+      (initializationOuterFeatureRowPair n r k z) hTheta' hPsi'
+  let weights : (InitializationCoordinate n r → ℝ) → Fin r → ℝ :=
+    fun z ↦ initializationOuterWeightRowVector n r k z
+  let w : (InitializationCoordinate n r → ℝ) → EuclideanSpace ℝ (Fin r) :=
+    fun z ↦ WithLp.toLp 2 (weights z)
+  have hL : 0 ≤ L := by positivity
+  have henergy : Integrable energy μ := by
+    simpa [energy, μ] using
+      initializationOuterWeightRowEnergy_integrable_pow n r hr k 1
+  have henergyMean : ∫ z, energy z ∂μ ≤ 4 := by
+    have h := initializationOuterWeightRowEnergy_integral_pow_le_factorial_mul_pow
+      n r hr k 1
+    norm_num [energy, μ] at h ⊢
+    exact h
+  have hFsource :=
+    integrable_initializationOuterFeatureRowPair_deterministicTubeRenewalThreeBlockRowSourceMap
+      hr k Theta Psi hTheta hPsi
+  have hGsource :=
+    integrable_initializationOuterFeatureRowPair_deterministicTubeRenewalThreeBlockRowSourceMap
+      hr k Theta' Psi' hTheta' hPsi'
+  have hFint : Integrable F μ := by
+    have hcomp := deterministicTubeRenewalSourceSquareToL2CLM.integrable_comp hFsource
+    refine hcomp.congr (Filter.Eventually.of_forall fun z ↦ ?_)
+    exact deterministicTubeRenewalSourceSquareToL2_eq_rowL2
+      Theta Psi (initializationOuterFeatureRowPair n r k z) hTheta hPsi
+  have hGint : Integrable G μ := by
+    have hcomp := deterministicTubeRenewalSourceSquareToL2CLM.integrable_comp hGsource
+    refine hcomp.congr (Filter.Eventually.of_forall fun z ↦ ?_)
+    exact deterministicTubeRenewalSourceSquareToL2_eq_rowL2
+      Theta' Psi' (initializationOuterFeatureRowPair n r k z) hTheta' hPsi'
+  have hmeanDiff :
+      deterministicTubeRenewalThreeBlockRowL2PairMean
+          k Theta Psi hTheta hPsi -
+        deterministicTubeRenewalThreeBlockRowL2PairMean
+          k Theta' Psi' hTheta' hPsi' =
+        ∫ z, F z - G z ∂μ := by
+    change (∫ z, F z ∂μ) - (∫ z, G z ∂μ) = _
+    exact (integral_sub hFint hGint).symm
+  have henergyEq (z : InitializationCoordinate n r → ℝ) :
+      energy z = ‖w z‖ ^ 2 := by
+    simpa [energy, w, weights, initializationOuterWeightRowVector] using
+      (EuclideanSpace.real_norm_sq_eq (w z)).symm
+  have hweight (z : InitializationCoordinate n r → ℝ) :
+      ‖w z‖ ≤ 1 + energy z := by
+    have hw := norm_nonneg (w z)
+    nlinarith [sq_nonneg (‖w z‖ - (1 / 2 : ℝ)), henergyEq z]
+  have hpoint (z : InitializationCoordinate n r → ℝ) :
+      ‖F z - G z‖ ≤ L + 3 * L * energy z := by
+    have hcoef : ‖w z‖ * (1 + 2 * ‖w z‖) ≤ 1 + 3 * energy z := by
+      calc
+        ‖w z‖ * (1 + 2 * ‖w z‖) = ‖w z‖ + 2 * ‖w z‖ ^ 2 := by ring
+        _ = ‖w z‖ + 2 * energy z := by rw [← henergyEq z]
+        _ ≤ 1 + energy z + 2 * energy z :=
+          by simpa [add_comm, add_left_comm, add_assoc] using
+            add_le_add_right (hweight z) (2 * energy z)
+        _ = 1 + 3 * energy z := by ring
+    have hrow := norm_deterministicTubeRenewalThreeBlockRowL2_sub_le
+      Theta Theta' Psi Psi' (initializationOuterFeatureRowPair n r k z)
+      hTheta hTheta' hPsi hPsi' hdeltaTheta hdeltaPsi hThetaClose hPsiClose
+    calc
+      ‖F z - G z‖ ≤
+          (r : ℝ) * ‖w z‖ * (1 + 2 * ‖w z‖) *
+            (deltaTheta + deltaPsi) := by
+              simpa [F, G, w, weights, initializationOuterFeatureRowPair] using hrow
+      _ = L * (‖w z‖ * (1 + 2 * ‖w z‖)) := by dsimp [L]; ring
+      _ ≤ L * (1 + 3 * energy z) :=
+        mul_le_mul_of_nonneg_left hcoef hL
+      _ = L + 3 * L * energy z := by ring
+  have hmajor : Integrable (fun z ↦ L + 3 * L * energy z) μ := by
+    have hconst : Integrable (fun _ : InitializationCoordinate n r → ℝ ↦ L) μ :=
+      integrable_const _
+    simpa [mul_assoc, mul_left_comm, mul_comm] using
+      hconst.add (henergy.const_mul (3 * L))
+  have hmajorMean : ∫ z, (L + 3 * L * energy z) ∂μ ≤ 13 * L := by
+    have hEq : ∫ z, (L + 3 * L * energy z) ∂μ =
+        L + 3 * L * ∫ z, energy z ∂μ := by
+      have hscale : ∫ z, (3 * L) * energy z ∂μ =
+          (3 * L) * ∫ z, energy z ∂μ := integral_const_mul (3 * L) energy
+      calc
+        _ = ∫ z, L ∂μ + ∫ z, (3 * L) * energy z ∂μ := by
+          rw [integral_add (integrable_const _) (henergy.const_mul (3 * L))]
+        _ = L + 3 * L * ∫ z, energy z ∂μ := by
+          rw [integral_const, hscale]
+          simp [μ]
+    rw [hEq]
+    calc
+      L + 3 * L * ∫ z, energy z ∂μ ≤ L + 3 * L * 4 := by
+        simpa [add_comm] using add_le_add_left
+          (mul_le_mul_of_nonneg_left henergyMean
+            (show 0 ≤ 3 * L by positivity)) L
+      _ = 13 * L := by ring
+  have hdiffInt : Integrable (fun z ↦ F z - G z) μ := hFint.sub hGint
+  rw [hmeanDiff]
+  calc
+    ‖∫ z, F z - G z ∂μ‖ ≤ ∫ z, ‖F z - G z‖ ∂μ :=
+      norm_integral_le_integral_norm _
+    _ ≤ ∫ z, (L + 3 * L * energy z) ∂μ :=
+      integral_mono_ae hdiffInt.norm hmajor
+        (Filter.Eventually.of_forall hpoint)
+    _ ≤ 13 * L := hmajorMean
+    _ = 13 * (r : ℝ) * (deltaTheta + deltaPsi) := by dsimp [L]; ring
+
+/-- Any row whose weight-vector norm is at most one has an actual-mean-centered
+Lipschitz constant sixteen times the row scale. -/
+theorem norm_deterministicTubeRenewalThreeBlockRowL2PairMeanCentered_sub_le_of_weight_norm
+    {n r : ℕ} (hr : r ≠ 0) (k : Fin n)
+    (Theta Theta' Psi Psi' : ℝ → Fin r → ℝ)
+    (hTheta : Continuous Theta) (hTheta' : Continuous Theta')
+    (hPsi : Continuous Psi) (hPsi' : Continuous Psi')
+    {deltaTheta deltaPsi : ℝ} (hdeltaTheta : 0 ≤ deltaTheta)
+    (hdeltaPsi : 0 ≤ deltaPsi)
+    (hThetaClose : ∀ x ∈ Set.Icc (-1 : ℝ) 1, ∀ i,
+      |Theta x i - Theta' x i| ≤ deltaTheta)
+    (hPsiClose : ∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ i,
+      |Psi y i - Psi' y i| ≤ deltaPsi)
+    (p : ℝ × (Fin r → ℝ))
+    (hweight : ‖(WithLp.toLp 2 p.2 : EuclideanSpace ℝ (Fin r))‖ ≤ 1) :
+    ‖deterministicTubeRenewalThreeBlockRowL2PairMeanCentered
+        k Theta Psi hTheta hPsi p -
+      deterministicTubeRenewalThreeBlockRowL2PairMeanCentered
+        k Theta' Psi' hTheta' hPsi' p‖ ≤
+      16 * (r : ℝ) * (deltaTheta + deltaPsi) := by
+  let w : EuclideanSpace ℝ (Fin r) := WithLp.toLp 2 p.2
+  let L := (r : ℝ) * (deltaTheta + deltaPsi)
+  have hL : 0 ≤ L := by positivity
+  have hsample :
+      ‖deterministicTubeRenewalThreeBlockRowL2 Theta Psi p hTheta hPsi -
+        deterministicTubeRenewalThreeBlockRowL2 Theta' Psi' p hTheta' hPsi'‖ ≤ 3 * L := by
+    have hrow := norm_deterministicTubeRenewalThreeBlockRowL2_sub_le
+      Theta Theta' Psi Psi' p hTheta hTheta' hPsi hPsi' hdeltaTheta hdeltaPsi
+      hThetaClose hPsiClose
+    have hcoef : ‖w‖ * (1 + 2 * ‖w‖) ≤ 3 := by
+      have hsq : ‖w‖ ^ 2 ≤ 1 := by
+        nlinarith [hweight, norm_nonneg w]
+      nlinarith [hweight, hsq]
+    calc
+      _ ≤ (r : ℝ) * ‖w‖ * (1 + 2 * ‖w‖) *
+          (deltaTheta + deltaPsi) := by simpa [w] using hrow
+      _ = L * (‖w‖ * (1 + 2 * ‖w‖)) := by dsimp [L]; ring
+      _ ≤ L * 3 := mul_le_mul_of_nonneg_left hcoef hL
+      _ = 3 * L := by ring
+  have hmean :
+      ‖deterministicTubeRenewalThreeBlockRowL2PairMean k Theta Psi hTheta hPsi -
+        deterministicTubeRenewalThreeBlockRowL2PairMean k Theta' Psi' hTheta' hPsi'‖ ≤
+        13 * L := by
+    simpa [L, mul_assoc] using
+      norm_deterministicTubeRenewalThreeBlockRowL2PairMean_sub_le
+        (n := n) (r := r) hr k Theta Theta' Psi Psi' hTheta hTheta' hPsi hPsi'
+        hdeltaTheta hdeltaPsi hThetaClose hPsiClose
+  change ‖(deterministicTubeRenewalThreeBlockRowL2 Theta Psi p hTheta hPsi -
+      deterministicTubeRenewalThreeBlockRowL2PairMean k Theta Psi hTheta hPsi) -
+    (deterministicTubeRenewalThreeBlockRowL2 Theta' Psi' p hTheta' hPsi' -
+      deterministicTubeRenewalThreeBlockRowL2PairMean k Theta' Psi' hTheta' hPsi')‖ ≤ _
+  calc
+    _ = ‖(deterministicTubeRenewalThreeBlockRowL2 Theta Psi p hTheta hPsi -
+        deterministicTubeRenewalThreeBlockRowL2 Theta' Psi' p hTheta' hPsi') -
+        (deterministicTubeRenewalThreeBlockRowL2PairMean k Theta Psi hTheta hPsi -
+          deterministicTubeRenewalThreeBlockRowL2PairMean k Theta' Psi' hTheta' hPsi')‖ := by
+            congr 1
+            abel
+    _ ≤ ‖deterministicTubeRenewalThreeBlockRowL2 Theta Psi p hTheta hPsi -
+        deterministicTubeRenewalThreeBlockRowL2 Theta' Psi' p hTheta' hPsi'‖ +
+        ‖deterministicTubeRenewalThreeBlockRowL2PairMean k Theta Psi hTheta hPsi -
+          deterministicTubeRenewalThreeBlockRowL2PairMean k Theta' Psi' hTheta' hPsi'‖ :=
+        norm_sub_le _ _
+    _ ≤ 3 * L + 13 * L := add_le_add hsample hmean
+    _ = 16 * (r : ℝ) * (deltaTheta + deltaPsi) := by dsimp [L]; ring
+
+/-- The initialized row-energy good event supplies the weight-norm hypothesis
+for the deterministic centered-row interpolation bound. -/
+theorem norm_deterministicTubeRenewalThreeBlockRowL2PairMeanCentered_sub_le_of_goodEvent
+    {n r : ℕ} (hr : r ≠ 0) (k : Fin n)
+    (Theta Theta' Psi Psi' : ℝ → Fin r → ℝ)
+    (hTheta : Continuous Theta) (hTheta' : Continuous Theta')
+    (hPsi : Continuous Psi) (hPsi' : Continuous Psi')
+    {deltaTheta deltaPsi : ℝ} (hdeltaTheta : 0 ≤ deltaTheta)
+    (hdeltaPsi : 0 ≤ deltaPsi)
+    (hThetaClose : ∀ x ∈ Set.Icc (-1 : ℝ) 1, ∀ i,
+      |Theta x i - Theta' x i| ≤ deltaTheta)
+    (hPsiClose : ∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ i,
+      |Psi y i - Psi' y i| ≤ deltaPsi)
+    (z : InitializationCoordinate n r → ℝ)
+    (hgood : z ∈ initializationOuterRowFourthConcreteGoodEvent n r) :
+    ‖deterministicTubeRenewalThreeBlockRowL2PairMeanCentered
+        k Theta Psi hTheta hPsi (initializationOuterFeatureRowPair n r k z) -
+      deterministicTubeRenewalThreeBlockRowL2PairMeanCentered
+        k Theta' Psi' hTheta' hPsi' (initializationOuterFeatureRowPair n r k z)‖ ≤
+      16 * (r : ℝ) * (deltaTheta + deltaPsi) := by
+  let p := initializationOuterFeatureRowPair n r k z
+  have hnormSq :
+      ‖(WithLp.toLp 2 p.2 : EuclideanSpace ℝ (Fin r))‖ ^ 2 =
+        ∑ i : Fin r, z (.outerWeight k i) ^ 2 := by
+    simpa [p, initializationOuterFeatureRowPair, initializationOuterWeightRowVector] using
+      EuclideanSpace.real_norm_sq_eq (WithLp.toLp 2 p.2 : EuclideanSpace ℝ (Fin r))
+  have hweight : ‖(WithLp.toLp 2 p.2 : EuclideanSpace ℝ (Fin r))‖ ≤ 1 := by
+    have hsq : ‖(WithLp.toLp 2 p.2 : EuclideanSpace ℝ (Fin r))‖ ^ 2 ≤ 1 := by
+      rw [hnormSq]
+      exact hgood.1 k
+    nlinarith [hsq, norm_nonneg (WithLp.toLp 2 p.2 : EuclideanSpace ℝ (Fin r))]
+  exact norm_deterministicTubeRenewalThreeBlockRowL2PairMeanCentered_sub_le_of_weight_norm
+    hr k Theta Theta' Psi Psi' hTheta hTheta' hPsi hPsi' hdeltaTheta hdeltaPsi
+    hThetaClose hPsiClose p hweight
 
 /-- The actual-mean-centered row transfers the one-step Bernstein MGF to the
 complete phase/weight pair law without requiring chord separation. -/

@@ -149,6 +149,7 @@ import MMNNTrain.PhaseLaw
 import MMNNTrain.ConditionalPhaseProduct
 import MMNNTrain.InitializationOuterFeatureRowAffineGaussianCovariance
 import MMNNTrain.Paper.DeterministicTubeRenewal
+import MMNNTrain.Paper.DeterministicTubeRenewalHilbertGrid
 import MMNNTrain.GaussianPhaseMoments
 import MMNNTrain.ResidualRegularity
 import MMNNTrain.ResidualBounds
