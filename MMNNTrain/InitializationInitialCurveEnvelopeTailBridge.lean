@@ -166,6 +166,295 @@ theorem eventually_initializationInitialCurveEnvelopeGoodEvent_measureReal_lower
     ring
   simpa only [r, N, δ, hcharge] using hbase
 
+/-- The exact mesh and anchor thresholds from the polynomial failure
+allocation fit below the paper's shell envelope when we choose the permitted
+slack `δ_exp = 3/4`.  The mesh interpolation error is included. -/
+theorem eventually_initializationInitialCurveEnvelope_calibratedBound_le_log_power
+    {R D : ℝ} (hR : 0 < R) (hD : 0 < D) :
+    ∀ᶠ n : ℕ in atTop,
+      initializationHiddenZeroTaylorThreshold (logarithmicHiddenRank R n)
+          (initializationInitialCurveEnvelopeFailureAllocation n D) +
+        initializationUnitIntervalMeshEnergyNodeThreshold (n ^ 2)
+          (logarithmicHiddenRank R n)
+          initializationInitialCurveEnvelopeMeshOrders.card 11
+          (initializationInitialCurveEnvelopeFailureAllocation n D) +
+        (Real.sqrt (initializationUnitIntervalMeshEnergyRowThreshold n
+          (logarithmicHiddenRank R n)
+          (initializationInitialCurveEnvelopeFailureAllocation n D)) *
+          Real.sqrt ((n : ℝ) * (4 : ℝ) ^ 11)) * (1 / (n ^ 2 : ℝ)) ≤
+        (Real.log (n : ℝ)) ^ (D / 3 + 3 / 4) := by
+  have hlog : Tendsto (fun n : ℕ ↦ Real.log (n : ℝ)) atTop atTop :=
+    Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
+  have hlogPower : Tendsto (fun n : ℕ ↦
+      (Real.log (n : ℝ)) ^ (D / 3 + 1 / 4)) atTop atTop :=
+    (tendsto_rpow_atTop (by linarith : 0 < D / 3 + 1 / 4)).comp hlog
+  have hlogOne : ∀ᶠ n : ℕ in atTop, 1 ≤ Real.log (n : ℝ) :=
+    hlog.eventually (eventually_ge_atTop 1)
+  have hrankOne : ∀ᶠ n : ℕ in atTop, 1 ≤ (logarithmicHiddenRank R n : ℝ) := by
+    filter_upwards [
+      (tendsto_logarithmicHiddenRank_atTop hR).eventually (eventually_ge_atTop 1)]
+      with n hn
+    exact_mod_cast hn
+  let cLog := D + 720
+  let cNode := 2 * (4 : ℝ) ^ 11 / 3
+  let cAnchor := (8 / 3 : ℝ)
+  let cRow := (2 / 3 : ℝ) * cLog
+  let cScale := (4 : ℝ) ^ 11
+  let cTotal := Real.sqrt (cNode * cLog) + Real.sqrt (cAnchor * cLog) +
+    Real.sqrt (cRow * cScale)
+  have hcLog : 0 < cLog := by dsimp [cLog]; linarith
+  have hcNode : 0 < cNode := by dsimp [cNode]; positivity
+  have hcAnchor : 0 < cAnchor := by dsimp [cAnchor]; norm_num
+  have hcRow : 0 < cRow := by dsimp [cRow]; positivity
+  have hcScale : 0 < cScale := by dsimp [cScale]; positivity
+  have hcTotal : 0 ≤ cTotal := by dsimp [cTotal]; positivity
+  have hlargeTotal : ∀ᶠ n : ℕ in atTop,
+      cTotal ≤ (Real.log (n : ℝ)) ^ (D / 3 + 1 / 4) :=
+    hlogPower.eventually (eventually_ge_atTop cTotal)
+  filter_upwards [eventually_ge_atTop 2,
+    eventually_logarithmicHiddenRank_cast_le_two_mul (R := R), hlargeTotal,
+    hlogOne, hrankOne] with n hn hrank hlargeTotal hlogOne hrankOne
+  let z := (n : ℝ)
+  let r := logarithmicHiddenRank R n
+  let δ := initializationInitialCurveEnvelopeFailureAllocation n D
+  let N := n ^ 2
+  have hnReal : 1 ≤ z := by
+    have hn' : (2 : ℝ) ≤ z := by
+      dsimp [z]
+      exact_mod_cast hn
+    linarith
+  have hnPos : 0 < z := by linarith
+  have hlogOne' : 1 ≤ Real.log z := by simpa only [z] using hlogOne
+  have hrankBound : (r : ℝ) ≤ 2 * z := by simpa only [r, z] using hrank
+  have hrankOne' : 1 ≤ (r : ℝ) := by simpa only [r] using hrankOne
+  have hδpos : 0 < δ := by
+    dsimp [δ, initializationInitialCurveEnvelopeFailureAllocation]
+    positivity
+  have hδle : δ ≤ 1 / 2 := by
+    have hpow : z ^ (-(D + 8)) ≤ 1 :=
+      Real.rpow_le_one_of_one_le_of_nonpos hnReal (by linarith)
+    dsimp [δ, initializationInitialCurveEnvelopeFailureAllocation]
+    nlinarith
+  have hδinv : δ⁻¹ = 2 * z ^ (D + 8) := by
+    dsimp [δ, initializationInitialCurveEnvelopeFailureAllocation]
+    rw [Real.rpow_neg hnPos.le]
+    field_simp [Real.rpow_pos_of_pos hnPos]
+  have hNadd : ((n ^ 2 + 1 : ℕ) : ℝ) ≤ 2 * z ^ 2 := by
+    push_cast
+    nlinarith [sq_nonneg (z - 1)]
+  have hpower : z ^ 2 * z * z ^ (D + 8) = z ^ (D + 11) := by
+    calc
+      z ^ 2 * z * z ^ (D + 8) = z ^ 3 * z ^ (D + 8) := by ring
+      _ = z ^ (3 : ℝ) * z ^ (D + 8) := by
+        exact congrArg (fun x : ℝ => x * z ^ (D + 8))
+          (Real.rpow_natCast z 3).symm
+      _ = z ^ ((3 : ℝ) + (D + 8)) :=
+        (Real.rpow_add hnPos (3 : ℝ) (D + 8)).symm
+      _ = z ^ (D + 11) := by congr 1; ring
+  let nodeArg := 4 * ((N + 1 : ℕ) : ℝ) * (r : ℝ) * 11 / δ
+  let rowArg := 4 * (r : ℝ) * z / δ
+  let anchorArg := 4 * (r : ℝ) / δ
+  have hnodeArgPos : 0 < nodeArg := by dsimp [nodeArg]; positivity
+  have hrowArgPos : 0 < rowArg := by dsimp [rowArg]; positivity
+  have hanchorArgPos : 0 < anchorArg := by dsimp [anchorArg]; positivity
+  have hnodeArgBound : nodeArg ≤ 704 * z ^ (D + 11) := by
+    dsimp [nodeArg, N]
+    rw [div_eq_mul_inv, hδinv]
+    calc
+      4 * ((n ^ 2 + 1 : ℕ) : ℝ) * (r : ℝ) * 11 *
+          (2 * z ^ (D + 8)) ≤
+        4 * (2 * z ^ 2) * (2 * z) * 11 * (2 * z ^ (D + 8)) := by
+          gcongr
+      _ = 352 * z ^ (D + 11) := by
+        calc
+          _ = 352 * (z ^ 2 * z * z ^ (D + 8)) := by ring
+          _ = 352 * z ^ (D + 11) := by rw [hpower]
+      _ ≤ 704 * z ^ (D + 11) :=
+        mul_le_mul_of_nonneg_right (by norm_num : (352 : ℝ) ≤ 704)
+          (Real.rpow_nonneg hnPos.le _)
+  have hrowArgLe : rowArg ≤ nodeArg := by
+    have hnrow : z ≤ 11 * ((n ^ 2 + 1 : ℕ) : ℝ) := by
+      push_cast
+      nlinarith [sq_nonneg (z - 1)]
+    have hnum : 4 * (r : ℝ) * z ≤
+        4 * ((n ^ 2 + 1 : ℕ) : ℝ) * (r : ℝ) * 11 := by
+      calc
+        4 * (r : ℝ) * z ≤ 4 * (r : ℝ) *
+            (11 * ((n ^ 2 + 1 : ℕ) : ℝ)) :=
+          mul_le_mul_of_nonneg_left hnrow (by positivity)
+        _ = 4 * ((n ^ 2 + 1 : ℕ) : ℝ) * (r : ℝ) * 11 := by ring
+    change (4 * (r : ℝ) * z) / δ ≤
+      (4 * ((N + 1 : ℕ) : ℝ) * (r : ℝ) * 11) / δ
+    exact div_le_div_of_nonneg_right hnum hδpos.le
+  have hanchorArgLe : anchorArg ≤ rowArg := by
+    have hnum : 4 * (r : ℝ) ≤ 4 * (r : ℝ) * z := by
+      calc
+        4 * (r : ℝ) = (4 * (r : ℝ)) * 1 := by ring
+        _ ≤ (4 * (r : ℝ)) * z :=
+          mul_le_mul_of_nonneg_left hnReal (by positivity)
+    change (4 * (r : ℝ)) / δ ≤ (4 * (r : ℝ) * z) / δ
+    exact div_le_div_of_nonneg_right hnum hδpos.le
+  have hlogNode : Real.log nodeArg ≤ cLog * Real.log z := by
+    have hbasePos : 0 < 704 * z ^ (D + 11) := by positivity
+    have hlogBase : Real.log (704 * z ^ (D + 11)) =
+        Real.log 704 + (D + 11) * Real.log z := by
+      rw [Real.log_mul (by norm_num) (Real.rpow_pos_of_pos hnPos _).ne',
+        Real.log_rpow hnPos]
+    have hlog704 : Real.log (704 : ℝ) ≤ 704 :=
+      Real.log_le_self (by norm_num)
+    calc
+      Real.log nodeArg ≤ Real.log (704 * z ^ (D + 11)) :=
+        Real.log_le_log hnodeArgPos hnodeArgBound
+      _ = Real.log 704 + (D + 11) * Real.log z := hlogBase
+      _ ≤ cLog * Real.log z := by
+        dsimp [cLog]
+        nlinarith [mul_nonneg (by norm_num : (0 : ℝ) ≤ 704)
+          (sub_nonneg.mpr hlogOne')]
+  have hlogRow : Real.log rowArg ≤ cLog * Real.log z :=
+    (Real.log_le_log hrowArgPos hrowArgLe).trans hlogNode
+  have hlogAnchor : Real.log anchorArg ≤ cLog * Real.log z :=
+    (Real.log_le_log hanchorArgPos hanchorArgLe).trans hlogRow
+  have hrowArgOne : 1 ≤ rowArg := by
+    apply (le_div_iff₀ hδpos).2
+    have hprod : 1 ≤ (r : ℝ) * z := one_le_mul_of_one_le_of_one_le
+      hrankOne' hnReal
+    nlinarith [hδle]
+  have hnodeArgOne : 1 ≤ nodeArg := by
+    apply (le_div_iff₀ hδpos).2
+    have hNatNonzero : n ^ 2 + 1 ≠ 0 := by omega
+    have hNone : (1 : ℝ) ≤ ((n ^ 2 + 1 : ℕ) : ℝ) := by
+      exact_mod_cast (Nat.one_le_iff_ne_zero.mpr hNatNonzero)
+    have hcoeff : 1 ≤ ((n ^ 2 + 1 : ℕ) : ℝ) * (r : ℝ) * 11 := by
+      exact one_le_mul_of_one_le_of_one_le
+        (one_le_mul_of_one_le_of_one_le hNone hrankOne') (by norm_num)
+    nlinarith [hδle]
+  have hanchorArgOne : 1 ≤ anchorArg := by
+    apply (le_div_iff₀ hδpos).2
+    nlinarith [hδle, hrankOne']
+  have hrowLogNonneg : 0 ≤ Real.log rowArg := Real.log_nonneg hrowArgOne
+  have hnodeLogNonneg : 0 ≤ Real.log nodeArg := Real.log_nonneg hnodeArgOne
+  have hanchorLogNonneg : 0 ≤ Real.log anchorArg := Real.log_nonneg hanchorArgOne
+  have hnodeBound :
+      initializationUnitIntervalMeshEnergyNodeThreshold N r
+        initializationInitialCurveEnvelopeMeshOrders.card 11 δ ≤
+        Real.sqrt (cNode * cLog) * Real.sqrt (Real.log z) := by
+    have hcard : initializationInitialCurveEnvelopeMeshOrders.card = 11 := by
+      simp [initializationInitialCurveEnvelopeMeshOrders]
+    have hrad :
+        (2 * (4 : ℝ) ^ 11 / 3) * Real.log nodeArg ≤
+          (cNode * cLog) * Real.log z := by
+      calc
+        _ ≤ (2 * (4 : ℝ) ^ 11 / 3) * (cLog * Real.log z) :=
+          mul_le_mul_of_nonneg_left hlogNode (by positivity)
+        _ = (cNode * cLog) * Real.log z := by dsimp [cNode]; ring
+    unfold initializationUnitIntervalMeshEnergyNodeThreshold
+    rw [hcard]
+    have hargEq :
+        4 * ((N + 1 : ℕ) : ℝ) * (r : ℝ) * ((11 : ℕ) : ℝ) / δ = nodeArg := by
+      simp [nodeArg]
+    rw [hargEq]
+    calc
+      Real.sqrt ((2 * (4 : ℝ) ^ 11 / 3) * Real.log nodeArg) ≤
+          Real.sqrt ((cNode * cLog) * Real.log z) := Real.sqrt_le_sqrt hrad
+      _ = Real.sqrt (cNode * cLog) * Real.sqrt (Real.log z) :=
+        Real.sqrt_mul (by positivity : 0 ≤ cNode * cLog) (Real.log z)
+  have hanchorBound :
+      initializationHiddenZeroTaylorThreshold r δ ≤
+        Real.sqrt (cAnchor * cLog) * Real.sqrt (Real.log z) := by
+    have hrad :
+        (8 / 3 : ℝ) * Real.log anchorArg ≤
+          (cAnchor * cLog) * Real.log z := by
+      calc
+        _ ≤ (8 / 3 : ℝ) * (cLog * Real.log z) :=
+          mul_le_mul_of_nonneg_left hlogAnchor (by norm_num)
+        _ = (cAnchor * cLog) * Real.log z := by dsimp [cAnchor]; ring
+    unfold initializationHiddenZeroTaylorThreshold
+    have hargEq : 4 * (r : ℝ) / δ = anchorArg := by rfl
+    rw [hargEq]
+    calc
+      Real.sqrt ((8 / 3 : ℝ) * Real.log anchorArg) ≤
+          Real.sqrt ((cAnchor * cLog) * Real.log z) := Real.sqrt_le_sqrt hrad
+      _ = Real.sqrt (cAnchor * cLog) * Real.sqrt (Real.log z) :=
+        Real.sqrt_mul (by positivity : 0 ≤ cAnchor * cLog) (Real.log z)
+  have henergyBound :
+      initializationUnitIntervalMeshEnergyRowThreshold n r δ ≤ cRow * Real.log z := by
+    unfold initializationUnitIntervalMeshEnergyRowThreshold
+    calc
+      (2 / 3 : ℝ) * Real.log rowArg ≤
+          (2 / 3 : ℝ) * (cLog * Real.log z) :=
+        mul_le_mul_of_nonneg_left hlogRow (by norm_num)
+      _ = cRow * Real.log z := by dsimp [cRow]; ring
+  have henergyNonneg : 0 ≤ initializationUnitIntervalMeshEnergyRowThreshold n r δ := by
+    change 0 ≤ (2 / 3 : ℝ) * Real.log rowArg
+    exact mul_nonneg (by norm_num) hrowLogNonneg
+  have hscale :
+      Real.sqrt (z * cScale) * (1 / (n ^ 2 : ℝ)) ≤ Real.sqrt cScale := by
+    have hden : 0 < z ^ 2 := pow_pos hnPos _
+    have hsqrt : Real.sqrt (z * cScale) ≤ z ^ 2 * Real.sqrt cScale := by
+      apply Real.sqrt_le_iff.mpr
+      constructor
+      · positivity
+      · calc
+          z * cScale ≤ z ^ 4 * cScale := by
+            exact mul_le_mul_of_nonneg_right
+              (by
+                calc
+                  z = 1 * z := by ring
+                  _ ≤ z ^ 3 * z := by
+                    exact mul_le_mul_of_nonneg_right (one_le_pow₀ hnReal) hnPos.le
+                  _ = z ^ 4 := by ring) (by positivity)
+          _ = (z ^ 2 * Real.sqrt cScale) ^ 2 := by
+            rw [mul_pow, Real.sq_sqrt (by positivity : 0 ≤ cScale)]
+            ring
+    have hratio : Real.sqrt (z * cScale) / z ^ 2 ≤ Real.sqrt cScale :=
+      (div_le_iff₀ hden).2 (by simpa only [mul_comm] using hsqrt)
+    simpa [div_eq_mul_inv, z, Nat.cast_pow] using hratio
+  have hinterp :
+      (Real.sqrt (initializationUnitIntervalMeshEnergyRowThreshold n r δ) *
+        Real.sqrt (z * cScale)) * (1 / (n ^ 2 : ℝ)) ≤
+        Real.sqrt (cRow * cScale) * Real.sqrt (Real.log z) := by
+    have hroot :
+        Real.sqrt (initializationUnitIntervalMeshEnergyRowThreshold n r δ) ≤
+          Real.sqrt (cRow * Real.log z) := Real.sqrt_le_sqrt henergyBound
+    calc
+      (Real.sqrt (initializationUnitIntervalMeshEnergyRowThreshold n r δ) *
+          Real.sqrt (z * cScale)) * (1 / (n ^ 2 : ℝ)) ≤
+        Real.sqrt (cRow * Real.log z) * Real.sqrt cScale := by
+          rw [mul_assoc]
+          exact mul_le_mul hroot hscale (by positivity) (by positivity)
+      _ = Real.sqrt (cRow * cScale) * Real.sqrt (Real.log z) := by
+        calc
+          _ = Real.sqrt ((cRow * Real.log z) * cScale) :=
+            (Real.sqrt_mul
+              (mul_nonneg (by positivity)
+                (le_trans (by norm_num) hlogOne'))
+              cScale).symm
+          _ = Real.sqrt ((cRow * cScale) * Real.log z) := by congr 1; ring
+          _ = _ := Real.sqrt_mul (by positivity : 0 ≤ cRow * cScale) (Real.log z)
+  have hsum :
+      initializationHiddenZeroTaylorThreshold r δ +
+        initializationUnitIntervalMeshEnergyNodeThreshold N r
+          initializationInitialCurveEnvelopeMeshOrders.card 11 δ +
+        (Real.sqrt (initializationUnitIntervalMeshEnergyRowThreshold n r δ) *
+          Real.sqrt (z * cScale)) * (1 / (n ^ 2 : ℝ)) ≤
+        cTotal * Real.sqrt (Real.log z) := by
+    calc
+      _ ≤ (Real.sqrt (cAnchor * cLog) * Real.sqrt (Real.log z) +
+          Real.sqrt (cNode * cLog) * Real.sqrt (Real.log z)) +
+          Real.sqrt (cRow * cScale) * Real.sqrt (Real.log z) :=
+        add_le_add (add_le_add hanchorBound hnodeBound) hinterp
+      _ = cTotal * Real.sqrt (Real.log z) := by dsimp [cTotal]; ring
+  have hlogRoot : 0 ≤ Real.sqrt (Real.log z) := Real.sqrt_nonneg _
+  have hfinal : cTotal * Real.sqrt (Real.log z) ≤
+      (Real.log z) ^ (D / 3 + 3 / 4) := by
+    have hlogPos : 0 < Real.log z := by linarith
+    rw [show D / 3 + 3 / 4 = (1 / 2 : ℝ) + (D / 3 + 1 / 4) by ring,
+      Real.rpow_add hlogPos, ← Real.sqrt_eq_rpow]
+    simpa [mul_comm] using mul_le_mul_of_nonneg_right hlargeTotal hlogRoot
+  have hcard : initializationInitialCurveEnvelopeMeshOrders.card = 11 := by
+    simp [initializationInitialCurveEnvelopeMeshOrders]
+  simpa [r, δ, N, z, cScale, hcard] using hsum.trans hfinal
+
 /-- Every positive derivative through order ten has an all-source bound on
 the finite-mesh good event.  The displayed interpolation term is the exact
 one supplied by the reusable source-mesh theorem. -/
@@ -500,6 +789,145 @@ theorem initializationInitialCurveEnvelopeGoodEvent_normalizedPhysicalEnvelope_l
           linarith [hanchor]
   apply (div_le_iff₀ hroot).2
   simpa [B, mul_comm, mul_left_comm, mul_assoc] using hnorm
+
+/-- Polynomial failure is eventually smaller than the paper's inverse-log
+probability budget. -/
+theorem eventually_initializationInitialCurveEnvelope_polynomialFailure_le_logTolerance
+    {D : ℝ} (hD : 0 < D) :
+    ∀ᶠ n : ℕ in atTop,
+      (n : ℝ) ^ (-(D + 8)) ≤ logarithmicTailTolerance n D := by
+  filter_upwards [eventually_gt_atTop 1] with n hn
+  have hnReal : 1 ≤ (n : ℝ) := by exact_mod_cast (Nat.one_le_of_lt hn)
+  have hnPos : 0 < (n : ℝ) := by linarith
+  have hlogPos : 0 < Real.log (n : ℝ) := Real.log_pos (by exact_mod_cast hn)
+  have hlogLe : Real.log (n : ℝ) ≤ (n : ℝ) := Real.log_le_self hnPos.le
+  have hpowerD : (Real.log (n : ℝ)) ^ D ≤ (n : ℝ) ^ D :=
+    Real.rpow_le_rpow hlogPos.le hlogLe hD.le
+  have hpowerDPos : 0 < (Real.log (n : ℝ)) ^ D :=
+    Real.rpow_pos_of_pos hlogPos D
+  have hinv : 1 / (n : ℝ) ^ D ≤ 1 / (Real.log (n : ℝ)) ^ D :=
+    one_div_le_one_div_of_le hpowerDPos hpowerD
+  have hnegative : (n : ℝ) ^ (-D) ≤ (Real.log (n : ℝ)) ^ (-D) := by
+    rw [Real.rpow_neg hnPos.le, Real.rpow_neg hlogPos.le]
+    simpa only [one_div] using hinv
+  have hwidth : (n : ℝ) ^ (-(D + 8)) ≤ (n : ℝ) ^ (-D) :=
+    Real.rpow_le_rpow_of_exponent_le hnReal (by linarith)
+  unfold logarithmicTailTolerance
+  exact hwidth.trans hnegative
+
+/-- Paper-facing initial envelope: the scheduled event has the polynomial
+failure bound and controls every normalized hidden derivative through order
+ten by `(log n)^(D/3 + 3/4)`. -/
+theorem eventually_initializationInitialCurveEnvelopeGoodEvent_logPower
+    {R D : ℝ} (hR : 0 < R) (hD : 0 < D) :
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let δ := initializationInitialCurveEnvelopeFailureAllocation n D
+      1 - logarithmicTailTolerance n D ≤
+          (initializationProbabilitySpace n r :
+            Measure (InitializationCoordinate n r → ℝ)).real
+            (initializationInitialCurveEnvelopeGoodEvent n r (n ^ 2)
+              (initializationUnitIntervalMeshEnergyNodeThreshold (n ^ 2) r
+                initializationInitialCurveEnvelopeMeshOrders.card 11 δ)
+              (initializationUnitIntervalMeshEnergyRowThreshold n r δ)
+              (initializationHiddenZeroTaylorThreshold r δ)) ∧
+        ∀ z ∈ initializationInitialCurveEnvelopeGoodEvent n r (n ^ 2)
+            (initializationUnitIntervalMeshEnergyNodeThreshold (n ^ 2) r
+              initializationInitialCurveEnvelopeMeshOrders.card 11 δ)
+            (initializationUnitIntervalMeshEnergyRowThreshold n r δ)
+            (initializationHiddenZeroTaylorThreshold r δ),
+          ∀ x ∈ Icc (-1 : ℝ) 1, ∀ m : ℕ, m ≤ 10 →
+            ‖WithLp.toLp 2 (fun i : Fin r => iteratedDerivWithin m
+              (hiddenCoordinate (decodeInitialization z).1 (decodeInitialization z).2 i)
+              (Icc (-1 : ℝ) 1) x)‖ / Real.sqrt (r : ℝ) ≤
+              (Real.log (n : ℝ)) ^ (D / 3 + 3 / 4) := by
+  have hprob :=
+    eventually_initializationInitialCurveEnvelopeGoodEvent_measureReal_lower_polynomialSchedule
+      hR hD
+  have hfit := eventually_initializationInitialCurveEnvelope_calibratedBound_le_log_power
+    hR hD
+  have hrankOne : ∀ᶠ n : ℕ in atTop, 1 ≤ logarithmicHiddenRank R n :=
+    (tendsto_logarithmicHiddenRank_atTop hR).eventually (eventually_ge_atTop 1)
+  have hbudget :=
+    eventually_initializationInitialCurveEnvelope_polynomialFailure_le_logTolerance hD
+  filter_upwards [hprob, hfit, hrankOne, eventually_gt_atTop 1, hbudget]
+    with n hprob hfit hrankOne hn hbudget
+  let r := logarithmicHiddenRank R n
+  let δ := initializationInitialCurveEnvelopeFailureAllocation n D
+  let N := n ^ 2
+  have hrank : 1 ≤ r := by simpa only [r] using hrankOne
+  have hr : r ≠ 0 := by omega
+  have hnReal : 1 ≤ (n : ℝ) := by exact_mod_cast (Nat.one_le_of_lt hn)
+  have hN : 0 < N := by dsimp [N]; positivity
+  have hδpos : 0 < δ := by
+    dsimp [δ, initializationInitialCurveEnvelopeFailureAllocation]
+    positivity
+  have hδle : δ ≤ 1 / 2 := by
+    have hpow : (n : ℝ) ^ (-(D + 8)) ≤ 1 :=
+      Real.rpow_le_one_of_one_le_of_nonpos hnReal (by linarith)
+    dsimp [δ, initializationInitialCurveEnvelopeFailureAllocation]
+    nlinarith
+  have hprod : 1 ≤ (r : ℝ) * (n : ℝ) := by
+    exact one_le_mul_of_one_le_of_one_le (by exact_mod_cast hrank) hnReal
+  have hrowArgOne :
+      1 ≤ 4 * (r : ℝ) * (n : ℝ) / δ := by
+    apply (le_div_iff₀ hδpos).2
+    nlinarith [hδle, hprod]
+  have henergyNonneg :
+      0 ≤ initializationUnitIntervalMeshEnergyRowThreshold n r δ := by
+    change 0 ≤ (2 / 3 : ℝ) * Real.log (4 * (r : ℝ) * (n : ℝ) / δ)
+    exact mul_nonneg (by norm_num) (Real.log_nonneg hrowArgOne)
+  have hanchorNonneg : 0 ≤ initializationHiddenZeroTaylorThreshold r δ :=
+    Real.sqrt_nonneg _
+  have hnodeNonneg :
+      0 ≤ initializationUnitIntervalMeshEnergyNodeThreshold N r
+        initializationInitialCurveEnvelopeMeshOrders.card 11 δ := Real.sqrt_nonneg _
+  have hprob' :
+      1 - logarithmicTailTolerance n D ≤
+        (initializationProbabilitySpace n r :
+          Measure (InitializationCoordinate n r → ℝ)).real
+          (initializationInitialCurveEnvelopeGoodEvent n r N
+            (initializationUnitIntervalMeshEnergyNodeThreshold N r
+              initializationInitialCurveEnvelopeMeshOrders.card 11 δ)
+            (initializationUnitIntervalMeshEnergyRowThreshold n r δ)
+            (initializationHiddenZeroTaylorThreshold r δ)) := by
+    have hprobPoly :
+        1 - (n : ℝ) ^ (-(D + 8)) ≤
+          (initializationProbabilitySpace n r :
+            Measure (InitializationCoordinate n r → ℝ)).real
+            (initializationInitialCurveEnvelopeGoodEvent n r N
+              (initializationUnitIntervalMeshEnergyNodeThreshold N r
+                initializationInitialCurveEnvelopeMeshOrders.card 11 δ)
+              (initializationUnitIntervalMeshEnergyRowThreshold n r δ)
+              (initializationHiddenZeroTaylorThreshold r δ)) := by
+      simpa only [r, δ] using hprob
+    have hbudget' : (n : ℝ) ^ (-(D + 8)) ≤ logarithmicTailTolerance n D := by
+      simpa only [r, δ] using hbudget
+    linarith
+  constructor
+  · simpa only [N] using hprob'
+  · intro z hz x hx m hm
+    have hfit' :
+        initializationHiddenZeroTaylorThreshold r δ +
+          initializationUnitIntervalMeshEnergyNodeThreshold N r
+            initializationInitialCurveEnvelopeMeshOrders.card 11 δ +
+          (Real.sqrt (initializationUnitIntervalMeshEnergyRowThreshold n r δ) *
+            Real.sqrt ((n : ℝ) * (4 : ℝ) ^ 11)) * (1 / (n ^ 2 : ℝ)) ≤
+          (Real.log (n : ℝ)) ^ (D / 3 + 3 / 4) := by
+      simpa only [r, δ, N, Nat.cast_pow] using hfit
+    have henv := initializationInitialCurveEnvelopeGoodEvent_normalizedPhysicalEnvelope_le
+      hN hr henergyNonneg hanchorNonneg hnodeNonneg hz hx m hm
+    have henv' :
+        ‖WithLp.toLp 2 (fun i : Fin r => iteratedDerivWithin m
+          (hiddenCoordinate (decodeInitialization z).1 (decodeInitialization z).2 i)
+          (Icc (-1 : ℝ) 1) x)‖ / Real.sqrt (r : ℝ) ≤
+          initializationHiddenZeroTaylorThreshold r δ +
+            initializationUnitIntervalMeshEnergyNodeThreshold N r
+              initializationInitialCurveEnvelopeMeshOrders.card 11 δ +
+            (Real.sqrt (initializationUnitIntervalMeshEnergyRowThreshold n r δ) *
+              Real.sqrt ((n : ℝ) * (4 : ℝ) ^ 11)) * (1 / (n ^ 2 : ℝ)) := by
+      simpa only [N, Nat.cast_pow] using henv
+    simpa only [r] using henv'.trans hfit'
 
 end
 
