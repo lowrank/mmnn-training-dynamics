@@ -2,6 +2,7 @@ import MMNNTrain.InitializationDeterministicAnalyticCurveGridBridge
 import MMNNTrain.Paper.DeterministicTubeRenewalHilbertGrid
 import MMNNTrain.ManuscriptExponentSchedule
 import MMNNTrain.LogarithmicHiddenRank
+import MMNNTrain.Paper.RegularityBall
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
 /-!
@@ -414,6 +415,67 @@ theorem normalizedEuclideanChord_ge_of_centerMargin_tube
     linarith
   rw [← hnormEq (new x) (old y)]
   exact hnew
+
+/-- A trainable-parameter ball of radius `rho` induces a normalized hidden
+curve tube of radius `sqrt (2 (n + 1)) * rho / sqrt r`.  Consequently, a
+center margin `Lambda / (2 s^2)` survives on the entire parameter ball when
+that tube radius is at most `Lambda / (3 s^2)`.  This is the direct bridge
+from stopped-parameter containment to the shell's old--new separation. -/
+theorem normalizedEuclideanChord_ge_of_trainableBall_and_centerMargin
+    {n r : ℕ} (hr : r ≠ 0) (fixed : FixedParameters n r)
+    (center : TrainableParameters n r) (old : ℝ → EuclideanSpace ℝ (Fin r))
+    (rho Lambda s : ℝ) (hrho : 0 ≤ rho) (hs : 0 < s)
+    (hfit : Real.sqrt (2 * ((n : ℝ) + 1)) * rho / Real.sqrt (r : ℝ) ≤
+      Lambda / (3 * s ^ 2))
+    (hcenter : ∀ x ∈ Icc (-1 : ℝ) 1, ∀ y ∈ Icc (-1 : ℝ) 1,
+      Lambda / (2 * s ^ 2) ≤
+        ‖(WithLp.toLp 2 (hiddenCurve fixed center x) : EuclideanSpace ℝ (Fin r)) - old y‖ /
+          Real.sqrt (r : ℝ)) :
+    ∀ parameters' : TrainableParameters n r,
+      trainableEuclideanDistance center parameters' ≤ rho →
+      ∀ x ∈ Icc (-1 : ℝ) 1, ∀ y ∈ Icc (-1 : ℝ) 1,
+        Lambda / (6 * s ^ 2) ≤
+          ‖(WithLp.toLp 2 (hiddenCurve fixed parameters' x) :
+              EuclideanSpace ℝ (Fin r)) - old y‖ / Real.sqrt (r : ℝ) := by
+  let centerCurve : ℝ → EuclideanSpace ℝ (Fin r) :=
+    fun x ↦ WithLp.toLp 2 (hiddenCurve fixed center x)
+  have hrroot : 0 < Real.sqrt (r : ℝ) :=
+    Real.sqrt_pos.2 (by exact_mod_cast Nat.pos_of_ne_zero hr)
+  intro parameters' hball' x hx y hy
+  let newCurve : ℝ → EuclideanSpace ℝ (Fin r) :=
+    fun u ↦ WithLp.toLp 2 (hiddenCurve fixed parameters' u)
+  have htube : ∀ u ∈ Icc (-1 : ℝ) 1,
+      ‖newCurve u - centerCurve u‖ / Real.sqrt (r : ℝ) ≤ Lambda / (3 * s ^ 2) := by
+    intro u hu
+    have hmovementSq :=
+      hiddenCurve_trainableBall_increment_sq_le fixed center parameters' rho u hrho hball'
+    have hmovementNorm :
+        ‖newCurve u - centerCurve u‖ =
+          Real.sqrt (∑ i, (hiddenCurve fixed parameters' u i -
+            hiddenCurve fixed center u i) ^ 2) := by
+      rw [EuclideanSpace.norm_eq]
+      simp [newCurve, centerCurve, Real.norm_eq_abs, sq_abs]
+    have hmovementRoot :
+        Real.sqrt (∑ i, (hiddenCurve fixed parameters' u i -
+          hiddenCurve fixed center u i) ^ 2) ≤
+            Real.sqrt (2 * ((n : ℝ) + 1)) * rho := by
+      calc
+        _ ≤ Real.sqrt (2 * ((n : ℝ) + 1) * rho ^ 2) := Real.sqrt_le_sqrt hmovementSq
+        _ = _ := by
+          rw [Real.sqrt_mul (by positivity : 0 ≤ 2 * ((n : ℝ) + 1)),
+            Real.sqrt_sq_eq_abs, abs_of_nonneg hrho]
+    calc
+      _ = Real.sqrt (∑ i, (hiddenCurve fixed parameters' u i -
+          hiddenCurve fixed center u i) ^ 2) / Real.sqrt (r : ℝ) := by
+        rw [hmovementNorm]
+      _ ≤ Real.sqrt (2 * ((n : ℝ) + 1)) * rho / Real.sqrt (r : ℝ) :=
+        div_le_div_of_nonneg_right hmovementRoot hrroot.le
+      _ ≤ Lambda / (3 * s ^ 2) := hfit
+  have hseparated := normalizedEuclideanChord_ge_of_centerMargin_tube
+    hr Lambda s hs centerCurve newCurve old
+      (by simpa only [centerCurve] using hcenter) htube
+  rw [EuclideanSpace.norm_eq]
+  simpa [newCurve, Real.norm_eq_abs, sq_abs] using hseparated x hx y hy
 
 /-- The upper chord condition in the deterministic tube follows directly
 from its pointwise curve envelopes.  This leaves only the tube's cross
