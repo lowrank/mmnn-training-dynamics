@@ -665,6 +665,69 @@ def deterministicTubeRenewalThreeBlockPopulationValue {r : ℕ}
     (postKickMixedCurvePopulationWeightedCosSinVector r a b)
     (postKickMixedCurvePopulationWeightedCosSinVector r b a)
 
+/-- The three Gaussian population blocks together inherit the manuscript's
+`n⁻²¹` old--new renewal envelope from the exact scalar and vector formulas. -/
+theorem norm_deterministicTubeRenewalThreeBlockPopulationValue_le_renewal_envelope
+    {n r : ℕ} (hn : 1 ≤ n) (a b : Fin r → ℝ)
+    (hprefactor : (outerWeightVariance r : ℝ) *
+      Real.sqrt (∑ i, (a i - b i) ^ 2) / 2 ≤ (n : ℝ) ^ 2)
+    (hmargin : 5000 * Real.log n ≤
+      216 * ((outerWeightVariance r : ℝ) * ∑ i, (a i - b i) ^ 2 / 2)) :
+    ‖deterministicTubeRenewalThreeBlockPopulationValue a b‖ ≤
+      3 * Real.exp (-21 * Real.log n) := by
+  let raw : ℝ := (outerWeightVariance r : ℝ) * ∑ i, (a i - b i) ^ 2 / 2
+  have hnreal : (1 : ℝ) ≤ n := by exact_mod_cast hn
+  have hnpos : 0 < (n : ℝ) := lt_of_lt_of_le zero_lt_one hnreal
+  have hprefactorScalar : (1 / 2 : ℝ) ≤ (n : ℝ) ^ 2 := by
+    nlinarith [sq_nonneg ((n : ℝ) - 1)]
+  have htail := renewal_population_exponential_prefactor_le hn
+    (prefactor := (1 / 2 : ℝ)) (exponent := 216 * raw) hprefactorScalar
+    (by simpa [raw] using hmargin)
+  have hscalar : |Real.exp (-raw) / 2| ≤ Real.exp (-21 * Real.log n) := by
+    have hexp : -(216 * raw) / 216 = -raw := by ring
+    rw [hexp] at htail
+    rw [abs_of_nonneg (by positivity)]
+    calc
+      Real.exp (-raw) / 2 = (1 / 2 : ℝ) * Real.exp (-raw) := by ring
+      _ ≤ Real.exp (-21 * Real.log n) := by simpa using htail
+  have hsquares : ∑ i, (b i - a i) ^ 2 = ∑ i, (a i - b i) ^ 2 := by
+    apply Finset.sum_congr rfl
+    intro i _
+    ring
+  have hsquaresHalf : ∑ i, (a i - b i) ^ 2 / 2 =
+      ∑ i, (b i - a i) ^ 2 / 2 := by
+    apply Finset.sum_congr rfl
+    intro i _
+    ring
+  have hmargin' : 5000 * Real.log n ≤
+      216 * ((outerWeightVariance r : ℝ) * ∑ i, (b i - a i) ^ 2 / 2) := by
+    calc
+      5000 * Real.log n ≤
+          216 * ((outerWeightVariance r : ℝ) * ∑ i, (a i - b i) ^ 2 / 2) := hmargin
+      _ = 216 * ((outerWeightVariance r : ℝ) * ∑ i, (b i - a i) ^ 2 / 2) := by
+        congr 2
+  have hprefactor' : (outerWeightVariance r : ℝ) *
+      Real.sqrt (∑ i, (b i - a i) ^ 2) / 2 ≤ (n : ℝ) ^ 2 := by
+    simpa only [hsquares] using hprefactor
+  have hleft := norm_postKickMixedCurvePopulationWeightedCosSinVector_le_renewal_envelope
+    hn a b hprefactor hmargin
+  have hright := norm_postKickMixedCurvePopulationWeightedCosSinVector_le_renewal_envelope
+    hn b a hprefactor' hmargin'
+  unfold deterministicTubeRenewalThreeBlockPopulationValue
+  calc
+    _ ≤ |Real.exp (-raw) / 2| +
+        ‖(WithLp.toLp 2
+          (postKickMixedCurvePopulationWeightedCosSinVector r a b) :
+            EuclideanSpace ℝ (Fin r))‖ +
+        ‖(WithLp.toLp 2
+          (postKickMixedCurvePopulationWeightedCosSinVector r b a) :
+            EuclideanSpace ℝ (Fin r))‖ :=
+      norm_deterministicTubeRenewalDirectSumValue_le_abs_add _ _ _
+    _ ≤ Real.exp (-21 * Real.log n) +
+        Real.exp (-21 * Real.log n) + Real.exp (-21 * Real.log n) := by
+      gcongr
+    _ = 3 * Real.exp (-21 * Real.log n) := by ring
+
 /-- The continuous source-square field of exact old--new population rows. -/
 def deterministicTubeRenewalThreeBlockPopulationSourceMap {r : ℕ}
     (Theta Psi : ℝ → Fin r → ℝ) (hTheta : Continuous Theta) (hPsi : Continuous Psi) :
@@ -1571,6 +1634,90 @@ noncomputable def deterministicTubeRenewalThreeBlockRowL2PairMean
     (initializationOuterFeatureRowPair n r k z) hTheta hPsi
     ∂(initializationProbabilitySpace n r :
       Measure (InitializationCoordinate n r → ℝ))
+
+private theorem opNorm_deterministicTubeRenewalSourceSquareToL2CLM_le_one
+    {r : ℕ} :
+    ‖deterministicTubeRenewalSourceSquareToL2CLM (r := r)‖ ≤ 1 := by
+  let μ := normalizedIntervalMeasure.prod normalizedIntervalMeasure
+  let fiber := deterministicTubeRenewalFiber r
+  have : IsProbabilityMeasure μ := by infer_instance
+  let iso := ContinuousMap.linearIsometryBoundedOfCompact
+    deterministicTubeRenewalSourceSquare fiber ℝ
+  have hmeasure : measureUnivNNReal μ = 1 := by
+    simp [measureUnivNNReal]
+  have hLp :
+      ‖(BoundedContinuousFunction.toLp 2 μ ℝ :
+        (ℝ × ℝ →ᵇ fiber) →L[ℝ] Lp fiber 2 μ)‖ ≤ 1 := by
+    simpa [μ, hmeasure] using
+      (BoundedContinuousFunction.toLp_norm_le
+        (p := (2 : ℝ≥0∞)) (μ := μ) (𝕜 := ℝ))
+  have hclamp :
+      ‖BoundedContinuousFunction.compContinuousCLM fiber ℝ
+        deterministicTubeRenewalSourceSquareClamp‖ ≤ 1 :=
+    BoundedContinuousFunction.norm_compContinuousCLM_le_one _
+  have hiso : ‖iso.toContinuousLinearEquiv.toContinuousLinearMap‖ ≤ 1 := by
+    exact iso.toLinearIsometry.norm_toContinuousLinearMap_le
+  have hext : ‖deterministicTubeRenewalSourceSquareExtensionCLM (r := r)‖ ≤ 1 := by
+    dsimp only [deterministicTubeRenewalSourceSquareExtensionCLM]
+    calc
+      _ ≤ ‖BoundedContinuousFunction.compContinuousCLM fiber ℝ
+          deterministicTubeRenewalSourceSquareClamp‖ *
+          ‖iso.toContinuousLinearEquiv.toContinuousLinearMap‖ :=
+        ContinuousLinearMap.opNorm_comp_le _ _
+      _ ≤ 1 := by
+        exact (mul_le_mul hclamp hiso (norm_nonneg _) (by norm_num)).trans_eq (by ring)
+  rw [deterministicTubeRenewalSourceSquareToL2CLM]
+  calc
+    _ ≤ ‖(BoundedContinuousFunction.toLp 2 μ ℝ :
+        (ℝ × ℝ →ᵇ fiber) →L[ℝ] Lp fiber 2 μ)‖ *
+        ‖deterministicTubeRenewalSourceSquareExtensionCLM (r := r)‖ :=
+      ContinuousLinearMap.opNorm_comp_le _ _
+    _ ≤ 1 := by
+      exact (mul_le_mul hLp hext
+        (norm_nonneg (deterministicTubeRenewalSourceSquareExtensionCLM (r := r)))
+        (by norm_num : 0 ≤ (1 : ℝ))).trans_eq (by ring)
+
+/-- Under the renewal separation margin, the exact initialized row mean is
+the three-block Gaussian population field and has Hilbert norm at most
+`3 * n⁻²¹`. -/
+theorem norm_deterministicTubeRenewalThreeBlockRowL2PairMean_le_renewal_envelope
+    {n r : ℕ} (hn : 1 ≤ n) (hr : r ≠ 0) (k : Fin n)
+    (Theta Psi : ℝ → Fin r → ℝ)
+    (hTheta : Continuous Theta) (hPsi : Continuous Psi)
+    (hsep : ∀ xy : deterministicTubeRenewalSourceSquare,
+      0 < ∑ i, (Theta xy.1.1 i - Psi xy.2.1 i) ^ 2)
+    (hprefactor : ∀ xy : deterministicTubeRenewalSourceSquare,
+      (outerWeightVariance r : ℝ) *
+        Real.sqrt (∑ i, (Theta xy.1.1 i - Psi xy.2.1 i) ^ 2) / 2 ≤ (n : ℝ) ^ 2)
+    (hmargin : ∀ xy : deterministicTubeRenewalSourceSquare,
+      5000 * Real.log n ≤
+        216 * ((outerWeightVariance r : ℝ) *
+          ∑ i, (Theta xy.1.1 i - Psi xy.2.1 i) ^ 2 / 2)) :
+    ‖deterministicTubeRenewalThreeBlockRowL2PairMean
+        k Theta Psi hTheta hPsi‖ ≤ 3 * Real.exp (-21 * Real.log n) := by
+  let population := deterministicTubeRenewalThreeBlockPopulationSourceMap
+    Theta Psi hTheta hPsi
+  have hpopulation : ‖population‖ ≤ 3 * Real.exp (-21 * Real.log n) := by
+    apply (ContinuousMap.norm_le population (by positivity)).2
+    intro xy
+    exact norm_deterministicTubeRenewalThreeBlockPopulationValue_le_renewal_envelope
+      hn (Theta xy.1.1) (Psi xy.2.1) (hprefactor xy) (hmargin xy)
+  have hmean :
+      deterministicTubeRenewalThreeBlockRowL2PairMean
+          k Theta Psi hTheta hPsi =
+        deterministicTubeRenewalSourceSquareToL2CLM population := by
+    simpa [population, deterministicTubeRenewalThreeBlockRowL2PairMean] using
+      integral_initializationOuterFeatureRowPair_deterministicTubeRenewalThreeBlockRowL2_eq_population
+        hr k Theta Psi hTheta hPsi hsep
+  rw [hmean]
+  calc
+    ‖deterministicTubeRenewalSourceSquareToL2CLM population‖ ≤
+        ‖deterministicTubeRenewalSourceSquareToL2CLM‖ * ‖population‖ :=
+      ContinuousLinearMap.le_opNorm _ _
+    _ ≤ 1 * (3 * Real.exp (-21 * Real.log n)) :=
+      mul_le_mul (opNorm_deterministicTubeRenewalSourceSquareToL2CLM_le_one)
+        hpopulation (norm_nonneg _) (by positivity)
+    _ = 3 * Real.exp (-21 * Real.log n) := by ring
 
 /-- Center a deterministic phase/weight row by its actual initialized-law
 mean, so the concentration input applies even to net centers with zero chord. -/

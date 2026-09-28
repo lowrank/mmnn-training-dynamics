@@ -1,5 +1,6 @@
 import MMNNTrain.InitializationPostKickAnalyticCurveNetGoodEvent
 import MMNNTrain.InitializationPostKickMixedAnalyticCurveNetSchedule
+import MMNNTrain.InitializationPostKickPointScoreSeparation
 import MMNNTrain.InitializationOuterFeatureMatrixConditionalLaw
 import MMNNTrain.Paper.DeterministicTubeRenewalHilbertRow
 
@@ -612,6 +613,362 @@ theorem norm_sum_initializationPostFirstKickThreeBlockRowL2PairMeanCentered_le_o
   exact norm_sum_initializationPostFirstKickThreeBlockRowL2PairMeanCentered_le_of_grid_good
     target hr B A W H expansion step x hB hA hW hH z hgood.1 hgood.2.1 hstep
     hnewReach holdReach hgood.2.2
+
+/-- On the joint event and under the manuscript chord margin, the uncentered
+three-block empirical row is controlled by concentration, interpolation, and
+the exact `n⁻²¹` population bias. -/
+theorem norm_sum_initializationPostFirstKickThreeBlockRowL2_le_of_hilbertRenewalGoodEvent
+    (target : RealTrigPolynomial) {n r d Lgrid : ℕ} (hn : 1 ≤ n) (hr : r ≠ 0)
+    (B A W H expansion step x : ℝ)
+    (hB : 0 ≤ B) (hA : 0 ≤ A) (hW : 0 ≤ W) (hH : 0 ≤ H)
+    (hstep : 0 < step)
+    (hnewReach :
+      2 * initializationPostFirstKickAnalyticTaylorCoefficientRadius
+        n r B A W H target expansion ≤ step * Lgrid)
+    (holdReach :
+      2 * initializationInitialAnalyticTaylorCoefficientRadius n r H ≤ step * Lgrid)
+    {z : InitializationCoordinate n r → ℝ}
+    (hgood : z ∈ initializationPostKickHilbertRenewalGoodEvent
+      n r d Lgrid B A W H
+      (initializationPostFirstKickAnalyticTaylorCoefficientRadius
+        n r B A W H target expansion)
+      (initializationInitialAnalyticTaylorCoefficientRadius n r H) step x)
+    (hsep : ∀ xy : deterministicTubeRenewalSourceSquare,
+      0 < ∑ i,
+        ((initializationPostFirstKickHiddenCurveContinuousMap target expansion z)
+            xy.1.1 i -
+          (initializationInitialHiddenCurveContinuousMap z) xy.2.1 i) ^ 2)
+    (hprefactor : ∀ xy : deterministicTubeRenewalSourceSquare,
+      (outerWeightVariance r : ℝ) * Real.sqrt (∑ i,
+        ((initializationPostFirstKickHiddenCurveContinuousMap target expansion z)
+            xy.1.1 i -
+          (initializationInitialHiddenCurveContinuousMap z) xy.2.1 i) ^ 2) / 2 ≤
+        (n : ℝ) ^ 2)
+    (hmargin : ∀ xy : deterministicTubeRenewalSourceSquare,
+      5000 * Real.log n ≤ 216 * ((outerWeightVariance r : ℝ) *
+        ∑ i,
+          ((initializationPostFirstKickHiddenCurveContinuousMap target expansion z)
+              xy.1.1 i -
+            (initializationInitialHiddenCurveContinuousMap z) xy.2.1 i) ^ 2 / 2)) :
+    ‖∑ k, deterministicTubeRenewalThreeBlockRowL2
+        (initializationPostFirstKickHiddenCurveContinuousMap target expansion z)
+        (initializationInitialHiddenCurveContinuousMap z)
+        (initializationOuterFeatureMatrix n r z k)
+        (initializationPostFirstKickHiddenCurveContinuousMap target expansion z).continuous_toFun
+        (initializationInitialHiddenCurveContinuousMap z).continuous_toFun‖ ≤
+      hilbertBernsteinRadius
+          ((n : ℝ) * (128 * (2 * Real.exp (7 / 4)))) 8 x +
+        32 * (n : ℝ) * (r : ℝ) *
+          postKickMixedAnalyticCurveCommonApproximationError
+            target n r d B A W H step expansion +
+        3 * (n : ℝ) * Real.exp (-21 * Real.log n) := by
+  let Theta := initializationPostFirstKickHiddenCurveContinuousMap target expansion z
+  let Psi := initializationInitialHiddenCurveContinuousMap z
+  have hTheta : Continuous Theta := by
+    dsimp [Theta]
+    exact (initializationPostFirstKickHiddenCurveContinuousMap target expansion z).continuous_toFun
+  have hPsi : Continuous Psi := by
+    dsimp [Psi]
+    exact (initializationInitialHiddenCurveContinuousMap z).continuous_toFun
+  let row : Fin n → deterministicTubeRenewalHilbertSchmidtSpace r := fun k ↦
+    deterministicTubeRenewalThreeBlockRowL2 Theta Psi
+      (initializationOuterFeatureMatrix n r z k) hTheta hPsi
+  let mean : Fin n → deterministicTubeRenewalHilbertSchmidtSpace r := fun k ↦
+    deterministicTubeRenewalThreeBlockRowL2PairMean k Theta Psi hTheta hPsi
+  let centered : Fin n → deterministicTubeRenewalHilbertSchmidtSpace r := fun k ↦
+    deterministicTubeRenewalThreeBlockRowL2PairMeanCentered k Theta Psi hTheta hPsi
+      (initializationOuterFeatureMatrix n r z k)
+  have hcentered :=
+    norm_sum_initializationPostFirstKickThreeBlockRowL2PairMeanCentered_le_of_hilbertRenewalGoodEvent
+      target hr B A W H expansion step x hB hA hW hH hstep hnewReach holdReach hgood
+  have hmeanEach (k : Fin n) :
+      ‖mean k‖ ≤ 3 * Real.exp (-21 * Real.log n) := by
+    exact norm_deterministicTubeRenewalThreeBlockRowL2PairMean_le_renewal_envelope
+      (n := n) (r := r) hn hr k Theta Psi hTheta hPsi
+      (by simpa [Theta, Psi] using hsep)
+      (by simpa [Theta, Psi] using hprefactor)
+      (by simpa [Theta, Psi] using hmargin)
+  have hsumMean :
+      ‖∑ k, mean k‖ ≤ (n : ℝ) * (3 * Real.exp (-21 * Real.log n)) := by
+    calc
+      ‖∑ k, mean k‖ ≤ ∑ k, ‖mean k‖ := norm_sum_le _ _
+      _ ≤ ∑ _k : Fin n, 3 * Real.exp (-21 * Real.log n) := by
+        apply Finset.sum_le_sum
+        intro k _
+        exact hmeanEach k
+      _ = (n : ℝ) * (3 * Real.exp (-21 * Real.log n)) := by simp
+  have hdecomp : ∑ k, row k = ∑ k, centered k + ∑ k, mean k := by
+    simp only [row, centered, mean,
+      deterministicTubeRenewalThreeBlockRowL2PairMeanCentered]
+    rw [Finset.sum_sub_distrib]
+    abel
+  have hcentered' :
+      ‖∑ k, centered k‖ ≤
+        hilbertBernsteinRadius
+            ((n : ℝ) * (128 * (2 * Real.exp (7 / 4)))) 8 x +
+          32 * (n : ℝ) * (r : ℝ) *
+            postKickMixedAnalyticCurveCommonApproximationError
+              target n r d B A W H step expansion := by
+    simpa [centered, Theta, Psi, hTheta, hPsi] using hcentered
+  calc
+    ‖∑ k, row k‖ = ‖∑ k, centered k + ∑ k, mean k‖ := by rw [hdecomp]
+    _ ≤ ‖∑ k, centered k‖ + ‖∑ k, mean k‖ := norm_add_le _ _
+    _ ≤ _ := by
+      calc
+        ‖∑ k, centered k‖ + ‖∑ k, mean k‖ ≤
+            (hilbertBernsteinRadius
+                ((n : ℝ) * (128 * (2 * Real.exp (7 / 4)))) 8 x +
+              32 * (n : ℝ) * (r : ℝ) *
+                postKickMixedAnalyticCurveCommonApproximationError
+                  target n r d B A W H step expansion) +
+              (n : ℝ) * (3 * Real.exp (-21 * Real.log n)) :=
+          add_le_add hcentered' hsumMean
+        _ = hilbertBernsteinRadius
+              ((n : ℝ) * (128 * (2 * Real.exp (7 / 4)))) 8 x +
+            32 * (n : ℝ) * (r : ℝ) *
+              postKickMixedAnalyticCurveCommonApproximationError
+                target n r d B A W H step expansion +
+            3 * (n : ℝ) * Real.exp (-21 * Real.log n) := by ring
+
+private theorem deterministicTubeRenewal_chord_bounds_to_populationMargins
+    {n r : ℕ} (hr : r ≠ 0) (a b : Fin r → ℝ) {c U : ℝ}
+    (hc : 0 < c)
+    (hlower : c ≤ Real.sqrt (∑ i, (a i - b i) ^ 2) / Real.sqrt (r : ℝ))
+    (hupper : Real.sqrt (∑ i, (a i - b i) ^ 2) / Real.sqrt (r : ℝ) ≤ U)
+    (hprefactor : U / (6 * Real.sqrt (r : ℝ)) ≤ (n : ℝ) ^ 2)
+    (hmargin : 5000 * Real.log n ≤ 36 * c ^ 2) :
+    0 < ∑ i, (a i - b i) ^ 2 ∧
+      (outerWeightVariance r : ℝ) *
+          Real.sqrt (∑ i, (a i - b i) ^ 2) / 2 ≤ (n : ℝ) ^ 2 ∧
+        5000 * Real.log n ≤ 216 * ((outerWeightVariance r : ℝ) *
+          ∑ i, (a i - b i) ^ 2 / 2) := by
+  let q : ℝ := ∑ i, (a i - b i) ^ 2
+  have hrpos : 0 < (r : ℝ) := Nat.cast_pos.mpr (Nat.pos_of_ne_zero hr)
+  have hrootRpos : 0 < Real.sqrt (r : ℝ) := Real.sqrt_pos.2 hrpos
+  have hrootRsq : Real.sqrt (r : ℝ) * Real.sqrt (r : ℝ) = (r : ℝ) := by
+    nlinarith [Real.sq_sqrt hrpos.le]
+  have hqnonneg : 0 ≤ q := by
+    dsimp [q]
+    exact Finset.sum_nonneg fun i _ ↦ sq_nonneg (a i - b i)
+  have hrootLower : c * Real.sqrt (r : ℝ) ≤ Real.sqrt q := by
+    exact (le_div_iff₀ hrootRpos).mp (by simpa [q] using hlower)
+  have hrootPos : 0 < Real.sqrt q :=
+    (mul_pos hc hrootRpos).trans_le hrootLower
+  have hqpos : 0 < q := Real.sqrt_pos.mp hrootPos
+  have hrootSqLower : (c * Real.sqrt (r : ℝ)) ^ 2 ≤ (Real.sqrt q) ^ 2 :=
+    (sq_le_sq₀ (mul_nonneg hc.le (Real.sqrt_nonneg _)) (Real.sqrt_nonneg _)).2
+      hrootLower
+  have hratioLower : c ^ 2 ≤ q / (r : ℝ) := by
+    have hmul : c ^ 2 * (r : ℝ) ≤ q := by
+      rw [Real.sq_sqrt hqnonneg] at hrootSqLower
+      nlinarith [hrootRsq, hrootSqLower]
+    exact (le_div_iff₀ hrpos).2 hmul
+  have hprefactorFormula :
+      (outerWeightVariance r : ℝ) * Real.sqrt q / 2 =
+        (Real.sqrt q / Real.sqrt (r : ℝ)) / (6 * Real.sqrt (r : ℝ)) := by
+    rw [outerWeightVariance_coe r]
+    calc
+      (1 / (3 * (r : ℝ))) * Real.sqrt q / 2 = Real.sqrt q / (6 * (r : ℝ)) := by
+        field_simp [ne_of_gt hrpos]
+        <;> ring
+      _ = Real.sqrt q / (6 *
+          (Real.sqrt (r : ℝ) * Real.sqrt (r : ℝ))) := by rw [hrootRsq]
+      _ = (Real.sqrt q / Real.sqrt (r : ℝ)) /
+          (6 * Real.sqrt (r : ℝ)) := by
+        field_simp [ne_of_gt hrootRpos]
+        <;> ring
+  have hmarginFormula :
+      216 * ((outerWeightVariance r : ℝ) * q / 2) = 36 * (q / (r : ℝ)) := by
+    rw [outerWeightVariance_coe r]
+    field_simp [ne_of_gt hrpos]
+    <;> ring
+  refine ⟨?_, ?_, ?_⟩
+  · exact hqpos
+  · rw [hprefactorFormula]
+    exact (div_le_div_of_nonneg_right hupper (by positivity)).trans hprefactor
+  · calc
+      5000 * Real.log n ≤ 36 * c ^ 2 := hmargin
+      _ ≤ 36 * (q / (r : ℝ)) := by
+        exact mul_le_mul_of_nonneg_left hratioLower (by norm_num)
+      _ = 216 * ((outerWeightVariance r : ℝ) * q / 2) := hmarginFormula.symm
+      _ = 216 * ((outerWeightVariance r : ℝ) *
+          ∑ i, (a i - b i) ^ 2 / 2) := by
+        dsimp [q]
+        rw [← Finset.sum_div]
+        ring
+
+/-- If every source-pair chord has normalized size in `[c,U]`, the single
+scalar conditions `36*c^2 ≥ 5000 log n` and `U/(6√r) ≤ n²` discharge the
+separation, Gaussian-prefactor, and renewal-exponent premises of the
+three-block population estimate. -/
+theorem norm_sum_initializationPostFirstKickThreeBlockRowL2_le_of_hilbertRenewalGoodEvent_of_chordBounds
+    (target : RealTrigPolynomial) {n r d Lgrid : ℕ} (hn : 1 ≤ n) (hr : r ≠ 0)
+    (B A W H expansion step x c U : ℝ)
+    (hB : 0 ≤ B) (hA : 0 ≤ A) (hW : 0 ≤ W) (hH : 0 ≤ H)
+    (hstep : 0 < step)
+    (hnewReach :
+      2 * initializationPostFirstKickAnalyticTaylorCoefficientRadius
+        n r B A W H target expansion ≤ step * Lgrid)
+    (holdReach : 2 * initializationInitialAnalyticTaylorCoefficientRadius n r H ≤
+      step * Lgrid)
+    {z : InitializationCoordinate n r → ℝ}
+    (hgood : z ∈ initializationPostKickHilbertRenewalGoodEvent
+      n r d Lgrid B A W H
+      (initializationPostFirstKickAnalyticTaylorCoefficientRadius
+        n r B A W H target expansion)
+      (initializationInitialAnalyticTaylorCoefficientRadius n r H) step x)
+    (hc : 0 < c)
+    (hprefactor : U / (6 * Real.sqrt (r : ℝ)) ≤ (n : ℝ) ^ 2)
+    (hmargin : 5000 * Real.log n ≤ 36 * c ^ 2)
+    (hlower : ∀ xy : deterministicTubeRenewalSourceSquare,
+      c ≤ Real.sqrt (∑ i,
+        ((initializationPostFirstKickHiddenCurveContinuousMap target expansion z)
+            xy.1.1 i -
+          (initializationInitialHiddenCurveContinuousMap z) xy.2.1 i) ^ 2) /
+        Real.sqrt (r : ℝ))
+    (hupper : ∀ xy : deterministicTubeRenewalSourceSquare,
+      Real.sqrt (∑ i,
+        ((initializationPostFirstKickHiddenCurveContinuousMap target expansion z)
+            xy.1.1 i -
+          (initializationInitialHiddenCurveContinuousMap z) xy.2.1 i) ^ 2) /
+        Real.sqrt (r : ℝ) ≤ U) :
+    ‖∑ k, deterministicTubeRenewalThreeBlockRowL2
+        (initializationPostFirstKickHiddenCurveContinuousMap target expansion z)
+        (initializationInitialHiddenCurveContinuousMap z)
+        (initializationOuterFeatureMatrix n r z k)
+        (initializationPostFirstKickHiddenCurveContinuousMap target expansion z).continuous_toFun
+        (initializationInitialHiddenCurveContinuousMap z).continuous_toFun‖ ≤
+      hilbertBernsteinRadius
+          ((n : ℝ) * (128 * (2 * Real.exp (7 / 4)))) 8 x +
+        32 * (n : ℝ) * (r : ℝ) *
+          postKickMixedAnalyticCurveCommonApproximationError
+            target n r d B A W H step expansion +
+        3 * (n : ℝ) * Real.exp (-21 * Real.log n) := by
+  apply norm_sum_initializationPostFirstKickThreeBlockRowL2_le_of_hilbertRenewalGoodEvent
+    target hn hr B A W H expansion step x hB hA hW hH hstep hnewReach holdReach hgood
+  · intro xy
+    exact (deterministicTubeRenewal_chord_bounds_to_populationMargins hr _ _ hc
+      (hlower xy) (hupper xy) hprefactor hmargin).1
+  · intro xy
+    exact (deterministicTubeRenewal_chord_bounds_to_populationMargins hr _ _ hc
+      (hlower xy) (hupper xy) hprefactor hmargin).2.1
+  · intro xy
+    exact (deterministicTubeRenewal_chord_bounds_to_populationMargins hr _ _ hc
+      (hlower xy) (hupper xy) hprefactor hmargin).2.2
+
+private theorem initializationPostFirstKick_normalizedChord_lower_of_score
+    (target : RealTrigPolynomial) {n r : ℕ} (hn : 1 ≤ n) (hr : r ≠ 0)
+    (B A W H expansion q Lambda s : ℝ) (z : InitializationCoordinate n r → ℝ)
+    (hentry : z ∈ fullEntryEvent n r B A W H) (hq : 0 ≤ q)
+    (hscore : ∀ x ∈ Set.Icc (-1 : ℝ) 1,
+      initialHiddenKickPointScoreEnergyAtLeast
+        (nonAmplitudeEnvironmentTuple n r z) target.eval
+        (initializationOutputAmplitudeVector n r z) (decodeInitialization z).1 x q)
+    (hs : 2 ≤ s) (hLambda : 8 * s ^ 2 ≤ Lambda)
+    (hkick : Lambda / s ≤
+      Real.sqrt ((r : ℝ) * expansion ^ 2 * q) / Real.sqrt (r : ℝ))
+    (hold : Real.sqrt ((r : ℝ) * (((n : ℝ) + 1) * H) ^ 2) /
+      Real.sqrt (r : ℝ) ≤ s) :
+    ∀ xy : deterministicTubeRenewalSourceSquare,
+      Lambda / (2 * s ^ 2) ≤
+        Real.sqrt (∑ i,
+          ((initializationPostFirstKickHiddenCurveContinuousMap target expansion z)
+              xy.1.1 i -
+            (initializationInitialHiddenCurveContinuousMap z) xy.2.1 i) ^ 2) /
+          Real.sqrt (r : ℝ) := by
+  have hseparation := fullEntryEvent_uniformPointScoreEnergy_lower_oldNewSeparation_shellScale
+    B A W H z hentry target.continuous_eval (Nat.one_le_iff_ne_zero.mp hn) hr
+    expansion q Lambda s hq hscore hs hLambda hkick hold
+  intro xy
+  have hpoint := hseparation xy.1.1 xy.1.2 xy.2.1 xy.2.2
+  have hnorm :
+      ‖hiddenCurvePointEuclideanVector (decodeInitialization z).1
+          (simultaneousStep (decodeInitialization z).2
+            (populationGradient (decodeInitialization z).1
+              (decodeInitialization z).2 target.eval)
+            (etaKick n r expansion)) xy.1.1 -
+        hiddenCurvePointEuclideanVector (decodeInitialization z).1
+          (decodeInitialization z).2 xy.2.1‖ =
+        Real.sqrt (∑ i,
+          ((initializationPostFirstKickHiddenCurveContinuousMap target expansion z)
+              xy.1.1 i -
+            (initializationInitialHiddenCurveContinuousMap z) xy.2.1 i) ^ 2) := by
+    rw [EuclideanSpace.norm_eq]
+    simp [hiddenCurvePointEuclideanVector,
+      initializationPostFirstKickHiddenCurveContinuousMap_apply,
+      initializationInitialHiddenCurveContinuousMap_apply,
+      hiddenCurve,
+      Real.norm_eq_abs, sq_abs]
+  change Lambda / (2 * s ^ 2) ≤
+    ‖hiddenCurvePointEuclideanVector (decodeInitialization z).1
+        (simultaneousStep (decodeInitialization z).2
+          (populationGradient (decodeInitialization z).1
+            (decodeInitialization z).2 target.eval)
+          (etaKick n r expansion)) xy.1.1 -
+      hiddenCurvePointEuclideanVector (decodeInitialization z).1
+        (decodeInitialization z).2 xy.2.1‖ / Real.sqrt (r : ℝ) at hpoint
+  rw [← hnorm]
+  exact hpoint
+
+/-- The exact point-score shell lower bound supplies the lower half of the
+normalized chord interval needed by the Hilbert renewal population estimate.
+Only its upper chord envelope and scalar schedule remain as caller inputs. -/
+theorem norm_sum_initializationPostFirstKickThreeBlockRowL2_le_of_hilbertRenewalGoodEvent_of_score_and_chordUpper
+    (target : RealTrigPolynomial) {n r d Lgrid : ℕ} (hn : 1 ≤ n) (hr : r ≠ 0)
+    (B A W H expansion step x q Lambda s U : ℝ)
+    (hB : 0 ≤ B) (hA : 0 ≤ A) (hW : 0 ≤ W) (hH : 0 ≤ H)
+    (hstep : 0 < step)
+    (hnewReach :
+      2 * initializationPostFirstKickAnalyticTaylorCoefficientRadius
+        n r B A W H target expansion ≤ step * Lgrid)
+    (holdReach : 2 * initializationInitialAnalyticTaylorCoefficientRadius n r H ≤
+      step * Lgrid)
+    {z : InitializationCoordinate n r → ℝ}
+    (hgood : z ∈ initializationPostKickHilbertRenewalGoodEvent
+      n r d Lgrid B A W H
+      (initializationPostFirstKickAnalyticTaylorCoefficientRadius
+        n r B A W H target expansion)
+      (initializationInitialAnalyticTaylorCoefficientRadius n r H) step x)
+    (hq : 0 ≤ q)
+    (hscore : ∀ a ∈ Set.Icc (-1 : ℝ) 1,
+      initialHiddenKickPointScoreEnergyAtLeast
+        (nonAmplitudeEnvironmentTuple n r z) target.eval
+        (initializationOutputAmplitudeVector n r z) (decodeInitialization z).1 a q)
+    (hs : 2 ≤ s) (hLambda : 8 * s ^ 2 ≤ Lambda)
+    (hkick : Lambda / s ≤
+      Real.sqrt ((r : ℝ) * expansion ^ 2 * q) / Real.sqrt (r : ℝ))
+    (hold : Real.sqrt ((r : ℝ) * (((n : ℝ) + 1) * H) ^ 2) /
+      Real.sqrt (r : ℝ) ≤ s)
+    (hprefactor : U / (6 * Real.sqrt (r : ℝ)) ≤ (n : ℝ) ^ 2)
+    (hmargin : 5000 * Real.log n ≤ 36 * (Lambda / (2 * s ^ 2)) ^ 2)
+    (hupper : ∀ xy : deterministicTubeRenewalSourceSquare,
+      Real.sqrt (∑ i,
+        ((initializationPostFirstKickHiddenCurveContinuousMap target expansion z)
+            xy.1.1 i -
+          (initializationInitialHiddenCurveContinuousMap z) xy.2.1 i) ^ 2) /
+        Real.sqrt (r : ℝ) ≤ U) :
+    ‖∑ k, deterministicTubeRenewalThreeBlockRowL2
+        (initializationPostFirstKickHiddenCurveContinuousMap target expansion z)
+        (initializationInitialHiddenCurveContinuousMap z)
+        (initializationOuterFeatureMatrix n r z k)
+        (initializationPostFirstKickHiddenCurveContinuousMap target expansion z).continuous_toFun
+        (initializationInitialHiddenCurveContinuousMap z).continuous_toFun‖ ≤
+      hilbertBernsteinRadius
+          ((n : ℝ) * (128 * (2 * Real.exp (7 / 4)))) 8 x +
+        32 * (n : ℝ) * (r : ℝ) *
+          postKickMixedAnalyticCurveCommonApproximationError
+            target n r d B A W H step expansion +
+        3 * (n : ℝ) * Real.exp (-21 * Real.log n) := by
+  have hspos : 0 < s := by linarith
+  have hLambdapos : 0 < Lambda := by
+    have : 0 < 8 * s ^ 2 := by positivity
+    exact this.trans_le hLambda
+  have hc : 0 < Lambda / (2 * s ^ 2) := by positivity
+  have hlower := initializationPostFirstKick_normalizedChord_lower_of_score
+    target hn hr B A W H expansion q Lambda s z hgood.1 hq hscore hs hLambda hkick hold
+  exact norm_sum_initializationPostFirstKickThreeBlockRowL2_le_of_hilbertRenewalGoodEvent_of_chordBounds
+    target hn hr B A W H expansion step x (Lambda / (2 * s ^ 2)) U
+    hB hA hW hH hstep hnewReach holdReach hgood hc hprefactor hmargin hlower hupper
 
 end
 
