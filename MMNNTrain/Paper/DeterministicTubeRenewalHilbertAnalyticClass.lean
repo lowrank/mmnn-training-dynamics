@@ -3,6 +3,7 @@ import MMNNTrain.Paper.DeterministicTubeRenewalHilbertGrid
 import MMNNTrain.ManuscriptExponentSchedule
 import MMNNTrain.LogarithmicHiddenRank
 import MMNNTrain.Paper.RegularityBall
+import MMNNTrain.StoppedCandidateRegion
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
 /-!
@@ -476,6 +477,53 @@ theorem normalizedEuclideanChord_ge_of_trainableBall_and_centerMargin
       (by simpa only [centerCurve] using hcenter) htube
   rw [EuclideanSpace.norm_eq]
   simpa [newCurve, Real.norm_eq_abs, sq_abs] using hseparated x hx y hy
+
+/-- The local candidate-Taylor bootstrap puts every point of every actual
+post-entry GD segment in the selected hidden-curve tube.  Hence a center
+old--new margin transfers uniformly to all those candidate points. -/
+theorem normalizedEuclideanChord_ge_of_localStoppedCandidateTaylor_and_centerMargin
+    {n r : ℕ} (run : ScheduledMMNNRun n r) (N : ℕ) (E rho H Lambda scale : ℝ)
+    (hr : r ≠ 0) (hrho : 0 ≤ rho) (hH : 0 ≤ H) (hscale : 0 < scale)
+    (hfit : Real.sqrt (2 * ((n : ℝ) + 1)) * rho / Real.sqrt (r : ℝ) ≤
+      Lambda / (3 * scale ^ 2))
+    (hInfinity : 0 < run.etaInfinity) (hKick : run.etaInfinity < run.etaKick)
+    (hstable : 2 * run.etaInfinity * H ≤ 1)
+    (hentry : run.postEntryLossTrace 0 ≤ E)
+    (hbudget : 4 * E * run.etaInfinity * N ≤ (3 * rho / 4) ^ 2)
+    (hstep : ∀ t < N,
+      trainableEuclideanDistance (run.postEntryTrajectory 0) (run.postEntryTrajectory t) ≤
+        3 * rho / 4 →
+      run.postEntryLossTrace t ≤ E →
+      trainableEuclideanDistance (run.postEntryTrajectory t)
+        (run.postEntryTrajectory (t + 1)) ≤ rho / 10)
+    (hTaylor : ∀ t < N,
+      (∀ u : ℝ, 0 ≤ u → u ≤ 1 →
+        trainableEuclideanDistance (run.postEntryTrajectory 0)
+          (run.postEntryCandidateSegment t u) ≤ rho) →
+      populationLoss run.fixed (run.postEntryCandidateSegment t 1) run.target.eval ≤
+        populationLoss run.fixed (run.postEntryTrajectory t) run.target.eval -
+          learningRate run.etaKick run.etaInfinity (t + 1) *
+            (1 - H * learningRate run.etaKick run.etaInfinity (t + 1) / 2) *
+              trainableNormSq (run.parameterGradient (run.postEntryTrajectory t)))
+    (old : ℝ → EuclideanSpace ℝ (Fin r))
+    (hcenter : ∀ x ∈ Icc (-1 : ℝ) 1, ∀ y ∈ Icc (-1 : ℝ) 1,
+      Lambda / (2 * scale ^ 2) ≤
+        ‖(WithLp.toLp 2 (hiddenCurve run.fixed (run.postEntryTrajectory 0) x) :
+            EuclideanSpace ℝ (Fin r)) - old y‖ / Real.sqrt (r : ℝ)) :
+    ∀ t < N, ∀ u : ℝ, 0 ≤ u → u ≤ 1 →
+      ∀ x ∈ Icc (-1 : ℝ) 1, ∀ y ∈ Icc (-1 : ℝ) 1,
+        Lambda / (6 * scale ^ 2) ≤
+          ‖(WithLp.toLp 2
+            (hiddenCurve run.fixed (run.postEntryCandidateSegment t u) x) :
+              EuclideanSpace ℝ (Fin r)) - old y‖ / Real.sqrt (r : ℝ) := by
+  have hregion := run.postEntry_stoppedCandidateRegion_of_localTaylor
+    N E rho H hrho hH hInfinity hKick hstable hentry hbudget hstep hTaylor
+  intro t ht u hu huone x hx y hy
+  apply normalizedEuclideanChord_ge_of_trainableBall_and_centerMargin
+    (hr := hr) (fixed := run.fixed) (center := run.postEntryTrajectory 0)
+    (old := old) (rho := rho) (Lambda := Lambda) (s := scale)
+    hrho hscale hfit hcenter (run.postEntryCandidateSegment t u)
+    (hregion.2 t ht u hu huone) x hx y hy
 
 /-- The upper chord condition in the deterministic tube follows directly
 from its pointwise curve envelopes.  This leaves only the tube's cross
