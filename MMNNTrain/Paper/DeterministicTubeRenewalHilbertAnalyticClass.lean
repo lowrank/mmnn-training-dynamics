@@ -1,5 +1,8 @@
 import MMNNTrain.InitializationDeterministicAnalyticCurveGridBridge
 import MMNNTrain.Paper.DeterministicTubeRenewalHilbertGrid
+import MMNNTrain.ManuscriptExponentSchedule
+import MMNNTrain.LogarithmicHiddenRank
+import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
 /-!
 # Uniform Hilbert renewal control on the manuscript analytic class
@@ -13,7 +16,7 @@ errors remain explicit; no shell membership is inferred here.
 
 namespace MMNNTrain
 
-open Set MeasureTheory
+open Filter Set Topology MeasureTheory
 
 noncomputable section
 
@@ -646,6 +649,181 @@ theorem measureReal_initializationPostKickAnalyticTaylorGridHilbertBadEvent_fixe
       ((n : ℝ) ^ 5) ((n : ℝ) ^ 5)
       ((2 * (n : ℝ) ^ 5 + 1) /
         (analyticCurveNetPolynomialGridParameter 40 n : ℝ)))
+
+/-- The selected shell and renewal exponents discharge both scalar population
+margins in the analytic-class Hilbert estimate.  The rank premise is exactly
+the manuscript condition `r ≥ (log n)^2`; the eventual rank-schedule wrapper
+below supplies it from any exponent `R ≥ 2`. -/
+theorem eventually_analyticTubeRenewalPopulationMargins
+    {Ksh deltaExp lambda : ℝ}
+    (hKsh : 0 ≤ Ksh) (hdelta : 0 < deltaExp)
+    (hlambda : 2 * Ksh + (1 / 2) + deltaExp ≤ lambda) :
+    ∀ᶠ n : ℕ in atTop,
+      ∀ r : ℕ, (Real.log (n : ℝ)) ^ 2 ≤ (r : ℝ) →
+        5000 * Real.log (n : ℝ) ≤
+            36 * (((Real.log (n : ℝ)) ^ lambda / 2) *
+              (Real.log (n : ℝ)) ^ (-2 * Ksh)) ^ 2 ∧
+          ((3 * (Real.log (n : ℝ)) ^ lambda *
+                (Real.log (n : ℝ)) ^ (2 * Ksh) +
+              (Real.log (n : ℝ)) ^ Ksh) /
+              (6 * Real.sqrt (r : ℝ))) ≤ (n : ℝ) ^ 2 := by
+  let E : ℝ := lambda + 2 * Ksh
+  have hlog : Tendsto (fun n : ℕ ↦ Real.log (n : ℝ)) atTop atTop :=
+    Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
+  have hpoly : (fun n : ℕ ↦ (Real.log (n : ℝ)) ^ E) =o[atTop]
+      fun n : ℕ ↦ (n : ℝ) ^ (2 : ℝ) := by
+    simpa [Function.comp_def] using
+      (isLittleO_log_rpow_rpow_atTop E (by norm_num : (0 : ℝ) < 2)).comp_tendsto
+        tendsto_natCast_atTop_atTop
+  have hslack : Tendsto
+      (fun n : ℕ ↦ (Real.log (n : ℝ)) ^ (2 * deltaExp)) atTop atTop :=
+    (tendsto_rpow_atTop (by positivity : 0 < 2 * deltaExp)).comp hlog
+  have hslackLarge : ∀ᶠ n : ℕ in atTop,
+      5000 ≤ (Real.log (n : ℝ)) ^ (2 * deltaExp) :=
+    hslack.eventually (eventually_ge_atTop (5000 : ℝ))
+  have hlogLarge : ∀ᶠ n : ℕ in atTop, 1 ≤ Real.log (n : ℝ) :=
+    hlog.eventually (eventually_ge_atTop (1 : ℝ))
+  filter_upwards [hpoly.eventuallyLE, hslackLarge, hlogLarge]
+    with n hpoly hslack hlog
+  let s : ℝ := Real.log (n : ℝ)
+  let Lambda : ℝ := s ^ lambda
+  have hspos : 0 < s := by dsimp [s]; linarith
+  have hsone : 1 ≤ s := by dsimp [s]; exact hlog
+  have hslack' : 5000 ≤ s ^ (2 * deltaExp) := by
+    simpa only [s] using hslack
+  have hpoly' : s ^ E ≤ (n : ℝ) ^ (2 : ℝ) := by
+    have habs : |s ^ E| ≤ |(n : ℝ) ^ (2 : ℝ)| := by
+      simpa only [s, Function.comp_apply, Real.norm_eq_abs] using hpoly
+    rw [abs_of_nonneg (Real.rpow_nonneg hspos.le _),
+      abs_of_nonneg (Real.rpow_nonneg (Nat.cast_nonneg n) _)] at habs
+    exact habs
+  have hpolyNat : s ^ E ≤ (n : ℝ) ^ 2 := by
+    rw [← Real.rpow_natCast]
+    exact hpoly'
+  have hexponent : 1 + 2 * deltaExp ≤ 2 * lambda - 4 * Ksh := by
+    nlinarith
+  have hpower : s ^ (1 + 2 * deltaExp) ≤ s ^ (2 * lambda - 4 * Ksh) :=
+    Real.rpow_le_rpow_of_exponent_le hsone hexponent
+  have hmarginBase : 5000 * s ≤ s ^ (1 + 2 * deltaExp) := by
+    calc
+      5000 * s ≤ s * (s ^ (2 * deltaExp)) := by
+        simpa [mul_comm] using mul_le_mul_of_nonneg_left hslack' hspos.le
+      _ = s ^ (1 + 2 * deltaExp) := by
+        rw [Real.rpow_add hspos, Real.rpow_one]
+  have hratio : Lambda * s ^ (-2 * Ksh) = s ^ (lambda - 2 * Ksh) := by
+    dsimp [Lambda]
+    rw [← Real.rpow_add hspos]
+    congr 1; ring
+  have hratioSq : (s ^ (lambda - 2 * Ksh)) ^ 2 =
+      s ^ ((lambda - 2 * Ksh) * 2) := by
+    rw [← Real.rpow_natCast, ← Real.rpow_mul hspos.le]
+    congr 1
+  have hmarginEq :
+      36 * ((Lambda / 2) * s ^ (-2 * Ksh)) ^ 2 =
+        9 * s ^ (2 * lambda - 4 * Ksh) := by
+    calc
+      36 * ((Lambda / 2) * s ^ (-2 * Ksh)) ^ 2 =
+          9 * (s ^ (lambda - 2 * Ksh)) ^ 2 := by rw [← hratio]; ring
+      _ = 9 * s ^ ((lambda - 2 * Ksh) * 2) := by rw [hratioSq]
+      _ = 9 * s ^ (2 * lambda - 4 * Ksh) := by
+        rw [show (lambda - 2 * Ksh) * 2 = 2 * lambda - 4 * Ksh by ring]
+  have hmargin :
+      5000 * s ≤ 36 * ((Lambda / 2) * s ^ (-2 * Ksh)) ^ 2 := by
+    calc
+      5000 * s ≤ s ^ (1 + 2 * deltaExp) := hmarginBase
+      _ ≤ s ^ (2 * lambda - 4 * Ksh) := hpower
+      _ ≤ 9 * s ^ (2 * lambda - 4 * Ksh) := by
+        have : 0 ≤ s ^ (2 * lambda - 4 * Ksh) := Real.rpow_nonneg hspos.le _
+        nlinarith
+      _ = 36 * ((Lambda / 2) * s ^ (-2 * Ksh)) ^ 2 := hmarginEq.symm
+  have hLambda : 1 ≤ Lambda := by
+    dsimp [Lambda]
+    apply Real.one_le_rpow hsone
+    linarith
+  have hKpow : s ^ Ksh ≤ s ^ (2 * Ksh) :=
+    Real.rpow_le_rpow_of_exponent_le hsone (by linarith)
+  have hterm : s ^ Ksh ≤ Lambda * s ^ (2 * Ksh) := by
+    calc
+      s ^ Ksh ≤ s ^ (2 * Ksh) := hKpow
+      _ ≤ Lambda * s ^ (2 * Ksh) :=
+        by simpa only [one_mul] using
+          mul_le_mul_of_nonneg_right hLambda (Real.rpow_nonneg hspos.le _)
+  have hupper :
+      3 * Lambda * s ^ (2 * Ksh) + s ^ Ksh ≤
+        4 * Lambda * s ^ (2 * Ksh) := by
+    nlinarith [hterm]
+  have hproduct : Lambda * s ^ (2 * Ksh) = s ^ E := by
+    dsimp [Lambda, E]
+    rw [← Real.rpow_add hspos]
+  have hupper' :
+      3 * Lambda * s ^ (2 * Ksh) + s ^ Ksh ≤ 4 * (n : ℝ) ^ 2 := by
+    calc
+      3 * Lambda * s ^ (2 * Ksh) + s ^ Ksh ≤
+          4 * Lambda * s ^ (2 * Ksh) := hupper
+      _ = 4 * (Lambda * s ^ (2 * Ksh)) := by ring
+      _ = 4 * s ^ E := by rw [hproduct]
+      _ ≤ 4 * (n : ℝ) ^ 2 := by
+        exact mul_le_mul_of_nonneg_left hpolyNat (by norm_num)
+  intro r hrank
+  have hrnonneg : 0 ≤ (r : ℝ) := Nat.cast_nonneg r
+  have hroot : s ≤ Real.sqrt (r : ℝ) := by
+    apply (sq_le_sq₀ hspos.le (Real.sqrt_nonneg _)).mp
+    calc
+      s ^ 2 ≤ (r : ℝ) := hrank
+      _ = (Real.sqrt (r : ℝ)) ^ 2 := (Real.sq_sqrt hrnonneg).symm
+  have hrootone : 1 ≤ Real.sqrt (r : ℝ) := hsone.trans hroot
+  have hden : 0 < 6 * Real.sqrt (r : ℝ) := by positivity
+  have hratioUpper :
+      3 * Lambda * s ^ (2 * Ksh) + s ^ Ksh ≤
+        6 * Real.sqrt (r : ℝ) * (n : ℝ) ^ 2 := by
+    calc
+      3 * Lambda * s ^ (2 * Ksh) + s ^ Ksh ≤ 4 * (n : ℝ) ^ 2 := hupper'
+      _ ≤ 6 * (n : ℝ) ^ 2 := by nlinarith [sq_nonneg (n : ℝ)]
+      _ ≤ 6 * Real.sqrt (r : ℝ) * (n : ℝ) ^ 2 := by
+        calc
+          6 * (n : ℝ) ^ 2 = 1 * (6 * (n : ℝ) ^ 2) := by ring
+          _ ≤ Real.sqrt (r : ℝ) * (6 * (n : ℝ) ^ 2) :=
+            mul_le_mul_of_nonneg_right hrootone (by positivity)
+          _ = 6 * Real.sqrt (r : ℝ) * (n : ℝ) ^ 2 := by ring
+  refine ⟨?_, ?_⟩
+  · simpa [s, Lambda, mul_assoc] using hmargin
+  · exact (div_le_iff₀ hden).2
+      (by simpa [mul_assoc, mul_left_comm, mul_comm] using hratioUpper)
+
+/-- The paper's selected `K_sh` and `lambda` schedule, with
+`r = ceil((log n)^R)`, satisfies both analytic-class population margins for
+all sufficiently large widths whenever `R ≥ 2`. -/
+theorem eventually_selectedTubeRenewalPopulationMargins
+    {D : ℕ} {zeta Ktgt deltaExp R : ℝ}
+    (hdelta : 0 < deltaExp) (hR : 2 ≤ R) :
+    ∀ᶠ n : ℕ in atTop,
+      5000 * Real.log (n : ℝ) ≤
+          36 * (((Real.log (n : ℝ)) ^
+              (selectedLambdaExponent zeta Ktgt
+                (selectedShellExponent (D : ℝ) deltaExp) deltaExp) / 2) *
+            (Real.log (n : ℝ)) ^
+              (-2 * selectedShellExponent (D : ℝ) deltaExp)) ^ 2 ∧
+        ((3 * (Real.log (n : ℝ)) ^
+              (selectedLambdaExponent zeta Ktgt
+                (selectedShellExponent (D : ℝ) deltaExp) deltaExp) *
+              (Real.log (n : ℝ)) ^
+                (2 * selectedShellExponent (D : ℝ) deltaExp) +
+            (Real.log (n : ℝ)) ^ selectedShellExponent (D : ℝ) deltaExp) /
+            (6 * Real.sqrt (logarithmicHiddenRank R n : ℝ))) ≤ (n : ℝ) ^ 2 := by
+  have hKsh : 0 ≤ selectedShellExponent (D : ℝ) deltaExp := by
+    unfold selectedShellExponent
+    positivity
+  have hlambda :
+      2 * selectedShellExponent (D : ℝ) deltaExp + (1 / 2) + deltaExp ≤
+        selectedLambdaExponent zeta Ktgt
+          (selectedShellExponent (D : ℝ) deltaExp) deltaExp := by
+    unfold selectedLambdaExponent
+    exact le_max_right _ _
+  have hmargins := eventually_analyticTubeRenewalPopulationMargins
+    hKsh hdelta hlambda
+  have hrank := eventually_logarithmicHiddenRank_cast_ge_log_sq hR
+  filter_upwards [hmargins, hrank] with n hmargins hrank
+  exact hmargins (logarithmicHiddenRank R n) hrank
 
 end
 
