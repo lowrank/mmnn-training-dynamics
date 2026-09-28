@@ -339,6 +339,82 @@ theorem norm_sum_hilbertRenewal_le_of_analyticSineAmbientClass_of_chordBounds
     _ ≤ _ := add_le_add hcentered' hsumMean
     _ = _ := by ring
 
+theorem normalizedEuclideanChord_le_of_norm_bounds
+    {r : ℕ} (hr : r ≠ 0) (u v : EuclideanSpace ℝ (Fin r)) (A B : ℝ)
+    (hu : ‖u‖ / Real.sqrt (r : ℝ) ≤ A)
+    (hv : ‖v‖ / Real.sqrt (r : ℝ) ≤ B) :
+    Real.sqrt (∑ i : Fin r, (u i - v i) ^ 2) / Real.sqrt (r : ℝ) ≤ A + B := by
+  have hsqrt : 0 < Real.sqrt (r : ℝ) :=
+    Real.sqrt_pos.2 (by exact_mod_cast Nat.pos_of_ne_zero hr)
+  have hnorm : ‖u - v‖ = Real.sqrt (∑ i : Fin r, (u i - v i) ^ 2) := by
+    rw [EuclideanSpace.norm_eq]
+    simp [Real.norm_eq_abs, sq_abs]
+  rw [← hnorm]
+  calc
+    ‖u - v‖ / Real.sqrt (r : ℝ) ≤
+        (‖u‖ + ‖v‖) / Real.sqrt (r : ℝ) :=
+      div_le_div_of_nonneg_right (norm_sub_le _ _) hsqrt.le
+    _ = ‖u‖ / Real.sqrt (r : ℝ) + ‖v‖ / Real.sqrt (r : ℝ) := by rw [add_div]
+    _ ≤ A + B := add_le_add hu hv
+
+/-- The upper chord condition in the deterministic tube follows directly
+from its pointwise curve envelopes.  This leaves only the tube's cross
+separation and the two scalar schedule margins as population-kernel inputs. -/
+theorem norm_sum_hilbertRenewal_le_of_analyticSineAmbientClass_of_curveEnvelopes
+    {n r d L : ℕ} (hn : 1 ≤ n) (hr : r ≠ 0)
+    (B A W H step x c Anew Aold : ℝ) (hstep : 0 < step)
+    (hreach : 2 * (n : ℝ) ^ 5 ≤ step * L)
+    {z : InitializationCoordinate n r → ℝ}
+    (hgood : z ∈ initializationPostKickHilbertRenewalGoodEvent
+      n r d L B A W H ((n : ℝ) ^ 5) ((n : ℝ) ^ 5) step x)
+    (hc : 0 < c)
+    (hprefactor : (Anew + Aold) / (6 * Real.sqrt (r : ℝ)) ≤ (n : ℝ) ^ 2)
+    (hmargin : 5000 * Real.log n ≤ 36 * c ^ 2)
+    (cNew cOld : EuclideanSpace ℝ (Fin r))
+    (aNew aOld : Fin n → EuclideanSpace ℝ (Fin r))
+    (omegaNew omegaOld betaNew betaOld : Fin n → ℝ)
+    (hfreqNew : ∀ j, |omegaNew j| ≤ 1)
+    (hfreqOld : ∀ j, |omegaOld j| ≤ 1)
+    (hbudgetNew : ‖cNew‖ + analyticSineColumnFrobeniusNorm aNew ≤ (n : ℝ) ^ 4)
+    (hbudgetOld : ‖cOld‖ + analyticSineColumnFrobeniusNorm aOld ≤ (n : ℝ) ^ 4)
+    (hnewEnvelope : ∀ t ∈ Icc (-1 : ℝ) 1,
+      ‖analyticSineCurve cNew aNew omegaNew betaNew t‖ /
+        Real.sqrt (r : ℝ) ≤ Anew)
+    (holdEnvelope : ∀ t ∈ Icc (-1 : ℝ) 1,
+      ‖analyticSineCurve cOld aOld omegaOld betaOld t‖ /
+        Real.sqrt (r : ℝ) ≤ Aold)
+    (hlower : ∀ xy : deterministicTubeRenewalSourceSquare,
+      c ≤ Real.sqrt (∑ i,
+        (analyticSineCurve cNew aNew omegaNew betaNew xy.1.1 i -
+          analyticSineCurve cOld aOld omegaOld betaOld xy.2.1 i) ^ 2) /
+        Real.sqrt (r : ℝ)) :
+    ‖∑ k, deterministicTubeRenewalThreeBlockRowL2
+        (fun t i ↦ analyticSineCurve cNew aNew omegaNew betaNew t i)
+        (fun t i ↦ analyticSineCurve cOld aOld omegaOld betaOld t i)
+        (initializationOuterFeatureMatrix n r z k)
+        (continuous_analyticSineCurveCoordinateFunction cNew aNew omegaNew betaNew)
+        (continuous_analyticSineCurveCoordinateFunction cOld aOld omegaOld betaOld)‖ ≤
+      hilbertBernsteinRadius
+          ((n : ℝ) * (128 * (2 * Real.exp (7 / 4)))) 8 x +
+        16 * (n : ℝ) * (r : ℝ) *
+          (analyticSineAmbientGridApproximationError n r d aNew step +
+            analyticSineAmbientGridApproximationError n r d aOld step) +
+        3 * (n : ℝ) * Real.exp (-21 * Real.log n) := by
+  have hupper : ∀ xy : deterministicTubeRenewalSourceSquare,
+      Real.sqrt (∑ i,
+        (analyticSineCurve cNew aNew omegaNew betaNew xy.1.1 i -
+          analyticSineCurve cOld aOld omegaOld betaOld xy.2.1 i) ^ 2) /
+        Real.sqrt (r : ℝ) ≤ Anew + Aold := by
+    intro xy
+    exact normalizedEuclideanChord_le_of_norm_bounds hr
+      (analyticSineCurve cNew aNew omegaNew betaNew xy.1.1)
+      (analyticSineCurve cOld aOld omegaOld betaOld xy.2.1) Anew Aold
+      (hnewEnvelope xy.1.1 xy.1.2) (holdEnvelope xy.2.1 xy.2.2)
+  exact norm_sum_hilbertRenewal_le_of_analyticSineAmbientClass_of_chordBounds
+    hn hr B A W H step x c (Anew + Aold) hstep hreach hgood hc hprefactor hmargin
+    cNew cOld aNew aOld omegaNew omegaOld betaNew betaOld
+    hfreqNew hfreqOld hbudgetNew hbudgetOld hlower hupper
+
 end
 
 end MMNNTrain
