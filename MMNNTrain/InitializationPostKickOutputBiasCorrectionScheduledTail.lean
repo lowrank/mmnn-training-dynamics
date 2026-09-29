@@ -3,6 +3,9 @@ import MMNNTrain.LogarithmicHiddenRank
 import MMNNTrain.LogarithmicHiddenRankTailRate
 import MMNNTrain.InitializationFullEntryGaussianBudgetCalibration
 import MMNNTrain.InitializationFullEntryTailRate
+import MMNNTrain.InitializationPostKickFirstUpdateCorrectionScale
+import MMNNTrain.InitializationPostKickInitialResidualCapTail
+import MMNNTrain.PopulationLossDirectionalRegularity
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
 /-!
@@ -14,9 +17,148 @@ extra factor of width occurring in the crude combined correction budget.
 
 namespace MMNNTrain
 
-open Filter Topology
+open Filter MeasureTheory Topology
 
 noncomputable section
+
+/-- The exact first-kick bias correction is bounded by the step size times
+the initial residual's actual normalized `L²` norm.  This sharp form avoids
+the full-entry pointwise envelope `B + n*A + coefficientSum`; it is the bias
+estimate aligned with the entry-package Step 2 ledger. -/
+theorem norm_initializationPostFirstKickOutputBiasCorrection_le_residualL2
+    {n r : ℕ} (target : RealTrigPolynomial) (eta : ℝ)
+    (z : InitializationCoordinate n r → ℝ) :
+    ‖initializationPostFirstKickOutputBiasCorrection target eta z‖ ≤
+      |eta| * ‖residualL2 (decodeInitialization z).1 (decodeInitialization z).2
+        target.continuous_eval‖ := by
+  let fixed := (decodeInitialization z).1
+  let initial := (decodeInitialization z).2
+  have hIntegral :
+      |∫ y, residual fixed initial target.eval y ∂normalizedIntervalMeasure| ≤
+        ‖residualL2 fixed initial target.continuous_eval‖ := by
+    have hAbs :
+        |∫ y, residual fixed initial target.eval y ∂normalizedIntervalMeasure| ≤
+          ∫ y, |residual fixed initial target.eval y| ∂normalizedIntervalMeasure :=
+      abs_integral_le_integral_abs
+    have hL1 := integral_abs_residual_le_sqrt_two_mul_populationLoss
+      fixed initial target.continuous_eval
+    have hnormSq : ‖residualL2 fixed initial target.continuous_eval‖ ^ 2 =
+        2 * populationLoss fixed initial target.eval := by
+      rw [← real_inner_self_eq_norm_sq,
+        residualL2_inner_self_eq_two_populationLoss fixed initial target.continuous_eval]
+    have hroot : Real.sqrt (2 * populationLoss fixed initial target.eval) =
+        ‖residualL2 fixed initial target.continuous_eval‖ := by
+      rw [← hnormSq, Real.sqrt_sq_eq_abs, abs_of_nonneg (norm_nonneg _)]
+    calc
+      |∫ y, residual fixed initial target.eval y ∂normalizedIntervalMeasure| ≤
+          ∫ y, |residual fixed initial target.eval y| ∂normalizedIntervalMeasure := hAbs
+      _ ≤ Real.sqrt (2 * populationLoss fixed initial target.eval) := hL1
+      _ = ‖residualL2 fixed initial target.continuous_eval‖ := hroot
+  unfold initializationPostFirstKickOutputBiasCorrection
+  rw [norm_smul, Real.norm_eq_abs, abs_mul]
+  calc
+    |eta| * |∫ y, residual fixed initial target.eval y ∂normalizedIntervalMeasure| *
+        ‖RealTrigPolynomial.oneL2‖ ≤
+      |eta| * ‖residualL2 fixed initial target.continuous_eval‖ *
+        ‖RealTrigPolynomial.oneL2‖ := by
+          exact mul_le_mul_of_nonneg_right
+            (mul_le_mul_of_nonneg_left hIntegral (abs_nonneg _)) (norm_nonneg _)
+    _ ≤ |eta| * ‖residualL2 fixed initial target.continuous_eval‖ * 1 :=
+      mul_le_mul_of_nonneg_left RealTrigPolynomial.norm_oneL2_le_one
+        (mul_nonneg (abs_nonneg _) (norm_nonneg _))
+    _ = |eta| * ‖residualL2 fixed initial target.continuous_eval‖ := by ring
+
+/-- The paper's logarithmic-rank/polylog kick turns any `O(log n)` initial
+residual cap into the required `n⁻¹ᐟ³` bias-correction scale. The residual cap
+is an independent event input; `InitializationPostKickInitialResidualCapTail`
+provides it with a Gaussian tail at an `O(log log n)` threshold. -/
+theorem eventually_outputBiasCorrection_le_n_inv_third_of_residualLogCap
+    {R lambda : ℝ} (hR : 0 ≤ R) (hlambda : 0 ≤ lambda)
+    (target : RealTrigPolynomial) :
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let ell := Real.log (n : ℝ)
+      let expansion := ell ^ lambda
+      ∀ z : InitializationCoordinate n r → ℝ,
+        ‖residualL2 (decodeInitialization z).1 (decodeInitialization z).2
+          target.continuous_eval‖ ≤ 3 * ell →
+        ‖initializationPostFirstKickOutputBiasCorrection target
+          (etaKick n r expansion) z‖ ≤ (n : ℝ) ^ (-(1 : ℝ) / 3) := by
+  have hscale := eventually_firstUpdateCorrection_sum_le_n_inv_third_of_logarithmicSchedule
+    (R := R) (lambda := lambda) (d := 1) (C := 3)
+      hR hlambda (by norm_num) (by norm_num)
+  have hlog : Tendsto (fun n : ℕ ↦ Real.log (n : ℝ)) atTop atTop :=
+    Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
+  filter_upwards [hscale, hlog.eventually (eventually_ge_atTop 1),
+    eventually_ge_atTop (1 : ℕ)] with n hscale hlogone hn
+  dsimp only
+  let r := logarithmicHiddenRank R n
+  let ell := Real.log (n : ℝ)
+  let expansion := ell ^ lambda
+  have hnreal : 0 < (n : ℝ) := by exact_mod_cast (show 0 < n by omega)
+  have hell : 0 < ell := by dsimp [ell]; linarith
+  have hexpansion : 0 ≤ expansion := by
+    dsimp [expansion]
+    exact Real.rpow_nonneg hell.le _
+  have hrate : |etaKick n r expansion| =
+      Real.sqrt (r : ℝ) * ell ^ lambda / (n : ℝ) := by
+    unfold etaKick
+    rw [abs_div, abs_mul, abs_of_nonneg (Real.sqrt_nonneg _),
+      abs_of_nonneg hexpansion, abs_of_pos hnreal]
+  have hcapScale :
+      3 * ell * (Real.sqrt (r : ℝ) * ell ^ lambda / (n : ℝ)) ≤
+        (n : ℝ) ^ (-(1 : ℝ) / 3) := by
+    have hpositive : 0 ≤ 3 * ell := by positivity
+    have hfirst :
+        Real.sqrt (r : ℝ) * ell ^ lambda / (n : ℝ) ≤
+          Real.sqrt (r : ℝ) * ell ^ lambda / (n : ℝ) +
+            3 * Real.sqrt (r : ℝ) * ell ^ lambda /
+              (n : ℝ) ^ ((2 : ℝ) / 5) :=
+      le_add_of_nonneg_right (by positivity)
+    have hscaled := mul_le_mul_of_nonneg_left hfirst hpositive
+    have hscale' : 3 * ell *
+        (Real.sqrt (r : ℝ) * ell ^ lambda / (n : ℝ) +
+          3 * Real.sqrt (r : ℝ) * ell ^ lambda /
+            (n : ℝ) ^ ((2 : ℝ) / 5)) ≤
+        (n : ℝ) ^ (-(1 : ℝ) / 3) := by
+      simpa only [r, ell, Real.rpow_one] using hscale
+    exact hscaled.trans hscale'
+  intro z hz
+  calc
+    ‖initializationPostFirstKickOutputBiasCorrection target
+        (etaKick n r expansion) z‖ ≤
+      |etaKick n r expansion| *
+        ‖residualL2 (decodeInitialization z).1 (decodeInitialization z).2
+          target.continuous_eval‖ :=
+        norm_initializationPostFirstKickOutputBiasCorrection_le_residualL2 target
+          (etaKick n r expansion) z
+    _ ≤ |etaKick n r expansion| * (3 * ell) :=
+      mul_le_mul_of_nonneg_left hz (abs_nonneg _)
+    _ ≤ (n : ℝ) ^ (-(1 : ℝ) / 3) := by
+      rw [hrate]
+      nlinarith [hcapScale]
+
+/-- The existing exact initial-residual Gaussian tail instantiated at the
+same `O(log log n)` threshold used by the scheduled bias-correction bound. -/
+theorem measure_initializationExactResidualL2CapEvent_compl_le_logLogThreshold
+    {n r : ℕ} (hn : 1 < n) (target : RealTrigPolynomial)
+    (B A W H D : ℝ) (hB : 0 ≤ B) (hA : 0 ≤ A) (hW : 0 ≤ W) (hH : 0 ≤ H)
+    (hD : 0 ≤ D) (hlog : 1 ≤ Real.log (n : ℝ)) :
+    (initializationProbabilitySpace n r :
+      Measure (InitializationCoordinate n r → ℝ))
+        (initializationExactResidualL2CapEvent n r target
+          (B + ‖target.evalL2‖ +
+            Real.sqrt (2 * (D + 3) * Real.log (Real.log (n : ℝ)) + 2)))ᶜ ≤
+      ENNReal.ofReal (fullEntryGaussianFailureBudget n r B A W H) +
+        ENNReal.ofReal (Real.exp
+          (-((2 * (D + 3) * Real.log (Real.log (n : ℝ)) + 2) / 2) + 1 / 3)) := by
+  have hthreshold : 0 ≤ 2 * (D + 3) * Real.log (Real.log (n : ℝ)) + 2 := by
+    have hloglog : 0 ≤ Real.log (Real.log (n : ℝ)) := Real.log_nonneg hlog
+    positivity
+  exact measure_initializationExactResidualL2CapEvent_compl_le_gaussian
+    n r target (by omega) B A W H
+      (2 * (D + 3) * Real.log (Real.log (n : ℝ)) + 2)
+      hB hA hW hH hthreshold
 
 private theorem eventually_logarithmicHiddenRank_le_two_log_pow_for_bias
     {R : ℝ} (hR : 0 ≤ R) :
@@ -154,6 +296,84 @@ theorem eventually_fullEntryGaussianTrainableThreshold_le_four_div_quarter
     nlinarith [hlogRatio]
   change fullEntryGaussianTrainableThreshold n r q ≤ 4 / (n : ℝ) ^ (1 / 4 : ℝ)
   exact (sq_le_sq₀ (Real.sqrt_nonneg _) hfour).mp (hBsq.trans_le hbound)
+
+/-- The exact Gaussian initial-residual cap schedule supplies the `O(log n)`
+input above on a concrete event.  The cap threshold is
+`2 (D + 3) log log n + 2`, so its existing tail is already at inverse-log
+scale; this theorem is the pathwise bias-correction projection of that event.
+-/
+theorem eventually_outputBiasCorrection_le_n_inv_third_of_initialResidualCap
+    {R D lambda : ℝ} (hR : 0 ≤ R) (hD : 0 ≤ D) (hlambda : 0 ≤ lambda)
+    (target : RealTrigPolynomial) (htarget : ‖target.evalL2‖ ≤ 1) :
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let ell := Real.log (n : ℝ)
+      let B := fullEntryGaussianTrainableThreshold n r
+        (logarithmicTailTolerance n D)
+      let threshold := 2 * (D + 3) * Real.log ell + 2
+      ∀ z : InitializationCoordinate n r → ℝ,
+        z ∈ initializationExactResidualL2CapEvent n r target
+          (B + ‖target.evalL2‖ + Real.sqrt threshold) →
+        ‖initializationPostFirstKickOutputBiasCorrection target
+          (etaKick n r (ell ^ lambda)) z‖ ≤ (n : ℝ) ^ (-(1 : ℝ) / 3) := by
+  have hB := eventually_fullEntryGaussianTrainableThreshold_le_four_div_quarter
+    (R := R) hD
+  have hquarter : Tendsto (fun n : ℕ ↦ (n : ℝ) ^ (1 / 4 : ℝ)) atTop atTop :=
+    (tendsto_rpow_atTop (by norm_num : (0 : ℝ) < 1 / 4)).comp
+      tendsto_natCast_atTop_atTop
+  have hlog : Tendsto (fun n : ℕ ↦ Real.log (n : ℝ)) atTop atTop :=
+    Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
+  have hscale := eventually_outputBiasCorrection_le_n_inv_third_of_residualLogCap
+    (R := R) hR hlambda target
+  filter_upwards [hB, hquarter.eventually (eventually_ge_atTop 4),
+    hlog.eventually (eventually_ge_atTop (2 * (D + 3) + 2)), hscale,
+    eventually_ge_atTop (1 : ℕ)] with n hB hquarterN hlogLarge hscaleN hn
+  dsimp only at hB hscaleN ⊢
+  let r := logarithmicHiddenRank R n
+  let ell := Real.log (n : ℝ)
+  let B := fullEntryGaussianTrainableThreshold n r (logarithmicTailTolerance n D)
+  let threshold := 2 * (D + 3) * Real.log ell + 2
+  have hnreal : 0 < (n : ℝ) := by exact_mod_cast (show 0 < n by omega)
+  have hlarge : 2 * (D + 3) + 2 ≤ ell := by
+    simpa only [ell] using hlogLarge
+  have hellone : 1 ≤ ell := by
+    have hbase : (1 : ℝ) ≤ 2 * (D + 3) + 2 := by nlinarith [hD]
+    exact hbase.trans hlarge
+  have hellpos : 0 < ell := lt_of_lt_of_le zero_lt_one hellone
+  have hBcap : B ≤ 1 := by
+    have hB' : B ≤ 4 / (n : ℝ) ^ (1 / 4 : ℝ) := by
+      simpa only [B, r] using hB
+    have hquarterPos : 0 < (n : ℝ) ^ (1 / 4 : ℝ) :=
+      Real.rpow_pos_of_pos hnreal _
+    calc
+      B ≤ 4 / (n : ℝ) ^ (1 / 4 : ℝ) := hB'
+      _ ≤ 1 := by
+        apply (div_le_iff₀ hquarterPos).2
+        nlinarith
+  have hlogell : 0 ≤ Real.log ell := Real.log_nonneg hellone
+  have hthresholdNonneg : 0 ≤ threshold := by dsimp [threshold]; positivity
+  have hthresholdSq : threshold ≤ ell ^ 2 := by
+    dsimp only [threshold]
+    have hcoef : 0 ≤ 2 * (D + 3) := by positivity
+    have hlogBound : 2 * (D + 3) * Real.log ell ≤
+        2 * (D + 3) * ell :=
+      mul_le_mul_of_nonneg_left (Real.log_le_self hellpos.le) hcoef
+    have hproduct := mul_le_mul_of_nonneg_left hlarge
+      (le_trans (by norm_num : (0 : ℝ) ≤ 1) hellone)
+    nlinarith [hlogBound, hproduct, hellone]
+  have hsqrtThreshold : Real.sqrt threshold ≤ ell := by
+    apply Real.sqrt_le_iff.mpr
+    exact ⟨le_trans (by norm_num : (0 : ℝ) ≤ 1) hellone, hthresholdSq⟩
+  have hcap : B + ‖target.evalL2‖ + Real.sqrt threshold ≤ 3 * ell := by
+    calc
+      B + ‖target.evalL2‖ + Real.sqrt threshold ≤ 1 + 1 + ell := by
+        exact add_le_add (add_le_add hBcap htarget) hsqrtThreshold
+      _ ≤ 3 * ell := by nlinarith [hellone]
+  intro z hz
+  change ‖residualL2 (decodeInitialization z).1 (decodeInitialization z).2
+      target.continuous_eval‖ ≤ B + ‖target.evalL2‖ + Real.sqrt threshold at hz
+  have hresidual := hz.trans hcap
+  exact hscaleN z hresidual
 
 /-- Any trainable quantile with the natural coarse `n⁻¹ᐟ⁴` envelope makes
 the exact bias correction eventually smaller than `1/16` at a polylog kick.
