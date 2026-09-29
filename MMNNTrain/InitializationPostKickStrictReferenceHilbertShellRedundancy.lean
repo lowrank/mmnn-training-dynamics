@@ -9,7 +9,7 @@ augmented strict-reference shell needs only three distinct tail exclusions.
 
 namespace MMNNTrain
 
-open Set
+open MeasureTheory Set
 
 noncomputable section
 
@@ -53,6 +53,91 @@ theorem initializationPostKickStrictReferenceHilbertGoodEvent_eq_threeWay
       (initializationSourceInitialAmplitudeOutputL2NormTailEvent_subset_hilbertTail
         n r fullRadius houtput)
 
+/-- Intersect a capture event already contained in full entry with the
+strict-reference half-ridge event without paying for the output-source tail
+separately. Its failure is already contained in the full Hilbert-tail event. -/
+theorem measureReal_inter_strictReferenceHalfRidgeGoodEvent_lower_of_subset_fullEntry_and_hilbert
+    {n r M : ℕ} {target : RealTrigPolynomial} {eta tau mu : ℝ} {hmu : 0 < mu}
+    {shell : Set (InitializationCoordinate n r → ℝ)} {dimensionBound covarianceError : ℝ}
+    (condition : InitializationPostFirstKickStrictReferenceCondition
+      target eta M tau mu hmu shell dimensionBound covarianceError)
+    (B A W H fullRadius complementRadius threshold : ℝ)
+    (good : Set (InitializationCoordinate n r → ℝ))
+    {goodFailure complementFailure hilbertFailure energyFailure : ℝ}
+    (hgood : 1 - goodFailure ≤
+      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).real good)
+    (hgoodEntry : good ⊆ fullEntryEvent n r B A W H)
+    (hcomplement :
+      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).real
+        (initializationActualStrictComplementSourceTailEvent n r M tau complementRadius) ≤
+        complementFailure)
+    (hhilbert :
+      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).real
+        (initializationSourceInitialAmplitudeL2HilbertTailEvent n r fullRadius) ≤
+        hilbertFailure)
+    (henergy :
+      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).real
+        (initializationPostFirstKickStrictReferenceComplementRidgeEnergyEvent
+          condition (mu / 2) (by linarith) threshold) ≤ energyFailure) :
+    1 - (goodFailure + complementFailure + hilbertFailure + energyFailure) ≤
+      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).real
+        (good ∩ initializationPostKickStrictReferenceHalfRidgeGoodEvent condition B A W H
+          fullRadius complementRadius threshold) := by
+  let μ : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
+  let complementTail :=
+    initializationActualStrictComplementSourceTailEvent n r M tau complementRadius
+  let hilbertTail := initializationSourceInitialAmplitudeL2HilbertTailEvent n r fullRadius
+  let energyTail := initializationPostFirstKickStrictReferenceComplementRidgeEnergyEvent
+    condition (mu / 2) (by linarith) threshold
+  let goodComplement := good ∩ complementTailᶜ
+  let goodHilbert := goodComplement ∩ hilbertTailᶜ
+  let goodHalfRidge := goodHilbert ∩ energyTailᶜ
+  have hgoodComplement :
+      1 - (goodFailure + complementFailure) ≤ μ.real goodComplement := by
+    have h := measureReal_inter_compl_lower_of_measure_le μ good complementTail
+      hgood hcomplement
+    calc
+      1 - (goodFailure + complementFailure) = (1 - goodFailure) - complementFailure := by ring
+      _ ≤ μ.real goodComplement := by
+        simpa only [goodComplement, complementTail] using h
+  have hgoodHilbert :
+      1 - (goodFailure + complementFailure + hilbertFailure) ≤ μ.real goodHilbert := by
+    have h := measureReal_inter_compl_lower_of_measure_le μ goodComplement hilbertTail
+      hgoodComplement hhilbert
+    calc
+      1 - (goodFailure + complementFailure + hilbertFailure) =
+          (1 - (goodFailure + complementFailure)) - hilbertFailure := by ring
+      _ ≤ μ.real goodHilbert := by
+        simpa only [goodHilbert, goodComplement, hilbertTail, complementTail] using h
+  have hgoodHalfRidge :
+      1 - (goodFailure + complementFailure + hilbertFailure + energyFailure) ≤
+        μ.real goodHalfRidge := by
+    have h := measureReal_inter_compl_lower_of_measure_le μ goodHilbert energyTail
+      hgoodHilbert henergy
+    calc
+      1 - (goodFailure + complementFailure + hilbertFailure + energyFailure) =
+          (1 - (goodFailure + complementFailure + hilbertFailure)) - energyFailure := by ring
+      _ ≤ μ.real goodHalfRidge := by
+        simpa only [goodHalfRidge, goodHilbert, energyTail, hilbertTail,
+          goodComplement, complementTail] using h
+  have hsubset : goodHalfRidge ⊆
+      good ∩ initializationPostKickStrictReferenceHalfRidgeGoodEvent condition B A W H
+        fullRadius complementRadius threshold := by
+    intro z hz
+    rcases hz with ⟨⟨⟨hg, hcomplement⟩, hhilbert⟩, henergy⟩
+    refine ⟨hg, ?_⟩
+    change z ∈ initializationPostKickStrictReferenceHilbertGoodEvent n r M B A W H tau
+        fullRadius complementRadius ∧ z ∉ energyTail at ⊢
+    rw [initializationPostKickStrictReferenceHilbertGoodEvent_eq_threeWay]
+    exact ⟨⟨⟨hgoodEntry hg, hcomplement⟩, hhilbert⟩, henergy⟩
+  calc
+    1 - (goodFailure + complementFailure + hilbertFailure + energyFailure) ≤
+        μ.real goodHalfRidge := hgoodHalfRidge
+    _ ≤ μ.real (good ∩ initializationPostKickStrictReferenceHalfRidgeGoodEvent condition
+        B A W H fullRadius complementRadius threshold) := measureReal_mono hsubset
+
+#print axioms
+  measureReal_inter_strictReferenceHalfRidgeGoodEvent_lower_of_subset_fullEntry_and_hilbert
 #print axioms initializationPostKickStrictReferenceHilbertGoodEvent_eq_threeWay
 
 end
