@@ -152,8 +152,90 @@ theorem eventually_measure_fineStrictReferenceGaussianTail_le_elevenLogTail
     _ ≤ ENNReal.ofReal (11 * logarithmicTailTolerance n D) :=
       ENNReal.ofReal_le_ofReal htotal
 
+/-- The same fine shell gives the exact localized ridge-energy event needed
+by the half-ridge splice. Its Gaussian charge is one inverse-log tolerance;
+the ten-tolerance shell-selection failure remains a separate ledger term. -/
+theorem eventually_measure_fineStrictReferenceHalfRidgeEnergyTail_le_logarithmicTailTolerance
+    (target : RealTrigPolynomial) (Dnet : ℕ)
+    {R D : ℝ} (hR : 2 ≤ R) (hD : 0 ≤ D) :
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let q := logarithmicTailTolerance n (D + 5)
+      let M := generalDeltaStrictTailDegree n r q 1 (1 / (n : ℝ) ^ 20)
+      let expansion := (Real.log (n : ℝ)) ^ (manuscriptLambdaExponent (D + 4) 1 1)
+      let covarianceBound := logarithmicTailTolerance n 2 / 64
+      let environmentShell :=
+        strictLocalizedCovarianceFineShrinkingEnvironmentShell target Dnet R D n
+      ∃ hcovarianceBound : 0 < covarianceBound,
+        (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+          (initializationActualStrictComplementCovarianceResolventEnergyEvent
+            (n := n) (r := r) (M := M)
+            (fun (e : NonAmplitudeEnvironment n r) (high : InitialAmplitudeEuclideanSpace n) ↦
+              initializationPostFirstKickStrictReferenceCandidateFeatureMap
+                (n := n) (r := r) target (etaKick n r expansion) e high)
+            0 (sharpEntryReferenceRidge covarianceBound / 2)
+              (div_pos (Real.sqrt_pos.2 hcovarianceBound) (by norm_num))
+              (sharpEntryReferenceHalfRidgeEnergyThreshold covarianceBound) ∩
+            {z | initializationActualStrictEnvironmentHigh (n := n) (r := r) M 0 z ∈
+              environmentShell}) ≤
+          ENNReal.ofReal (logarithmicTailTolerance n D) := by
+  have hmeas := measurableSet_strictLocalizedCovarianceFineShrinkingEnvironmentShell
+    target Dnet R D
+  have hcov := eventually_fineShrinkingEnvironmentShell_covariance_le_inverseLogSq
+    target Dnet hR hD
+  have hcharge := eventually_fineShrinkingGaussianCharge_le_logarithmicTailTolerance D
+  have hsmall := eventually_logarithmicTailTolerance_lt
+    (by norm_num : (0 : ℝ) < 2) (by norm_num : (0 : ℝ) < 1 / 4)
+  filter_upwards [eventually_ge_atTop 3, hcov, hcharge, hsmall] with
+    n hn hcov hcharge hsmall
+  dsimp only at hcov ⊢
+  let r := logarithmicHiddenRank R n
+  let q := logarithmicTailTolerance n (D + 5)
+  let M := generalDeltaStrictTailDegree n r q 1 (1 / (n : ℝ) ^ 20)
+  let expansion := (Real.log (n : ℝ)) ^ (manuscriptLambdaExponent (D + 4) 1 1)
+  let covarianceBound := logarithmicTailTolerance n 2 / 64
+  let environmentShell := strictLocalizedCovarianceFineShrinkingEnvironmentShell
+    target Dnet R D n
+  let μ : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
+  let energyTail := initializationActualStrictComplementCovarianceResolventEnergyEvent
+    (n := n) (r := r) (M := M)
+    (fun (e : NonAmplitudeEnvironment n r) (high : InitialAmplitudeEuclideanSpace n) ↦
+      initializationPostFirstKickStrictReferenceCandidateFeatureMap
+        (n := n) (r := r) target (etaKick n r expansion) e high)
+    0 (sharpEntryReferenceRidge covarianceBound / 2)
+      (div_pos (Real.sqrt_pos.2 (div_pos
+        (logarithmicTailTolerance_pos (by omega) 2) (by norm_num))) (by norm_num))
+      (sharpEntryReferenceHalfRidgeEnergyThreshold covarianceBound)
+  let environmentEvent := {z | initializationActualStrictEnvironmentHigh
+    (n := n) (r := r) M 0 z ∈ environmentShell}
+  have hn0 : n ≠ 0 := by omega
+  have hnlarge : 1 < n := by omega
+  have hcovarianceBound : 0 < covarianceBound := by
+    dsimp only [covarianceBound]
+    exact div_pos (logarithmicTailTolerance_pos hnlarge 2) (by norm_num)
+  have hcovarianceSmall : covarianceBound ≤ 1 / 256 := by
+    dsimp only [covarianceBound]
+    nlinarith
+  have htail : μ (energyTail ∩ environmentEvent) ≤ ENNReal.ofReal
+      (Real.exp (-(1 / (200 * sharpEntryReferenceRidge covarianceBound)))) := by
+    simpa only [μ, energyTail, environmentEvent] using
+      measure_initializationPostFirstKickStrictReferenceCandidate_energyTail_inter_environmentHigh_le_halfRidge_canonical
+        target (n := n) (r := r) (M := M) hn0 (etaKick n r expansion) 0 covarianceBound
+        hcovarianceBound hcovarianceSmall environmentShell
+        (by simpa only [environmentShell] using hmeas n)
+        (by intro e high he; exact hcov e high he)
+  have hcharge' : Real.exp (-(1 / (200 * sharpEntryReferenceRidge covarianceBound))) ≤
+      logarithmicTailTolerance n D := by
+    simpa only [covarianceBound, sharpEntryReferenceRidge] using hcharge
+  refine ⟨hcovarianceBound, ?_⟩
+  simpa only [μ, energyTail, environmentEvent, r, q, M, expansion, covarianceBound,
+    environmentShell] using
+      htail.trans (ENNReal.ofReal_le_ofReal hcharge')
+
 #print axioms eventually_fineShrinkingGaussianCharge_le_logarithmicTailTolerance
 #print axioms eventually_measure_fineStrictReferenceGaussianTail_le_elevenLogTail
+#print axioms
+  eventually_measure_fineStrictReferenceHalfRidgeEnergyTail_le_logarithmicTailTolerance
 
 end
 

@@ -1,5 +1,22 @@
 # Formalization status: verified implementation boundary
 
+### Fine-shell half-ridge Gaussian charge scheduled (checked 2026-09-29)
+
+`InitializationPostKickSharpEntryGaussianScalarSchedule.lean` calibrates the
+half-ridge resolvent directly: for covariance cap `κ ≤ 1/256`, it chooses
+reference ridge `sqrt κ` and threshold `(4/9)/(κ + sqrt κ / 2)`. The
+`κ/(sqrt κ / 2)` Chernoff-domain condition and radius-transfer budget hold,
+while the exponent is at most `-1/(200 sqrt κ)`. Its canonical splice
+consumes the localized candidate energy tail without an extra caller-supplied
+energy-failure charge. `InitializationStrictLocalizedCovarianceFineReferenceGaussianTail.lean`
+then installs that exact half-ridge event on the existing fine shrinking
+shell; its covariance cap and Gaussian charge give an eventual localized
+energy failure at most one `logarithmicTailTolerance`. Both edited Lean owners
+pass direct Lean 4.34.0-rc2 checks with one worker and report only standard
+axioms. The shell-selection failure is still separate, as are the common
+capture-event intersection and the source/complement/Hilbert charges, so the
+audited package ratio remains 3/14 (21%).
+
 ### Complete-row-law Bernstein MGF (2026-09-27)
 
 The Hilbert renewal row now has a parameterized, quadratic-in-tilt Bernstein
