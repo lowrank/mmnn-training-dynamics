@@ -186,33 +186,22 @@ theorem sum_sq_hiddenCoordinate_displacement_le_succ_mul_trainableDistanceSq
       sum_hiddenDirectionalEnvelope_sq_le_succ_mul_trainableNormSq direction
     _ = _ := by rw [hnorm]
 
-/-- The projected-row event controls the aggregate source `L²` energy of all
-literal amplitude columns.  A hidden displacement with pointwise squared
-energy at most `E²` incurs no row-`ℓ¹` or output-width loss. -/
-theorem initialization_sum_sq_outerFeatureL2_displacement_le_projectedEnergy
-    {n r : ℕ} (z : InitializationCoordinate n r → ℝ) (τ T E : ℝ)
-    (hr : 0 < r)
-    (hgood : z ∉ initializationOuterWeightUniformProjectedEnergySharpBadEvent n r τ T)
+/-- A projected-row covariance bound controls the aggregate source `L²`
+energy of all literal amplitude columns.  The premise is separated from its
+probability event so selected regularity events can reuse the same estimate. -/
+theorem sum_sq_outerFeatureL2_displacement_le_of_projectedRowEnergy
+    {n r : ℕ} (fixed : FixedParameters n r) (C E : ℝ)
+    (hC : 0 ≤ C)
+    (hrow : ∀ w : Fin r → ℝ,
+      (∑ k, (∑ i, w i * fixed.outerWeight k i) ^ 2) ≤ C * ∑ i, w i ^ 2)
     (center parameters : TrainableParameters n r)
     (hhidden : ∀ x : ℝ,
-      (∑ i, (hiddenCoordinate (decodeInitialization z).1 parameters i x -
-        hiddenCoordinate (decodeInitialization z).1 center i x) ^ 2) ≤ E ^ 2) :
-    (∑ k, ‖outerFeatureL2 (decodeInitialization z).1 parameters k -
-      outerFeatureL2 (decodeInitialization z).1 center k‖ ^ 2) ≤
-      (2 * T + 2 * (1 / (4 * (r : ℝ))) * ((n : ℝ) * τ)) * E ^ 2 := by
+      (∑ i, (hiddenCoordinate fixed parameters i x -
+        hiddenCoordinate fixed center i x) ^ 2) ≤ E ^ 2) :
+    (∑ k, ‖outerFeatureL2 fixed parameters k -
+      outerFeatureL2 fixed center k‖ ^ 2) ≤ C * E ^ 2 := by
   let _ : IsFiniteMeasure normalizedIntervalMeasure :=
     ⟨by rw [normalizedIntervalMeasure_univ]; norm_num⟩
-  let fixed := (decodeInitialization z).1
-  let C := 2 * T + 2 * (1 / (4 * (r : ℝ))) * ((n : ℝ) * τ)
-  have hC : 0 ≤ C := by
-    let j : Fin r := ⟨0, hr⟩
-    let w : Fin r → ℝ := fun i ↦ if i = j then 1 else 0
-    have hw : (∑ i, w i ^ 2) = 1 := by
-      simp [w]
-    have hbound := initialization_outerPhase_displacement_sq_sum_le_projectedEnergy
-      z τ T hgood w
-    rw [hw, mul_one] at hbound
-    exact (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _).trans hbound
   let f : Fin n → ℝ → ℝ := fun k x ↦
     (outerFeature fixed parameters k x - outerFeature fixed center k x) ^ 2
   have hfint (k : Fin n) : Integrable (f k) normalizedIntervalMeasure := by
@@ -231,7 +220,8 @@ theorem initialization_sum_sq_outerFeatureL2_displacement_le_projectedEnergy
         sum_sq_outerFeature_displacement_le_row_projection fixed center parameters x
       _ ≤ C * ∑ i,
           (hiddenCoordinate fixed parameters i x - hiddenCoordinate fixed center i x) ^ 2 :=
-        initialization_outerPhase_displacement_sq_sum_le_projectedEnergy z τ T hgood _
+        hrow (fun i ↦ hiddenCoordinate fixed parameters i x -
+          hiddenCoordinate fixed center i x)
       _ ≤ C * E ^ 2 := by
         exact mul_le_mul_of_nonneg_left (hhidden x) hC
   calc
@@ -257,24 +247,50 @@ theorem initialization_sum_sq_outerFeatureL2_displacement_le_projectedEnergy
         norm_num]
       ring
 
-/-- The literal normalized amplitude synthesis moves at the projected-row
-scale.  The scalar budget is deliberately stated in squared form, so later
-radius calibrations can use it without square-root simplification. -/
-theorem initialization_norm_sub_normalizedOutputFeatureEuclideanSynthesis_le_of_projectedEnergy
-    {n r : ℕ} (hn : n ≠ 0) (hr : 0 < r)
-    (z : InitializationCoordinate n r → ℝ) (τ T E d : ℝ)
-    (hd : 0 ≤ d)
+/-- The sharp projected-row event supplies the reusable covariance premise
+for the aggregate amplitude-column displacement estimate. -/
+theorem initialization_sum_sq_outerFeatureL2_displacement_le_projectedEnergy
+    {n r : ℕ} (z : InitializationCoordinate n r → ℝ) (τ T E : ℝ)
+    (hr : 0 < r)
     (hgood : z ∉ initializationOuterWeightUniformProjectedEnergySharpBadEvent n r τ T)
     (center parameters : TrainableParameters n r)
     (hhidden : ∀ x : ℝ,
       (∑ i, (hiddenCoordinate (decodeInitialization z).1 parameters i x -
-        hiddenCoordinate (decodeInitialization z).1 center i x) ^ 2) ≤ E ^ 2)
-    (hbudget :
-      (2 * T + 2 * (1 / (4 * (r : ℝ))) * ((n : ℝ) * τ)) * E ^ 2 ≤
-        (n : ℝ) * d ^ 2) :
-    ‖normalizedOutputFeatureEuclideanSynthesis (decodeInitialization z).1 parameters -
-        normalizedOutputFeatureEuclideanSynthesis (decodeInitialization z).1 center‖ ≤ d := by
+        hiddenCoordinate (decodeInitialization z).1 center i x) ^ 2) ≤ E ^ 2) :
+    (∑ k, ‖outerFeatureL2 (decodeInitialization z).1 parameters k -
+      outerFeatureL2 (decodeInitialization z).1 center k‖ ^ 2) ≤
+      (2 * T + 2 * (1 / (4 * (r : ℝ))) * ((n : ℝ) * τ)) * E ^ 2 := by
   let fixed := (decodeInitialization z).1
+  let C := 2 * T + 2 * (1 / (4 * (r : ℝ))) * ((n : ℝ) * τ)
+  have hrow : ∀ w : Fin r → ℝ,
+      (∑ k, (∑ i, w i * fixed.outerWeight k i) ^ 2) ≤ C * ∑ i, w i ^ 2 := by
+    intro w
+    simpa [fixed, C] using
+      initialization_outerPhase_displacement_sq_sum_le_projectedEnergy z τ T hgood w
+  have hC : 0 ≤ C := by
+    let j : Fin r := ⟨0, hr⟩
+    let w : Fin r → ℝ := fun i ↦ if i = j then 1 else 0
+    have hw : (∑ i, w i ^ 2) = 1 := by simp [w]
+    have hbound := hrow w
+    rw [hw, mul_one] at hbound
+    exact (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _).trans hbound
+  exact sum_sq_outerFeatureL2_displacement_le_of_projectedRowEnergy fixed C E hC
+    hrow center parameters (by simpa [fixed] using hhidden)
+
+/-- A projected-row covariance bound controls the normalized amplitude
+synthesis at the Hilbert--Schmidt scale. -/
+theorem norm_sub_normalizedOutputFeatureEuclideanSynthesis_le_of_projectedRowEnergy
+    {n r : ℕ} (hn : n ≠ 0) (fixed : FixedParameters n r)
+    (center parameters : TrainableParameters n r) (C E d : ℝ)
+    (hd : 0 ≤ d) (hC : 0 ≤ C)
+    (hrow : ∀ w : Fin r → ℝ,
+      (∑ k, (∑ i, w i * fixed.outerWeight k i) ^ 2) ≤ C * ∑ i, w i ^ 2)
+    (hhidden : ∀ x : ℝ,
+      (∑ i, (hiddenCoordinate fixed parameters i x -
+        hiddenCoordinate fixed center i x) ^ 2) ≤ E ^ 2)
+    (hbudget : C * E ^ 2 ≤ (n : ℝ) * d ^ 2) :
+    ‖normalizedOutputFeatureEuclideanSynthesis fixed parameters -
+        normalizedOutputFeatureEuclideanSynthesis fixed center‖ ≤ d := by
   let A := normalizedOutputFeatureEuclideanSynthesis fixed parameters -
     normalizedOutputFeatureEuclideanSynthesis fixed center
   have hnreal : (0 : ℝ) < n := by exact_mod_cast Nat.pos_of_ne_zero hn
@@ -300,15 +316,13 @@ theorem initialization_norm_sub_normalizedOutputFeatureEuclideanSynthesis_le_of_
     apply Finset.sum_congr rfl
     intro k _
     exact hcolumn k
-  have henergy :=
-    initialization_sum_sq_outerFeatureL2_displacement_le_projectedEnergy
-      z τ T E hr hgood center parameters hhidden
+  have henergy := sum_sq_outerFeatureL2_displacement_le_of_projectedRowEnergy
+    fixed C E hC hrow center parameters hhidden
   have hnormSq : euclideanBasisHilbertSchmidtNorm A ^ 2 ≤ d ^ 2 := by
     rw [hhsSq]
     apply (mul_le_mul_of_nonneg_left henergy (inv_nonneg.mpr hnreal.le)).trans
     calc
-      ((n : ℝ))⁻¹ *
-          ((2 * T + 2 * (1 / (4 * (r : ℝ))) * ((n : ℝ) * τ)) * E ^ 2) ≤
+      ((n : ℝ))⁻¹ * (C * E ^ 2) ≤
         ((n : ℝ))⁻¹ * ((n : ℝ) * d ^ 2) :=
           mul_le_mul_of_nonneg_left hbudget (inv_nonneg.mpr hnreal.le)
       _ = d ^ 2 := by field_simp [ne_of_gt hnreal]
@@ -324,6 +338,40 @@ theorem initialization_norm_sub_normalizedOutputFeatureEuclideanSynthesis_le_of_
           norm_apply_le_norm_mul_euclideanBasisHilbertSchmidtNorm A xi
         _ = euclideanBasisHilbertSchmidtNorm A * ‖xi‖ := mul_comm _ _
     _ ≤ d := hhs
+
+/-- The sharp projected-row event packages the generic amplitude synthesis
+estimate with its explicit covariance constant. -/
+theorem initialization_norm_sub_normalizedOutputFeatureEuclideanSynthesis_le_of_projectedEnergy
+    {n r : ℕ} (hn : n ≠ 0) (hr : 0 < r)
+    (z : InitializationCoordinate n r → ℝ) (τ T E d : ℝ)
+    (hd : 0 ≤ d)
+    (hgood : z ∉ initializationOuterWeightUniformProjectedEnergySharpBadEvent n r τ T)
+    (center parameters : TrainableParameters n r)
+    (hhidden : ∀ x : ℝ,
+      (∑ i, (hiddenCoordinate (decodeInitialization z).1 parameters i x -
+        hiddenCoordinate (decodeInitialization z).1 center i x) ^ 2) ≤ E ^ 2)
+    (hbudget :
+      (2 * T + 2 * (1 / (4 * (r : ℝ))) * ((n : ℝ) * τ)) * E ^ 2 ≤
+        (n : ℝ) * d ^ 2) :
+    ‖normalizedOutputFeatureEuclideanSynthesis (decodeInitialization z).1 parameters -
+        normalizedOutputFeatureEuclideanSynthesis (decodeInitialization z).1 center‖ ≤ d := by
+  let fixed := (decodeInitialization z).1
+  let C := 2 * T + 2 * (1 / (4 * (r : ℝ))) * ((n : ℝ) * τ)
+  have hrow : ∀ w : Fin r → ℝ,
+      (∑ k, (∑ i, w i * fixed.outerWeight k i) ^ 2) ≤ C * ∑ i, w i ^ 2 := by
+    intro w
+    simpa [fixed, C] using
+      initialization_outerPhase_displacement_sq_sum_le_projectedEnergy z τ T hgood w
+  have hC : 0 ≤ C := by
+    let j : Fin r := ⟨0, hr⟩
+    let w : Fin r → ℝ := fun i ↦ if i = j then 1 else 0
+    have hw : (∑ i, w i ^ 2) = 1 := by simp [w]
+    have hbound := hrow w
+    rw [hw, mul_one] at hbound
+    exact (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _).trans hbound
+  exact norm_sub_normalizedOutputFeatureEuclideanSynthesis_le_of_projectedRowEnergy
+    hn fixed center parameters C E d hd hC hrow
+    (by simpa [fixed] using hhidden) (by simpa [C] using hbudget)
 
 /-- At a stopped-ball radius `ρ`, the sharp row-covariance scalar calibration
 gives the manuscript scale `2 sqrt(n/r) ρ` for the *actual* amplitude block. -/
@@ -387,6 +435,8 @@ theorem initialization_norm_sub_normalizedOutputFeatureEuclideanSynthesis_le_man
 #print axioms initialization_sum_sq_outerFeatureL2_displacement_le_projectedEnergy
 #print axioms initialization_norm_sub_normalizedOutputFeatureEuclideanSynthesis_le_of_projectedEnergy
 #print axioms initialization_norm_sub_normalizedOutputFeatureEuclideanSynthesis_le_manuscriptScale
+#print axioms sum_sq_outerFeatureL2_displacement_le_of_projectedRowEnergy
+#print axioms norm_sub_normalizedOutputFeatureEuclideanSynthesis_le_of_projectedRowEnergy
 
 #print axioms sum_sq_row_projection_le_of_unit_projection_bound
 #print axioms initialization_outerPhase_displacement_sq_sum_le_projectedEnergy
