@@ -96,6 +96,33 @@ theorem normalizedTangentSmoothSpectralLowFilterCLM_apply
   exact finiteRangeSmoothSpectralMultiplierCLM_apply K
     (normalizedL2TangentOperator_isSelfAdjoint fixed entry) chi mu f
 
+/-- The bounded cutoff makes the bundled smooth tangent low filter a
+contraction. -/
+theorem normalizedTangentSmoothSpectralLowFilterCLM_opNorm_le_one
+    {n r : ℕ} (fixed : FixedParameters n r) (entry : TrainableParameters n r)
+    (chi : ℝ → ℝ) (mu : ℝ) (hmu : 0 < mu)
+    (hcut : TeXSmoothSpectralCutoff chi) :
+    ‖normalizedTangentSmoothSpectralLowFilterCLM fixed entry chi mu‖ ≤ 1 := by
+  let K := normalizedL2TangentOperator fixed entry
+  let U := l2TangentCoordinateSpan fixed entry
+  let : FiniteDimensional ℝ U := by
+    unfold U l2TangentCoordinateSpan
+    exact FiniteDimensional.span_of_finite ℝ
+      (Set.finite_range (tangentCoordinateFeatureL2 fixed entry))
+  have hrange : K.toLinearMap.range ≤ U := by
+    intro y hy
+    obtain ⟨x, rfl⟩ := LinearMap.mem_range.mp hy
+    exact normalizedL2TangentOperator_mem_l2TangentCoordinateSpan fixed entry x
+  let : FiniteDimensional ℝ K.toLinearMap.range :=
+    Submodule.finiteDimensional_of_le hrange
+  have hzero : chi 0 = 1 := by
+    exact hcut.one_below_one 0 le_rfl (by norm_num)
+  simpa only [normalizedTangentSmoothSpectralLowFilterCLM, K] using
+    finiteRangeSmoothSpectralMultiplierCLM_opNorm_le_one K
+      (normalizedL2TangentOperator_isSelfAdjoint fixed entry)
+      (normalizedL2TangentOperator_quadratic_nonneg fixed entry)
+      chi hzero (fun t ht ↦ hcut.bounded t ht) hmu
+
 /-- The bounded, compactly supported cutoff contract implies the scalar
 resolvent domination `chi(t)^2 ≤ 3/(1+t)` used by the finite-rank filter
 estimate. -/

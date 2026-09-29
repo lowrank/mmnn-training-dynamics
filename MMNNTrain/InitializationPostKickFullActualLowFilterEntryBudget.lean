@@ -1,4 +1,5 @@
 import MMNNTrain.PositiveRidgeLowFilterWidthOrder
+import MMNNTrain.PositiveRidgeActualMovingPL
 import MMNNTrain.InitializationPostKickStrictReferenceRationalFilterEntry
 import MMNNTrain.InitializationPostKickSharpEntryEnergyAssembly
 
@@ -178,6 +179,81 @@ theorem InitializationPostFirstKickStrictReferenceCondition.norm_fullActualSmoot
       mul_le_mul_of_nonneg_left hresidualUpper (mul_nonneg (by norm_num) hdelta)
     _ ≤ Real.sqrt eps / 16 := by nlinarith [hscalar]
 
+/-- The paper's `sqrt(eps) / 32` smooth-filter entry margin follows from the
+same reconstruction estimate with a half-sized scalar budget.  This is a
+rescaling of the preceding bound at `eps / 4`, so the resolvent argument is
+not duplicated. -/
+theorem InitializationPostFirstKickStrictReferenceCondition.norm_fullActualSmoothEntryLowFilter_le_of_half_scalar_budget
+    {n r M : ℕ} {target : RealTrigPolynomial} {eta tau mu : ℝ} {hmu : 0 < mu}
+    {shell : Set (InitializationCoordinate n r → ℝ)} {dimensionBound covarianceError : ℝ}
+    (condition : InitializationPostFirstKickStrictReferenceCondition
+      target eta M tau mu hmu shell dimensionBound covarianceError)
+    (hn : n ≠ 0) {z : InitializationCoordinate n r → ℝ} (hz : z ∈ shell)
+    (hsmall : covarianceError ≤ mu / 2) {delta eps residualUpper : ℝ}
+    (heps : 0 < eps) (hdelta : 0 ≤ delta)
+    (hparametrix : condition.HasRidgeReconstructionBudget z delta)
+    (hresidualUpper : ‖initializationPostFirstKickOutputResidual target eta z‖ ≤
+      residualUpper)
+    (hscalar : delta * residualUpper ≤ Real.sqrt eps / 64)
+    (chi : ℝ → ℝ) (hcut : TeXSmoothSpectralCutoff chi) :
+    ‖normalizedTangentSmoothSpectralLowFilter (decodeInitialization z).1
+        (simultaneousStep (decodeInitialization z).2
+          (populationGradient (decodeInitialization z).1
+            (decodeInitialization z).2 target.eval) eta)
+        chi mu (initializationPostFirstKickOutputResidual target eta z)‖ ≤
+      Real.sqrt eps / 32 := by
+  have hsqrt : Real.sqrt (eps / 4) = Real.sqrt eps / 2 := by
+    rw [Real.sqrt_div (le_of_lt heps)]
+    norm_num
+  have hscalar' : delta * residualUpper ≤ Real.sqrt (eps / 4) / 32 := by
+    rw [hsqrt]
+    nlinarith [hscalar]
+  have hbound := condition.norm_fullActualSmoothEntryLowFilter_le
+    (eps := eps / 4) hn hz hsmall hdelta hparametrix hresidualUpper hscalar' chi hcut
+  calc
+    _ ≤ Real.sqrt (eps / 4) / 16 := hbound
+    _ = Real.sqrt eps / 32 := by rw [hsqrt]; ring
+
+/-- Combine the manuscript's three sharp first-entry component bounds with
+the selected reconstruction scale.  The residual cap `2` is obtained from
+the same exact four-term split used for the entry-energy estimate, so neither
+the residual upper bound nor the product scalar is left as a separate input. -/
+theorem InitializationPostFirstKickStrictReferenceCondition.norm_fullActualSmoothEntryLowFilter_le_of_entry_components
+    {n r M : ℕ} {target : RealTrigPolynomial} {eta tau mu eps delta : ℝ}
+    {hmu : 0 < mu}
+    {shell : Set (InitializationCoordinate n r → ℝ)}
+    {dimensionBound covarianceError : ℝ}
+    (condition : InitializationPostFirstKickStrictReferenceCondition
+      target eta M tau mu hmu shell dimensionBound covarianceError)
+    (hn : n ≠ 0) {z : InitializationCoordinate n r → ℝ} (hz : z ∈ shell)
+    (hsmall : covarianceError ≤ mu / 2) (heps : 0 < eps)
+    (hdelta : 0 ≤ delta)
+    (hdeltaScale : delta ≤ Real.sqrt eps / 128)
+    (hparametrix : condition.HasRidgeReconstructionBudget z delta)
+    (htargetBias :
+      ‖initializationPostFirstKickTargetBiasResidual target z‖ ≤ 9 / 8)
+    (hinitialized :
+      ‖initializationPostFirstKickOutputInitialAmplitudeField target eta z‖ ≤ 3 / 4)
+    (hcorrections :
+      ‖initializationPostFirstKickOutputBiasCorrection target eta z‖ +
+        ‖initializationPostFirstKickOutputAmplitudeCorrection target eta z‖ ≤ 1 / 8)
+    (chi : ℝ → ℝ) (hcut : TeXSmoothSpectralCutoff chi) :
+    ‖normalizedTangentSmoothSpectralLowFilter (decodeInitialization z).1
+        (simultaneousStep (decodeInitialization z).2
+          (populationGradient (decodeInitialization z).1
+            (decodeInitialization z).2 target.eval) eta)
+        chi mu (initializationPostFirstKickOutputResidual target eta z)‖ ≤
+      Real.sqrt eps / 32 := by
+  have hresidualUpper :
+      ‖initializationPostFirstKickOutputResidual target eta z‖ ≤ 2 :=
+    initializationPostFirstKickOutputResidual_norm_le_two_of_component_norms
+      target hn eta z htargetBias hinitialized hcorrections
+  have hscalar : delta * (2 : ℝ) ≤ Real.sqrt eps / 64 := by
+    nlinarith [hdeltaScale]
+  have hbound := condition.norm_fullActualSmoothEntryLowFilter_le_of_half_scalar_budget
+    hn hz hsmall heps hdelta hparametrix hresidualUpper hscalar chi hcut
+  simpa using hbound
+
 /-- The concrete target parametrix controls the target/bias component after
 it is passed through the fixed low filter of the full four-block tangent
 operator.  The initialized-field and update components are deliberately not
@@ -331,8 +407,138 @@ theorem initializationPostFirstKickFullActualLowFilter_le_of_energySplit_compone
       gcongr
     _ = Real.sqrt eps / 32 := by ring
 
+/-- Assemble the manuscript's absolute smooth-filter entry bound from its
+target, adaptive-field, and update-correction contributions. -/
+theorem initializationPostFirstKickSmoothLowFilter_le_of_component_filters
+    {n r : ℕ} {target : RealTrigPolynomial} {eta mu eps : ℝ} {hmu : 0 < mu}
+    (hn : n ≠ 0) (chi : ℝ → ℝ) (hcut : TeXSmoothSpectralCutoff chi)
+    {z : InitializationCoordinate n r → ℝ}
+    (htarget :
+      ‖normalizedTangentSmoothSpectralLowFilter (decodeInitialization z).1
+        (simultaneousStep (decodeInitialization z).2
+          (populationGradient (decodeInitialization z).1
+            (decodeInitialization z).2 target.eval) eta)
+        chi mu (initializationPostFirstKickTargetBiasResidual target z)‖ ≤
+        Real.sqrt eps / 96)
+    (hfield :
+      ‖normalizedTangentSmoothSpectralLowFilter (decodeInitialization z).1
+        (simultaneousStep (decodeInitialization z).2
+          (populationGradient (decodeInitialization z).1
+            (decodeInitialization z).2 target.eval) eta)
+        chi mu (initializationPostFirstKickOutputInitialAmplitudeField target eta z)‖ ≤
+        Real.sqrt eps / 96)
+    (hcorrections :
+      ‖initializationPostFirstKickOutputBiasCorrection target eta z‖ +
+        ‖initializationPostFirstKickOutputAmplitudeCorrection target eta z‖ ≤
+        Real.sqrt eps / 96) :
+    ‖normalizedTangentSmoothSpectralLowFilter (decodeInitialization z).1
+      (simultaneousStep (decodeInitialization z).2
+        (populationGradient (decodeInitialization z).1
+          (decodeInitialization z).2 target.eval) eta)
+      chi mu (initializationPostFirstKickOutputResidual target eta z)‖ ≤
+      Real.sqrt eps / 32 := by
+  let fixed := (decodeInitialization z).1
+  let entry := simultaneousStep (decodeInitialization z).2
+    (populationGradient (decodeInitialization z).1
+      (decodeInitialization z).2 target.eval) eta
+  let F := normalizedTangentSmoothSpectralLowFilter fixed entry chi mu
+  let P := normalizedTangentSmoothSpectralLowFilterCLM fixed entry chi mu
+  have hP : ‖P‖ ≤ 1 :=
+    normalizedTangentSmoothSpectralLowFilterCLM_opNorm_le_one fixed entry chi mu hmu hcut
+  have happly (f : Lp ℝ 2 normalizedIntervalMeasure) : F f = P f := by
+    simpa only [F, P] using
+      (normalizedTangentSmoothSpectralLowFilterCLM_apply fixed entry chi mu f).symm
+  have hsplit := initializationPostFirstKickOutputResidual_eq_energySplit target hn eta z
+  have hlinear :
+      F (initializationPostFirstKickOutputResidual target eta z) =
+        F (initializationPostFirstKickTargetBiasResidual target z) +
+          F (initializationPostFirstKickOutputInitialAmplitudeField target eta z) -
+            F (initializationPostFirstKickOutputBiasCorrection target eta z) -
+              F (initializationPostFirstKickOutputAmplitudeCorrection target eta z) := by
+    calc
+      _ = P (initializationPostFirstKickOutputResidual target eta z) := happly _
+      _ = P (initializationPostFirstKickTargetBiasResidual target z +
+          initializationPostFirstKickOutputInitialAmplitudeField target eta z -
+          initializationPostFirstKickOutputBiasCorrection target eta z -
+          initializationPostFirstKickOutputAmplitudeCorrection target eta z) := by
+        rw [hsplit]
+      _ = P (initializationPostFirstKickTargetBiasResidual target z) +
+          P (initializationPostFirstKickOutputInitialAmplitudeField target eta z) -
+            P (initializationPostFirstKickOutputBiasCorrection target eta z) -
+              P (initializationPostFirstKickOutputAmplitudeCorrection target eta z) := by
+        simp only [map_add, map_sub]
+      _ = _ := by rw [← happly, ← happly, ← happly, ← happly]
+  have hcontract (f : Lp ℝ 2 normalizedIntervalMeasure) : ‖F f‖ ≤ ‖f‖ := by
+    rw [happly]
+    calc
+      ‖P f‖ ≤ ‖P‖ * ‖f‖ := P.le_opNorm f
+      _ ≤ 1 * ‖f‖ := mul_le_mul_of_nonneg_right hP (norm_nonneg _)
+      _ = ‖f‖ := one_mul _
+  have htarget' :
+      ‖F (initializationPostFirstKickTargetBiasResidual target z)‖ ≤
+        Real.sqrt eps / 96 := by
+    calc
+      _ = ‖normalizedTangentSmoothSpectralLowFilter fixed entry chi mu
+          (initializationPostFirstKickTargetBiasResidual target z)‖ := by rfl
+      _ ≤ _ := htarget
+  have hfield' :
+      ‖F (initializationPostFirstKickOutputInitialAmplitudeField target eta z)‖ ≤
+        Real.sqrt eps / 96 := by
+    calc
+      _ = ‖normalizedTangentSmoothSpectralLowFilter fixed entry chi mu
+          (initializationPostFirstKickOutputInitialAmplitudeField target eta z)‖ := by rfl
+      _ ≤ _ := hfield
+  have hcorrectionBias := hcontract
+    (initializationPostFirstKickOutputBiasCorrection target eta z)
+  have hcorrectionAmplitude := hcontract
+    (initializationPostFirstKickOutputAmplitudeCorrection target eta z)
+  let u := F (initializationPostFirstKickTargetBiasResidual target z)
+  let v := F (initializationPostFirstKickOutputInitialAmplitudeField target eta z)
+  let w := F (initializationPostFirstKickOutputBiasCorrection target eta z)
+  let x := F (initializationPostFirstKickOutputAmplitudeCorrection target eta z)
+  have htriangle : ‖u + v - w - x‖ ≤ ‖u‖ + ‖v‖ + ‖w‖ + ‖x‖ := by
+    have h1 := norm_sub_le (u + v - w) x
+    have h2 := norm_sub_le (u + v) w
+    have h3 := norm_add_le u v
+    calc
+      _ ≤ ‖u + v - w‖ + ‖x‖ := h1
+      _ ≤ (‖u + v‖ + ‖w‖) + ‖x‖ := by linarith
+      _ ≤ (‖u‖ + ‖v‖ + ‖w‖) + ‖x‖ := by linarith
+  have hu : ‖u‖ ≤ Real.sqrt eps / 96 := by simpa only [u] using htarget'
+  have hv : ‖v‖ ≤ Real.sqrt eps / 96 := by simpa only [v] using hfield'
+  have hw : ‖w‖ ≤
+      ‖initializationPostFirstKickOutputBiasCorrection target eta z‖ := by
+    simpa only [w] using hcorrectionBias
+  have hx : ‖x‖ ≤
+      ‖initializationPostFirstKickOutputAmplitudeCorrection target eta z‖ := by
+    simpa only [x] using hcorrectionAmplitude
+  have hcorrectionSum : ‖w‖ + ‖x‖ ≤ Real.sqrt eps / 96 := by
+    calc
+      _ ≤ ‖initializationPostFirstKickOutputBiasCorrection target eta z‖ +
+          ‖initializationPostFirstKickOutputAmplitudeCorrection target eta z‖ :=
+        add_le_add hw hx
+      _ ≤ _ := hcorrections
+  have hsum : ‖u‖ + ‖v‖ + ‖w‖ + ‖x‖ ≤ Real.sqrt eps / 32 := by
+    calc
+      _ = (‖u‖ + ‖v‖) + (‖w‖ + ‖x‖) := by ring
+      _ ≤ (Real.sqrt eps / 96 + Real.sqrt eps / 96) + Real.sqrt eps / 96 :=
+        add_le_add (add_le_add hu hv) hcorrectionSum
+      _ = Real.sqrt eps / 32 := by ring
+  have htotal :
+      ‖F (initializationPostFirstKickOutputResidual target eta z)‖ ≤
+        Real.sqrt eps / 32 := by
+    rw [hlinear]
+    calc
+      _ = ‖u + v - w - x‖ := by simp only [u, v, w, x]
+      _ ≤ ‖u‖ + ‖v‖ + ‖w‖ + ‖x‖ := htriangle
+      _ ≤ Real.sqrt eps / 32 := hsum
+  simpa only [F, fixed, entry] using htotal
+
 #print axioms InitializationPostFirstKickStrictReferenceCondition.norm_fullActualEntryLowFilter_le
 #print axioms InitializationPostFirstKickStrictReferenceCondition.norm_fullActualSmoothEntryLowFilter_le
+#print axioms InitializationPostFirstKickStrictReferenceCondition.norm_fullActualSmoothEntryLowFilter_le_of_half_scalar_budget
+#print axioms InitializationPostFirstKickStrictReferenceCondition.norm_fullActualSmoothEntryLowFilter_le_of_entry_components
+#print axioms initializationPostFirstKickSmoothLowFilter_le_of_component_filters
 
 end
 
