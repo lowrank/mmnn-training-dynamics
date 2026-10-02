@@ -147,6 +147,88 @@ theorem normalized_norm_hiddenCurveCompactifiedDividedDifference_le_of_mem_postK
     Real.sqrt_pos.2 (Nat.cast_pos.2 (Nat.pos_of_ne_zero hr))
   exact (div_le_div_iff_of_pos_right hrpos).2 (hz k)
 
+/-- A common derivative envelope controls every initialized compactified
+chord, including the diagonal, without bounding hidden weights entrywise. -/
+theorem initializedCompactifiedChordNorm_le_of_derivativeBound
+    {n r : ℕ} (fixed : FixedParameters n r) (trainable : TrainableParameters n r)
+    {C : ℝ} (hC : 0 ≤ C)
+    (hderiv : ∀ i x, x ∈ Set.Icc (-1 : ℝ) 1 →
+      |deriv (hiddenCoordinate fixed trainable i) x| ≤ C)
+    (k : CompactifiedChordEndpoint) :
+    ‖hiddenCurveCompactifiedDividedDifferenceEuclideanVector fixed trainable
+      k.1.1 k.1.2‖ ≤ Real.sqrt (r : ℝ) * C := by
+  have hcoord (i : Fin r) :
+      |hiddenCoordinateCompactifiedDividedDifference fixed trainable i k.1.1 k.1.2| ≤ C := by
+    by_cases hxy : k.1.1 = k.1.2
+    · simpa [hiddenCoordinateCompactifiedDividedDifference, hxy] using
+        hderiv i k.1.1 k.2.1
+    · rw [hiddenCoordinateCompactifiedDividedDifference, if_neg hxy, abs_div]
+      apply (div_le_iff₀ (abs_pos.mpr (sub_ne_zero.mpr hxy))).2
+      exact Convex.norm_image_sub_le_of_norm_deriv_le
+        (fun x _ ↦ (hasDerivAt_hiddenCoordinate fixed trainable i x).differentiableAt)
+        (fun x hx ↦ by simpa only [Real.norm_eq_abs] using hderiv i x hx)
+        (convex_Icc (-1 : ℝ) 1) k.2.2 k.2.1
+  rw [norm_hiddenCurveCompactifiedDividedDifferenceEuclideanVector]
+  calc
+    Real.sqrt (∑ i, (hiddenCurveCompactifiedDividedDifference fixed trainable
+        k.1.1 k.1.2 i) ^ 2) ≤ Real.sqrt ((r : ℝ) * C ^ 2) := by
+      apply Real.sqrt_le_sqrt
+      calc
+        _ ≤ ∑ _i : Fin r, C ^ 2 := by
+          apply Finset.sum_le_sum
+          intro i _
+          rw [← sq_abs]
+          exact (sq_le_sq₀ (abs_nonneg _) hC).2 (hcoord i)
+        _ = _ := by simp
+    _ = Real.sqrt (r : ℝ) * C := by
+      rw [Real.sqrt_mul (Nat.cast_nonneg r), Real.sqrt_sq hC]
+
+/-- Transfer separately controlled initialized chords and exact-score norms
+to the literal first kick, without an entrywise hidden-weight loss. -/
+theorem postFirstKickCompactifiedChordUniformNormUpper_of_initial_and_score
+    {n r : ℕ} (z : InitializationCoordinate n r → ℝ)
+    (target : RealTrigPolynomial) (hn : n ≠ 0) (expansion initialUpper scoreUpper : ℝ)
+    (hfrequency : ∀ j, |(decodeInitialization z).1.innerFrequency j| ≤ 1)
+    (hinitial : ∀ k : CompactifiedChordEndpoint,
+      ‖hiddenCurveCompactifiedDividedDifferenceEuclideanVector (decodeInitialization z).1
+        (decodeInitialization z).2 k.1.1 k.1.2‖ ≤ initialUpper)
+    (hscore : ∀ k : CompactifiedChordEndpoint,
+      ‖initialHiddenKickCompactifiedChordScoreEuclideanVector
+        (nonAmplitudeEnvironmentTuple n r z) target.eval
+        (initializationOutputAmplitudeVector n r z) (decodeInitialization z).1
+        k.1.1 k.1.2‖ ≤ scoreUpper) :
+    z ∈ initializationPostFirstKickCompactifiedChordUniformNormUpperEvent n r target expansion
+      (initialUpper + Real.sqrt (r : ℝ) * |expansion| * scoreUpper) := by
+  intro k
+  rw [initializationPostFirstKickHiddenCurveCompactifiedDividedDifferenceEuclideanVector_eq
+    z target.continuous_eval hn expansion k.1.1 k.1.2 hfrequency]
+  refine (norm_add_le _ _).trans (add_le_add (hinitial k) ?_)
+  rw [norm_smul, Real.norm_eq_abs, abs_mul, abs_neg,
+    abs_of_nonneg (Real.sqrt_nonneg _)]
+  exact mul_le_mul_of_nonneg_left (hscore k)
+    (mul_nonneg (Real.sqrt_nonneg _) (abs_nonneg _))
+
+/-- A uniform exact-score energy cap gives the corresponding actual post-kick
+chord cap. This accepts the sharp H10 estimate as well as the entrywise cap. -/
+theorem fullEntryEvent_postFirstKickCompactifiedChordUniformNormUpper_of_scoreEnergy
+    {n r : ℕ} {B A W H : ℝ} {z : InitializationCoordinate n r → ℝ}
+    (hz : z ∈ fullEntryEvent n r B A W H)
+    (target : RealTrigPolynomial) (hn : n ≠ 0) (expansion q : ℝ)
+    (hscore : ∀ k : CompactifiedChordEndpoint,
+      initialHiddenKickCompactifiedChordScoreEnergyAtMost
+        (nonAmplitudeEnvironmentTuple n r z) target.eval
+        (initializationOutputAmplitudeVector n r z) (decodeInitialization z).1
+        k.1.1 k.1.2 q) :
+    z ∈ initializationPostFirstKickCompactifiedChordUniformNormUpperEvent n r target expansion
+      (Real.sqrt ((r : ℝ) * ((n : ℝ) * H) ^ 2) +
+        Real.sqrt (r : ℝ) * |expansion| * Real.sqrt q) := by
+  intro k
+  have henergy := fullEntryEvent_compactifiedScoreEnergy_upper
+    B A W H z hz target.continuous_eval hn expansion k.1.1 k.1.2 q (hscore k)
+  rw [norm_hiddenCurveCompactifiedDividedDifferenceEuclideanVector]
+  exact (Real.sqrt_le_sqrt henergy).trans_eq
+    (Real.sqrt_sq (by positivity))
+
 /-- Full entry lies in the uniform upper post-kick chord event with the explicit exact-score
 envelope. -/
 theorem fullEntryEvent_subset_postFirstKickCompactifiedChordUniformNormUpperEvent
@@ -157,31 +239,13 @@ theorem fullEntryEvent_subset_postFirstKickCompactifiedChordUniformNormUpperEven
         (Real.sqrt ((r : ℝ) * ((n : ℝ) * H) ^ 2) +
           Real.sqrt (r : ℝ) * |expansion| *
             Real.sqrt (fullEntryCompactifiedExactScoreEnergyUpper n r B A W target)) := by
-  intro z hz k
-  let q := fullEntryCompactifiedExactScoreEnergyUpper n r B A W target
-  let upper := Real.sqrt ((r : ℝ) * ((n : ℝ) * H) ^ 2) +
-    Real.sqrt (r : ℝ) * |expansion| * Real.sqrt q
-  have hscore : initialHiddenKickCompactifiedChordScoreEnergyAtMost
-      (nonAmplitudeEnvironmentTuple n r z) target.eval
-      (initializationOutputAmplitudeVector n r z) (decodeInitialization z).1
-      k.1.1 k.1.2 q := by
-    simpa only [q] using
-      fullEntryEvent_initialHiddenKickCompactifiedChordScoreEnergyAtMost_uniform
-        B A W H hB hA hW z hz target hn k.1.1 k.1.2
-  have henergy := fullEntryEvent_compactifiedScoreEnergy_upper
-    B A W H z hz target.continuous_eval hn expansion k.1.1 k.1.2 q hscore
-  have hupper : 0 ≤ upper := by
-    dsimp only [upper]
-    positivity
-  rw [norm_hiddenCurveCompactifiedDividedDifferenceEuclideanVector]
-  calc
-    Real.sqrt (∑ i, (hiddenCurveCompactifiedDividedDifference (decodeInitialization z).1
-        (simultaneousStep (decodeInitialization z).2
-          (populationGradient (decodeInitialization z).1 (decodeInitialization z).2 target.eval)
-          (etaKick n r expansion)) k.1.1 k.1.2 i) ^ 2) ≤
-        Real.sqrt (upper ^ 2) := Real.sqrt_le_sqrt (by simpa only [upper] using henergy)
-    _ = |upper| := Real.sqrt_sq_eq_abs upper
-    _ = upper := abs_of_nonneg hupper
+
+  intro z hz
+  apply fullEntryEvent_postFirstKickCompactifiedChordUniformNormUpper_of_scoreEnergy
+    hz target hn expansion
+  intro k
+  exact fullEntryEvent_initialHiddenKickCompactifiedChordScoreEnergyAtMost_uniform
+    B A W H hB hA hW z hz target hn k.1.1 k.1.2
 
 end
 

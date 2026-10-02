@@ -150,6 +150,55 @@ def initializationPostKickStrictProjectionUpperReferenceGoodEvent
     {z | (initializationActualStrictEnvironmentHigh (n := n) (r := r) M tau z).1 ∉
       nonAmplitudeOuterWeightUniformProjectedEnergySharpBadEvent n r 0 (2 * rowThreshold)}
 
+/-- Transfer any actual post-kick chord cap to the exposed frozen-high shell.
+The sharp H10 cap can therefore replace the coarse full-entry cap without
+repeating the strict-projection comparison argument. -/
+theorem initializationPostKickStrictProjectionUpperReferenceGoodEvent_mem_shell_of_chordUpper
+    (target : RealTrigPolynomial) {n r M : ℕ} (hn : n ≠ 0)
+    (expansion : ℝ) {B A W entryH tau highRadius complementRadius rowThreshold : ℝ}
+    (hB : 0 ≤ B) (hhighRadius : 0 ≤ highRadius)
+    (hcomplementRadius : 0 ≤ complementRadius) {actualUpper upper : ℝ}
+    (hupper : 0 ≤ upper)
+    (hRadius : actualUpper + (r : ℝ) * |expansion| *
+      (complementRadius *
+        (B + target.coefficientSum + 2 * highRadius + complementRadius)) ≤ upper)
+    {z : InitializationCoordinate n r → ℝ}
+    (hz : z ∈ initializationPostKickStrictProjectionUpperReferenceGoodEvent
+      n r M B A W entryH tau highRadius complementRadius rowThreshold)
+    (hactual : z ∈ initializationPostFirstKickCompactifiedChordUniformNormUpperEvent
+      n r target expansion actualUpper) :
+    initializationActualStrictEnvironmentHigh (n := n) (r := r) M tau z ∈
+      initializationPostKickStrictProjectionUpperReferenceShell target expansion
+        rowThreshold upper := by
+  refine ⟨hz.2, ?_⟩
+  intro k
+  let eh := initializationActualStrictEnvironmentHigh (n := n) (r := r) M tau z
+  let reference := initializationPostFirstKickStrictFrozenHighSample eh.1 eh.2
+  let chord (s : InitializationCoordinate n r → ℝ) :=
+    hiddenCurveCompactifiedDividedDifferenceEuclideanVector (decodeInitialization s).1
+      (simultaneousStep (decodeInitialization s).2
+        (populationGradient (decodeInitialization s).1 (decodeInitialization s).2 target.eval)
+        (etaKick n r expansion)) k.1.1 k.1.2
+  have hcomparison :=
+    norm_postFirstKickCompactifiedChord_sub_actualStrictFrozenHigh_le_of_mem_distanceGoodEvent
+      target hn expansion hB hhighRadius hcomplementRadius hz.1 k.1.1 k.1.2
+  have hnorm : ‖chord reference‖ ≤ upper := by
+    calc
+      ‖chord reference‖ ≤ ‖chord z‖ + ‖chord z - chord reference‖ :=
+        norm_le_insert _ _
+      _ ≤ actualUpper + (r : ℝ) * |expansion| *
+          (complementRadius *
+            (B + target.coefficientSum + 2 * highRadius + complementRadius)) :=
+        add_le_add (hactual k) hcomparison
+      _ ≤ upper := hRadius
+  rw [norm_hiddenCurveCompactifiedDividedDifferenceEuclideanVector] at hnorm
+  have hsum : 0 ≤ ∑ i, (strictProjectionFrozenHighChordCoordinate
+      target expansion eh k i) ^ 2 := Finset.sum_nonneg fun i _ ↦ sq_nonneg _
+  change Real.sqrt (∑ i, (strictProjectionFrozenHighChordCoordinate
+    target expansion eh k i) ^ 2) ≤ upper at hnorm
+  have hsq := (sq_le_sq₀ (Real.sqrt_nonneg _) hupper).mpr hnorm
+  rwa [Real.sq_sqrt hsum] at hsq
+
 /-- The row-good environment condition, together with the selected actual
 comparison shell, transfers the full-entry upper chord bound to the frozen
 strict-high reference. -/
@@ -167,113 +216,13 @@ theorem initializationPostKickStrictProjectionUpperReferenceGoodEvent_mem_shell
     initializationActualStrictEnvironmentHigh (n := n) (r := r) M tau z ∈
       initializationPostKickStrictProjectionUpperReferenceShell target expansion
         rowThreshold upper := by
-  let eh := initializationActualStrictEnvironmentHigh (n := n) (r := r) M tau z
-  let reference := initializationPostFirstKickStrictFrozenHighSample eh.1 eh.2
-  let actualChord (x y : ℝ) :=
-    hiddenCurveCompactifiedDividedDifferenceEuclideanVector (decodeInitialization z).1
-      (simultaneousStep (decodeInitialization z).2
-        (populationGradient (decodeInitialization z).1 (decodeInitialization z).2 target.eval)
-        (etaKick n r expansion)) x y
-  let referenceChord (x y : ℝ) :=
-    hiddenCurveCompactifiedDividedDifferenceEuclideanVector (decodeInitialization reference).1
-      (simultaneousStep (decodeInitialization reference).2
-        (populationGradient (decodeInitialization reference).1 (decodeInitialization reference).2
-          target.eval) (etaKick n r expansion)) x y
-  let entryUpper := Real.sqrt ((r : ℝ) * ((n : ℝ) * entryH) ^ 2) +
-    Real.sqrt (r : ℝ) * |expansion| *
-      Real.sqrt (fullEntryCompactifiedExactScoreEnergyUpper n r B A W target)
-  let comparisonError := (r : ℝ) * |expansion| *
-    (complementRadius *
-      (B + target.coefficientSum + 2 * highRadius + complementRadius))
-  let bound := entryUpper + comparisonError
-  have hentry : z ∈ fullEntryEvent n r B A W entryH := hz.1.1.1
-  have hentrySubset := fullEntryEvent_subset_postFirstKickCompactifiedChordUniformNormUpperEvent
-    (n := n) (r := r) B A W entryH hB hA hW target hn expansion
-  have hentryUpper := hentrySubset hentry
-  have hentryChord (k : CompactifiedChordEndpoint) :
-      ‖actualChord k.1.1 k.1.2‖ ≤ entryUpper := by
-    simpa only [actualChord, entryUpper] using hentryUpper k
-  have hcomparison (x y : ℝ) :
-      ‖actualChord x y - referenceChord x y‖ ≤ comparisonError := by
-    have h := norm_postFirstKickCompactifiedChord_sub_actualStrictFrozenHigh_le_of_mem_distanceGoodEvent
-      target hn expansion hB hhighRadius hcomplementRadius hz.1 x y
-    simpa only [actualChord, referenceChord, eh, reference, comparisonError] using h
-  have hcoeff : 0 ≤ B + target.coefficientSum + 2 * highRadius + complementRadius := by
-    exact add_nonneg (add_nonneg (add_nonneg hB target.coefficientSum_nonneg)
-      (mul_nonneg (by norm_num) hhighRadius)) hcomplementRadius
-  have herror : 0 ≤ comparisonError := by
-    dsimp [comparisonError]
-    exact mul_nonneg (mul_nonneg (Nat.cast_nonneg r) (abs_nonneg expansion))
-      (mul_nonneg hcomplementRadius hcoeff)
-  have hboundEq : bound = initializationPostKickStrictProjectionUpperReferenceChordRadius n r
-      target B A W entryH expansion highRadius complementRadius := by
-    dsimp [bound, entryUpper, comparisonError,
-      initializationPostKickStrictProjectionUpperReferenceChordRadius]
-  have hboundNonneg : 0 ≤ bound := by
-    rw [hboundEq]
-    exact initializationPostKickStrictProjectionUpperReferenceChordRadius_nonneg target hB hA hW
-      hhighRadius hcomplementRadius
-  have hboundLeUpper : bound ≤ upper := by
-    rw [hboundEq]
-    exact hRadius
-  have hupperNonneg : 0 ≤ upper := hboundNonneg.trans hboundLeUpper
-  have hbound (k : CompactifiedChordEndpoint) :
-      ‖referenceChord k.1.1 k.1.2‖ ≤ bound := by
-    have hreverse :
-        ‖referenceChord k.1.1 k.1.2 - actualChord k.1.1 k.1.2‖ =
-          ‖actualChord k.1.1 k.1.2 - referenceChord k.1.1 k.1.2‖ :=
-      norm_sub_rev _ _
-    calc
-      ‖referenceChord k.1.1 k.1.2‖ =
-          ‖(referenceChord k.1.1 k.1.2 - actualChord k.1.1 k.1.2) +
-              actualChord k.1.1 k.1.2‖ := by
-        have hvec : (referenceChord k.1.1 k.1.2 - actualChord k.1.1 k.1.2) +
-            actualChord k.1.1 k.1.2 = referenceChord k.1.1 k.1.2 := by abel
-        exact (congrArg norm hvec).symm
-      _ ≤ ‖referenceChord k.1.1 k.1.2 - actualChord k.1.1 k.1.2‖ +
-          ‖actualChord k.1.1 k.1.2‖ := norm_add_le _ _
-      _ ≤ comparisonError + entryUpper :=
-        add_le_add (hreverse.le.trans (hcomparison k.1.1 k.1.2))
-          (hentryChord k)
-      _ = bound := by dsimp [bound]; ring
-  have henergy (k : CompactifiedChordEndpoint) :
-      ∑ i, (strictProjectionFrozenHighChordCoordinate target expansion eh k i) ^ 2 ≤
-        upper ^ 2 := by
-    have hnorm : ‖referenceChord k.1.1 k.1.2‖ ≤ upper := (hbound k).trans hboundLeUpper
-    change ‖hiddenCurveCompactifiedDividedDifferenceEuclideanVector
-      (decodeInitialization reference).1
-      (simultaneousStep (decodeInitialization reference).2
-        (populationGradient (decodeInitialization reference).1
-          (decodeInitialization reference).2 target.eval) (etaKick n r expansion)
-        ) k.1.1 k.1.2‖ ≤ upper at hnorm
-    rw [norm_hiddenCurveCompactifiedDividedDifferenceEuclideanVector] at hnorm
-    have hcoordinates :
-        (∑ i, (strictProjectionFrozenHighChordCoordinate target expansion eh k i) ^ 2) =
-          ∑ i, (hiddenCurveCompactifiedDividedDifference
-            (decodeInitialization reference).1
-            (simultaneousStep (decodeInitialization reference).2
-              (populationGradient (decodeInitialization reference).1
-                (decodeInitialization reference).2 target.eval) (etaKick n r expansion)
-              ) k.1.1 k.1.2 i) ^ 2 := by
-      apply Finset.sum_congr rfl
-      intro i _
-      rfl
-    rw [hcoordinates]
-    have hsumNonneg : 0 ≤ ∑ i,
-        (hiddenCurveCompactifiedDividedDifference (decodeInitialization reference).1
-          (simultaneousStep (decodeInitialization reference).2
-            (populationGradient (decodeInitialization reference).1
-              (decodeInitialization reference).2 target.eval) (etaKick n r expansion)
-            ) k.1.1 k.1.2 i) ^ 2 :=
-      Finset.sum_nonneg fun i _ ↦ sq_nonneg _
-    have hsquared := (sq_le_sq₀ (Real.sqrt_nonneg _) hupperNonneg).mpr hnorm
-    rw [Real.sq_sqrt hsumNonneg] at hsquared
-    exact hsquared
-  have hrow : eh.1 ∉ nonAmplitudeOuterWeightUniformProjectedEnergySharpBadEvent
-      n r 0 (2 * rowThreshold) := hz.2
-  have hshell : eh ∈ initializationPostKickStrictProjectionUpperReferenceShell
-      target expansion rowThreshold upper := ⟨hrow, henergy⟩
-  exact hshell
+
+  apply initializationPostKickStrictProjectionUpperReferenceGoodEvent_mem_shell_of_chordUpper
+    target hn expansion hB hhighRadius hcomplementRadius
+    ((initializationPostKickStrictProjectionUpperReferenceChordRadius_nonneg target
+      hB hA hW hhighRadius hcomplementRadius).trans hRadius) hRadius hz
+  exact fullEntryEvent_subset_postFirstKickCompactifiedChordUniformNormUpperEvent
+    B A W entryH hB hA hW target hn expansion hz.1.1.1
 
 /-- The projected-row good condition in the exposed shell gives the row
 covariance bound required by the post-kick effective-dimension estimate. -/

@@ -6,6 +6,7 @@ import MMNNTrain.InitializationUnconditionalHiddenZeroTaylorTail
 import MMNNTrain.InitializationAllHiddenWeightRowEnergyTail
 import MMNNTrain.InitializationFullEntryFactorialCauchyHiddenGoodEventFailure
 import MMNNTrain.InitializationUnitIntervalMesh
+import MMNNTrain.InitializationCompactifiedExactScoreUniformPostKickUpper
 
 /-!
 # Paper-scale initialized-curve envelope schedule for renewal
@@ -198,6 +199,101 @@ theorem eventually_initializationInitialCurveEnvelopeRenewalSchedule
   · simpa only [r, N, δ, nodeBound, energyBound, anchorBound, s, Nat.cast_pow] using
       hcalibrated
   · simpa only [s] using hs
+
+/-- The existing initialized-curve envelope controls the actual compactified
+chord, not just distinct-point differences. No entrywise weight cap is used. -/
+theorem initializationInitialCurveEnvelopeGoodEvent_compactifiedChord_norm_le
+    {n r N : ℕ} {nodeBound energyBound anchorBound : ℝ}
+    {z : InitializationCoordinate n r → ℝ}
+    (hN : 0 < N) (henergy : 0 ≤ energyBound) (hnode : 0 ≤ nodeBound)
+    (hz : z ∈ initializationInitialCurveEnvelopeGoodEvent
+      n r N nodeBound energyBound anchorBound) (k : CompactifiedChordEndpoint) :
+    ‖hiddenCurveCompactifiedDividedDifferenceEuclideanVector (decodeInitialization z).1
+      (decodeInitialization z).2 k.1.1 k.1.2‖ ≤
+      Real.sqrt (r : ℝ) * (nodeBound +
+        (Real.sqrt energyBound * Real.sqrt ((n : ℝ) * (4 : ℝ) ^ 11)) * (1 / N)) := by
+  apply initializedCompactifiedChordNorm_le_of_derivativeBound
+    (decodeInitialization z).1 (decodeInitialization z).2 (by positivity)
+  intro i x hx
+  have ht : (x + 1) / 2 ∈ Icc (0 : ℝ) 1 := by
+    constructor <;> linarith [hx.1, hx.2]
+  have h := initializationInitialCurveEnvelopeGoodEvent_positiveDerivative_abs_le_common
+    hN henergy hz (m := 1) (by norm_num) (by norm_num) i ht
+  rw [iteratedDerivWithin_sourceTaylorRescaled_hiddenCoordinate_eq_pow_mul_physical
+    (decodeInitialization z).1 (decodeInitialization z).2 i 1 hx] at h
+  have hwithin : iteratedDerivWithin 1
+      (hiddenCoordinate (decodeInitialization z).1 (decodeInitialization z).2 i)
+      (Icc (-1 : ℝ) 1) x =
+      deriv (hiddenCoordinate (decodeInitialization z).1 (decodeInitialization z).2 i) x := by
+    rw [iteratedDerivWithin_one]
+    exact ((hasDerivAt_hiddenCoordinate (decodeInitialization z).1
+      (decodeInitialization z).2 i x).differentiableAt).derivWithin
+      (uniqueDiffOn_Icc (by norm_num : (-1 : ℝ) < 1) x hx)
+  rw [hwithin, pow_one, abs_mul] at h
+  norm_num only [abs_of_pos (by norm_num : (0 : ℝ) < 2)] at h
+  linarith [abs_nonneg (deriv
+    (hiddenCoordinate (decodeInitialization z).1 (decodeInitialization z).2 i) x)]
+
+/-- The initialized compactified-chord cap inherits the existing envelope's
+inverse-log failure charge at the literal logarithmic-rank schedule. -/
+theorem eventually_measureReal_initializedCompactifiedChord_norm_bad_le
+    {R D : ℝ} (hR : 0 < R) (hD : 0 < D) :
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      (initializationProbabilitySpace n r :
+        Measure (InitializationCoordinate n r → ℝ)).real
+        {z | ∃ k : CompactifiedChordEndpoint,
+          Real.sqrt (r : ℝ) * (Real.log (n : ℝ)) ^ (D / 3 + 3 / 4) <
+            ‖hiddenCurveCompactifiedDividedDifferenceEuclideanVector (decodeInitialization z).1
+              (decodeInitialization z).2 k.1.1 k.1.2‖} ≤ logarithmicTailTolerance n D := by
+  filter_upwards [eventually_initializationInitialCurveEnvelopeRenewalSchedule hR hD,
+    eventually_gt_atTop (0 : ℕ),
+    (tendsto_logarithmicHiddenRank_atTop hR).eventually (eventually_ge_atTop 1)]
+    with n hs hn hr
+  let r := logarithmicHiddenRank R n
+  let N := n ^ 2
+  let δ := initializationInitialCurveEnvelopeFailureAllocation n D
+  let nodeBound := initializationUnitIntervalMeshEnergyNodeThreshold N r
+    initializationInitialCurveEnvelopeMeshOrders.card 11 δ
+  let energyBound := initializationUnitIntervalMeshEnergyRowThreshold n r δ
+  let anchorBound := initializationHiddenZeroTaylorThreshold r δ
+  let envelope := initializationInitialCurveEnvelopeGoodEvent n r N
+    nodeBound energyBound anchorBound
+  have hnreal : 1 ≤ (n : ℝ) := by exact_mod_cast hn
+  have hrreal : 1 ≤ (r : ℝ) := by exact_mod_cast hr
+  have hδpos : 0 < δ := by
+    dsimp [δ, initializationInitialCurveEnvelopeFailureAllocation]
+    positivity
+  have hδle : δ ≤ 1 := by
+    have hp := Real.rpow_le_one_of_one_le_of_nonpos hnreal
+      (show -(D + 8) ≤ 0 by linarith)
+    dsimp [δ, initializationInitialCurveEnvelopeFailureAllocation]
+    linarith
+  have henergy : 0 ≤ energyBound :=
+    initializationUnitIntervalMeshEnergy_rowThreshold_nonneg n r
+      (Nat.ne_of_gt hn) (by dsimp [r]; omega) hδpos
+      (hδle.trans (by nlinarith))
+  have hsub : {z | ∃ k : CompactifiedChordEndpoint,
+      Real.sqrt (r : ℝ) * (Real.log (n : ℝ)) ^ (D / 3 + 3 / 4) <
+        ‖hiddenCurveCompactifiedDividedDifferenceEuclideanVector (decodeInitialization z).1
+          (decodeInitialization z).2 k.1.1 k.1.2‖} ⊆ envelopeᶜ := by
+    rintro z ⟨k, hk⟩ hz
+    have hcap := initializationInitialCurveEnvelopeGoodEvent_compactifiedChord_norm_le
+      (by dsimp [N]; positivity)
+      henergy
+      (show 0 ≤ nodeBound by
+        dsimp [nodeBound, initializationUnitIntervalMeshEnergyNodeThreshold]; positivity)
+      hz k
+    have hshell := mul_le_mul_of_nonneg_left hs.2.2.1 (Real.sqrt_nonneg (r : ℝ))
+    have hanchor : 0 ≤ anchorBound := by
+      dsimp [anchorBound, initializationHiddenZeroTaylorThreshold]; positivity
+    have hfull : nodeBound + (Real.sqrt energyBound *
+        Real.sqrt ((n : ℝ) * (4 : ℝ) ^ 11)) * (1 / N) ≤
+        anchorBound + nodeBound + (Real.sqrt energyBound *
+          Real.sqrt ((n : ℝ) * (4 : ℝ) ^ 11)) * (1 / N) := by linarith
+    exact (not_lt_of_ge (hcap.trans
+      ((mul_le_mul_of_nonneg_left hfull (Real.sqrt_nonneg _)).trans hshell))) hk
+  exact (measureReal_mono hsub).trans hs.2.1
 
 end
 

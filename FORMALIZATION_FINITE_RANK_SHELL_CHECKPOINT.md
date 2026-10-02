@@ -127,3 +127,25 @@ establish the sharp frozen-high upper shell with its charge, insert the actual
 high-field and complementary map-error charges, and intersect with the other
 entry components. The calibrated scalar estimates alone do not close that
 probability or the main theorem.
+
+## Sharp upper-shell transfer and initialized chord charge
+
+The coarse full-entry upper-bound theorem is now a wrapper around a general
+score-energy transfer. A second transfer uses separate initialized-chord and
+exact-score norm caps, avoiding the entrywise `n H` loss altogether. The strict
+frozen-high shell transfer likewise accepts any actual upper cap, so the sharp
+H10 estimate can be inserted without repeating the projection comparison.
+Published statements and docstrings are unchanged.
+
+The existing initialized-curve envelope now controls the compactified chord
+on the whole endpoint square, including its diagonal derivative. Its literal
+logarithmic-rank schedule gives the bound
+`sqrt r * (log n)^(D/3 + 3/4)` with failure charge at most `logTail n D`.
+This reuses the existing derivative mesh estimate and mathlib's mean value
+theorem; no additional Gaussian event or entrywise hidden-weight bound is used.
+
+The three edited source owners pass serialized direct checks on CPU 0.
+The new chord charge and transfers have standard axioms only. The remaining
+sharp upper-shell assembly must insert the H10 score cap, absorb initialized
+and complementary comparison terms at the selected exponents, and combine
+their actual event charges. This is not yet a closed adaptive-entry package.
