@@ -740,3 +740,17 @@ readable local dimension still comes from the upper-reference shell.
 The edited owner passes the CPU-0 single-worker check and both new
 declarations have only the standard three axioms. Neither new import has a
 backward dependency path. No new source module was created.
+
+## Existing adaptive scalar budget accepts the actual high-field cap
+
+The accuracy-margin scalar budget is generalized to an arbitrary fixed
+high-field coefficient. Its proof is shared, with the width coefficient
+`24*highFactor^2+11616`; the original coefficient-one theorem keeps its
+signature and delegates to the generalized result. This allows the actual
+strict-high cap `2*n^(-1/400)` to enter the low-filter ledger directly,
+without duplicating the logarithmic/ridge scheduling proof.
+
+Only the edited adaptive bridge was checked, on CPU 0 with one worker. Both
+the generalized theorem and the preserved wrapper report only the standard
+three axioms. No new module or blanket build was introduced. The concrete
+upper-reference intersection and low-filter event assembly remain next.

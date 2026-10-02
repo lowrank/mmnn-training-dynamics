@@ -422,13 +422,13 @@ theorem
 /-- The adaptive field ledger fits every accuracy exponent with the paper's
 strict `Q` margin. The accuracy exponent is independent of the confidence
 schedule used to charge exceptional events. -/
-theorem eventually_initializationPostFirstKickSmoothLowFilter_component_budget_of_accuracy_margin
-    (Q Keff zeta : ℝ) (hmargin : zeta + Keff < (2 / 3 : ℝ) * Q) :
+theorem eventually_initializationPostFirstKickSmoothLowFilter_component_budget_of_accuracy_margin_with_highFactor
+    (highFactor Q Keff zeta : ℝ) (hmargin : zeta + Keff < (2 / 3 : ℝ) * Q) :
     ∀ᶠ n : ℕ in atTop,
       let ell := Real.log (n : ℝ)
       let q := logarithmicTailTolerance n Q
       ∀ (mu Lambda : ℝ), mu * Lambda = q →
-        24 * ((n : ℝ) ^ (-(1 : ℝ) / 400)) ^ 2 +
+        24 * (highFactor * (n : ℝ) ^ (-(1 : ℝ) / 400)) ^ 2 +
           6 * mu * (5 * Lambda * q ^ (-(1 : ℝ) / 3) * ell ^ Keff) +
           24 * (22 * (n : ℝ) ^ (-(1 : ℝ) / 400)) ^ 2 ≤
             logarithmicTailTolerance n zeta / 96 ^ 2 := by
@@ -443,7 +443,7 @@ theorem eventually_initializationPostFirstKickSmoothLowFilter_component_budget_o
         Tendsto (fun n : ℕ ↦ (30 * 96 ^ 2 : ℝ) *
           (Real.log (n : ℝ)) ^ (-rho)) atTop (𝓝 ((30 * 96 ^ 2 : ℝ) * 0)))
   have hwidth := eventually_const_mul_width_neg_rpow_le_half_logTail
-    (11640 * 96 ^ 2) (1 / 200) zeta (by norm_num)
+    ((24 * highFactor ^ 2 + 11616) * 96 ^ 2) (1 / 200) zeta (by norm_num)
   filter_upwards [hwidth, hgauss.eventually (Iio_mem_nhds
     (by norm_num : (0 : ℝ) < 1 / 2)), eventually_gt_atTop 1] with n hw hg hn
   dsimp only
@@ -455,10 +455,11 @@ theorem eventually_initializationPostFirstKickSmoothLowFilter_component_budget_o
   have hell : 0 < ell := Real.log_pos (by exact_mod_cast hn)
   have hqpos : 0 < q := logarithmicTailTolerance_pos hn Q
   have heps : 0 < eps := logarithmicTailTolerance_pos hn zeta
-  have hw' : 11640 * (n : ℝ) ^ (-(1 : ℝ) / 200) ≤ eps / (2 * 96 ^ 2) := by
+  have hw' : (24 * highFactor ^ 2 + 11616) * (n : ℝ) ^ (-(1 : ℝ) / 200) ≤
+      eps / (2 * 96 ^ 2) := by
     dsimp only [eps]
     simpa only [neg_div] using
-      (show 11640 * (n : ℝ) ^ (-(1 / 200 : ℝ)) ≤
+      (show (24 * highFactor ^ 2 + 11616) * (n : ℝ) ^ (-(1 / 200 : ℝ)) ≤
         logarithmicTailTolerance n zeta / (2 * 96 ^ 2) by linarith [hw])
   have hg' : 30 * ell ^ (-rho) ≤ 1 / (2 * 96 ^ 2) := by
     dsimp only [ell] at ⊢
@@ -489,11 +490,31 @@ theorem eventually_initializationPostFirstKickSmoothLowFilter_component_budget_o
     calc
       _ = 30 * (mu * Lambda) * q ^ (-(1 : ℝ) / 3) * ell ^ Keff := by ring
       _ = _ := by rw [hmuLambda, mul_assoc 30, hqfactor]
-  change 24 * ((n : ℝ) ^ (-(1 : ℝ) / 400)) ^ 2 +
+  change 24 * (highFactor * (n : ℝ) ^ (-(1 : ℝ) / 400)) ^ 2 +
     6 * mu * (5 * Lambda * q ^ (-(1 : ℝ) / 3) * ell ^ Keff) +
     24 * (22 * (n : ℝ) ^ (-(1 : ℝ) / 400)) ^ 2 ≤ eps / 96 ^ 2
-  rw [henergy, mul_pow, hnsq]
+  simp only [henergy, mul_pow, hnsq]
   nlinarith [hw', hgbudget]
+
+/-- The adaptive field ledger fits every accuracy exponent with the paper's
+strict `Q` margin. The accuracy exponent is independent of the confidence
+schedule used to charge exceptional events. -/
+theorem eventually_initializationPostFirstKickSmoothLowFilter_component_budget_of_accuracy_margin
+    (Q Keff zeta : ℝ) (hmargin : zeta + Keff < (2 / 3 : ℝ) * Q) :
+    ∀ᶠ n : ℕ in atTop,
+      let ell := Real.log (n : ℝ)
+      let q := logarithmicTailTolerance n Q
+      ∀ (mu Lambda : ℝ), mu * Lambda = q →
+        24 * ((n : ℝ) ^ (-(1 : ℝ) / 400)) ^ 2 +
+          6 * mu * (5 * Lambda * q ^ (-(1 : ℝ) / 3) * ell ^ Keff) +
+          24 * (22 * (n : ℝ) ^ (-(1 : ℝ) / 400)) ^ 2 ≤
+            logarithmicTailTolerance n zeta / 96 ^ 2 := by
+  simpa only [one_mul] using
+    eventually_initializationPostFirstKickSmoothLowFilter_component_budget_of_accuracy_margin_with_highFactor
+      1 Q Keff zeta hmargin
+
+#print axioms
+  eventually_initializationPostFirstKickSmoothLowFilter_component_budget_of_accuracy_margin_with_highFactor
 
 #print axioms
   eventually_initializationPostFirstKickSmoothLowFilter_component_budget_of_accuracy_margin
