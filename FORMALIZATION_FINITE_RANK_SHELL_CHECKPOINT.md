@@ -2053,6 +2053,34 @@ and `Quot.sound`. No dependency rebuild or whole-project check was run.
 
 ## Actual all-target low-filter rate with the supplied probability ledger
 
+## Initialized-output tail aligned with the physical-shell schedule
+
+`eventually_measureReal_actualLowFilterField_bad_le_paperRate_of_largeKickExponent`
+reuses the already proved actual smooth-filter Gaussian tail at every kick
+exponent at least the paper confidence baseline. Affine confidence reallocation
+preserves the physical kick and weakens its failure charge back to `log(n)^(-D)`.
+Its only additional scalar condition is
+`zeta + (lambda-2)/2 < (2/3)*Q`; no Gaussian, trace, covariance or shell estimate
+is a new caller premise.
+
+`eventually_measureReal_actualLowFilterField_bad_le_normalizedShellRate`
+sets `Q=lambda+4*K+1` and supplies the ridge identity internally. Thus the
+actual initialized-output smooth-filter tail uses exactly the same first kick
+and normalized ridge `log(n)^(-(2*lambda+4*K+1))` as the all-target shell bound.
+The threshold is `sqrt(log(n)^(-zeta))/96`, uniformly for each admissible smooth
+cutoff, with failure charge at most `log(n)^(-D)` eventually.
+
+Both declarations passed direct Lean 4.34.0-rc2 verification in their existing
+owner, with one worker pinned to CPU 0 and only the standard axioms `propext`,
+`Classical.choice` and `Quot.sound`. No new module or whole-project build was
+needed. This corrects the earlier checkpoint's overly broad claim that the
+Gaussian low-filter field estimate itself remained unproved: it already existed
+in the paper schedule owner; the missing handoff was the kick/ridge calibration.
+The rational target bound still needs its explicit smooth-filter resolvent
+transfer, component-event assembly and stopped-filter capture/trajectory closure.
+
+### Actual all-target low-filter probability ledger
+
 `eventually_normalizedShell_lowFilterCoefficient_le_logRate` selects
 `rho=log(n)^(-(2*lambda+4*K+1))` and absorbs the fixed target norm-radius
 coefficient. For a remainder at most `log(n)^(-rate)/2`, the finite-scale

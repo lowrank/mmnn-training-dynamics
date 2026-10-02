@@ -2751,6 +2751,86 @@ theorem eventually_measureReal_actualLowFilterField_bad_le_paperRate
 
 #print axioms eventually_measureReal_actualLowFilterField_bad_le_paperRate
 
+/-- Confidence reallocation gives the actual filtered initialized-output tail
+at any larger kick exponent, without repeating the conditional Gaussian proof. -/
+theorem eventually_measureReal_actualLowFilterField_bad_le_paperRate_of_largeKickExponent
+    (target : RealTrigPolynomial) (htarget : populationNormSq target.eval = 1)
+    (Dnet : ℕ) {R D Q zeta lambda : ℝ} (hR : 2 ≤ R) (hD : 0 ≤ D) (hQ : 0 < Q)
+    (hlambda : 2 * (((D + 1) + 5) / 3 + 3 / 4) + 2 ≤ lambda)
+    (hmargin : zeta + (lambda - 2) / 2 < (2 / 3 : ℝ) * Q) :
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let Lambda := (Real.log (n : ℝ)) ^ lambda
+      let mu := logarithmicTailTolerance n Q / Lambda
+      ∀ chi : ℝ → ℝ, TeXSmoothSpectralCutoff chi →
+        (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).real
+          {z | Real.sqrt (logarithmicTailTolerance n zeta) / 96 <
+            ‖normalizedTangentSmoothSpectralLowFilter (decodeInitialization z).1
+              (simultaneousStep (decodeInitialization z).2
+                (populationGradient (decodeInitialization z).1
+                  (decodeInitialization z).2 target.eval) (etaKick n r Lambda))
+              chi mu (initializationPostFirstKickOutputInitialAmplitudeField
+                target (etaKick n r Lambda) z)‖} ≤ logarithmicTailTolerance n D := by
+  let confidence := D + (3 / 2 : ℝ) *
+    (lambda - (2 * (((D + 1) + 5) / 3 + 3 / 4) + 2))
+  have hconfidence : D ≤ confidence := by dsimp only [confidence]; linarith
+  have hkick : 2 * (((confidence + 1) + 5) / 3 + 3 / 4) + 2 = lambda := by
+    dsimp only [confidence]
+    ring
+  have hbase := eventually_measureReal_actualLowFilterField_bad_le_paperRate
+    target htarget Dnet (D := confidence) (Q := Q) (zeta := zeta)
+    hR (hD.trans hconfidence) hQ (by
+      linarith [hkick])
+  have hlog := (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop).eventually
+    (eventually_ge_atTop (1 : ℝ))
+  filter_upwards [hbase, hlog] with n hn hell
+  change 1 ≤ Real.log (n : ℝ) at hell
+  dsimp only at hn ⊢
+  rw [hkick] at hn
+  intro chi hcut
+  exact (hn chi hcut).trans
+    (logarithmicTailTolerance_antitone_of_log_ge_one hell hconfidence)
+
+#print axioms eventually_measureReal_actualLowFilterField_bad_le_paperRate_of_largeKickExponent
+
+/-- The initialized-output tail at the same logarithmic ridge as the
+all-target physical-shell estimate. The ridge identity is supplied internally. -/
+theorem eventually_measureReal_actualLowFilterField_bad_le_normalizedShellRate
+    (target : RealTrigPolynomial) (htarget : populationNormSq target.eval = 1)
+    (Dnet : ℕ) {R D K zeta lambda : ℝ} (hR : 2 ≤ R) (hD : 0 ≤ D) (hK : 0 ≤ K)
+    (hlambda : 2 * (((D + 1) + 5) / 3 + 3 / 4) + 2 ≤ lambda)
+    (hmargin : zeta + (lambda - 2) / 2 < (2 / 3 : ℝ) * (lambda + 4 * K + 1)) :
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let Lambda := (Real.log (n : ℝ)) ^ lambda
+      let rho := (Real.log (n : ℝ)) ^ (-(2 * lambda + 4 * K + 1))
+      ∀ chi : ℝ → ℝ, TeXSmoothSpectralCutoff chi →
+        (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).real
+          {z | Real.sqrt (logarithmicTailTolerance n zeta) / 96 <
+            ‖normalizedTangentSmoothSpectralLowFilter (decodeInitialization z).1
+              (simultaneousStep (decodeInitialization z).2
+                (populationGradient (decodeInitialization z).1
+                  (decodeInitialization z).2 target.eval) (etaKick n r Lambda))
+              chi rho (initializationPostFirstKickOutputInitialAmplitudeField
+                target (etaKick n r Lambda) z)‖} ≤ logarithmicTailTolerance n D := by
+  have hbase := eventually_measureReal_actualLowFilterField_bad_le_paperRate_of_largeKickExponent
+    target htarget Dnet (Q := lambda + 4 * K + 1) (zeta := zeta)
+    hR hD (by linarith) hlambda hmargin
+  have hlog := (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop).eventually
+    (eventually_ge_atTop (1 : ℝ))
+  filter_upwards [hbase, hlog] with n hn hell
+  change 1 ≤ Real.log (n : ℝ) at hell
+  have hridge : logarithmicTailTolerance n (lambda + 4 * K + 1) /
+      (Real.log (n : ℝ)) ^ lambda =
+      (Real.log (n : ℝ)) ^ (-(2 * lambda + 4 * K + 1)) := by
+    rw [logarithmicTailTolerance, ← Real.rpow_sub (by linarith : 0 < Real.log (n : ℝ))]
+    congr 1
+    ring
+  dsimp only at hn ⊢
+  simpa only [hridge] using hn
+
+#print axioms eventually_measureReal_actualLowFilterField_bad_le_normalizedShellRate
+
 /-- At the explicit shrinking covariance radius the canonical Gaussian
 charge decays faster than every fixed inverse-logarithmic tolerance. -/
 theorem eventually_sharpEntryGaussianCharge_inverseLogSq_le_logTail (D : ℝ) :
