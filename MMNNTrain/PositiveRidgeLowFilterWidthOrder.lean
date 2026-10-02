@@ -339,10 +339,9 @@ theorem sq_norm_postFirstKickSmoothLowFilter_le_of_output_reconstruction
 #print axioms sq_norm_postFirstKickSmoothLowFilter_le_outputRidgeQuadratic
 #print axioms sq_norm_postFirstKickSmoothLowFilter_le_of_output_reconstruction
 
-/-- The safe hard-cutoff reconstruction bounds the full actual low filter
-for all targets. Only the literal empirical-to-population error is needed;
-no strict-reference covariance or centered-energy premise is introduced. -/
-theorem sq_norm_postFirstKickFullActualLowFilter_le_of_safeHardCutoffParametrix
+/-- The all-target safe hard-cutoff estimate at the output resolvent,
+before choosing a rational or smooth full-tangent filter. -/
+theorem postFirstKickOutputRidgeQuadratic_le_of_safeHardCutoffParametrix
     (target : RealTrigPolynomial) {n r : ℕ} (hn : n ≠ 0) (hr : r ≠ 0)
     (expansion : ℝ) {lower upper scale cutoff etaError mu : ℝ}
     (hlower : 0 < lower) (hupper : 0 ≤ upper) (hscale : 0 < scale)
@@ -360,16 +359,8 @@ theorem sq_norm_postFirstKickFullActualLowFilter_le_of_safeHardCutoffParametrix
       hr target expansion hlower hupper hscale hcutoff hzLower hzUpper
     let ε := RealTrigPolynomial.initializationPostFirstKickTargetHardCutoffDefectConstant
       hr target expansion hlower hupper hscale hcutoff hzLower hzUpper + etaError * B
-    ‖positiveRidgeLowFilter
-        (populationL2TangentOperator (decodeInitialization z).1
-          (simultaneousStep (decodeInitialization z).2
-            (populationGradient (decodeInitialization z).1
-              (decodeInitialization z).2 target.eval) (etaKick n r expansion)))
-        (populationL2TangentOperator_quadratic_nonneg (decodeInitialization z).1
-          (simultaneousStep (decodeInitialization z).2
-            (populationGradient (decodeInitialization z).1
-              (decodeInitialization z).2 target.eval) (etaKick n r expansion)))
-        (mul_pos (Nat.cast_pos.mpr (Nat.pos_of_ne_zero hn)) hmu) f‖ ^ 2 ≤
+    mu * inner ℝ (initializationPostFirstKickOutputFeatureCovarianceRidgeResolvent
+      target (etaKick n r expansion) z mu hmu f) f ≤
       (2 * mu * B * (1 + ε) + 4 * ε ^ 2) * ‖f‖ ^ 2 := by
   let C := initializationPostFirstKickOutputFeatureCovariance target (etaKick n r expansion) z
   let P := postKickPopulationGaussianCovarianceOperator hr
@@ -410,7 +401,7 @@ theorem sq_norm_postFirstKickFullActualLowFilter_le_of_safeHardCutoffParametrix
         dsimp only [ε]
         nlinarith [hs]
   have hreconstruct : f = C (Q f) + remainder := by dsimp only [remainder]; module
-  have hfilter := sq_norm_postFirstKickFullActualLowFilter_le_of_output_reconstruction
+  have hfilter := postFirstKickOutputRidgeQuadratic_le_of_output_reconstruction
     target hn (etaKick n r expansion) z hmu f (Q f) remainder hreconstruct
   have hsum : ‖f‖ + ‖remainder‖ ≤ (1 + ε) * ‖f‖ := by nlinarith [hrem]
   have henergy := mul_le_mul hbounds.1 hsum (by positivity) (by positivity)
@@ -418,7 +409,81 @@ theorem sq_norm_postFirstKickFullActualLowFilter_le_of_safeHardCutoffParametrix
   dsimp only
   nlinarith [mul_le_mul_of_nonneg_left henergy (by positivity : 0 ≤ 2 * mu)]
 
+#print axioms postFirstKickOutputRidgeQuadratic_le_of_safeHardCutoffParametrix
+
+/-- The safe hard-cutoff reconstruction bounds the full actual low filter
+for all targets. Only the literal empirical-to-population error is needed;
+no strict-reference covariance or centered-energy premise is introduced. -/
+theorem sq_norm_postFirstKickFullActualLowFilter_le_of_safeHardCutoffParametrix
+    (target : RealTrigPolynomial) {n r : ℕ} (hn : n ≠ 0) (hr : r ≠ 0)
+    (expansion : ℝ) {lower upper scale cutoff etaError mu : ℝ}
+    (hlower : 0 < lower) (hupper : 0 ≤ upper) (hscale : 0 < scale)
+    (hcutoff : 0 ≤ cutoff) (herror : 0 ≤ etaError) (hmu : 0 < mu)
+    {z : InitializationCoordinate n r → ℝ}
+    (hzLower : z ∈ initializationPostFirstKickCompactifiedChordUniformEnergyLowerEvent
+      n r target expansion lower)
+    (hzUpper : z ∈ initializationPostFirstKickCompactifiedChordUniformNormUpperEvent
+      n r target expansion upper)
+    (hoperator : ‖initializationPostFirstKickOutputFeatureCovariance
+        target (etaKick n r expansion) z - postKickPopulationGaussianCovarianceOperator hr
+          (initializationPostFirstKickHiddenCurveContinuousMap target expansion z)‖ ≤ etaError)
+    (f : Lp ℝ 2 normalizedIntervalMeasure) (hf : f ∈ target.targetL2Subspace) :
+    let B := RealTrigPolynomial.initializationPostFirstKickTargetHardCutoffSafeParametrixNormConstant
+      hr target expansion hlower hupper hscale hcutoff hzLower hzUpper
+    let ε := RealTrigPolynomial.initializationPostFirstKickTargetHardCutoffDefectConstant
+      hr target expansion hlower hupper hscale hcutoff hzLower hzUpper + etaError * B
+    ‖positiveRidgeLowFilter
+        (populationL2TangentOperator (decodeInitialization z).1
+          (simultaneousStep (decodeInitialization z).2
+            (populationGradient (decodeInitialization z).1
+              (decodeInitialization z).2 target.eval) (etaKick n r expansion)))
+        (populationL2TangentOperator_quadratic_nonneg (decodeInitialization z).1
+          (simultaneousStep (decodeInitialization z).2
+            (populationGradient (decodeInitialization z).1
+              (decodeInitialization z).2 target.eval) (etaKick n r expansion)))
+        (mul_pos (Nat.cast_pos.mpr (Nat.pos_of_ne_zero hn)) hmu) f‖ ^ 2 ≤
+      (2 * mu * B * (1 + ε) + 4 * ε ^ 2) * ‖f‖ ^ 2 := by
+  exact (sq_norm_postFirstKickFullActualLowFilter_le_outputRidgeQuadratic
+    target hn (etaKick n r expansion) z hmu f).trans
+      (postFirstKickOutputRidgeQuadratic_le_of_safeHardCutoffParametrix
+        target hn hr expansion hlower hupper hscale hcutoff herror hmu
+        hzLower hzUpper hoperator f hf)
+
 #print axioms sq_norm_postFirstKickFullActualLowFilter_le_of_safeHardCutoffParametrix
+
+/-- The same safe hard-cutoff reconstruction controls the manuscript smooth
+filter for every target, including its constant mode. -/
+theorem sq_norm_postFirstKickSmoothLowFilter_le_of_safeHardCutoffParametrix
+    (target : RealTrigPolynomial) {n r : ℕ} (hn : n ≠ 0) (hr : r ≠ 0)
+    (expansion : ℝ) {lower upper scale cutoff etaError mu : ℝ}
+    (hlower : 0 < lower) (hupper : 0 ≤ upper) (hscale : 0 < scale)
+    (hcutoff : 0 ≤ cutoff) (herror : 0 ≤ etaError) (hmu : 0 < mu)
+    {z : InitializationCoordinate n r → ℝ}
+    (hzLower : z ∈ initializationPostFirstKickCompactifiedChordUniformEnergyLowerEvent
+      n r target expansion lower)
+    (hzUpper : z ∈ initializationPostFirstKickCompactifiedChordUniformNormUpperEvent
+      n r target expansion upper)
+    (hoperator : ‖initializationPostFirstKickOutputFeatureCovariance
+        target (etaKick n r expansion) z - postKickPopulationGaussianCovarianceOperator hr
+          (initializationPostFirstKickHiddenCurveContinuousMap target expansion z)‖ ≤ etaError)
+    (chi : ℝ → ℝ) (hcut : TeXSmoothSpectralCutoff chi)
+    (f : Lp ℝ 2 normalizedIntervalMeasure) (hf : f ∈ target.targetL2Subspace) :
+    let B := RealTrigPolynomial.initializationPostFirstKickTargetHardCutoffSafeParametrixNormConstant
+      hr target expansion hlower hupper hscale hcutoff hzLower hzUpper
+    let ε := RealTrigPolynomial.initializationPostFirstKickTargetHardCutoffDefectConstant
+      hr target expansion hlower hupper hscale hcutoff hzLower hzUpper + etaError * B
+    ‖normalizedTangentSmoothSpectralLowFilter (decodeInitialization z).1
+      (simultaneousStep (decodeInitialization z).2
+        (populationGradient (decodeInitialization z).1
+          (decodeInitialization z).2 target.eval) (etaKick n r expansion)) chi mu f‖ ^ 2 ≤
+      3 * ((2 * mu * B * (1 + ε) + 4 * ε ^ 2) * ‖f‖ ^ 2) := by
+  exact (sq_norm_postFirstKickSmoothLowFilter_le_outputRidgeQuadratic
+    target hn (etaKick n r expansion) z hmu chi hcut f).trans
+      (mul_le_mul_of_nonneg_left (postFirstKickOutputRidgeQuadratic_le_of_safeHardCutoffParametrix
+        target hn hr expansion hlower hupper hscale hcutoff herror hmu
+        hzLower hzUpper hoperator f hf) (by norm_num))
+
+#print axioms sq_norm_postFirstKickSmoothLowFilter_le_of_safeHardCutoffParametrix
 
 /-- The existing strict-reference reconstruction estimate now bounds the
 actual full-tangent fixed low filter, not just the output-block filter. -/

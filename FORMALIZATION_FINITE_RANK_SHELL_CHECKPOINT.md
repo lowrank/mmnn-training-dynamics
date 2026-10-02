@@ -2104,8 +2104,6 @@ now has an actual selected-rate probability theorem. The initialized-output
 part of the entry residual and stopped-filter propagation/capture still remain;
 this is not yet the final first-hitting theorem.
 
-## Shrinking radial parametrix budgets for the paper's fixed-filter route
-
 ## Shared literal resolvent transfer to the manuscript smooth filter
 
 `postFirstKickOutputRidgeQuadratic_le_of_output_reconstruction` extracts the
@@ -2129,7 +2127,22 @@ Next: reuse the all-target hard-cutoff reconstruction norm/defect bounds for
 the smooth estimate on the actual shell/net event, then assemble the entry
 components and close stopped-filter propagation/capture.
 
-### Shrinking radial budgets
+## All-target safe hard-cutoff budget for the smooth filter
+
+`postFirstKickOutputRidgeQuadratic_le_of_safeHardCutoffParametrix` extracts
+the existing all-target norm/defect and empirical-covariance error argument
+into one shared resolvent estimate. The historical rational safe-parametrix
+theorem retains its statement and uses this estimate as a short wrapper.
+`sq_norm_postFirstKickSmoothLowFilter_le_of_safeHardCutoffParametrix` transfers
+the same budget to the paper smooth filter, with the explicit factor three.
+Constant targets remain included; centered target energy is not a hypothesis.
+
+The edited owner passed the direct Lean 4.34.0-rc2 check on one CPU-0 worker.
+Both new declarations and the preserved rational theorem use only the three
+standard axioms. The next step is supplying this smooth-filter budget on the
+already proved actual physical-shell/analytic-net probability event.
+
+## Shrinking radial parametrix budgets for the paper's fixed-filter route
 
 `eventually_localizedBoundaryContribution_le_logRate` and
 `eventually_radialLocalizedRadius_le_logRate` strengthen the previously
