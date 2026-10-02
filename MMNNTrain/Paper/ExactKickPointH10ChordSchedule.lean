@@ -427,6 +427,91 @@ theorem eventually_measureReal_exactKickPointH10_postKickUpper_scaled_compl_le
   intro k
   exact (hsmall k).trans hupper
 
+/-- The sharp actual upper shell transfers to the literal exposed strict-high
+reference at the manuscript radius, with every failure charge supplied by
+the canonical initialization schedule. -/
+theorem eventually_measureReal_exactKickPointH10_strictReferenceUpper_compl_le
+    {R D K Ksh lambda : ℝ} (hR : 2 ≤ R) (hD : 0 < D) (hK : 0 < K)
+    (hgap : K < Ksh) (hdominance : (1 / 2 : ℝ) < lambda + Ksh)
+    (target : RealTrigPolynomial) (htarget : populationNormSq target.eval = 1) :
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let q := logarithmicTailTolerance n (D + 5)
+      let W := fullEntryGaussianOuterThreshold n r q
+      let M := generalDeltaStrictTailDegree n r (q / 4) 1 (1 / (n : ℝ) ^ 20)
+      let tau := renewalScalePositiveStrictCutoff n r M
+      let t := initializationOuterWeightProjectedEnergyNetThreshold n r ((n : ℝ) ^ (-D))
+      (initializationProbabilitySpace n r :
+        Measure (InitializationCoordinate n r → ℝ)).real
+        ((initializationActualStrictEnvironmentHigh (n := n) (r := r) M tau) ⁻¹'
+          initializationPostKickStrictProjectionUpperReferenceShell target
+            ((Real.log (n : ℝ)) ^ lambda) t
+            (3 * Real.sqrt (r : ℝ) * (Real.log (n : ℝ)) ^ lambda *
+              (Real.log (n : ℝ)) ^ Ksh))ᶜ ≤
+        100 * (D + 20) * logarithmicTailTolerance n D +
+          2 * ((n : ℝ) ^ D)⁻¹ + 3 * logarithmicTailTolerance n D + (n : ℝ) ^ (-D) := by
+  filter_upwards [eventually_measureReal_exactKickPointH10_postKickUpper_scaled_compl_le
+      hR hD hK hgap hdominance target htarget,
+    eventually_measureReal_strictProjectionUpperReferenceGoodEvent_compl_le hR hD,
+    eventually_strictReferenceChordComparison_normalized_le_one target hR hD.le,
+    (tendsto_logarithmicHiddenRank_atTop (by linarith : 0 < R)).eventually
+      (eventually_ge_atTop 1),
+    (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop).eventually
+      (eventually_ge_atTop (1 : ℝ)), eventually_gt_atTop (1 : ℕ)]
+    with n hactual hgood hcomparison hr hlog hn
+  let r := logarithmicHiddenRank R n
+  let q := logarithmicTailTolerance n (D + 5)
+  let B := fullEntryGaussianTrainableThreshold n r q
+  let W := fullEntryGaussianOuterThreshold n r q
+  let M := generalDeltaStrictTailDegree n r (q / 4) 1 (1 / (n : ℝ) ^ 20)
+  let tau := renewalScalePositiveStrictCutoff n r M
+  let H := initializationStrictHighFiniteRankGaussianSourceRadius r M W (q / 4)
+  let C := (n : ℝ) ^ (-(1 : ℝ) / 10)
+  let t := initializationOuterWeightProjectedEnergyNetThreshold n r ((n : ℝ) ^ (-D))
+  let Λ := (Real.log (n : ℝ)) ^ lambda
+  let ell := (Real.log (n : ℝ)) ^ Ksh
+  let S := Real.sqrt (r : ℝ) * Λ * ell
+  have hB0 : 0 ≤ B := Real.sqrt_nonneg _
+  have hH0 : 0 ≤ H := by
+    dsimp only [H, initializationStrictHighFiniteRankGaussianSourceRadius]
+    exact add_nonneg (mul_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)) (by norm_num)
+  have hC0 : 0 ≤ C := Real.rpow_nonneg (Nat.cast_nonneg n) _
+  have hΛ : 0 ≤ Λ := Real.rpow_nonneg (by change 1 ≤ Real.log (n : ℝ) at hlog; linarith) _
+  have hell : 1 ≤ ell := Real.one_le_rpow hlog (by linarith : 0 ≤ Ksh)
+  have hroot : 1 ≤ Real.sqrt (r : ℝ) := by
+    have hrreal : 1 ≤ (r : ℝ) := by exact_mod_cast hr
+    simpa only [Real.sqrt_one] using Real.sqrt_le_sqrt hrreal
+  have hS : |Λ| ≤ S := by
+    rw [abs_of_nonneg hΛ]
+    dsimp [S]
+    nlinarith [mul_nonneg (by linarith : 0 ≤ Real.sqrt (r : ℝ) - 1) hΛ,
+      mul_nonneg (mul_nonneg (Real.sqrt_nonneg (r : ℝ)) hΛ) (by linarith : 0 ≤ ell - 1)]
+  have herror : (r : ℝ) * |Λ| *
+      (C * (B + target.coefficientSum + 2 * H + C)) ≤ S := by
+    calc
+      _ = |Λ| * ((r : ℝ) * C * (B + target.coefficientSum + 2 * H + C)) := by ring
+      _ ≤ |Λ| := by simpa only [mul_one] using
+        mul_le_mul_of_nonneg_left hcomparison (abs_nonneg Λ)
+      _ ≤ S := hS
+  have htransfer := measureReal_strictProjectionUpperReferenceShell_compl_le_of_chordUpper
+    (n := n) (r := r) (M := M) (B := B) (A := B) (W := W) (entryH := B) (tau := tau)
+    (highRadius := H) (complementRadius := C) (rowThreshold := t)
+    (actualUpper := 2 * S) (upper := 3 * S) target (by omega) Λ hB0 hH0 hC0
+    (by have := abs_nonneg Λ; linarith [hS]) (by linarith [herror])
+  have htransfer' :
+      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).real
+        ((initializationActualStrictEnvironmentHigh (n := n) (r := r) M tau) ⁻¹'
+          initializationPostKickStrictProjectionUpperReferenceShell target Λ t
+            (3 * Real.sqrt (r : ℝ) * Λ * ell))ᶜ ≤
+      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).real
+        (initializationPostKickStrictProjectionUpperReferenceGoodEvent
+          n r M B B W B tau H C t)ᶜ +
+      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).real
+        (initializationPostFirstKickCompactifiedChordUniformNormUpperEvent n r target Λ
+          (2 * Real.sqrt (r : ℝ) * Λ * ell))ᶜ := by
+    simpa only [S, mul_assoc] using htransfer
+  exact htransfer'.trans ((add_le_add hgood hactual).trans_eq (by ring))
+
 end
 
 end MMNNTrain

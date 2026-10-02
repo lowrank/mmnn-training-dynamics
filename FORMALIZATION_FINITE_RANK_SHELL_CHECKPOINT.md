@@ -178,3 +178,41 @@ The strict frozen-high upper shell still needs the complementary comparison
 error absorbed into the remaining one-shell-radius budget and its reference
 good-event complement charged. Subsequent adaptive-entry components and the
 final theorem remain open.
+
+## Canonical frozen-high upper-shell probability
+
+`eventually_measureReal_exactKickPointH10_strictReferenceUpper_compl_le`
+now proves the exposed strict-high reference upper shell at
+`3 * sqrt r * Lambda * (log n)^Ksh`, on the canonical `q/4` degree and
+renewal cutoff schedule. Its explicit failure ledger is
+`100 * (D + 20) * logTail n D + 2 * (n^D)^(-1) + 3 * logTail n D + n^(-D)`.
+No upper-shell, comparison-shell, or projected-row probability premise is
+left in this statement. The target normalization and exponent/rank conditions
+are the same as the verified sharp actual upper-shell theorem.
+
+The normalized comparison term is eventually at most one by the existing
+finite-rank high-radius and logarithmic-rank subpower bounds. This fits the
+one remaining shell-radius budget after the actual `2 * sqrt r` cap.
+The Hilbert-shell proof now exposes its already-used high/complement event
+charges as a joint result; its published Hilbert theorem remains a wrapper.
+The row failure is the existing self-bounded finite-net charge `n^(-D)`.
+These four edited owners pass direct serialized checks; the new reference
+probability theorem and the shared source-shell result use standard axioms.
+
+This closes the sharp frozen-high upper-shell probability input for the local
+effective-dimension/trace handoff. It does not close the adaptive-entry
+package: the actual high-field and map-error charges must still be inserted
+in its selected parameter/event assembly, together with the other entry
+components. Capture/tube preservation and the final theorem remain open.
+
+## Latest hosted CI diagnosis
+
+The run for published commit `218f577` completed with failure. Its actual
+errors are a duplicate common-section energy-bound declaration in
+`InitializationCompactifiedActualScoreSharedEnergyBand` and a missing import
+for `eventually_sharedGaussianQuantiles_le_width` in
+`InitializationKernelAdaptedChordActualScoreTail`. Both fixes now pass targeted
+local source checks: the first reuses the existing energy-bound owner (removing
+the duplicated proof), and the second explicitly imports the quantile owner.
+These are exactly the two reported integration failures, not evidence of a
+new hosted green run. CI is not restarted before the next scheduled push.

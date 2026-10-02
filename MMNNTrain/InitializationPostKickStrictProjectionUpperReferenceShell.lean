@@ -4,6 +4,7 @@ import MMNNTrain.InitializationUniformSynthesisBounds
 import MMNNTrain.InitializationCompactifiedExactScoreUniformPostKickUpper
 import MMNNTrain.InitializationPostKickReadableEffectiveDimension
 import MMNNTrain.InitializationPostKickStrictReferenceProjectedTraceBound
+import MMNNTrain.InitializationPostKickStrictReferenceHilbertGoodEvent
 
 /-!
 # Measurable frozen-high upper shell for the strict actual projection
@@ -22,7 +23,7 @@ supplies the row-covariance input; it is not inferred from the chord bound.
 
 namespace MMNNTrain
 
-open MeasureTheory Set
+open MeasureTheory Set Filter
 
 noncomputable section
 
@@ -224,6 +225,41 @@ theorem initializationPostKickStrictProjectionUpperReferenceGoodEvent_mem_shell
   exact fullEntryEvent_subset_postFirstKickCompactifiedChordUniformNormUpperEvent
     B A W entryH hB hA hW target hn expansion hz.1.1.1
 
+/-- The sharp actual upper-shell charge transfers to the exposed reference
+shell after adding only the comparison/row-good complement charge. -/
+theorem measureReal_strictProjectionUpperReferenceShell_compl_le_of_chordUpper
+    (target : RealTrigPolynomial) {n r M : ℕ} (hn : n ≠ 0)
+    (expansion : ℝ) {B A W entryH tau highRadius complementRadius rowThreshold : ℝ}
+    (hB : 0 ≤ B) (hhighRadius : 0 ≤ highRadius)
+    (hcomplementRadius : 0 ≤ complementRadius) {actualUpper upper : ℝ}
+    (hupper : 0 ≤ upper)
+    (hRadius : actualUpper + (r : ℝ) * |expansion| *
+      (complementRadius *
+        (B + target.coefficientSum + 2 * highRadius + complementRadius)) ≤ upper) :
+    (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).real
+      ((initializationActualStrictEnvironmentHigh (n := n) (r := r) M tau) ⁻¹'
+        initializationPostKickStrictProjectionUpperReferenceShell
+          target expansion rowThreshold upper)ᶜ ≤
+      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).real
+        (initializationPostKickStrictProjectionUpperReferenceGoodEvent
+          n r M B A W entryH tau highRadius complementRadius rowThreshold)ᶜ +
+      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).real
+        (initializationPostFirstKickCompactifiedChordUniformNormUpperEvent
+          n r target expansion actualUpper)ᶜ := by
+  apply (measureReal_mono (s₂ :=
+    (initializationPostKickStrictProjectionUpperReferenceGoodEvent
+      n r M B A W entryH tau highRadius complementRadius rowThreshold)ᶜ ∪
+    (initializationPostFirstKickCompactifiedChordUniformNormUpperEvent
+      n r target expansion actualUpper)ᶜ) ?_).trans (measureReal_union_le _ _)
+  intro z hz
+  by_cases hgood : z ∈ initializationPostKickStrictProjectionUpperReferenceGoodEvent
+      n r M B A W entryH tau highRadius complementRadius rowThreshold
+  · right
+    intro hactual
+    exact hz (initializationPostKickStrictProjectionUpperReferenceGoodEvent_mem_shell_of_chordUpper
+      target hn expansion hB hhighRadius hcomplementRadius hupper hRadius hgood hactual)
+  · exact Or.inl hgood
+
 /-- The projected-row good condition in the exposed shell gives the row
 covariance bound required by the post-kick effective-dimension estimate. -/
 theorem paperOuterRowCovarianceBound_of_mem_initializationPostKickStrictProjectionUpperReferenceShell
@@ -387,6 +423,61 @@ theorem initializationPostKickStrictProjectionUpperReferenceGoodEvent_implies_fr
   have hchord := frozenHighSample_mem_chordUniformNormUpper_of_upperEnergyShell
     hupperNonneg henergyShell
   exact ⟨by simpa [eh] using hrow, by simpa [eh] using hchord⟩
+
+/-- The actual comparison shell and the self-bounded projected-row event
+have an unconditional failure ledger on the canonical source schedule. -/
+theorem eventually_measureReal_strictProjectionUpperReferenceGoodEvent_compl_le
+    {R D : ℝ} (hR : 2 ≤ R) (hD : 0 < D) :
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let q := logarithmicTailTolerance n (D + 5)
+      let B := fullEntryGaussianTrainableThreshold n r q
+      let W := fullEntryGaussianOuterThreshold n r q
+      let M := generalDeltaStrictTailDegree n r (q / 4) 1 (1 / (n : ℝ) ^ 20)
+      let tau := renewalScalePositiveStrictCutoff n r M
+      let H := initializationStrictHighFiniteRankGaussianSourceRadius r M W (q / 4)
+      let C := (n : ℝ) ^ (-(1 : ℝ) / 10)
+      let t := initializationOuterWeightProjectedEnergyNetThreshold n r ((n : ℝ) ^ (-D))
+      (initializationProbabilitySpace n r :
+        Measure (InitializationCoordinate n r → ℝ)).real
+        (initializationPostKickStrictProjectionUpperReferenceGoodEvent
+          n r M B B W B tau H C t)ᶜ ≤
+        logarithmicTailTolerance n D + (n : ℝ) ^ (-D) := by
+  filter_upwards [eventually_measureReal_postKickStrictReference_finiteRank_shell_bounds
+      hR hD.le,
+    (tendsto_logarithmicHiddenRank_atTop (by linarith : 0 < R)).eventually
+      (eventually_gt_atTop 0), eventually_gt_atTop (0 : ℕ)] with n hs hr hn
+  let r := logarithmicHiddenRank R n
+  let q := logarithmicTailTolerance n (D + 5)
+  let B := fullEntryGaussianTrainableThreshold n r q
+  let W := fullEntryGaussianOuterThreshold n r q
+  let M := generalDeltaStrictTailDegree n r (q / 4) 1 (1 / (n : ℝ) ^ 20)
+  let tau := renewalScalePositiveStrictCutoff n r M
+  let H := initializationStrictHighFiniteRankGaussianSourceRadius r M W (q / 4)
+  let C := (n : ℝ) ^ (-(1 : ℝ) / 10)
+  let δ := (n : ℝ) ^ (-D)
+  let t := initializationOuterWeightProjectedEnergyNetThreshold n r δ
+  let distance := initializationPostKickStrictProjectionChordDistanceGoodEvent
+    n r M B B W B tau H C
+  let rowBad := initializationOuterWeightUniformProjectedEnergySharpBadEvent n r 0 (2 * t)
+  let P : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
+  have hrow : P.real rowBad ≤ δ := by
+    dsimp only [rowBad]
+    rw [← initializationOuterWeightUniformProjectedEnergySelfBoundBadEvent_eq_sharp]
+    exact initializationOuterWeightUniformProjectedEnergySelfBound_badEvent_measureReal_le
+      n r hr (by dsimp [δ]; positivity)
+  have hsub : (initializationPostKickStrictProjectionUpperReferenceGoodEvent
+      n r M B B W B tau H C t)ᶜ ⊆ distanceᶜ ∪ rowBad := by
+    intro z hz
+    by_cases hdistance : z ∈ distance
+    · right
+      apply (mem_nonAmplitudeOuterWeightUniformProjectedEnergySharpBadEvent_iff
+        z 0 (2 * t)).mp
+      by_contra hnot
+      exact hz ⟨hdistance, hnot⟩
+    · exact Or.inl hdistance
+  exact (measureReal_mono hsub).trans
+    ((measureReal_union_le _ _).trans (add_le_add hs.2 hrow))
 
 end
 

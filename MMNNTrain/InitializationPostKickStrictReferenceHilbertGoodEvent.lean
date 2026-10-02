@@ -7,6 +7,7 @@ import MMNNTrain.InitializationRenewalScalePositiveStrictCutoffTail
 import MMNNTrain.InitializationFullEntryGaussianBudgetLogarithmicRank
 import MMNNTrain.InitializationFullEntryGaussianBudgetNonneg
 import MMNNTrain.InitializationPostKickStrictReferenceMapErrorSchedule
+import MMNNTrain.InitializationPostKickStrictProjectionChordDistanceShell
 
 /-!
 The strict-reference shell with the full Hilbert source tail made explicit.
@@ -85,10 +86,9 @@ theorem mem_initializationPostKickStrictReferenceHilbertGoodEvent_of_actualHigh_
     (initializationStandardizedOutputAmplitudeEuclideanVector n r z)) none‖ ≤ _
   exact PiLp.norm_apply_le _ none
 
-/-- The small-radius Hilbert shell has the same inverse-log confidence
-schedule as the coarse cubic shell. All radii and failure charges are
-instantiated from the existing finite-rank Gaussian and renewal tails. -/
-theorem eventually_measureReal_postKickStrictReferenceHilbertGoodEvent_finiteRank_lower
+/-- The finite-rank source charges simultaneously control the Hilbert
+shell and the actual high/complement comparison-shell failure. -/
+theorem eventually_measureReal_postKickStrictReference_finiteRank_shell_bounds
     {R D : ℝ} (hR : 2 ≤ R) (hD : 0 ≤ D) :
     ∀ᶠ n : ℕ in atTop,
       let r := logarithmicHiddenRank R n
@@ -104,7 +104,11 @@ theorem eventually_measureReal_postKickStrictReferenceHilbertGoodEvent_finiteRan
         (initializationProbabilitySpace n r :
           Measure (InitializationCoordinate n r → ℝ)).real
           (initializationPostKickStrictReferenceHilbertGoodEvent n r M B B W B tau
-            (H + C) C) := by
+            (H + C) C) ∧
+      (initializationProbabilitySpace n r :
+        Measure (InitializationCoordinate n r → ℝ)).real
+        (initializationPostKickStrictProjectionChordDistanceGoodEvent
+          n r M B B W B tau H C)ᶜ ≤ logarithmicTailTolerance n D := by
   have hbudget := eventually_fullEntryGaussianFailureBudget_sharedQuantile_logarithmicRank_le
     (R := R) (D := D + 5) (by linarith) (by linarith)
   have hmarkov := eventually_renewalScaleCutoffMarkovCharge_le_half_logTail (D + 5)
@@ -181,8 +185,56 @@ theorem eventually_measureReal_postKickStrictReferenceHilbertGoodEvent_finiteRan
     exact (show 4 * q ≤ logarithmicTailTolerance n (D + 4) by
       simpa only [q, show D + 4 + 1 = D + 5 by ring] using hscale.le).trans
         (logarithmicTailTolerance_antitone_of_log_ge_one hlog (by linarith))
-  exact (show 1 - logarithmicTailTolerance n D ≤ (1 - q - q) - (q + delta) by
-    dsimp only [delta]; linarith).trans (hsecond.trans (measureReal_mono hsubset))
+  refine ⟨(show 1 - logarithmicTailTolerance n D ≤ (1 - q - q) - (q + delta) by
+    dsimp only [delta]; linarith).trans (hsecond.trans (measureReal_mono hsubset)), ?_⟩
+  have hentrySum : P.real E + P.real Eᶜ = 1 :=
+    probReal_add_probReal_compl (measurableSet_fullEntryEvent n r B B W B)
+  have hentryComp : P.real Eᶜ ≤ q := by linarith
+  have hbadSubset : (initializationPostKickStrictProjectionChordDistanceGoodEvent
+      n r M B B W B tau H C)ᶜ ⊆ Eᶜ ∪ highBad ∪ complementBad := by
+    intro z hz
+    by_cases he : z ∈ E
+    · by_cases hh : z ∈ highBad
+      · exact Or.inl (Or.inr hh)
+      · by_cases hc : z ∈ complementBad
+        · exact Or.inr hc
+        · exact False.elim (hz ⟨⟨he, hh⟩, hc⟩)
+    · exact Or.inl (Or.inl he)
+  have hbad : P.real (initializationPostKickStrictProjectionChordDistanceGoodEvent
+      n r M B B W B tau H C)ᶜ ≤ q + (q + delta) + q := by
+    calc
+      _ ≤ P.real (Eᶜ ∪ highBad ∪ complementBad) := measureReal_mono hbadSubset
+      _ ≤ P.real Eᶜ + P.real highBad + P.real complementBad :=
+        (measureReal_union_le _ _).trans
+          (add_le_add (measureReal_union_le _ _) le_rfl)
+      _ ≤ _ := add_le_add (add_le_add hentryComp hhigh) hcomp
+  exact hbad.trans ((show q + (q + delta) + q ≤ 4 * q by
+    dsimp [delta]; linarith [hq.le]).trans hscale')
+
+
+/-- The small-radius Hilbert shell has the same inverse-log confidence
+schedule as the coarse cubic shell. All radii and failure charges are
+instantiated from the existing finite-rank Gaussian and renewal tails. -/
+theorem eventually_measureReal_postKickStrictReferenceHilbertGoodEvent_finiteRank_lower
+    {R D : ℝ} (hR : 2 ≤ R) (hD : 0 ≤ D) :
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let q := logarithmicTailTolerance n (D + 5)
+      let delta := q / 4
+      let M := generalDeltaStrictTailDegree n r delta 1 (1 / (n : ℝ) ^ 20)
+      let tau := renewalScalePositiveStrictCutoff n r M
+      let B := fullEntryGaussianTrainableThreshold n r q
+      let W := fullEntryGaussianOuterThreshold n r q
+      let C := (n : ℝ) ^ (-(1 : ℝ) / 10)
+      let H := initializationStrictHighFiniteRankGaussianSourceRadius r M W delta
+      1 - logarithmicTailTolerance n D ≤
+        (initializationProbabilitySpace n r :
+          Measure (InitializationCoordinate n r → ℝ)).real
+          (initializationPostKickStrictReferenceHilbertGoodEvent n r M B B W B tau
+            (H + C) C) := by
+  filter_upwards [eventually_measureReal_postKickStrictReference_finiteRank_shell_bounds
+    hR hD] with n hn
+  exact hn.1
 
 #print axioms eventually_measureReal_postKickStrictReferenceHilbertGoodEvent_finiteRank_lower
 

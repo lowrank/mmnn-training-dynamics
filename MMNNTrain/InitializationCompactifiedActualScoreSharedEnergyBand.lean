@@ -1,4 +1,5 @@
 import MMNNTrain.InitializationCompactifiedActualScoreSharedEventFiniteNet
+import MMNNTrain.InitializationCompactifiedActualScoreSharedEnergyUpperBound
 import MMNNTrain.InitializationKernelAdaptedChordResidualOverflow
 import MMNNTrain.InitializationCompactifiedChordConditionalAmplitudeTailTransport
 
@@ -16,55 +17,6 @@ open MeasureTheory Set
 open scoped ENNReal
 
 noncomputable section
-
-/-- A coordinate cap and an unmultiplied residual cap bound the common
-coefficient energy simultaneously at every compactified endpoint. -/
-theorem initializationCommonSectionEnergy_compactifiedChord_le_of_shared_caps
-    {n r M : ℕ} (hn : n ≠ 0) (z : InitializationCoordinate n r → ℝ)
-    (target : RealTrigPolynomial) {amplitudeCap residualCap : ℝ}
-    (hamplitudeCap : 0 ≤ amplitudeCap)
-    (hfrequency : nonAmplitudeEnvironmentTuple n r z ∈
-      nonAmplitudeEnvironmentInnerFrequencyUnitEvent n r)
-    (hamplitude : ∀ k, |EuclideanSpace.equiv (Fin n) ℝ
-      (initializationStandardizedOutputAmplitudeEuclideanVector n r z) k| ≤ amplitudeCap)
-    (hresidual : ‖frozenHiddenTaylorConditionalResidualSectionL2 n r M
-      (nonAmplitudeEnvironmentTuple n r z)
-      (initializationStandardizedOutputAmplitudeEuclideanVector n r z) target.eval
-      (fun _ ↦ 1) target.continuous_eval continuous_const‖ ≤ residualCap)
-    (p : CompactifiedChordEndpoint) :
-    initializationEnvironmentDependentFrozenCommonSectionCoefficientEnergy n r M target.eval
-      (outerWeightMatrixEnvironmentCompactifiedChordSectionFamily n r 5 p.1.1 p.1.2)
-      (outerWeightMatrixEnvironmentTuple n r z,
-        (initializationOuterWeightMatrixEnvironmentHiddenTaylorProjectionPairFunctional
-          n r M z).fst) ≤ amplitudeCap ^ 2 * residualCap ^ 2 := by
-  rw [initializationCommonSectionEnergy_compactifiedChord_eq_conditional hn]
-  have hcap := compactifiedChordConditionalCoefficientEnergy_le_of_standardized_cap
-    (M := M) hn (nonAmplitudeEnvironmentTuple n r z)
-    (initializationStandardizedOutputAmplitudeEuclideanVector n r z)
-    target p.1.1 p.1.2 hamplitudeCap hamplitude
-  have hsection := norm_frozenHiddenTaylorConditionalResidualSectionL2_compactified_le_unmultiplied
-    (M := M) hn (nonAmplitudeEnvironmentTuple n r z) hfrequency target
-    (initializationStandardizedOutputAmplitudeEuclideanVector n r z) p
-  calc
-    compactifiedChordConditionalCoefficientEnergy n r M target p.1.1 p.1.2
-        (nonAmplitudeEnvironmentTuple n r z)
-        (initializationStandardizedOutputAmplitudeEuclideanVector n r z) ≤
-      amplitudeCap ^ 2 * ‖frozenHiddenTaylorConditionalResidualSectionL2 n r M
-        (nonAmplitudeEnvironmentTuple n r z)
-        (initializationStandardizedOutputAmplitudeEuclideanVector n r z) target.eval
-        (nonAmplitudeEnvironmentCompactifiedChordSection n r p.1.1 p.1.2
-          (nonAmplitudeEnvironmentTuple n r z)) target.continuous_eval
-        (by
-          unfold nonAmplitudeEnvironmentCompactifiedChordSection
-          exact continuous_outerWeightMatrixEnvironmentCompactifiedChordSection n r
-            p.1.1 p.1.2 (outerWeightMatrixEnvironmentTuple n r
-              (nonAmplitudeEnvironmentLift n r (nonAmplitudeEnvironmentTuple n r z))))‖ ^ 2 :=
-      hcap
-    _ ≤ amplitudeCap ^ 2 * residualCap ^ 2 := by
-      gcongr
-      exact hsection.trans hresidual
-
-#print axioms initializationCommonSectionEnergy_compactifiedChord_le_of_shared_caps
 
 /-- One pathwise good event carrying the coefficient-energy floor, the
 endpoint-uniform upper caps, and the scaled factorial Taylor event. -/

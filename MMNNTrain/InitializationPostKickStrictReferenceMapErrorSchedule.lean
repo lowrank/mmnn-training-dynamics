@@ -665,6 +665,75 @@ theorem measure_initializationPostFirstKickStrictHighBlockMapError_badEvent_inte
           ENNReal.ofReal delta) + complementFailure := by
       exact add_le_add (add_le_add hentryTail le_rfl) le_rfl
 
+/-- The normalized actual/reference chord comparison vanishes on the same
+finite-rank source schedule. It uses no kick-exponent restriction. -/
+theorem eventually_strictReferenceChordComparison_normalized_le_one
+    (target : RealTrigPolynomial) {R D : ℝ} (hR : 2 ≤ R) (hD : 0 ≤ D) :
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let q := logarithmicTailTolerance n (D + 5)
+      let B := fullEntryGaussianTrainableThreshold n r q
+      let W := fullEntryGaussianOuterThreshold n r q
+      let M := generalDeltaStrictTailDegree n r (q / 4) 1 (1 / (n : ℝ) ^ 20)
+      let H := initializationStrictHighFiniteRankGaussianSourceRadius r M W (q / 4)
+      let C := (n : ℝ) ^ (-(1 : ℝ) / 10)
+      (r : ℝ) * C * (B + target.coefficientSum + 2 * H + C) ≤ 1 := by
+  have htarget := ((tendsto_rpow_atTop (by norm_num : (0 : ℝ) < (1 : ℝ) / 40)).comp
+    tendsto_natCast_atTop_atTop).eventually (eventually_ge_atTop target.coefficientSum)
+  have hlarge := ((tendsto_rpow_atTop (by norm_num : (0 : ℝ) < (1 : ℝ) / 40)).comp
+    tendsto_natCast_atTop_atTop).eventually (eventually_ge_atTop 2)
+  filter_upwards [eventually_positiveStrictLocalizedHighSourceRadius_le_fortiethPower hR hD,
+    eventually_fullEntryGaussianTrainableThreshold_logarithmicRank_le_two
+      (R := R) (D := D + 5) (by linarith),
+    eventually_logarithmicHiddenRank_succ_le_subpower R (1 / 100) (by norm_num),
+    eventually_const_mul_width_neg_rpow_le_half_logTail 5 (13 / 200) 0 (by norm_num),
+    htarget, hlarge, eventually_ge_atTop 2] with n hhigh hB hrank hsmall ht hl hn
+  dsimp only at hhigh hB hrank hsmall ⊢
+  let r := logarithmicHiddenRank R n
+  let q := logarithmicTailTolerance n (D + 5)
+  let B := fullEntryGaussianTrainableThreshold n r q
+  let W := fullEntryGaussianOuterThreshold n r q
+  let M := generalDeltaStrictTailDegree n r (q / 4) 1 (1 / (n : ℝ) ^ 20)
+  let H := initializationStrictHighFiniteRankGaussianSourceRadius r M W (q / 4)
+  let C := (n : ℝ) ^ (-(1 : ℝ) / 10)
+  have hnreal : 1 ≤ (n : ℝ) := by exact_mod_cast (show 1 ≤ n by omega)
+  have hnpos : 0 < (n : ℝ) := by exact_mod_cast (show 0 < n by omega)
+  have hr : (r : ℝ) ≤ (n : ℝ) ^ ((1 : ℝ) / 100) :=
+    (show (r : ℝ) ≤ ((r + 1 : ℕ) : ℝ) by exact_mod_cast Nat.le_succ r).trans hrank
+  have hC : C ≤ (n : ℝ) ^ ((1 : ℝ) / 40) :=
+    Real.rpow_le_rpow_of_exponent_le hnreal (by norm_num)
+  have hbracket : B + target.coefficientSum + 2 * H + C ≤
+      5 * (n : ℝ) ^ ((1 : ℝ) / 40) := by
+    change H ≤ (n : ℝ) ^ ((1 : ℝ) / 40) at hhigh
+    change B ≤ 2 at hB
+    dsimp only [Function.comp_apply] at ht hl
+    linarith
+  have hbracket0 : 0 ≤ B + target.coefficientSum + 2 * H + C := by
+    have hB0 : 0 ≤ B := Real.sqrt_nonneg _
+    have hH0 : 0 ≤ H := by
+      dsimp only [H, initializationStrictHighFiniteRankGaussianSourceRadius]
+      exact add_nonneg (mul_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)) (by norm_num)
+    have hC0 : 0 ≤ C := Real.rpow_nonneg (Nat.cast_nonneg n) _
+    exact add_nonneg (add_nonneg (add_nonneg hB0 target.coefficientSum_nonneg)
+      (mul_nonneg (by norm_num) hH0)) hC0
+  calc
+    (r : ℝ) * C * (B + target.coefficientSum + 2 * H + C) ≤
+        (n : ℝ) ^ ((1 : ℝ) / 100) * C *
+          (5 * (n : ℝ) ^ ((1 : ℝ) / 40)) := by
+      gcongr
+    _ = 5 * (n : ℝ) ^ (-(13 : ℝ) / 200) := by
+      dsimp [C]
+      rw [show (n : ℝ) ^ ((1 : ℝ) / 100) * (n : ℝ) ^ (-(1 : ℝ) / 10) *
+          (5 * (n : ℝ) ^ ((1 : ℝ) / 40)) =
+          5 * ((n : ℝ) ^ ((1 : ℝ) / 100) * (n : ℝ) ^ (-(1 : ℝ) / 10) *
+            (n : ℝ) ^ ((1 : ℝ) / 40)) by ring]
+      rw [← Real.rpow_add hnpos, ← Real.rpow_add hnpos]
+      congr 1
+      norm_num
+    _ ≤ 1 := by
+      simp only [logarithmicTailTolerance, Real.rpow_zero, neg_zero] at hsmall
+      simpa only [neg_div] using hsmall.trans (by norm_num : (1 : ℝ) / 2 ≤ 1)
+
 end
 
 end MMNNTrain
