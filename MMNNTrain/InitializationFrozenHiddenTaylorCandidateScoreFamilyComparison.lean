@@ -1,5 +1,6 @@
 import MMNNTrain.InitializationFrozenHiddenTaylorRawScore
 import MMNNTrain.InitializationFrozenHiddenTaylorParametricScoreFamily
+import MMNNTrain.InitializationPostKickPointScoreSeparation
 
 /-!
 Finite deterministic comparison of exact hidden-kick score coordinates with
@@ -128,6 +129,81 @@ theorem abs_initializationActualHiddenKickScoreFamily_sub_candidateScoreFamily_l
   rw [← initializationFullEntryHiddenTaylorKickScoreFamily_eq_candidateScoreFamily z target v a M]
   exact abs_initializationActualHiddenKickScoreFamily_sub_hiddenTaylorKickScoreFamily_le
     B A W H R V hcenter hW hR hz M target v a hresidual hsection hactual hcandidate
+
+/-- The coordinatewise hidden-Taylor comparison at all point-score
+coordinates assembles into the corresponding Euclidean point-score bound. -/
+theorem norm_initialHiddenKickPointScoreEuclideanVector_sub_fullEntryHiddenTaylorCandidateVector_le
+    {n r : ℕ} (B A W H R V : ℝ) {z : InitializationCoordinate n r → ℝ}
+    (hcenter : 1 ≤ ((n : ℝ) + 1) * H) (hW : 0 ≤ W) (hR : 0 ≤ R)
+    (hz : z ∈ initializationFullEntryFactorialCauchyHiddenGoodEvent n r B A W H)
+    (M : ℕ) (target : ℝ → ℝ) (fixed : FixedParameters n r) (x : ℝ)
+    (hresidual : ∀ y ∈ Icc (-1 : ℝ) 1,
+      |initialResidualOffset (nonAmplitudeEnvironmentTuple n r z) target y| ≤ R)
+    (hsection : ∀ y ∈ Icc (-1 : ℝ) 1, |innerKernel fixed x y| ≤ V)
+    (hactual : ∀ i : Fin r, Integrable (fun y ↦
+      (initialResidualOffset (nonAmplitudeEnvironmentTuple n r z) target y +
+        initialOutputAmplitudeLinearMap (nonAmplitudeEnvironmentTuple n r z) y
+          (initializationOutputAmplitudeVector n r z)) *
+        initialHiddenResponseLinearMap (nonAmplitudeEnvironmentTuple n r z) i y
+          (initializationOutputAmplitudeVector n r z) * innerKernel fixed x y)
+      normalizedIntervalMeasure)
+    (hcandidate : ∀ i : Fin r, Integrable (fun y ↦
+      (initialResidualOffset (nonAmplitudeEnvironmentTuple n r z) target y +
+        initializationFullEntryHiddenTaylorOutputAmplitudeCandidate z M y) *
+        initializationFullEntryHiddenTaylorResponseCandidate z M i y * innerKernel fixed x y)
+      normalizedIntervalMeasure) :
+    ‖initialHiddenKickPointScoreEuclideanVector (nonAmplitudeEnvironmentTuple n r z) target
+        (initializationOutputAmplitudeVector n r z) fixed x -
+      WithLp.toLp 2 (initializationFullEntryHiddenTaylorKickScoreFamily n r M r target
+        (fun _ ↦ innerKernel fixed x) (fun i ↦ i) z)‖ ≤
+      Real.sqrt (r : ℝ) *
+        initializationFullEntryHiddenTaylorScoreComparisonError W H R V z M := by
+  let ε := initializationFullEntryHiddenTaylorScoreComparisonError W H R V z M
+  have hcoordinate (i : Fin r) :
+      |(initialHiddenKickPointScoreEuclideanVector (nonAmplitudeEnvironmentTuple n r z) target
+          (initializationOutputAmplitudeVector n r z) fixed x -
+        WithLp.toLp 2 (initializationFullEntryHiddenTaylorKickScoreFamily n r M r target
+          (fun _ ↦ innerKernel fixed x) (fun i ↦ i) z)) i| ≤ ε := by
+    simpa only [initialHiddenKickPointScoreEuclideanVector, PiLp.sub_apply,
+      PiLp.toLp_apply, initialHiddenKickPointScore,
+      initializationActualHiddenKickScoreFamily,
+      initializationFullEntryHiddenTaylorKickScoreFamily, ε] using
+      (abs_initializationActualHiddenKickScoreFamily_sub_hiddenTaylorKickScoreFamily_le
+        B A W H R V hcenter hW hR hz M target (fun _ ↦ innerKernel fixed x)
+        (fun i ↦ i) hresidual (fun _ ↦ hsection) hactual hcandidate i)
+  have hsq :
+      ‖initialHiddenKickPointScoreEuclideanVector (nonAmplitudeEnvironmentTuple n r z) target
+          (initializationOutputAmplitudeVector n r z) fixed x -
+        WithLp.toLp 2 (initializationFullEntryHiddenTaylorKickScoreFamily n r M r target
+          (fun _ ↦ innerKernel fixed x) (fun i ↦ i) z)‖ ^ 2 ≤
+        (r : ℝ) * ε ^ 2 := by
+    rw [EuclideanSpace.norm_sq_eq]
+    calc
+      ∑ i, ‖(initialHiddenKickPointScoreEuclideanVector (nonAmplitudeEnvironmentTuple n r z)
+          target (initializationOutputAmplitudeVector n r z) fixed x -
+        WithLp.toLp 2 (initializationFullEntryHiddenTaylorKickScoreFamily n r M r target
+          (fun _ ↦ innerKernel fixed x) (fun i ↦ i) z)) i‖ ^ 2 ≤
+          ∑ _i : Fin r, ε ^ 2 := by
+        apply Finset.sum_le_sum
+        intro i _
+        rw [Real.norm_eq_abs]
+        exact pow_le_pow_left₀ (abs_nonneg _) (hcoordinate i) 2
+      _ = (r : ℝ) * ε ^ 2 := by simp
+  have hright : 0 ≤ Real.sqrt (r : ℝ) * ε := by
+    by_cases hr : r = 0
+    · simp [hr]
+    · have hε : 0 ≤ ε :=
+        le_trans (abs_nonneg _) (hcoordinate ⟨0, Nat.pos_of_ne_zero hr⟩)
+      exact mul_nonneg (Real.sqrt_nonneg _) hε
+  change _ ≤ Real.sqrt (r : ℝ) * ε
+  apply (sq_le_sq₀ (norm_nonneg _) hright).mp
+  calc
+    ‖initialHiddenKickPointScoreEuclideanVector (nonAmplitudeEnvironmentTuple n r z) target
+        (initializationOutputAmplitudeVector n r z) fixed x -
+      WithLp.toLp 2 (initializationFullEntryHiddenTaylorKickScoreFamily n r M r target
+        (fun _ ↦ innerKernel fixed x) (fun i ↦ i) z)‖ ^ 2 ≤ (r : ℝ) * ε ^ 2 := hsq
+    _ = (Real.sqrt (r : ℝ) * ε) ^ 2 := by
+      rw [mul_pow, Real.sq_sqrt (Nat.cast_nonneg r)]
 
 end
 

@@ -519,3 +519,19 @@ norm and discarded-source error scheduling, upper geometric envelope, and
 population-margin scheduling must still supply the candidate probability
 theorem's geometric event. Capture, tube preservation, and the unconditional
 main theorem remain open.
+
+## Recovered point-kernel determinant and shared-energy chain
+
+The unpublished point-score route was audited for transitive source changes.
+Its 32 changed owners were checked in dependency order, one Lean process at
+a time pinned to CPU 0. Every check passed. Unchanged cached prerequisites
+were reused; neither a whole-project build nor cache deletion was performed.
+
+The first recovered group supplies the point-kernel adapted Gram margin,
+measurability, common-section atlas, determinant bridge, scaled-factorial
+margin schedule, finite-grid score comparison, and shared coefficient-energy
+band. These are existing draft proofs, not newly invented interfaces. Their
+only tracked prerequisite edit is the Euclidean exact/candidate score-family
+comparison. The remaining normal-response and H10 promotion owners are
+recorded in the subsequent integration checkpoint. No unrelated worktree
+paths are included in this group.
