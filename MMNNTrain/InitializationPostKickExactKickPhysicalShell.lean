@@ -524,11 +524,10 @@ theorem eventually_measureReal_initializationPostFirstKickExactKickPhysicalDeriv
       1 - (100 * (D + 20) + 4) * logarithmicTailTolerance n D := by linarith
   exact hpositive.trans_le hbound
 
-/-- With a logarithmic expansion scale, the common event gives the manuscript's
-uniform normalized derivative shell through order eight. -/
-theorem eventually_initializationPostFirstKickExactKickPhysicalDerivativeShellGoodEvent_logPower
+/-- Keep the initialized derivative envelope divided by the actual kick
+scale, instead of charging an extra logarithmic power to both contributions. -/
+theorem eventually_initializationPostFirstKickExactKickPhysicalDerivativeShellGoodEvent_normalizedEnvelope
     {R D K lambda : ℝ} (hR : 2 ≤ R) (hD : 0 < D) (hK : 0 < K)
-    (hlambda : 0 ≤ lambda) (hinitPower : D / 3 + 3 / 4 ≤ K)
     (target : RealTrigPolynomial) (htarget : populationNormSq target.eval = 1) :
     ∀ᶠ n : ℕ in atTop,
       let r := logarithmicHiddenRank R n
@@ -549,7 +548,8 @@ theorem eventually_initializationPostFirstKickExactKickPhysicalDerivativeShellGo
         ‖initializationPostFirstKickPhysicalHiddenDerivativeVector target
           ((Real.log (n : ℝ)) ^ lambda) z (m.1 + 2) x‖ /
             (Real.sqrt (r : ℝ) * (Real.log (n : ℝ)) ^ lambda) ≤
-          (Real.log (n : ℝ)) ^ (K + 1) := by
+          (Real.log (n : ℝ)) ^ (D / 3 + 3 / 4) / (Real.log (n : ℝ)) ^ lambda +
+            3 * (Real.log (n : ℝ)) ^ K := by
   have hRpos : 0 < R := lt_of_lt_of_le (by norm_num) hR
   have hprob := eventually_measureReal_initializationPostFirstKickExactKickPhysicalDerivativeShellGoodEvent_lower
     hR hD hK target htarget
@@ -582,7 +582,6 @@ theorem eventually_initializationPostFirstKickExactKickPhysicalDerivativeShellGo
         2 * ((n : ℝ) ^ D)⁻¹) ≤ μ.real good := by
     simpa [good, r, N, δ, nodeBound, energyBound, anchorBound, threshold, μ] using hprob
   have hL : 4 ≤ L := by simpa [L] using hlog4
-  have hLone : 1 ≤ L := by linarith
   have hLpos : 0 < L := by linarith
   have hr : 25 ≤ r := by simpa [r] using hrank
   have hthreshold : threshold ≤ (n : ℝ) / (2 * (r : ℝ)) := by
@@ -590,12 +589,8 @@ theorem eventually_initializationPostFirstKickExactKickPhysicalDerivativeShellGo
   have hsqrtR : 0 < Real.sqrt (r : ℝ) := by
     apply Real.sqrt_pos.2
     exact_mod_cast (show 0 < r by omega)
-  have hexpansion : 1 ≤ expansion := by
-    dsimp [expansion, L]
-    exact Real.one_le_rpow hLone hlambda
-  have hexpansionPos : 0 < expansion := lt_of_lt_of_le (by norm_num) hexpansion
+  have hexpansionPos : 0 < expansion := Real.rpow_pos_of_pos hLpos _
   have hden : 0 < Real.sqrt (r : ℝ) * expansion := mul_pos hsqrtR hexpansionPos
-  have hLpow : 0 ≤ L ^ K := Real.rpow_nonneg (by linarith) _
   refine ⟨hprob', ?_⟩
   intro z hz m x hx
   have hH10 : z ∉ exactKickPointH10ScheduledChordFailureEvent n r threshold K target := by
@@ -605,27 +600,26 @@ theorem eventually_initializationPostFirstKickExactKickPhysicalDerivativeShellGo
   have hInitBound := hinit.2 z hzInit x hx (m.1 + 2) (by omega)
   have hInitNormalized :
       ‖initializationInitialPhysicalHiddenDerivativeVector z (m.1 + 2) x‖ /
-          Real.sqrt (r : ℝ) ≤ L ^ K := by
+          Real.sqrt (r : ℝ) ≤ L ^ (D / 3 + 3 / 4) := by
     have hSource :
         ‖WithLp.toLp 2 (fun i : Fin r ↦ iteratedDerivWithin (m.1 + 2)
           (hiddenCoordinate (decodeInitialization z).1 (decodeInitialization z).2 i)
           (Icc (-1 : ℝ) 1) x)‖ / Real.sqrt (r : ℝ) ≤
             L ^ (D / 3 + 3 / 4) := by
       simpa [r, L] using hInitBound
-    have hExponent : L ^ (D / 3 + 3 / 4) ≤ L ^ K :=
-      Real.rpow_le_rpow_of_exponent_le hLone hinitPower
     have hSourceInitial :
         ‖initializationInitialPhysicalHiddenDerivativeVector z (m.1 + 2) x‖ /
             Real.sqrt (r : ℝ) ≤ L ^ (D / 3 + 3 / 4) := by
       simpa [initializationInitialPhysicalHiddenDerivativeVector] using hSource
-    exact hSourceInitial.trans hExponent
+    exact hSourceInitial
   have hInitialNorm :
       ‖initializationInitialPhysicalHiddenDerivativeVector z (m.1 + 2) x‖ ≤
-        Real.sqrt (r : ℝ) * L ^ K :=
+        Real.sqrt (r : ℝ) * L ^ (D / 3 + 3 / 4) :=
   calc
     ‖initializationInitialPhysicalHiddenDerivativeVector z (m.1 + 2) x‖ ≤
-        L ^ K * Real.sqrt (r : ℝ) := (div_le_iff₀ hsqrtR).mp hInitNormalized
-    _ = Real.sqrt (r : ℝ) * L ^ K := by ring
+        L ^ (D / 3 + 3 / 4) * Real.sqrt (r : ℝ) :=
+      (div_le_iff₀ hsqrtR).mp hInitNormalized
+    _ = Real.sqrt (r : ℝ) * L ^ (D / 3 + 3 / 4) := by ring
   have hKickRaw := (exactKickPointH10Event_controls_physical_derivative_corrections
     (Nat.zero_lt_of_lt hn) hr threshold K hthreshold (by linarith [hLpos])
     target htarget z hH10 expansion).2 m x hx
@@ -643,47 +637,87 @@ theorem eventually_initializationPostFirstKickExactKickPhysicalDerivativeShellGo
   have hdecomp : hPost = (hPost - initial) + initial := by
     dsimp [hPost, initial]
     abel
-  have hscale : Real.sqrt (r : ℝ) * L ^ K ≤
-      Real.sqrt (r : ℝ) * expansion * L ^ K := by
-    apply mul_le_mul_of_nonneg_right _ hLpow
-    calc
-      Real.sqrt (r : ℝ) = Real.sqrt (r : ℝ) * 1 := by ring
-      _ ≤ Real.sqrt (r : ℝ) * expansion :=
-        mul_le_mul_of_nonneg_left hexpansion (Real.sqrt_nonneg _)
-  have hPostNorm : ‖hPost‖ ≤ (Real.sqrt (r : ℝ) * expansion) * (4 * L ^ K) := by
+  have hPostNorm : ‖hPost‖ ≤ 3 * Real.sqrt (r : ℝ) * expansion * L ^ K +
+      Real.sqrt (r : ℝ) * L ^ (D / 3 + 3 / 4) := by
     calc
       ‖hPost‖ = ‖(hPost - initial) + initial‖ := congrArg
         (fun v : EuclideanSpace ℝ (Fin r) ↦ ‖v‖) hdecomp
       _ ≤ ‖hPost - initial‖ + ‖initial‖ := norm_add_le _ _
       _ ≤ 3 * Real.sqrt (r : ℝ) * expansion * L ^ K +
-          Real.sqrt (r : ℝ) * L ^ K := add_le_add hKick' hInitialNorm
-      _ ≤ 3 * Real.sqrt (r : ℝ) * expansion * L ^ K +
-          Real.sqrt (r : ℝ) * expansion * L ^ K :=
-        add_le_add le_rfl hscale
-      _ = (Real.sqrt (r : ℝ) * expansion) * (4 * L ^ K) := by ring
-  have hfour : 4 * L ^ K ≤ L ^ (K + 1) := by
-    calc
-      4 * L ^ K ≤ L * L ^ K := mul_le_mul_of_nonneg_right hL hLpow
-      _ = L ^ (K + 1) := by
-        calc
-          L * L ^ K = L ^ (1 : ℝ) * L ^ K := by rw [Real.rpow_one]
-          _ = L ^ (1 + K) := by rw [← Real.rpow_add hLpos]
-          _ = L ^ (K + 1) := by congr 1; ring
-  have hnormalized : ‖hPost‖ / (Real.sqrt (r : ℝ) * expansion) ≤ L ^ (K + 1) := by
+          Real.sqrt (r : ℝ) * L ^ (D / 3 + 3 / 4) := add_le_add hKick' hInitialNorm
+  have hnormalized : ‖hPost‖ / (Real.sqrt (r : ℝ) * expansion) ≤
+      L ^ (D / 3 + 3 / 4) / expansion + 3 * L ^ K := by
     apply (div_le_iff₀ hden).2
     calc
-      ‖hPost‖ ≤ (Real.sqrt (r : ℝ) * expansion) * (4 * L ^ K) := hPostNorm
-      _ ≤ L ^ (K + 1) * (Real.sqrt (r : ℝ) * expansion) := by
-        calc
-          _ ≤ (Real.sqrt (r : ℝ) * expansion) * L ^ (K + 1) :=
-            mul_le_mul_of_nonneg_left hfour hden.le
-          _ = _ := by ring
+      ‖hPost‖ ≤ 3 * Real.sqrt (r : ℝ) * expansion * L ^ K +
+          Real.sqrt (r : ℝ) * L ^ (D / 3 + 3 / 4) := hPostNorm
+      _ = (L ^ (D / 3 + 3 / 4) / expansion + 3 * L ^ K) *
+          (Real.sqrt (r : ℝ) * expansion) := by
+        field_simp
+        ring
   simpa [hPost, expansion, L] using hnormalized
+
+/-- With a logarithmic expansion scale, the common event gives the manuscript's
+uniform normalized derivative shell through order eight. -/
+theorem eventually_initializationPostFirstKickExactKickPhysicalDerivativeShellGoodEvent_logPower
+    {R D K lambda : ℝ} (hR : 2 ≤ R) (hD : 0 < D) (hK : 0 < K)
+    (hlambda : 0 ≤ lambda) (hinitPower : D / 3 + 3 / 4 ≤ K)
+    (target : RealTrigPolynomial) (htarget : populationNormSq target.eval = 1) :
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let N := n ^ 2
+      let δ := initializationInitialCurveEnvelopeFailureAllocation n D
+      let nodeBound := initializationUnitIntervalMeshEnergyNodeThreshold N r
+        initializationInitialCurveEnvelopeMeshOrders.card 11 δ
+      let energyBound := initializationUnitIntervalMeshEnergyRowThreshold n r δ
+      let anchorBound := initializationHiddenZeroTaylorThreshold r δ
+      let threshold := initializationOuterWeightProjectedEnergyNetThreshold n r
+        ((n : ℝ) ^ (-D))
+      let μ : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
+      let good := initializationPostFirstKickExactKickPhysicalDerivativeShellGoodEvent
+        (n := n) (r := r) (N := N) target nodeBound energyBound anchorBound threshold K
+      1 - ((100 * (D + 20) + 2) * logarithmicTailTolerance n D +
+        2 * ((n : ℝ) ^ D)⁻¹) ≤ μ.real good ∧
+      ∀ z ∈ good, ∀ m : Fin 7, ∀ x ∈ Icc (-1 : ℝ) 1,
+        ‖initializationPostFirstKickPhysicalHiddenDerivativeVector target
+          ((Real.log (n : ℝ)) ^ lambda) z (m.1 + 2) x‖ /
+            (Real.sqrt (r : ℝ) * (Real.log (n : ℝ)) ^ lambda) ≤
+          (Real.log (n : ℝ)) ^ (K + 1) := by
+  have hbase :=
+    eventually_initializationPostFirstKickExactKickPhysicalDerivativeShellGoodEvent_normalizedEnvelope
+      hR hD hK target htarget (lambda := lambda)
+  have hlog := (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop).eventually
+    (eventually_ge_atTop (4 : ℝ))
+  filter_upwards [hbase, hlog] with n hn hell
+  change 4 ≤ Real.log (n : ℝ) at hell
+  have hellone : 1 ≤ Real.log (n : ℝ) := by linarith
+  have hellpos : 0 < Real.log (n : ℝ) := by linarith
+  have hexp : 1 ≤ (Real.log (n : ℝ)) ^ lambda := Real.one_le_rpow hellone hlambda
+  have hinit : (Real.log (n : ℝ)) ^ (D / 3 + 3 / 4) / (Real.log (n : ℝ)) ^ lambda ≤
+      (Real.log (n : ℝ)) ^ K := by
+    apply (div_le_iff₀ (by positivity : 0 < (Real.log (n : ℝ)) ^ lambda)).mpr
+    calc
+      _ ≤ (Real.log (n : ℝ)) ^ K :=
+        Real.rpow_le_rpow_of_exponent_le hellone hinitPower
+      _ ≤ (Real.log (n : ℝ)) ^ K * (Real.log (n : ℝ)) ^ lambda := by
+        simpa only [mul_one] using mul_le_mul_of_nonneg_left hexp (by positivity)
+  have hfour : 4 * (Real.log (n : ℝ)) ^ K ≤ (Real.log (n : ℝ)) ^ (K + 1) := by
+    calc
+      _ ≤ Real.log (n : ℝ) * (Real.log (n : ℝ)) ^ K :=
+        mul_le_mul_of_nonneg_right hell (by positivity)
+      _ = (Real.log (n : ℝ)) ^ (1 : ℝ) * (Real.log (n : ℝ)) ^ K := by
+        rw [Real.rpow_one]
+      _ = _ := by rw [← Real.rpow_add hellpos]; congr 1; ring
+  dsimp only at hn ⊢
+  refine ⟨hn.1, ?_⟩
+  intro z hz m x hx
+  exact (hn.2 z hz m x hx).trans (by linarith)
 
 end
 
 #print axioms measureReal_postFirstKickPhysicalSecondDerivativeCorrectionTailEvent_le_of_exactKickH10
 #print axioms eventually_measureReal_refinedSecondDerivativeGoodEvent_compl_le_exactKickH10Schedule
 #print axioms eventually_initializationPostFirstKickExactKickPhysicalDerivativeShellGoodEvent_logPower
+#print axioms eventually_initializationPostFirstKickExactKickPhysicalDerivativeShellGoodEvent_normalizedEnvelope
 
 end MMNNTrain

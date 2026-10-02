@@ -1583,3 +1583,23 @@ Next: retain the initial derivative envelope divided by the kick scale in
 the existing physical derivative proof, so it supplies the same normalized
 curvature/Taylor shell without charging an extra logarithmic power. Then
 intersect the shell events and discharge the empirical operator share.
+
+## Physical derivative proof retains kick-scale normalization
+
+The common H10/initialized-envelope proof now yields
+`eventually_initializationPostFirstKickExactKickPhysicalDerivativeShellGoodEvent_normalizedEnvelope`:
+the normalized order-two-through-eight derivative is bounded by
+`ell^(D/3+3/4)/scale + 3*ell^K`, with the same proved common-event probability.
+The initial envelope is no longer replaced by the kick envelope before
+dividing by scale. This result needs neither nonnegative `lambda` nor the
+old `D/3+3/4≤K` restriction; the kick scale is positive eventually for every
+real logarithmic exponent.
+
+The original `...GoodEvent_logPower` theorem retains its exact signature and
+docstring and now recovers its old bound from the shared sharper estimate.
+The triangle inequality, physical H10 correction, initial derivative envelope,
+and probability assembly were moved rather than reproved in another module.
+Both the shared estimate and preserved wrapper passed direct Lean 4.34.0-rc2
+verification with one MMNN worker pinned to CPU 0 and have only the standard
+axioms. No module was added. Next: absorb the two scalar contributions into
+the normalized shell curvature bound, then intersect the actual shell events.
