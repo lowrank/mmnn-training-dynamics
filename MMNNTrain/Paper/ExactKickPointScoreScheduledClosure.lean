@@ -17,6 +17,7 @@ import MMNNTrain.InitializationActualRenewalStrictHighRadiusSchedule
 import MMNNTrain.InitializationPostKickAdaptiveLowFilterFieldBridge
 import MMNNTrain.InitializationPostKickStrictReferenceConditionSourceBounds
 import MMNNTrain.InitializationPostKickStrictReferenceCandidateHilbertSchmidtBound
+import MMNNTrain.InitializationPostKickAnalyticCurveNetSafeCoreCanonicalGaussianHeadline
 
 /-!
 # Scheduled literal point-score lower tail for the kick/entry chain
@@ -2749,6 +2750,179 @@ theorem eventually_measureReal_actualLowFilterField_bad_le_paperRate
   exact hbound.trans hcharge.le
 
 #print axioms eventually_measureReal_actualLowFilterField_bad_le_paperRate
+
+/-- At the explicit shrinking covariance radius the canonical Gaussian
+charge decays faster than every fixed inverse-logarithmic tolerance. -/
+theorem eventually_sharpEntryGaussianCharge_inverseLogSq_le_logTail (D : ℝ) :
+    ∀ᶠ n : ℕ in atTop,
+      Real.exp (-(1 / (200 * Real.sqrt (11 * logarithmicTailTolerance n 2)))) ≤
+        logarithmicTailTolerance n D := by
+  have hcharge := eventually_exp_neg_mul_log_rpow_le_logTail
+    (1 / (200 * Real.sqrt 11)) 1 D (by positivity) (by norm_num)
+  filter_upwards [hcharge, eventually_gt_atTop (1 : ℕ)] with n hcharge hn
+  have hlog : 0 < Real.log (n : ℝ) := Real.log_pos (by exact_mod_cast hn)
+  have hroot : Real.sqrt (11 * logarithmicTailTolerance n 2) =
+      Real.sqrt 11 / Real.log (n : ℝ) := by
+    unfold logarithmicTailTolerance
+    rw [Real.rpow_neg hlog.le, Real.rpow_two, Real.sqrt_mul (by norm_num : (0 : ℝ) ≤ 11),
+      Real.sqrt_inv, Real.sqrt_sq hlog.le, div_eq_mul_inv]
+  have hexponent : -(1 / (200 * Real.sqrt (11 * logarithmicTailTolerance n 2))) =
+      -((1 / (200 * Real.sqrt 11)) * (Real.log (n : ℝ)) ^ (1 : ℝ)) := by
+    rw [hroot, Real.rpow_one]
+    field_simp
+  rw [hexponent]
+  exact hcharge
+
+#print axioms eventually_sharpEntryGaussianCharge_inverseLogSq_le_logTail
+
+set_option maxHeartbeats 800000 in
+/-- The literal full initial-amplitude field at the actual first kick has
+the fixed `3/4` norm cap with an unconditional inverse-logarithmic tail.
+The covariance shell, Gaussian remainder, high field and comparison error
+are all supplied by proved schedules, not retained as hypotheses. -/
+theorem eventually_measureReal_actualInitialAmplitudeField_bad_le_logTail
+    (target : RealTrigPolynomial) (htarget : populationNormSq target.eval = 1)
+    (Dnet : ℕ) {R D : ℝ} (hR : 2 ≤ R) (hD : 0 < D) :
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let lambda := 2 * ((D + 1) / 3 + 3 / 4) + 2
+      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).real
+        (initializationPostFirstKickOutputInitialAmplitudeFieldTailEvent target n r
+          (etaKick n r ((Real.log (n : ℝ)) ^ lambda)) (3 / 4)) ≤
+        1000 * (D + 26) * logarithmicTailTolerance n D := by
+  let lambda : ℝ := 2 * ((D + 1) / 3 + 3 / 4) + 2
+  have hcovariance := eventually_measureReal_frozenReferenceCovarianceNorm_bad_le
+    (lambda := lambda) hR hD.le (by dsimp [lambda]; linarith) target Dnet
+  have hhigh := eventually_measure_actualStrictHighField_bad_le_logTail
+    target htarget Dnet hR hD.le
+  have herror := eventually_measureReal_zeroCutoffStrictComplementFieldError_le_threeLogTail
+    target hR hD.le lambda
+  have hgauss := eventually_sharpEntryGaussianCharge_inverseLogSq_le_logTail D
+  have hcomponent := eventually_const_mul_width_neg_rpow_le_half_logTail
+    288 (1 / 400) 0 (by norm_num)
+  have hwidth := eventually_const_mul_width_neg_rpow_le_half_logTail
+    (4 / 3) (1 / 20) D (by norm_num)
+  have hrenewal := eventually_fixedAmbientRenewal_widthCharges_le_two_div_width
+  have hwidth2 := eventually_const_mul_width_neg_rpow_le_half_logTail 2 1 D (by norm_num)
+  have hrank := (tendsto_logarithmicHiddenRank_atTop (by linarith : 0 < R)).eventually
+    (eventually_gt_atTop 0)
+  have hlog := (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop).eventually
+    (eventually_ge_atTop (32 : ℝ))
+  filter_upwards [hcovariance, hhigh, herror, hgauss, hcomponent, hwidth, hrenewal,
+    hwidth2, hrank, hlog, eventually_ge_atTop (2 : ℕ)] with
+    n hcovariance hhigh herror hgauss hcomponent hwidth hrenewal hwidth2 hrank hlog hn
+  dsimp only at hcovariance hhigh herror ⊢
+  change 32 ≤ Real.log (n : ℝ) at hlog
+  let r := logarithmicHiddenRank R n
+  let q := logarithmicTailTolerance n (D + 5)
+  let M := generalDeltaStrictTailDegree n r (q / 4) 1 (1 / (n : ℝ) ^ 20)
+  let tau := renewalScalePositiveStrictCutoff n r M
+  let Lambda := (Real.log (n : ℝ)) ^ lambda
+  let covBound := 11 * logarithmicTailTolerance n 2
+  let mu := sharpEntryReferenceRidge covBound
+  let t := logarithmicTailTolerance n D
+  let P : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
+  let environmentShell : Set (NonAmplitudeEnvironment n r × InitialAmplitudeEuclideanSpace n) :=
+    {eh | ‖finiteSourceFeatureCovariance
+      (initializationPostFirstKickStrictReferenceCandidateFeatureMap target
+        (etaKick n r Lambda) eh.1 eh.2)‖ ≤ covBound}
+  let environmentFailure := 10 * logarithmicTailTolerance n (D + 1) + 4 * q +
+    (4 / 3 : ℝ) * (n : ℝ) ^ (-(1 : ℝ) / 20) +
+      Real.exp (-((n : ℝ) ^ ((1 : ℝ) / 5) / 4))
+  let highFailure := (100 * (D + 26) + 4) * t
+  have hn0 : n ≠ 0 := by omega
+  have hn1 : 1 < n := by omega
+  have ht : 0 ≤ t := (logarithmicTailTolerance_pos hn1 D).le
+  have hcovBound : 0 < covBound := by
+    dsimp [covBound]
+    exact mul_pos (by norm_num) (logarithmicTailTolerance_pos hn1 2)
+  have hmu : 0 < mu := Real.sqrt_pos.mpr hcovBound
+  let condition := frozenHighRenewalGeometryReferenceCondition target R D n hn0 mu hmu
+  have hreference : condition.referenceFeatureMap =
+      initializationPostFirstKickStrictReferenceCandidateFeatureMap target (etaKick n r Lambda) := rfl
+  have hsmall : covBound ≤ 1 / 64 := by
+    have hlogPos : 0 < Real.log (n : ℝ) := by linarith
+    dsimp [covBound, logarithmicTailTolerance]
+    rw [Real.rpow_neg hlogPos.le, Real.rpow_two, ← one_div, mul_one_div]
+    apply (div_le_iff₀ (sq_pos_of_pos hlogPos)).2
+    nlinarith
+  have hmeasurable : MeasurableSet environmentShell :=
+    measurableSet_le
+      (continuous_finiteSourceFeatureCovariance_strictReferenceCandidate
+        target (etaKick n r Lambda)).norm.measurable measurable_const
+  have hcoefficient : 2 * Real.sqrt (6 * Real.pi) + 1 ≤ (11 : ℝ) := by
+    have hsqrt : Real.sqrt (6 * Real.pi) ≤ 5 :=
+      Real.sqrt_le_iff.mpr ⟨by norm_num, by linarith [Real.pi_lt_four]⟩
+    linarith
+  have henvironment : P {z | initializationActualStrictEnvironmentHigh (n := n) (r := r)
+      M tau z ∉ environmentShell} ≤ ENNReal.ofReal environmentFailure := by
+    have hsub : {z | initializationActualStrictEnvironmentHigh (n := n) (r := r)
+        M tau z ∉ environmentShell} ⊆ {z | let eh :=
+          initializationActualStrictEnvironmentHigh (n := n) (r := r) M tau z
+        (2 * Real.sqrt (6 * Real.pi) + 1) * logarithmicTailTolerance n 2 <
+          ‖finiteSourceFeatureCovariance
+            (initializationPostFirstKickStrictReferenceCandidateFeatureMap target
+              (etaKick n r Lambda) eh.1 eh.2)‖} := by
+      intro z hz
+      have hlt : covBound < ‖finiteSourceFeatureCovariance
+          (initializationPostFirstKickStrictReferenceCandidateFeatureMap target
+            (etaKick n r Lambda)
+            (initializationActualStrictEnvironmentHigh (n := n) (r := r) M tau z).1
+            (initializationActualStrictEnvironmentHigh (n := n) (r := r) M tau z).2)‖ :=
+        lt_of_not_ge hz
+      exact lt_of_le_of_lt (mul_le_mul_of_nonneg_right hcoefficient
+        (logarithmicTailTolerance_pos hn1 2).le) hlt
+    rw [← ofReal_measureReal]
+    exact ENNReal.ofReal_le_ofReal ((measureReal_mono hsub).trans hcovariance)
+  have hhighJoint : P ({z | 2 * (n : ℝ) ^ (-(1 : ℝ) / 400) <
+      ‖initializationPostFirstKickOutputStrictHighField target (M := M)
+        (etaKick n r Lambda) tau z‖} ∩
+      {z | initializationActualStrictEnvironmentHigh (n := n) (r := r) M tau z ∈
+        environmentShell}) ≤ ENNReal.ofReal highFailure :=
+    (measure_mono inter_subset_left).trans hhigh
+  have herrorGlobal := herror mu hmu _ _ _ condition hreference
+  have herrorJoint : P ({z | 22 * (n : ℝ) ^ (-(1 : ℝ) / 400) <
+      ‖initializationPostFirstKickStrictComplementFieldError condition z‖} ∩
+      {z | initializationActualStrictEnvironmentHigh (n := n) (r := r) M tau z ∈
+        environmentShell}) ≤ ENNReal.ofReal (3 * t) := by
+    apply (measure_mono inter_subset_left).trans
+    rw [← ofReal_measureReal]
+    exact ENNReal.ofReal_le_ofReal herrorGlobal
+  have hbudget : 2 * (n : ℝ) ^ (-(1 : ℝ) / 400) + (2 / 3 : ℝ) +
+      22 * (n : ℝ) ^ (-(1 : ℝ) / 400) ≤ 3 / 4 := by
+    simp only [logarithmicTailTolerance, neg_zero, Real.rpow_zero] at hcomponent
+    nlinarith
+  have hheadline :=
+    target.measureReal_initializationPostFirstKickOutputInitialAmplitudeFieldTailEvent_le_canonicalGaussian
+      covBound hcovBound hsmall condition hreference hn0
+      (2 * (n : ℝ) ^ (-(1 : ℝ) / 400)) (22 * (n : ℝ) ^ (-(1 : ℝ) / 400))
+      hbudget environmentShell hmeasurable (fun _ _ heh ↦ heh)
+      environmentFailure highFailure (3 * t)
+      (by
+        have hq := (logarithmicTailTolerance_pos hn1 (D + 5)).le
+        have hq1 := (logarithmicTailTolerance_pos hn1 (D + 1)).le
+        dsimp [environmentFailure, q]
+        positivity)
+      (by dsimp [highFailure]; positivity) (by positivity)
+      henvironment hhighJoint herrorJoint
+  have hlogOne : 1 ≤ Real.log (n : ℝ) := by linarith
+  have hq1 : logarithmicTailTolerance n (D + 1) ≤ t :=
+    logarithmicTailTolerance_antitone_of_log_ge_one hlogOne (by linarith)
+  have hq5 : q ≤ t := logarithmicTailTolerance_antitone_of_log_ge_one hlogOne (by linarith)
+  have hexp : Real.exp (-((n : ℝ) ^ ((1 : ℝ) / 5) / 4)) ≤ t := by
+    have hpow : 0 ≤ ((n : ℝ) ^ (20 : ℝ))⁻¹ :=
+      inv_nonneg.mpr (Real.rpow_nonneg (Nat.cast_nonneg n) _)
+    have hwidth2' : 2 / (n : ℝ) ≤ t / 2 := by
+      simpa only [Real.rpow_neg_one, div_eq_mul_inv] using hwidth2
+    have hexpWidth := (le_add_of_nonneg_left hpow).trans hrenewal
+    exact (hexpWidth.trans hwidth2').trans (by linarith)
+  apply hheadline.trans
+  dsimp only [RealTrigPolynomial.initializationCanonicalGaussianFieldFailureCharge,
+    environmentFailure, highFailure, covBound]
+  dsimp only [t, q] at hgauss hwidth hq1 hq5 hexp ht
+  nlinarith
+
+#print axioms eventually_measureReal_actualInitialAmplitudeField_bad_le_logTail
 
 end
 

@@ -991,3 +991,25 @@ the full-field `3/4` cap. The published twenty-commit batch `9422f9a` passed
 an additional local snapshot check of all eleven changed sources against
 published versions of the three dirty prerequisites; unpublished edits were
 preserved. Its GitHub run `37034525695` is still in progress at this checkpoint.
+
+## Actual full-field sharp entry cap
+
+`eventually_measureReal_actualInitialAmplitudeField_bad_le_logTail` now proves
+that the literal initial-amplitude field at the actual first kick exceeds
+`3/4` with probability at most `1000*(D+26)*logTail(D)` eventually, for
+`R>=2`, `D>0`, and a normalized trigonometric target. Its kick exponent is
+`2*((D+1)/3+3/4)+2`. No covariance shell, geometric membership, Gaussian
+tail, high-field tail, or comparison-error bound remains as a hypothesis.
+
+The proof composes the existing canonical Gaussian headline with the
+measurable covariance sublevel `11*logTail(2)`, the verified shrinking
+covariance probability, and the actual high-field and global error tails.
+The Gaussian charge is at most `logTail(D)` eventually. This follows the
+paper's sharp-entry-energy mechanism; it is not a claim of final capture.
+
+The edited existing paper owner passed direct Lean 4.34.0-rc2 verification
+with one worker pinned to CPU 0. Both new declarations report only
+`propext`, `Classical.choice`, and `Quot.sound`. No source module was added.
+Next: absorb the prefactor at the first-update confidence schedule and feed
+the existing loss-cap composition. Target-ridge asymptotic calibration,
+capture, and tube preservation remain open.
