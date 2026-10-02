@@ -37,6 +37,27 @@ def initializationPostFirstKickRefinedPhysicalParametrixShell
       ‖initializationPostFirstKickHiddenChordTangentRemainder
           target expansion z x y‖ ≤ remainder * (y - x) ^ 2)
 
+/-- The tangent Lipschitz bound already supplies the quadratic remainder,
+so the refined shell needs no independent Taylor-remainder premise. -/
+theorem initializationPostFirstKickRefinedPhysicalParametrixShell_of_tangentLipschitz
+    {n r : ℕ} (target : RealTrigPolynomial) (expansion : ℝ)
+    {z : InitializationCoordinate n r → ℝ} {lower upper L : ℝ} (hL : 0 ≤ L)
+    (hzLower : z ∈ initializationPostFirstKickCompactifiedChordUniformEnergyLowerEvent
+      n r target expansion lower)
+    (hzUpper : z ∈ initializationPostFirstKickCompactifiedChordUniformNormUpperEvent
+      n r target expansion upper)
+    (hlip : ∀ x ∈ Icc (-1 : ℝ) 1, ∀ y ∈ Icc (-1 : ℝ) 1,
+      ‖initializationPostFirstKickTangentVector target expansion z y -
+          initializationPostFirstKickTangentVector target expansion z x‖ ≤ L * |y - x|) :
+    initializationPostFirstKickRefinedPhysicalParametrixShell target expansion z
+      lower upper L L := by
+  refine ⟨hzLower, hzUpper, hlip, ?_⟩
+  intro x hx y hy
+  exact norm_initializationPostFirstKickHiddenChordTangentRemainder_le_of_tangentLipschitz
+    target expansion z hL hx hy hlip
+
+#print axioms initializationPostFirstKickRefinedPhysicalParametrixShell_of_tangentLipschitz
+
 /-- The existing full-entry physical shell is a coarse instance of the new
 interface.  Later refined events can replace only the last two fields. -/
 theorem initializationPostFirstKickRefinedPhysicalParametrixShell_of_fullEntry
@@ -97,20 +118,8 @@ theorem abs_postFirstKickHiddenCurveChordSq_sub_tangent_sq_le_of_refinedShell
     simpa only [error] using hzShell.2.2.2 x hx y hy
   have hsquare := abs_norm_sq_sub_scaled_tangent_sq_le
     chord tangent error (y - x) remainder hdecomp herror hremainder
-  have hchord : ‖chord‖ ^ 2 = postKickHiddenCurveChordSq r
-      (hiddenCurve (decodeInitialization z).1
-        (simultaneousStep (decodeInitialization z).2
-          (populationGradient (decodeInitialization z).1
-            (decodeInitialization z).2 target.eval)
-          (etaKick n r expansion))) x y := by
-    rw [EuclideanSpace.norm_sq_eq]
-    unfold postKickHiddenCurveChordSq
-    apply Finset.sum_congr rfl
-    intro i _
-    dsimp only [chord, initializationPostFirstKickHiddenChordVector, hiddenCurve]
-    rw [Real.norm_eq_abs, sq_abs]
-    ring
-  rw [hchord] at hsquare
+  rw [show ‖chord‖ ^ 2 = _ from
+    norm_sq_postFirstKickHiddenChordVector target expansion z x y] at hsquare
   simpa only [chord, tangent, error] using hsquare
 
 /-- Weighted nonlinear-kernel comparison driven only by refined-shell
@@ -147,14 +156,6 @@ theorem abs_two_mul_postKickPopulationKernel_sub_tangent_le_weighted_of_refinedS
       (populationGradient (decodeInitialization z).1
         (decodeInitialization z).2 target.eval)
       (etaKick n r expansion))
-  let E := (remainder * (u / scale) ^ 2) *
-    (2 * |u / scale| * ‖tangent‖ + remainder * (u / scale) ^ 2)
-  have hrPos : 0 < (r : ℝ) := by exact_mod_cast Nat.pos_of_ne_zero hr
-  have huScale : |u / scale| ≤ U / scale := by
-    rw [abs_div, abs_of_pos hscale]
-    exact div_le_div_of_nonneg_right hu hscale.le
-  have huScaleSq : (u / scale) ^ 2 ≤ (U / scale) ^ 2 := by
-    simpa only [sq_abs] using pow_le_pow_left₀ (abs_nonneg _) huScale 2
   have htangentUpper : ‖tangent‖ ≤ upper := by
     let k : CompactifiedChordEndpoint := ⟨(x, x), hx, hx⟩
     simpa only [tangent, initializationPostFirstKickTangentVector, k] using hzShell.2.1 k
@@ -162,59 +163,12 @@ theorem abs_two_mul_postKickPopulationKernel_sub_tangent_le_weighted_of_refinedS
     dsimp only [tangent]
     exact norm_initializationPostFirstKickTangentVector_ge_of_mem_uniformChordLower
       hlower hzShell.1 hx
-  have hbracket :
-      2 * |u / scale| * ‖tangent‖ + remainder * (u / scale) ^ 2 ≤
-        2 * (U / scale) * upper + remainder * (U / scale) ^ 2 := by
-    apply add_le_add
-    · exact mul_le_mul
-        (mul_le_mul_of_nonneg_left huScale (by norm_num)) htangentUpper
-        (norm_nonneg _) (by positivity)
-    · exact mul_le_mul_of_nonneg_left huScaleSq hremainder
-  have hE : |postKickHiddenCurveChordSq r Theta x (x + u / scale) -
-      (u / scale) ^ 2 * ‖tangent‖ ^ 2| ≤ E := by
-    dsimp only [Theta, tangent, E]
-    simpa only [add_sub_cancel_left] using
-      (abs_postFirstKickHiddenCurveChordSq_sub_tangent_sq_le_of_refinedShell
-        target expansion hremainder hzShell hx hy)
-  have hE_nonneg : 0 ≤ E := by dsimp only [E]; positivity
-  have hEupper : E ≤ (u / scale) ^ 2 *
-      (remainder * (2 * (U / scale) * upper + remainder * (U / scale) ^ 2)) := by
-    dsimp only [E]
-    calc
-      _ ≤ (remainder * (u / scale) ^ 2) *
-          (2 * (U / scale) * upper + remainder * (U / scale) ^ 2) := by gcongr
-      _ = _ := by ring
-  have hrelative : E ≤ (u / scale) ^ 2 * ‖tangent‖ ^ 2 / 2 := by
-    calc
-      E ≤ (u / scale) ^ 2 *
-          (remainder * (2 * (U / scale) * upper +
-            remainder * (U / scale) ^ 2)) := hEupper
-      _ ≤ (u / scale) ^ 2 * ((Real.sqrt lower) ^ 2 / 2) := by gcongr
-      _ ≤ (u / scale) ^ 2 * (‖tangent‖ ^ 2 / 2) := by gcongr
-      _ = _ := by ring
-  have hweighted := abs_postKickGaussianKernel_sub_tangentKernel_le_weighted_of_chordSq
-    hr scale hscale.ne' Theta tangent x u E hE_nonneg hE hrelative
-  have hcoefficient : E / (6 * (r : ℝ)) ≤
-      postKickPopulationLocalKernelErrorCoefficient r scale remainder upper U * |u| ^ 2 := by
-    calc
-      E / (6 * (r : ℝ)) ≤
-          ((u / scale) ^ 2 *
-            (remainder * (2 * (U / scale) * upper +
-              remainder * (U / scale) ^ 2))) / (6 * (r : ℝ)) :=
-        div_le_div_of_nonneg_right hEupper (by positivity)
-      _ = _ := by
-        unfold postKickPopulationLocalKernelErrorCoefficient
-        rw [sq_abs]
-        field_simp [hscale.ne', ne_of_gt hrPos]
-  calc
-    _ ≤ (E / (6 * (r : ℝ))) *
-        Real.exp (-((‖tangent‖ ^ 2 / (12 * (r : ℝ) * scale ^ 2)) * u ^ 2)) :=
-      hweighted
-    _ ≤ (postKickPopulationLocalKernelErrorCoefficient
-          r scale remainder upper U * |u| ^ 2) *
-        Real.exp (-((‖tangent‖ ^ 2 / (12 * (r : ℝ) * scale ^ 2)) * u ^ 2)) := by
-      gcongr
-    _ = _ := rfl
+  apply abs_two_mul_postKickPopulationKernel_sub_tangent_le_weighted_of_chordError
+    hr Theta tangent hscale (Real.sqrt_nonneg lower) hremainder hupper hU hu
+      htangentLower htangentUpper hcalibration
+  simpa only [Theta, tangent, add_sub_cancel_left] using
+    abs_postFirstKickHiddenCurveChordSq_sub_tangent_sq_le_of_refinedShell
+      target expansion hremainder hzShell hx hy
 
 /-- The local-window affine-profile estimate with both derivative constants
 supplied by the refined physical shell. -/

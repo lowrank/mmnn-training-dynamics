@@ -1069,3 +1069,36 @@ also respect the manuscript's `lambda>10*Ksh` target-parametrix requirement;
 the recently proved field/loss schedule `lambda=2*Ksh+2` alone does not
 discharge that requirement. Generalizing the existing schedule proofs while
 preserving their APIs is preferable to a separate duplicated route.
+
+## Reused refined parametrix and sharp physical derivative shell
+
+The refined-shell owner already contains the local affine-profile integral,
+Gaussian scalar moments, hard-cutoff L2 defect, and safe-budget composition.
+The exploratory duplicate integration changes were removed before committing.
+Its weighted kernel comparison now delegates to the shared chord-error theorem,
+removing 46 net lines while preserving the existing interfaces. A new shell
+constructor obtains the Taylor remainder from the tangent Lipschitz bound,
+using the same constant rather than a separate remainder hypothesis.
+
+Two existing agent-written sources are now locally verified and adopted:
+`InitializationPostKickExactKickH10DerivativeBridge` and
+`InitializationPostKickExactKickPhysicalShell`. The bridge proves the literal
+physical derivative corrections through order eight at the sharp scale
+`3*sqrt(r)*abs(expansion)*(log n)^K`. Its new correction-tail schedule is uniform
+in the expansion and inherits the existing H10 probability ledger. The shell
+owner combines that event with the initialized derivative envelope and proves
+the normalized derivative shell at logarithmic expansion, including its
+explicit failure probability. Its missing ENNReal notation scope was repaired;
+the existing proofs and statements were reused.
+
+All three source owners passed sequential direct Lean 4.34.0-rc2 checks,
+one worker pinned to CPU 0. The audited bridge, correction-tail, refined-event
+probability, and scheduled derivative-shell declarations have only `propext`,
+`Classical.choice`, and `Quot.sound`. No new source file was authored for this
+step; the two adopted sources were previously untracked project work.
+
+Remaining: splice the scheduled physical derivative shell into the sharp
+tangent/refined-budget interface, discharge the target-parametrix asymptotic
+calibrations, and integrate a kick exponent satisfying `lambda>10*Ksh`.
+Capture and tube preservation are still required for the end-to-end theorem.
+These results do not establish final-theorem completion.

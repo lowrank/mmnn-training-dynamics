@@ -1,0 +1,605 @@
+import MMNNTrain.InitializationInitialCurveEnvelopeTailBridge
+import MMNNTrain.InitializationPostKickExactKickH10DerivativeBridge
+
+/-!
+# The scheduled exact-kick tail implies the physical derivative shell
+
+Intersect the initialized analytic-curve envelope with the exact-kick
+`H^10` event. The latter controls the entire order-two-through-eight
+post-minus-pre derivative in Euclidean norm, so the literal post-kick curve
+inherits the corresponding physical derivative shell by one triangle
+inequality.
+-/
+
+namespace MMNNTrain
+
+open Filter MeasureTheory Set
+open scoped ENNReal
+
+noncomputable section
+
+/-- The common initialized-envelope and exact-kick event for the physical
+post-first-kick derivative shell. -/
+def initializationPostFirstKickExactKickPhysicalDerivativeShellGoodEvent
+    {n r N : ℕ} (target : RealTrigPolynomial) (nodeBound energyBound anchorBound : ℝ)
+    (threshold K : ℝ) : Set (InitializationCoordinate n r → ℝ) :=
+  initializationInitialCurveEnvelopeGoodEvent n r N nodeBound energyBound anchorBound ∩
+    (exactKickPointH10ScheduledChordFailureEvent n r threshold K target)ᶜ
+
+/-- The scheduled point-score `H^10` event controls the literal order-two
+physical kick correction.  This inclusion turns its already-charged failure
+event into the correction event consumed by the refined-shell ledger. -/
+theorem measureReal_postFirstKickPhysicalSecondDerivativeCorrectionTailEvent_le_of_exactKickH10
+    {n r : ℕ} (hn : 0 < n) (hr : 25 ≤ r) (threshold K : ℝ)
+    (hthreshold : threshold ≤ (n : ℝ) / (2 * (r : ℝ)))
+    (hlog : 1 < Real.log (n : ℝ)) (target : RealTrigPolynomial)
+    (htarget : populationNormSq target.eval = 1) (expansion : ℝ) :
+    (initializationProbabilitySpace n r :
+      Measure (InitializationCoordinate n r → ℝ)).real
+        (initializationPostFirstKickPhysicalSecondDerivativeCorrectionTailEvent
+          n r target expansion
+            (3 * |expansion| * (Real.log (n : ℝ)) ^ K)) ≤
+      (initializationProbabilitySpace n r :
+        Measure (InitializationCoordinate n r → ℝ)).real
+          (exactKickPointH10ScheduledChordFailureEvent n r threshold K target) := by
+  have hsubset :
+      initializationPostFirstKickPhysicalSecondDerivativeCorrectionTailEvent
+        n r target expansion (3 * |expansion| * (Real.log (n : ℝ)) ^ K) ⊆
+      exactKickPointH10ScheduledChordFailureEvent n r threshold K target := by
+    intro z hz
+    by_contra hgood
+    obtain ⟨i, x, hx, hlarge⟩ := hz
+    have hcorrection :=
+      (exactKickPointH10Event_controls_physical_derivative_corrections
+        hn hr threshold K hthreshold hlog target htarget z hgood expansion).1
+        ⟨2, by omega⟩ i x hx
+    have hbound :
+        |initializationPostFirstKickPhysicalSecondDerivativeCorrection
+            target expansion z i x| ≤
+          3 * |expansion| * (Real.log (n : ℝ)) ^ K := by
+      simpa [initializationPostFirstKickPhysicalSecondDerivativeCorrection,
+        initializationInitialPhysicalHiddenSecondDerivative] using hcorrection
+    exact (not_lt_of_ge hbound) hlarge
+  exact measureReal_mono hsubset (measure_ne_top _ _)
+
+/-- Replace the old full-entry second-derivative charge by the sharper
+scheduled exact-kick `H^10` charge.  The mesh term is unchanged; the nonlinear
+correction now costs the explicit inverse-log tail from the exact-kick
+schedule, at the manuscript scale `3 * |expansion| * (log n)^K`. -/
+theorem eventually_measureReal_refinedSecondDerivativeGoodEvent_compl_le_exactKickH10Schedule
+    (target : RealTrigPolynomial) (expansion : ℝ)
+    {R D K : ℝ} (hR : 2 ≤ R) (hD : 0 < D) (hK : 0 < K)
+    (htarget : populationNormSq target.eval = 1) :
+    ∀ᶠ n : ℕ in Filter.atTop,
+      let r := logarithmicHiddenRank R n
+      let δ := logarithmicTailTolerance n D
+      let nodeBound := initializationUnitIntervalMeshEnergyNodeThreshold n r 1 2 δ
+      let energyBound := initializationUnitIntervalMeshEnergyRowThreshold n r δ
+      let kickBound := 3 * |expansion| * (Real.log (n : ℝ)) ^ K
+      let μ : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
+      μ.real (initializationPostFirstKickRefinedSecondDerivativeGoodEvent
+        n r n target expansion nodeBound energyBound kickBound)ᶜ ≤
+        ((100 * (D + 20) + 2) * δ + 2 * ((n : ℝ) ^ D)⁻¹) := by
+  have hRpos : 0 < R := lt_of_lt_of_le (by norm_num) hR
+  have htail := eventually_measureReal_exactKickPointH10ScheduledChordFailureEvent_le
+    hR hD hK target htarget
+  have hrank := (tendsto_logarithmicHiddenRank_atTop hRpos).eventually
+    (Filter.eventually_ge_atTop 25)
+  have hδsmall := eventually_logarithmicTailTolerance_lt hD zero_lt_one
+  have hthreshold := eventually_projectedRowNet_threshold_le_half_div_power_failure
+    R D hRpos hD
+  have hlog : ∀ᶠ n : ℕ in Filter.atTop, 1 < Real.log (n : ℝ) :=
+    (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop).eventually
+      (eventually_gt_atTop 1)
+  filter_upwards [htail, hrank, hδsmall, hthreshold, hlog,
+    Filter.eventually_gt_atTop (1 : ℕ)] with n htail hrank hδsmall hthreshold hlog hn
+  dsimp only at htail ⊢
+  let r := logarithmicHiddenRank R n
+  let δ := logarithmicTailTolerance n D
+  let nodeBound := initializationUnitIntervalMeshEnergyNodeThreshold n r 1 2 δ
+  let energyBound := initializationUnitIntervalMeshEnergyRowThreshold n r δ
+  let kickBound := 3 * |expansion| * (Real.log (n : ℝ)) ^ K
+  let threshold := initializationOuterWeightProjectedEnergyNetThreshold n r
+    ((n : ℝ) ^ (-D))
+  let μ : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
+  have hnpos : 0 < n := Nat.zero_lt_of_lt hn
+  have hn0 : n ≠ 0 := Nat.ne_of_gt hnpos
+  have hrank25 : 25 ≤ r := by simpa [r] using hrank
+  have hrank' : 1 ≤ r := by omega
+  have hr0 : r ≠ 0 := by omega
+  have hδ : 0 < δ := by
+    dsimp [δ]
+    exact logarithmicTailTolerance_pos hn D
+  have hnodeδlt : δ < 4 * ((n + 1 : ℕ) : ℝ) * (r : ℝ) *
+      (({2} : Finset ℕ).card : ℝ) := by
+    have hrReal : 1 ≤ (r : ℝ) := by exact_mod_cast hrank'
+    have hnReal : 1 ≤ ((n + 1 : ℕ) : ℝ) := by
+      exact_mod_cast Nat.succ_pos n
+    have hδsmall' : δ < 1 := by simpa only [δ] using hδsmall
+    simp only [Finset.card_singleton, Nat.cast_one, mul_one]
+    nlinarith
+  have hrowδle : δ ≤ 4 * (r : ℝ) * (n : ℝ) := by
+    have hrReal : 1 ≤ (r : ℝ) := by exact_mod_cast hrank'
+    have hnReal : 1 ≤ (n : ℝ) := by exact_mod_cast (Nat.one_le_of_lt hnpos)
+    have hδsmall' : δ < 1 := by simpa only [δ] using hδsmall
+    nlinarith
+  have hnodeBound : 0 < nodeBound := by
+    dsimp only [nodeBound]
+    exact initializationUnitIntervalMeshEnergy_nodeThreshold_pos
+      n r 1 2 hr0 (by norm_num) hδ
+      (by simpa only [Finset.card_singleton, Nat.cast_one, mul_one] using hnodeδlt)
+  have henergyBound : 0 ≤ energyBound := by
+    dsimp only [energyBound]
+    exact initializationUnitIntervalMeshEnergy_rowThreshold_nonneg
+      n r hn0 hr0 hδ hrowδle
+  have hthreshold' : threshold ≤ (n : ℝ) / (2 * (r : ℝ)) := by
+    simpa [r, threshold] using hthreshold
+  have hmeshENN :=
+    initialization_unitIntervalMesh_energyMeshBadEvent_measure_le_failureBudget
+    n r n {2} hnpos
+    (by intro m hm; simp only [Finset.mem_singleton] at hm; omega)
+    hn0 hnodeBound henergyBound
+  have hbudgetTop : initializationUnitIntervalMeshEnergyFailureBudget
+      n r n {2} nodeBound energyBound ≠ ∞ := by
+    unfold initializationUnitIntervalMeshEnergyFailureBudget
+    apply ENNReal.add_ne_top.mpr
+    constructor
+    · apply ENNReal.mul_ne_top
+      · exact ENNReal.mul_ne_top ENNReal.coe_ne_top ENNReal.coe_ne_top
+      · apply ENNReal.sum_ne_top.mpr
+        intro m _
+        exact ENNReal.ofReal_ne_top
+    · exact ENNReal.ofReal_ne_top
+  have hmeshReal : μ.real
+      (initializationSourceGridEnergyMeshBadEvent
+        n r (unitIntervalMesh n) {2} nodeBound energyBound) ≤
+      (initializationUnitIntervalMeshEnergyFailureBudget
+        n r n {2} nodeBound energyBound).toReal := by
+    rw [Measure.real]
+    exact (ENNReal.toReal_le_toReal (measure_ne_top _ _) hbudgetTop).mpr hmeshENN
+  have hledger := initializationUnitIntervalMeshEnergy_realLedger_le_failureBudget
+    n r n 2 {2} hn0 hr0 (by simp) hδ (le_of_lt hnodeδlt)
+    (by intro m hm; simp only [Finset.mem_singleton] at hm; omega)
+  have hmeshCharge :
+      (initializationUnitIntervalMeshEnergyFailureBudget
+        n r n {2} nodeBound energyBound).toReal ≤ δ := by
+    rw [initializationUnitIntervalMeshEnergyFailureBudget_toReal]
+    simpa only [nodeBound, energyBound, Finset.card_singleton] using hledger
+  have hmeshFailure := hmeshReal.trans hmeshCharge
+  have hcorrection : μ.real
+      (initializationPostFirstKickPhysicalSecondDerivativeCorrectionTailEvent
+        n r target expansion kickBound) ≤
+        100 * (D + 20) * δ + 2 * ((n : ℝ) ^ D)⁻¹ + δ := by
+    have htransfer :=
+      measureReal_postFirstKickPhysicalSecondDerivativeCorrectionTailEvent_le_of_exactKickH10
+        hnpos hrank25 threshold K
+        hthreshold' hlog target htarget expansion
+    have htail' : μ.real
+        (exactKickPointH10ScheduledChordFailureEvent n r threshold K target) ≤
+          100 * (D + 20) * δ + 2 * ((n : ℝ) ^ D)⁻¹ + δ := by
+      simpa [μ, r, δ, threshold] using htail
+    exact htransfer.trans htail'
+  have hcomplement :=
+    measureReal_refinedSecondDerivativeGoodEvent_compl_le_of_componentTails
+      target expansion nodeBound energyBound kickBound δ
+      (100 * (D + 20) * δ + 2 * ((n : ℝ) ^ D)⁻¹ + δ)
+      hmeshFailure hcorrection
+  calc
+    μ.real (initializationPostFirstKickRefinedSecondDerivativeGoodEvent
+        n r n target expansion nodeBound energyBound kickBound)ᶜ ≤
+      δ + (100 * (D + 20) * δ + 2 * ((n : ℝ) ^ D)⁻¹ + δ) := by
+        simpa only [μ, nodeBound, energyBound, kickBound,
+          initializationPostFirstKickRefinedSecondDerivativeGoodEvent] using hcomplement
+    _ = (100 * (D + 20) + 2) * δ + 2 * ((n : ℝ) ^ D)⁻¹ := by ring
+
+/-- On the common event, each physical post-kick derivative of order two
+through eight has the initialized envelope plus the sharp exact-kick scale. -/
+theorem norm_initializationPostFirstKickPhysicalHiddenDerivativeVector_le_of_exactKickH10Event
+    {n r N : ℕ} {nodeBound energyBound anchorBound : ℝ}
+    (hN : 0 < N) (hτ : 0 ≤ energyBound) (hnode : 0 ≤ nodeBound)
+    {z : InitializationCoordinate n r → ℝ}
+    (hzInit : z ∈ initializationInitialCurveEnvelopeGoodEvent
+      n r N nodeBound energyBound anchorBound)
+    (hn : 0 < n) (hr : 25 ≤ r) (threshold K : ℝ)
+    (hthreshold : threshold ≤ (n : ℝ) / (2 * (r : ℝ)))
+    (hlog : 1 < Real.log (n : ℝ)) (target : RealTrigPolynomial)
+    (htarget : populationNormSq target.eval = 1)
+    (hzKick : z ∉ exactKickPointH10ScheduledChordFailureEvent n r threshold K target)
+    (expansion : ℝ) (m : Fin 7) {x : ℝ} (hx : x ∈ Icc (-1 : ℝ) 1) :
+    ‖initializationPostFirstKickPhysicalHiddenDerivativeVector target expansion z
+      (m.1 + 2) x‖ ≤ Real.sqrt (r : ℝ) *
+        (nodeBound +
+          (Real.sqrt energyBound * Real.sqrt ((n : ℝ) * (4 : ℝ) ^ 11)) * (1 / N) +
+          3 * |expansion| * (Real.log (n : ℝ)) ^ K) := by
+  let post := initializationPostFirstKickPhysicalHiddenDerivativeVector target expansion z
+    (m.1 + 2) x
+  let initial := initializationInitialPhysicalHiddenDerivativeVector z (m.1 + 2) x
+  have hkick :=
+    (exactKickPointH10Event_controls_physical_derivative_corrections
+      hn hr threshold K hthreshold hlog target htarget z hzKick expansion).2 m x hx
+  have hinitial := initializationInitialCurveEnvelopeGoodEvent_physicalPositiveDerivativeVector_norm_le
+    hN hτ hnode hzInit (m.1 + 2) (by omega) (by omega) hx
+  have hinitial' : ‖initial‖ ≤ Real.sqrt (r : ℝ) *
+      (nodeBound +
+        (Real.sqrt energyBound * Real.sqrt ((n : ℝ) * (4 : ℝ) ^ 11)) * (1 / N)) := by
+    simpa [initial, initializationInitialPhysicalHiddenDerivativeVector] using hinitial
+  have hdecomp : post = (post - initial) + initial := by
+    dsimp [post, initial]
+    abel
+  calc
+    ‖post‖ = ‖(post - initial) + initial‖ := by
+      exact congrArg (fun v : EuclideanSpace ℝ (Fin r) => ‖v‖) hdecomp
+    _ ≤ ‖post - initial‖ + ‖initial‖ := norm_add_le _ _
+    _ ≤ 3 * Real.sqrt (r : ℝ) * |expansion| * (Real.log (n : ℝ)) ^ K +
+        Real.sqrt (r : ℝ) *
+          (nodeBound +
+            (Real.sqrt energyBound * Real.sqrt ((n : ℝ) * (4 : ℝ) ^ 11)) * (1 / N)) :=
+      add_le_add hkick hinitial'
+    _ = Real.sqrt (r : ℝ) *
+        (nodeBound +
+          (Real.sqrt energyBound * Real.sqrt ((n : ℝ) * (4 : ℝ) ^ 11)) * (1 / N) +
+          3 * |expansion| * (Real.log (n : ℝ)) ^ K) := by ring
+
+/-- Event form of the pointwise physical derivative shell implication. -/
+theorem initializationPostFirstKickExactKickPhysicalDerivativeShellGoodEvent_bounds
+    {n r N : ℕ} {nodeBound energyBound anchorBound : ℝ}
+    (hN : 0 < N) (hτ : 0 ≤ energyBound) (hnode : 0 ≤ nodeBound)
+    (target : RealTrigPolynomial) (expansion threshold K : ℝ)
+    {z : InitializationCoordinate n r → ℝ}
+    (hz : z ∈ initializationPostFirstKickExactKickPhysicalDerivativeShellGoodEvent
+      (N := N) target nodeBound energyBound anchorBound threshold K)
+    (hn : 0 < n) (hr : 25 ≤ r)
+    (hthreshold : threshold ≤ (n : ℝ) / (2 * (r : ℝ)))
+    (hlog : 1 < Real.log (n : ℝ)) (htarget : populationNormSq target.eval = 1) :
+    ∀ m : Fin 7, ∀ x ∈ Icc (-1 : ℝ) 1,
+      ‖initializationPostFirstKickPhysicalHiddenDerivativeVector target expansion z
+        (m.1 + 2) x‖ ≤ Real.sqrt (r : ℝ) *
+          (nodeBound +
+            (Real.sqrt energyBound * Real.sqrt ((n : ℝ) * (4 : ℝ) ^ 11)) * (1 / N) +
+            3 * |expansion| * (Real.log (n : ℝ)) ^ K) := by
+  intro m x hx
+  have hzKick : z ∉ exactKickPointH10ScheduledChordFailureEvent n r threshold K target := by
+    simpa only [Set.mem_compl_iff] using hz.2
+  exact norm_initializationPostFirstKickPhysicalHiddenDerivativeVector_le_of_exactKickH10Event
+    hN hτ hnode hz.1 hn hr threshold K hthreshold hlog target htarget
+    hzKick expansion m hx
+
+/-- The initialized curve envelope and scheduled exact-kick tail have the
+explicit additive failure charge inherited from their two source schedules. -/
+theorem eventually_measureReal_initializationPostFirstKickExactKickPhysicalDerivativeShellGoodEvent_lower
+    {R D K : ℝ} (hR : 2 ≤ R) (hD : 0 < D) (hK : 0 < K)
+    (target : RealTrigPolynomial) (htarget : populationNormSq target.eval = 1) :
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let N := n ^ 2
+      let δ := initializationInitialCurveEnvelopeFailureAllocation n D
+      let nodeBound := initializationUnitIntervalMeshEnergyNodeThreshold N r
+        initializationInitialCurveEnvelopeMeshOrders.card 11 δ
+      let energyBound := initializationUnitIntervalMeshEnergyRowThreshold n r δ
+      let anchorBound := initializationHiddenZeroTaylorThreshold r δ
+      let threshold := initializationOuterWeightProjectedEnergyNetThreshold n r
+        ((n : ℝ) ^ (-D))
+      let μ : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
+      1 - ((100 * (D + 20) + 2) * logarithmicTailTolerance n D +
+        2 * ((n : ℝ) ^ D)⁻¹) ≤
+        μ.real (initializationPostFirstKickExactKickPhysicalDerivativeShellGoodEvent
+            (N := N) target nodeBound energyBound anchorBound threshold K) := by
+  have hRpos : 0 < R := lt_of_lt_of_le (by norm_num) hR
+  have hInit := eventually_initializationInitialCurveEnvelopeGoodEvent_logPower hRpos hD
+  have hKick := eventually_measureReal_exactKickPointH10ScheduledChordFailureEvent_le
+    hR hD hK target htarget
+  filter_upwards [hInit, hKick] with n hInit hKick
+  let r := logarithmicHiddenRank R n
+  let N := n ^ 2
+  let δ := initializationInitialCurveEnvelopeFailureAllocation n D
+  let nodeBound := initializationUnitIntervalMeshEnergyNodeThreshold N r
+    initializationInitialCurveEnvelopeMeshOrders.card 11 δ
+  let energyBound := initializationUnitIntervalMeshEnergyRowThreshold n r δ
+  let anchorBound := initializationHiddenZeroTaylorThreshold r δ
+  let threshold := initializationOuterWeightProjectedEnergyNetThreshold n r
+    ((n : ℝ) ^ (-D))
+  let μ : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
+  have hgood : 1 - logarithmicTailTolerance n D ≤
+      μ.real (initializationInitialCurveEnvelopeGoodEvent n r N nodeBound energyBound
+        anchorBound) := by
+    simpa [r, N, δ, nodeBound, energyBound, anchorBound, μ] using hInit.1
+  have htail : μ.real (exactKickPointH10ScheduledChordFailureEvent n r threshold K target) ≤
+      100 * (D + 20) * logarithmicTailTolerance n D + 2 * ((n : ℝ) ^ D)⁻¹ +
+        logarithmicTailTolerance n D := by
+    simpa [r, threshold, μ] using hKick
+  have hjoint := measureReal_inter_compl_lower_of_measure_le μ
+    (initializationInitialCurveEnvelopeGoodEvent n r N nodeBound energyBound anchorBound)
+    (exactKickPointH10ScheduledChordFailureEvent n r threshold K target) hgood htail
+  have hcombined :
+      1 - ((100 * (D + 20) + 2) * logarithmicTailTolerance n D +
+        2 * ((n : ℝ) ^ D)⁻¹) ≤
+        μ.real (initializationInitialCurveEnvelopeGoodEvent n r N nodeBound energyBound
+          anchorBound ∩
+          (exactKickPointH10ScheduledChordFailureEvent n r threshold K target)ᶜ) := by
+    nlinarith [hjoint]
+  simpa [initializationPostFirstKickExactKickPhysicalDerivativeShellGoodEvent,
+    r, N, δ, nodeBound, energyBound, anchorBound, threshold, μ] using hcombined
+
+/-- The width-polynomial residue is dominated by the inverse-log tolerance,
+so the common physical-shell event has a single explicit logarithmic charge. -/
+theorem eventually_measureReal_initializationPostFirstKickExactKickPhysicalDerivativeShellGoodEvent_lower_logTail
+    {R D K : ℝ} (hR : 2 ≤ R) (hD : 0 < D) (hK : 0 < K)
+    (target : RealTrigPolynomial) (htarget : populationNormSq target.eval = 1) :
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let N := n ^ 2
+      let δ := initializationInitialCurveEnvelopeFailureAllocation n D
+      let nodeBound := initializationUnitIntervalMeshEnergyNodeThreshold N r
+        initializationInitialCurveEnvelopeMeshOrders.card 11 δ
+      let energyBound := initializationUnitIntervalMeshEnergyRowThreshold n r δ
+      let anchorBound := initializationHiddenZeroTaylorThreshold r δ
+      let threshold := initializationOuterWeightProjectedEnergyNetThreshold n r
+        ((n : ℝ) ^ (-D))
+      let μ : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
+      let good := initializationPostFirstKickExactKickPhysicalDerivativeShellGoodEvent
+        (n := n) (r := r) (N := N) target nodeBound energyBound anchorBound threshold K
+      1 - (100 * (D + 20) + 4) * logarithmicTailTolerance n D ≤ μ.real good := by
+  have hbase :=
+    eventually_measureReal_initializationPostFirstKickExactKickPhysicalDerivativeShellGoodEvent_lower
+      hR hD hK target htarget
+  have hlog :=
+    (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop).eventually
+      (eventually_gt_atTop 1)
+  filter_upwards [hbase, hlog, eventually_gt_atTop 1] with n hbase hlog hn
+  let r := logarithmicHiddenRank R n
+  let N := n ^ 2
+  let δ := initializationInitialCurveEnvelopeFailureAllocation n D
+  let nodeBound := initializationUnitIntervalMeshEnergyNodeThreshold N r
+    initializationInitialCurveEnvelopeMeshOrders.card 11 δ
+  let energyBound := initializationUnitIntervalMeshEnergyRowThreshold n r δ
+  let anchorBound := initializationHiddenZeroTaylorThreshold r δ
+  let threshold := initializationOuterWeightProjectedEnergyNetThreshold n r
+    ((n : ℝ) ^ (-D))
+  let μ : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
+  let good := initializationPostFirstKickExactKickPhysicalDerivativeShellGoodEvent
+    (n := n) (r := r) (N := N) target nodeBound energyBound anchorBound threshold K
+  have hprob :
+      1 - ((100 * (D + 20) + 2) * logarithmicTailTolerance n D +
+        2 * ((n : ℝ) ^ D)⁻¹) ≤ μ.real good := by
+    simpa [good, r, N, δ, nodeBound, energyBound, anchorBound, threshold, μ] using hbase
+  have hnReal : 0 < (n : ℝ) := by exact_mod_cast (Nat.zero_lt_of_lt hn)
+  have hLpos : 0 < Real.log (n : ℝ) := lt_trans (by norm_num) hlog
+  have hLleN : Real.log (n : ℝ) ≤ (n : ℝ) := Real.log_le_self hnReal.le
+  have hpoly : (n : ℝ) ^ (-D : ℝ) ≤ logarithmicTailTolerance n D := by
+    have h := Real.rpow_le_rpow_of_nonpos hLpos hLleN (by linarith : -D ≤ 0)
+    simpa [logarithmicTailTolerance] using h
+  have hpolyInv : ((n : ℝ) ^ D)⁻¹ ≤ logarithmicTailTolerance n D := by
+    rw [← Real.rpow_neg hnReal.le]
+    exact hpoly
+  have htolNonneg : 0 ≤ logarithmicTailTolerance n D := by
+    unfold logarithmicTailTolerance
+    exact Real.rpow_nonneg hLpos.le _
+  have hcharge :
+      ((100 * (D + 20) + 2) * logarithmicTailTolerance n D +
+        2 * ((n : ℝ) ^ D)⁻¹) ≤
+          (100 * (D + 20) + 4) * logarithmicTailTolerance n D := by
+    calc
+      _ ≤ (100 * (D + 20) + 2) * logarithmicTailTolerance n D +
+          2 * logarithmicTailTolerance n D :=
+        add_le_add le_rfl (mul_le_mul_of_nonneg_left hpolyInv (by norm_num))
+      _ = (100 * (D + 20) + 4) * logarithmicTailTolerance n D := by ring
+  have hcompare :
+      1 - (100 * (D + 20) + 4) * logarithmicTailTolerance n D ≤
+        1 - ((100 * (D + 20) + 2) * logarithmicTailTolerance n D +
+          2 * ((n : ℝ) ^ D)⁻¹) := by linarith
+  have hresult := hcompare.trans hprob
+  simpa [good, r, N, δ, nodeBound, energyBound, anchorBound, threshold, μ] using hresult
+
+/-- The scheduled physical-shell event has probability at least one half
+eventually, so its derivative bounds hold on a nonempty common event. -/
+theorem eventually_measureReal_initializationPostFirstKickExactKickPhysicalDerivativeShellGoodEvent_gt_half
+    {R D K : ℝ} (hR : 2 ≤ R) (hD : 0 < D) (hK : 0 < K)
+    (target : RealTrigPolynomial) (htarget : populationNormSq target.eval = 1) :
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let N := n ^ 2
+      let δ := initializationInitialCurveEnvelopeFailureAllocation n D
+      let nodeBound := initializationUnitIntervalMeshEnergyNodeThreshold N r
+        initializationInitialCurveEnvelopeMeshOrders.card 11 δ
+      let energyBound := initializationUnitIntervalMeshEnergyRowThreshold n r δ
+      let anchorBound := initializationHiddenZeroTaylorThreshold r δ
+      let threshold := initializationOuterWeightProjectedEnergyNetThreshold n r
+        ((n : ℝ) ^ (-D))
+      let μ : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
+      let good := initializationPostFirstKickExactKickPhysicalDerivativeShellGoodEvent
+        (n := n) (r := r) (N := N) target nodeBound energyBound anchorBound threshold K
+      (1 / 2 : ℝ) < μ.real good := by
+  have hCpos : 0 < 100 * (D + 20) + 4 := by positivity
+  have hsmall := eventually_logarithmicTailTolerance_lt hD
+    (show 0 < 1 / (2 * (100 * (D + 20) + 4)) by positivity)
+  have hbase := eventually_measureReal_initializationPostFirstKickExactKickPhysicalDerivativeShellGoodEvent_lower_logTail
+    hR hD hK target htarget
+  filter_upwards [hsmall, hbase] with n hsmall hbase
+  let r := logarithmicHiddenRank R n
+  let N := n ^ 2
+  let δ := initializationInitialCurveEnvelopeFailureAllocation n D
+  let nodeBound := initializationUnitIntervalMeshEnergyNodeThreshold N r
+    initializationInitialCurveEnvelopeMeshOrders.card 11 δ
+  let energyBound := initializationUnitIntervalMeshEnergyRowThreshold n r δ
+  let anchorBound := initializationHiddenZeroTaylorThreshold r δ
+  let threshold := initializationOuterWeightProjectedEnergyNetThreshold n r
+    ((n : ℝ) ^ (-D))
+  let μ : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
+  let good := initializationPostFirstKickExactKickPhysicalDerivativeShellGoodEvent
+    (n := n) (r := r) (N := N) target nodeBound energyBound anchorBound threshold K
+  have hbound :
+      1 - (100 * (D + 20) + 4) * logarithmicTailTolerance n D ≤ μ.real good := by
+    simpa [good, r, N, δ, nodeBound, energyBound, anchorBound, threshold, μ] using hbase
+  have hcharge : (100 * (D + 20) + 4) * logarithmicTailTolerance n D < 1 / 2 := by
+    calc
+      _ < (100 * (D + 20) + 4) *
+          (1 / (2 * (100 * (D + 20) + 4))) :=
+        mul_lt_mul_of_pos_left hsmall hCpos
+      _ = 1 / 2 := by field_simp [ne_of_gt hCpos]
+  have hpositive : (1 / 2 : ℝ) <
+      1 - (100 * (D + 20) + 4) * logarithmicTailTolerance n D := by linarith
+  exact hpositive.trans_le hbound
+
+/-- With a logarithmic expansion scale, the common event gives the manuscript's
+uniform normalized derivative shell through order eight. -/
+theorem eventually_initializationPostFirstKickExactKickPhysicalDerivativeShellGoodEvent_logPower
+    {R D K lambda : ℝ} (hR : 2 ≤ R) (hD : 0 < D) (hK : 0 < K)
+    (hlambda : 0 ≤ lambda) (hinitPower : D / 3 + 3 / 4 ≤ K)
+    (target : RealTrigPolynomial) (htarget : populationNormSq target.eval = 1) :
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let N := n ^ 2
+      let δ := initializationInitialCurveEnvelopeFailureAllocation n D
+      let nodeBound := initializationUnitIntervalMeshEnergyNodeThreshold N r
+        initializationInitialCurveEnvelopeMeshOrders.card 11 δ
+      let energyBound := initializationUnitIntervalMeshEnergyRowThreshold n r δ
+      let anchorBound := initializationHiddenZeroTaylorThreshold r δ
+      let threshold := initializationOuterWeightProjectedEnergyNetThreshold n r
+        ((n : ℝ) ^ (-D))
+      let μ : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
+      let good := initializationPostFirstKickExactKickPhysicalDerivativeShellGoodEvent
+        (n := n) (r := r) (N := N) target nodeBound energyBound anchorBound threshold K
+      1 - ((100 * (D + 20) + 2) * logarithmicTailTolerance n D +
+        2 * ((n : ℝ) ^ D)⁻¹) ≤ μ.real good ∧
+      ∀ z ∈ good, ∀ m : Fin 7, ∀ x ∈ Icc (-1 : ℝ) 1,
+        ‖initializationPostFirstKickPhysicalHiddenDerivativeVector target
+          ((Real.log (n : ℝ)) ^ lambda) z (m.1 + 2) x‖ /
+            (Real.sqrt (r : ℝ) * (Real.log (n : ℝ)) ^ lambda) ≤
+          (Real.log (n : ℝ)) ^ (K + 1) := by
+  have hRpos : 0 < R := lt_of_lt_of_le (by norm_num) hR
+  have hprob := eventually_measureReal_initializationPostFirstKickExactKickPhysicalDerivativeShellGoodEvent_lower
+    hR hD hK target htarget
+  have hinit := eventually_initializationInitialCurveEnvelopeGoodEvent_logPower hRpos hD
+  have hlog4 : ∀ᶠ n : ℕ in atTop, 4 ≤ Real.log (n : ℝ) := by
+    exact (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop).eventually
+      (eventually_ge_atTop 4)
+  have hthresholdEvent := eventually_projectedRowNet_threshold_le_half_div_power_failure
+    R D hRpos hD
+  have hrank : ∀ᶠ n : ℕ in atTop, 25 ≤ logarithmicHiddenRank R n :=
+    (tendsto_logarithmicHiddenRank_atTop hRpos).eventually (eventually_ge_atTop 25)
+  filter_upwards [hprob, hinit, hlog4, hrank, hthresholdEvent,
+    eventually_gt_atTop 1] with n hprob hinit hlog4 hrank hthresholdEvent hn
+  let r := logarithmicHiddenRank R n
+  let N := n ^ 2
+  let δ := initializationInitialCurveEnvelopeFailureAllocation n D
+  let nodeBound := initializationUnitIntervalMeshEnergyNodeThreshold N r
+    initializationInitialCurveEnvelopeMeshOrders.card 11 δ
+  let energyBound := initializationUnitIntervalMeshEnergyRowThreshold n r δ
+  let anchorBound := initializationHiddenZeroTaylorThreshold r δ
+  let threshold := initializationOuterWeightProjectedEnergyNetThreshold n r
+    ((n : ℝ) ^ (-D))
+  let μ : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
+  let good := initializationPostFirstKickExactKickPhysicalDerivativeShellGoodEvent
+    (n := n) (r := r) (N := N) target nodeBound energyBound anchorBound threshold K
+  let L := Real.log (n : ℝ)
+  let expansion := L ^ lambda
+  have hprob' :
+      1 - ((100 * (D + 20) + 2) * logarithmicTailTolerance n D +
+        2 * ((n : ℝ) ^ D)⁻¹) ≤ μ.real good := by
+    simpa [good, r, N, δ, nodeBound, energyBound, anchorBound, threshold, μ] using hprob
+  have hL : 4 ≤ L := by simpa [L] using hlog4
+  have hLone : 1 ≤ L := by linarith
+  have hLpos : 0 < L := by linarith
+  have hr : 25 ≤ r := by simpa [r] using hrank
+  have hthreshold : threshold ≤ (n : ℝ) / (2 * (r : ℝ)) := by
+    simpa [r, threshold] using hthresholdEvent
+  have hsqrtR : 0 < Real.sqrt (r : ℝ) := by
+    apply Real.sqrt_pos.2
+    exact_mod_cast (show 0 < r by omega)
+  have hexpansion : 1 ≤ expansion := by
+    dsimp [expansion, L]
+    exact Real.one_le_rpow hLone hlambda
+  have hexpansionPos : 0 < expansion := lt_of_lt_of_le (by norm_num) hexpansion
+  have hden : 0 < Real.sqrt (r : ℝ) * expansion := mul_pos hsqrtR hexpansionPos
+  have hLpow : 0 ≤ L ^ K := Real.rpow_nonneg (by linarith) _
+  refine ⟨hprob', ?_⟩
+  intro z hz m x hx
+  have hH10 : z ∉ exactKickPointH10ScheduledChordFailureEvent n r threshold K target := by
+    simpa only [Set.mem_compl_iff] using hz.2
+  have hzInit : z ∈ initializationInitialCurveEnvelopeGoodEvent
+      n r N nodeBound energyBound anchorBound := hz.1
+  have hInitBound := hinit.2 z hzInit x hx (m.1 + 2) (by omega)
+  have hInitNormalized :
+      ‖initializationInitialPhysicalHiddenDerivativeVector z (m.1 + 2) x‖ /
+          Real.sqrt (r : ℝ) ≤ L ^ K := by
+    have hSource :
+        ‖WithLp.toLp 2 (fun i : Fin r ↦ iteratedDerivWithin (m.1 + 2)
+          (hiddenCoordinate (decodeInitialization z).1 (decodeInitialization z).2 i)
+          (Icc (-1 : ℝ) 1) x)‖ / Real.sqrt (r : ℝ) ≤
+            L ^ (D / 3 + 3 / 4) := by
+      simpa [r, L] using hInitBound
+    have hExponent : L ^ (D / 3 + 3 / 4) ≤ L ^ K :=
+      Real.rpow_le_rpow_of_exponent_le hLone hinitPower
+    have hSourceInitial :
+        ‖initializationInitialPhysicalHiddenDerivativeVector z (m.1 + 2) x‖ /
+            Real.sqrt (r : ℝ) ≤ L ^ (D / 3 + 3 / 4) := by
+      simpa [initializationInitialPhysicalHiddenDerivativeVector] using hSource
+    exact hSourceInitial.trans hExponent
+  have hInitialNorm :
+      ‖initializationInitialPhysicalHiddenDerivativeVector z (m.1 + 2) x‖ ≤
+        Real.sqrt (r : ℝ) * L ^ K :=
+  calc
+    ‖initializationInitialPhysicalHiddenDerivativeVector z (m.1 + 2) x‖ ≤
+        L ^ K * Real.sqrt (r : ℝ) := (div_le_iff₀ hsqrtR).mp hInitNormalized
+    _ = Real.sqrt (r : ℝ) * L ^ K := by ring
+  have hKickRaw := (exactKickPointH10Event_controls_physical_derivative_corrections
+    (Nat.zero_lt_of_lt hn) hr threshold K hthreshold (by linarith [hLpos])
+    target htarget z hH10 expansion).2 m x hx
+  have hKick : ‖initializationPostFirstKickPhysicalHiddenDerivativeVector target
+      expansion z (m.1 + 2) x -
+        initializationInitialPhysicalHiddenDerivativeVector z (m.1 + 2) x‖ ≤
+      3 * Real.sqrt (r : ℝ) * expansion * L ^ K := by
+    simpa [abs_of_nonneg hexpansionPos.le] using hKickRaw
+  let hPost := initializationPostFirstKickPhysicalHiddenDerivativeVector target
+    expansion z (m.1 + 2) x
+  let initial := initializationInitialPhysicalHiddenDerivativeVector z (m.1 + 2) x
+  have hKick' : ‖hPost - initial‖ ≤
+      3 * Real.sqrt (r : ℝ) * expansion * L ^ K := by
+    simpa [hPost, initial] using hKick
+  have hdecomp : hPost = (hPost - initial) + initial := by
+    dsimp [hPost, initial]
+    abel
+  have hscale : Real.sqrt (r : ℝ) * L ^ K ≤
+      Real.sqrt (r : ℝ) * expansion * L ^ K := by
+    apply mul_le_mul_of_nonneg_right _ hLpow
+    calc
+      Real.sqrt (r : ℝ) = Real.sqrt (r : ℝ) * 1 := by ring
+      _ ≤ Real.sqrt (r : ℝ) * expansion :=
+        mul_le_mul_of_nonneg_left hexpansion (Real.sqrt_nonneg _)
+  have hPostNorm : ‖hPost‖ ≤ (Real.sqrt (r : ℝ) * expansion) * (4 * L ^ K) := by
+    calc
+      ‖hPost‖ = ‖(hPost - initial) + initial‖ := congrArg
+        (fun v : EuclideanSpace ℝ (Fin r) ↦ ‖v‖) hdecomp
+      _ ≤ ‖hPost - initial‖ + ‖initial‖ := norm_add_le _ _
+      _ ≤ 3 * Real.sqrt (r : ℝ) * expansion * L ^ K +
+          Real.sqrt (r : ℝ) * L ^ K := add_le_add hKick' hInitialNorm
+      _ ≤ 3 * Real.sqrt (r : ℝ) * expansion * L ^ K +
+          Real.sqrt (r : ℝ) * expansion * L ^ K :=
+        add_le_add le_rfl hscale
+      _ = (Real.sqrt (r : ℝ) * expansion) * (4 * L ^ K) := by ring
+  have hfour : 4 * L ^ K ≤ L ^ (K + 1) := by
+    calc
+      4 * L ^ K ≤ L * L ^ K := mul_le_mul_of_nonneg_right hL hLpow
+      _ = L ^ (K + 1) := by
+        calc
+          L * L ^ K = L ^ (1 : ℝ) * L ^ K := by rw [Real.rpow_one]
+          _ = L ^ (1 + K) := by rw [← Real.rpow_add hLpos]
+          _ = L ^ (K + 1) := by congr 1; ring
+  have hnormalized : ‖hPost‖ / (Real.sqrt (r : ℝ) * expansion) ≤ L ^ (K + 1) := by
+    apply (div_le_iff₀ hden).2
+    calc
+      ‖hPost‖ ≤ (Real.sqrt (r : ℝ) * expansion) * (4 * L ^ K) := hPostNorm
+      _ ≤ L ^ (K + 1) * (Real.sqrt (r : ℝ) * expansion) := by
+        calc
+          _ ≤ (Real.sqrt (r : ℝ) * expansion) * L ^ (K + 1) :=
+            mul_le_mul_of_nonneg_left hfour hden.le
+          _ = _ := by ring
+  simpa [hPost, expansion, L] using hnormalized
+
+end
+
+#print axioms measureReal_postFirstKickPhysicalSecondDerivativeCorrectionTailEvent_le_of_exactKickH10
+#print axioms eventually_measureReal_refinedSecondDerivativeGoodEvent_compl_le_exactKickH10Schedule
+#print axioms eventually_initializationPostFirstKickExactKickPhysicalDerivativeShellGoodEvent_logPower
+
+end MMNNTrain
