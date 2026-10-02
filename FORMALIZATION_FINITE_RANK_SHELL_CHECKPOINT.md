@@ -2142,8 +2142,6 @@ Both new declarations and the preserved rational theorem use only the three
 standard axioms. The next step is supplying this smooth-filter budget on the
 already proved actual physical-shell/analytic-net probability event.
 
-## Shrinking radial parametrix budgets for the paper's fixed-filter route
-
 ## Actual smooth all-target filter rate on the supplied shell event
 
 `eventually_measureReal_normalizedPhysicalShell_actualTargetRidgeQuadratic_lower`
@@ -2167,7 +2165,28 @@ Next: apply this shrinking estimate to the target/bias residual, intersect
 with the already aligned Gaussian field and correction events, and then
 complete stopped-filter propagation/capture. The main theorem is still open.
 
-### Shrinking radial budgets
+## Actual smooth target/bias component at the entry threshold
+
+`eventually_measureReal_targetBiasResidual_norm_bad_le_logTail` supplies the
+literal target/bias norm cap `9/8` from the existing shared full-entry Gaussian
+quantiles, with failure at most `log(n)^(-D)` for a unit population-norm target.
+
+`eventually_measureReal_normalizedPhysicalShell_smoothTargetBias_lower`
+intersects that cap with the actual smooth all-target estimate. Choosing
+`rate=zeta/2+1` absorbs the fixed coefficient and gives the paper entry
+threshold `sqrt(log(n)^(-zeta))/96` at the literal kick and common normalized
+ridge, uniformly over all admissible cutoffs. Its failure ledger is the
+already proved shell/net charge plus one `log(n)^(-D)` bias charge, under
+`lambda>10*K+zeta+2`. No target-space membership, Gaussian norm bound or
+cutoff estimate is a caller premise; constants are included.
+
+Both additions passed direct Lean 4.34.0-rc2 verification in the existing
+shell owner with one CPU-0 worker and only the standard three axioms.
+The target/bias entry component is now supplied with an actual probability
+bound. Next: match the actual correction tail to the same kick, intersect
+the three component events, and close stopped-filter propagation/capture.
+
+## Shrinking radial parametrix budgets for the paper's fixed-filter route
 
 `eventually_localizedBoundaryContribution_le_logRate` and
 `eventually_radialLocalizedRadius_le_logRate` strengthen the previously

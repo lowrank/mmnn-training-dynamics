@@ -1447,6 +1447,118 @@ theorem eventually_measureReal_normalizedPhysicalShell_smoothTargetLowFilter_low
 
 #print axioms eventually_measureReal_normalizedPhysicalShell_smoothTargetLowFilter_lower
 
+/-- The existing shared Gaussian quantiles give the actual target/bias
+norm cap, with their inverse-logarithmic failure charge. -/
+theorem eventually_measureReal_targetBiasResidual_norm_bad_le_logTail
+    (target : RealTrigPolynomial) (htarget : populationNormSq target.eval = 1)
+    {R D : ℝ} (hR : 0 < R) (hD : 0 < D) :
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).real
+        {z | 9 / 8 < ‖initializationPostFirstKickTargetBiasResidual target z‖} ≤
+          logarithmicTailTolerance n D := by
+  have hbudget := eventually_fullEntryGaussianFailureBudget_sharedQuantile_logarithmicRank_le
+    hR hD
+  have hcap := eventually_fullEntryGaussianTrainableThreshold_logarithmicRank_le_one_eighth
+    (R := R) hD.le
+  have htargetNorm : ‖target.evalL2‖ ≤ 1 := by
+    rw [target.norm_evalL2_eq_one_of_populationNormSq_eq_one htarget]
+  filter_upwards [hbudget, hcap] with n hb hc
+  dsimp only at hb hc ⊢
+  let r := logarithmicHiddenRank R n
+  let δ := logarithmicTailTolerance n D
+  let B := fullEntryGaussianTrainableThreshold n r δ
+  let W := fullEntryGaussianOuterThreshold n r δ
+  let μ : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
+  have hprob := initialization_fullEntry_measure_lower_bound_calibrated n r
+    (B := B) (A := B) (W := W) (H := B)
+    (Real.sqrt_nonneg _) (Real.sqrt_nonneg _) (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)
+  have hcompl := probReal_add_probReal_compl (μ := μ)
+    (measurableSet_fullEntryEvent n r B B W B)
+  have hsub : {z | 9 / 8 < ‖initializationPostFirstKickTargetBiasResidual target z‖} ⊆
+      (fullEntryEvent n r B B W B)ᶜ := by
+    intro z hz hfull
+    exact (not_lt_of_ge (target.norm_initializationPostFirstKickTargetBiasResidual_le_of_normalized
+      B B W B hc htargetNorm z hfull)) hz
+  have hmono := measureReal_mono (μ := μ) hsub
+  change 1 - fullEntryGaussianFailureBudget n r B B W B ≤
+    μ.real (fullEntryEvent n r B B W B) at hprob
+  linarith
+
+#print axioms eventually_measureReal_targetBiasResidual_norm_bad_le_logTail
+
+/-- The actual smooth target/bias entry component meets its `1/96` budget
+at the selected shell ridge, with only the proved initialization charges. -/
+theorem eventually_measureReal_normalizedPhysicalShell_smoothTargetBias_lower
+    {R D K lambda zeta : ℝ} (hR : 2 ≤ R) (hD : 0 < D)
+    (hKgap : (D + 1) / 3 + 3 / 8 < 2 * K)
+    (hlambda : 10 * K + zeta + 2 < lambda) (hzeta : 0 < zeta)
+    (target : RealTrigPolynomial) (htarget : populationNormSq target.eval = 1) (Dnet : ℕ) :
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let scale := (Real.log (n : ℝ)) ^ lambda
+      let rho := (Real.log (n : ℝ)) ^ (-(2 * lambda + 4 * K + 1))
+      let μ : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
+      1 - ((((200 * (D + 20) + 4) * logarithmicTailTolerance n D +
+        4 * ((n : ℝ) ^ D)⁻¹ + 10 * logarithmicTailTolerance n (D + 1)) +
+        (logarithmicTailTolerance n D + Real.exp (-((n : ℝ) ^ ((1 : ℝ) / 5) / 4)))) +
+        logarithmicTailTolerance n D) ≤
+        μ.real {z : InitializationCoordinate n r → ℝ |
+          ∀ chi : ℝ → ℝ, TeXSmoothSpectralCutoff chi →
+            ‖normalizedTangentSmoothSpectralLowFilter (decodeInitialization z).1
+              (simultaneousStep (decodeInitialization z).2
+                (populationGradient (decodeInitialization z).1
+                  (decodeInitialization z).2 target.eval) (etaKick n r scale))
+              chi rho (initializationPostFirstKickTargetBiasResidual target z)‖ ≤
+                Real.sqrt (logarithmicTailTolerance n zeta) / 96} := by
+  have hfilter := eventually_measureReal_normalizedPhysicalShell_smoothTargetLowFilter_lower
+    hR hD hKgap (lambda := lambda) (rate := zeta / 2 + 1)
+    (by linarith) (by linarith) target htarget Dnet
+  have hbias := eventually_measureReal_targetBiasResidual_norm_bad_le_logTail
+    target htarget (by linarith : 0 < R) hD
+  have hscalar := eventually_const_mul_log_rpow_le_log_rpow
+    ((96 : ℝ) ^ 2 * 6 * (9 / 8 : ℝ) ^ 2) (-2 * (zeta / 2 + 1)) (-zeta) (by linarith)
+  filter_upwards [hfilter, hbias, hscalar] with n hn hb hs
+  dsimp only at hn hb ⊢
+  rcases hn with ⟨hnzero, hrho, hprob⟩
+  let μ : Measure (InitializationCoordinate n (logarithmicHiddenRank R n) → ℝ) :=
+    initializationProbabilitySpace n (logarithmicHiddenRank R n)
+  let bad : Set (InitializationCoordinate n (logarithmicHiddenRank R n) → ℝ) :=
+    {z | 9 / 8 < ‖initializationPostFirstKickTargetBiasResidual target z‖}
+  have hinter := measureReal_inter_compl_lower_of_measure_le μ _ bad hprob hb
+  refine le_trans ?_ (hinter.trans (measureReal_mono ?_))
+  · linarith
+  ·
+    intro z hz chi hcut
+    let f := initializationPostFirstKickTargetBiasResidual target z
+    have hf : f ∈ target.targetL2Subspace := by
+      change (decodeInitialization z).2.outputBias • RealTrigPolynomial.oneL2 -
+        target.evalL2 ∈ target.targetL2Subspace
+      simpa only [one_smul] using target.smul_oneL2_sub_smul_evalL2_mem_targetL2Subspace
+        (decodeInitialization z).2.outputBias 1
+    have hnorm : ‖f‖ ≤ 9 / 8 := le_of_not_gt hz.2
+    have hsq := hz.1 chi hcut f hf
+    have hnormSq := pow_le_pow_left₀ (norm_nonneg f) hnorm 2
+    have hweighted := mul_le_mul_of_nonneg_left hnormSq
+      (by positivity : 0 ≤ 6 * (Real.log (n : ℝ)) ^ (-2 * (zeta / 2 + 1)))
+    have htolerance : 0 ≤ logarithmicTailTolerance n zeta := by
+      unfold logarithmicTailTolerance
+      exact Real.rpow_nonneg (Real.log_natCast_nonneg n) _
+    have hroot := Real.sq_sqrt htolerance
+    have hrootNonneg := Real.sqrt_nonneg (logarithmicTailTolerance n zeta)
+    change _ ≤ Real.sqrt (logarithmicTailTolerance n zeta) / 96
+    change Real.sqrt (logarithmicTailTolerance n zeta) ^ 2 =
+      (Real.log (n : ℝ)) ^ (-zeta) at hroot
+    nlinarith [norm_nonneg (normalizedTangentSmoothSpectralLowFilter
+      (decodeInitialization z).1
+      (simultaneousStep (decodeInitialization z).2
+        (populationGradient (decodeInitialization z).1
+          (decodeInitialization z).2 target.eval)
+        (etaKick n (logarithmicHiddenRank R n) ((Real.log (n : ℝ)) ^ lambda)))
+      chi ((Real.log (n : ℝ)) ^ (-(2 * lambda + 4 * K + 1))) f)]
+
+#print axioms eventually_measureReal_normalizedPhysicalShell_smoothTargetBias_lower
+
 
 /-- The actual common event supplies the deterministic positive radius
 ridge for every manuscript target, including constant targets. -/
