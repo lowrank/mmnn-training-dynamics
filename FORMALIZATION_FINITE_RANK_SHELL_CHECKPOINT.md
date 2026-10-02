@@ -2225,6 +2225,28 @@ propagation/capture/trajectory closure remain; the main theorem is not complete.
 
 ## Shrinking radial parametrix budgets for the paper's fixed-filter route
 
+## Selected entry exponents independent of the target
+
+`eventually_measureReal_actualSmoothEntryResidual_selectedExponents` chooses
+`K=D+2` and `lambda=20*K+6*zeta+10*D+100`. These explicit exponents depend
+only on the requested confidence and tolerance, not on the target or net
+degree. They discharge the physical-shell gap, the common kick baseline,
+and the initialized-field margin internally. For every `R≥2`, the actual
+smooth entry-residual probability estimate follows with no remaining scalar
+calibration premise. Its ridge exponent is `2*lambda+4*K+1`; equivalently
+the field tolerance schedule uses `Q=lambda+4*K+1`.
+
+The edited shell owner passed direct Lean 4.34.0-rc2 verification with one
+worker pinned to CPU 0; the selected-exponent theorem uses only the three
+standard axioms. No new modules were added. This selects the entry schedule,
+not the later learning-rate, stopped-transport or horizon schedule. The
+remaining route is to connect the literal initialized-run entry, bounded
+first loss and selected spatial-ball estimates to the existing stopped
+capture theorem, then simplify its probability/horizon ledger and prove
+the unconditional main theorem.
+
+### Shrinking radial budgets
+
 `eventually_localizedBoundaryContribution_le_logRate` and
 `eventually_radialLocalizedRadius_le_logRate` strengthen the previously
 constant-tolerance calibration to `tolerance*log(n)^(-rate)`, uniformly in

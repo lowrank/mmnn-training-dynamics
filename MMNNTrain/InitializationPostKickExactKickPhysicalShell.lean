@@ -1634,6 +1634,47 @@ theorem eventually_measureReal_normalizedPhysicalShell_smoothEntryResidual_lower
 
 #print axioms eventually_measureReal_normalizedPhysicalShell_smoothEntryResidual_lower
 
+/-- Explicit entry exponents depend only on the requested confidence and
+tolerance, not the target. They discharge all entry calibration inequalities. -/
+theorem eventually_measureReal_actualSmoothEntryResidual_selectedExponents
+    {R D zeta : ℝ} (hR : 2 ≤ R) (hD : 0 < D) (hzeta : 0 < zeta)
+    (target : RealTrigPolynomial) (htarget : populationNormSq target.eval = 1) (Dnet : ℕ) :
+    let K := D + 2
+    let lambda := 20 * K + 6 * zeta + 10 * D + 100
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let scale := (Real.log (n : ℝ)) ^ lambda
+      let rho := (Real.log (n : ℝ)) ^ (-(2 * lambda + 4 * K + 1))
+      let μ : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
+      ∀ chi : ℝ → ℝ, TeXSmoothSpectralCutoff chi →
+        1 - ((((200 * (D + 20) + 4) * logarithmicTailTolerance n D +
+          4 * ((n : ℝ) ^ D)⁻¹ + 10 * logarithmicTailTolerance n (D + 1)) +
+          (logarithmicTailTolerance n D + Real.exp (-((n : ℝ) ^ ((1 : ℝ) / 5) / 4)))) +
+          3 * logarithmicTailTolerance n D) ≤
+          μ.real {z : InitializationCoordinate n r → ℝ |
+            ‖normalizedTangentSmoothSpectralLowFilter (decodeInitialization z).1
+              (simultaneousStep (decodeInitialization z).2
+                (populationGradient (decodeInitialization z).1
+                  (decodeInitialization z).2 target.eval) (etaKick n r scale))
+              chi rho (initializationPostFirstKickOutputResidual target (etaKick n r scale) z)‖ ≤
+                Real.sqrt (logarithmicTailTolerance n zeta) / 32} := by
+  let K := D + 2
+  let lambda := 20 * K + 6 * zeta + 10 * D + 100
+  have hKgap : (D + 1) / 3 + 3 / 8 < 2 * K := by dsimp only [K]; linarith
+  have hgap : 10 * K + zeta + 2 < lambda := by dsimp only [lambda, K]; linarith
+  have hmax : max D zeta ≤ D + zeta := max_le (by linarith) (by linarith)
+  have hfirst : 2 * (((max D zeta + 1) + 5) / 3 + 3 / 4) + 2 ≤ lambda := by
+    dsimp only [lambda, K]
+    linarith
+  have hmargin : zeta + (lambda - 2) / 2 < (2 / 3 : ℝ) * (lambda + 4 * K + 1) := by
+    dsimp only [lambda, K]
+    linarith
+  exact eventually_measureReal_normalizedPhysicalShell_smoothEntryResidual_lower
+    hR hD hKgap hgap hzeta hfirst hmargin target htarget Dnet
+
+#print axioms eventually_measureReal_actualSmoothEntryResidual_selectedExponents
+
+
 
 /-- The actual common event supplies the deterministic positive radius
 ridge for every manuscript target, including constant targets. -/
