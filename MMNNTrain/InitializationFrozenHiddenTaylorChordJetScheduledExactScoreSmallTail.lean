@@ -163,6 +163,75 @@ theorem exists_eventually_compactifiedExactScoreEndpointSmallEvent_le_chordJetNi
 
 #print axioms exists_eventually_compactifiedExactScoreEndpointSmallEvent_le_chordJetNineLogTail
 
+/-- The existing uniform chord-jet tail has a genuine inverse-logarithmic
+score radius, not a width-polynomial radius. This coarser explicit radius
+allows the physical kick to be calibrated without rebuilding its atlas. -/
+theorem eventually_compactifiedExactScoreEndpointSmallEvent_le_nineLogTail
+    {R D : ℝ} (hR : 2 ≤ R) (hD : 0 ≤ D) (target : RealTrigPolynomial) :
+    ∀ᶠ n : ℕ in atTop,
+      (initializationProbabilitySpace n (logarithmicHiddenRank R n) :
+        Measure (InitializationCoordinate n (logarithmicHiddenRank R n) → ℝ))
+        (compactifiedExactScoreEndpointSmallEvent target
+          (logarithmicTailTolerance n (D + 4))) ≤
+        ENNReal.ofReal (9 * logarithmicTailTolerance n D) := by
+  obtain ⟨_, _, _, _, htail⟩ :=
+    exists_eventually_compactifiedExactScoreEndpointSmallEvent_le_chordJetNineLogTail
+      hR hD target
+  have hcap := eventually_fullEntryResidualRadius_le_log (R := R) target
+    (by linarith : 0 ≤ D + 5) (by linarith : 0 ≤ D + 3)
+  have hlog : Tendsto (fun n : ℕ ↦ Real.log (n : ℝ)) atTop atTop :=
+    Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
+  let C : ℝ := 6 + target.coefficientSum + D
+  have hC : 0 < C := by dsimp [C]; linarith [target.coefficientSum_nonneg]
+  filter_upwards [htail, hcap, hlog.eventually (eventually_ge_atTop (3200 * (C + 1))),
+    hlog.eventually (eventually_ge_atTop 1), eventually_gt_atTop (1 : ℕ)]
+    with n htail hcap hlarge hlogOne hn
+  let r := logarithmicHiddenRank R n
+  let residualCap := fullEntryGaussianTrainableThreshold n r
+      (logarithmicTailTolerance n (D + 5)) + target.coefficientSum +
+    frozenResidualNormLogarithmicRadius n (D + 3)
+  let u := logarithmicTailTolerance n (D + 2) / (8 * (1 + residualCap))
+  have hcap' : residualCap ≤ C * Real.log (n : ℝ) := by
+    simpa only [residualCap, r, C, show 3 + target.coefficientSum + (D + 3) =
+      6 + target.coefficientSum + D by ring] using hcap
+  have hresidual : 0 ≤ residualCap := by
+    dsimp [residualCap]
+    exact add_nonneg (add_nonneg (Real.sqrt_nonneg _) target.coefficientSum_nonneg)
+      (frozenResidualNormLogarithmicRadius_nonneg _ _)
+  have hu : 0 < u := div_pos (logarithmicTailTolerance_pos hn (D + 2)) (by positivity)
+  have hpower : logarithmicTailTolerance n (D + 4) =
+      logarithmicTailTolerance n (D + 2) / (Real.log (n : ℝ)) ^ 2 := by
+    dsimp only [logarithmicTailTolerance]
+    rw [← Real.rpow_natCast, ← Real.rpow_sub (by linarith : 0 < Real.log (n : ℝ))]
+    congr 1
+    ring
+  have hden : 3200 * (1 + residualCap) ≤ (Real.log (n : ℝ)) ^ 2 := by
+    have hprod := mul_le_mul_of_nonneg_right hlarge
+      (by linarith : 0 ≤ Real.log (n : ℝ))
+    nlinarith
+  have hsmall : logarithmicTailTolerance n (D + 4) ≤ u / 400 := by
+    rw [hpower]
+    dsimp only [u]
+    rw [div_div]
+    apply div_le_div_of_nonneg_left
+      (logarithmicTailTolerance_pos hn (D + 2)).le (by positivity)
+    nlinarith
+  have hroot : u / 25 ≤ Real.sqrt ((u ^ 2 / 6) / 100) := by
+    apply Real.le_sqrt_of_sq_le
+    nlinarith [sq_nonneg u]
+  have hradius : logarithmicTailTolerance n (D + 4) ≤
+      Real.sqrt ((u ^ 2 / 6) / 100) / 16 :=
+    hsmall.trans (by linarith)
+  apply (measure_mono (show compactifiedExactScoreEndpointSmallEvent target
+    (logarithmicTailTolerance n (D + 4)) ⊆
+      compactifiedExactScoreEndpointSmallEvent target
+        (Real.sqrt ((u ^ 2 / 6) / 100) / 16) from ?_)).trans
+  · simpa only [r, residualCap, u] using htail
+  · rintro z ⟨k, hk⟩
+    exact ⟨k, hk.trans hradius⟩
+
+#print axioms eventually_compactifiedExactScoreEndpointSmallEvent_le_nineLogTail
+
 end
 
 end MMNNTrain

@@ -881,3 +881,21 @@ specialization. The new theorem uses only the standard three axioms. No source
 module was added. Supplying the uniform score probability at the physical
 kick schedule and the empirical covariance comparison is still required for
 the full-field cap; this deterministic transfer alone does not close it.
+
+## Explicit uniform compactified-chord score rate
+
+The existing chord-jet probability owner now proves
+`eventually_compactifiedExactScoreEndpointSmallEvent_le_nineLogTail`:
+at logarithmic hidden rank, failure of the literal uniform compactified-score
+floor `logTail(D+4)` costs at most `9*logTail(D)` eventually, for `D>=0`.
+This reuses its existing unconditional chart/grid Gaussian proof, the
+implemented logarithmic residual envelope, and monotonicity of the small
+event; no new atlas or score proof was introduced.
+
+The explicit radius confirms that the available continuum result is
+inverse-logarithmic and can be compensated by a fixed larger logarithmic
+kick exponent. This is different from the unusable width-polynomial radius
+of the older fixed-endpoint atlas. The edited owner passed CPU-0
+single-worker verification; both its existing theorem and the new theorem
+report only the standard three axioms. The physical kick and initialized
+chord margins still need to be composed into the frozen covariance event.
