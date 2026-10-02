@@ -2223,8 +2223,6 @@ The former actual entry-component assembly gap is closed at compatible scalar
 exponents. Parameter selection/ledger simplification and the stopped-filter
 propagation/capture/trajectory closure remain; the main theorem is not complete.
 
-## Shrinking radial parametrix budgets for the paper's fixed-filter route
-
 ## Selected entry exponents independent of the target
 
 `eventually_measureReal_actualSmoothEntryResidual_selectedExponents` chooses
@@ -2245,7 +2243,22 @@ first loss and selected spatial-ball estimates to the existing stopped
 capture theorem, then simplify its probability/horizon ledger and prove
 the unconditional main theorem.
 
-### Shrinking radial budgets
+## Literal initialized-run entry premise
+
+`eventually_measureReal_actualRun_smoothEntryResidual_selectedExponents`
+transfers the selected actual entry estimate to the literal initialized
+population-gradient run at post-entry index zero. The good event supplies
+the filter bound for every later learning rate `etaInfinity`, since this
+index is exactly the first simultaneous-gradient kick. Its residual is the
+same `residualL2` used by the existing readable-shell stopped-capture theorem.
+The selected exponents and actual failure ledger are unchanged.
+
+The edited shell owner passed direct Lean 4.34.0-rc2 verification with one
+CPU-0 worker; the adapter reports only the standard three axioms. The next
+handoff is a same-event first-loss cap and the spatial-ball/transport budgets
+needed by stopped capture, not another reconstruction or Gaussian proof.
+
+## Shrinking radial parametrix budgets for the paper's fixed-filter route
 
 `eventually_localizedBoundaryContribution_le_logRate` and
 `eventually_radialLocalizedRadius_le_logRate` strengthen the previously

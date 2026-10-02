@@ -1674,6 +1674,49 @@ theorem eventually_measureReal_actualSmoothEntryResidual_selectedExponents
 
 #print axioms eventually_measureReal_actualSmoothEntryResidual_selectedExponents
 
+/-- The selected actual entry estimate directly supplies the literal initialized
+run's time-zero residual, uniformly in the later learning rate. -/
+theorem eventually_measureReal_actualRun_smoothEntryResidual_selectedExponents
+    {R D zeta : ℝ} (hR : 2 ≤ R) (hD : 0 < D) (hzeta : 0 < zeta)
+    (target : RealTrigPolynomial) (htarget : populationNormSq target.eval = 1) (Dnet : ℕ) :
+    let K := D + 2
+    let lambda := 20 * K + 6 * zeta + 10 * D + 100
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let scale := (Real.log (n : ℝ)) ^ lambda
+      let rho := (Real.log (n : ℝ)) ^ (-(2 * lambda + 4 * K + 1))
+      let μ : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
+      ∀ chi : ℝ → ℝ, TeXSmoothSpectralCutoff chi →
+        1 - ((((200 * (D + 20) + 4) * logarithmicTailTolerance n D +
+          4 * ((n : ℝ) ^ D)⁻¹ + 10 * logarithmicTailTolerance n (D + 1)) +
+          (logarithmicTailTolerance n D + Real.exp (-((n : ℝ) ^ ((1 : ℝ) / 5) / 4)))) +
+          3 * logarithmicTailTolerance n D) ≤
+          μ.real {z : InitializationCoordinate n r → ℝ |
+            ∀ etaInfinity : ℝ,
+            ‖normalizedTangentSmoothSpectralLowFilter
+              (initializedPopulationGradientRun target (etaKick n r scale) etaInfinity z).fixed
+              ((initializedPopulationGradientRun target
+                (etaKick n r scale) etaInfinity z).postEntryTrajectory 0) chi rho
+              (residualL2
+                (initializedPopulationGradientRun target (etaKick n r scale) etaInfinity z).fixed
+                ((initializedPopulationGradientRun target
+                  (etaKick n r scale) etaInfinity z).postEntryTrajectory 0)
+                target.continuous_eval)‖ ≤
+                Real.sqrt (logarithmicTailTolerance n zeta) / 32} := by
+  have hentry := eventually_measureReal_actualSmoothEntryResidual_selectedExponents hR hD hzeta target htarget Dnet
+  filter_upwards [hentry] with n hn
+  dsimp only at hn ⊢
+  intro chi hcut
+  refine (hn chi hcut).trans (measureReal_mono ?_)
+  intro z hz etaInfinity
+  simpa only [Set.mem_setOf_eq, initializedPopulationGradientRun, exactPopulationGradientRun,
+    concreteScheduledMMNNRun, ScheduledMMNNRun.postEntryTrajectory,
+    populationGradientTrajectory, learningRate_zero,
+    initializationPostFirstKickOutputResidual] using hz
+
+#print axioms eventually_measureReal_actualRun_smoothEntryResidual_selectedExponents
+
+
 
 
 /-- The actual common event supplies the deterministic positive radius
