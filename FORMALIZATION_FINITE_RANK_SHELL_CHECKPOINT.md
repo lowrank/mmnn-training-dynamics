@@ -1175,3 +1175,28 @@ localized theorem all use only the three standard axioms. Next: scalar
 calibration of the localized radius and its integration with the safe
 budget. The theorem still has explicit window/calibration premises and
 is not the scheduled paper target-parametrix lemma yet.
+
+## Sharp radius connected to the literal safe budget
+
+`localizedHardCutoffBoundaryFactor_eq` proves the exact identity
+`C*localizedSchurBound = upper*V/sqrt(lower)`, cancelling the Gaussian
+and hidden-rank factors. The localized radius therefore has endpoint
+contribution `(V + upper*V/sqrt(lower))^2*(2*cutoff)`.
+`initializationPostFirstKickLocalizedAffineHardCutoffDefectRadius_le`
+calibrates this radius by assigning half the squared tolerance to the
+interior term and half to that explicit endpoint term.
+
+The safe-budget basis assembly is now independent of the chosen radius.
+The existing refined-shell-radii theorem preserves its complete signature
+and docstring and calls the shared assembly. The new
+`initializationPostFirstKick_safeParametrixBudget_of_localizedShell`
+uses the verified localized L2 bound for both basis vectors and then calls
+that same assembly, closing the literal budget without reintroducing the
+coarse boundary estimate. No source module was added.
+
+The edited owner passed direct Lean 4.34.0-rc2 verification with one worker
+pinned to CPU 0. The cancellation, scalar radius criterion, shared budget
+assembly, preserved refined interface, and localized budget theorem all
+have only the three standard axioms. The logarithmic interior/endpoint
+inequalities and empirical operator share remain explicit premises;
+proving these at the paper's schedules remains the next substantive gap.

@@ -852,6 +852,47 @@ def initializationPostFirstKickLocalizedAffineHardCutoffDefectRadius
   Real.sqrt (E ^ 2 +
     (V + C * postKickPopulationGaussianLocalizedSchurBound r lower) ^ 2 * (2 * cutoff))
 
+/-- The candidate's size and localized row mass cancel their Gaussian and
+rank factors exactly. The endpoint cost depends only on the chord ratio. -/
+theorem localizedHardCutoffBoundaryFactor_eq
+    {r : ℕ} (hr : r ≠ 0) {lower : ℝ} (hlower : 0 < lower) (upper V : ℝ) :
+    (4 * upper * V / Real.sqrt (6 * Real.pi * (r : ℝ))) *
+        postKickPopulationGaussianLocalizedSchurBound r lower =
+      upper * V / Real.sqrt lower := by
+  have hrpos : 0 < (r : ℝ) := by exact_mod_cast Nat.pos_of_ne_zero hr
+  have hrad : Real.pi / (lower / (6 * (r : ℝ))) =
+      (6 * Real.pi * (r : ℝ)) / lower := by
+    field_simp
+  unfold postKickPopulationGaussianLocalizedSchurBound
+  rw [hrad, Real.sqrt_div (by positivity)]
+  have hden : Real.sqrt (6 * Real.pi * (r : ℝ)) ≠ 0 := by positivity
+  have hl : Real.sqrt lower ≠ 0 := by positivity
+  field_simp
+
+#print axioms localizedHardCutoffBoundaryFactor_eq
+
+/-- Scalar calibration of the localized radius with its rank-free endpoint
+factor. Interior and endpoint contributions each spend half the tolerance. -/
+theorem initializationPostFirstKickLocalizedAffineHardCutoffDefectRadius_le
+    {r : ℕ} (hr : r ≠ 0) (target : RealTrigPolynomial)
+    {lower upper tangentLipschitz remainder scale U cutoff a b tolerance : ℝ}
+    (hlower : 0 < lower) (htolerance : 0 ≤ tolerance)
+    (hinterior : (initializationPostFirstKickRefinedAffineHardCutoffInteriorError
+      r target lower upper tangentLipschitz remainder scale U a b) ^ 2 ≤ tolerance ^ 2 / 2)
+    (hboundary :
+      ((|a| + |b| * target.coefficientSum) +
+        upper * (|a| + |b| * target.coefficientSum) / Real.sqrt lower) ^ 2 *
+          (2 * cutoff) ≤ tolerance ^ 2 / 2) :
+    initializationPostFirstKickLocalizedAffineHardCutoffDefectRadius r target
+      lower upper tangentLipschitz remainder scale U cutoff a b ≤ tolerance := by
+  dsimp only [initializationPostFirstKickLocalizedAffineHardCutoffDefectRadius]
+  rw [localizedHardCutoffBoundaryFactor_eq hr hlower]
+  calc
+    _ ≤ Real.sqrt (tolerance ^ 2) := Real.sqrt_le_sqrt (by linarith)
+    _ = tolerance := Real.sqrt_sq htolerance
+
+#print axioms initializationPostFirstKickLocalizedAffineHardCutoffDefectRadius_le
+
 /-- The sharp radius reuses the same interior calculation and the localized
 endpoint estimate, preserving the inverse chord-scale gain in the L2 bound. -/
 theorem norm_initializationPostFirstKick_affineHardCutoffParametrixDefectL2_le_localizedRadius
@@ -930,38 +971,34 @@ theorem initializationPostFirstKick_refinedNormalizedWindow_le
   four_mul_normalizedWindow_le_of_localCalibration
     hremainder hupper hq hcalibration
 
-/-- Once a refined-shell analytic estimate bounds the two exact basis
-defects by the refined radii, the scheduled scalar shares close the literal
-safe-parametrix budget. -/
-theorem initializationPostFirstKick_safeParametrixBudget_of_refinedShellRadii
+/-- Radius-independent assembly of the two basis defects and empirical
+operator share. Both coarse and localized radii use this same argument. -/
+theorem initializationPostFirstKick_safeParametrixBudget_of_basisRadii
     {n r d L N : ℕ} (hr : r ≠ 0)
     (target : RealTrigPolynomial) (expansion B A W H : ℝ)
-    {lower upper tangentLipschitz remainder scale U cutoff step epsilon : ℝ}
+    {lower upper tangentLipschitz remainder scale cutoff step epsilon : ℝ}
     (hB : 0 ≤ B) (hA : 0 ≤ A) (hW : 0 ≤ W) (hH : 0 ≤ H)
     (hstep : 0 ≤ step) (hepsilon : 0 ≤ epsilon)
     (hlower : 0 < lower) (hupper : 0 ≤ upper) (hscale : 0 < scale)
     (hcutoff : 0 ≤ cutoff) {z : InitializationCoordinate n r → ℝ}
     (hzShell : initializationPostFirstKickRefinedPhysicalParametrixShell
       target expansion z lower upper tangentLipschitz remainder)
+    (basisRadius : ℝ → ℝ → ℝ)
     (hconstant :
       ‖initializationPostFirstKickAffineTargetHardCutoffDefectL2
           (a := 1) (b := 0) hr target expansion hlower hupper hscale hcutoff
             hzShell.1 hzShell.2.1‖ ≤
-        initializationPostFirstKickRefinedAffineHardCutoffDefectRadius r target
-          lower upper tangentLipschitz remainder scale U cutoff 1 0)
+        basisRadius 1 0)
     (hcentered :
       ‖initializationPostFirstKickAffineTargetHardCutoffDefectL2
           (a := -target.cosine 0) (b := 1)
           hr target expansion hlower hupper hscale hcutoff hzShell.1 hzShell.2.1‖ ≤
-        initializationPostFirstKickRefinedAffineHardCutoffDefectRadius r target
-          lower upper tangentLipschitz remainder scale U cutoff (-target.cosine 0) 1)
+        basisRadius (-target.cosine 0) 1)
     (hconstantRadius :
-      initializationPostFirstKickRefinedAffineHardCutoffDefectRadius r target
-          lower upper tangentLipschitz remainder scale U cutoff 1 0 ≤
+      basisRadius 1 0 ≤
         target.initializationPostFirstKickSafeDefectBasisTolerance)
     (hcenteredRadius :
-      initializationPostFirstKickRefinedAffineHardCutoffDefectRadius r target
-          lower upper tangentLipschitz remainder scale U cutoff (-target.cosine 0) 1 ≤
+      basisRadius (-target.cosine 0) 1 ≤
         target.initializationPostFirstKickSafeDefectBasisTolerance)
     (hoperator :
       initializationPostKickAnalyticCurveNetOperatorError
@@ -1018,6 +1055,53 @@ theorem initializationPostFirstKick_safeParametrixBudget_of_refinedShellRadii
     at hop'
   linarith
 
+/-- Once a refined-shell analytic estimate bounds the two exact basis
+defects by the refined radii, the scheduled scalar shares close the literal
+safe-parametrix budget. -/
+theorem initializationPostFirstKick_safeParametrixBudget_of_refinedShellRadii
+    {n r d L N : ℕ} (hr : r ≠ 0)
+    (target : RealTrigPolynomial) (expansion B A W H : ℝ)
+    {lower upper tangentLipschitz remainder scale U cutoff step epsilon : ℝ}
+    (hB : 0 ≤ B) (hA : 0 ≤ A) (hW : 0 ≤ W) (hH : 0 ≤ H)
+    (hstep : 0 ≤ step) (hepsilon : 0 ≤ epsilon)
+    (hlower : 0 < lower) (hupper : 0 ≤ upper) (hscale : 0 < scale)
+    (hcutoff : 0 ≤ cutoff) {z : InitializationCoordinate n r → ℝ}
+    (hzShell : initializationPostFirstKickRefinedPhysicalParametrixShell
+      target expansion z lower upper tangentLipschitz remainder)
+    (hconstant :
+      ‖initializationPostFirstKickAffineTargetHardCutoffDefectL2
+          (a := 1) (b := 0) hr target expansion hlower hupper hscale hcutoff
+            hzShell.1 hzShell.2.1‖ ≤
+        initializationPostFirstKickRefinedAffineHardCutoffDefectRadius r target
+          lower upper tangentLipschitz remainder scale U cutoff 1 0)
+    (hcentered :
+      ‖initializationPostFirstKickAffineTargetHardCutoffDefectL2
+          (a := -target.cosine 0) (b := 1)
+          hr target expansion hlower hupper hscale hcutoff hzShell.1 hzShell.2.1‖ ≤
+        initializationPostFirstKickRefinedAffineHardCutoffDefectRadius r target
+          lower upper tangentLipschitz remainder scale U cutoff (-target.cosine 0) 1)
+    (hconstantRadius :
+      initializationPostFirstKickRefinedAffineHardCutoffDefectRadius r target
+          lower upper tangentLipschitz remainder scale U cutoff 1 0 ≤
+        target.initializationPostFirstKickSafeDefectBasisTolerance)
+    (hcenteredRadius :
+      initializationPostFirstKickRefinedAffineHardCutoffDefectRadius r target
+          lower upper tangentLipschitz remainder scale U cutoff (-target.cosine 0) 1 ≤
+        target.initializationPostFirstKickSafeDefectBasisTolerance)
+    (hoperator :
+      initializationPostKickAnalyticCurveNetOperatorError
+          n r d L N B A W H step epsilon target expansion ≤
+        target.initializationPostKickSafeAnalyticNetOperatorTolerance r upper) :
+    initializationPostFirstKickTargetHardCutoffDefectConstant
+          hr target expansion hlower hupper hscale hcutoff hzShell.1 hzShell.2.1 +
+        initializationPostKickAnalyticCurveNetOperatorError
+            n r d L N B A W H step epsilon target expansion *
+          initializationPostFirstKickTargetHardCutoffSafeParametrixNormConstant
+            hr target expansion hlower hupper hscale hcutoff hzShell.1 hzShell.2.1 < 1 := by
+  exact initializationPostFirstKick_safeParametrixBudget_of_basisRadii
+    hr target expansion B A W H hB hA hW hH hstep hepsilon hlower hupper hscale hcutoff
+    hzShell _ hconstant hcentered hconstantRadius hcenteredRadius hoperator
+
 /-- End-to-end refined-shell safe budget: the exact constant and centered
 basis-defect premises are discharged by the refined `L²` theorem. -/
 theorem initializationPostFirstKick_safeParametrixBudget_of_refinedShell
@@ -1068,6 +1152,59 @@ theorem initializationPostFirstKick_safeParametrixBudget_of_refinedShell
   exact initializationPostFirstKick_safeParametrixBudget_of_refinedShellRadii
     hr target expansion B A W H hB hA hW hH hstep hepsilon hlower hupper
     hscale hcutoff hzShell hconstant hcentered hconstantRadius hcenteredRadius hoperator
+
+/-- The Gaussian-localized radii close the literal safe budget using the
+shared basis assembly, without reverting to the coarse endpoint estimate. -/
+theorem initializationPostFirstKick_safeParametrixBudget_of_localizedShell
+    {n r d L N : ℕ} (hr : r ≠ 0)
+    (target : RealTrigPolynomial) (expansion B A W H : ℝ)
+    {lower upper tangentLipschitz remainder scale U cutoff step epsilon : ℝ}
+    (hB : 0 ≤ B) (hA : 0 ≤ A) (hW : 0 ≤ W) (hH : 0 ≤ H)
+    (hstep : 0 ≤ step) (hepsilon : 0 ≤ epsilon)
+    (hlower : 0 < lower) (hupper : 0 ≤ upper)
+    (htangentLipschitz : 0 ≤ tangentLipschitz) (hremainder : 0 ≤ remainder)
+    (hscale : 0 < scale) (hU : 0 ≤ U)
+    (hcutoff : 0 ≤ cutoff) (h2cutoff : 2 * cutoff ≤ 2)
+    (hwindow : U / scale ≤ cutoff)
+    {z : InitializationCoordinate n r → ℝ}
+    (hzShell : initializationPostFirstKickRefinedPhysicalParametrixShell
+      target expansion z lower upper tangentLipschitz remainder)
+    (hcalibration : remainder *
+      (2 * (U / scale) * upper + remainder * (U / scale) ^ 2) ≤
+        (Real.sqrt lower) ^ 2 / 2)
+    (hconstantRadius :
+      initializationPostFirstKickLocalizedAffineHardCutoffDefectRadius r target
+          lower upper tangentLipschitz remainder scale U cutoff 1 0 ≤
+        target.initializationPostFirstKickSafeDefectBasisTolerance)
+    (hcenteredRadius :
+      initializationPostFirstKickLocalizedAffineHardCutoffDefectRadius r target
+          lower upper tangentLipschitz remainder scale U cutoff (-target.cosine 0) 1 ≤
+        target.initializationPostFirstKickSafeDefectBasisTolerance)
+    (hoperator :
+      initializationPostKickAnalyticCurveNetOperatorError
+          n r d L N B A W H step epsilon target expansion ≤
+        target.initializationPostKickSafeAnalyticNetOperatorTolerance r upper) :
+    initializationPostFirstKickTargetHardCutoffDefectConstant
+          hr target expansion hlower hupper hscale hcutoff hzShell.1 hzShell.2.1 +
+        initializationPostKickAnalyticCurveNetOperatorError
+            n r d L N B A W H step epsilon target expansion *
+          initializationPostFirstKickTargetHardCutoffSafeParametrixNormConstant
+            hr target expansion hlower hupper hscale hcutoff hzShell.1 hzShell.2.1 < 1 := by
+  have hconstant :=
+    norm_initializationPostFirstKick_affineHardCutoffParametrixDefectL2_le_localizedRadius
+      (a := 1) (b := 0) hr target expansion cutoff hlower hupper
+      htangentLipschitz hremainder hscale hU hcutoff h2cutoff hwindow hzShell hcalibration
+  have hcentered :=
+    norm_initializationPostFirstKick_affineHardCutoffParametrixDefectL2_le_localizedRadius
+      (a := -target.cosine 0) (b := 1) hr target expansion cutoff hlower hupper
+      htangentLipschitz hremainder hscale hU hcutoff h2cutoff hwindow hzShell hcalibration
+  exact initializationPostFirstKick_safeParametrixBudget_of_basisRadii
+    hr target expansion B A W H hB hA hW hH hstep hepsilon hlower hupper hscale hcutoff
+    hzShell _ hconstant hcentered hconstantRadius hcenteredRadius hoperator
+
+#print axioms initializationPostFirstKick_safeParametrixBudget_of_basisRadii
+#print axioms initializationPostFirstKick_safeParametrixBudget_of_refinedShellRadii
+#print axioms initializationPostFirstKick_safeParametrixBudget_of_localizedShell
 
 end RealTrigPolynomial
 
