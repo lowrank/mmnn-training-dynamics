@@ -1774,6 +1774,82 @@ theorem eventually_measureReal_actualRun_smoothEntryResidual_and_firstLoss_selec
 
 #print axioms eventually_measureReal_actualRun_smoothEntryResidual_and_firstLoss_selectedExponents
 
+/-- The selected entry ledger has the manuscript inverse-log rate;
+polynomial width and stretched-exponential charges are absorbed internally. -/
+theorem eventually_actualSmoothEntryFailureLedger_le_logTail
+    {D : ℝ} (hD : 0 < D) :
+    ∀ᶠ n : ℕ in atTop,
+      (((200 * (D + 20) + 4) * logarithmicTailTolerance n D +
+        4 * ((n : ℝ) ^ D)⁻¹ + 10 * logarithmicTailTolerance n (D + 1)) +
+        (logarithmicTailTolerance n D + Real.exp (-((n : ℝ) ^ ((1 : ℝ) / 5) / 4)))) +
+        5 * logarithmicTailTolerance n D ≤
+      (200 * (D + 20) + 21) * logarithmicTailTolerance n D := by
+  have hwidth := eventually_const_mul_width_neg_rpow_le_half_logTail 4 D D hD
+  have hexpWidth := eventually_const_mul_width_neg_rpow_le_half_logTail
+    1 1 D (by norm_num)
+  have hsmall := ((isLittleO_log_rpow_rpow_atTop 1
+    (by norm_num : (0 : ℝ) < 1 / 5)).comp_tendsto
+    tendsto_natCast_atTop_atTop).const_mul_left (4 : ℝ)
+  have hlog := (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop).eventually
+    (eventually_ge_atTop (1 : ℝ))
+  filter_upwards [hwidth, hexpWidth, hsmall.eventuallyLE, hlog, eventually_ge_atTop 2]
+    with n hw he hs hell hn
+  change 1 ≤ Real.log (n : ℝ) at hell
+  have hnp : 0 < (n : ℝ) := by exact_mod_cast (show 0 < n by omega)
+  rw [Real.rpow_neg hnp.le D] at hw
+  have hlogPower : 4 * Real.log (n : ℝ) ≤ (n : ℝ) ^ ((1 : ℝ) / 5) := by
+    simpa only [Function.comp_apply, Real.rpow_one, Real.norm_eq_abs,
+      abs_of_nonneg (by linarith : 0 ≤ 4 * Real.log (n : ℝ)),
+      abs_of_nonneg (Real.rpow_nonneg hnp.le _)] using hs
+  have hexp : Real.exp (-((n : ℝ) ^ ((1 : ℝ) / 5) / 4)) ≤ (n : ℝ)⁻¹ := by
+    calc
+      _ ≤ Real.exp (-Real.log (n : ℝ)) := Real.exp_le_exp.mpr (by linarith)
+      _ = _ := by rw [Real.exp_neg, Real.exp_log hnp]
+  have he' : (n : ℝ)⁻¹ ≤ logarithmicTailTolerance n D / 2 := by
+    simpa only [one_mul, Real.rpow_neg_one] using he
+  have hmono := logarithmicTailTolerance_antitone_of_log_ge_one hell
+    (show D ≤ D + 1 by linarith)
+  linarith [hexp.trans he']
+
+#print axioms eventually_actualSmoothEntryFailureLedger_le_logTail
+
+/-- The literal-run entry event and first-loss cap have the manuscript
+inverse-log failure rate after the finite-width ledger is absorbed. -/
+theorem eventually_measureReal_actualRun_smoothEntryResidual_and_firstLoss_le_confidenceRate
+    {R D zeta : ℝ} (hR : 2 ≤ R) (hD : 0 < D) (hzeta : 0 < zeta)
+    (target : RealTrigPolynomial) (htarget : populationNormSq target.eval = 1) (Dnet : ℕ) :
+    let K := D + 2
+    let lambda := 20 * K + 6 * zeta + 10 * D + 100
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let scale := (Real.log (n : ℝ)) ^ lambda
+      let rho := (Real.log (n : ℝ)) ^ (-(2 * lambda + 4 * K + 1))
+      let μ : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
+      ∀ chi : ℝ → ℝ, TeXSmoothSpectralCutoff chi →
+        1 - (200 * (D + 20) + 21) * logarithmicTailTolerance n D ≤
+          μ.real {z : InitializationCoordinate n r → ℝ |
+            ∀ etaInfinity : ℝ,
+            ‖normalizedTangentSmoothSpectralLowFilter
+              (initializedPopulationGradientRun target (etaKick n r scale) etaInfinity z).fixed
+              ((initializedPopulationGradientRun target
+                (etaKick n r scale) etaInfinity z).postEntryTrajectory 0) chi rho
+              (residualL2
+                (initializedPopulationGradientRun target (etaKick n r scale) etaInfinity z).fixed
+                ((initializedPopulationGradientRun target
+                  (etaKick n r scale) etaInfinity z).postEntryTrajectory 0)
+                target.continuous_eval)‖ ≤
+                Real.sqrt (logarithmicTailTolerance n zeta) / 32 ∧
+              initializedMMNNPostEntryLoss target (etaKick n r scale) etaInfinity z 0 ≤ 2} := by
+  have hentry := eventually_measureReal_actualRun_smoothEntryResidual_and_firstLoss_selectedExponents hR hD hzeta target htarget Dnet
+  have hledger := eventually_actualSmoothEntryFailureLedger_le_logTail hD
+  filter_upwards [hentry, hledger] with n hn hl
+  dsimp only at hn ⊢
+  intro chi hcut
+  exact (sub_le_sub_left hl 1).trans (hn chi hcut)
+
+#print axioms eventually_measureReal_actualRun_smoothEntryResidual_and_firstLoss_le_confidenceRate
+
+
 
 
 

@@ -2258,8 +2258,6 @@ CPU-0 worker; the adapter reports only the standard three axioms. The next
 handoff is a same-event first-loss cap and the spatial-ball/transport budgets
 needed by stopped capture, not another reconstruction or Gaussian proof.
 
-## Shrinking radial parametrix budgets for the paper's fixed-filter route
-
 ## Literal-run entry and first-loss cap on one event
 
 `eventually_measureReal_actualRun_smoothEntryResidual_and_firstLoss_selectedExponents`
@@ -2276,7 +2274,23 @@ calibration remain the next stopped-capture obligations. The event's failure
 ledger still requires its final inverse-log simplification for publication
 as the unconditional headline theorem.
 
-### Shrinking radial budgets
+## Manuscript inverse-log rate for the joint literal-run entry event
+
+`eventually_actualSmoothEntryFailureLedger_le_logTail` absorbs the polynomial
+width and stretched-exponential terms into the requested logarithmic rate,
+using the existing log-versus-power estimate. The total joint entry/first-loss
+charge is at most `(200*(D+20)+21)*log(n)^(-D)` eventually.
+`eventually_measureReal_actualRun_smoothEntryResidual_and_firstLoss_le_confidenceRate`
+applies this scalar bound to the already proved literal-run event, without
+changing the selected kick, ridge or tolerance.
+
+Both additions passed direct Lean 4.34.0-rc2 verification with one CPU-0
+worker and only the standard three axioms. The headline entry event now has
+the manuscript failure-rate form, not an unsimplified width/net ledger.
+The final confidence-shift corollary will absorb its fixed coefficient while
+preserving target-independent parameter selection; stopped capture remains open.
+
+## Shrinking radial parametrix budgets for the paper's fixed-filter route
 
 `eventually_localizedBoundaryContribution_le_logRate` and
 `eventually_radialLocalizedRadius_le_logRate` strengthen the previously
