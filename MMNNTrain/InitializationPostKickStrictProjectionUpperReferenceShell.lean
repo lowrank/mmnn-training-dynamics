@@ -581,6 +581,44 @@ theorem strictReferenceCandidate_complementTrace_half_le_five_scale_on_finiteNet
 #print axioms initializationPostKickFiniteNetUpperReferenceShell_geometry
 #print axioms strictReferenceCandidate_complementTrace_half_le_five_scale_on_finiteNetShell
 
+/-- The sharp finite-net exposed shell reuses the old chord-shell charge
+and pays only the already calibrated finite-net row charge. -/
+theorem measureReal_finiteNetUpperReferenceShell_compl_le_oldShell_add_net
+    {n r M : ℕ} (target : RealTrigPolynomial) (expansion tau threshold upper : ℝ) :
+    let selector := initializationActualStrictEnvironmentHigh (n := n) (r := r) M tau
+    let P : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
+    P.real (selector ⁻¹' initializationPostKickFiniteNetUpperReferenceShell
+      target expansion threshold upper)ᶜ ≤
+      P.real (selector ⁻¹' initializationPostKickStrictProjectionUpperReferenceShell
+        target expansion threshold upper)ᶜ +
+        P.real (initializationOuterWeightProjectedEnergyFiniteNetBadEvent n r threshold) := by
+  dsimp only
+  let selector := initializationActualStrictEnvironmentHigh (n := n) (r := r) M tau
+  have hsub : (selector ⁻¹' initializationPostKickFiniteNetUpperReferenceShell
+      target expansion threshold upper)ᶜ ⊆
+      (selector ⁻¹' initializationPostKickStrictProjectionUpperReferenceShell
+        target expansion threshold upper)ᶜ ∪
+        initializationOuterWeightProjectedEnergyFiniteNetBadEvent n r threshold := by
+    intro z hz
+    by_cases hold : z ∈ selector ⁻¹' initializationPostKickStrictProjectionUpperReferenceShell
+      target expansion threshold upper
+    · right
+      by_contra hrow
+      apply hz
+      refine ⟨?_, hold.2⟩
+      have henergy (v : Fin r → ℝ) :
+          initializationOuterWeightProjectedEnergy n r v
+              (initializationPostFirstKickStrictFrozenHighSample (selector z).1 (selector z).2) =
+            initializationOuterWeightProjectedEnergy n r v z := by
+        rfl
+      simpa only [Set.mem_ofPred_eq, Set.mem_iUnion,
+        initializationOuterWeightProjectedEnergyFiniteNetBadEvent,
+        henergy] using hrow
+    · exact Or.inl hold
+  exact (measureReal_mono hsub).trans (measureReal_union_le _ _)
+
+#print axioms measureReal_finiteNetUpperReferenceShell_compl_le_oldShell_add_net
+
 end
 
 end MMNNTrain

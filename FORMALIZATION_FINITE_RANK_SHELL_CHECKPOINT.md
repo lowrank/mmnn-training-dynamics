@@ -780,3 +780,21 @@ refactored declarations have only the standard three axioms. An inference
 timeout was removed by making the frozen sample argument explicit, without
 raising the heartbeat limit. No new module was added. The finite-net shell
 probability ledger and installation in the low-filter event are next.
+
+## Sharp finite-net reference shell probability ledger verified
+
+The finite-net exposed shell's complement is contained in the old exposed
+shell complement plus the literal finite-net row bad event. Reinserting the
+strict-high amplitude leaves all outer-weight coordinates unchanged; this
+identity supplies the exact row-event alignment, rather than a covariance
+comparison estimate. The paper H10 schedule therefore supplies an eventual
+unconditional complement bound
+`100*(D+20)*logTail(D) + 3*logTail(D) + 2/(n^D) + 2*n^(-D)`
+for `D>0`, positive H10 exponent, a strict gap to the shell exponent, and
+the already required kick/shell dominance.
+
+Both edited owners were checked sequentially on CPU 0 with one worker.
+The new comparison and scheduled probability theorem report only the
+standard three axioms. All existing public statements are preserved and
+no source module was added. This closes the repaired exposed event's
+probability gap, not the full complementary-field or entry theorem.

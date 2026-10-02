@@ -512,6 +512,43 @@ theorem eventually_measureReal_exactKickPointH10_strictReferenceUpper_compl_le
     simpa only [S, mul_assoc] using htransfer
   exact htransfer'.trans ((add_le_add hgood hactual).trans_eq (by ring))
 
+/-- The calibrated finite-net reference shell has the same sharp H10 chord
+charge and one extra finite-net row charge. No fourfold row-scale premise
+is needed to use this shell's readable local trace. -/
+theorem eventually_measureReal_exactKickPointH10_finiteNetReferenceUpper_compl_le
+    {R D K Ksh lambda : ℝ} (hR : 2 ≤ R) (hD : 0 < D) (hK : 0 < K)
+    (hgap : K < Ksh) (hdominance : (1 / 2 : ℝ) < lambda + Ksh)
+    (target : RealTrigPolynomial) (htarget : populationNormSq target.eval = 1) :
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let q := logarithmicTailTolerance n (D + 5)
+      let M := generalDeltaStrictTailDegree n r (q / 4) 1 (1 / (n : ℝ) ^ 20)
+      let tau := renewalScalePositiveStrictCutoff n r M
+      let t := initializationOuterWeightProjectedEnergyNetThreshold n r ((n : ℝ) ^ (-D))
+      (initializationProbabilitySpace n r :
+        Measure (InitializationCoordinate n r → ℝ)).real
+        ((initializationActualStrictEnvironmentHigh (n := n) (r := r) M tau) ⁻¹'
+          initializationPostKickFiniteNetUpperReferenceShell target
+            ((Real.log (n : ℝ)) ^ lambda) t
+            (3 * Real.sqrt (r : ℝ) * (Real.log (n : ℝ)) ^ lambda *
+              (Real.log (n : ℝ)) ^ Ksh))ᶜ ≤
+        (100 * (D + 20) * logarithmicTailTolerance n D +
+          2 * ((n : ℝ) ^ D)⁻¹ + 3 * logarithmicTailTolerance n D + (n : ℝ) ^ (-D)) +
+            (n : ℝ) ^ (-D) := by
+  have hupper := eventually_measureReal_exactKickPointH10_strictReferenceUpper_compl_le
+    hR hD hK hgap hdominance target htarget
+  have hrank := (tendsto_logarithmicHiddenRank_atTop
+    (by linarith : 0 < R)).eventually (eventually_gt_atTop 0)
+  filter_upwards [hupper, hrank, eventually_gt_atTop (0 : ℕ)] with n hupper hr hn
+  dsimp only at hupper ⊢
+  have hrow := initializationOuterWeightProjectedEnergy_finiteNetBadEvent_measureReal_le
+    n (logarithmicHiddenRank R n) hr
+    (Real.rpow_pos_of_pos (by exact_mod_cast hn : 0 < (n : ℝ)) (-D))
+  exact (measureReal_finiteNetUpperReferenceShell_compl_le_oldShell_add_net
+    target ((Real.log (n : ℝ)) ^ lambda) _ _ _).trans (add_le_add hupper hrow)
+
+#print axioms eventually_measureReal_exactKickPointH10_finiteNetReferenceUpper_compl_le
+
 end
 
 end MMNNTrain
