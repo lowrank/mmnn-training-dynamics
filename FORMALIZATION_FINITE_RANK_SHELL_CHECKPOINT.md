@@ -1457,3 +1457,24 @@ public proofs were axiom-audited and use only the standard three axioms.
 The unrelated wider-ridge scalar theorem and all other dirty edits were left
 out of publication. The final actual-field-tail owner passed against this
 isolated dependency set. Existing linter/deprecation warnings are nonfatal.
+
+## Literal interior rate, including both Gaussian tails
+
+`postKickPopulationGaussianTail_le_normalizedWindow` calibrates the exact
+window `40*S*sqrt(c*log ell)`: the uniform Gaussian tail is bounded by
+`sqrt(108*pi)*S*ell^(-c)`. The normalized interior assembly combines this
+with the verified local moment estimate, without assuming a tail bound.
+
+`initializationPostFirstKickRadialAffineHardCutoffInteriorError_le_logPower`
+then substitutes `S=ell^(2*K)`, `scale=ell^lambda`, and
+`c=lambda+10*K+1`. It proves the literal interior error is at most an
+explicit target-dependent constant times `ell^(10*K-lambda)`, for `ell≥1`,
+`K≥0`, and `lambda≥10*K`, uniformly over nonzero rank. This includes both
+Gaussian tails and discharges all moment/coefficient/tail scalar premises.
+
+The existing owner passed direct Lean 4.34.0-rc2 verification with one
+worker pinned to CPU 0; all three new theorems have only the standard axioms.
+No module was added. Next: turn the strict exponent gap into the interior
+half-budget and combine it with the verified endpoint half-budget. The
+scheduled actual shell, empirical operator share, and final trajectory
+closure remain open. The pushed batch's CI is still running at this checkpoint.

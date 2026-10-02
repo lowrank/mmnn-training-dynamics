@@ -358,6 +358,38 @@ theorem postKickPopulationGaussianLocalMomentErrorBound_le_normalizedPhysicalShe
 
 #print axioms postKickPopulationGaussianLocalMomentErrorBound_le_normalizedPhysicalShell
 
+/-- The manuscript's window `40*S*sqrt(c*log ell)` turns the normalized
+Gaussian tail into `ell^(-c)` times its degree-1 mass. -/
+theorem postKickPopulationGaussianTail_le_normalizedWindow
+    {ell S c : ℝ} (hell : 1 ≤ ell) (hS : 0 < S) (hc : 0 ≤ c) :
+    Real.exp (-((1 / (54 * S ^ 2)) / 2) *
+        (40 * S * Real.sqrt (c * Real.log ell)) ^ 2) *
+      Real.sqrt (Real.pi / ((1 / (54 * S ^ 2)) / 2)) ≤
+      (Real.sqrt (108 * Real.pi) * S) * ell ^ (-c) := by
+  have hellpos : 0 < ell := by linarith
+  have hlog : 0 ≤ Real.log ell := Real.log_nonneg hell
+  have hcLog : 0 ≤ c * Real.log ell := mul_nonneg hc hlog
+  have hexponent : -((1 / (54 * S ^ 2)) / 2) *
+      (40 * S * Real.sqrt (c * Real.log ell)) ^ 2 =
+        -(400 / 27 : ℝ) * c * Real.log ell := by
+    rw [mul_pow, mul_pow, Real.sq_sqrt hcLog]
+    field_simp
+    ring
+  have hmass : Real.sqrt (Real.pi / ((1 / (54 * S ^ 2)) / 2)) =
+      Real.sqrt (108 * Real.pi) * S := by
+    rw [show Real.pi / ((1 / (54 * S ^ 2)) / 2) =
+      (108 * Real.pi) * S ^ 2 by field_simp; norm_num]
+    rw [Real.sqrt_mul (by positivity), Real.sqrt_sq hS.le]
+  rw [hexponent, hmass]
+  calc
+    _ ≤ Real.exp (Real.log ell * (-c)) * (Real.sqrt (108 * Real.pi) * S) := by
+      apply mul_le_mul_of_nonneg_right _ (by positivity)
+      apply Real.exp_le_exp.mpr
+      nlinarith
+    _ = _ := by rw [Real.rpow_def_of_pos hellpos]; ring
+
+#print axioms postKickPopulationGaussianTail_le_normalizedWindow
+
 /-- The actual refined shell supplies the sharp weighted kernel estimate;
 only the relative Taylor calibration depends on the local window. -/
 theorem abs_two_mul_postKickPopulationKernel_sub_tangent_le_radial_of_refinedShell
@@ -1110,6 +1142,132 @@ def initializationPostFirstKickRadialAffineHardCutoffInteriorError
   let tail := Real.exp (-(a0 / 2) * U ^ 2) * Real.sqrt (Real.pi / (a0 / 2))
   (1 / 4 : ℝ) *
     (postKickPopulationGaussianLocalMomentErrorBound C1 C2 scale P a0 a1 + P * tail + P * tail)
+
+/-- The complete normalized scalar interior error has the degree-5 local
+charge and the explicitly calibrated Gaussian tail charge. -/
+theorem initializationPostFirstKickRadialAffineHardCutoffInteriorError_le_normalizedShell
+    {r : ℕ} (hr : r ≠ 0) (target : RealTrigPolynomial)
+    {scale S ell c a b : ℝ} (hscale : 0 < scale) (hS : 1 ≤ S)
+    (hdominance : S ^ 2 ≤ scale) (hell : 1 ≤ ell) (hc : 0 ≤ c) :
+    let lower := (r : ℝ) * scale ^ 2 / (9 * S ^ 2)
+    let upper := 3 * Real.sqrt (r : ℝ) * scale * S
+    initializationPostFirstKickRadialAffineHardCutoffInteriorError r target
+      lower upper upper upper scale (40 * S * Real.sqrt (c * Real.log ell)) a b ≤
+      (1 / 4 : ℝ) *
+        (initializationPostFirstKickRadialLocalShellErrorConstant target a b * S ^ 5 / scale +
+          2 * (12 * (|a| + |b| * target.coefficientSum) / Real.sqrt (6 * Real.pi)) *
+            Real.sqrt (108 * Real.pi) * S ^ 2 * ell ^ (-c)) := by
+  have hrpos : 0 < (r : ℝ) := by exact_mod_cast Nat.pos_of_ne_zero hr
+  have hSpos : 0 < S := by linarith
+  have hcoeff := target.coefficientSum_nonneg
+  have hq0 : ((r : ℝ) * scale ^ 2 / (9 * S ^ 2)) /
+      (6 * (r : ℝ) * scale ^ 2) = 1 / (54 * S ^ 2) := by
+    field_simp
+    ring
+  have hmoment := postKickPopulationGaussianLocalMomentErrorBound_le_normalizedPhysicalShell
+    hr target hscale hS hdominance (a := a) (b := b)
+  dsimp only at hmoment
+  have htail :
+      Real.exp (-((((r : ℝ) * scale ^ 2 / (9 * S ^ 2)) /
+        (6 * (r : ℝ) * scale ^ 2)) / 2) *
+          (40 * S * Real.sqrt (c * Real.log ell)) ^ 2) *
+        Real.sqrt (Real.pi / ((((r : ℝ) * scale ^ 2 / (9 * S ^ 2)) /
+          (6 * (r : ℝ) * scale ^ 2)) / 2)) ≤
+        (Real.sqrt (108 * Real.pi) * S) * ell ^ (-c) := by
+    rw [hq0]
+    exact postKickPopulationGaussianTail_le_normalizedWindow hell hSpos hc
+  dsimp only [initializationPostFirstKickRadialAffineHardCutoffInteriorError]
+  calc
+    _ ≤ (1 / 4 : ℝ) *
+        (initializationPostFirstKickRadialLocalShellErrorConstant target a b * S ^ 5 / scale +
+          (4 * (3 * Real.sqrt (r : ℝ) * scale * S) *
+            (|a| + |b| * target.coefficientSum) /
+              (Real.sqrt (6 * Real.pi * (r : ℝ)) * scale)) *
+                ((Real.sqrt (108 * Real.pi) * S) * ell ^ (-c)) +
+          (4 * (3 * Real.sqrt (r : ℝ) * scale * S) *
+            (|a| + |b| * target.coefficientSum) /
+              (Real.sqrt (6 * Real.pi * (r : ℝ)) * scale)) *
+                ((Real.sqrt (108 * Real.pi) * S) * ell ^ (-c))) := by gcongr
+    _ = _ := by
+      rw [postKickPopulationAffineProfileCap_normalized hr hscale]
+      ring
+
+#print axioms initializationPostFirstKickRadialAffineHardCutoffInteriorError_le_normalizedShell
+
+/-- The target-dependent constant after combining local error and tails. -/
+def initializationPostFirstKickRadialInteriorShellErrorConstant
+    (target : RealTrigPolynomial) (a b : ℝ) : ℝ :=
+  (1 / 4 : ℝ) *
+    (initializationPostFirstKickRadialLocalShellErrorConstant target a b +
+      2 * (12 * (|a| + |b| * target.coefficientSum) / Real.sqrt (6 * Real.pi)) *
+        Real.sqrt (108 * Real.pi))
+
+/-- The literal normalized interior expression has the manuscript's
+`10*K-lambda` rate, including both Gaussian tails. -/
+theorem initializationPostFirstKickRadialAffineHardCutoffInteriorError_le_logPower
+    {r : ℕ} (hr : r ≠ 0) (target : RealTrigPolynomial)
+    {ell K lambda a b : ℝ} (hell : 1 ≤ ell) (hK : 0 ≤ K)
+    (hlambda : 10 * K ≤ lambda) :
+    let scale := ell ^ lambda
+    let S := ell ^ (2 * K)
+    let lower := (r : ℝ) * scale ^ 2 / (9 * S ^ 2)
+    let upper := 3 * Real.sqrt (r : ℝ) * scale * S
+    initializationPostFirstKickRadialAffineHardCutoffInteriorError r target
+      lower upper upper upper scale
+      (40 * S * Real.sqrt ((lambda + 10 * K + 1) * Real.log ell)) a b ≤
+      initializationPostFirstKickRadialInteriorShellErrorConstant target a b *
+        ell ^ (10 * K - lambda) := by
+  have hellpos : 0 < ell := by linarith
+  have hscale : 0 < ell ^ lambda := Real.rpow_pos_of_pos hellpos _
+  have hS : 1 ≤ ell ^ (2 * K) := Real.one_le_rpow hell (by positivity)
+  have hSsq : (ell ^ (2 * K)) ^ 2 = ell ^ (4 * K) := by
+    rw [pow_two, ← Real.rpow_add hellpos]
+    congr 1
+    ring
+  have hSfive : (ell ^ (2 * K)) ^ 5 = ell ^ (10 * K) := by
+    rw [← Real.rpow_natCast, ← Real.rpow_mul hellpos.le]
+    congr 1
+    norm_num
+    ring
+  have hdominance : (ell ^ (2 * K)) ^ 2 ≤ ell ^ lambda := by
+    rw [hSsq]
+    exact Real.rpow_le_rpow_of_exponent_le hell (by linarith)
+  have hlocalRate : (ell ^ (2 * K)) ^ 5 / ell ^ lambda =
+      ell ^ (10 * K - lambda) := by rw [hSfive, Real.rpow_sub hellpos]
+  have htailRate : (ell ^ (2 * K)) ^ 2 * ell ^ (-(lambda + 10 * K + 1)) ≤
+      ell ^ (10 * K - lambda) := by
+    rw [hSsq, ← Real.rpow_add hellpos]
+    exact Real.rpow_le_rpow_of_exponent_le hell (by linarith)
+  have hcoeff := target.coefficientSum_nonneg
+  have hnormalized := initializationPostFirstKickRadialAffineHardCutoffInteriorError_le_normalizedShell
+    hr target hscale hS hdominance hell (by linarith : 0 ≤ lambda + 10 * K + 1)
+    (a := a) (b := b)
+  dsimp only at hnormalized ⊢
+  calc
+    _ ≤ (1 / 4 : ℝ) *
+        (initializationPostFirstKickRadialLocalShellErrorConstant target a b *
+          (ell ^ (2 * K)) ^ 5 / ell ^ lambda +
+          2 * (12 * (|a| + |b| * target.coefficientSum) / Real.sqrt (6 * Real.pi)) *
+            Real.sqrt (108 * Real.pi) * (ell ^ (2 * K)) ^ 2 *
+              ell ^ (-(lambda + 10 * K + 1))) := hnormalized
+    _ = (1 / 4 : ℝ) *
+        (initializationPostFirstKickRadialLocalShellErrorConstant target a b *
+          ell ^ (10 * K - lambda) +
+          (2 * (12 * (|a| + |b| * target.coefficientSum) / Real.sqrt (6 * Real.pi)) *
+            Real.sqrt (108 * Real.pi)) *
+              ((ell ^ (2 * K)) ^ 2 * ell ^ (-(lambda + 10 * K + 1)))) := by
+      rw [mul_div_assoc, hlocalRate]
+      ring
+    _ ≤ (1 / 4 : ℝ) *
+        (initializationPostFirstKickRadialLocalShellErrorConstant target a b *
+          ell ^ (10 * K - lambda) +
+          (2 * (12 * (|a| + |b| * target.coefficientSum) / Real.sqrt (6 * Real.pi)) *
+            Real.sqrt (108 * Real.pi)) * ell ^ (10 * K - lambda)) := by gcongr
+    _ = _ := by
+      dsimp only [initializationPostFirstKickRadialInteriorShellErrorConstant]
+      ring
+
+#print axioms initializationPostFirstKickRadialAffineHardCutoffInteriorError_le_logPower
 
 /-- Actual interior defect with the sharp local kernel error and shared tails. -/
 theorem abs_initializationPostFirstKick_affineHardCutoffParametrixDefect_le_radialInterior
