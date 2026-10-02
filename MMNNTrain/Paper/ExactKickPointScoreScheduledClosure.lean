@@ -1,0 +1,1949 @@
+import MMNNTrain.InitializationActualPointScoreScheduledSharedEnergyBand
+import MMNNTrain.Paper.ExactKickPointScoreH10GridPromotion
+import MMNNTrain.InitializationPostKickMixedNetAmplitudeCorrectionScale
+import MMNNTrain.InitializationFullEntryGaussianBudgetNonneg
+import MMNNTrain.InitializationFullEntryTailRate
+import MMNNTrain.InitializationKernelAdaptedChordGridCosineRate
+import MMNNTrain.InitializationFullEntryGaussianBudgetLogarithmicRank
+import MMNNTrain.InitializationLogarithmicRankMeshCardinality
+import MMNNTrain.InitializationKernelAdaptedChordActualScoreTail
+import MMNNTrain.InitializationPostKickFineGridLogarithmicSchedule
+import MMNNTrain.InitializationInitialCurveEnvelopeRenewalSchedule
+import MMNNTrain.InitializationPostKickPointScoreSeparation
+import MMNNTrain.InitializationPostKickNormalizedTargetSharpEntry
+import MMNNTrain.InitializationPostKickSharpEntryEnergyAssembly
+
+/-!
+# Scheduled literal point-score lower tail for the kick/entry chain
+
+This downstream paper module joins the scheduled shared-energy band to the
+existing one-dimensional H10 promotion.  The dependencies point toward the
+older exact-kick owner, so keeping this final splice downstream avoids an
+import cycle.  It also feeds that scheduled point-score failure into the
+existing residual-cap/mixed-net entry ledger.  This does not close the full
+entry package or stopped trajectory.
+-/
+
+namespace MMNNTrain
+
+open Filter MeasureTheory Set
+open scoped ENNReal
+
+noncomputable section
+
+/-- The scheduled common-section band feeds the existing H10 promotion and
+gives an explicit eventual failure bound for the literal interval point-score
+event.  The determinant, energy-band, H10, and normal-response charges remain
+visible in the bound. -/
+theorem
+    exists_eventually_measureReal_initializationPostKickMixedPointScoreGoodEvent_compl_le_of_scheduledSharedEnergyBand
+    {R D : ℝ} (hR : 2 ≤ R) (hD : 0 ≤ D) (target : RealTrigPolynomial)
+    (htarget : populationNormSq target.eval = 1) :
+    ∃ d delta rho : ℝ, ∃ sourceN : ℕ,
+      0 < d ∧ 0 < sourceN ∧ 0 < delta ∧ delta < 1 ∧ 0 < rho ∧
+      ∀ᶠ n : ℕ in atTop,
+        let r := logarithmicHiddenRank R n
+        let Kkick := D / 3 + 3 / 8
+        let KH10 := D / 3 + 3 / 4
+        let u := logarithmicTailTolerance n Kkick / 40
+        let q := logarithmicTailTolerance n (D + 5)
+        let N : ℕ := Nat.ceil (6 * (Real.log (n : ℝ)) ^ KH10 / u)
+        let μ : Measure (InitializationCoordinate n r → ℝ) :=
+          initializationProbabilitySpace n r
+        μ.real (initializationPostKickMixedPointScoreGoodEvent target n r (u ^ 2))ᶜ ≤
+          (100 * (D + 25) * q + 2 * ((n : ℝ) ^ (D + 5))⁻¹ + q) +
+            (ENNReal.ofReal (2 * q) +
+              initializationActualPointScoreH10SharedBandFailureCharge
+                (R := R) (D := D) target d delta rho sourceN n +
+              ∑ _j : Fin (N + 1), ENNReal.ofReal (Real.exp (-(r : ℝ) / 32))).toReal := by
+  obtain ⟨d, delta, rho, sourceN, hd, hsourceN, hdelta, hdeltaOne, hrho,
+      hshared⟩ :=
+    exists_eventually_initializationActualPointScoreH10SharedBandFailureBudget
+      hR hD target htarget
+  let bandCeiling : ℕ → ℝ := fun n ↦
+    4 * standardizedAmplitudeEnergyShellLogThreshold n ^ 2 *
+      (fullEntryGaussianTrainableThreshold n (logarithmicHiddenRank R n)
+          (logarithmicTailTolerance n (D + 2)) + target.coefficientSum +
+        frozenResidualNormLogarithmicRadius n D) ^ 2
+  let bandCharge : ℕ → ℝ≥0∞ := fun n ↦
+    initializationActualPointScoreH10SharedBandFailureCharge
+      (R := R) (D := D) target d delta rho sourceN n
+  have hband : ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let Kkick := D / 3 + 3 / 8
+      let KH10 := D / 3 + 3 / 4
+      let u := logarithmicTailTolerance n Kkick / 40
+      let N : ℕ := Nat.ceil (6 * (Real.log (n : ℝ)) ^ KH10 / u)
+      let μ : Measure (InitializationCoordinate n r → ℝ) :=
+        initializationProbabilitySpace n r
+      μ (((fun z ↦
+        (outerWeightMatrixEnvironmentTuple n r z,
+          (initializationOuterWeightMatrixEnvironmentHiddenTaylorProjectionPairFunctional
+            n r (r / 4) z).fst)) ⁻¹'
+        initializationActualPointScoreCommonSectionEnergyBandEvent
+          (n := n) (r := r) (m := N + 1) (M := r / 4) target
+          (exactKickPointScoreUniformSourceGrid N) (500 * u ^ 2)
+          (bandCeiling n))ᶜ) ≤ bandCharge n := by
+    simpa only [bandCeiling, bandCharge] using hshared
+  have hbandFinite : ∀ᶠ n : ℕ in atTop, bandCharge n ≠ ⊤ := by
+    refine Filter.Eventually.of_forall ?_
+    intro n
+    exact initializationActualPointScoreH10SharedBandFailureCharge_ne_top
+      (R := R) (D := D) target d delta rho sourceN n
+  refine ⟨d, delta, rho, sourceN, hd, hsourceN, hdelta, hdeltaOne, hrho, ?_⟩
+  simpa only [bandCeiling, bandCharge] using
+    (eventually_measureReal_initializationPostKickMixedPointScoreGoodEvent_compl_le_of_exactKickH10SharedBandCharge
+      hR hD target htarget bandCeiling bandCharge hband hbandFinite)
+
+#print axioms
+  exists_eventually_measureReal_initializationPostKickMixedPointScoreGoodEvent_compl_le_of_scheduledSharedEnergyBand
+
+/-- Feed the scheduled literal point-score tail into the existing mixed-net
+entry probability ledger.  Only the residual-cap and analytic-net parameters
+are left as inputs; the point-score failure is no longer a separate premise.
+-/
+theorem
+    exists_eventually_measureReal_residualCap_inter_mixedNetScore_compl_le_of_scheduledSharedEnergyBand
+    {R D : ℝ} (hR : 2 ≤ R) (hD : 0 ≤ D) (target : RealTrigPolynomial)
+    (htarget : populationNormSq target.eval = 1)
+    (curveDegree curveMesh curveSourceCount : ℕ → ℕ)
+    (B A W H step epsilon expansion residualCap residualFailure : ℕ → ℝ)
+    (hparameters : ∀ᶠ n : ℕ in atTop,
+      2 ≤ n ∧ logarithmicHiddenRank R n ≠ 0 ∧ 0 < curveSourceCount n ∧
+        0 ≤ B n ∧ 0 ≤ A n ∧ 0 ≤ W n ∧ 0 ≤ H n ∧ 0 ≤ epsilon n)
+    (hresidual : ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let μ : Measure (InitializationCoordinate n r → ℝ) :=
+        initializationProbabilitySpace n r
+      μ.real (initializationExactResidualL2CapEvent n r target (residualCap n))ᶜ ≤
+        residualFailure n) :
+    ∃ d delta rho : ℝ, ∃ sourceN : ℕ,
+      0 < d ∧ 0 < sourceN ∧ 0 < delta ∧ delta < 1 ∧ 0 < rho ∧
+      ∀ᶠ n : ℕ in atTop,
+        let r := logarithmicHiddenRank R n
+        let Kkick := D / 3 + 3 / 8
+        let u := logarithmicTailTolerance n Kkick / 40
+        let q := u ^ 2
+        let qtail := logarithmicTailTolerance n (D + 5)
+        let scoreN := Nat.ceil (6 * (Real.log (n : ℝ)) ^ (D / 3 + 3 / 4) / u)
+        let μ : Measure (InitializationCoordinate n r → ℝ) :=
+          initializationProbabilitySpace n r
+        μ.real
+            (initializationExactResidualL2CapEvent n r target (residualCap n) ∩
+              initializationPostKickMixedNetScoreGoodEvent target n r
+                (curveDegree n) (curveMesh n) (curveSourceCount n)
+                (B n) (A n) (W n) (H n) (step n) (epsilon n) (expansion n) q)ᶜ ≤
+          residualFailure n +
+            (fullEntryGaussianFailureBudget n r (B n) (A n) (W n) (H n) +
+              postKickMixedAnalyticCurveNetFailureBudget n r (curveDegree n)
+                (curveMesh n) (curveSourceCount n) (epsilon n) +
+              ((100 * (D + 25) * qtail +
+                  2 * ((n : ℝ) ^ (D + 5))⁻¹ + qtail) +
+                (ENNReal.ofReal (2 * qtail) +
+                  initializationActualPointScoreH10SharedBandFailureCharge
+                    (R := R) (D := D) target d delta rho sourceN n +
+                  ∑ _j : Fin (scoreN + 1),
+                    ENNReal.ofReal (Real.exp (-(r : ℝ) / 32))).toReal)) := by
+  obtain ⟨d, delta, rho, sourceN, hd, hsourceN, hdelta, hdeltaOne, hrho,
+      hscore⟩ :=
+    exists_eventually_measureReal_initializationPostKickMixedPointScoreGoodEvent_compl_le_of_scheduledSharedEnergyBand
+      hR hD target htarget
+  refine ⟨d, delta, rho, sourceN, hd, hsourceN, hdelta, hdeltaOne, hrho, ?_⟩
+  filter_upwards [hparameters, hresidual, hscore] with n hparameters hresidual hscore
+  dsimp only at hparameters hresidual hscore ⊢
+  rcases hparameters with
+    ⟨hn2, hr, hN, hB, hA, hW, hH, hepsilon⟩
+  let r := logarithmicHiddenRank R n
+  let Kkick : ℝ := D / 3 + 3 / 8
+  let u := logarithmicTailTolerance n Kkick / 40
+  let q := u ^ 2
+  let qtail := logarithmicTailTolerance n (D + 5)
+  let scoreN := Nat.ceil (6 * (Real.log (n : ℝ)) ^ (D / 3 + 3 / 4) / u)
+  let μ : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
+  have hn : n ≠ 0 := by omega
+  have hscore' : μ.real
+      (initializationPostKickMixedPointScoreGoodEvent target n r q)ᶜ ≤
+        (100 * (D + 25) * qtail +
+            2 * ((n : ℝ) ^ (D + 5))⁻¹ + qtail) +
+          (ENNReal.ofReal (2 * qtail) +
+            initializationActualPointScoreH10SharedBandFailureCharge
+              (R := R) (D := D) target d delta rho sourceN n +
+            ∑ _j : Fin (scoreN + 1),
+              ENNReal.ofReal (Real.exp (-(r : ℝ) / 32))).toReal := by
+    simpa only [μ, r, Kkick, u, q, qtail, scoreN] using hscore
+  let scoreFailure :=
+    (100 * (D + 25) * qtail +
+        2 * ((n : ℝ) ^ (D + 5))⁻¹ + qtail) +
+      (ENNReal.ofReal (2 * qtail) +
+        initializationActualPointScoreH10SharedBandFailureCharge
+          (R := R) (D := D) target d delta rho sourceN n +
+        ∑ _j : Fin (scoreN + 1),
+          ENNReal.ofReal (Real.exp (-(r : ℝ) / 32))).toReal
+  have hscore'' : μ.real
+      (initializationPostKickMixedPointScoreGoodEvent target n r q)ᶜ ≤ scoreFailure := by
+    simpa only [scoreFailure, add_assoc] using hscore'
+  have hnetScore := measureReal_initializationPostKickMixedNetScoreGoodEvent_compl_le_explicit
+    (target := target) (n := n) (r := r) (d := curveDegree n) (L := curveMesh n)
+    (N := curveSourceCount n) hn hr hN (B := B n) (A := A n) (W := W n)
+    (H := H n) (step := step n) (epsilon := epsilon n) (expansion := expansion n)
+    (q := q) (scoreFailure := scoreFailure) hB hA hW hH hepsilon hscore''
+  let residual := initializationExactResidualL2CapEvent n r target (residualCap n)
+  let mixed := initializationPostKickMixedNetScoreGoodEvent target n r
+    (curveDegree n) (curveMesh n) (curveSourceCount n)
+    (B n) (A n) (W n) (H n) (step n) (epsilon n) (expansion n) q
+  have hcombined : μ.real (residual ∩ mixed)ᶜ ≤
+      residualFailure n +
+        (fullEntryGaussianFailureBudget n r (B n) (A n) (W n) (H n) +
+          postKickMixedAnalyticCurveNetFailureBudget n r (curveDegree n)
+            (curveMesh n) (curveSourceCount n) (epsilon n) + scoreFailure) := by
+    rw [compl_inter]
+    calc
+      μ.real (residualᶜ ∪ mixedᶜ) ≤ μ.real residualᶜ + μ.real mixedᶜ :=
+        measureReal_union_le _ _
+      _ ≤ residualFailure n +
+          (fullEntryGaussianFailureBudget n r (B n) (A n) (W n) (H n) +
+            postKickMixedAnalyticCurveNetFailureBudget n r (curveDegree n)
+              (curveMesh n) (curveSourceCount n) (epsilon n) + scoreFailure) := by
+        exact add_le_add hresidual hnetScore
+  simpa only [μ, r, q, residual, mixed, scoreFailure, add_assoc] using hcombined
+
+#print axioms
+  exists_eventually_measureReal_residualCap_inter_mixedNetScore_compl_le_of_scheduledSharedEnergyBand
+
+/-- Instantiate the score/residual/net splice at the paper's logarithmic-rank
+and polynomial-net schedules.  Only the shared-band score charge and the
+standard full-entry/net/residual tails remain visible in the resulting ledger.
+-/
+theorem
+    exists_eventually_measureReal_paperScheduledEntryIntersection_compl_le_of_pointScore
+    (target : RealTrigPolynomial) (htarget : populationNormSq target.eval = 1)
+    {R D lambda : ℝ} (hR : 2 ≤ R) (hD : 0 ≤ D)
+    (K M N₀ Dnet : ℕ) :
+    ∃ d delta rho : ℝ, ∃ sourceN : ℕ,
+      0 < d ∧ 0 < sourceN ∧ 0 < delta ∧ delta < 1 ∧ 0 < rho ∧
+      ∀ᶠ n : ℕ in atTop,
+        let r := logarithmicHiddenRank R n
+        let Dtail := D + 5
+        let δ := logarithmicTailTolerance n Dtail
+        let B := fullEntryGaussianTrainableThreshold n r δ
+        let W := fullEntryGaussianOuterThreshold n r δ
+        let degree := analyticCurveNetTaylorDegree (K + M + N₀ + Dnet + 2) n
+        let mesh := analyticCurveNetPolynomialGridParameter (K + M + 2) n
+        let sourceCount := n ^ 25 - 1
+        let epsilon := postKickMixedRenewalHoeffdingAccuracy n
+        let expansion := (Real.log (n : ℝ)) ^ lambda
+        let step := postKickMixedAnalyticCurveCanonicalStep
+          target n r mesh B B W B expansion
+        let residualCap := B + ‖target.evalL2‖ +
+          Real.sqrt (2 * (Dtail + 3) * Real.log (Real.log (n : ℝ)) + 2)
+        let Kkick := Dtail / 3 + 3 / 8
+        let u := logarithmicTailTolerance n Kkick / 40
+        let q := u ^ 2
+        let qtail := logarithmicTailTolerance n (Dtail + 5)
+        let scoreN := Nat.ceil
+          (6 * (Real.log (n : ℝ)) ^ (Dtail / 3 + 3 / 4) / u)
+        let μ : Measure (InitializationCoordinate n r → ℝ) :=
+          initializationProbabilitySpace n r
+        μ.real
+            (initializationExactResidualL2CapEvent n r target residualCap ∩
+              initializationPostKickMixedNetScoreGoodEvent target n r
+                degree mesh sourceCount B B W B step epsilon expansion q)ᶜ ≤
+          (fullEntryGaussianFailureBudget n r B B W B +
+            Real.exp (-((2 * (Dtail + 3) * Real.log (Real.log (n : ℝ)) + 2) / 2) +
+              1 / 3)) +
+            (fullEntryGaussianFailureBudget n r B B W B +
+              postKickMixedAnalyticCurveNetFailureBudget n r degree mesh sourceCount epsilon +
+              ((100 * (Dtail + 25) * qtail +
+                  2 * ((n : ℝ) ^ (Dtail + 5))⁻¹ + qtail) +
+                (ENNReal.ofReal (2 * qtail) +
+                  initializationActualPointScoreH10SharedBandFailureCharge
+                    (R := R) (D := Dtail) target d delta rho sourceN n +
+                  ∑ _j : Fin (scoreN + 1),
+                    ENNReal.ofReal (Real.exp (-(r : ℝ) / 32))).toReal)) := by
+  let Dtail : ℝ := D + 5
+  let rank : ℕ → ℕ := fun n ↦ logarithmicHiddenRank R n
+  let δ : ℕ → ℝ := fun n ↦ logarithmicTailTolerance n Dtail
+  let B : ℕ → ℝ := fun n ↦ fullEntryGaussianTrainableThreshold n (rank n) (δ n)
+  let W : ℕ → ℝ := fun n ↦ fullEntryGaussianOuterThreshold n (rank n) (δ n)
+  let degree : ℕ → ℕ := fun n ↦ analyticCurveNetTaylorDegree (K + M + N₀ + Dnet + 2) n
+  let mesh : ℕ → ℕ := fun n ↦ analyticCurveNetPolynomialGridParameter (K + M + 2) n
+  let sourceCount : ℕ → ℕ := fun n ↦ n ^ 25 - 1
+  let epsilon : ℕ → ℝ := fun n ↦ postKickMixedRenewalHoeffdingAccuracy n
+  let expansion : ℕ → ℝ := fun n ↦ (Real.log (n : ℝ)) ^ lambda
+  let step : ℕ → ℝ := fun n ↦ postKickMixedAnalyticCurveCanonicalStep target n
+    (rank n) (mesh n) (B n) (B n) (W n) (B n) (expansion n)
+  let residualCap : ℕ → ℝ := fun n ↦ B n + ‖target.evalL2‖ +
+    Real.sqrt (2 * (Dtail + 3) * Real.log (Real.log (n : ℝ)) + 2)
+  let residualFailure : ℕ → ℝ := fun n ↦
+    fullEntryGaussianFailureBudget n (rank n) (B n) (B n) (W n) (B n) +
+      Real.exp (-((2 * (Dtail + 3) * Real.log (Real.log (n : ℝ)) + 2) / 2) + 1 / 3)
+  have hRpos : 0 < R := by linarith
+  have hDtail : 0 ≤ Dtail := by dsimp [Dtail]; linarith
+  have hrank : ∀ᶠ n : ℕ in atTop, rank n ≠ 0 := by
+    have h := (tendsto_logarithmicHiddenRank_atTop hRpos).eventually
+      (eventually_ge_atTop (1 : ℕ))
+    filter_upwards [h] with n hn
+    dsimp [rank]
+    omega
+  have hparameters : ∀ᶠ n : ℕ in atTop,
+      2 ≤ n ∧ rank n ≠ 0 ∧ 0 < sourceCount n ∧
+        0 ≤ B n ∧ 0 ≤ B n ∧ 0 ≤ W n ∧ 0 ≤ B n ∧ 0 ≤ epsilon n := by
+    filter_upwards [eventually_ge_atTop (2 : ℕ), hrank] with n hn hr
+    have hN : 0 < sourceCount n := by
+      dsimp [sourceCount]
+      have hpow : 1 < n ^ 25 := Nat.one_lt_pow (by omega) (by omega)
+      omega
+    have hB : 0 ≤ B n := by
+      dsimp only [B, fullEntryGaussianTrainableThreshold]
+      exact Real.sqrt_nonneg _
+    have hW : 0 ≤ W n := by
+      dsimp only [W, fullEntryGaussianOuterThreshold]
+      exact Real.sqrt_nonneg _
+    have hepsilon : 0 ≤ epsilon n := by
+      dsimp [epsilon, postKickMixedRenewalHoeffdingAccuracy]
+      positivity
+    exact ⟨hn, hr, hN, hB, hB, hW, hB, hepsilon⟩
+  have hlog : ∀ᶠ n : ℕ in atTop, 1 ≤ Real.log (n : ℝ) := by
+    have h := Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
+    exact h.eventually (eventually_ge_atTop 1)
+  have hresidual : ∀ᶠ n : ℕ in atTop,
+      let r := rank n
+      let μ : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
+      μ.real (initializationExactResidualL2CapEvent n r target (residualCap n))ᶜ ≤
+        residualFailure n := by
+    filter_upwards [eventually_gt_atTop (1 : ℕ), hparameters, hlog]
+      with n hn hparams hlogn
+    rcases hparams with ⟨_, hr, _, hB, _, hW, _, _⟩
+    let r := rank n
+    let μ : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
+    have hcap := measure_initializationExactResidualL2CapEvent_compl_le_logLogThreshold
+      (r := r) (show 1 < n by omega) target (B n) (B n) (W n) (B n) Dtail hB hB hW hB
+      hDtail (by simpa only [r, rank] using hlogn)
+    have hbudgetNonneg := fullEntryGaussianFailureBudget_nonneg n r
+      (B n) (B n) (W n) (B n)
+    have hexpNonneg : 0 ≤ Real.exp
+        (-((2 * (Dtail + 3) * Real.log (Real.log (n : ℝ)) + 2) / 2) + 1 / 3) :=
+      Real.exp_nonneg _
+    have hfailureNonneg : 0 ≤ residualFailure n := by
+      dsimp [residualFailure]
+      exact add_nonneg hbudgetNonneg hexpNonneg
+    have hcapReal : ENNReal.ofReal
+        (μ.real (initializationExactResidualL2CapEvent n r target (residualCap n))ᶜ) ≤
+          ENNReal.ofReal (residualFailure n) := by
+      rw [MeasureTheory.ofReal_measureReal]
+      simpa only [μ, r, residualCap, residualFailure, rank, B, W, δ,
+        ENNReal.ofReal_add hbudgetNonneg hexpNonneg] using hcap
+    have hresult :=
+      (ENNReal.ofReal_le_ofReal_iff hfailureNonneg).mp hcapReal
+    simpa only [μ, r, residualCap, residualFailure, rank] using hresult
+  obtain ⟨d, delta, rho, sourceN, hd, hsourceN, hdelta, hdeltaOne, hrho,
+      hledger⟩ :=
+    exists_eventually_measureReal_residualCap_inter_mixedNetScore_compl_le_of_scheduledSharedEnergyBand
+      hR hDtail target htarget degree mesh sourceCount B B W B step epsilon expansion
+      residualCap residualFailure hparameters hresidual
+  refine ⟨d, delta, rho, sourceN, hd, hsourceN, hdelta, hdeltaOne, hrho, ?_⟩
+  simpa only [rank, Dtail, δ, B, W, degree, mesh, sourceCount, epsilon, expansion,
+    step, residualCap] using hledger
+
+#print axioms
+  exists_eventually_measureReal_paperScheduledEntryIntersection_compl_le_of_pointScore
+
+/-- The twenty-five weighted-sine Hoeffding terms over the H10 mesh are
+negligible at every fixed inverse-logarithmic rate. -/
+theorem eventually_exactKickPointScoreH10WeightedSineCharge_le
+    {D a : ℝ} (hD : 0 ≤ D) (ha : 0 < a) :
+    ∀ᶠ n : ℕ in atTop,
+      let Kkick := D / 3 + 3 / 8
+      let KH10 := D / 3 + 3 / 4
+      let u := logarithmicTailTolerance n Kkick / 40
+      let N : ℕ := Nat.ceil (6 * (Real.log (n : ℝ)) ^ KH10 / u)
+      (∑ _j : Fin (N + 1), ENNReal.ofReal
+        (∑ _ij : Fin 5 × Fin 5,
+          4 * Real.exp (-(2 * (a / 2)) ^ 2 /
+            (2 * ∑ _k : Fin n,
+              boundedIntervalSubgaussianVariance 0 ((n : ℝ)⁻¹ * (2 * 1) ^ 2))))) ≤
+        ENNReal.ofReal (logarithmicTailTolerance n D) := by
+  have hexp := eventually_natCast_pow_mul_exp_neg_mul_lt_logarithmicTailTolerance
+    100 (a ^ 2 / 8) D 1 (by norm_num) (by positivity) hD
+  have hgrid := eventually_exactKickPointScoreH10GridCardinality_le_width_tenth hD
+  filter_upwards [hexp, hgrid, eventually_gt_atTop 1] with n hexp hgrid hn
+  let Kkick : ℝ := D / 3 + 3 / 8
+  let KH10 : ℝ := D / 3 + 3 / 4
+  let u := logarithmicTailTolerance n Kkick / 40
+  let N : ℕ := Nat.ceil (6 * (Real.log (n : ℝ)) ^ KH10 / u)
+  have hnReal : 0 < (n : ℝ) := by exact_mod_cast (Nat.zero_lt_of_lt hn)
+  have hlog : 0 < Real.log (n : ℝ) := Real.log_pos (by exact_mod_cast hn)
+  have hvar :
+      (∑ _k : Fin n,
+        boundedIntervalSubgaussianVariance 0 ((n : ℝ)⁻¹ * (2 * 1) ^ 2)) =
+        4 / (n : ℝ) := by
+    norm_num [boundedIntervalSubgaussianVariance, Finset.sum_const, nsmul_eq_mul]
+    field_simp [ne_of_gt hnReal]
+    ring
+  have hexpArg :
+      -(2 * (a / 2)) ^ 2 /
+          (2 * ∑ _k : Fin n,
+            boundedIntervalSubgaussianVariance 0 ((n : ℝ)⁻¹ * (2 * 1) ^ 2)) =
+        -(a ^ 2 / 8 * (n : ℝ)) := by
+    rw [hvar]
+    field_simp [ne_of_gt hnReal]
+    ring
+  have hgrid' : ((N + 1 : ℕ) : ℝ) ≤ (n : ℝ) := by
+    have hgridWidth : ((N + 1 : ℕ) : ℝ) ≤ (n : ℝ) ^ ((1 : ℝ) / 10) := by
+      simpa only [Kkick, KH10, u, N] using hgrid
+    have hnOne : 1 ≤ (n : ℝ) := by exact_mod_cast (Nat.one_le_iff_ne_zero.mpr (by omega))
+    have hpow : (n : ℝ) ^ ((1 : ℝ) / 10) ≤ (n : ℝ) := by
+      calc
+        (n : ℝ) ^ ((1 : ℝ) / 10) ≤ (n : ℝ) ^ (1 : ℝ) :=
+          Real.rpow_le_rpow_of_exponent_le hnOne (by norm_num)
+        _ = (n : ℝ) := by rw [Real.rpow_one]
+    exact hgridWidth.trans hpow
+  have hexp' :
+      100 * ((n : ℝ) * Real.exp (-(a ^ 2 / 8 * (n : ℝ)))) <
+        logarithmicTailTolerance n D := by
+    have harg : -(a ^ 2 / 8) * (n : ℝ) = -(a ^ 2 / 8 * (n : ℝ)) := by ring
+    simpa only [one_mul, pow_one, harg] using hexp
+  have hinner :
+      (∑ _ij : Fin 5 × Fin 5,
+        4 * Real.exp (-(2 * (a / 2)) ^ 2 /
+          (2 * ∑ _k : Fin n,
+            boundedIntervalSubgaussianVariance 0 ((n : ℝ)⁻¹ * (2 * 1) ^ 2)))) =
+        100 * Real.exp (-(a ^ 2 / 8 * (n : ℝ))) := by
+    rw [hexpArg]
+    norm_num [Finset.sum_const, nsmul_eq_mul]
+    ring
+  have hsum :
+      (∑ _j : Fin (N + 1), ENNReal.ofReal
+        (100 * Real.exp (-(a ^ 2 / 8 * (n : ℝ))))) =
+        ENNReal.ofReal (((N + 1 : ℕ) : ℝ) *
+          (100 * Real.exp (-(a ^ 2 / 8 * (n : ℝ))))) := by
+    rw [Finset.sum_const, Finset.card_fin, nsmul_eq_mul]
+    rw [← ENNReal.ofReal_natCast (N + 1), ← ENNReal.ofReal_mul
+      (by positivity : 0 ≤ ((N + 1 : ℕ) : ℝ))]
+  dsimp only [Kkick, KH10, u, N]
+  simp_rw [hinner]
+  rw [hsum]
+  apply ENNReal.ofReal_le_ofReal
+  calc
+    ((N + 1 : ℕ) : ℝ) *
+        (100 * Real.exp (-(a ^ 2 / 8 * (n : ℝ)))) ≤
+      (n : ℝ) * (100 * Real.exp (-(a ^ 2 / 8 * (n : ℝ)))) := by
+        gcongr
+    _ = 100 * ((n : ℝ) * Real.exp (-(a ^ 2 / 8 * (n : ℝ)))) := by ring
+    _ ≤ logarithmicTailTolerance n D := hexp'.le
+
+/-- The point-square, cosine, and weighted-sine width tails together fit
+three inverse-log units at the paper's H10 point-score scale. -/
+theorem eventually_exactKickPointScoreH10WidthCharges_le
+    {D a : ℝ} (hD : 0 ≤ D) (ha : 0 < a) (sourceN : ℕ) :
+    ∀ᶠ n : ℕ in atTop,
+      let Kkick := D / 3 + 3 / 8
+      let KH10 := D / 3 + 3 / 4
+      let u := logarithmicTailTolerance n Kkick / 40
+      let N : ℕ := Nat.ceil (6 * (Real.log (n : ℝ)) ^ KH10 / u)
+      ENNReal.ofReal ((((sourceN + 1 : ℕ) : ℝ) ^ 2) *
+          (2 * Real.exp (-((n : ℝ) * (a / 16)) ^ 2 /
+            (2 * ∑ _j : Fin n, boundedIntervalSubgaussianVariance (-1) 1)))) +
+        ENNReal.ofReal (20 / ((n : ℝ) * (a / 2) ^ 2)) +
+        (∑ _j : Fin (N + 1), ENNReal.ofReal
+          (∑ _ij : Fin 5 × Fin 5,
+            4 * Real.exp (-(2 * (a / 2)) ^ 2 /
+              (2 * ∑ _k : Fin n,
+                boundedIntervalSubgaussianVariance 0 ((n : ℝ)⁻¹ * (2 * 1) ^ 2))))) ≤
+        ENNReal.ofReal (3 * logarithmicTailTolerance n D) := by
+  have hpointRate := eventually_natCast_pow_mul_exp_neg_mul_lt_logarithmicTailTolerance
+    (2 * ((sourceN + 1 : ℕ) : ℝ) ^ 2) (a ^ 2 / 512) D 0
+    (by positivity) (by positivity) hD
+  have hcosRate := eventually_const_div_width_lt_logarithmicTailTolerance
+    (80 / a ^ 2) D
+  have hsineRate := eventually_exactKickPointScoreH10WeightedSineCharge_le hD ha
+  filter_upwards [hpointRate, hcosRate, hsineRate, eventually_gt_atTop 1] with
+      n hpointRate hcosRate hsineRate hn
+  let Kkick : ℝ := D / 3 + 3 / 8
+  let KH10 : ℝ := D / 3 + 3 / 4
+  let u := logarithmicTailTolerance n Kkick / 40
+  let N : ℕ := Nat.ceil (6 * (Real.log (n : ℝ)) ^ KH10 / u)
+  have hnReal : 0 < (n : ℝ) := by exact_mod_cast (Nat.zero_lt_of_lt hn)
+  have hvarPoint :
+      (∑ _j : Fin n, boundedIntervalSubgaussianVariance (-1) 1) = (n : ℝ) := by
+    norm_num [boundedIntervalSubgaussianVariance, Finset.sum_const, nsmul_eq_mul]
+  have hpointExp :
+      -((n : ℝ) * (a / 16)) ^ 2 /
+          (2 * ∑ _j : Fin n, boundedIntervalSubgaussianVariance (-1) 1) =
+        -(a ^ 2 / 512 * (n : ℝ)) := by
+    rw [hvarPoint]
+    field_simp [ne_of_gt hnReal]
+    ring
+  have hpointRate' :
+      2 * (((sourceN + 1 : ℕ) : ℝ) ^ 2 *
+        Real.exp (-(a ^ 2 / 512 * (n : ℝ)))) <
+        logarithmicTailTolerance n D := by
+    have harg : -(a ^ 2 / 512) * (n : ℝ) = -(a ^ 2 / 512 * (n : ℝ)) := by ring
+    simpa only [pow_zero, mul_one, one_mul, mul_assoc, harg] using hpointRate
+  have hpoint :
+      ENNReal.ofReal ((((sourceN + 1 : ℕ) : ℝ) ^ 2) *
+          (2 * Real.exp (-((n : ℝ) * (a / 16)) ^ 2 /
+            (2 * ∑ _j : Fin n, boundedIntervalSubgaussianVariance (-1) 1)))) ≤
+        ENNReal.ofReal (logarithmicTailTolerance n D) := by
+    rw [hpointExp]
+    apply ENNReal.ofReal_le_ofReal
+    nlinarith [hpointRate']
+  have hcosRate' :
+      20 / ((n : ℝ) * (a / 2) ^ 2) < logarithmicTailTolerance n D := by
+    have hcosRate'' : (80 / a ^ 2) / (n : ℝ) < logarithmicTailTolerance n D :=
+      hcosRate
+    calc
+      20 / ((n : ℝ) * (a / 2) ^ 2) = (80 / a ^ 2) / (n : ℝ) := by
+        field_simp [ne_of_gt hnReal, ne_of_gt ha]
+        ring
+      _ < logarithmicTailTolerance n D := hcosRate''
+  have hcos :
+      ENNReal.ofReal (20 / ((n : ℝ) * (a / 2) ^ 2)) ≤
+        ENNReal.ofReal (logarithmicTailTolerance n D) := by
+    exact ENNReal.ofReal_le_ofReal hcosRate'.le
+  have htol : 0 ≤ logarithmicTailTolerance n D :=
+    (logarithmicTailTolerance_pos (by omega) D).le
+  have hthree :
+      ENNReal.ofReal (logarithmicTailTolerance n D) +
+        ENNReal.ofReal (logarithmicTailTolerance n D) +
+        ENNReal.ofReal (logarithmicTailTolerance n D) =
+      ENNReal.ofReal (3 * logarithmicTailTolerance n D) := by
+    rw [← ENNReal.ofReal_add htol htol,
+      ← ENNReal.ofReal_add (by positivity) htol]
+    congr 1
+    ring
+  dsimp only [Kkick, KH10, u, N]
+  dsimp only [Kkick, KH10, u, N] at hsineRate
+  rw [← hthree]
+  exact add_le_add (add_le_add hpoint hcos) hsineRate
+
+/-- The shared full-entry quantile and compactified reference-mesh/row-energy
+terms also admit a fixed inverse-logarithmic budget at the H10 score schedule.
+-/
+theorem eventually_exactKickPointScoreH10QuantileReferenceRowCharges_le
+    {R D a delta rho : ℝ} (hR : 2 ≤ R) (hD : 0 ≤ D) (ha : 0 < a)
+    (hdelta : 0 < delta) (hdeltaOne : delta < 1) (hrho : 0 < rho) :
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let q := logarithmicTailTolerance n (D + 5)
+      let referenceN :=
+        initializationOuterFeatureMatrixFiberGaussianChordReferenceMeshResolutionChoice
+          n r (n : ℝ) a
+      ENNReal.ofReal (fullEntryGaussianFailureBudget n r
+        (fullEntryGaussianTrainableThreshold n r q)
+        (fullEntryGaussianTrainableThreshold n r q)
+        (fullEntryGaussianOuterThreshold n r q)
+        (fullEntryGaussianTrainableThreshold n r q) + q / 8) +
+        ENNReal.ofReal
+          ((((referenceN + 1 : ℕ) : ℝ) ^ 2 *
+              initializationOuterFeatureMatrixFiberGaussianChordRelativeBandReferenceTailRankCharge
+                n r delta (9 * rho * (n : ℝ))) +
+            2 * (r : ℝ) * (n : ℝ) * Real.exp (-(3 * (n : ℝ) / 2))) ≤
+        ENNReal.ofReal (4 * logarithmicTailTolerance n D) := by
+  have hfull := eventually_fullEntryGaussianFailureBudget_sharedQuantile_logarithmicRank_le
+    (lt_of_lt_of_le (by norm_num) hR) (by linarith : 0 < D + 5)
+  have href :=
+    eventually_four_mul_logarithmicRankMesh_gridSquared_mul_relativeBandReferenceCharge_lt
+      hR ha hdelta hdeltaOne hrho hD
+  have hrank := eventually_logarithmicHiddenRank_succ_le_width R
+  have hrowRate := eventually_natCast_pow_mul_exp_neg_mul_lt_logarithmicTailTolerance
+    2 (3 / 2) D 2 (by norm_num) (by norm_num) hD
+  have hlog : ∀ᶠ n : ℕ in atTop, 1 ≤ Real.log (n : ℝ) := by
+    have hlogAtTop : Tendsto (fun n : ℕ ↦ Real.log (n : ℝ)) atTop atTop :=
+      Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
+    exact hlogAtTop.eventually (eventually_ge_atTop 1)
+  filter_upwards [hfull, href, hrank, hrowRate, hlog, eventually_gt_atTop 1] with
+      n hfull href hrank hrowRate hlog hn
+  let r := logarithmicHiddenRank R n
+  let q := logarithmicTailTolerance n (D + 5)
+  let referenceN :=
+    initializationOuterFeatureMatrixFiberGaussianChordReferenceMeshResolutionChoice
+      n r (n : ℝ) a
+  have hnReal : 0 < (n : ℝ) := by exact_mod_cast (Nat.zero_lt_of_lt hn)
+  have hq : 0 < logarithmicTailTolerance n (D + 5) :=
+    logarithmicTailTolerance_pos (by omega) (D + 5)
+  have htol : 0 < logarithmicTailTolerance n D :=
+    logarithmicTailTolerance_pos (by omega) D
+  have hqle : q ≤ logarithmicTailTolerance n D := by
+    dsimp only [q]
+    exact logarithmicTailTolerance_antitone_of_log_ge_one hlog (by linarith)
+  have hfull' :
+      fullEntryGaussianFailureBudget n r
+        (fullEntryGaussianTrainableThreshold n r q)
+        (fullEntryGaussianTrainableThreshold n r q)
+        (fullEntryGaussianOuterThreshold n r q)
+        (fullEntryGaussianTrainableThreshold n r q) ≤ q := by
+    simpa only [r, q] using hfull
+  have hfullq :
+      fullEntryGaussianFailureBudget n r
+        (fullEntryGaussianTrainableThreshold n r q)
+        (fullEntryGaussianTrainableThreshold n r q)
+        (fullEntryGaussianOuterThreshold n r q)
+        (fullEntryGaussianTrainableThreshold n r q) + q / 8 ≤
+        2 * logarithmicTailTolerance n D := by
+    have hq8 : q / 8 ≤ logarithmicTailTolerance n D := by
+      dsimp only [q]
+      have hqnonneg : 0 ≤ logarithmicTailTolerance n (D + 5) := hq.le
+      nlinarith
+    calc
+      _ ≤ q + logarithmicTailTolerance n D := add_le_add hfull' hq8
+      _ ≤ 2 * logarithmicTailTolerance n D := by nlinarith [hqle]
+  have href' :
+      4 * (((referenceN + 1 : ℕ) : ℝ) ^ 2 *
+        initializationOuterFeatureMatrixFiberGaussianChordRelativeBandReferenceTailRankCharge
+          n r delta (9 * rho * (n : ℝ))) < logarithmicTailTolerance n D := by
+    simpa only [r, referenceN] using href
+  have hrowRank : (r : ℝ) ≤ (n : ℝ) := by
+    have hle : r + 1 ≤ n := by simpa only [r] using hrank
+    exact_mod_cast (Nat.le_of_succ_le hle)
+  have hrowRate' :
+      2 * ((n : ℝ) ^ 2 * Real.exp (-(3 / 2 : ℝ) * (n : ℝ))) <
+        logarithmicTailTolerance n D := by
+    have harg : -(3 * (n : ℝ) / 2) = -(3 / 2 : ℝ) * (n : ℝ) := by ring
+    simpa only [harg, pow_two] using hrowRate
+  have hrow :
+      2 * (r : ℝ) * (n : ℝ) * Real.exp (-(3 * (n : ℝ) / 2)) ≤
+        logarithmicTailTolerance n D := by
+    have hexp : 0 ≤ Real.exp (-(3 * (n : ℝ) / 2)) := Real.exp_nonneg _
+    have hmul : (r : ℝ) * (n : ℝ) ≤ (n : ℝ) ^ 2 := by
+      calc
+        (r : ℝ) * (n : ℝ) ≤ (n : ℝ) * (n : ℝ) :=
+          mul_le_mul_of_nonneg_right hrowRank (Nat.cast_nonneg n)
+        _ = (n : ℝ) ^ 2 := by ring
+    calc
+      2 * (r : ℝ) * (n : ℝ) * Real.exp (-(3 * (n : ℝ) / 2)) =
+          ((r : ℝ) * (n : ℝ)) * (2 * Real.exp (-(3 * (n : ℝ) / 2))) := by ring
+      _ ≤ (n : ℝ) ^ 2 * (2 * Real.exp (-(3 * (n : ℝ) / 2))) :=
+        mul_le_mul_of_nonneg_right hmul (by positivity)
+      _ = 2 * ((n : ℝ) ^ 2 * Real.exp (-(3 / 2 : ℝ) * (n : ℝ))) := by
+        have harg : -(3 * (n : ℝ) / 2) = -(3 / 2 : ℝ) * (n : ℝ) := by ring
+        rw [harg]
+        ring
+      _ ≤ logarithmicTailTolerance n D := hrowRate'.le
+  have hrefRow :
+      (((referenceN + 1 : ℕ) : ℝ) ^ 2 *
+          initializationOuterFeatureMatrixFiberGaussianChordRelativeBandReferenceTailRankCharge
+            n r delta (9 * rho * (n : ℝ))) +
+        2 * (r : ℝ) * (n : ℝ) * Real.exp (-(3 * (n : ℝ) / 2)) ≤
+        2 * logarithmicTailTolerance n D := by
+    have htolNonneg : 0 ≤ logarithmicTailTolerance n D := htol.le
+    nlinarith [href'.le, hrow]
+  have hfirst :
+      ENNReal.ofReal (fullEntryGaussianFailureBudget n r
+        (fullEntryGaussianTrainableThreshold n r q)
+        (fullEntryGaussianTrainableThreshold n r q)
+        (fullEntryGaussianOuterThreshold n r q)
+        (fullEntryGaussianTrainableThreshold n r q) + q / 8) ≤
+        ENNReal.ofReal (2 * logarithmicTailTolerance n D) := by
+    exact ENNReal.ofReal_le_ofReal hfullq
+  have hsecond :
+      ENNReal.ofReal
+          ((((referenceN + 1 : ℕ) : ℝ) ^ 2 *
+              initializationOuterFeatureMatrixFiberGaussianChordRelativeBandReferenceTailRankCharge
+                n r delta (9 * rho * (n : ℝ))) +
+            2 * (r : ℝ) * (n : ℝ) * Real.exp (-(3 * (n : ℝ) / 2))) ≤
+        ENNReal.ofReal (2 * logarithmicTailTolerance n D) :=
+    ENNReal.ofReal_le_ofReal hrefRow
+  have hdouble :
+      ENNReal.ofReal (2 * logarithmicTailTolerance n D) +
+        ENNReal.ofReal (2 * logarithmicTailTolerance n D) =
+      ENNReal.ofReal (4 * logarithmicTailTolerance n D) := by
+    rw [← ENNReal.ofReal_add (by positivity) (by positivity)]
+    congr 1
+    ring
+  dsimp only [r, q, referenceN]
+  rw [← hdouble]
+  exact add_le_add hfirst hsecond
+
+/-- The standardized-amplitude shell summand in the common-band ledger is
+smaller than every fixed inverse-logarithmic budget. -/
+theorem eventually_exactKickPointScoreH10AmplitudeCharge_le
+    {D : ℝ} :
+    ∀ᶠ n : ℕ in atTop,
+      ENNReal.ofReal (∑ _k : Fin n,
+        2 * Real.exp (-standardizedAmplitudeEnergyShellLogThreshold n ^ 2 /
+          (2 * (1 / 3 : ℝ)))) ≤ ENNReal.ofReal (logarithmicTailTolerance n D) := by
+  have hrate := eventually_const_div_width_lt_logarithmicTailTolerance 2 D
+  filter_upwards [hrate, eventually_gt_atTop 1] with n hrate hn
+  have hnReal : 0 < (n : ℝ) := by exact_mod_cast (Nat.zero_lt_of_lt hn)
+  have hlog : 0 < Real.log (n : ℝ) := Real.log_pos (by exact_mod_cast hn)
+  have hcapSq : standardizedAmplitudeEnergyShellLogThreshold n ^ 2 =
+      4 * Real.log (n : ℝ) := by
+    exact Real.sq_sqrt (by positivity)
+  have hexp :
+      Real.exp (-standardizedAmplitudeEnergyShellLogThreshold n ^ 2 /
+        (2 * (1 / 3 : ℝ))) = ((n : ℝ) ^ 6)⁻¹ := by
+    rw [hcapSq]
+    calc
+      Real.exp (-(4 * Real.log (n : ℝ)) / (2 * (1 / 3 : ℝ))) =
+          Real.exp (Real.log (n : ℝ) * (-(6 : ℝ))) := by congr 1; ring
+      _ = (n : ℝ) ^ (-(6 : ℝ)) := (Real.rpow_def_of_pos hnReal _).symm
+      _ = ((n : ℝ) ^ 6)⁻¹ := by
+        rw [Real.rpow_neg hnReal.le]
+        norm_num
+  have hsum :
+      (∑ _k : Fin n,
+        2 * Real.exp (-standardizedAmplitudeEnergyShellLogThreshold n ^ 2 /
+          (2 * (1 / 3 : ℝ)))) = 2 / (n : ℝ) ^ 5 := by
+    rw [hexp, Finset.sum_const, Finset.card_fin, nsmul_eq_mul]
+    field_simp [ne_of_gt hnReal]
+  have hbound : 2 / (n : ℝ) ^ 5 ≤ 2 / (n : ℝ) := by
+    have hnOne : 1 ≤ (n : ℝ) := by exact_mod_cast (Nat.le_of_lt hn)
+    have hnPow : (n : ℝ) ≤ (n : ℝ) ^ 5 := by
+      calc
+        (n : ℝ) = (n : ℝ) ^ 1 := by ring
+        _ ≤ (n : ℝ) ^ 5 := pow_le_pow_right₀ hnOne (by omega)
+    exact div_le_div_of_nonneg_left (by norm_num) (by positivity) hnPow
+  have htotal : 2 / (n : ℝ) ^ 5 < logarithmicTailTolerance n D :=
+    hbound.trans_lt hrate
+  rw [hsum]
+  exact ENNReal.ofReal_le_ofReal htotal.le
+
+/-- For the scheduled determinant and shell parameters, the complete
+common-section failure ledger is bounded by thirteen inverse-log units. -/
+theorem eventually_initializationActualPointScoreH10SharedBandFailureCharge_le_of_parameters
+    {R D : ℝ} (hR : 2 ≤ R) (hD : 0 ≤ D) (target : RealTrigPolynomial)
+    (d delta rho : ℝ) (sourceN : ℕ) (hd : 0 < d) (_hsourceN : 0 < sourceN)
+    (hdelta : 0 < delta) (hdeltaOne : delta < 1) (hrho : 0 < rho) :
+    ∀ᶠ n : ℕ in atTop,
+      initializationActualPointScoreH10SharedBandFailureCharge
+        (R := R) (D := D) target d delta rho sourceN n ≤
+          ENNReal.ofReal (13 * logarithmicTailTolerance n D) := by
+  let a : ℝ := min 1 (d / 10000000000)
+  have ha : 0 < a := by
+    dsimp only [a]
+    exact lt_min (by norm_num) (by positivity)
+  have hwidth := eventually_exactKickPointScoreH10WidthCharges_le hD ha sourceN
+  have hquantRef := eventually_exactKickPointScoreH10QuantileReferenceRowCharges_le
+    hR hD ha hdelta hdeltaOne hrho
+  have hgrid := eventually_exactKickPointScoreH10SharedBandGridLocalCharges_le
+    (R := R) hD hd target
+  have hamp := eventually_exactKickPointScoreH10AmplitudeCharge_le (D := D)
+  filter_upwards [hwidth, hquantRef, hgrid, hamp, eventually_gt_atTop 1] with
+      n hwidth hquantRef hgrid hamp hn
+  let r := logarithmicHiddenRank R n
+  let Kkick : ℝ := D / 3 + 3 / 8
+  let KH10 : ℝ := D / 3 + 3 / 4
+  let uScore := logarithmicTailTolerance n Kkick / 40
+  let u := uScore
+  let N : ℕ := Nat.ceil (6 * (Real.log (n : ℝ)) ^ KH10 / uScore)
+  let q := logarithmicTailTolerance n (D + 5)
+  let B := fullEntryGaussianTrainableThreshold n r q
+  let W := fullEntryGaussianOuterThreshold n r q
+  let Benv := fullEntryGaussianTrainableThreshold n r
+    (logarithmicTailTolerance n (D + 2))
+  let envelopeRadius := (n : ℝ) ^ ((1 : ℝ) / 10)
+  let biasCap := B + Benv
+  let covarianceRadius := uScore ^ 2 /
+    (100 * ((biasCap + target.coefficientSum) * 2 + envelopeRadius) ^ 2)
+  let referenceN :=
+    initializationOuterFeatureMatrixFiberGaussianChordReferenceMeshResolutionChoice
+      n r (n : ℝ) a
+  let eta := 9 * rho * (n : ℝ)
+  let marginSigma := Real.sqrt ((d / (2 * 3 ^ 5)) / 20 ^ 4)
+  let sigma := marginSigma
+  let bandScale := 100 * uScore
+  let amplitudeCap := standardizedAmplitudeEnergyShellLogThreshold n
+  let pointWidthCharge := ENNReal.ofReal ((((sourceN + 1 : ℕ) : ℝ) ^ 2) *
+    (2 * Real.exp (-((n : ℝ) * (a / 16)) ^ 2 /
+      (2 * ∑ _j : Fin n, boundedIntervalSubgaussianVariance (-1) 1))))
+  let cosineWidthCharge := ENNReal.ofReal (20 / ((n : ℝ) * (a / 2) ^ 2))
+  let sineWidthCharge := ∑ _j : Fin (N + 1), ENNReal.ofReal
+    (∑ _ij : Fin 5 × Fin 5,
+      4 * Real.exp (-(2 * (a / 2)) ^ 2 /
+        (2 * ∑ _k : Fin n,
+          boundedIntervalSubgaussianVariance 0 ((n : ℝ)⁻¹ * (2 * 1) ^ 2))))
+  let widthCharge := pointWidthCharge + cosineWidthCharge + sineWidthCharge
+  let quantileReferenceRowCharge :=
+    ENNReal.ofReal (fullEntryGaussianFailureBudget n r
+      (fullEntryGaussianTrainableThreshold n r q)
+      (fullEntryGaussianTrainableThreshold n r q)
+      (fullEntryGaussianOuterThreshold n r q)
+      (fullEntryGaussianTrainableThreshold n r q) + q / 8) +
+    ENNReal.ofReal
+      ((((referenceN + 1 : ℕ) : ℝ) ^ 2 *
+          initializationOuterFeatureMatrixFiberGaussianChordRelativeBandReferenceTailRankCharge
+            n r delta eta) +
+        2 * (r : ℝ) * (n : ℝ) * Real.exp (-(3 * (n : ℝ) / 2)))
+  let marginCharge := initializationPointKernelScaledActualMarginRelativeBandFailureCharge
+    n r sourceN referenceN (N + 1) B B W B delta eta (n : ℝ)
+    (a / 16) (a / 2) (a / 2) q
+  let gridLocalCharge := ∑ _j : Fin (N + 1),
+    (ENNReal.ofReal (((2 / 9 : ℝ) * (n : ℝ)⁻¹) / covarianceRadius ^ 2) +
+      ENNReal.ofReal (((1 / 3 : ℝ) * 2 ^ 2) / envelopeRadius ^ 2) +
+      (ENNReal.ofReal ((√(2 * Real.pi) * marginSigma)⁻¹) *
+        ENNReal.ofReal (2 * bandScale)) ^ 5)
+  let amplitudeResidualCharge :=
+    ENNReal.ofReal (∑ _k : Fin n,
+      2 * Real.exp (-amplitudeCap ^ 2 / (2 * (1 / 3 : ℝ)))) +
+      (ENNReal.ofReal (logarithmicTailTolerance n D) +
+        ENNReal.ofReal (logarithmicTailTolerance n D))
+  have hwidth' : widthCharge ≤ ENNReal.ofReal (3 * logarithmicTailTolerance n D) := by
+    dsimp only [widthCharge, pointWidthCharge, cosineWidthCharge, sineWidthCharge,
+      Kkick, KH10, uScore, N]
+    simpa only [Kkick, KH10, u, N] using hwidth
+  have hquantRef' :
+      quantileReferenceRowCharge ≤ ENNReal.ofReal (4 * logarithmicTailTolerance n D) := by
+    dsimp only [quantileReferenceRowCharge, r, q, referenceN, eta]
+    simpa only [r, q, referenceN] using hquantRef
+  have hgrid' : gridLocalCharge ≤ ENNReal.ofReal (3 * logarithmicTailTolerance n D) := by
+    dsimp only [gridLocalCharge, r, Kkick, KH10, uScore, N, q, B, Benv,
+      envelopeRadius, biasCap, covarianceRadius, marginSigma, bandScale]
+    simpa only [r, Kkick, KH10, u, N, q, B, Benv, envelopeRadius, biasCap,
+      covarianceRadius, sigma] using hgrid
+  have hamp' : amplitudeResidualCharge ≤ ENNReal.ofReal
+      (3 * logarithmicTailTolerance n D) := by
+    dsimp only [amplitudeResidualCharge, amplitudeCap]
+    have htol : 0 ≤ logarithmicTailTolerance n D :=
+      (logarithmicTailTolerance_pos (by omega) D).le
+    have hpair :
+        ENNReal.ofReal (logarithmicTailTolerance n D) +
+          ENNReal.ofReal (logarithmicTailTolerance n D) =
+        ENNReal.ofReal (2 * logarithmicTailTolerance n D) := by
+      rw [← ENNReal.ofReal_add htol htol]
+      congr 1
+      ring
+    rw [hpair]
+    calc
+      _ ≤ ENNReal.ofReal (logarithmicTailTolerance n D) +
+          ENNReal.ofReal (2 * logarithmicTailTolerance n D) :=
+        add_le_add hamp le_rfl
+      _ = ENNReal.ofReal (3 * logarithmicTailTolerance n D) := by
+        rw [← ENNReal.ofReal_add htol (by positivity)]
+        congr 1
+        ring
+  have hmarginDecomp : marginCharge = quantileReferenceRowCharge + widthCharge := by
+    dsimp only [marginCharge, quantileReferenceRowCharge, widthCharge,
+      pointWidthCharge, cosineWidthCharge, sineWidthCharge,
+      initializationPointKernelScaledActualMarginRelativeBandFailureCharge]
+    ac_rfl
+  have htol : 0 ≤ logarithmicTailTolerance n D :=
+    (logarithmicTailTolerance_pos (by omega) D).le
+  have hmargin : marginCharge ≤ ENNReal.ofReal
+      (7 * logarithmicTailTolerance n D) := by
+    calc
+      marginCharge = quantileReferenceRowCharge + widthCharge := hmarginDecomp
+      _ ≤ ENNReal.ofReal (4 * logarithmicTailTolerance n D) +
+          ENNReal.ofReal (3 * logarithmicTailTolerance n D) :=
+        add_le_add hquantRef' hwidth'
+      _ = ENNReal.ofReal (7 * logarithmicTailTolerance n D) := by
+        rw [← ENNReal.ofReal_add (by positivity) (by positivity)]
+        congr 1
+        ring
+  have hdecomp :
+      initializationActualPointScoreH10SharedBandFailureCharge
+          (R := R) (D := D) target d delta rho sourceN n =
+        marginCharge + gridLocalCharge + amplitudeResidualCharge := by
+    rfl
+  have htotal :
+      initializationActualPointScoreH10SharedBandFailureCharge
+          (R := R) (D := D) target d delta rho sourceN n ≤
+        ENNReal.ofReal (13 * logarithmicTailTolerance n D) := by
+    rw [hdecomp]
+    calc
+      marginCharge + gridLocalCharge + amplitudeResidualCharge ≤
+          ENNReal.ofReal (7 * logarithmicTailTolerance n D) +
+            ENNReal.ofReal (3 * logarithmicTailTolerance n D) +
+              ENNReal.ofReal (3 * logarithmicTailTolerance n D) := by
+        exact add_le_add (add_le_add hmargin hgrid') hamp'
+      _ = ENNReal.ofReal (13 * logarithmicTailTolerance n D) := by
+        rw [← ENNReal.ofReal_add (by positivity) (by positivity),
+          ← ENNReal.ofReal_add (by positivity) (by positivity)]
+        congr 1
+        ring
+  simpa only [r, Kkick, KH10, uScore, N, q, B, W, Benv, envelopeRadius,
+    biasCap, covarianceRadius, referenceN, eta, marginSigma, bandScale,
+    amplitudeCap] using htotal
+
+/-- The scheduled determinant and shell choices satisfy the common-band
+charge bound together with the corresponding measurable event tail. -/
+theorem exists_eventually_initializationActualPointScoreH10SharedBandFailureCharge_le
+    {R D : ℝ} (hR : 2 ≤ R) (hD : 0 ≤ D) (target : RealTrigPolynomial)
+    (htarget : populationNormSq target.eval = 1) :
+    ∃ d delta rho : ℝ, ∃ sourceN : ℕ,
+      0 < d ∧ 0 < sourceN ∧ 0 < delta ∧ delta < 1 ∧ 0 < rho ∧
+      (∀ᶠ n : ℕ in atTop,
+        initializationActualPointScoreH10SharedBandFailureCharge
+          (R := R) (D := D) target d delta rho sourceN n ≤
+            ENNReal.ofReal (13 * logarithmicTailTolerance n D)) ∧
+      (∀ᶠ n : ℕ in atTop,
+        let r := logarithmicHiddenRank R n
+        let Kkick := D / 3 + 3 / 8
+        let KH10 := D / 3 + 3 / 4
+        let uScore := logarithmicTailTolerance n Kkick / 40
+        let N : ℕ := Nat.ceil (6 * (Real.log (n : ℝ)) ^ KH10 / uScore)
+        let M := r / 4
+        let μ : Measure (InitializationCoordinate n r → ℝ) :=
+          initializationProbabilitySpace n r
+        μ ((fun z ↦
+          (outerWeightMatrixEnvironmentTuple n r z,
+            (initializationOuterWeightMatrixEnvironmentHiddenTaylorProjectionPairFunctional
+              n r M z).fst)) ⁻¹'
+          initializationActualPointScoreCommonSectionEnergyBandEvent
+            (n := n) (r := r) (m := N + 1) (M := M) target
+            (exactKickPointScoreUniformSourceGrid N) (500 * uScore ^ 2)
+            (4 * standardizedAmplitudeEnergyShellLogThreshold n ^ 2 *
+              (fullEntryGaussianTrainableThreshold n r
+                  (logarithmicTailTolerance n (D + 2)) + target.coefficientSum +
+                frozenResidualNormLogarithmicRadius n D) ^ 2))ᶜ ≤
+          initializationActualPointScoreH10SharedBandFailureCharge
+            (R := R) (D := D) target d delta rho sourceN n) := by
+  obtain ⟨d, delta, rho, sourceN, hd, hsourceN, hdelta, hdeltaOne, hrho,
+      hshared⟩ :=
+    exists_eventually_initializationActualPointScoreH10SharedBandFailureBudget
+      hR hD target htarget
+  have hcharge := eventually_initializationActualPointScoreH10SharedBandFailureCharge_le_of_parameters
+    hR hD target d delta rho sourceN hd hsourceN hdelta hdeltaOne hrho
+  exact ⟨d, delta, rho, sourceN, hd, hsourceN, hdelta, hdeltaOne, hrho,
+    hcharge, hshared⟩
+
+/-- The explicit point-score probability ledger is bounded at the paper rate
+for any admissible shared-band parameters. -/
+theorem eventually_initializationActualPointScoreH10FailureLedger_le_paperRate
+    {R D : ℝ} (hR : 2 ≤ R) (hD : 0 ≤ D) (target : RealTrigPolynomial)
+    (d delta rho : ℝ) (sourceN : ℕ) (hd : 0 < d) (hsourceN : 0 < sourceN)
+    (hdelta : 0 < delta) (hdeltaOne : delta < 1) (hrho : 0 < rho) :
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let Kkick := D / 3 + 3 / 8
+      let KH10 := D / 3 + 3 / 4
+      let u := logarithmicTailTolerance n Kkick / 40
+      let q := logarithmicTailTolerance n (D + 5)
+      let N : ℕ := Nat.ceil (6 * (Real.log (n : ℝ)) ^ KH10 / u)
+      (100 * (D + 25) * q + 2 * ((n : ℝ) ^ (D + 5))⁻¹ + q) +
+          (ENNReal.ofReal (2 * q) +
+            initializationActualPointScoreH10SharedBandFailureCharge
+              (R := R) (D := D) target d delta rho sourceN n +
+            ∑ _j : Fin (N + 1), ENNReal.ofReal (Real.exp (-(r : ℝ) / 32))).toReal ≤
+        100 * (D + 26) * logarithmicTailTolerance n D := by
+  have hcharge := eventually_initializationActualPointScoreH10SharedBandFailureCharge_le_of_parameters
+    hR hD target d delta rho sourceN hd hsourceN hdelta hdeltaOne hrho
+  have hnormal := eventually_exactKickPointScoreH10NormalResponseNodeCharge_lt hR hD
+  have hlog : ∀ᶠ n : ℕ in atTop, 1 ≤ Real.log (n : ℝ) := by
+    exact (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop).eventually
+      (eventually_ge_atTop 1)
+  filter_upwards [hcharge, hnormal, hlog, eventually_gt_atTop 1]
+    with n hcharge hnormal hlog hn
+  let r := logarithmicHiddenRank R n
+  let Kkick : ℝ := D / 3 + 3 / 8
+  let KH10 : ℝ := D / 3 + 3 / 4
+  let u := logarithmicTailTolerance n Kkick / 40
+  let q := logarithmicTailTolerance n (D + 5)
+  let t := logarithmicTailTolerance n D
+  let N : ℕ := Nat.ceil (6 * (Real.log (n : ℝ)) ^ KH10 / u)
+  have hcharge' :
+      initializationActualPointScoreH10SharedBandFailureCharge
+          (R := R) (D := D) target d delta rho sourceN n ≤ ENNReal.ofReal (13 * t) := by
+    simpa only [t] using hcharge
+  have hnormal' :
+      (∑ _j : Fin (N + 1), ENNReal.ofReal (Real.exp (-(r : ℝ) / 32))) ≤
+        ENNReal.ofReal t := by
+    simpa only [r, Kkick, KH10, u, t, N] using hnormal
+  have hnReal : 0 < (n : ℝ) := by exact_mod_cast (Nat.zero_lt_of_lt hn)
+  have hlogPos : 0 < Real.log (n : ℝ) := by linarith [hlog]
+  have hlogLe : Real.log (n : ℝ) ≤ (n : ℝ) := Real.log_le_self hnReal.le
+  have hqle : q ≤ t := by
+    change (Real.log (n : ℝ)) ^ (-(D + 5)) ≤
+      (Real.log (n : ℝ)) ^ (-D)
+    exact Real.rpow_le_rpow_of_exponent_le hlog (by linarith)
+  have hpolyle : ((n : ℝ) ^ (D + 5))⁻¹ ≤ q := by
+    rw [← Real.rpow_neg hnReal.le]
+    change (n : ℝ) ^ (-(D + 5)) ≤
+      (Real.log (n : ℝ)) ^ (-(D + 5))
+    exact Real.rpow_le_rpow_of_nonpos hlogPos hlogLe (by linarith)
+  have htNonneg : 0 ≤ t := (logarithmicTailTolerance_pos (by omega) D).le
+  have hqNonneg : 0 ≤ q := (logarithmicTailTolerance_pos (by omega) (D + 5)).le
+  have hbandNormal :
+      initializationActualPointScoreH10SharedBandFailureCharge
+          (R := R) (D := D) target d delta rho sourceN n +
+          (∑ _j : Fin (N + 1), ENNReal.ofReal (Real.exp (-(r : ℝ) / 32))) ≤
+        ENNReal.ofReal (14 * t) := by
+    calc
+      _ ≤ ENNReal.ofReal (13 * t) + ENNReal.ofReal t := add_le_add hcharge' hnormal'
+      _ = ENNReal.ofReal (14 * t) := by
+        rw [← ENNReal.ofReal_add (by positivity) (by positivity)]
+        congr 1; ring
+  have hinsideENN :
+      ENNReal.ofReal (2 * q) +
+          initializationActualPointScoreH10SharedBandFailureCharge
+            (R := R) (D := D) target d delta rho sourceN n +
+          (∑ _j : Fin (N + 1), ENNReal.ofReal (Real.exp (-(r : ℝ) / 32))) ≤
+        ENNReal.ofReal (2 * q + 14 * t) := by
+    calc
+      _ ≤ ENNReal.ofReal (2 * q) + ENNReal.ofReal (14 * t) := by
+        calc
+          _ = initializationActualPointScoreH10SharedBandFailureCharge
+                (R := R) (D := D) target d delta rho sourceN n +
+              (∑ _j : Fin (N + 1), ENNReal.ofReal (Real.exp (-(r : ℝ) / 32))) +
+              ENNReal.ofReal (2 * q) := by ac_rfl
+          _ ≤ ENNReal.ofReal (14 * t) + ENNReal.ofReal (2 * q) :=
+            add_le_add hbandNormal (le_refl _)
+          _ = ENNReal.ofReal (2 * q) + ENNReal.ofReal (14 * t) := by ac_rfl
+      _ = ENNReal.ofReal (2 * q + 14 * t) := by
+        rw [← ENNReal.ofReal_add (by positivity) (by positivity)]
+  have hinsideReal :
+      (ENNReal.ofReal (2 * q) +
+        initializationActualPointScoreH10SharedBandFailureCharge
+          (R := R) (D := D) target d delta rho sourceN n +
+        ∑ _j : Fin (N + 1), ENNReal.ofReal (Real.exp (-(r : ℝ) / 32))).toReal ≤
+          2 * q + 14 * t := by
+    have h := ENNReal.toReal_mono ENNReal.ofReal_ne_top hinsideENN
+    rw [ENNReal.toReal_ofReal (by positivity : 0 ≤ 2 * q + 14 * t)] at h
+    exact h
+  have hpolyle' : ((n : ℝ) ^ (D + 5))⁻¹ ≤ t := hpolyle.trans hqle
+  have houter :
+      100 * (D + 25) * q + 2 * ((n : ℝ) ^ (D + 5))⁻¹ + q ≤
+        (100 * (D + 25) + 3) * t := by
+    calc
+      _ ≤ 100 * (D + 25) * t + 2 * t + t := by
+        exact add_le_add
+          (add_le_add
+            (mul_le_mul_of_nonneg_left hqle (by positivity))
+            (mul_le_mul_of_nonneg_left hpolyle' (by norm_num))) hqle
+      _ = (100 * (D + 25) + 3) * t := by ring
+  have hsmallInner : 2 * q + 14 * t ≤ 16 * t := by nlinarith [hqle]
+  have htotal :
+      (100 * (D + 25) * q + 2 * ((n : ℝ) ^ (D + 5))⁻¹ + q) +
+          (ENNReal.ofReal (2 * q) +
+            initializationActualPointScoreH10SharedBandFailureCharge
+              (R := R) (D := D) target d delta rho sourceN n +
+            ∑ _j : Fin (N + 1), ENNReal.ofReal (Real.exp (-(r : ℝ) / 32))).toReal ≤
+        100 * (D + 26) * t := by
+    calc
+      _ ≤ ((100 * (D + 25) + 3) * t) + 16 * t :=
+        add_le_add houter (hinsideReal.trans hsmallInner)
+      _ = (100 * (D + 25) + 19) * t := by ring
+      _ ≤ 100 * (D + 26) * t := by
+        apply mul_le_mul_of_nonneg_right _ htNonneg
+        nlinarith
+  simpa only [r, Kkick, KH10, u, q, N, t] using htotal
+
+/-- Calibrate the complete scheduled literal point-score failure ledger to a
+single inverse-logarithmic budget.  The shared band costs thirteen units, the
+normal-response grid one unit, and the remaining polynomial/logarithmic terms
+are absorbed by the explicit linear prefactor. -/
+theorem
+    exists_eventually_measureReal_initializationPostKickMixedPointScoreGoodEvent_compl_le_paperRate
+    {R D : ℝ} (hR : 2 ≤ R) (hD : 0 ≤ D) (target : RealTrigPolynomial)
+    (htarget : populationNormSq target.eval = 1) :
+    ∃ d delta rho : ℝ, ∃ sourceN : ℕ,
+      0 < d ∧ 0 < sourceN ∧ 0 < delta ∧ delta < 1 ∧ 0 < rho ∧
+      ∀ᶠ n : ℕ in atTop,
+        let r := logarithmicHiddenRank R n
+        let Kkick := D / 3 + 3 / 8
+        let u := logarithmicTailTolerance n Kkick / 40
+        let μ : Measure (InitializationCoordinate n r → ℝ) :=
+          initializationProbabilitySpace n r
+        μ.real (initializationPostKickMixedPointScoreGoodEvent target n r (u ^ 2))ᶜ ≤
+          100 * (D + 26) * logarithmicTailTolerance n D := by
+  obtain ⟨d, delta, rho, sourceN, hd, hsourceN, hdelta, hdeltaOne, hrho,
+      _hcharge, hshared⟩ :=
+    exists_eventually_initializationActualPointScoreH10SharedBandFailureCharge_le
+      hR hD target htarget
+  let bandCeiling : ℕ → ℝ := fun n ↦
+    4 * standardizedAmplitudeEnergyShellLogThreshold n ^ 2 *
+      (fullEntryGaussianTrainableThreshold n (logarithmicHiddenRank R n)
+          (logarithmicTailTolerance n (D + 2)) + target.coefficientSum +
+        frozenResidualNormLogarithmicRadius n D) ^ 2
+  let bandCharge : ℕ → ℝ≥0∞ := fun n ↦
+    initializationActualPointScoreH10SharedBandFailureCharge
+      (R := R) (D := D) target d delta rho sourceN n
+  have hband : ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let Kkick := D / 3 + 3 / 8
+      let KH10 := D / 3 + 3 / 4
+      let uScore := logarithmicTailTolerance n Kkick / 40
+      let N : ℕ := Nat.ceil (6 * (Real.log (n : ℝ)) ^ KH10 / uScore)
+      let M := r / 4
+      let μ : Measure (InitializationCoordinate n r → ℝ) :=
+        initializationProbabilitySpace n r
+      μ ((fun z ↦
+        (outerWeightMatrixEnvironmentTuple n r z,
+          (initializationOuterWeightMatrixEnvironmentHiddenTaylorProjectionPairFunctional
+            n r M z).fst)) ⁻¹'
+        initializationActualPointScoreCommonSectionEnergyBandEvent
+          (n := n) (r := r) (m := N + 1) (M := M) target
+          (exactKickPointScoreUniformSourceGrid N) (500 * uScore ^ 2)
+          (bandCeiling n))ᶜ ≤ bandCharge n := by
+    simpa only [bandCeiling, bandCharge] using hshared
+  have hbandFinite : ∀ᶠ n : ℕ in atTop, bandCharge n ≠ ⊤ := by
+    refine Filter.Eventually.of_forall ?_
+    intro n
+    exact initializationActualPointScoreH10SharedBandFailureCharge_ne_top
+      (R := R) (D := D) target d delta rho sourceN n
+  have hscore :=
+    eventually_measureReal_initializationPostKickMixedPointScoreGoodEvent_compl_le_of_exactKickH10SharedBandCharge
+      hR hD target htarget bandCeiling bandCharge hband hbandFinite
+  have hledger := eventually_initializationActualPointScoreH10FailureLedger_le_paperRate
+    hR hD target d delta rho sourceN hd hsourceN hdelta hdeltaOne hrho
+  refine ⟨d, delta, rho, sourceN, hd, hsourceN, hdelta, hdeltaOne, hrho, ?_⟩
+  filter_upwards [hscore, hledger] with n hscore hledger
+  let r := logarithmicHiddenRank R n
+  let Kkick : ℝ := D / 3 + 3 / 8
+  let KH10 : ℝ := D / 3 + 3 / 4
+  let u := logarithmicTailTolerance n Kkick / 40
+  let q := logarithmicTailTolerance n (D + 5)
+  let t := logarithmicTailTolerance n D
+  let N : ℕ := Nat.ceil (6 * (Real.log (n : ℝ)) ^ KH10 / u)
+  let μ : Measure (InitializationCoordinate n r → ℝ) :=
+    initializationProbabilitySpace n r
+  have hscore' : μ.real
+      (initializationPostKickMixedPointScoreGoodEvent target n r (u ^ 2))ᶜ ≤
+        (100 * (D + 25) * q + 2 * ((n : ℝ) ^ (D + 5))⁻¹ + q) +
+          (ENNReal.ofReal (2 * q) + bandCharge n +
+            ∑ _j : Fin (N + 1), ENNReal.ofReal (Real.exp (-(r : ℝ) / 32))).toReal := by
+    simpa only [r, Kkick, KH10, u, q, N, μ, bandCharge] using hscore
+  have hledger' :
+      (100 * (D + 25) * q + 2 * ((n : ℝ) ^ (D + 5))⁻¹ + q) +
+          (ENNReal.ofReal (2 * q) + bandCharge n +
+            ∑ _j : Fin (N + 1), ENNReal.ofReal (Real.exp (-(r : ℝ) / 32))).toReal ≤
+        100 * (D + 26) * t := by
+    simpa only [r, Kkick, KH10, u, q, N, bandCharge, t] using hledger
+  have hresult := hscore'.trans hledger'
+  simpa only [r, Kkick, KH10, u, N, μ, t] using hresult
+
+#print axioms eventually_exactKickPointScoreH10WeightedSineCharge_le
+#print axioms eventually_exactKickPointScoreH10WidthCharges_le
+#print axioms eventually_exactKickPointScoreH10QuantileReferenceRowCharges_le
+#print axioms eventually_exactKickPointScoreH10AmplitudeCharge_le
+#print axioms eventually_initializationActualPointScoreH10SharedBandFailureCharge_le_of_parameters
+#print axioms exists_eventually_initializationActualPointScoreH10SharedBandFailureCharge_le
+#print axioms
+  exists_eventually_measureReal_initializationPostKickMixedPointScoreGoodEvent_compl_le_paperRate
+
+/-- The scheduled residual-cap, analytic-net, and literal point-score failures
+share a single inverse-logarithmic probability budget. -/
+theorem
+    exists_eventually_measureReal_paperScheduledEntryIntersection_compl_le_paperRate
+    (target : RealTrigPolynomial) (htarget : populationNormSq target.eval = 1)
+    {R D lambda : ℝ} (hR : 2 ≤ R) (hD : 0 ≤ D)
+    (K M N₀ Dnet : ℕ) :
+    ∃ d delta rho : ℝ, ∃ sourceN : ℕ,
+      0 < d ∧ 0 < sourceN ∧ 0 < delta ∧ delta < 1 ∧ 0 < rho ∧
+      ∀ᶠ n : ℕ in atTop,
+        let r := logarithmicHiddenRank R n
+        let Dtail := D + 5
+        let δ := logarithmicTailTolerance n Dtail
+        let B := fullEntryGaussianTrainableThreshold n r δ
+        let W := fullEntryGaussianOuterThreshold n r δ
+        let degree := analyticCurveNetTaylorDegree (K + M + N₀ + Dnet + 2) n
+        let mesh := analyticCurveNetPolynomialGridParameter (K + M + 2) n
+        let sourceCount := n ^ 25 - 1
+        let epsilon := postKickMixedRenewalHoeffdingAccuracy n
+        let expansion := (Real.log (n : ℝ)) ^ lambda
+        let step := postKickMixedAnalyticCurveCanonicalStep
+          target n r mesh B B W B expansion
+        let residualCap := B + ‖target.evalL2‖ +
+          Real.sqrt (2 * (Dtail + 3) * Real.log (Real.log (n : ℝ)) + 2)
+        let Kkick := Dtail / 3 + 3 / 8
+        let u := logarithmicTailTolerance n Kkick / 40
+        let q := u ^ 2
+        let μ : Measure (InitializationCoordinate n r → ℝ) :=
+          initializationProbabilitySpace n r
+        μ.real
+            (initializationExactResidualL2CapEvent n r target residualCap ∩
+              initializationPostKickMixedNetScoreGoodEvent target n r
+                degree mesh sourceCount B B W B step epsilon expansion q)ᶜ ≤
+          logarithmicTailTolerance n D := by
+  let Dtail : ℝ := D + 5
+  have hRpos : 0 < R := by linarith
+  have hDtail : 0 < Dtail := by dsimp [Dtail]; linarith
+  obtain ⟨d, delta, rho, sourceN, hd, hsourceN, hdelta, hdeltaOne, hrho,
+      hledger⟩ :=
+    exists_eventually_measureReal_paperScheduledEntryIntersection_compl_le_of_pointScore
+      (R := R) (D := D) (lambda := lambda) target htarget hR hD K M N₀ Dnet
+  have hfull := eventually_fullEntryGaussianFailureBudget_sharedQuantile_logarithmicRank_le
+    (R := R) (D := Dtail) hRpos hDtail
+  have hnet := eventually_postKickMixedAnalyticCurveNetFailureBudget_renewalSchedule_le
+    K M N₀ Dnet hRpos.le
+  have hscore := eventually_initializationActualPointScoreH10FailureLedger_le_paperRate
+    (R := R) (D := Dtail) hR hDtail.le target d delta rho sourceN
+    hd hsourceN hdelta hdeltaOne hrho
+  have hresidualTail : ∀ᶠ n : ℕ in atTop,
+      Real.exp (-((2 * (Dtail + 3) * Real.log (Real.log (n : ℝ)) + 2) / 2) +
+        1 / 3) ≤ logarithmicTailTolerance n Dtail := by
+    have hlog := (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop).eventually
+      (eventually_ge_atTop (1 : ℝ))
+    filter_upwards [hlog, eventually_gt_atTop (1 : ℕ)] with n hlog hn
+    have hlogPos : 0 < Real.log (n : ℝ) := lt_of_lt_of_le zero_lt_one hlog
+    have hloglog : 0 ≤ Real.log (Real.log (n : ℝ)) := Real.log_nonneg hlog
+    unfold logarithmicTailTolerance
+    rw [Real.rpow_def_of_pos hlogPos]
+    apply Real.exp_le_exp.mpr
+    nlinarith [mul_nonneg (show 0 ≤ (3 : ℝ) by norm_num) hloglog]
+  have hlogLittle :
+      (fun n : ℕ ↦ (Real.log (n : ℝ)) ^ (1 : ℝ)) =o[atTop]
+        fun n : ℕ ↦ (n : ℝ) ^ ((1 : ℝ) / 5) :=
+    (isLittleO_log_rpow_rpow_atTop (1 : ℝ)
+      (by norm_num : (0 : ℝ) < 1 / 5)).comp_tendsto tendsto_natCast_atTop_atTop
+  have hlogLittle4 := hlogLittle.const_mul_left (4 : ℝ)
+  have hlogVsPower : ∀ᶠ n : ℕ in atTop,
+      4 * Real.log (n : ℝ) ≤ (n : ℝ) ^ ((1 : ℝ) / 5) := by
+    filter_upwards [hlogLittle4.eventuallyLE, eventually_ge_atTop (3 : ℕ)]
+      with n hsmall hn
+    have hlogNonneg : 0 ≤ Real.log (n : ℝ) :=
+      Real.log_nonneg (by exact_mod_cast (show 1 ≤ n by omega))
+    have hpowNonneg : 0 ≤ (n : ℝ) ^ ((1 : ℝ) / 5) :=
+      Real.rpow_nonneg (Nat.cast_nonneg n) _
+    have habs : |4 * Real.log (n : ℝ)| ≤ |(n : ℝ) ^ ((1 : ℝ) / 5)| := by
+      simpa only [Real.norm_eq_abs, Real.rpow_one,
+        abs_of_nonneg (by positivity : 0 ≤ 4 * Real.log (n : ℝ)),
+        abs_of_nonneg hpowNonneg] using hsmall
+    simpa only [abs_of_nonneg (by positivity : 0 ≤ 4 * Real.log (n : ℝ)),
+      abs_of_nonneg hpowNonneg] using habs
+  have hnetTail : ∀ᶠ n : ℕ in atTop,
+      postKickMixedAnalyticCurveNetFailureBudget n (logarithmicHiddenRank R n)
+          (analyticCurveNetTaylorDegree (K + M + N₀ + Dnet + 2) n)
+          (analyticCurveNetPolynomialGridParameter (K + M + 2) n)
+          (n ^ 25 - 1) (postKickMixedRenewalHoeffdingAccuracy n) ≤
+        logarithmicTailTolerance n Dtail := by
+    have hwidth := eventually_const_div_width_lt_logarithmicTailTolerance 1 Dtail
+    filter_upwards [hnet, hwidth, hlogVsPower, eventually_gt_atTop (1 : ℕ)]
+      with n hnet hwidth hlogVsPower hn
+    have hnPos : 0 < (n : ℝ) := by exact_mod_cast (show 0 < n by omega)
+    have hwidth' : (n : ℝ)⁻¹ < logarithmicTailTolerance n Dtail := by
+      simpa only [one_div] using hwidth
+    have hcompare : Real.exp (-((n : ℝ) ^ ((1 : ℝ) / 5) / 4)) ≤
+        (n : ℝ)⁻¹ := by
+      calc
+        _ ≤ Real.exp (-Real.log (n : ℝ)) := by
+          apply Real.exp_le_exp.mpr
+          nlinarith
+        _ = (n : ℝ)⁻¹ := by rw [Real.exp_neg, Real.exp_log hnPos]
+    exact hnet.trans (hcompare.trans hwidth'.le)
+  have hscale := eventually_const_mul_logarithmicTailTolerance_succ_lt
+    (100 * (Dtail + 27)) (D + 4) (by positivity)
+  have hlog := (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop).eventually
+    (eventually_ge_atTop (1 : ℝ))
+  refine ⟨d, delta, rho, sourceN, hd, hsourceN, hdelta, hdeltaOne, hrho, ?_⟩
+  filter_upwards [hledger, hfull, hnetTail, hscore, hresidualTail, hscale, hlog,
+    eventually_gt_atTop (1 : ℕ)]
+    with n hledger hfull hnet hscore hresidualTail hscale hlog hn
+  dsimp only at hledger hfull hscore ⊢
+  let r := logarithmicHiddenRank R n
+  let δ := logarithmicTailTolerance n Dtail
+  let B := fullEntryGaussianTrainableThreshold n r δ
+  let W := fullEntryGaussianOuterThreshold n r δ
+  let degree := analyticCurveNetTaylorDegree (K + M + N₀ + Dnet + 2) n
+  let mesh := analyticCurveNetPolynomialGridParameter (K + M + 2) n
+  let sourceCount := n ^ 25 - 1
+  let epsilon := postKickMixedRenewalHoeffdingAccuracy n
+  let expansion := (Real.log (n : ℝ)) ^ lambda
+  let step := postKickMixedAnalyticCurveCanonicalStep target n r mesh B B W B expansion
+  let residualCap := B + ‖target.evalL2‖ +
+    Real.sqrt (2 * (Dtail + 3) * Real.log (Real.log (n : ℝ)) + 2)
+  let Kkick : ℝ := Dtail / 3 + 3 / 8
+  let u := logarithmicTailTolerance n Kkick / 40
+  let q := u ^ 2
+  let qtail := logarithmicTailTolerance n (Dtail + 5)
+  let scoreN := Nat.ceil (6 * (Real.log (n : ℝ)) ^ (Dtail / 3 + 3 / 4) / u)
+  let μ : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
+  let full := fullEntryGaussianFailureBudget n r B B W B
+  let residualExp := Real.exp
+    (-((2 * (Dtail + 3) * Real.log (Real.log (n : ℝ)) + 2) / 2) + 1 / 3)
+  let net := postKickMixedAnalyticCurveNetFailureBudget n r degree mesh sourceCount epsilon
+  let score := (100 * (Dtail + 25) * qtail +
+      2 * ((n : ℝ) ^ (Dtail + 5))⁻¹ + qtail) +
+    (ENNReal.ofReal (2 * qtail) +
+      initializationActualPointScoreH10SharedBandFailureCharge
+        (R := R) (D := Dtail) target d delta rho sourceN n +
+      ∑ _j : Fin (scoreN + 1), ENNReal.ofReal (Real.exp (-(r : ℝ) / 32))).toReal
+  let q₀ := logarithmicTailTolerance n Dtail
+  have hq₀ : 0 ≤ q₀ :=
+    (logarithmicTailTolerance_pos (by omega) Dtail).le
+  have hfull' : full ≤ q₀ := by
+    simpa only [full, r, Dtail, δ, B, W, q₀] using hfull
+  have hscore' : score ≤ 100 * (Dtail + 26) * q₀ := by
+    simpa only [score, r, Dtail, Kkick, u, q, qtail, scoreN, q₀] using hscore
+  have hresidual' : residualExp ≤ q₀ := by
+    simpa only [residualExp, Dtail, q₀] using hresidualTail
+  have hnet' : net ≤ q₀ := by
+    simpa only [net, r, degree, mesh, sourceCount, epsilon, q₀] using hnet
+  have hresidualSum : full + residualExp ≤ 2 * q₀ := by
+    calc
+      _ ≤ q₀ + q₀ := add_le_add hfull' hresidual'
+      _ = 2 * q₀ := by ring
+  have hnetSum : full + net + score ≤
+      (100 * (Dtail + 26) + 2) * q₀ := by
+    calc
+      _ ≤ q₀ + q₀ + 100 * (Dtail + 26) * q₀ := by
+        exact add_le_add (add_le_add hfull' hnet') hscore'
+      _ = (100 * (Dtail + 26) + 2) * q₀ := by ring
+  have htotal : (full + residualExp) + (full + net + score) ≤
+      100 * (Dtail + 27) * q₀ := by
+    have hsum : (full + residualExp) + (full + net + score) ≤
+        (100 * (Dtail + 26) + 4) * q₀ := by
+      calc
+        _ ≤ 2 * q₀ + (100 * (Dtail + 26) + 2) * q₀ :=
+          add_le_add hresidualSum hnetSum
+        _ = (100 * (Dtail + 26) + 4) * q₀ := by ring
+    have hcoeff : 100 * (Dtail + 26) + 4 ≤ 100 * (Dtail + 27) := by
+      nlinarith
+    exact hsum.trans (mul_le_mul_of_nonneg_right hcoeff hq₀)
+  have hscale' : 100 * (Dtail + 27) * q₀ <
+      logarithmicTailTolerance n (D + 4) := by
+    have harg : D + 4 + 1 = Dtail := by dsimp [Dtail]; ring
+    simpa only [harg, Dtail, q₀] using hscale
+  have htolMono : logarithmicTailTolerance n (D + 4) ≤
+      logarithmicTailTolerance n D := by
+    change (Real.log (n : ℝ)) ^ (-(D + 4)) ≤
+      (Real.log (n : ℝ)) ^ (-D)
+    exact Real.rpow_le_rpow_of_exponent_le hlog (by linarith)
+  have hbudget : (full + residualExp) + (full + net + score) ≤
+      logarithmicTailTolerance n D := by
+    exact (lt_of_lt_of_le (lt_of_le_of_lt htotal hscale') htolMono).le
+  calc
+    _ ≤ (full + residualExp) + (full + net + score) := hledger
+    _ ≤ logarithmicTailTolerance n D := hbudget
+
+#print axioms
+  exists_eventually_measureReal_paperScheduledEntryIntersection_compl_le_paperRate
+
+/-- The residual-cap, mixed-net/score, and old-curve envelope events fit one
+paper-rate ledger. One extra inverse-logarithmic power pays for the envelope
+failure without treating the three events as independent. -/
+theorem
+    exists_eventually_measureReal_paperScheduledEntryIntersection_envelope_compl_le_paperRate
+    (target : RealTrigPolynomial) (htarget : populationNormSq target.eval = 1)
+    {R D lambda : ℝ} (hR : 2 ≤ R) (hD : 0 ≤ D)
+    (K M N₀ Dnet : ℕ) :
+    ∃ d delta rho : ℝ, ∃ sourceN : ℕ,
+      0 < d ∧ 0 < sourceN ∧ 0 < delta ∧ delta < 1 ∧ 0 < rho ∧
+      ∀ᶠ n : ℕ in atTop,
+        let r := logarithmicHiddenRank R n
+        let Dtail := (D + 1) + 5
+        let δ := logarithmicTailTolerance n Dtail
+        let B := fullEntryGaussianTrainableThreshold n r δ
+        let W := fullEntryGaussianOuterThreshold n r δ
+        let degree := analyticCurveNetTaylorDegree (K + M + N₀ + Dnet + 2) n
+        let mesh := analyticCurveNetPolynomialGridParameter (K + M + 2) n
+        let sourceCount := n ^ 25 - 1
+        let epsilon := postKickMixedRenewalHoeffdingAccuracy n
+        let expansion := (Real.log (n : ℝ)) ^ lambda
+        let step := postKickMixedAnalyticCurveCanonicalStep
+          target n r mesh B B W B expansion
+        let residualCap := B + ‖target.evalL2‖ +
+          Real.sqrt (2 * (Dtail + 3) * Real.log (Real.log (n : ℝ)) + 2)
+        let Kkick := Dtail / 3 + 3 / 8
+        let u := logarithmicTailTolerance n Kkick / 40
+        let q := u ^ 2
+        let envelopeN := n ^ 2
+        let envelopeFailure := initializationInitialCurveEnvelopeFailureAllocation n Dtail
+        let nodeBound := initializationUnitIntervalMeshEnergyNodeThreshold envelopeN r
+          initializationInitialCurveEnvelopeMeshOrders.card 11 envelopeFailure
+        let energyBound := initializationUnitIntervalMeshEnergyRowThreshold n r
+          envelopeFailure
+        let anchorBound := initializationHiddenZeroTaylorThreshold r envelopeFailure
+        let envelope := initializationInitialCurveEnvelopeGoodEvent n r envelopeN
+          nodeBound energyBound anchorBound
+        let μ : Measure (InitializationCoordinate n r → ℝ) :=
+          initializationProbabilitySpace n r
+        μ.real
+            ((initializationExactResidualL2CapEvent n r target residualCap ∩
+              initializationPostKickMixedNetScoreGoodEvent target n r
+                degree mesh sourceCount B B W B step epsilon expansion q) ∩ envelope)ᶜ ≤
+          logarithmicTailTolerance n D := by
+  have hRpos : 0 < R := by linarith
+  have hDshift : 0 < D + 1 := by linarith
+  have hDtail : 0 < (D + 1) + 5 := by linarith
+  obtain ⟨d, delta, rho, sourceN, hd, hsourceN, hdelta, hdeltaOne, hrho,
+      hentry⟩ :=
+    exists_eventually_measureReal_paperScheduledEntryIntersection_compl_le_paperRate
+      target htarget (R := R) (D := D + 1) (lambda := lambda) hR hDshift.le
+      K M N₀ Dnet
+  have henvelope := eventually_initializationInitialCurveEnvelopeRenewalSchedule
+    (R := R) (D := (D + 1) + 5) hRpos hDtail
+  have hmono : ∀ᶠ n : ℕ in atTop,
+      logarithmicTailTolerance n ((D + 1) + 5) ≤ logarithmicTailTolerance n (D + 1) := by
+    have hlog := (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop).eventually
+      (eventually_ge_atTop (1 : ℝ))
+    filter_upwards [hlog] with n hlog
+    change (Real.log (n : ℝ)) ^ (-((D + 1) + 5)) ≤
+      (Real.log (n : ℝ)) ^ (-(D + 1))
+    exact Real.rpow_le_rpow_of_exponent_le hlog (by linarith)
+  have hbudget := eventually_const_mul_logarithmicTailTolerance_succ_lt
+    (2 : ℝ) D (by norm_num)
+  refine ⟨d, delta, rho, sourceN, hd, hsourceN, hdelta, hdeltaOne, hrho, ?_⟩
+  filter_upwards [hentry, henvelope, hmono, hbudget, eventually_gt_atTop (1 : ℕ)]
+    with n hentry henvelope hmono hbudget hn
+  dsimp only at hentry ⊢
+  let r := logarithmicHiddenRank R n
+  let Dtail := (D + 1) + 5
+  let δ := logarithmicTailTolerance n Dtail
+  let B := fullEntryGaussianTrainableThreshold n r δ
+  let W := fullEntryGaussianOuterThreshold n r δ
+  let degree := analyticCurveNetTaylorDegree (K + M + N₀ + Dnet + 2) n
+  let mesh := analyticCurveNetPolynomialGridParameter (K + M + 2) n
+  let sourceCount := n ^ 25 - 1
+  let epsilon := postKickMixedRenewalHoeffdingAccuracy n
+  let expansion := (Real.log (n : ℝ)) ^ lambda
+  let step := postKickMixedAnalyticCurveCanonicalStep target n r mesh B B W B expansion
+  let residualCap := B + ‖target.evalL2‖ +
+    Real.sqrt (2 * (Dtail + 3) * Real.log (Real.log (n : ℝ)) + 2)
+  let Kkick : ℝ := Dtail / 3 + 3 / 8
+  let u := logarithmicTailTolerance n Kkick / 40
+  let q := u ^ 2
+  let envelopeN := n ^ 2
+  let envelopeFailure := initializationInitialCurveEnvelopeFailureAllocation n Dtail
+  let nodeBound := initializationUnitIntervalMeshEnergyNodeThreshold envelopeN r
+    initializationInitialCurveEnvelopeMeshOrders.card 11 envelopeFailure
+  let energyBound := initializationUnitIntervalMeshEnergyRowThreshold n r envelopeFailure
+  let anchorBound := initializationHiddenZeroTaylorThreshold r envelopeFailure
+  let envelope := initializationInitialCurveEnvelopeGoodEvent n r envelopeN
+    nodeBound energyBound anchorBound
+  let μ : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
+  have hentry' :
+      μ.real
+        (initializationExactResidualL2CapEvent n r target residualCap ∩
+          initializationPostKickMixedNetScoreGoodEvent target n r
+            degree mesh sourceCount B B W B step epsilon expansion q)ᶜ ≤
+        logarithmicTailTolerance n (D + 1) := by
+    simpa only [r, Dtail, δ, B, W, degree, mesh, sourceCount, epsilon,
+      expansion, step, residualCap, Kkick, u, q, μ] using hentry
+  have henvelope' : μ.real envelopeᶜ ≤ logarithmicTailTolerance n Dtail := by
+    have hfields :
+        1 - logarithmicTailTolerance n Dtail ≤ μ.real envelope ∧
+        μ.real envelopeᶜ ≤ logarithmicTailTolerance n Dtail ∧
+        anchorBound + nodeBound +
+          (Real.sqrt energyBound * Real.sqrt ((n : ℝ) * (4 : ℝ) ^ 11)) *
+            (1 / envelopeN) ≤ (Real.log (n : ℝ)) ^ (Dtail / 3 + 3 / 4) ∧
+        2 ≤ (Real.log (n : ℝ)) ^ (Dtail / 3 + 3 / 4) := by
+      simpa only [r, Dtail, envelopeN, envelopeFailure, nodeBound, energyBound,
+        anchorBound, μ, envelope, Nat.cast_pow] using henvelope
+    exact hfields.2.1
+  have hintersection :
+      μ.real
+        ((initializationExactResidualL2CapEvent n r target residualCap ∩
+          initializationPostKickMixedNetScoreGoodEvent target n r
+            degree mesh sourceCount B B W B step epsilon expansion q) ∩ envelope)ᶜ ≤
+        logarithmicTailTolerance n (D + 1) + logarithmicTailTolerance n Dtail := by
+    rw [compl_inter]
+    exact (measureReal_union_le _ _).trans (add_le_add hentry' henvelope')
+  have hfinal :
+      logarithmicTailTolerance n (D + 1) + logarithmicTailTolerance n Dtail ≤
+        logarithmicTailTolerance n D := by
+    have hsum :
+        logarithmicTailTolerance n (D + 1) + logarithmicTailTolerance n Dtail ≤
+          2 * logarithmicTailTolerance n (D + 1) := by nlinarith [hmono]
+    exact hsum.trans hbudget.le
+  calc
+    _ ≤ logarithmicTailTolerance n (D + 1) + logarithmicTailTolerance n Dtail :=
+      hintersection
+    _ ≤ logarithmicTailTolerance n D := hfinal
+
+#print axioms
+  exists_eventually_measureReal_paperScheduledEntryIntersection_envelope_compl_le_paperRate
+
+set_option maxHeartbeats 800000 in
+/-- The calibrated residual/net/envelope event also pays the first-update
+correction sum and gives uniform old/new point separation. The degree and
+grid are specialized to `41 + Dnet` and `n^25 - 1`, matching the existing
+deterministic pass-off schedule. -/
+theorem eventually_paperScheduledFirstUpdateCorrection_on_entryEvent
+    (target : RealTrigPolynomial) (htarget : populationNormSq target.eval = 1)
+    {R D : ℝ} (hR : 2 ≤ R) (hD : 0 ≤ D) (Dnet : ℕ) :
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let Dtail := (D + 1) + 5
+      let δ := logarithmicTailTolerance n Dtail
+      let B := fullEntryGaussianTrainableThreshold n r δ
+      let W := fullEntryGaussianOuterThreshold n r δ
+      let degree := analyticCurveNetTaylorDegree (38 + 0 + 1 + Dnet + 2) n
+      let mesh := analyticCurveNetPolynomialGridParameter (38 + 0 + 2) n
+      let sourceCount := n ^ 25 - 1
+      let epsilon := postKickMixedRenewalHoeffdingAccuracy n
+      let Ksh := Dtail / 3 + 3 / 4
+      let lambda := 2 * Ksh + 2
+      let expansion := (Real.log (n : ℝ)) ^ lambda
+      let step := postKickMixedAnalyticCurveCanonicalStep
+        target n r mesh B B W B expansion
+      let residualCap := B + ‖target.evalL2‖ +
+        Real.sqrt (2 * (Dtail + 3) * Real.log (Real.log (n : ℝ)) + 2)
+      let Kkick := Dtail / 3 + 3 / 8
+      let u := logarithmicTailTolerance n Kkick / 40
+      let q := u ^ 2
+      let envelopeN := n ^ 2
+      let envelopeFailure := initializationInitialCurveEnvelopeFailureAllocation n Dtail
+      let nodeBound := initializationUnitIntervalMeshEnergyNodeThreshold envelopeN r
+        initializationInitialCurveEnvelopeMeshOrders.card 11 envelopeFailure
+      let energyBound := initializationUnitIntervalMeshEnergyRowThreshold n r
+        envelopeFailure
+      let anchorBound := initializationHiddenZeroTaylorThreshold r envelopeFailure
+      let envelope := initializationInitialCurveEnvelopeGoodEvent n r envelopeN
+        nodeBound energyBound anchorBound
+      let μ : Measure (InitializationCoordinate n r → ℝ) :=
+        initializationProbabilitySpace n r
+      let entryEvent :=
+        (initializationExactResidualL2CapEvent n r target residualCap ∩
+          initializationPostKickMixedNetScoreGoodEvent target n r degree mesh
+            sourceCount B B W B step epsilon expansion q) ∩ envelope
+      μ.real entryEventᶜ ≤ logarithmicTailTolerance n D ∧
+        (∀ z ∈ entryEvent,
+          ‖initializationPostFirstKickOutputBiasCorrection target
+              (etaKick n r expansion) z‖ +
+            ‖initializationPostFirstKickOutputAmplitudeCorrection target
+              (etaKick n r expansion) z‖ ≤
+            Real.sqrt (logarithmicTailTolerance n D) / 96) ∧
+        (∀ z ∈ entryEvent, ∀ x ∈ Set.Icc (-1 : ℝ) 1, ∀ y ∈ Set.Icc (-1 : ℝ) 1,
+          (Real.log (n : ℝ)) ^ lambda /
+              (2 * ((Real.log (n : ℝ)) ^ Ksh) ^ 2) ≤
+            ‖hiddenCurvePointEuclideanVector (decodeInitialization z).1
+                (simultaneousStep (decodeInitialization z).2
+                  (populationGradient (decodeInitialization z).1
+                    (decodeInitialization z).2 target.eval)
+                  (etaKick n r expansion)) x -
+              hiddenCurvePointEuclideanVector (decodeInitialization z).1
+                (decodeInitialization z).2 y‖ / Real.sqrt (r : ℝ)) := by
+  let Dtail : ℝ := (D + 1) + 5
+  let Ksh : ℝ := Dtail / 3 + 3 / 4
+  let Kkick : ℝ := Dtail / 3 + 3 / 8
+  let lambda : ℝ := 2 * Ksh + 2
+  have hRpos : 0 < R := by linarith
+  have hDtail : 0 < Dtail := by dsimp [Dtail]; linarith
+  have hlambda : 0 ≤ lambda := by dsimp [lambda, Ksh, Dtail]; positivity
+  have hgap : 1 / 2 < lambda - 2 * (Dtail / 3 + 3 / 4) := by
+    dsimp [lambda, Ksh]
+    norm_num
+  have htargetL2 : ‖target.evalL2‖ ≤ 1 := by
+    rw [RealTrigPolynomial.norm_evalL2_eq_one_of_populationNormSq_eq_one target htarget]
+  obtain ⟨_, _, _, _, _, _, _, _, _, hprob⟩ :=
+    exists_eventually_measureReal_paperScheduledEntryIntersection_envelope_compl_le_paperRate
+      target htarget (R := R) (D := D) (lambda := lambda) hR hD 38 0 1 Dnet
+  have henvelope := eventually_initializationInitialCurveEnvelopeRenewalSchedule
+    (R := R) (D := Dtail) hRpos hDtail
+  have hcorrection :=
+    eventually_outputCorrection_sum_le_sqrtTailTolerance_of_commonEvents_and_envelope
+      target 38 0 1 Dnet htargetL2 (R := R) (D := Dtail) (lambda := lambda)
+        hRpos hDtail hlambda hgap
+  let expansionSequence : ℕ → ℝ := fun n ↦ (Real.log (n : ℝ)) ^ lambda
+  have hexpansion := eventually_abs_log_rpow_le_width lambda
+  have hpassoff := eventually_postKickMixedAnalyticCurvePassoff_le_renewalAccuracy
+    target Dnet (R := R) (Dtail := Dtail) hDtail.le expansionSequence hexpansion
+  have hlog : Tendsto (fun n : ℕ ↦ Real.log (n : ℝ)) atTop atTop :=
+    Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
+  have hkickPower : Tendsto (fun n : ℕ ↦
+      (Real.log (n : ℝ)) ^ (3 / 8 : ℝ)) atTop atTop :=
+    (tendsto_rpow_atTop (by norm_num : (0 : ℝ) < 3 / 8)).comp hlog
+  filter_upwards [hprob, henvelope, hcorrection, hpassoff,
+    hkickPower.eventually (eventually_ge_atTop (40 : ℝ)),
+    hlog.eventually (eventually_ge_atTop (3 : ℝ)),
+    eventually_ge_atTop (2 : ℕ)] with n hprobN henvelopeN hcorrectionN
+      hpassoffN hkickPowerN hlogN hn
+  dsimp only at hprobN henvelopeN hcorrectionN hpassoffN ⊢
+  let r := logarithmicHiddenRank R n
+  let ell := Real.log (n : ℝ)
+  let Dtail := (D + 1) + 5
+  let δ := logarithmicTailTolerance n Dtail
+  let B := fullEntryGaussianTrainableThreshold n r δ
+  let W := fullEntryGaussianOuterThreshold n r δ
+  let degree := analyticCurveNetTaylorDegree (38 + 0 + 1 + Dnet + 2) n
+  let mesh := analyticCurveNetPolynomialGridParameter (38 + 0 + 2) n
+  let sourceCount := n ^ 25 - 1
+  let epsilon := postKickMixedRenewalHoeffdingAccuracy n
+  let Ksh := Dtail / 3 + 3 / 4
+  let Kkick := Dtail / 3 + 3 / 8
+  let lambda := 2 * Ksh + 2
+  let expansion := ell ^ lambda
+  let step := postKickMixedAnalyticCurveCanonicalStep target n r mesh B B W B expansion
+  let residualCap := B + ‖target.evalL2‖ +
+    Real.sqrt (2 * (Dtail + 3) * Real.log ell + 2)
+  let u := logarithmicTailTolerance n Kkick / 40
+  let q := u ^ 2
+  let envelopeN := n ^ 2
+  let envelopeFailure := initializationInitialCurveEnvelopeFailureAllocation n Dtail
+  let nodeBound := initializationUnitIntervalMeshEnergyNodeThreshold envelopeN r
+    initializationInitialCurveEnvelopeMeshOrders.card 11 envelopeFailure
+  let energyBound := initializationUnitIntervalMeshEnergyRowThreshold n r envelopeFailure
+  let anchorBound := initializationHiddenZeroTaylorThreshold r envelopeFailure
+  let envelope := initializationInitialCurveEnvelopeGoodEvent n r envelopeN
+    nodeBound energyBound anchorBound
+  let μ : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
+  let entryEvent :=
+    (initializationExactResidualL2CapEvent n r target residualCap ∩
+      initializationPostKickMixedNetScoreGoodEvent target n r degree mesh
+        sourceCount B B W B step epsilon expansion q) ∩ envelope
+  have hprob' : μ.real entryEventᶜ ≤ logarithmicTailTolerance n D := by
+    simpa only [r, Dtail, δ, B, W, degree, mesh, sourceCount, epsilon, expansion, ell,
+      step, residualCap, Kkick, u, q, envelopeN, envelopeFailure, nodeBound,
+      energyBound, anchorBound, envelope, μ, entryEvent] using hprobN
+  have henvelope' :
+      2 ≤ ell ^ Ksh ∧
+        anchorBound + nodeBound +
+          (Real.sqrt energyBound * Real.sqrt ((n : ℝ) * (4 : ℝ) ^ 11)) *
+            (1 / (envelopeN : ℝ)) ≤ ell ^ Ksh := by
+    have hfields :
+        1 - logarithmicTailTolerance n Dtail ≤ μ.real envelope ∧
+          μ.real envelopeᶜ ≤ logarithmicTailTolerance n Dtail ∧
+          anchorBound + nodeBound +
+            (Real.sqrt energyBound * Real.sqrt ((n : ℝ) * (4 : ℝ) ^ 11)) *
+              (1 / (envelopeN : ℝ)) ≤ ell ^ Ksh ∧
+          2 ≤ ell ^ Ksh := by
+      simpa only [r, Dtail, envelopeN, envelopeFailure, nodeBound, energyBound,
+        anchorBound, ell, Ksh, μ, envelope, Nat.cast_pow] using henvelopeN
+    exact ⟨hfields.2.2.2, hfields.2.2.1⟩
+  rcases henvelope' with ⟨hKsh, hEnvelopeScale⟩
+  have hlogpos : 0 < ell := by linarith
+  have hB : 0 ≤ B := by dsimp only [B, fullEntryGaussianTrainableThreshold]; positivity
+  have hW : 0 ≤ W := by dsimp only [W, fullEntryGaussianOuterThreshold]; positivity
+  have hNenv : 0 < envelopeN := by dsimp [envelopeN]; positivity
+  have hnode : 0 ≤ nodeBound := by
+    dsimp only [nodeBound, initializationUnitIntervalMeshEnergyNodeThreshold]
+    positivity
+  have henergy : 0 ≤ energyBound := by
+    have hrNat : 0 < r := by
+      dsimp only [r, logarithmicHiddenRank]
+      exact Nat.ceil_pos.2 (Real.rpow_pos_of_pos hlogpos R)
+    have hrankOne : 1 ≤ (r : ℝ) := by exact_mod_cast hrNat
+    have hnReal : 1 ≤ (n : ℝ) := by exact_mod_cast (show 1 ≤ n by omega)
+    have hdeltaPos : 0 < envelopeFailure := by
+      dsimp only [envelopeFailure, initializationInitialCurveEnvelopeFailureAllocation]
+      positivity
+    have hdeltaLe : envelopeFailure ≤ 1 / 2 := by
+      have hpow : (n : ℝ) ^ (-(Dtail + 8)) ≤ 1 :=
+        Real.rpow_le_one_of_one_le_of_nonpos hnReal (by linarith)
+      dsimp only [envelopeFailure, initializationInitialCurveEnvelopeFailureAllocation]
+      nlinarith
+    have hrowArgOne :
+        1 ≤ 4 * (r : ℝ) * (n : ℝ) / envelopeFailure := by
+      have hprod : 1 ≤ (r : ℝ) * (n : ℝ) :=
+        one_le_mul_of_one_le_of_one_le hrankOne hnReal
+      apply (le_div_iff₀ hdeltaPos).2
+      nlinarith [hdeltaLe, hprod]
+    change 0 ≤ (2 / 3 : ℝ) *
+      Real.log (4 * (r : ℝ) * (n : ℝ) / envelopeFailure)
+    exact mul_nonneg (by norm_num) (Real.log_nonneg hrowArgOne)
+  have hanchor : 0 ≤ anchorBound := by
+    dsimp only [anchorBound, initializationHiddenZeroTaylorThreshold]
+    positivity
+  have hepsilonScale : epsilon ≤ (n : ℝ) ^ (-(2 : ℝ) / 5) := by
+    rfl
+  have hgrid :
+      ((r : ℝ) * W + postKickMixedAnalyticCurveCommonEnvelope
+          target n r degree mesh B B W B step expansion / 3) *
+        (2 * postKickMixedAnalyticCurveCommonApproximationError
+            target n r degree B B W B step expansion +
+          postKickMixedAnalyticCurveCommonLipschitz
+            target n r degree mesh B B W B step expansion *
+              (4 / ((n ^ 25 - 1 : ℕ) : ℝ))) ≤
+        (n : ℝ) ^ (-(2 : ℝ) / 5) := by
+    have hdegree : 38 + 0 + 1 + Dnet + 2 = 41 + Dnet := by omega
+    have hmesh : 38 + 0 + 2 = 40 := by omega
+    simpa only [r, δ, B, W, degree, mesh, step, expansion, expansionSequence,
+      hdegree, hmesh, postKickMixedRenewalHoeffdingAccuracy] using hpassoffN
+  have hpow8 : 8 ≤ ell ^ (2 : ℝ) := by
+    rw [Real.rpow_two]
+    nlinarith [sq_nonneg (ell - 3), hlogN]
+  have hKshSq : (ell ^ Ksh) ^ 2 = ell ^ (2 * Ksh) := by
+    rw [← Real.rpow_natCast, ← Real.rpow_mul hlogpos.le]
+    congr 1
+    ring
+  have hlambdaSplit : ell ^ lambda = ell ^ (2 * Ksh) * ell ^ (2 : ℝ) := by
+    rw [show lambda = 2 * Ksh + 2 by dsimp [lambda], Real.rpow_add hlogpos]
+  have hLambda : 8 * (ell ^ Ksh) ^ 2 ≤ ell ^ lambda := by
+    rw [hKshSq, hlambdaSplit]
+    calc
+      8 * ell ^ (2 * Ksh) = ell ^ (2 * Ksh) * 8 := by ring
+      _ ≤ ell ^ (2 * Ksh) * ell ^ (2 : ℝ) :=
+        mul_le_mul_of_nonneg_left hpow8 (Real.rpow_nonneg hlogpos.le _)
+  have hKgap : Ksh - Kkick = 3 / 8 := by dsimp [Ksh, Kkick]; ring
+  have hpowGap : 40 ≤ ell ^ (Ksh - Kkick) := by rw [hKgap]; exact hkickPowerN
+  have hu : u = ell ^ (-Kkick) / 40 := by
+    dsimp only [u, logarithmicTailTolerance]
+  have hnegativePower : ell ^ (-Ksh) ≤ ell ^ (-Kkick) / 40 := by
+    have hnum : 0 ≤ ell ^ (-Kkick) := Real.rpow_nonneg hlogpos.le _
+    have hden : 0 < ell ^ (Ksh - Kkick) := Real.rpow_pos_of_pos hlogpos _
+    have hdiv : ell ^ (-Kkick) / ell ^ (Ksh - Kkick) ≤
+        ell ^ (-Kkick) / 40 := by
+      rw [div_le_div_iff₀ hden (by norm_num : (0 : ℝ) < 40)]
+      exact mul_le_mul_of_nonneg_left hpowGap hnum
+    rw [show -Ksh = -Kkick - (Ksh - Kkick) by ring, Real.rpow_sub hlogpos]
+    exact hdiv
+  have hcore : ell ^ lambda / ell ^ Ksh ≤ ell ^ lambda * u := by
+    calc
+      ell ^ lambda / ell ^ Ksh = ell ^ lambda * ell ^ (-Ksh) := by
+        rw [Real.rpow_neg hlogpos.le]
+        ring
+      _ ≤ ell ^ lambda * (ell ^ (-Kkick) / 40) :=
+        mul_le_mul_of_nonneg_left hnegativePower (Real.rpow_nonneg hlogpos.le _)
+      _ = ell ^ lambda * u := by rw [hu]
+  have hr : 0 < r := by
+    dsimp only [r, logarithmicHiddenRank]
+    exact Nat.ceil_pos.2 (Real.rpow_pos_of_pos hlogpos R)
+  have hroot :
+      Real.sqrt ((r : ℝ) * (ell ^ lambda) ^ 2 * q) =
+        Real.sqrt (r : ℝ) * ell ^ lambda * u := by
+    have hsq :
+        (Real.sqrt (r : ℝ) * ell ^ lambda * u) ^ 2 =
+          (r : ℝ) * (ell ^ lambda) ^ 2 * q := by
+      dsimp only [q]
+      calc
+        (Real.sqrt (r : ℝ) * ell ^ lambda * u) ^ 2 =
+            (Real.sqrt (r : ℝ)) ^ 2 * (ell ^ lambda) ^ 2 * u ^ 2 := by ring
+        _ = (r : ℝ) * (ell ^ lambda) ^ 2 * u ^ 2 := by
+          rw [Real.sq_sqrt (Nat.cast_nonneg r)]
+    have huNonneg : 0 ≤ u := by
+      dsimp only [u, logarithmicTailTolerance]
+      exact div_nonneg (Real.rpow_nonneg hlogpos.le _) (by norm_num)
+    have hrootNonneg : 0 ≤ Real.sqrt (r : ℝ) * ell ^ lambda * u := by positivity
+    rw [← hsq, Real.sqrt_sq_eq_abs, abs_of_nonneg hrootNonneg]
+  have hkick :
+      ell ^ lambda / ell ^ Ksh ≤
+        Real.sqrt ((r : ℝ) * (ell ^ lambda) ^ 2 * q) / Real.sqrt (r : ℝ) := by
+    rw [hroot]
+    have hsqrtR : 0 < Real.sqrt (r : ℝ) := Real.sqrt_pos.2 (by exact_mod_cast hr)
+    calc
+      ell ^ lambda / ell ^ Ksh ≤ ell ^ lambda * u := hcore
+      _ = (Real.sqrt (r : ℝ) * ell ^ lambda * u) / Real.sqrt (r : ℝ) := by
+        field_simp [ne_of_gt hsqrtR]
+  have htol : logarithmicTailTolerance n Dtail ≤ logarithmicTailTolerance n D := by
+    change ell ^ (-Dtail) ≤ ell ^ (-D)
+    apply Real.rpow_le_rpow_of_exponent_le (by linarith [hlogN])
+    dsimp [Dtail]
+    linarith
+  have hsqrtTol := Real.sqrt_le_sqrt htol
+  have hcorrPointwise :
+      ∀ z ∈ entryEvent,
+        ‖initializationPostFirstKickOutputBiasCorrection target
+            (etaKick n r expansion) z‖ +
+          ‖initializationPostFirstKickOutputAmplitudeCorrection target
+            (etaKick n r expansion) z‖ ≤
+          Real.sqrt (logarithmicTailTolerance n D) / 96 := by
+    intro z hz
+    rcases hz with ⟨⟨hzResidual, hzScore⟩, hzEnvelope⟩
+    have hepsilon : 0 ≤ epsilon := by dsimp only [epsilon, postKickMixedRenewalHoeffdingAccuracy]; positivity
+    have hcorrectionPoint := hcorrectionN B B W B epsilon q envelopeN
+      nodeBound energyBound anchorBound z hn hB hB hW hB hepsilon hepsilonScale
+      (sq_nonneg u) hgrid hKsh hLambda hkick hzResidual hzScore hNenv
+      henergy hanchor hnode hzEnvelope hEnvelopeScale
+    calc
+      _ ≤ Real.sqrt (logarithmicTailTolerance n Dtail) / 96 := hcorrectionPoint
+      _ ≤ Real.sqrt (logarithmicTailTolerance n D) / 96 := by
+        exact div_le_div_of_nonneg_right hsqrtTol (by norm_num)
+  have hseparationPointwise :
+      ∀ z ∈ entryEvent, ∀ x ∈ Set.Icc (-1 : ℝ) 1, ∀ y ∈ Set.Icc (-1 : ℝ) 1,
+        ell ^ lambda / (2 * (ell ^ Ksh) ^ 2) ≤
+          ‖hiddenCurvePointEuclideanVector (decodeInitialization z).1
+              (simultaneousStep (decodeInitialization z).2
+                (populationGradient (decodeInitialization z).1
+                  (decodeInitialization z).2 target.eval)
+                (etaKick n r expansion)) x -
+            hiddenCurvePointEuclideanVector (decodeInitialization z).1
+              (decodeInitialization z).2 y‖ / Real.sqrt (r : ℝ) := by
+    intro z hz x hx y hy
+    rcases hz with ⟨⟨hzResidual, hzScore⟩, hzEnvelope⟩
+    rcases hzScore with ⟨_, hpointScore⟩
+    change (∀ x ∈ Set.Icc (-1 : ℝ) 1,
+      initialHiddenKickPointScoreEnergyAtLeast
+        (nonAmplitudeEnvironmentTuple n r z) target.eval
+        (initializationOutputAmplitudeVector n r z) (decodeInitialization z).1 x q) at hpointScore
+    have hn : n ≠ 0 := by omega
+    have hrne : r ≠ 0 := by omega
+    have hgeometry :=
+      initializationInitialCurveEnvelopeGoodEvent_uniformPointScoreEnergy_lower_oldNewSeparation_shellScale
+        (n := n) (r := r) (N := envelopeN) (nodeBound := nodeBound)
+        (energyBound := energyBound) (anchorBound := anchorBound)
+        (z := z) (hN := hNenv) (hr := hrne) (hτ := henergy)
+        (hanchor := hanchor) (hnode := hnode) (hz := hzEnvelope)
+        (target := target.eval) target.continuous_eval hn expansion q
+        (ell ^ lambda) (ell ^ Ksh) (sq_nonneg u) hpointScore hKsh hLambda hkick
+        hEnvelopeScale
+    exact hgeometry x hx y hy
+  exact ⟨hprob', hcorrPointwise, hseparationPointwise⟩
+
+set_option maxHeartbeats 800000 in
+/-- The scheduled first-update event gives the paper's sharp loss cap once the
+initialized post-kick field is at most `3/4`. The exact field-tail probability
+is deliberately retained as the sole extra charge in this composition. -/
+theorem eventually_paperScheduledFirstUpdateLoss_le_two_of_fieldTail
+    (target : RealTrigPolynomial) (htarget : populationNormSq target.eval = 1)
+    {R D : ℝ} (hR : 2 ≤ R) (hD : 0 ≤ D) (Dnet : ℕ)
+    (fieldFailure : ℕ → ℝ)
+    (hfieldTail : ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let Dtail := (D + 1) + 5
+      let Ksh := Dtail / 3 + 3 / 4
+      let lambda := 2 * Ksh + 2
+      let expansion := (Real.log (n : ℝ)) ^ lambda
+      let μ : Measure (InitializationCoordinate n r → ℝ) :=
+        initializationProbabilitySpace n r
+      μ.real
+        (initializationPostFirstKickOutputInitialAmplitudeFieldTailEvent target n r
+          (etaKick n r expansion) (3 / 4)) ≤ fieldFailure n) :
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let Dtail := (D + 1) + 5
+      let δ := logarithmicTailTolerance n Dtail
+      let B := fullEntryGaussianTrainableThreshold n r δ
+      let W := fullEntryGaussianOuterThreshold n r δ
+      let degree := analyticCurveNetTaylorDegree (38 + 0 + 1 + Dnet + 2) n
+      let mesh := analyticCurveNetPolynomialGridParameter (38 + 0 + 2) n
+      let sourceCount := n ^ 25 - 1
+      let epsilon := postKickMixedRenewalHoeffdingAccuracy n
+      let Ksh := Dtail / 3 + 3 / 4
+      let lambda := 2 * Ksh + 2
+      let expansion := (Real.log (n : ℝ)) ^ lambda
+      let step := postKickMixedAnalyticCurveCanonicalStep
+        target n r mesh B B W B expansion
+      let residualCap := B + ‖target.evalL2‖ +
+        Real.sqrt (2 * (Dtail + 3) * Real.log (Real.log (n : ℝ)) + 2)
+      let Kkick := Dtail / 3 + 3 / 8
+      let u := logarithmicTailTolerance n Kkick / 40
+      let q := u ^ 2
+      let envelopeN := n ^ 2
+      let envelopeFailure := initializationInitialCurveEnvelopeFailureAllocation n Dtail
+      let nodeBound := initializationUnitIntervalMeshEnergyNodeThreshold envelopeN r
+        initializationInitialCurveEnvelopeMeshOrders.card 11 envelopeFailure
+      let energyBound := initializationUnitIntervalMeshEnergyRowThreshold n r envelopeFailure
+      let anchorBound := initializationHiddenZeroTaylorThreshold r envelopeFailure
+      let envelope := initializationInitialCurveEnvelopeGoodEvent n r envelopeN
+        nodeBound energyBound anchorBound
+      let entryEvent :=
+        (initializationExactResidualL2CapEvent n r target residualCap ∩
+          initializationPostKickMixedNetScoreGoodEvent target n r degree mesh
+            sourceCount B B W B step epsilon expansion q) ∩ envelope
+      let fieldGood :=
+        (initializationPostFirstKickOutputInitialAmplitudeFieldTailEvent target n r
+          (etaKick n r expansion) (3 / 4))ᶜ
+      let μ : Measure (InitializationCoordinate n r → ℝ) :=
+        initializationProbabilitySpace n r
+      μ.real (entryEvent ∩ fieldGood)ᶜ ≤
+          logarithmicTailTolerance n D + fieldFailure n ∧
+        ∀ etaInfinity z, z ∈ entryEvent ∩ fieldGood →
+          initializedMMNNPostEntryLoss target (etaKick n r expansion)
+            etaInfinity z 0 ≤ 2 := by
+  have hDtail : 0 ≤ (D + 1) + 5 := by linarith
+  have hentry := eventually_paperScheduledFirstUpdateCorrection_on_entryEvent
+    target htarget (R := R) (D := D) hR hD Dnet
+  have hB := eventually_fullEntryGaussianTrainableThreshold_logarithmicRank_le_one_eighth
+    (R := R) (D := (D + 1) + 5) hDtail
+  have hlog := (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop).eventually
+    (eventually_ge_atTop (3 : ℝ))
+  filter_upwards [hentry, hfieldTail, hB, hlog, eventually_ge_atTop (2 : ℕ)]
+    with n hentryN hfieldN hBN hlogN hn2
+  dsimp only at hentryN hfieldN hBN ⊢
+  let r := logarithmicHiddenRank R n
+  let ell := Real.log (n : ℝ)
+  let Dtail := (D + 1) + 5
+  let δ := logarithmicTailTolerance n Dtail
+  let B := fullEntryGaussianTrainableThreshold n r δ
+  let W := fullEntryGaussianOuterThreshold n r δ
+  let degree := analyticCurveNetTaylorDegree (38 + 0 + 1 + Dnet + 2) n
+  let mesh := analyticCurveNetPolynomialGridParameter (38 + 0 + 2) n
+  let sourceCount := n ^ 25 - 1
+  let epsilon := postKickMixedRenewalHoeffdingAccuracy n
+  let Ksh := Dtail / 3 + 3 / 4
+  let lambda := 2 * Ksh + 2
+  let expansion := ell ^ lambda
+  let step := postKickMixedAnalyticCurveCanonicalStep target n r mesh B B W B expansion
+  let residualCap := B + ‖target.evalL2‖ +
+    Real.sqrt (2 * (Dtail + 3) * Real.log ell + 2)
+  let Kkick := Dtail / 3 + 3 / 8
+  let u := logarithmicTailTolerance n Kkick / 40
+  let q := u ^ 2
+  let envelopeN := n ^ 2
+  let envelopeFailure := initializationInitialCurveEnvelopeFailureAllocation n Dtail
+  let nodeBound := initializationUnitIntervalMeshEnergyNodeThreshold envelopeN r
+    initializationInitialCurveEnvelopeMeshOrders.card 11 envelopeFailure
+  let energyBound := initializationUnitIntervalMeshEnergyRowThreshold n r envelopeFailure
+  let anchorBound := initializationHiddenZeroTaylorThreshold r envelopeFailure
+  let envelope := initializationInitialCurveEnvelopeGoodEvent n r envelopeN
+    nodeBound energyBound anchorBound
+  let entryEvent :=
+    (initializationExactResidualL2CapEvent n r target residualCap ∩
+      initializationPostKickMixedNetScoreGoodEvent target n r degree mesh
+        sourceCount B B W B step epsilon expansion q) ∩ envelope
+  let fieldTail := initializationPostFirstKickOutputInitialAmplitudeFieldTailEvent
+    target n r (etaKick n r expansion) (3 / 4)
+  let fieldGood := fieldTailᶜ
+  let μ : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
+  have hentryProb : μ.real entryEventᶜ ≤ logarithmicTailTolerance n D := hentryN.1
+  have hfieldProb : μ.real fieldTail ≤ fieldFailure n := by
+    simpa only [r, Dtail, Ksh, lambda, expansion, μ, fieldTail] using hfieldN
+  have hjoint : μ.real (entryEvent ∩ fieldGood)ᶜ ≤
+      logarithmicTailTolerance n D + fieldFailure n := by
+    rw [compl_inter, compl_compl]
+    exact (measureReal_union_le _ _).trans (add_le_add hentryProb hfieldProb)
+  have htargetL2 : ‖target.evalL2‖ ≤ 1 := by
+    rw [RealTrigPolynomial.norm_evalL2_eq_one_of_populationNormSq_eq_one target htarget]
+  have hlogN' : 3 ≤ ell := by simpa only [ell, Function.comp_apply] using hlogN
+  have hellOne : 1 ≤ ell := by linarith [hlogN']
+  have htailOne : logarithmicTailTolerance n D ≤ 1 := by
+    change ell ^ (-D) ≤ 1
+    exact Real.rpow_le_one_of_one_le_of_nonpos hellOne (by linarith)
+  have hcorrection := hentryN.2.1
+  refine ⟨?_, ?_⟩
+  · simpa only [fieldGood, fieldTail, μ, entryEvent, r, Dtail, δ, B, W, degree,
+      mesh, sourceCount, epsilon, expansion, step, residualCap, Kkick, u, q,
+      envelopeN, envelopeFailure, nodeBound, energyBound, anchorBound] using hjoint
+  · intro etaInfinity z hz
+    rcases hz with ⟨hzEntry, hzField⟩
+    have hn : n ≠ 0 := by omega
+    have hfull : z ∈ fullEntryEvent n r B B W B := by
+      rcases hzEntry with ⟨⟨_, hnetScore⟩, _⟩
+      rcases hnetScore with ⟨hnet, _⟩
+      exact hnet.1
+    have htargetBias :
+        ‖initializationPostFirstKickTargetBiasResidual target z‖ ≤ 9 / 8 :=
+      RealTrigPolynomial.norm_initializationPostFirstKickTargetBiasResidual_le_of_normalized
+        target B B W B (by simpa only [r, Dtail, δ, B] using hBN) htargetL2 z hfull
+    have hinitialized :
+        ‖initializationPostFirstKickOutputInitialAmplitudeField target
+            (etaKick n r expansion) z‖ ≤ 3 / 4 := by
+      have hnotTail : z ∉ fieldTail := by
+        simpa only [fieldGood, mem_compl_iff] using hzField
+      have hnotThreshold : ¬ (3 / 4 : ℝ) <
+          ‖initializationPostFirstKickOutputInitialAmplitudeField target
+            (etaKick n r expansion) z‖ := by
+        simpa only [r, ell, Dtail, Ksh, lambda, expansion, fieldTail,
+          initializationPostFirstKickOutputInitialAmplitudeFieldTailEvent,
+          mem_ofPred_eq] using hnotTail
+      exact le_of_not_gt hnotThreshold
+    have hcorrectionSmall :
+        ‖initializationPostFirstKickOutputBiasCorrection target
+            (etaKick n r expansion) z‖ +
+          ‖initializationPostFirstKickOutputAmplitudeCorrection target
+            (etaKick n r expansion) z‖ ≤ 1 / 8 := by
+      have hsqrt : Real.sqrt (logarithmicTailTolerance n D) ≤ 1 := by
+        calc
+          _ ≤ Real.sqrt 1 := Real.sqrt_le_sqrt htailOne
+          _ = 1 := Real.sqrt_one
+      calc
+        _ ≤ Real.sqrt (logarithmicTailTolerance n D) / 96 := hcorrection z hzEntry
+        _ ≤ 1 / 96 := div_le_div_of_nonneg_right hsqrt (by norm_num)
+        _ ≤ 1 / 8 := by norm_num
+    exact initializedMMNNPostEntryLoss_zero_le_two_of_component_norms
+      target hn (etaKick n r expansion) etaInfinity z htargetBias hinitialized
+        hcorrectionSmall
+
+#print axioms eventually_paperScheduledFirstUpdateCorrection_on_entryEvent
+#print axioms eventually_paperScheduledFirstUpdateLoss_le_two_of_fieldTail
+
+/-- One extra confidence power absorbs the calibrated prefactor. This exposes
+the literal interval point-score event without auxiliary determinant parameters. -/
+theorem eventually_measureReal_uniformPointScore_compl_le_logTail
+    {R D : ℝ} (hR : 2 ≤ R) (hD : 0 ≤ D) (target : RealTrigPolynomial)
+    (htarget : populationNormSq target.eval = 1) :
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let u := logarithmicTailTolerance n ((D + 1) / 3 + 3 / 8) / 40
+      (initializationProbabilitySpace n r :
+        Measure (InitializationCoordinate n r → ℝ)).real
+        (initializationPostKickMixedPointScoreGoodEvent target n r (u ^ 2))ᶜ ≤
+          logarithmicTailTolerance n D := by
+  obtain ⟨d, delta, rho, sourceN, hd, hsourceN, hdelta, hdeltaOne, hrho, hscore⟩ :=
+    exists_eventually_measureReal_initializationPostKickMixedPointScoreGoodEvent_compl_le_paperRate
+      hR (show 0 ≤ D + 1 by linarith) target htarget
+  have hscale := eventually_const_mul_logarithmicTailTolerance_succ_lt
+    (100 * (D + 27)) D (by positivity)
+  filter_upwards [hscore, hscale] with n hscore hscale
+  dsimp only at hscore ⊢
+  have hbound : 100 * (D + 1 + 26) * logarithmicTailTolerance n (D + 1) ≤
+      logarithmicTailTolerance n D := by
+    simpa only [show D + 1 + 26 = D + 27 by ring] using hscale.le
+  exact hscore.trans hbound
+
+#print axioms eventually_measureReal_uniformPointScore_compl_le_logTail
+
+end
+
+end MMNNTrain

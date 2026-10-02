@@ -549,3 +549,29 @@ and inspected entry estimates report only the standard three axioms.
 This group makes the previously unpublished normal-response/H10 route's
 prerequisites available from committed sources. It does not itself discharge
 the high-field hypothesis or prove capture or tube preservation.
+
+## Closed literal uniform point-score failure budget
+
+The final recovered group contains the normal-score vector, conditional
+normal-basis tail, exact-score response transfer, H10 grid promotion,
+scheduled shared-energy band, and paper-rate closure. Their existing
+full-actual low-filter and mixed-net amplitude-correction prerequisites are
+also included because they are transitive imports of the closure owner.
+All eight owners passed sequential direct verification.
+
+The new economical corollary
+`eventually_measureReal_uniformPointScore_compl_le_logTail` reuses that
+closure and one extra confidence power. For `R >= 2`, `D >= 0`, and a
+unit-population-L2 target, the literal uniform point-score event at energy
+`(logTail(n, (D+1)/3 + 3/8)/40)^2` has complement probability at most
+`logTail(n,D)` for all sufficiently large widths. There are no determinant,
+coefficient-energy, H10, normal-response, or probability hypotheses left.
+The final owner was rechecked after adding this corollary; its axiom audit
+reports only `propext`, `Classical.choice`, and `Quot.sound`.
+
+This supersedes the earlier statement that the literal interval point-score
+failure charge is open. The proof was substantially present in unpublished
+sources and has now been reused, verified, and committed rather than
+reimplemented. It is only the point-score lower event: frozen-high source
+error scheduling and upper geometry, the high-field/entry integration,
+capture, tube preservation, and the unconditional main theorem remain open.
