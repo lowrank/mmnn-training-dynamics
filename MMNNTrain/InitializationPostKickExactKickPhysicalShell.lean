@@ -5,6 +5,7 @@ import MMNNTrain.InitializationFullEntryFactorialCauchyHiddenGoodEventFailure
 import MMNNTrain.Paper.ExactKickPointScoreScheduledClosure
 import MMNNTrain.PositiveRidgeLowFilterWidthOrder
 import MMNNTrain.InitializationPostKickFullActualLowFilterEntryBudget
+import MMNNTrain.ExponentLedger
 
 /-!
 # The scheduled exact-kick tail implies the physical derivative shell
@@ -1888,6 +1889,64 @@ theorem eventually_measureReal_actualRun_smoothEntryResidual_and_firstLoss_le_pa
   exact (sub_le_sub_left hc.le 1).trans (hn chi hcut)
 
 #print axioms eventually_measureReal_actualRun_smoothEntryResidual_and_firstLoss_le_paperRate
+
+/-- The actual paper-rate entry event at the rank and later learning rate
+selected by the existing stopped-capture ledger. -/
+theorem eventually_measureReal_actualRun_selectedCaptureEntry_le_paperRate
+    {D zeta : ℝ} (hD : 0 < D) (hzeta : 0 < zeta)
+    (target : RealTrigPolynomial) (htarget : populationNormSq target.eval = 1) (Dnet : ℕ) :
+    let confidence := D + 1
+    let K := confidence + 2
+    let lambda := 20 * K + 6 * zeta + 10 * confidence + 100
+    let Q := lambda + 4 * K + 1
+    let R := selectedRankExponent lambda Q lambda zeta (1 / 4)
+    let Mη := selectedStepExponent lambda (1 / 4)
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let scale := (Real.log (n : ℝ)) ^ lambda
+      let rho := (Real.log (n : ℝ)) ^ (-(Q + lambda))
+      let etaInfinity := MMNNTrain.etaInfinity n Mη
+      let μ : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
+      ∀ chi : ℝ → ℝ, TeXSmoothSpectralCutoff chi →
+        1 - logarithmicTailTolerance n D ≤
+          μ.real {z : InitializationCoordinate n r → ℝ |
+            ‖normalizedTangentSmoothSpectralLowFilter
+              (initializedPopulationGradientRun target (etaKick n r scale) etaInfinity z).fixed
+              ((initializedPopulationGradientRun target
+                (etaKick n r scale) etaInfinity z).postEntryTrajectory 0) chi rho
+              (residualL2
+                (initializedPopulationGradientRun target (etaKick n r scale) etaInfinity z).fixed
+                ((initializedPopulationGradientRun target
+                  (etaKick n r scale) etaInfinity z).postEntryTrajectory 0)
+                target.continuous_eval)‖ ≤
+                Real.sqrt (logarithmicTailTolerance n zeta) / 32 ∧
+              initializedMMNNPostEntryLoss target (etaKick n r scale) etaInfinity z 0 ≤ 2} := by
+  let K := (D + 1) + 2
+  let lambda := 20 * K + 6 * zeta + 10 * (D + 1) + 100
+  let Q := lambda + 4 * K + 1
+  let R := selectedRankExponent lambda Q lambda zeta (1 / 4)
+  have hR : 2 ≤ R := by
+    have hledger := actualSmoothEntryExponents_selectedCaptureLedger hD hzeta
+    dsimp only at hledger
+    rcases hledger with ⟨_, _, _, _, _, _, hR, _, _⟩
+    exact hR
+  have hentry := eventually_measureReal_actualRun_smoothEntryResidual_and_firstLoss_le_paperRate
+    hR hD hzeta target htarget Dnet
+  filter_upwards [hentry] with n hn
+  dsimp only at hn ⊢
+  have hridge : -(2 * lambda + 4 * K + 1) = -(Q + lambda) := by
+    dsimp only [Q]
+    ring
+  dsimp only [K, lambda, Q] at hridge
+  intro chi hcut
+  refine (hn chi hcut).trans (measureReal_mono ?_)
+  intro z hz
+  have h := hz (MMNNTrain.etaInfinity n (selectedStepExponent lambda (1 / 4)))
+  rw [hridge] at h
+  exact h
+
+#print axioms eventually_measureReal_actualRun_selectedCaptureEntry_le_paperRate
+
 
 
 

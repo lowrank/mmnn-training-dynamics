@@ -2336,6 +2336,27 @@ the capture data's spatial-ball events or prove unconditional first hitting.
 
 ## Shrinking radial parametrix budgets for the paper's fixed-filter route
 
+## Actual entry event at the selected capture rank and learning rate
+
+`eventually_measureReal_actualRun_selectedCaptureEntry_le_paperRate`
+specializes the actual joint entry/first-loss event to the existing capture
+ledger's rank exponent and later learning rate. It uses
+`R=selectedRankExponent lambda Q lambda zeta (1/4)` and
+`M_eta=selectedStepExponent lambda (1/4)`, with the same actual kick and
+ridge `log(n)^(-(Q+lambda))`. Rank admissibility follows from the verified
+entry/capture exponent alignment. The good event gives the literal-run
+entry-filter cap and first loss at most two, with probability at least
+`1-log(n)^(-D)` eventually. There is no free rank or learning-rate choice
+left in this handoff.
+
+The edited shell owner passed direct Lean 4.34.0-rc2 verification with one
+CPU-0 worker; the new specialization reports only standard axioms.
+The next step is constructing selected-capture data using the existing
+analytic-net and TA1 spatial events, and preserving the older strict-core
+interfaces as wrappers. The stopped-capture/main theorem remains open.
+
+### Shrinking radial budgets
+
 `eventually_localizedBoundaryContribution_le_logRate` and
 `eventually_radialLocalizedRadius_le_logRate` strengthen the previously
 constant-tolerance calibration to `tolerance*log(n)^(-rate)`, uniformly in
