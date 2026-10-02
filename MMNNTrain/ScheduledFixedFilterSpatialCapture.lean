@@ -727,9 +727,9 @@ theorem readableShellSpatialBounds_of_scheduledEvents
 the same spatial assembly. This removes the coarse polynomial full-gradient
 cap from the regularity and kernel-motion envelopes; only the resulting
 scalar kernel-motion fit remains to be scheduled. -/
-theorem readableShellSpatialBounds_of_scheduledTA1Event
+theorem readableShellSpatialBounds_of_scheduledTA1NetGoodEvent
     (target : RealTrigPolynomial) {n d L netN : ℕ} (rankScale D : ℝ)
-    (B A W H coreRadius step epsilonNet scoreRadius residualFloor sourceRadius
+    (B A W H coreRadius step epsilonNet scoreRadius
       etaKick etaInfinity ballRadius E delta : ℝ)
     (hB : 0 ≤ B) (hA : 0 ≤ A) (hW : 0 ≤ W) (hH0 : 0 ≤ H)
     (hetaKick : 0 ≤ etaKick) (hballRadius : 0 ≤ ballRadius)
@@ -741,9 +741,8 @@ theorem readableShellSpatialBounds_of_scheduledTA1Event
     (hetaKickCap : etaKick ≤ 1) (hballRadiusCap : ballRadius ≤ (n : ℝ))
     (hE : 0 ≤ E)
     (sample : InitializationCoordinate n (logarithmicHiddenRank rankScale n) → ℝ)
-    (hcore : sample ∈ target.initializationPostKickAnalyticCurveNetCoreGoodEvent
-      n (logarithmicHiddenRank rankScale n) d L netN B A W H coreRadius step
-      epsilonNet scoreRadius residualFloor sourceRadius)
+    (hnet : sample ∈ initializationPostKickAnalyticCurveNetGoodEvent
+      n (logarithmicHiddenRank rankScale n) d L netN B A W H coreRadius step epsilonNet)
     (hTA1 : sample ∈ initializationPostKickTA1InputGoodEvent rankScale D target n)
     (hmoveBudget : scheduledTA1KernelMotionEnvelope target n
       (logarithmicHiddenRank rankScale n) D etaKick ballRadius ≤ delta) :
@@ -777,11 +776,11 @@ theorem readableShellSpatialBounds_of_scheduledTA1Event
     unfold r logarithmicHiddenRank
     exact Nat.ceil_pos.2 (Real.rpow_pos_of_pos hlog rankScale)
   have hregularityEvent :=
-    initializedPostEntryRegularityBounds_on_trainableBall_of_scheduledEvent_of_centerAmplitudeEnergy_sharpRows
-      target rankScale D B A W H coreRadius step epsilonNet scoreRadius residualFloor sourceRadius
+    initializedPostEntryRegularityBounds_on_trainableBall_of_scheduledNetGoodEvent_of_centerAmplitudeEnergy_sharpRows
+      target rankScale D B A W H coreRadius step epsilonNet scoreRadius
       etaKick etaInfinity ballRadius centerEnergy
       hB hA hW hH0 hetaKick hballRadius hn hBcap hAcap hWcap hHcap hrank htargetCoeff
-      hetaKickCap hballRadiusCap sample hcore hTA1Parts.2
+      hetaKickCap hballRadiusCap sample hnet hTA1Parts.2
       (by simpa only [r] using hr)
       (by simpa [r, centerEnergy] using hcenterAmplitude)
   have hregularity : NetworkRegularityOnTrainableBall fixed center ballRadius J Hf := by
@@ -831,11 +830,11 @@ theorem readableShellSpatialBounds_of_scheduledTA1Event
       ‖normalizedL2TangentOperator fixed p - normalizedL2TangentOperator fixed center‖ ≤ delta := by
     intro p hp _
     have hmove :=
-      initializedPostEntry_kernelMovement_le_of_scheduledRegularityBallEvent_of_centerAmplitudeEnergy
-        target rankScale D B A W H coreRadius step epsilonNet scoreRadius residualFloor
-        sourceRadius etaKick etaInfinity ballRadius centerEnergy
+      initializedPostEntry_kernelMovement_le_of_scheduledRegularityBallEvent_of_centerAmplitudeEnergy_of_netGoodEvent
+        target rankScale D B A W H coreRadius step epsilonNet scoreRadius
+        etaKick etaInfinity ballRadius centerEnergy
         hB hA hW hH0 hetaKick hballRadius hn hBcap hAcap hWcap hHcap hrank htargetCoeff
-        hetaKickCap hballRadiusCap sample hcore hTA1Parts.2
+        hetaKickCap hballRadiusCap sample hnet hTA1Parts.2
         (by simpa [r, centerEnergy] using hcenterAmplitude) p hp
     have hAmpSq :
         (∑ k, (p.outputAmplitude k - center.outputAmplitude k) ^ 2) ≤
@@ -873,6 +872,39 @@ theorem readableShellSpatialBounds_of_scheduledTA1Event
   exact readableShellSpatialBounds_of_regularityBall_and_kernelMovement
     fixed center target.continuous_eval ballRadius E J Hf delta hE hJ hHf
     hregularity hkernel
+
+/-- Compatibility wrapper for callers supplying the stronger analytic-core
+event; the spatial conclusion uses only its net-good component. -/
+theorem readableShellSpatialBounds_of_scheduledTA1Event
+    (target : RealTrigPolynomial) {n d L netN : ℕ} (rankScale D : ℝ)
+    (B A W H coreRadius step epsilonNet scoreRadius residualFloor sourceRadius
+      etaKick etaInfinity ballRadius E delta : ℝ)
+    (hB : 0 ≤ B) (hA : 0 ≤ A) (hW : 0 ≤ W) (hH0 : 0 ≤ H)
+    (hetaKick : 0 ≤ etaKick) (hballRadius : 0 ≤ ballRadius)
+    (hn : 40 ≤ n)
+    (hBcap : B ≤ 2) (hAcap : A ≤ 2) (hWcap : W ≤ 2)
+    (hHcap : H ≤ 2)
+    (hrank : (logarithmicHiddenRank rankScale n : ℝ) ≤ 2 * (n : ℝ))
+    (htargetCoeff : target.coefficientSum ≤ (n : ℝ))
+    (hetaKickCap : etaKick ≤ 1) (hballRadiusCap : ballRadius ≤ (n : ℝ))
+    (hE : 0 ≤ E)
+    (sample : InitializationCoordinate n (logarithmicHiddenRank rankScale n) → ℝ)
+    (hcore : sample ∈ target.initializationPostKickAnalyticCurveNetCoreGoodEvent
+      n (logarithmicHiddenRank rankScale n) d L netN B A W H coreRadius step
+      epsilonNet scoreRadius residualFloor sourceRadius)
+    (hTA1 : sample ∈ initializationPostKickTA1InputGoodEvent rankScale D target n)
+    (hmoveBudget : scheduledTA1KernelMotionEnvelope target n
+      (logarithmicHiddenRank rankScale n) D etaKick ballRadius ≤ delta) :
+    let r := logarithmicHiddenRank rankScale n
+    let J := scheduledTA1JacobianEnvelope target n r D etaKick ballRadius
+    let Hf := scheduledTA1NetworkHessianEnvelope target n r D etaKick ballRadius
+    ReadableShellSpatialBounds (decodeInitialization sample).1
+      ((initializedPopulationGradientRun target etaKick etaInfinity sample).postEntryTrajectory 0)
+      target.eval ballRadius E J (populationLossDirectionalRegularityBound E J Hf) Hf delta := by
+  exact readableShellSpatialBounds_of_scheduledTA1NetGoodEvent target rankScale D B A W H
+    coreRadius step epsilonNet scoreRadius etaKick etaInfinity ballRadius E delta
+    hB hA hW hH0 hetaKick hballRadius hn hBcap hAcap hWcap hHcap hrank htargetCoeff
+    hetaKickCap hballRadiusCap hE sample hcore.1.1 hTA1 hmoveBudget
 
 /-- Re-centering the network's second variation along the same affine
 parameter direction preserves its time coordinate. -/
@@ -1079,7 +1111,9 @@ theorem readableShell_driftBudget_of_selectedKernelMotionTest
     _ ≤ 20 * delta / mu * L * Real.sqrt (2 * E) := hdriftCeiling
     _ ≤ Real.sqrt eps / 32 := hscale
 
-/-- Paper Lemma `lem: decay iii` (`Capture from uniform spatial conditions`).
+/-- Paper Lemma `lem: decay iii` (`Capture from uniform spatial conditions`),
+with its finite-prefix capture-or-PL alternative exposed alongside the
+first-hitting conclusion.
 
 The run is the exact scheduled simultaneous-GD run.  The single spatial
 certificate is restricted to the manuscript's radius-and-loss tube; the
@@ -1087,7 +1121,7 @@ candidate margin and first-crossing argument below prove that every complete
 update segment is eligible before using its Taylor estimate.  The entry
 low-filter charge, finite-prefix drift budget, and Taylor budget are exposed
 separately, matching the tracked residual recurrence. -/
-theorem ScheduledMMNNRun.postEntry_captureBy_paperHorizon_of_readableShell
+theorem ScheduledMMNNRun.captureOrPL_and_captureBy_paperHorizon_of_readableShell
     {n r : ℕ} (run : ScheduledMMNNRun n r) (hn : n ≠ 0)
     (hgradient : ∀ parameters,
       run.parameterGradient parameters =
@@ -1119,8 +1153,12 @@ theorem ScheduledMMNNRun.postEntry_captureBy_paperHorizon_of_readableShell
     (hspatial : ReadableShellSpatialBounds run.fixed
       (run.postEntryTrajectory 0) run.target.eval
       (paperStoppedRadius E eps ((n : ℝ) * mu)) E J HL Hf delta) :
-    HitsBy run.postEntryLossTrace eps
-      (paperHorizon E eps (run.etaInfinity * ((n : ℝ) * mu) / 2)) := by
+    (∀ m ≤ paperHorizon E eps (run.etaInfinity * ((n : ℝ) * mu) / 2),
+      run.postEntryLossTrace m ≤ eps ∨
+        (n : ℝ) * mu * run.postEntryLossTrace m ≤
+          trainableNormSq (run.parameterGradient (run.postEntryTrajectory m))) ∧
+      HitsBy run.postEntryLossTrace eps
+        (paperHorizon E eps (run.etaInfinity * ((n : ℝ) * mu) / 2)) := by
   let center := run.postEntryTrajectory 0
   let nmu : ℝ := (n : ℝ) * mu
   let rho : ℝ := paperStoppedRadius E eps nmu
@@ -1444,11 +1482,62 @@ theorem ScheduledMMNNRun.postEntry_captureBy_paperHorizon_of_readableShell
       _ ≤ mu / 8 := hdelta
   have hchoice := run.capture_or_populationGradient_pl_of_smoothLowFilterPrefix
     hn hgradient hmu heps.le chi hcut N hmovePL hlow
-  simpa only [hentry] using
-    (run.postEntry_captureBy_paperHorizon_of_captureOrPL
-      hn hmu heps hInfinity hKick hrate N hN
-      (fun t ht => hlocalDescent t ht
-        (hregion t (Nat.le_of_lt ht)).1 (hregion t (Nat.le_of_lt ht)).2)
-        hchoice)
+  have hchoice' :
+      ∀ m ≤ paperHorizon E eps (run.etaInfinity * ((n : ℝ) * mu) / 2),
+        run.postEntryLossTrace m ≤ eps ∨
+          (n : ℝ) * mu * run.postEntryLossTrace m ≤
+            trainableNormSq (run.parameterGradient (run.postEntryTrajectory m)) := by
+    simpa [N, nmu] using hchoice
+  have hhit := run.postEntry_captureBy_paperHorizon_of_captureOrPL
+    hn hmu heps hInfinity hKick hrate N hN
+    (fun t ht => hlocalDescent t ht
+      (hregion t (Nat.le_of_lt ht)).1 (hregion t (Nat.le_of_lt ht)).2)
+    hchoice
+  have hhit' : HitsBy run.postEntryLossTrace eps
+      (paperHorizon E eps (run.etaInfinity * ((n : ℝ) * mu) / 2)) := by
+    simpa only [hentry] using hhit
+  exact ⟨hchoice', hhit'⟩
 
+/-- The original hitting-only interface is a projection of the reusable
+capture-or-PL plus hitting result. -/
+theorem ScheduledMMNNRun.postEntry_captureBy_paperHorizon_of_readableShell
+    {n r : ℕ} (run : ScheduledMMNNRun n r) (hn : n ≠ 0)
+    (hgradient : ∀ parameters,
+      run.parameterGradient parameters =
+        populationGradient run.fixed parameters run.target.eval)
+    {mu eps E J HL Hf delta : ℝ}
+    (chi : ℝ → ℝ) (hcut : TeXSmoothSpectralCutoff chi)
+    (hmu : 0 < mu) (heps : 0 < eps) (hthreshold : eps < E)
+    (hInfinity : 0 < run.etaInfinity)
+    (hKick : run.etaInfinity < run.etaKick)
+    (hsmall : run.etaInfinity * ((n : ℝ) * mu) ≤ 1 / 4)
+    (hentry : run.postEntryLossTrace 0 = E)
+    (hJ : 0 ≤ J) (hHL : 0 ≤ HL) (hHf : 0 ≤ Hf)
+    (hstableLoss : 2 * run.etaInfinity * HL ≤ 1)
+    (hstableJacobian : 2 * run.etaInfinity * J ^ 2 ≤ 1)
+    (hdelta : delta ≤ mu / 8)
+    (hmargin : 4 * run.etaInfinity * Real.sqrt E * J ≤
+      paperStoppedRadius E eps ((n : ℝ) * mu) / 10)
+    (hentryFilter :
+      ‖normalizedTangentSmoothSpectralLowFilter run.fixed
+          (run.postEntryTrajectory 0) chi mu
+          (residualL2 run.fixed (run.postEntryTrajectory 0)
+            run.target.continuous_eval)‖ ≤ Real.sqrt eps / 16)
+    (hdriftBudget :
+      4 * ((n : ℝ) * delta) *
+        (paperHorizon E eps (run.etaInfinity * ((n : ℝ) * mu) / 2) : ℝ) *
+          run.etaInfinity * Real.sqrt (2 * E) ≤ Real.sqrt eps / 32)
+    (hTaylorBudget :
+      2 * Hf * run.etaInfinity * E ≤ Real.sqrt eps / 32)
+    (hspatial : ReadableShellSpatialBounds run.fixed
+      (run.postEntryTrajectory 0) run.target.eval
+      (paperStoppedRadius E eps ((n : ℝ) * mu)) E J HL Hf delta) :
+    HitsBy run.postEntryLossTrace eps
+      (paperHorizon E eps (run.etaInfinity * ((n : ℝ) * mu) / 2)) := by
+  exact (run.captureOrPL_and_captureBy_paperHorizon_of_readableShell
+    hn hgradient chi hcut hmu heps hthreshold hInfinity hKick hsmall hentry
+    hJ hHL hHf hstableLoss hstableJacobian hdelta hmargin hentryFilter
+    hdriftBudget hTaylorBudget hspatial).2
+
+#print axioms ScheduledMMNNRun.captureOrPL_and_captureBy_paperHorizon_of_readableShell
 #print axioms ScheduledMMNNRun.postEntry_captureBy_paperHorizon_of_readableShell

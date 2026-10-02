@@ -2415,3 +2415,20 @@ on CPU 0. Printed theorem dependencies contain only standard axioms. Two
 unchanged, missing candidate-step prerequisites were also checked locally;
 no whole-project build was run. This removes an unnecessary event input
 from transport, not the remaining actual-event-to-capture assembly.
+
+### Deterministic capture from the net and spatial events
+
+Verified the pending `readableShellSpatialBounds_of_scheduledTA1NetGoodEvent`
+and `initializedPostEntry_captureOrPL_and_captureBy_paperHorizon_of_scheduledTA1NetGoodEvent`.
+The first assembles the readable whole-ball bounds from the net event and
+TA1 event; the second reuses the existing stopped-prefix argument to obtain
+capture-or-PL and hitting. Older strict-core interfaces remain wrappers.
+This is the paper's fixed entry-filter/whole-ball transport route, without
+reproving its deterministic descent machinery or assuming source alignment.
+
+`ScheduledFixedFilterSpatialCapture` and
+`InitializationPostKickScheduledSpatialCapture` passed full file checks
+sequentially with one CPU-0 worker; printed dependencies are standard only.
+Their scalar drift, Taylor, step and kernel-motion budgets are still explicit.
+The next selected-schedule specialization must discharge them and connect
+the actual common event; deterministic hitting alone is not the main theorem.
