@@ -435,6 +435,110 @@ theorem initializationInitialCurveEnvelopeGoodEvent_uniformPointScoreEnergy_lowe
     hN hr hτ hanchor hnode hz htarget hn expansion x y q Lambda s hq (hscore x hx)
       hs hLambda hkick hEnvelopeScale hx hy
 
+/-- Uniform initial-curve control converts a literal point-score lower bound
+into the manuscript's cross-point old--new separation scale. -/
+theorem initializationPostKickPointScore_oldNewSeparation_shellScale_of_initialBound
+    (target : RealTrigPolynomial) {n r : ℕ}
+    (z : InitializationCoordinate n r → ℝ) (hn : n ≠ 0) (hr : r ≠ 0)
+    (expansion q Lambda s : ℝ) (hq : 0 ≤ q)
+    (hpointScore : ∀ x ∈ Set.Icc (-1 : ℝ) 1,
+      initialHiddenKickPointScoreEnergyAtLeast
+        (nonAmplitudeEnvironmentTuple n r z) target.eval
+        (initializationOutputAmplitudeVector n r z) (decodeInitialization z).1 x q)
+    (hs : 2 ≤ s) (hLambda : 8 * s ^ 2 ≤ Lambda)
+    (hkick : Lambda / s ≤
+      Real.sqrt ((r : ℝ) * expansion ^ 2 * q) / Real.sqrt (r : ℝ))
+    (hinitial : ∀ x ∈ Set.Icc (-1 : ℝ) 1,
+      ‖hiddenCurvePointEuclideanVector (decodeInitialization z).1
+        (decodeInitialization z).2 x‖ / Real.sqrt (r : ℝ) ≤ s) :
+    ∀ x ∈ Set.Icc (-1 : ℝ) 1, ∀ y ∈ Set.Icc (-1 : ℝ) 1,
+      Lambda / (2 * s ^ 2) ≤
+        ‖hiddenCurvePointEuclideanVector (decodeInitialization z).1
+            (simultaneousStep (decodeInitialization z).2
+              (populationGradient (decodeInitialization z).1 (decodeInitialization z).2
+                target.eval) (etaKick n r expansion)) x -
+          hiddenCurvePointEuclideanVector (decodeInitialization z).1
+            (decodeInitialization z).2 y‖ / Real.sqrt (r : ℝ) := by
+  let fixed := (decodeInitialization z).1
+  let initial := (decodeInitialization z).2
+  let post := simultaneousStep initial (populationGradient fixed initial target.eval)
+    (etaKick n r expansion)
+  let initialPoint := fun x ↦ hiddenCurvePointEuclideanVector fixed initial x
+  let postPoint := fun x ↦ hiddenCurvePointEuclideanVector fixed post x
+  let scorePoint := fun x ↦ initialHiddenKickPointScoreEuclideanVector
+    (nonAmplitudeEnvironmentTuple n r z) target.eval
+    (initializationOutputAmplitudeVector n r z) fixed x
+  let kickPoint := fun x ↦ (-Real.sqrt (r : ℝ) * expansion) • scorePoint x
+  have hrroot : 0 < Real.sqrt (r : ℝ) := by
+    exact Real.sqrt_pos.2 (Nat.cast_pos.mpr (Nat.pos_of_ne_zero hr))
+  have hrootFormula :
+      Real.sqrt ((r : ℝ) * expansion ^ 2 * q) / Real.sqrt (r : ℝ) =
+        |expansion| * Real.sqrt q := by
+    have hrad : Real.sqrt ((r : ℝ) * expansion ^ 2 * q) =
+        Real.sqrt (r : ℝ) * (|expansion| * Real.sqrt q) := by
+      rw [show (r : ℝ) * expansion ^ 2 * q =
+        (r : ℝ) * (expansion ^ 2 * q) by ring,
+        Real.sqrt_mul (Nat.cast_nonneg r),
+        Real.sqrt_mul (sq_nonneg expansion), Real.sqrt_sq_eq_abs]
+    rw [hrad]
+    field_simp [ne_of_gt hrroot]
+  have hscoreNorm (x : ℝ) (hx : x ∈ Set.Icc (-1 : ℝ) 1) :
+      Real.sqrt q ≤ ‖scorePoint x‖ := by
+    rw [norm_initialHiddenKickPointScoreEuclideanVector]
+    exact Real.sqrt_le_sqrt (hpointScore x hx)
+  have hkickNorm (x : ℝ) (hx : x ∈ Set.Icc (-1 : ℝ) 1) :
+      Lambda / s ≤ ‖kickPoint x‖ / Real.sqrt (r : ℝ) := by
+    have hnorm : ‖kickPoint x‖ / Real.sqrt (r : ℝ) =
+        |expansion| * ‖scorePoint x‖ := by
+      dsimp only [kickPoint]
+      rw [norm_smul, Real.norm_eq_abs, abs_mul, abs_neg,
+        abs_of_nonneg (Real.sqrt_nonneg _)]
+      field_simp [ne_of_gt hrroot]
+    calc
+      Lambda / s ≤ Real.sqrt ((r : ℝ) * expansion ^ 2 * q) /
+          Real.sqrt (r : ℝ) := hkick
+      _ = |expansion| * Real.sqrt q := hrootFormula
+      _ ≤ |expansion| * ‖scorePoint x‖ :=
+        mul_le_mul_of_nonneg_left (hscoreNorm x hx) (abs_nonneg _)
+      _ = ‖kickPoint x‖ / Real.sqrt (r : ℝ) := hnorm.symm
+  intro x hx y hy
+  have hupdate : postPoint x = initialPoint x + kickPoint x := by
+    simpa only [postPoint, initialPoint, kickPoint, fixed, initial, post,
+      scorePoint, hiddenCurvePointEuclideanVector,
+      initialHiddenKickPointScoreEuclideanVector] using
+      initializationPostFirstKickHiddenCurvePointEuclideanVector_eq
+        z target.continuous_eval hn expansion x
+  have hdecomp : kickPoint x =
+      (postPoint x - initialPoint y) + (initialPoint y - initialPoint x) := by
+    rw [hupdate]
+    simp only [initialPoint, postPoint]
+    abel
+  have htriangle : ‖kickPoint x‖ ≤
+      ‖postPoint x - initialPoint y‖ +
+        (‖initialPoint y‖ + ‖initialPoint x‖) := by
+    calc
+      ‖kickPoint x‖ =
+          ‖(postPoint x - initialPoint y) + (initialPoint y - initialPoint x)‖ :=
+        congrArg norm hdecomp
+      _ ≤ ‖postPoint x - initialPoint y‖ +
+          ‖initialPoint y - initialPoint x‖ := norm_add_le _ _
+      _ ≤ ‖postPoint x - initialPoint y‖ +
+          (‖initialPoint y‖ + ‖initialPoint x‖) := by
+        gcongr
+        exact norm_sub_le _ _
+  have hnormalizedTriangle := div_le_div_of_nonneg_right htriangle hrroot.le
+  simp only [add_div] at hnormalizedTriangle
+  have hshell := shellScale_half_div_sq_le_kick_sub_two_old
+    hs hLambda (hkickNorm x hx) (hinitial x hx) (hinitial y hy)
+  change Lambda / (2 * s ^ 2) ≤ ‖postPoint x - initialPoint y‖ / Real.sqrt (r : ℝ)
+  change Lambda / (2 * s ^ 2) ≤
+    ‖kickPoint x‖ / Real.sqrt (r : ℝ) -
+      ‖initialPoint x‖ / Real.sqrt (r : ℝ) -
+      ‖initialPoint y‖ / Real.sqrt (r : ℝ) at hshell
+  linarith
+
+#print axioms initializationPostKickPointScore_oldNewSeparation_shellScale_of_initialBound
+
 end
 
 end MMNNTrain

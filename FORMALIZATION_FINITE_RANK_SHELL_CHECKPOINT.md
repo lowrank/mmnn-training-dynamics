@@ -492,3 +492,30 @@ candidate-tail import is tracked and introduces no dependency cycle. No new
 module or whole-project build was needed. The geometric event and its
 literal point-score probability input must still be supplied before an
 unconditional high-field or entry package can be claimed complete.
+
+## Reused literal frozen-high lower separation
+
+The existing point-score and renewal-transfer owners now contain repaired
+proofs reused from the unpublished separation drafts. No new source module
+was added and existing public declarations were preserved.
+
+`initializationPostKickPointScore_oldNewSeparation_shellScale_of_initialBound`
+derives the uniform cross-point actual old/new margin `Lambda/(2*s^2)` from
+the literal uniform point-score lower event and an initial-curve envelope.
+`initializationPostKickStrictFrozenHigh_oldNewSeparation_shellScale` then
+transfers this to the literal frozen-high curves with margin
+`Lambda/(4*s^2)`. The proof uses the existing four-term source-L2 score
+difference, exact old-curve invariance, and the Euclidean triangle inequality.
+It does not replace source-space bounds with coefficient-space estimates.
+
+Both edited owners pass sequential direct Lean checks pinned to CPU 0 with
+one worker, and both new declarations report only `propext`,
+`Classical.choice`, and `Quot.sound`. The added imports have no path back
+to the renewal-transfer owner. No whole-project build was started.
+
+This closes the deterministic lower-separation transfer, not the probability
+of its hypotheses. The literal uniform point-score failure charge, source
+norm and discarded-source error scheduling, upper geometric envelope, and
+population-margin scheduling must still supply the candidate probability
+theorem's geometric event. Capture, tube preservation, and the unconditional
+main theorem remain open.

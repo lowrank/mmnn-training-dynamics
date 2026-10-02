@@ -1,4 +1,6 @@
 import MMNNTrain.InitializationPostKickStrictFrozenHighFixed
+import MMNNTrain.InitializationPostKickPointScoreSeparation
+import MMNNTrain.InitializationFirstKickScoreComplementDifference
 import MMNNTrain.InitializationActualRenewalCrossOperatorBound
 import MMNNTrain.InitializationActualStrictHighMixedOperatorBridge
 import MMNNTrain.Paper.DeterministicTubeRenewalHilbertGrid
@@ -509,6 +511,159 @@ theorem eventually_norm_frozenHighCandidateSourceCross_le_fixedAmbientBudget
     (add_le_add (add_le_add le_rfl herrorTerm) le_rfl) (Nat.cast_nonneg n))
 
 #print axioms eventually_norm_frozenHighCandidateSourceCross_le_fixedAmbientBudget
+
+/-- The actual point-score margin survives strict-high freezing whenever the
+discarded-source contribution is at most one quarter of the shell scale.
+
+The conclusion is uniform in both source points, matching the cross-point
+lower-separation hypothesis in `norm_frozenHighCandidateSourceCross_le_of_uniformRenewal`.
+The high and complementary source radii, rather than coefficient-space
+norms, are the quantities used by the exact score-transport estimate. -/
+theorem initializationPostKickStrictFrozenHigh_oldNewSeparation_shellScale
+    (target : RealTrigPolynomial) {n r M : ℕ} (hn : n ≠ 0) (hr : r ≠ 0)
+    (z : InitializationCoordinate n r → ℝ)
+    (tau expansion q Lambda s residualBound highSourceBound complementSourceBound : ℝ)
+    (hq : 0 ≤ q)
+    (hpointScore : ∀ x ∈ Set.Icc (-1 : ℝ) 1,
+      initialHiddenKickPointScoreEnergyAtLeast
+        (nonAmplitudeEnvironmentTuple n r z) target.eval
+        (initializationOutputAmplitudeVector n r z) (decodeInitialization z).1 x q)
+    (hs : 2 ≤ s) (hLambda : 8 * s ^ 2 ≤ Lambda)
+    (hkick : Lambda / s ≤
+      Real.sqrt ((r : ℝ) * expansion ^ 2 * q) / Real.sqrt (r : ℝ))
+    (hinitial : ∀ y ∈ Set.Icc (-1 : ℝ) 1,
+      ‖hiddenCurvePointEuclideanVector (decodeInitialization z).1
+        (decodeInitialization z).2 y‖ / Real.sqrt (r : ℝ) ≤ s)
+    (hresidual : ‖initialResidualOffsetL2 (nonAmplitudeEnvironmentTuple n r z)
+      target.eval target.continuous_eval‖ ≤ residualBound)
+    (hhigh : ‖sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap
+      (nonAmplitudeEnvironmentTuple n r z)
+      (initializationActualStrictEnvironmentHigh (n := n) (r := r) M tau z).2‖ ≤
+        highSourceBound)
+    (hcomplement : ‖sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap
+      (nonAmplitudeEnvironmentTuple n r z)
+      (initializationActualStrictComplement (n := n) (r := r) M tau z)‖ ≤
+        complementSourceBound)
+    (hprojectionError : Real.sqrt (r : ℝ) * |expansion| *
+      (2 * complementSourceBound *
+        (residualBound + 2 * highSourceBound + complementSourceBound)) ≤
+      Lambda / (4 * s ^ 2)) :
+    ∀ x ∈ Set.Icc (-1 : ℝ) 1, ∀ y ∈ Set.Icc (-1 : ℝ) 1,
+      Lambda / (4 * s ^ 2) ≤
+        ‖hiddenCurvePointEuclideanVector
+            (decodeInitialization
+              (initializationPostFirstKickStrictFrozenHighSample
+                (nonAmplitudeEnvironmentTuple n r z)
+                (initializationActualStrictEnvironmentHigh (n := n) (r := r) M tau z).2)).1
+              (initializationPostFirstKickStrictFrozenHighParameters target
+              (etaKick n r expansion) (nonAmplitudeEnvironmentTuple n r z)
+              (initializationActualStrictEnvironmentHigh (n := n) (r := r) M tau z).2) x -
+          hiddenCurvePointEuclideanVector
+            (decodeInitialization
+              (initializationPostFirstKickStrictFrozenHighSample
+                (nonAmplitudeEnvironmentTuple n r z)
+                (initializationActualStrictEnvironmentHigh (n := n) (r := r) M tau z).2)).1
+            (decodeInitialization
+              (initializationPostFirstKickStrictFrozenHighSample
+                (nonAmplitudeEnvironmentTuple n r z)
+                (initializationActualStrictEnvironmentHigh (n := n) (r := r) M tau z).2)).2 y‖ /
+          Real.sqrt (r : ℝ) := by
+  let env := nonAmplitudeEnvironmentTuple n r z
+  let high := (initializationActualStrictEnvironmentHigh (n := n) (r := r) M tau z).2
+  let frozen := initializationPostFirstKickStrictFrozenHighSample env high
+  let actualPost := simultaneousStep (decodeInitialization z).2
+    (populationGradient (decodeInitialization z).1 (decodeInitialization z).2 target.eval)
+    (etaKick n r expansion)
+  let frozenPost := initializationPostFirstKickStrictFrozenHighParameters target
+    (etaKick n r expansion) env high
+  let actualPoint := hiddenCurvePointEuclideanVector (decodeInitialization z).1 actualPost
+  let frozenPoint := hiddenCurvePointEuclideanVector (decodeInitialization frozen).1 frozenPost
+  let actualOld := hiddenCurvePointEuclideanVector (decodeInitialization z).1
+    (decodeInitialization z).2
+  let frozenOld := hiddenCurvePointEuclideanVector (decodeInitialization frozen).1
+    (decodeInitialization frozen).2
+  let sourceError := Real.sqrt (r : ℝ) * |expansion| *
+    (2 * complementSourceBound *
+      (residualBound + 2 * highSourceBound + complementSourceBound))
+  have hsourceErrorNonneg : 0 ≤ sourceError := by
+    have hD : 0 ≤ residualBound := (norm_nonneg _).trans hresidual
+    have hH : 0 ≤ highSourceBound := (norm_nonneg _).trans hhigh
+    have hE : 0 ≤ complementSourceBound := (norm_nonneg _).trans hcomplement
+    dsimp [sourceError]
+    positivity
+  have holdEq (y : ℝ) : frozenOld y = actualOld y := by
+    ext i
+    exact hiddenCoordinate_decoded_eq_postFirstKickStrictFrozenHighSample z high i y
+  have hcoordinate (x : ℝ) (i : Fin r) :
+      |actualPoint x i - frozenPoint x i| ≤ sourceError := by
+    have h := abs_hiddenCoordinate_etaKick_sub_postFirstKickStrictFrozenHigh_le_of_sourceL2_bounds
+      target hn tau expansion z x i residualBound highSourceBound complementSourceBound
+      hresidual (by simpa only [env, high] using hhigh)
+      (by simpa only [env] using hcomplement)
+    simpa only [actualPoint, frozenPoint, actualPost, frozenPost, frozen, env, high,
+      hiddenCurvePointEuclideanVector,
+      initializationPostFirstKickStrictFrozenHighParameters, sourceError] using h
+  have hpointError (x : ℝ) :
+      ‖actualPoint x - frozenPoint x‖ ≤ Real.sqrt (r : ℝ) * sourceError := by
+    rw [EuclideanSpace.norm_eq]
+    have henergy :
+        (∑ i : Fin r, (actualPoint x i - frozenPoint x i) ^ 2) ≤
+          (r : ℝ) * sourceError ^ 2 := by
+      calc
+        _ ≤ ∑ _i : Fin r, sourceError ^ 2 := by
+          apply Finset.sum_le_sum
+          intro i _
+          simpa only [sq_abs] using
+            (sq_le_sq₀ (abs_nonneg _) hsourceErrorNonneg).2 (hcoordinate x i)
+        _ = (r : ℝ) * sourceError ^ 2 := by simp
+    simp only [Real.norm_eq_abs]
+    have hsqrt := Real.sqrt_le_sqrt henergy
+    have hright : Real.sqrt ((r : ℝ) * sourceError ^ 2) =
+        Real.sqrt (r : ℝ) * sourceError := by
+      rw [Real.sqrt_mul (Nat.cast_nonneg r), Real.sqrt_sq_eq_abs,
+        abs_of_nonneg hsourceErrorNonneg]
+    calc
+      Real.sqrt (∑ i : Fin r, |actualPoint x i - frozenPoint x i| ^ 2) ≤
+          Real.sqrt ((r : ℝ) * sourceError ^ 2) := by
+            simpa only [sq_abs] using hsqrt
+      _ = Real.sqrt (r : ℝ) * sourceError := hright
+  have hseparation :=
+    initializationPostKickPointScore_oldNewSeparation_shellScale_of_initialBound
+      target z hn hr expansion q Lambda s hq hpointScore hs hLambda hkick hinitial
+  have hrroot : 0 < Real.sqrt (r : ℝ) := by
+    exact Real.sqrt_pos.2 (Nat.cast_pos.mpr (Nat.pos_of_ne_zero hr))
+  intro x hx y hy
+  have htriangle :
+      ‖actualPoint x - actualOld y‖ ≤
+        ‖actualPoint x - frozenPoint x‖ + ‖frozenPoint x - actualOld y‖ := by
+    have hdecomp : actualPoint x - actualOld y =
+        (actualPoint x - frozenPoint x) + (frozenPoint x - actualOld y) := by
+      abel
+    rw [hdecomp]
+    exact norm_add_le _ _
+  have htriangle' :
+      ‖actualPoint x - actualOld y‖ / Real.sqrt (r : ℝ) ≤
+        sourceError + ‖frozenPoint x - actualOld y‖ / Real.sqrt (r : ℝ) := by
+    calc
+      _ ≤ (‖actualPoint x - frozenPoint x‖ +
+          ‖frozenPoint x - actualOld y‖) / Real.sqrt (r : ℝ) :=
+        div_le_div_of_nonneg_right htriangle (le_of_lt hrroot)
+      _ = ‖actualPoint x - frozenPoint x‖ / Real.sqrt (r : ℝ) +
+          ‖frozenPoint x - actualOld y‖ / Real.sqrt (r : ℝ) := by ring
+      _ ≤ sourceError + ‖frozenPoint x - actualOld y‖ / Real.sqrt (r : ℝ) := by
+        gcongr
+        exact (div_le_iff₀ hrroot).2 (by simpa only [mul_comm] using hpointError x)
+  have hseparation' := hseparation x hx y hy
+  change Lambda / (4 * s ^ 2) ≤
+    ‖frozenPoint x - frozenOld y‖ / Real.sqrt (r : ℝ)
+  rw [holdEq y]
+  change Lambda / (2 * s ^ 2) ≤
+    ‖actualPoint x - actualOld y‖ / Real.sqrt (r : ℝ) at hseparation'
+  change sourceError ≤ Lambda / (4 * s ^ 2) at hprojectionError
+  have hhalf : Lambda / (2 * s ^ 2) = 2 * (Lambda / (4 * s ^ 2)) := by ring
+  linarith
+
+#print axioms initializationPostKickStrictFrozenHigh_oldNewSeparation_shellScale
 
 end
 
