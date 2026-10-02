@@ -2517,3 +2517,21 @@ exponents and a width threshold, account for the source-index first-kick
 offset, and expose the stopped half-descent/geometric and explicit first-hit
 conclusions on the same event. Post-entry hitting alone is not claimed to
 be the full source-indexed main theorem.
+
+### Paper-rate normalization of the actual hitting event
+
+`eventually_stretchedRenewalCharge_le_logTail` reuses the existing log-power
+exponential decay lemma and log-versus-power little-o theorem to absorb
+`exp(-n^(1/5)/4)` into any fixed inverse-log tolerance.
+`eventually_measureReal_actualRun_selectedCaptureHitting_paperRate` consequently
+gives the actual post-entry hitting/first-loss event probability at least
+`1 - 19*log(n)^(-D)`, with an absolute coefficient and no extra hypothesis.
+
+The isolated additions and complete edited physical-shell owner passed
+direct Lean 4.34.0-rc2 checks with one CPU-0 worker; both new theorems use
+only standard axioms. Final log `/tmp/mmnn-actual-hitting-paper-rate.log`.
+The remaining geometric conclusion will reuse the existing
+`PrefixOneStepDescent.exponential_bound`; the readable-shell argument already
+proves the needed whole-prefix half-descent internally, but its published
+interface does not yet expose that certificate. Preserve its old statement
+as a projection of a stronger export instead of reproving the stopped path.

@@ -2142,6 +2142,56 @@ theorem eventually_measureReal_actualRun_selectedCaptureHitting_lower
 
 #print axioms eventually_measureReal_actualRun_selectedCaptureHitting_lower
 
+/-- The stretched-exponential renewal charge fits any fixed inverse-log rate. -/
+theorem eventually_stretchedRenewalCharge_le_logTail (D : ℝ) :
+    ∀ᶠ n : ℕ in atTop,
+      Real.exp (-((n : ℝ) ^ ((1 : ℝ) / 5) / 4)) ≤ logarithmicTailTolerance n D := by
+  have hsmall := (isLittleO_log_rpow_rpow_atTop (2 : ℝ)
+    (by norm_num : (0 : ℝ) < 1 / 5)).comp_tendsto tendsto_natCast_atTop_atTop
+  have htail := eventually_exp_neg_mul_log_rpow_le_logTail (1 / 4) 2 D
+    (by norm_num) (by norm_num)
+  filter_upwards [hsmall.eventuallyLE, htail, eventually_ge_atTop (2 : ℕ)]
+    with n hs ht hn
+  have hlog : 0 ≤ Real.log (n : ℝ) := Real.log_nonneg (by exact_mod_cast (by omega : 1 ≤ n))
+  have hscale : (Real.log (n : ℝ)) ^ (2 : ℝ) ≤ (n : ℝ) ^ ((1 : ℝ) / 5) := by
+    simpa only [Function.comp_apply, Real.norm_eq_abs,
+      abs_of_nonneg (Real.rpow_nonneg hlog _),
+      abs_of_nonneg (Real.rpow_nonneg (Nat.cast_nonneg n) _)] using hs
+  refine le_trans (Real.exp_le_exp.mpr ?_) ht
+  nlinarith [hscale]
+
+#print axioms eventually_stretchedRenewalCharge_le_logTail
+
+/-- The actual selected post-entry hitting event has the manuscript inverse-log
+confidence rate, with an absolute joint coefficient. -/
+theorem eventually_measureReal_actualRun_selectedCaptureHitting_paperRate
+    {D zeta : ℝ} (hD : 0 < D) (hzeta : 0 < zeta)
+    (target : RealTrigPolynomial) (htarget : populationNormSq target.eval = 1) (Dnet : ℕ) :
+    let K : ℝ := (D + 1) + 2
+    let lambda : ℝ := 20 * K + 6 * zeta + 10 * (D + 1) + 100
+    let Q : ℝ := lambda + 4 * K + 1
+    let R : ℝ := selectedRankExponent lambda Q lambda zeta (1 / 4)
+    let Mη := selectedStepExponent lambda (1 / 4)
+    let MT := selectedTimeExponent lambda Q lambda (1 / 4)
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let kick := etaKick n r ((Real.log (n : ℝ)) ^ lambda)
+      let late := MMNNTrain.etaInfinity n Mη
+      1 - 19 * logarithmicTailTolerance n D ≤
+        (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).real
+          {z | initializedMMNNPostEntryLoss target kick late z 0 ≤ 2 ∧
+            HitsBy (initializedMMNNPostEntryLoss target kick late z)
+              (logarithmicTailTolerance n zeta) (logarithmicHorizon n MT)} := by
+  have h := eventually_measureReal_actualRun_selectedCaptureHitting_lower hD hzeta target htarget Dnet
+  have hcharge := eventually_stretchedRenewalCharge_le_logTail D
+  filter_upwards [h, hcharge] with n hn hc
+  dsimp only at hn ⊢
+  refine le_trans ?_ hn
+  linarith
+
+#print axioms eventually_measureReal_actualRun_selectedCaptureHitting_paperRate
+
+
 
 
 
