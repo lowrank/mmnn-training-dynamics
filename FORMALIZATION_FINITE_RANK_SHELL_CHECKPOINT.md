@@ -1225,3 +1225,30 @@ needs its manuscript-sharp kernel linearization bound; the existing
 chord-square estimate contains a window factor and must not silently be
 treated as the paper's window-independent weighted error. Actual scheduled
 chord inputs and the empirical operator share also remain to be integrated.
+
+## Window-independent weighted Gaussian kernel error
+
+The existing weighted-tangent-comparison owner now proves the missing sharp
+mechanism through scalar radial Gaussian estimates and Mathlib's convex
+mean-value theorem. `nonneg_mul_exp_neg_sq_le_inv_sqrt` absorbs a first
+radial weight at the square-root Gaussian scale.
+`abs_radialGaussian_sub_le_weighted` bounds the derivative on radii above
+a common floor, with no upper-radius factor.
+`abs_normGaussian_sub_le_weighted` transfers this to vector remainders via
+the norm triangle inequality.
+
+`abs_postKickGaussianKernel_sub_tangent_le_of_vectorRemainder` applies the
+result to the literal hidden chord and tangent kernel. Under the relative
+Taylor condition, its error coefficient is the remainder norm times
+`2*a/sqrt(a/2)` with `a=1/(6*r)`, while its retained weight is
+`exp(-a*delta^2*norm(tangent)^2/8)`. This is the manuscript's `48*r`
+Gaussian denominator. Unlike the earlier chord-square route, the coefficient
+does not contain the tangent upper bound or the local window radius.
+The prior public weighted theorem remains unchanged; no module was added.
+
+All four new declarations passed direct Lean 4.34.0-rc2 verification,
+one worker pinned to CPU 0, and use only the three standard axioms.
+Existing unrelated linter warnings in the owner remain. Next: insert the
+sharp remainder coefficient into the shared local Gaussian moment estimate
+and discharge the manuscript-scale interior bound. The full scheduled
+target parametrix and end-to-end theorem are still not established.
