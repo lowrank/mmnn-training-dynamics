@@ -667,3 +667,23 @@ The proof reuses the existing logarithmic-power width bound. The edited
 paper owner passes the single-worker CPU-0 check and the new theorem uses
 only the standard three axioms. Installation of these scalars and the
 concrete sample event in the candidate-tail estimate remains next.
+
+## Frozen-high candidate tail has concrete geometry
+
+`eventually_measure_frozenHighCandidateField_bad_le_concreteGeometryBudget`
+installs the literal sample event and all selected shell scalars in the
+existing fixed-ambient candidate-tail theorem. At the canonical positive
+cutoff and selected kick, the candidate field exceeds `n^(-1/400)` with
+probability at most the explicit ledger
+`100*(D+26)*logTail(D) + q + n^(-20) + exp(-n^(1/5)/4) + q/4`.
+This result assumes only a normalized trigonometric target, `R >= 2`,
+`D >= 0`, and a fixed grid parameter `Dnet`; there is no remaining geometric,
+coefficient, cross-operator, amplitude-cap, or sample-failure premise.
+
+The proof reuses the previously verified lower/upper geometry transfers,
+and identifies their Euclidean distances with the literal continuous-map
+finite-sum distances used by renewal. The new radius-owner import has no
+dependency path back to the paper closure owner. The edited owner passes
+single-worker CPU-0 verification and the theorem has only the standard
+three axioms. No source file was added. Transfer to the actual strict-high
+field, full entry, capture, and tube preservation remain next.

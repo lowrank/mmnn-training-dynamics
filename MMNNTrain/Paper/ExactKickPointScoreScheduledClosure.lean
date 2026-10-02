@@ -13,6 +13,7 @@ import MMNNTrain.InitializationPostKickPointScoreSeparation
 import MMNNTrain.InitializationPostKickNormalizedTargetSharpEntry
 import MMNNTrain.InitializationPostKickSharpEntryEnergyAssembly
 import MMNNTrain.InitializationPostKickStrictReferenceMapErrorSchedule
+import MMNNTrain.InitializationActualRenewalStrictHighRadiusSchedule
 
 /-!
 # Scheduled literal point-score lower tail for the kick/entry chain
@@ -2222,6 +2223,128 @@ theorem eventually_frozenHighRenewalGeometry_shellScalars
   exact ⟨hs, hL, hkick, by rw [hc]; positivity, hmargin, hprefactor⟩
 
 #print axioms eventually_frozenHighRenewalGeometry_shellScalars
+
+/-- The literal frozen-high candidate tail on the selected kick schedule.
+All geometry and sample-event failure inputs of the renewal theorem are
+discharged by the concrete point-score, H10, envelope and source events. -/
+theorem eventually_measure_frozenHighCandidateField_bad_le_concreteGeometryBudget
+    (target : RealTrigPolynomial) (htarget : populationNormSq target.eval = 1)
+    (Dnet : ℕ) {R D : ℝ} (hR : 2 ≤ R) (hD : 0 ≤ D) :
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let q := logarithmicTailTolerance n (D + 5)
+      let M := generalDeltaStrictTailDegree n r (q / 4) 1 (1 / (n : ℝ) ^ 20)
+      let tau := renewalScalePositiveStrictCutoff n r M
+      let lambda := 2 * ((D + 1) / 3 + 3 / 4) + 2
+      let expansion := (Real.log (n : ℝ)) ^ lambda
+      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+        {z | (n : ℝ) ^ (-(1 : ℝ) / 400) <
+          ‖initializationPostKickFrozenHighCandidateField target (n := n) (r := r) (M := M)
+            (etaKick n r expansion) tau z‖} ≤
+        ENNReal.ofReal (100 * (D + 26) * logarithmicTailTolerance n D +
+          (q + ((n : ℝ) ^ (20 : ℝ))⁻¹ +
+            Real.exp (-((n : ℝ) ^ ((1 : ℝ) / 5) / 4)))) + ENNReal.ofReal (q / 4) := by
+  let Ksh := (D + 1) / 3 + 3 / 4
+  let lambda := 2 * Ksh + 2
+  have hprob := eventually_measureReal_frozenHighRenewalGeometrySampleGood_compl_le_logTail
+    hR hD target htarget
+  have hscalar := eventually_frozenHighRenewalGeometry_shellScalars (by linarith : 0 < R) hD
+  have hlower := eventually_frozenHigh_oldNewSeparation_of_pointScore_and_sourceBounds
+    target lambda hR hD
+  have hupper := eventually_frozenHigh_oldNewDistance_upper_of_H10_and_sourceBounds
+    target htarget lambda Ksh hR hD
+  have hcandidate := eventually_measure_frozenHighCandidateField_bad_le_fixedAmbientBudget
+    target Dnet (lambda := lambda) hR hD
+  filter_upwards [hprob, hscalar, hlower, hupper, hcandidate,
+    eventually_ge_atTop (2 : ℕ)] with n hprob hscalar hlower hupper hcandidate hn
+  dsimp only at hscalar hlower hupper hcandidate ⊢
+  let r := logarithmicHiddenRank R n
+  let q := logarithmicTailTolerance n (D + 5)
+  let M := generalDeltaStrictTailDegree n r (q / 4) 1 (1 / (n : ℝ) ^ 20)
+  let tau := renewalScalePositiveStrictCutoff n r M
+  let B := fullEntryGaussianTrainableThreshold n r q
+  let W := fullEntryGaussianOuterThreshold n r q
+  let H := initializationStrictHighFiniteRankGaussianSourceRadius r M W (q / 4)
+  let C := (n : ℝ) ^ (-(1 : ℝ) / 10)
+  let ell := Real.log (n : ℝ)
+  let s := ell ^ Ksh
+  let Lambda := ell ^ lambda
+  let u := logarithmicTailTolerance n ((D + 1) / 3 + 3 / 8) / 40
+  let c := Lambda / (4 * s ^ 2)
+  let U := 2 * s + Lambda * (3 * s) + 2
+  let good := initializationFrozenHighRenewalGeometrySampleGoodEvent target R D n
+  let failure := 100 * (D + 26) * logarithmicTailTolerance n D
+  let μ : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
+  have hfailure : 0 ≤ failure := by
+    dsimp [failure]
+    exact mul_nonneg (by positivity) (logarithmicTailTolerance_pos (by omega) D).le
+  have hledger : μ goodᶜ ≤ ENNReal.ofReal failure := by
+    rw [← ENNReal.ofReal_toReal (measure_ne_top _ _)]
+    exact ENNReal.ofReal_le_ofReal hprob
+  rcases hscalar with ⟨hs, hLambda, hkick, hc, hmargin, hprefactor⟩
+  have htail := hcandidate Set.univ MeasurableSet.univ good failure hfailure hledger
+    c U hc hprefactor hmargin
+  apply le_trans (b := μ {z | nonAmplitudeEnvironmentTuple n r z ∈ Set.univ ∧
+    (n : ℝ) ^ (-(1 : ℝ) / 400) <
+      ‖initializationPostKickFrozenHighCandidateField target (n := n) (r := r) (M := M)
+        (etaKick n r Lambda) tau z‖})
+  · exact measure_mono (by intro z hz; exact ⟨Set.mem_univ _, hz⟩)
+  · apply htail
+    intro z _ hz _ _
+    change z ∈ initializationFrozenHighRenewalGeometrySampleGoodEvent target R D n at hz
+    rcases hz with ⟨⟨⟨hscore, hinitial⟩, ⟨⟨hentry, hhigh⟩, hcomplement⟩⟩, hH10⟩
+    have hhigh' : ‖sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap
+        (nonAmplitudeEnvironmentTuple n r z)
+        (initializationActualStrictEnvironmentHigh (n := n) (r := r) M tau z).2‖ ≤ H := by
+      apply le_of_lt
+      apply lt_of_not_ge
+      exact hhigh
+    have hcomplement' : ‖sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap
+        (nonAmplitudeEnvironmentTuple n r z)
+        (initializationActualStrictComplement (n := n) (r := r) M tau z)‖ ≤ C := by
+      apply le_of_lt
+      apply lt_of_not_ge
+      exact hcomplement
+    have hlo := hlower z hentry (u ^ 2) Lambda s (sq_nonneg u)
+      hscore hs hLambda hkick hinitial hhigh' hcomplement'
+    have hup := hupper z hentry s hinitial hhigh' hcomplement' hH10
+    let high := (initializationActualStrictEnvironmentHigh (n := n) (r := r) M tau z).2
+    let frozen := initializationPostFirstKickStrictFrozenHighSample
+      (nonAmplitudeEnvironmentTuple n r z) high
+    have hnorm (x y : ℝ) :
+        ‖hiddenCurvePointEuclideanVector (decodeInitialization frozen).1
+            (initializationPostFirstKickStrictFrozenHighParameters target (etaKick n r Lambda)
+              (nonAmplitudeEnvironmentTuple n r z) high) x -
+          hiddenCurvePointEuclideanVector (decodeInitialization frozen).1
+            (decodeInitialization frozen).2 y‖ =
+        Real.sqrt (∑ i,
+          (initializationPostFirstKickHiddenCurveContinuousMap target Lambda frozen x i -
+            initializationInitialHiddenCurveContinuousMap frozen y i) ^ 2) := by
+      rw [EuclideanSpace.norm_eq]
+      simp [hiddenCurvePointEuclideanVector, Real.norm_eq_abs, sq_abs,
+        initializationPostFirstKickStrictFrozenHighParameters,
+        initializationPostFirstKickHiddenCurveContinuousMap,
+        initializationInitialHiddenCurveContinuousMap, hiddenCurve, frozen]
+    change (∀ xy : deterministicTubeRenewalSourceSquare,
+      c ≤ Real.sqrt (∑ i,
+        (initializationPostFirstKickHiddenCurveContinuousMap target Lambda frozen xy.1.1 i -
+          initializationInitialHiddenCurveContinuousMap frozen xy.2.1 i) ^ 2) / Real.sqrt (r : ℝ)) ∧
+      (∀ xy : deterministicTubeRenewalSourceSquare,
+        Real.sqrt (∑ i,
+          (initializationPostFirstKickHiddenCurveContinuousMap target Lambda frozen xy.1.1 i -
+            initializationInitialHiddenCurveContinuousMap frozen xy.2.1 i) ^ 2) /
+          Real.sqrt (r : ℝ) ≤ U)
+    constructor
+    · intro xy
+      rw [← hnorm]
+      exact hlo xy.1.1 xy.1.2 xy.2.1 xy.2.2
+    · intro xy
+      rw [← hnorm]
+      have hLambda0 : 0 ≤ (Real.log (n : ℝ)) ^ lambda :=
+        Real.rpow_nonneg (Real.log_nonneg (by exact_mod_cast (show 1 ≤ n by omega))) _
+      simpa only [abs_of_nonneg hLambda0] using hup xy.1.1 xy.1.2 xy.2.1 xy.2.2
+
+#print axioms eventually_measure_frozenHighCandidateField_bad_le_concreteGeometryBudget
 
 end
 
