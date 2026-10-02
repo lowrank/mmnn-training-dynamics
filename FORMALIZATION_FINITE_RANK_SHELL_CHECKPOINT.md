@@ -2485,3 +2485,35 @@ verification with one CPU-0 worker. The new theorem reports only standard
 axioms; log `/tmp/mmnn-actual-net-data-capture.log`. The probability splice
 into the actual common event is implemented separately and still pending
 its own file check at this checkpoint.
+
+### Actual logarithmic-horizon hitting probability
+
+`eventually_measureReal_actualRun_selectedCaptureHitting_lower` now gives an
+unconditional initialization probability bound for the literal initialized
+post-entry loss trace: its first loss is at most two and it hits
+`log(n)^(-zeta)` by the selected logarithmic horizon. The failure charge is
+`18*log(n)^(-D) + exp(-n^(1/5)/4)`. Its only mathematical inputs are positive
+confidence/accuracy exponents and a unit-normalized fixed real trigonometric
+polynomial; no analytic certificate, event-probability premise, capture record
+or spectral cutoff is supplied by the caller.
+
+The proof maps the existing actual common event into hitting using the
+automatic capture-data theorem. A concrete clipped ramp satisfies the four
+pointwise facts in `TeXSmoothSpectralCutoff`; no claim that this ramp is
+infinitely differentiable is made or needed by the deterministic interface.
+A local parameterized predicate holds dimension-dependent instances fixed
+while the pure exponent-ledger equalities rewrite its scalar arguments.
+Direct rewrites inside the indexed sample/operator types failed Lean's
+dependent-motive check; the encapsulation avoids transport of those instances.
+
+The isolated splice and complete edited physical-shell owner both passed
+Lean 4.34.0-rc2 verification with one CPU-0 worker. The actual hitting theorem
+reports only standard axioms; final log `/tmp/mmnn-actual-hitting-probability.log`.
+The selected-capture import has no back-import to this shell owner.
+
+Still required for the complete manuscript statement: absorb the residual
+stretched-exponential charge into the inverse-log rate, supply positive
+exponents and a width threshold, account for the source-index first-kick
+offset, and expose the stopped half-descent/geometric and explicit first-hit
+conclusions on the same event. Post-entry hitting alone is not claimed to
+be the full source-indexed main theorem.
