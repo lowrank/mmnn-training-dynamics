@@ -1642,3 +1642,23 @@ with one MMNN worker on CPU 0; the assembled actual probability theorem has
 only the standard axioms. No module was added. Next: connect this actual
 shell and the verified scalar calibration to the two literal basis defects,
 and supply the empirical operator share before capture/tube closure.
+
+## Actual shell supplies both literal safe basis defects
+
+`eventually_normalizedRefinedPhysicalShell_safeBasisDefects` combines the
+actual shell probability with the existing window calibration and radial
+radius convergence. On that same shell, the literal hard-cutoff L² defects
+for `(a,b)=(1,0)` and `(-target.cosine 0,1)` are both bounded by
+`target.initializationPostFirstKickSafeDefectBasisTolerance` eventually.
+Rank nonvanishing and positivity proofs are supplied in the result, as are
+all cutoff/window/Taylor calibration requirements; none are extra hypotheses.
+The failure charge and explicit exponent restrictions are unchanged from
+the actual normalized refined-shell theorem.
+
+This is the two-basis defect part of the safe budget, not the complete
+budget: the empirical analytic-net operator share remains unproved on this
+actual event. Larger-scale first-loss compatibility and capture/tube closure
+also remain. No new module or replacement public contract was introduced.
+The edited owner passed direct Lean 4.34.0-rc2 verification with one MMNN
+worker pinned to CPU 0. The new theorem uses only `propext`, `Classical.choice`
+and `Quot.sound`; no admitted proof or additional axiom was introduced.

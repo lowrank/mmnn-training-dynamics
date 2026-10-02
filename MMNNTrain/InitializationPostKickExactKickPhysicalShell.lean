@@ -846,8 +846,77 @@ theorem eventually_measureReal_normalizedRefinedPhysicalParametrixShell_lower
   have hmeasure := hsecond.trans (measureReal_mono hsubset)
   linarith
 
+/-- On the actual normalized shell, both literal affine basis defects satisfy
+the safe tolerance eventually. Probability, window geometry and radial radii
+are supplied by the existing estimates, not additional event hypotheses. -/
+theorem eventually_normalizedRefinedPhysicalShell_safeBasisDefects
+    {R D K lambda : ℝ} (hR : 2 ≤ R) (hD : 0 < D)
+    (hKgap : (D + 1) / 3 + 3 / 8 < 2 * K) (hlambda : 10 * K < lambda)
+    (target : RealTrigPolynomial) (htarget : populationNormSq target.eval = 1) :
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let ell := Real.log (n : ℝ)
+      let scale := ell ^ lambda
+      let S := ell ^ (2 * K)
+      let lower := (r : ℝ) * scale ^ 2 / (9 * S ^ 2)
+      let upper := 3 * Real.sqrt (r : ℝ) * scale * S
+      let cutoff := 160 * ell ^ (2 * K - lambda) *
+        Real.sqrt ((lambda + 10 * K + 1) * Real.log ell)
+      let μ : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
+      let good := {z | target.initializationPostFirstKickRefinedPhysicalParametrixShell
+        scale z lower upper upper upper}
+      ∃ (hr : r ≠ 0) (hlower : 0 < lower) (hupper : 0 ≤ upper)
+        (hscale : 0 < scale) (hcutoff : 0 ≤ cutoff),
+        (1 - ((200 * (D + 20) + 4) * logarithmicTailTolerance n D +
+          4 * ((n : ℝ) ^ D)⁻¹ + 10 * logarithmicTailTolerance n (D + 1)) ≤
+          μ.real good) ∧
+        ∀ z ∈ good, ∃ hz : target.initializationPostFirstKickRefinedPhysicalParametrixShell
+          scale z lower upper upper upper,
+          ‖initializationPostFirstKickAffineTargetHardCutoffDefectL2
+            (a := 1) (b := 0) hr target scale hlower hupper hscale hcutoff hz.1 hz.2.1‖ ≤
+            target.initializationPostFirstKickSafeDefectBasisTolerance ∧
+          ‖initializationPostFirstKickAffineTargetHardCutoffDefectL2
+            (a := -target.cosine 0) (b := 1) hr target scale hlower hupper hscale hcutoff
+              hz.1 hz.2.1‖ ≤ target.initializationPostFirstKickSafeDefectBasisTolerance := by
+  have hK : 0 ≤ K := by linarith
+  have hprob := eventually_measureReal_normalizedRefinedPhysicalParametrixShell_lower
+    hR hD hKgap hlambda target htarget
+  have hgeom := RealTrigPolynomial.eventually_normalizedRadialShell_window_calibration
+    hK hlambda
+  have hzero := RealTrigPolynomial.eventually_radialLocalizedRadius_le_tolerance
+    target (a := 1) (b := 0) hK hlambda
+    target.initializationPostFirstKickSafeDefectBasisTolerance_pos
+  have hcenter := RealTrigPolynomial.eventually_radialLocalizedRadius_le_tolerance
+    target (a := -target.cosine 0) (b := 1) hK hlambda
+    target.initializationPostFirstKickSafeDefectBasisTolerance_pos
+  have hrank := (tendsto_logarithmicHiddenRank_atTop
+    (by linarith : 0 < R)).eventually (eventually_ge_atTop (1 : ℕ))
+  filter_upwards [hprob, hgeom, hzero, hcenter, hrank] with n hp hg h0 h1 hrank
+  let r := logarithmicHiddenRank R n
+  have hr : r ≠ 0 := by dsimp only [r]; omega
+  have hrpos : 0 < (r : ℝ) := by exact_mod_cast (Nat.pos_of_ne_zero hr)
+  have hell : 0 < Real.log (n : ℝ) := by linarith [hg.1]
+  have hscale : 0 < (Real.log (n : ℝ)) ^ lambda := by positivity
+  have hS : 0 < (Real.log (n : ℝ)) ^ (2 * K) := by positivity
+  have hlower : 0 < (r : ℝ) * ((Real.log (n : ℝ)) ^ lambda) ^ 2 /
+      (9 * ((Real.log (n : ℝ)) ^ (2 * K)) ^ 2) := by positivity
+  have hupper : 0 ≤ 3 * Real.sqrt (r : ℝ) * (Real.log (n : ℝ)) ^ lambda *
+      (Real.log (n : ℝ)) ^ (2 * K) := by positivity
+  have hc := hg.2 r hr
+  dsimp only at hc ⊢
+  refine ⟨hr, hlower, hupper, hscale, hc.1, hp, ?_⟩
+  intro z hz
+  refine ⟨hz, ?_, ?_⟩
+  · exact (target.norm_initializationPostFirstKick_affineHardCutoffParametrixDefectL2_le_radialLocalizedRadius
+      (a := 1) (b := 0) hr _ _ hlower hupper hupper hupper hscale
+      (by positivity) hc.1 hc.2.1 hc.2.2.1 hz hc.2.2.2).trans (h0 r hr)
+  · exact (target.norm_initializationPostFirstKick_affineHardCutoffParametrixDefectL2_le_radialLocalizedRadius
+      (a := -target.cosine 0) (b := 1) hr _ _ hlower hupper hupper hupper hscale
+      (by positivity) hc.1 hc.2.1 hc.2.2.1 hz hc.2.2.2).trans (h1 r hr)
+
 end
 
+#print axioms eventually_normalizedRefinedPhysicalShell_safeBasisDefects
 #print axioms measureReal_postFirstKickPhysicalSecondDerivativeCorrectionTailEvent_le_of_exactKickH10
 #print axioms eventually_measureReal_refinedSecondDerivativeGoodEvent_compl_le_exactKickH10Schedule
 #print axioms eventually_initializationPostFirstKickExactKickPhysicalDerivativeShellGoodEvent_logPower
