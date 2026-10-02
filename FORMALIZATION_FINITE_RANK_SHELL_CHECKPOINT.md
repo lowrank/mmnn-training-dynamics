@@ -342,3 +342,27 @@ close the high-field charge. In particular, the existing frozen-high
 separation proof consumes a literal uniform point-score event; the radius
 calibration does not prove that event. Capture and the final theorem remain
 open.
+
+## Unconditional fixed ambient-grid renewal probability
+
+`eventually_measureReal_fixedAmbientRenewalGoodEvent_compl_le` now proves
+the probability ledger for the exact fixed `n^5` coefficient grid used by
+the frozen-high transfer. Its failure is at most
+`logTail n (D+5) + (n^20)^(-1) + exp(-n^(1/5)/4)` at logarithmic rank `R ≥ 2`.
+This is an unconditional event estimate, with no source-cross, point-score,
+curve-coefficient or separation premise.
+
+The proof directly assembles the existing shared Gaussian full-entry budget,
+the sharp outer-row fourth-moment tail, and the fixed-grid Hoeffding bound
+through the existing three-charge union ledger. It is installed in the
+analytic-class owner, not in another source module; the draft scheduling
+and row-ledger files were not needed. Both added imports are already tracked
+and cached, and their source dependency graphs introduce no import cycle.
+The edited owner passes the direct Lean 4.34.0-rc2 one-CPU check and the new
+declaration uses only the standard three axioms.
+
+Together with the fixed-grid radius calibration, this discharges the
+renewal-event probability and scalar-radius inputs. The candidate's concrete
+coefficient budgets and old/new separation still need to be connected to the
+selected sample event. The literal uniform point-score charge and the
+post-entry stopped-dynamics assembly are not claimed finished.

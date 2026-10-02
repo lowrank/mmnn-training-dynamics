@@ -8,6 +8,8 @@ import MMNNTrain.InitializationPostKickPointScoreSeparation
 import MMNNTrain.InitializationInitialDeterministicAnalyticCurveGridCover
 import MMNNTrain.InitializationPostEntryCandidateBallAnalyticGridEnvelope
 import MMNNTrain.InitializationPostKickMixedAnalyticCurveNetSchedule
+import MMNNTrain.InitializationOuterRowEnergyChiSquareTail
+import MMNNTrain.InitializationFullEntryGaussianBudgetNonneg
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
 /-!
@@ -1356,6 +1358,64 @@ theorem measureReal_initializationPostKickAnalyticTaylorGridHilbertBadEvent_fixe
       ((n : ℝ) ^ 5) ((n : ℝ) ^ 5)
       ((2 * (n : ℝ) ^ 5 + 1) /
         (analyticCurveNetPolynomialGridParameter 40 n : ℝ)))
+
+/-- The fixed ambient-grid renewal event has an unconditional three-charge
+failure budget at the logarithmic-rank schedule. No curve or score hypothesis
+is needed to construct this event. -/
+theorem eventually_measureReal_fixedAmbientRenewalGoodEvent_compl_le
+    (Dnet : ℕ) {R D : ℝ} (hR : 2 ≤ R) (hD : 0 ≤ D) :
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let q := logarithmicTailTolerance n (D + 5)
+      let B := fullEntryGaussianTrainableThreshold n r q
+      let W := fullEntryGaussianOuterThreshold n r q
+      (initializationProbabilitySpace n r :
+        Measure (InitializationCoordinate n r → ℝ)).real
+        (initializationPostKickHilbertRenewalGoodEvent n r
+          (deterministicTubeRenewalTaylorDegree Dnet n)
+          (deterministicTubeRenewalGridParameter n) B B W B
+          ((n : ℝ) ^ 5) ((n : ℝ) ^ 5) (deterministicTubeRenewalGridStep n)
+          ((n : ℝ) ^ ((1 : ℝ) / 5) / 2))ᶜ ≤
+        q + ((n : ℝ) ^ (20 : ℝ))⁻¹ +
+          Real.exp (-((n : ℝ) ^ ((1 : ℝ) / 5) / 4)) := by
+  have hfull := eventually_fullEntryGaussianFailureBudget_sharedQuantile_logarithmicRank_le
+    (R := R) (D := D + 5) (by linarith) (by linarith)
+  have hrows := eventually_outerRowFourthConcreteGoodEvent_failure_measureReal_le_inverseWidthPow
+    R 20 hR (by norm_num)
+  have hready := eventually_mixedAnalyticCurveNetRenewalHoeffdingReady_logarithmicRank
+    38 0 1 Dnet (by linarith : 0 ≤ R)
+  have hrank : ∀ᶠ n : ℕ in atTop, 0 < logarithmicHiddenRank R n :=
+    (tendsto_logarithmicHiddenRank_atTop (by linarith : 0 < R)).eventually
+      (eventually_gt_atTop 0)
+  have hloglog : ∀ᶠ n : ℕ in atTop, 0 < Real.log (Real.log (n : ℝ)) :=
+    (Real.tendsto_log_atTop.comp
+      (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop)).eventually
+      (eventually_gt_atTop 0)
+  filter_upwards [eventually_ge_atTop 2, hfull, hrows, hready, hrank, hloglog] with
+    n hn hfull hrows hready hrank hloglog
+  dsimp only at hfull hrows ⊢
+  let r := logarithmicHiddenRank R n
+  let q := logarithmicTailTolerance n (D + 5)
+  let B := fullEntryGaussianTrainableThreshold n r q
+  let W := fullEntryGaussianOuterThreshold n r q
+  have hB : 0 ≤ B := Real.sqrt_nonneg _
+  have hW : 0 ≤ W := Real.sqrt_nonneg _
+  have hfullENN := measure_fullEntryEvent_compl_le_gaussianBudget n r B B W B
+    hB hB hW hB
+  have hfullReal := ENNReal.toReal_mono ENNReal.ofReal_ne_top hfullENN
+  rw [ENNReal.toReal_ofReal (fullEntryGaussianFailureBudget_nonneg n r B B W B)]
+    at hfullReal
+  have hgrid :=
+    measureReal_initializationPostKickAnalyticTaylorGridHilbertBadEvent_fixedAmbientRenewalSchedule_le
+      (Dnet := Dnet) hn (by omega : r ≠ 0) hloglog hready
+  exact measureReal_initializationPostKickHilbertRenewalGoodEvent_compl_le n r
+    (deterministicTubeRenewalTaylorDegree Dnet n) (deterministicTubeRenewalGridParameter n)
+    B B W B ((n : ℝ) ^ 5) ((n : ℝ) ^ 5) (deterministicTubeRenewalGridStep n)
+    ((n : ℝ) ^ ((1 : ℝ) / 5) / 2) q (((n : ℝ) ^ (20 : ℝ))⁻¹)
+    (Real.exp (-((n : ℝ) ^ ((1 : ℝ) / 5) / 4)))
+    (hfullReal.trans hfull) hrows hgrid
+
+#print axioms eventually_measureReal_fixedAmbientRenewalGoodEvent_compl_le
 
 /-- The selected shell and renewal exponents discharge both scalar population
 margins in the analytic-class Hilbert estimate.  The rank premise is exactly
