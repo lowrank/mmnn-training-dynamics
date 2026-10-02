@@ -1368,3 +1368,25 @@ The edited owner passed direct Lean 4.34.0-rc2 verification with one worker
 pinned to CPU 0. Both new assembly and radial L2 theorem have only the three
 standard axioms. No module was added. Scheduled scalar calibration and its
 connection to the safe budget remain next; the final theorem is still open.
+
+## Sharp radius safe-budget connection and mixed-term absorption
+
+The radial radius now has an explicit interior/endpoint half-budget criterion.
+`initializationPostFirstKick_safeParametrixBudget_of_radialLocalizedShell`
+feeds the two proved literal radial L2 basis bounds into the existing safe-budget
+assembly. Its radius tolerances, shell geometry, and empirical operator share
+remain explicit hypotheses, not discharged probabilistic conclusions.
+
+In the existing scalar-moment owner,
+`postKickPopulationGaussianLocalMomentErrorBound_le_shellPower` shows that
+coefficient bounds `C1 ≤ c1*S`, `C2 ≤ c2*S/scale`, `|p0| ≤ p*S`, and moment
+budgets of degrees 3, 3, and 5 yield a degree-5 interior bound divided by
+`scale`, provided `1 ≤ S` and `S^2 ≤ scale`. The potentially larger mixed
+term is absorbed by the latter inequality. For `S=(log n)^(2*K_sh)`, this
+is the paper's exponent `10*K_sh`, not an extra exponent charged to the
+mixed term. The coefficient and moment schedule inputs still need to be
+instantiated; the lemma alone does not discharge the scheduled interior gap.
+
+Both owners passed sequential direct Lean 4.34.0-rc2 checks with one worker
+pinned to CPU 0. New declarations have only the three standard axioms. The
+existing owners and integration assembly were reused; no module was added.
