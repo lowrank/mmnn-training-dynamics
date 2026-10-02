@@ -1349,9 +1349,9 @@ theorem eventually_paperRegularityBall_selectedLedgerCaps
 instantiate Proposition `prop: regularity ball` on the first post-entry ball.
 The scalar schedule supplies the first-kick polynomial cap; no event is
 strengthened by assumption. -/
-theorem initializedPostEntryRegularityBounds_on_trainableBall_of_scheduledEvent_of_centerAmplitudeEnergy_withRowEnergy
+theorem initializedPostEntryRegularityBounds_on_trainableBall_of_scheduledNetGoodEvent_of_centerAmplitudeEnergy_withRowEnergy
     (target : RealTrigPolynomial) {n d L netN : ℕ} (rankScale D : ℝ)
-    (B A W H coreRadius step epsilonNet scoreRadius residualFloor sourceRadius
+    (B A W H coreRadius step epsilonNet scoreRadius
       etaKick etaInfinity ballRadius centerAmplitudeEnergy : ℝ)
     (hB : 0 ≤ B) (hA : 0 ≤ A) (hW : 0 ≤ W) (hH0 : 0 ≤ H)
     (hetaKick : 0 ≤ etaKick)
@@ -1362,9 +1362,8 @@ theorem initializedPostEntryRegularityBounds_on_trainableBall_of_scheduledEvent_
     (htarget : target.coefficientSum ≤ (n : ℝ)) (hetaKickCap : etaKick ≤ 1)
     (hballRadiusCap : ballRadius ≤ (n : ℝ))
     (sample : InitializationCoordinate n (logarithmicHiddenRank rankScale n) → ℝ)
-    (hcore : sample ∈ target.initializationPostKickAnalyticCurveNetCoreGoodEvent
-      n (logarithmicHiddenRank rankScale n) d L netN B A W H coreRadius step epsilonNet
-      scoreRadius residualFloor sourceRadius)
+    (hnet : sample ∈ initializationPostKickAnalyticCurveNetGoodEvent
+      n (logarithmicHiddenRank rankScale n) d L netN B A W H coreRadius step epsilonNet)
     (hgood : sample ∈ initializationPostKickRegularityBallScheduledGoodEvent
       rankScale D n)
     (hcenterAmplitude :
@@ -1402,10 +1401,8 @@ theorem initializedPostEntryRegularityBounds_on_trainableBall_of_scheduledEvent_
   let Tmatrix := postKickMatrixFieldGaussianGridThreshold n r D
   let Hfield := 1 / (n : ℝ)
   let Ffourth := 2 * (n : ℝ) / (r : ℝ) ^ 2
-  have hcoreGood : sample ∈ initializationPostKickAnalyticCurveNetGoodEvent
-      n r d L netN B A W H coreRadius step epsilonNet := hcore.1.1
   have hfull : sample ∈ fullEntryEvent n r B A W H :=
-    (mem_initializationPostKickAnalyticCurveNetGoodEvent hcoreGood).1
+    (mem_initializationPostKickAnalyticCurveNetGoodEvent hnet).1
   have hevents := initializationPostKickRegularityBallScheduledGoodEvent_elim hgood
   have hkicked := fullEntryEvent_trainableEuclideanDistance_initial_to_postEntry_zero_le
     target B A W H etaKick etaInfinity hB hA hW hetaKick sample hfull
@@ -1486,6 +1483,57 @@ theorem initializedPostEntryRegularityBounds_on_trainableBall_of_scheduledEvent_
     hcenterSite hcenterAmplitude' hrow hmoments.2
   simpa [r, fixed, center, Tfirst, Tmatrix, Hfield, Ffourth] using hregularity
 
+/-- Compatibility wrapper for callers that already provide the stronger
+analytic-core event.  The regularity proof itself only needs its net-good
+component; source alignment is not used here. -/
+theorem initializedPostEntryRegularityBounds_on_trainableBall_of_scheduledEvent_of_centerAmplitudeEnergy_withRowEnergy
+    (target : RealTrigPolynomial) {n d L netN : ℕ} (rankScale D : ℝ)
+    (B A W H coreRadius step epsilonNet scoreRadius residualFloor sourceRadius
+      etaKick etaInfinity ballRadius centerAmplitudeEnergy : ℝ)
+    (hB : 0 ≤ B) (hA : 0 ≤ A) (hW : 0 ≤ W) (hH0 : 0 ≤ H)
+    (hetaKick : 0 ≤ etaKick)
+    (hballRadius : 0 ≤ ballRadius)
+    (hn : 40 ≤ n) (hBcap : B ≤ 2) (hAcap : A ≤ 2) (hWcap : W ≤ 2)
+    (hHcap : H ≤ 2)
+    (hrank : (logarithmicHiddenRank rankScale n : ℝ) ≤ 2 * (n : ℝ))
+    (htarget : target.coefficientSum ≤ (n : ℝ)) (hetaKickCap : etaKick ≤ 1)
+    (hballRadiusCap : ballRadius ≤ (n : ℝ))
+    (sample : InitializationCoordinate n (logarithmicHiddenRank rankScale n) → ℝ)
+    (hcore : sample ∈ target.initializationPostKickAnalyticCurveNetCoreGoodEvent
+      n (logarithmicHiddenRank rankScale n) d L netN B A W H coreRadius step epsilonNet
+      scoreRadius residualFloor sourceRadius)
+    (hgood : sample ∈ initializationPostKickRegularityBallScheduledGoodEvent
+      rankScale D n)
+    (hcenterAmplitude :
+      (∑ k, (((initializedPopulationGradientRun target etaKick etaInfinity sample).postEntryTrajectory
+        0).outputAmplitude k -
+        initializationOutputAmplitudeVector n (logarithmicHiddenRank rankScale n) sample k) ^ 2) ≤
+          centerAmplitudeEnergy)
+    (Rrow : ℝ) (hRrow : 0 ≤ Rrow)
+    (hrow : ∀ u : Fin (logarithmicHiddenRank rankScale n) → ℝ,
+      (∑ k, (∑ i, u i * (decodeInitialization sample).1.outerWeight k i) ^ 2) ≤
+        Rrow * ∑ i, u i ^ 2) :
+    ∀ parameters,
+      trainableEuclideanDistance
+        ((initializedPopulationGradientRun target etaKick etaInfinity sample).postEntryTrajectory 0)
+        parameters ≤ ballRadius →
+      NetworkJacobianEnergyBound (decodeInitialization sample).1 parameters
+        (Real.sqrt (1 + (n : ℝ) + ((n : ℝ) + 1) *
+          (2 * ((postKickFirstFieldGaussianGridThreshold n D + 1 / (n : ℝ)) ^ 2 +
+            Rrow * (2 * ballRadius ^ 2 + 2 * centerAmplitudeEnergy))))) ∧
+      PointwiseNetworkHessianBound (decodeInitialization sample).1 parameters
+        (2 * Real.sqrt (Rrow * ((n : ℝ) + 1)) + ((n : ℝ) + 1) *
+          (postKickMatrixFieldGaussianGridThreshold n
+              (logarithmicHiddenRank rankScale n) D + 1 / (n : ℝ) +
+            Real.sqrt ((2 * (n : ℝ) /
+              (logarithmicHiddenRank rankScale n : ℝ) ^ 2) *
+              (2 * ballRadius ^ 2 + 2 * centerAmplitudeEnergy)))) := by
+  exact initializedPostEntryRegularityBounds_on_trainableBall_of_scheduledNetGoodEvent_of_centerAmplitudeEnergy_withRowEnergy
+    target rankScale D B A W H coreRadius step epsilonNet scoreRadius etaKick etaInfinity
+    ballRadius centerAmplitudeEnergy hB hA hW hH0 hetaKick hballRadius hn hBcap hAcap
+    hWcap hHcap hrank htarget hetaKickCap hballRadiusCap sample hcore.1.1 hgood
+    hcenterAmplitude Rrow hRrow hrow
+
 /-- The scheduled regularity estimate with the original row-energy cap `n`.
 This compatibility interface keeps existing callers unchanged. -/
 theorem initializedPostEntryRegularityBounds_on_trainableBall_of_scheduledEvent_of_centerAmplitudeEnergy
@@ -1542,6 +1590,65 @@ theorem initializedPostEntryRegularityBounds_on_trainableBall_of_scheduledEvent_
 
 /-- The row-fourth event also gives the sharp aggregate projected-row bound
 `2n/r`; this version feeds that bound into the paper's same regularity lemmas. -/
+theorem initializedPostEntryRegularityBounds_on_trainableBall_of_scheduledNetGoodEvent_of_centerAmplitudeEnergy_sharpRows
+    (target : RealTrigPolynomial) {n d L netN : ℕ} (rankScale D : ℝ)
+    (B A W H coreRadius step epsilonNet scoreRadius
+      etaKick etaInfinity ballRadius centerAmplitudeEnergy : ℝ)
+    (hB : 0 ≤ B) (hA : 0 ≤ A) (hW : 0 ≤ W) (hH0 : 0 ≤ H)
+    (hetaKick : 0 ≤ etaKick)
+    (hballRadius : 0 ≤ ballRadius)
+    (hn : 40 ≤ n) (hBcap : B ≤ 2) (hAcap : A ≤ 2) (hWcap : W ≤ 2)
+    (hHcap : H ≤ 2)
+    (hrank : (logarithmicHiddenRank rankScale n : ℝ) ≤ 2 * (n : ℝ))
+    (htarget : target.coefficientSum ≤ (n : ℝ)) (hetaKickCap : etaKick ≤ 1)
+    (hballRadiusCap : ballRadius ≤ (n : ℝ))
+    (sample : InitializationCoordinate n (logarithmicHiddenRank rankScale n) → ℝ)
+    (hnet : sample ∈ initializationPostKickAnalyticCurveNetGoodEvent
+      n (logarithmicHiddenRank rankScale n) d L netN B A W H coreRadius step epsilonNet)
+    (hgood : sample ∈ initializationPostKickRegularityBallScheduledGoodEvent
+      rankScale D n)
+    (hr : 0 < logarithmicHiddenRank rankScale n)
+    (hcenterAmplitude :
+      (∑ k, (((initializedPopulationGradientRun target etaKick etaInfinity sample).postEntryTrajectory
+        0).outputAmplitude k -
+        initializationOutputAmplitudeVector n (logarithmicHiddenRank rankScale n) sample k) ^ 2) ≤
+          centerAmplitudeEnergy) :
+    ∀ parameters,
+      trainableEuclideanDistance
+        ((initializedPopulationGradientRun target etaKick etaInfinity sample).postEntryTrajectory 0)
+        parameters ≤ ballRadius →
+      NetworkJacobianEnergyBound (decodeInitialization sample).1 parameters
+        (Real.sqrt (1 + (n : ℝ) + ((n : ℝ) + 1) *
+          (2 * ((postKickFirstFieldGaussianGridThreshold n D + 1 / (n : ℝ)) ^ 2 +
+            (2 * (n : ℝ) / (logarithmicHiddenRank rankScale n : ℝ)) *
+              (2 * ballRadius ^ 2 + 2 * centerAmplitudeEnergy))))) ∧
+      PointwiseNetworkHessianBound (decodeInitialization sample).1 parameters
+        (2 * Real.sqrt (((2 * (n : ℝ) /
+          (logarithmicHiddenRank rankScale n : ℝ)) * ((n : ℝ) + 1))) +
+          ((n : ℝ) + 1) *
+            (postKickMatrixFieldGaussianGridThreshold n
+                (logarithmicHiddenRank rankScale n) D + 1 / (n : ℝ) +
+              Real.sqrt ((2 * (n : ℝ) /
+                (logarithmicHiddenRank rankScale n : ℝ) ^ 2) *
+                (2 * ballRadius ^ 2 + 2 * centerAmplitudeEnergy)))) := by
+  let r := logarithmicHiddenRank rankScale n
+  have hrow : ∀ u : Fin r → ℝ,
+      (∑ k, (∑ i, u i * (decodeInitialization sample).1.outerWeight k i) ^ 2) ≤
+        (2 * (n : ℝ) / (r : ℝ)) * ∑ i, u i ^ 2 := by
+    simpa only [r] using
+      initializationPostKickRegularityBallScheduledGoodEvent_projectedRowEnergy hgood
+        (by simpa only [r] using hr)
+  have hRrow : 0 ≤ 2 * (n : ℝ) / (r : ℝ) :=
+    div_nonneg (by positivity) (Nat.cast_nonneg r)
+  simpa only [r] using
+    initializedPostEntryRegularityBounds_on_trainableBall_of_scheduledNetGoodEvent_of_centerAmplitudeEnergy_withRowEnergy
+      target rankScale D B A W H coreRadius step epsilonNet scoreRadius etaKick etaInfinity
+      ballRadius centerAmplitudeEnergy hB hA hW hH0
+      hetaKick hballRadius hn hBcap hAcap hWcap hHcap hrank htarget hetaKickCap
+      hballRadiusCap sample hnet hgood hcenterAmplitude (2 * (n : ℝ) / (r : ℝ))
+      hRrow hrow
+
+/-- Compatibility wrapper for the analytic-core event API. -/
 theorem initializedPostEntryRegularityBounds_on_trainableBall_of_scheduledEvent_of_centerAmplitudeEnergy_sharpRows
     (target : RealTrigPolynomial) {n d L netN : ℕ} (rankScale D : ℝ)
     (B A W H coreRadius step epsilonNet scoreRadius residualFloor sourceRadius
@@ -1584,22 +1691,11 @@ theorem initializedPostEntryRegularityBounds_on_trainableBall_of_scheduledEvent_
               Real.sqrt ((2 * (n : ℝ) /
                 (logarithmicHiddenRank rankScale n : ℝ) ^ 2) *
                 (2 * ballRadius ^ 2 + 2 * centerAmplitudeEnergy)))) := by
-  let r := logarithmicHiddenRank rankScale n
-  have hrow : ∀ u : Fin r → ℝ,
-      (∑ k, (∑ i, u i * (decodeInitialization sample).1.outerWeight k i) ^ 2) ≤
-        (2 * (n : ℝ) / (r : ℝ)) * ∑ i, u i ^ 2 := by
-    simpa only [r] using
-      initializationPostKickRegularityBallScheduledGoodEvent_projectedRowEnergy hgood
-        (by simpa only [r] using hr)
-  have hRrow : 0 ≤ 2 * (n : ℝ) / (r : ℝ) :=
-    div_nonneg (by positivity) (Nat.cast_nonneg r)
-  simpa only [r] using
-    initializedPostEntryRegularityBounds_on_trainableBall_of_scheduledEvent_of_centerAmplitudeEnergy_withRowEnergy
-      target rankScale D B A W H coreRadius step epsilonNet scoreRadius residualFloor
-      sourceRadius etaKick etaInfinity ballRadius centerAmplitudeEnergy hB hA hW hH0
-      hetaKick hballRadius hn hBcap hAcap hWcap hHcap hrank htarget hetaKickCap
-      hballRadiusCap sample hcore hgood hcenterAmplitude (2 * (n : ℝ) / (r : ℝ))
-      hRrow hrow
+  exact initializedPostEntryRegularityBounds_on_trainableBall_of_scheduledNetGoodEvent_of_centerAmplitudeEnergy_sharpRows
+    target rankScale D B A W H coreRadius step epsilonNet scoreRadius etaKick etaInfinity
+    ballRadius centerAmplitudeEnergy hB hA hW hH0 hetaKick hballRadius hn hBcap hAcap
+    hWcap hHcap hrank htarget hetaKickCap hballRadiusCap sample hcore.1.1 hgood hr
+    hcenterAmplitude
 
 /-- The scheduled regularity bound in its original coarse-kick form. -/
 theorem initializedPostEntryRegularityBounds_on_trainableBall_of_scheduledEvent
@@ -1816,6 +1912,8 @@ theorem eventually_initializedPostEntryRegularityBounds_on_trainableBall_of_sele
 #print axioms eventually_paperRegularityBall_selectedLedgerCaps
 #print axioms initializedPostEntryRegularityBounds_on_trainableBall_of_fullEntry
 #print axioms initializedPostEntryRegularityBounds_on_trainableBall_of_scheduledEvent
+#print axioms initializedPostEntryRegularityBounds_on_trainableBall_of_scheduledNetGoodEvent_of_centerAmplitudeEnergy_withRowEnergy
+#print axioms initializedPostEntryRegularityBounds_on_trainableBall_of_scheduledNetGoodEvent_of_centerAmplitudeEnergy_sharpRows
 #print axioms
   eventually_initializedPostEntryRegularityBounds_on_trainableBall_of_selectedLedgerEvent
 

@@ -2400,3 +2400,18 @@ Next: specialize the existing selected stopped-capture argument to net-event
 inputs, retaining the older strict-core interfaces as wrappers, then supply
 those inputs from this common event. The final capture/main theorem is still
 open; this event bound alone does not establish tube invariance or hitting.
+
+### Net-only whole-ball regularity and kernel transport
+
+Verified the pending net-good-event specializations in `Paper/RegularityBall`
+and `InitializationPostKickMatrixFieldBallHiddenTransport`. Their original
+source-core statements remain compatibility wrappers, extracting the
+analytic-net component. The shared proofs supply the same sharp-row
+whole-ball Jacobian/Hessian bounds and normalized tangent-kernel movement;
+they do not need the strict source-alignment component of that core event.
+
+Both complete edited owners passed direct Lean 4.34.0-rc2 checks sequentially
+on CPU 0. Printed theorem dependencies contain only standard axioms. Two
+unchanged, missing candidate-step prerequisites were also checked locally;
+no whole-project build was run. This removes an unnecessary event input
+from transport, not the remaining actual-event-to-capture assembly.
