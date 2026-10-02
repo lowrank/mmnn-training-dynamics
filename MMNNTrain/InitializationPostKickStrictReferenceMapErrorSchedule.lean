@@ -823,6 +823,65 @@ theorem eventually_measureReal_strictHighBlockMapError_bad_le_logTail
     simpa only [q, show D + 4 + 1 = D + 5 by ring] using hsmall.le).trans
       (logarithmicTailTolerance_antitone_of_log_ge_one hlogn (by linarith)))
 
+/-- The existing rank-scaled chord error also controls normalized point
+displacement. The constant two suffices for the shell's quarter-margin. -/
+theorem eventually_strictReferenceNormalizedPointError_le_two
+    (target : RealTrigPolynomial) (lambda : ℝ) {R D : ℝ}
+    (hR : 2 ≤ R) (hD : 0 ≤ D) :
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let q := logarithmicTailTolerance n (D + 5)
+      let B := fullEntryGaussianTrainableThreshold n r q
+      let W := fullEntryGaussianOuterThreshold n r q
+      let M := generalDeltaStrictTailDegree n r (q / 4) 1 (1 / (n : ℝ) ^ 20)
+      let H := initializationStrictHighFiniteRankGaussianSourceRadius r M W (q / 4)
+      let C := (n : ℝ) ^ (-(1 : ℝ) / 10)
+      Real.sqrt (r : ℝ) * |(Real.log (n : ℝ)) ^ lambda| *
+        (2 * C * (B + target.coefficientSum + 2 * H + C)) ≤ 2 := by
+  have hscalar := eventually_positiveCutoff_projectionChordError_le_one_of_highRadiusCap
+    target R lambda (D + 5) (by linarith)
+  have hhigh := eventually_positiveStrictLocalizedHighSourceRadius_le_fortiethPower hR hD
+  have hrank := (tendsto_logarithmicHiddenRank_atTop
+    (by linarith : 0 < R)).eventually (eventually_ge_atTop 1)
+  filter_upwards [hscalar, hhigh, hrank] with n hscalar hhigh hrank
+  dsimp only at hscalar hhigh ⊢
+  let r := logarithmicHiddenRank R n
+  let q := logarithmicTailTolerance n (D + 5)
+  let B := fullEntryGaussianTrainableThreshold n r q
+  let W := fullEntryGaussianOuterThreshold n r q
+  let M := generalDeltaStrictTailDegree n r (q / 4) 1 (1 / (n : ℝ) ^ 20)
+  let H := initializationStrictHighFiniteRankGaussianSourceRadius r M W (q / 4)
+  let C := (n : ℝ) ^ (-(1 : ℝ) / 10)
+  have hH : 0 ≤ H := by
+    dsimp only [H, initializationStrictHighFiniteRankGaussianSourceRadius]
+    exact add_nonneg (mul_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)) (by norm_num)
+  have hbound := hscalar H hH hhigh
+  change (r : ℝ) * |(Real.log (n : ℝ)) ^ lambda| *
+    (C * (B + target.coefficientSum + 2 * H + C)) ≤ 1 at hbound
+  have hr : 1 ≤ (r : ℝ) := by exact_mod_cast hrank
+  have hroot : Real.sqrt (r : ℝ) ≤ (r : ℝ) :=
+    Real.sqrt_le_self_iff.mpr (Or.inr hr)
+  have hB : 0 ≤ B := Real.sqrt_nonneg _
+  have hC : 0 ≤ C := Real.rpow_nonneg (Nat.cast_nonneg n) _
+  have hfactor : 0 ≤ |(Real.log (n : ℝ)) ^ lambda| *
+      (C * (B + target.coefficientSum + 2 * H + C)) := by
+    have := target.coefficientSum_nonneg
+    positivity
+  change Real.sqrt (r : ℝ) * |(Real.log (n : ℝ)) ^ lambda| *
+    (2 * C * (B + target.coefficientSum + 2 * H + C)) ≤ 2
+  calc
+    _ = 2 * (Real.sqrt (r : ℝ) *
+        (|(Real.log (n : ℝ)) ^ lambda| *
+          (C * (B + target.coefficientSum + 2 * H + C)))) := by ring
+    _ ≤ 2 * ((r : ℝ) *
+        (|(Real.log (n : ℝ)) ^ lambda| *
+          (C * (B + target.coefficientSum + 2 * H + C)))) := by gcongr
+    _ = 2 * ((r : ℝ) * |(Real.log (n : ℝ)) ^ lambda| *
+        (C * (B + target.coefficientSum + 2 * H + C))) := by ring
+    _ ≤ 2 := by linarith [hbound]
+
+#print axioms eventually_strictReferenceNormalizedPointError_le_two
+
 end
 
 end MMNNTrain

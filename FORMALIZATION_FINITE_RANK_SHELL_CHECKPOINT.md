@@ -575,3 +575,29 @@ sources and has now been reused, verified, and committed rather than
 reimplemented. It is only the point-score lower event: frozen-high source
 error scheduling and upper geometry, the high-field/entry integration,
 capture, tube preservation, and the unconditional main theorem remain open.
+
+## Canonical freezing error absorbed by shell dominance
+
+`eventually_strictReferenceNormalizedPointError_le_two` reuses the existing
+rank-scaled projection/chord error and finite-rank high-source radius cap.
+At the canonical positive cutoff and complement radius `n^(-1/10)`, its
+normalized point-displacement scalar is eventually at most two, for every
+fixed logarithmic kick exponent. The economical proof uses `sqrt r <= r`
+at positive rank; it does not introduce another pointwise concentration
+argument or repeat the subpower scheduling estimates.
+
+`eventually_frozenHigh_oldNewSeparation_of_pointScore_and_sourceBounds`
+now applies the literal lower-separation transfer on that schedule without
+a separate projection-error or residual-offset bound. Full entry supplies
+the residual offset. The existing shell dominance `8*s^2 <= Lambda`
+supplies `2 <= Lambda/(4*s^2)`, absorbing the proved displacement scalar.
+Thus the literal frozen-high old/new lower margin follows from the point
+score, initial envelope, canonical high-source and complement-source bounds,
+and the shell/kick comparison.
+
+Both edited owners pass sequential direct Lean checks on one CPU, and the
+new declarations depend only on the standard three axioms. The new import
+has no dependency path back to the renewal-transfer owner. No source module
+was added. The probability intersection and remaining shell/kick scheduling,
+upper geometry, high-field/entry integration, capture and tube preservation
+are not claimed closed by this deterministic scheduling result.

@@ -1,6 +1,7 @@
 import MMNNTrain.InitializationPostKickStrictFrozenHighFixed
 import MMNNTrain.InitializationPostKickPointScoreSeparation
 import MMNNTrain.InitializationFirstKickScoreComplementDifference
+import MMNNTrain.InitializationPostKickStrictReferenceMapErrorSchedule
 import MMNNTrain.InitializationActualRenewalCrossOperatorBound
 import MMNNTrain.InitializationActualStrictHighMixedOperatorBridge
 import MMNNTrain.Paper.DeterministicTubeRenewalHilbertGrid
@@ -664,6 +665,66 @@ theorem initializationPostKickStrictFrozenHigh_oldNewSeparation_shellScale
   linarith
 
 #print axioms initializationPostKickStrictFrozenHigh_oldNewSeparation_shellScale
+
+/-- On the canonical source schedule, freezing preserves the quarter-shell
+lower separation without an additional projection-error hypothesis. -/
+theorem eventually_frozenHigh_oldNewSeparation_of_pointScore_and_sourceBounds
+    (target : RealTrigPolynomial) (lambda : ℝ) {R D : ℝ}
+    (hR : 2 ≤ R) (hD : 0 ≤ D) :
+    ∀ᶠ n : ℕ in Filter.atTop,
+      let r := logarithmicHiddenRank R n
+      let q := logarithmicTailTolerance n (D + 5)
+      let B := fullEntryGaussianTrainableThreshold n r q
+      let W := fullEntryGaussianOuterThreshold n r q
+      let M := generalDeltaStrictTailDegree n r (q / 4) 1 (1 / (n : ℝ) ^ 20)
+      let tau := renewalScalePositiveStrictCutoff n r M
+      let H := initializationStrictHighFiniteRankGaussianSourceRadius r M W (q / 4)
+      let C := (n : ℝ) ^ (-(1 : ℝ) / 10)
+      let expansion := (Real.log (n : ℝ)) ^ lambda
+      ∀ z ∈ fullEntryEvent n r B B W B, ∀ qScore Lambda s : ℝ,
+        0 ≤ qScore →
+        (∀ x ∈ Set.Icc (-1 : ℝ) 1,
+          initialHiddenKickPointScoreEnergyAtLeast (nonAmplitudeEnvironmentTuple n r z)
+            target.eval (initializationOutputAmplitudeVector n r z)
+            (decodeInitialization z).1 x qScore) →
+        2 ≤ s → 8 * s ^ 2 ≤ Lambda →
+        Lambda / s ≤ Real.sqrt ((r : ℝ) * expansion ^ 2 * qScore) /
+          Real.sqrt (r : ℝ) →
+        (∀ y ∈ Set.Icc (-1 : ℝ) 1,
+          ‖hiddenCurvePointEuclideanVector (decodeInitialization z).1
+            (decodeInitialization z).2 y‖ / Real.sqrt (r : ℝ) ≤ s) →
+        ‖sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap
+          (nonAmplitudeEnvironmentTuple n r z)
+          (initializationActualStrictEnvironmentHigh (n := n) (r := r) M tau z).2‖ ≤ H →
+        ‖sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap
+          (nonAmplitudeEnvironmentTuple n r z)
+          (initializationActualStrictComplement (n := n) (r := r) M tau z)‖ ≤ C →
+        let high := (initializationActualStrictEnvironmentHigh (n := n) (r := r) M tau z).2
+        let frozen := initializationPostFirstKickStrictFrozenHighSample
+          (nonAmplitudeEnvironmentTuple n r z) high
+        ∀ x ∈ Set.Icc (-1 : ℝ) 1, ∀ y ∈ Set.Icc (-1 : ℝ) 1,
+          Lambda / (4 * s ^ 2) ≤
+            ‖hiddenCurvePointEuclideanVector (decodeInitialization frozen).1
+                (initializationPostFirstKickStrictFrozenHighParameters target
+                  (etaKick n r expansion) (nonAmplitudeEnvironmentTuple n r z) high) x -
+              hiddenCurvePointEuclideanVector (decodeInitialization frozen).1
+                (decodeInitialization frozen).2 y‖ / Real.sqrt (r : ℝ) := by
+  have herror := eventually_strictReferenceNormalizedPointError_le_two target lambda hR hD
+  have hrank := (tendsto_logarithmicHiddenRank_atTop
+    (by linarith : 0 < R)).eventually (Filter.eventually_ge_atTop 1)
+  filter_upwards [herror, hrank, Filter.eventually_ge_atTop 2] with n herror hrank hn
+  dsimp only at herror ⊢
+  intro z hentry qScore Lambda s hqScore hscore hs hLambda hkick hinitial hhigh hcomplement
+  have hquarter : 2 ≤ Lambda / (4 * s ^ 2) := by
+    apply (le_div_iff₀ (by positivity : 0 < 4 * s ^ 2)).2
+    nlinarith
+  exact initializationPostKickStrictFrozenHigh_oldNewSeparation_shellScale
+    target (by omega) (by omega) z _ _ qScore Lambda s _ _ _
+    hqScore hscore hs hLambda hkick hinitial
+    (target.norm_initialResidualOffsetL2_le_fullEntry _ _ _ _ z hentry)
+    hhigh hcomplement (herror.trans hquarter)
+
+#print axioms eventually_frozenHigh_oldNewSeparation_of_pointScore_and_sourceBounds
 
 end
 
