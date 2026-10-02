@@ -2468,3 +2468,20 @@ the already available eventual threshold, rank, kick and stopped-radius caps.
 Then assemble the actual first-hitting probability and expose the stopped
 half-descent/geometric conclusions. Neither the conditional net-only result
 nor its horizon comparison alone is the unconditional main theorem.
+
+### Automatic selected capture data on the actual-entry event
+
+`eventually_selectedTA1Capture_of_net_TA1_and_actualEntry` now fills the
+selected net-only capture record automatically. The actual scheduled
+Gaussian thresholds are eventually at most two; the rank, target coefficient
+and first-kick caps follow from existing asymptotic lemmas. The stopped-radius
+fit follows from the actual entry energy cap. On the uncaptured branch the
+net and TA1 memberships and full entry-filter estimate therefore yield
+logarithmic-horizon hitting, without caller-supplied record fields, step
+budgets or radius fit. The already-captured branch uses index zero.
+
+The complete edited selected-capture owner passed direct Lean 4.34.0-rc2
+verification with one CPU-0 worker. The new theorem reports only standard
+axioms; log `/tmp/mmnn-actual-net-data-capture.log`. The probability splice
+into the actual common event is implemented separately and still pending
+its own file check at this checkpoint.
