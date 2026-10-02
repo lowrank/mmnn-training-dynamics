@@ -2119,6 +2119,110 @@ theorem eventually_measureReal_frozenHighRenewalGeometrySampleGood_compl_le_logT
 
 #print axioms eventually_measureReal_frozenHighRenewalGeometrySampleGood_compl_le_logTail
 
+/-- The concrete geometric event uses a quadratic-log separation margin.
+Its shell, kick, population-margin and renewal-prefactor inequalities are
+all eventual scalar consequences, not additional geometric assumptions. -/
+theorem eventually_frozenHighRenewalGeometry_shellScalars
+    {R D : ℝ} (hR : 0 < R) (hD : 0 ≤ D) :
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let ell := Real.log (n : ℝ)
+      let Ksh := (D + 1) / 3 + 3 / 4
+      let lambda := 2 * Ksh + 2
+      let s := ell ^ Ksh
+      let Lambda := ell ^ lambda
+      let u := logarithmicTailTolerance n ((D + 1) / 3 + 3 / 8) / 40
+      let c := Lambda / (4 * s ^ 2)
+      let U := 2 * s + Lambda * (3 * s) + 2
+      2 ≤ s ∧ 8 * s ^ 2 ≤ Lambda ∧
+        Lambda / s ≤ Real.sqrt ((r : ℝ) * Lambda ^ 2 * u ^ 2) /
+          Real.sqrt (r : ℝ) ∧
+        0 < c ∧ 5000 * ell ≤ 36 * c ^ 2 ∧
+        U / (6 * Real.sqrt (r : ℝ)) ≤ (n : ℝ) ^ 2 := by
+  let Ksh := (D + 1) / 3 + 3 / 4
+  let Kkick := (D + 1) / 3 + 3 / 8
+  let lambda := 2 * Ksh + 2
+  have hKsh : 0 < Ksh := by dsimp [Ksh]; linarith
+  have hlog : Tendsto (fun n : ℕ ↦ Real.log (n : ℝ)) atTop atTop :=
+    Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
+  have hslarge := ((tendsto_rpow_atTop hKsh).comp hlog).eventually
+    (eventually_ge_atTop (2 : ℝ))
+  have hgaplarge := ((tendsto_rpow_atTop (by norm_num : (0 : ℝ) < 3 / 8)).comp
+    hlog).eventually (eventually_ge_atTop (40 : ℝ))
+  have hswidth := eventually_abs_log_rpow_le_width Ksh
+  have hprodwidth := eventually_abs_log_rpow_le_width (lambda + Ksh)
+  have hrank := (tendsto_logarithmicHiddenRank_atTop hR).eventually
+    (eventually_ge_atTop 1)
+  filter_upwards [hslarge, hgaplarge, hswidth, hprodwidth, hrank,
+    hlog.eventually (eventually_ge_atTop (20 : ℝ)), eventually_ge_atTop (2 : ℕ)]
+    with n hs hgap hsw hpw hr hnlog hn
+  let r := logarithmicHiddenRank R n
+  let ell := Real.log (n : ℝ)
+  let s := ell ^ Ksh
+  let Lambda := ell ^ lambda
+  let u := logarithmicTailTolerance n Kkick / 40
+  have hell : 0 < ell := by dsimp [ell]; linarith
+  have hspos : 0 < s := Real.rpow_pos_of_pos hell _
+  have hLpos : 0 < Lambda := Real.rpow_pos_of_pos hell _
+  have hu : 0 ≤ u := by dsimp [u, logarithmicTailTolerance]; positivity
+  have hsplit : Lambda = s ^ 2 * ell ^ 2 := by
+    have hsq : s ^ 2 = ell ^ (2 * Ksh) := by
+      dsimp only [s]
+      rw [← Real.rpow_natCast, ← Real.rpow_mul hell.le]
+      congr 1
+      ring
+    rw [hsq, ← Real.rpow_two, ← Real.rpow_add hell]
+  have hL : 8 * s ^ 2 ≤ Lambda := by
+    rw [hsplit]
+    simpa only [mul_comm] using
+      mul_le_mul_of_nonneg_left (by nlinarith : (8 : ℝ) ≤ ell ^ 2) (sq_nonneg s)
+  have hus : 1 ≤ u * s := by
+    have heq : u * s = ell ^ (3 / 8 : ℝ) / 40 := by
+      dsimp [u, logarithmicTailTolerance, s]
+      rw [div_mul_eq_mul_div, ← Real.rpow_add hell]
+      congr 2
+      dsimp [Kkick, Ksh]
+      ring
+    rw [heq]
+    exact (le_div_iff₀ (by norm_num : (0 : ℝ) < 40)).2 (by simpa using hgap)
+  have hcore : Lambda / s ≤ Lambda * u := by
+    apply (div_le_iff₀ hspos).2
+    nlinarith [mul_le_mul_of_nonneg_left hus hLpos.le]
+  have hroot : Real.sqrt ((r : ℝ) * Lambda ^ 2 * u ^ 2) =
+      Real.sqrt (r : ℝ) * Lambda * u := by
+    have heq : (r : ℝ) * Lambda ^ 2 * u ^ 2 =
+        (Real.sqrt (r : ℝ) * Lambda * u) ^ 2 := by
+      rw [mul_pow, mul_pow, Real.sq_sqrt (Nat.cast_nonneg r)]
+    rw [heq, Real.sqrt_sq_eq_abs, abs_of_nonneg (by positivity)]
+  have hrroot : 0 < Real.sqrt (r : ℝ) := Real.sqrt_pos.2 (by exact_mod_cast hr)
+  have hkick : Lambda / s ≤ Real.sqrt ((r : ℝ) * Lambda ^ 2 * u ^ 2) /
+      Real.sqrt (r : ℝ) := by
+    rw [hroot, mul_assoc, mul_div_cancel_left₀ _ hrroot.ne']
+    exact hcore
+  have hc : Lambda / (4 * s ^ 2) = ell ^ 2 / 4 := by
+    rw [hsplit]
+    field_simp
+  have hmargin : 5000 * ell ≤ 36 * (Lambda / (4 * s ^ 2)) ^ 2 := by
+    rw [hc]
+    have hcube : (20 : ℝ) ^ 3 ≤ ell ^ 3 := pow_le_pow_left₀ (by norm_num) hnlog 3
+    have hfour : ell * ell ^ 3 = ell ^ 4 := by ring
+    nlinarith [mul_le_mul_of_nonneg_left hcube hell.le]
+  have hswidth' : s ≤ (n : ℝ) := le_trans (le_abs_self s) hsw
+  have hprodwidth' : Lambda * s ≤ (n : ℝ) := by
+    rw [show Lambda * s = ell ^ (lambda + Ksh) by
+      exact (Real.rpow_add hell lambda Ksh).symm]
+    exact le_trans (le_abs_self _) hpw
+  have hrootOne : 1 ≤ Real.sqrt (r : ℝ) := by
+    simpa using Real.sqrt_le_sqrt (show (1 : ℝ) ≤ r by exact_mod_cast hr)
+  have hprefactor : (2 * s + Lambda * (3 * s) + 2) /
+      (6 * Real.sqrt (r : ℝ)) ≤ (n : ℝ) ^ 2 := by
+    apply (div_le_iff₀ (by positivity : 0 < 6 * Real.sqrt (r : ℝ))).2
+    have hnreal : (2 : ℝ) ≤ n := by exact_mod_cast hn
+    nlinarith [mul_le_mul_of_nonneg_left hrootOne (sq_nonneg (n : ℝ))]
+  exact ⟨hs, hL, hkick, by rw [hc]; positivity, hmargin, hprefactor⟩
+
+#print axioms eventually_frozenHighRenewalGeometry_shellScalars
+
 end
 
 end MMNNTrain

@@ -653,3 +653,17 @@ one worker. Their new theorem axiom audits contain only `propext`,
 `Classical.choice`, and `Quot.sound`. No source module was added. Selected
 shell-margin and upper-prefactor scalar scheduling, application to the
 candidate-tail theorem, capture, and tube preservation still remain.
+
+## Selected frozen-high shell scalars verified
+
+With `Ksh = (D+1)/3+3/4`, `lambda = 2*Ksh+2`,
+`s = (log n)^Ksh`, and `Lambda = (log n)^lambda`, the concrete schedule
+now proves all scalar inputs required by frozen-high renewal:
+`s >= 2`, `Lambda >= 8*s^2`, the point-score/kick comparison,
+positive lower margin `c = Lambda/(4*s^2) = (log n)^2/4`,
+`5000*log n <= 36*c^2`, and
+`(2*s + 3*Lambda*s + 2)/(6*sqrt r) <= n^2`.
+The proof reuses the existing logarithmic-power width bound. The edited
+paper owner passes the single-worker CPU-0 check and the new theorem uses
+only the standard three axioms. Installation of these scalars and the
+concrete sample event in the candidate-tail estimate remains next.
