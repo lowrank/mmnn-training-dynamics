@@ -403,10 +403,9 @@ def selectedTA1ScheduledPrefixScalarMargins
       2 * eta * populationLossDirectionalRegularityBound E J Hf ≤ 1)
 
 set_option maxHeartbeats 4000000 in
-/-- The selected schedule closes capture from the analytic-net and TA1 events,
-without the older strict source-alignment core. The existing scalar proof is
-shared with the compatibility theorem below. -/
-theorem eventually_initializedPostEntry_captureOrPL_and_captureBy_paperHorizon_of_selectedTA1NetSchedule
+/-- The selected scalar schedule also exports least-first-hit geometric decay,
+sharing the existing capture proof and all derived one-step budgets. -/
+theorem eventually_initializedPostEntry_captureOrPL_geometric_and_captureBy_paperHorizon_of_selectedTA1NetSchedule
     (target : RealTrigPolynomial)
     {zeta Keff Ktgt Ksh deltaExp Dfield energyCap : ℝ}
     (hzeta : 0 < zeta) (hKeff : 0 ≤ Keff) (hKtgt : 0 ≤ Ktgt)
@@ -417,7 +416,7 @@ theorem eventually_initializedPostEntry_captureOrPL_and_captureBy_paperHorizon_o
       ∀ E, selectedTA1CaptureEpsilon n zeta < E → E ≤ energyCap →
         ∀ data : SelectedTA1ScheduledNetCaptureData target n zeta Keff Ktgt Ksh
           deltaExp Dfield E,
-          (∀ m ≤ paperHorizon E (selectedTA1CaptureEpsilon n zeta)
+          ((∀ m ≤ paperHorizon E (selectedTA1CaptureEpsilon n zeta)
               (selectedTA1CaptureEtaInfinity n zeta Ktgt Ksh deltaExp * ((n : ℝ) *
                 selectedTA1CaptureMu n zeta Keff Ktgt Ksh deltaExp) / 2),
             initializedMMNNPostEntryLoss target
@@ -440,7 +439,25 @@ theorem eventually_initializedPostEntry_captureOrPL_and_captureBy_paperHorizon_o
               (selectedTA1CaptureEtaInfinity n zeta Ktgt Ksh deltaExp * ((n : ℝ) *
                 selectedTA1CaptureMu n zeta Keff Ktgt Ksh deltaExp) / 2)) ∧
           selectedTA1ScheduledPrefixScalarMargins target n zeta Keff Ktgt Ksh
-            deltaExp Dfield E) := by
+            deltaExp Dfield E)) ∧
+          (∃ tau : ℕ,
+            tau ≤ paperHorizon E (selectedTA1CaptureEpsilon n zeta)
+              (selectedTA1CaptureEtaInfinity n zeta Ktgt Ksh deltaExp *
+                ((n : ℝ) * selectedTA1CaptureMu n zeta Keff Ktgt Ksh deltaExp) / 2) ∧
+            initializedMMNNPostEntryLoss target
+              (selectedTA1CaptureKick n zeta Keff Ktgt Ksh deltaExp)
+              (selectedTA1CaptureEtaInfinity n zeta Ktgt Ksh deltaExp) data.sample tau ≤
+                selectedTA1CaptureEpsilon n zeta ∧
+            (∀ t < tau, selectedTA1CaptureEpsilon n zeta <
+              initializedMMNNPostEntryLoss target
+                (selectedTA1CaptureKick n zeta Keff Ktgt Ksh deltaExp)
+                (selectedTA1CaptureEtaInfinity n zeta Ktgt Ksh deltaExp) data.sample t) ∧
+            (∀ t ≤ tau, initializedMMNNPostEntryLoss target
+              (selectedTA1CaptureKick n zeta Keff Ktgt Ksh deltaExp)
+              (selectedTA1CaptureEtaInfinity n zeta Ktgt Ksh deltaExp) data.sample t ≤
+                Real.exp (-(selectedTA1CaptureEtaInfinity n zeta Ktgt Ksh deltaExp *
+                  ((n : ℝ) * selectedTA1CaptureMu n zeta Keff Ktgt Ksh deltaExp) / 2) *
+                    (t : ℝ)) * E)) := by
   let Q := selectedQExponent zeta Keff deltaExp
   let lambda := selectedTA1CaptureLambda zeta Ktgt Ksh deltaExp
   let Kanc := selectedTA1CaptureKanc zeta Ktgt Ksh deltaExp
@@ -700,7 +717,7 @@ theorem eventually_initializedPostEntry_captureOrPL_and_captureBy_paperHorizon_o
         mul_le_mul_of_nonneg_left hJupper (by positivity)
       _ ≤ rho / 10 := hmarginCap
   have hresult :=
-    initializedPostEntry_captureOrPL_and_captureBy_paperHorizon_of_scheduledTA1NetGoodEvent
+    initializedPostEntry_captureOrPL_geometric_and_captureBy_paperHorizon_of_scheduledTA1NetGoodEvent
     target rankScale Dfield
     data.B data.A data.W data.H data.coreRadius data.step data.epsilonNet
     data.scoreRadius etaKickValue
@@ -728,11 +745,11 @@ theorem eventually_initializedPostEntry_captureOrPL_and_captureBy_paperHorizon_o
                 initializedMMNNPostEntryLoss target etaKickValue etaInfinityValue data.sample m ≤
               initializedMMNNPostEntryGradientSq target etaKickValue etaInfinityValue data.sample m := by
       intro m hm
-      have hcase := hresult.1 m hm
+      have hcase := hresult.1.1 m hm
       simpa only [initializedMMNNPostEntryLoss, initializedMMNNPostEntryGradientSq,
         run, initializedPopulationGradientRun, exactPopulationGradientRun,
         concreteScheduledMMNNRun] using hcase
-    have hhitRun := hresult.2
+    have hhitRun := hresult.1.2
     have hhitDirect :
         HitsBy (initializedMMNNPostEntryLoss target etaKickValue etaInfinityValue data.sample)
           epsilon (paperHorizon E epsilon (etaInfinityValue * ((n : ℝ) * mu) / 2)) := by
@@ -743,6 +760,16 @@ theorem eventually_initializedPostEntry_captureOrPL_and_captureBy_paperHorizon_o
       simpa only [initializedMMNNPostEntryLoss, run, initializedPopulationGradientRun,
         exactPopulationGradientRun, concreteScheduledMMNNRun] using hhitRun
     exact ⟨hchoiceDirect, hhitDirect⟩
+  have hgeo : ∃ tau : ℕ,
+      tau ≤ paperHorizon E epsilon (etaInfinityValue * ((n : ℝ) * mu) / 2) ∧
+      initializedMMNNPostEntryLoss target etaKickValue etaInfinityValue data.sample tau ≤ epsilon ∧
+      (∀ t < tau, epsilon <
+        initializedMMNNPostEntryLoss target etaKickValue etaInfinityValue data.sample t) ∧
+      (∀ t ≤ tau, initializedMMNNPostEntryLoss target
+        etaKickValue etaInfinityValue data.sample t ≤
+          Real.exp (-(etaInfinityValue * ((n : ℝ) * mu) / 2) * (t : ℝ)) * E) := by
+    simpa only [initializedMMNNPostEntryLoss, run, initializedPopulationGradientRun,
+      exactPopulationGradientRun, concreteScheduledMMNNRun] using hresult.2
   have hrhoNonneg : 0 ≤ rho := by
     dsimp [rho, selectedTA1CaptureRadius]
     exact paperStoppedRadius_nonneg E epsilon ((n : ℝ) * mu)
@@ -772,15 +799,66 @@ theorem eventually_initializedPostEntry_captureOrPL_and_captureBy_paperHorizon_o
         (4 * etaInfinityValue ^ 2 * (2 * J ^ 2 * E) ≤ (rho / 10) ^ 2 ∧
           2 * etaInfinityValue * populationLossDirectionalRegularityBound E J Hf ≤ 1)
     exact ⟨⟨hInfinity, hKick⟩, ⟨hstepScalar, hstableLoss⟩⟩
-  exact ⟨by simpa [epsilon, mu, etaKickValue, etaInfinityValue,
-      selectedTA1CaptureEpsilon, selectedTA1CaptureMu,
-      selectedTA1CaptureKick, selectedTA1CaptureEtaInfinity,
-      selectedTA1CaptureLambda] using hresult'.1,
-    ⟨by simpa [epsilon, mu, etaKickValue, etaInfinityValue,
-      selectedTA1CaptureEpsilon, selectedTA1CaptureMu,
-      selectedTA1CaptureKick, selectedTA1CaptureEtaInfinity,
-      selectedTA1CaptureLambda] using hresult'.2,
-      hscalar⟩⟩
+  refine ⟨?_, ?_⟩
+  · exact ⟨by simpa [epsilon, mu, etaKickValue, etaInfinityValue,
+        selectedTA1CaptureEpsilon, selectedTA1CaptureMu,
+        selectedTA1CaptureKick, selectedTA1CaptureEtaInfinity,
+        selectedTA1CaptureLambda] using hresult'.1,
+      ⟨by simpa [epsilon, mu, etaKickValue, etaInfinityValue,
+        selectedTA1CaptureEpsilon, selectedTA1CaptureMu,
+        selectedTA1CaptureKick, selectedTA1CaptureEtaInfinity,
+        selectedTA1CaptureLambda] using hresult'.2,
+        hscalar⟩⟩
+  · simpa [epsilon, mu, etaKickValue, etaInfinityValue,
+      selectedTA1CaptureEpsilon, selectedTA1CaptureMu, selectedTA1CaptureKick,
+      selectedTA1CaptureEtaInfinity, selectedTA1CaptureLambda] using hgeo
+
+#print axioms eventually_initializedPostEntry_captureOrPL_geometric_and_captureBy_paperHorizon_of_selectedTA1NetSchedule
+
+set_option maxHeartbeats 4000000 in
+/-- The selected schedule closes capture from the analytic-net and TA1 events,
+without the older strict source-alignment core. The existing scalar proof is
+shared with the compatibility theorem below. -/
+theorem eventually_initializedPostEntry_captureOrPL_and_captureBy_paperHorizon_of_selectedTA1NetSchedule
+    (target : RealTrigPolynomial)
+    {zeta Keff Ktgt Ksh deltaExp Dfield energyCap : ℝ}
+    (hzeta : 0 < zeta) (hKeff : 0 ≤ Keff) (hKtgt : 0 ≤ Ktgt)
+    (hKsh : 0 ≤ Ksh) (hdeltaExp : 0 < deltaExp) (hDfield : 0 < Dfield)
+    (henergyCap : 0 < energyCap)
+    (htarget : populationNormSq target.eval = 1) :
+    ∀ᶠ n : ℕ in atTop,
+      ∀ E, selectedTA1CaptureEpsilon n zeta < E → E ≤ energyCap →
+        ∀ data : SelectedTA1ScheduledNetCaptureData target n zeta Keff Ktgt Ksh
+          deltaExp Dfield E,
+          (∀ m ≤ paperHorizon E (selectedTA1CaptureEpsilon n zeta)
+              (selectedTA1CaptureEtaInfinity n zeta Ktgt Ksh deltaExp * ((n : ℝ) *
+                selectedTA1CaptureMu n zeta Keff Ktgt Ksh deltaExp) / 2),
+            initializedMMNNPostEntryLoss target
+                (selectedTA1CaptureKick n zeta Keff Ktgt Ksh deltaExp)
+                (selectedTA1CaptureEtaInfinity n zeta Ktgt Ksh deltaExp) data.sample m ≤
+                selectedTA1CaptureEpsilon n zeta ∨
+              (n : ℝ) * selectedTA1CaptureMu n zeta Keff Ktgt Ksh deltaExp *
+                initializedMMNNPostEntryLoss target
+                  (selectedTA1CaptureKick n zeta Keff Ktgt Ksh deltaExp)
+                  (selectedTA1CaptureEtaInfinity n zeta Ktgt Ksh deltaExp) data.sample m ≤
+                initializedMMNNPostEntryGradientSq target
+                  (selectedTA1CaptureKick n zeta Keff Ktgt Ksh deltaExp)
+                  (selectedTA1CaptureEtaInfinity n zeta Ktgt Ksh deltaExp) data.sample m) ∧
+          (HitsBy
+            (initializedMMNNPostEntryLoss target
+              (selectedTA1CaptureKick n zeta Keff Ktgt Ksh deltaExp)
+              (selectedTA1CaptureEtaInfinity n zeta Ktgt Ksh deltaExp) data.sample)
+            (selectedTA1CaptureEpsilon n zeta)
+            (paperHorizon E (selectedTA1CaptureEpsilon n zeta)
+              (selectedTA1CaptureEtaInfinity n zeta Ktgt Ksh deltaExp * ((n : ℝ) *
+                selectedTA1CaptureMu n zeta Keff Ktgt Ksh deltaExp) / 2)) ∧
+          selectedTA1ScheduledPrefixScalarMargins target n zeta Keff Ktgt Ksh
+            deltaExp Dfield E) := by
+  have h := eventually_initializedPostEntry_captureOrPL_geometric_and_captureBy_paperHorizon_of_selectedTA1NetSchedule
+    target hzeta hKeff hKtgt hKsh hdeltaExp hDfield henergyCap htarget
+  filter_upwards [h] with n hn
+  intro E hE hcap data
+  exact (hn E hE hcap data).1
 
 
 #print axioms eventually_initializedPostEntry_captureOrPL_and_captureBy_paperHorizon_of_selectedTA1NetSchedule

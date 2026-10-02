@@ -2583,3 +2583,18 @@ is obtained from the same `etaInfinity*n*mu≤1/4` premise after exposing the
 literal rate, rather than relying on an unreduced run projection.
 The selected scalar specialization is implemented and still pending its
 separate owner check at this checkpoint.
+
+### Selected-schedule least-first-hit geometry
+
+`eventually_initializedPostEntry_captureOrPL_geometric_and_captureBy_paperHorizon_of_selectedTA1NetSchedule`
+now exports least-first-hit geometric decay alongside the existing capture,
+PL alternative, and derived scalar margins. The long scalar calibration proof
+is shared; the published capture-or-PL interface keeps its original docstring
+and signature as a projection. No PL or decay is assumed after the first hit.
+
+The complete edited owner passed Lean 4.34.0-rc2 verification with one CPU-0
+worker; all new and retained printed interfaces use only standard axioms.
+Log: `/tmp/mmnn-selected-TA1-geometric-schedule.log`.
+Next: expose this prefix on the automatic net/TA1/actual-entry constructor,
+retaining the source-index horizon reserve, then lift the same event through
+the actual initialization probability bound.
