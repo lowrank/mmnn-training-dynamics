@@ -370,6 +370,47 @@ theorem finiteSourceCovarianceResolventQuadraticSpectral_eigenvalue_le_covarianc
       div_le_div_of_nonneg_right hTx_sq hmu.le
     _ = covarianceBound / mu * ‖x‖ ^ 2 := by ring
 
+/-- The source covariance-resolvent quadratic is a contraction whenever its
+source map is obtained by composing the covariance map with a contraction.
+This sharper spectral-radius bound is independent of the ridge scale. -/
+theorem finiteSourceCovarianceResolventQuadraticSpectral_eigenvalue_le_one_of_source_contraction
+    {n r : ℕ} {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
+    [CompleteSpace H]
+    (T : InitialAmplitudeEuclideanSpace n →L[ℝ] H)
+    (P : InitialAmplitudeEuclideanSpace n →L[ℝ] InitialAmplitudeEuclideanSpace n)
+    {mu : ℝ} (hmu : 0 < mu) (hn : n ≠ 0)
+    (hP : ∀ x, ‖P x‖ ≤ ‖x‖) (k : Fin n) :
+    (finiteSourceCovarianceResolventQuadraticSpectralDiagonalization (r := r)
+      T (T.comp P) mu hmu hn).eigenvalue k ≤ 1 := by
+  apply finiteSourceCovarianceResolventQuadraticSpectral_eigenvalue_le_of_energy_bound
+    T (T.comp P) mu hmu hn 1
+  intro x
+  let v := P x
+  let u := finiteRankGramResolvent T mu hmu v
+  have hshift : finiteRankGramShift T mu u = v := by
+    simpa only [u] using finiteRankGramResolvent_apply T hmu v
+  have hpositive : 0 ≤ inner ℝ u v := by
+    simpa only [u] using finiteRankGramResolvent_quadratic_nonneg T hmu v
+  have hdecompose : ContinuousLinearMap.adjoint T (T u) = v - mu • u := by
+    apply eq_sub_iff_add_eq.mpr
+    simpa only [finiteRankGramShift, ContinuousLinearMap.comp_apply, add_apply,
+      smul_apply, ContinuousLinearMap.id_apply] using hshift
+  have hnorm : ‖v‖ ^ 2 ≤ ‖x‖ ^ 2 :=
+    (sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)).mpr (hP x)
+  change inner ℝ (finiteRankCovarianceResolvent T mu hmu (T (P x)))
+      (T (P x)) ≤ 1 * ‖x‖ ^ 2
+  rw [← finiteRankGramResolvent_apply_intertwines_covarianceResolvent T hmu (P x)]
+  change inner ℝ (T u) (T v) ≤ 1 * ‖x‖ ^ 2
+  calc
+    inner ℝ (T u) (T v) = inner ℝ (ContinuousLinearMap.adjoint T (T u)) v :=
+      (ContinuousLinearMap.adjoint_inner_left T v (T u)).symm
+    _ = inner ℝ (v - mu • u) v := by rw [hdecompose]
+    _ = ‖v‖ ^ 2 - mu * inner ℝ u v := by
+      rw [inner_sub_left, real_inner_smul_left, real_inner_self_eq_norm_sq]
+    _ ≤ ‖v‖ ^ 2 := sub_le_self _ (mul_nonneg hmu.le hpositive)
+    _ ≤ ‖x‖ ^ 2 := hnorm
+    _ = 1 * ‖x‖ ^ 2 := by ring
+
 /-- A scalar trace half-domain gives the coordinatewise Chernoff half-domain
 for every finite-source covariance-resolvent spectral coordinate. -/
 theorem finiteSourceCovarianceResolventQuadraticSpectral_half_domain_of_traceBound

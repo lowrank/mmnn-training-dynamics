@@ -1,5 +1,6 @@
 import MMNNTrain.InitializationFullEntryHiddenPointCrossSeparation
 import MMNNTrain.InitializationPostKickShellScalarBounds
+import MMNNTrain.InitializationInitialCurveEnvelopeTailBridge
 
 /-!
 Point geometry of the literal first hidden kick.
@@ -265,6 +266,174 @@ theorem fullEntryEvent_uniformPointScoreEnergy_lower_oldNewSeparation_shellScale
   exact fullEntryEvent_pointScoreEnergy_lower_oldNewSeparation_shellScale
     B A W H z hz htarget hn hr expansion x y q Lambda s hq (hscore x hx)
       hs hLambda hkick hold
+
+/-- The order-zero part of the initialized physical-curve envelope controls
+the actual old point vector.  Unlike the full-entry estimate above, this
+bound is independent of the ambient dimension factor `(n+1)`. -/
+theorem initializationInitialCurveEnvelopeGoodEvent_norm_hiddenCurvePointEuclideanVector_le
+    {n r N : ℕ} {nodeBound energyBound anchorBound : ℝ}
+    {z : InitializationCoordinate n r → ℝ}
+    (hN : 0 < N) (hr : r ≠ 0) (hτ : 0 ≤ energyBound)
+    (hanchor : 0 ≤ anchorBound) (hnode : 0 ≤ nodeBound)
+    (hz : z ∈ initializationInitialCurveEnvelopeGoodEvent
+      n r N nodeBound energyBound anchorBound)
+    {x : ℝ} (hx : x ∈ Set.Icc (-1 : ℝ) 1) :
+    ‖hiddenCurvePointEuclideanVector (decodeInitialization z).1
+      (decodeInitialization z).2 x‖ ≤
+      Real.sqrt (r : ℝ) * (anchorBound + nodeBound +
+        (Real.sqrt energyBound * Real.sqrt ((n : ℝ) * (4 : ℝ) ^ 11)) * (1 / N)) := by
+  let E := anchorBound + nodeBound +
+    (Real.sqrt energyBound * Real.sqrt ((n : ℝ) * (4 : ℝ) ^ 11)) * (1 / N)
+  have hE : 0 ≤ E := by dsimp [E]; positivity
+  have hcoordinate (i : Fin r) :
+      |hiddenCoordinate (decodeInitialization z).1 (decodeInitialization z).2 i x| ≤ E := by
+    have hi := initializationInitialCurveEnvelopeGoodEvent_physicalOrderZero_abs_le
+      hN hτ hz hanchor hnode i hx
+    simpa only [iteratedDerivWithin_zero] using hi
+  rw [norm_hiddenCurvePointEuclideanVector]
+  have henergy :
+      ∑ i, (hiddenCoordinate (decodeInitialization z).1
+        (decodeInitialization z).2 i x) ^ 2 ≤ (r : ℝ) * E ^ 2 := by
+    calc
+      _ ≤ ∑ _i : Fin r, E ^ 2 := by
+        apply Finset.sum_le_sum
+        intro i _
+        have hsquare := (sq_le_sq₀ (abs_nonneg _) hE).2 (hcoordinate i)
+        simpa only [sq_abs] using hsquare
+      _ = (r : ℝ) * E ^ 2 := by simp
+  calc
+    _ ≤ Real.sqrt ((r : ℝ) * E ^ 2) := Real.sqrt_le_sqrt henergy
+    _ = Real.sqrt (r : ℝ) * E := by
+      rw [Real.sqrt_mul (Nat.cast_nonneg r), Real.sqrt_sq_eq_abs,
+        abs_of_nonneg hE]
+    _ = _ := by rfl
+
+/-- Point-score displacement plus the order-zero envelope gives normalized
+old/new separation.  The old curve cap is derived from the envelope event;
+the caller supplies only the scheduled scalar comparison `E ≤ s`. -/
+theorem initializationInitialCurveEnvelopeGoodEvent_pointScoreEnergy_lower_oldNewSeparation_shellScale
+    {n r N : ℕ} {nodeBound energyBound anchorBound : ℝ}
+    {z : InitializationCoordinate n r → ℝ}
+    (hN : 0 < N) (hr : r ≠ 0) (hτ : 0 ≤ energyBound)
+    (hanchor : 0 ≤ anchorBound) (hnode : 0 ≤ nodeBound)
+    (hz : z ∈ initializationInitialCurveEnvelopeGoodEvent
+      n r N nodeBound energyBound anchorBound)
+    {target : ℝ → ℝ} (htarget : Continuous target) (hn : n ≠ 0)
+    (expansion x y q Lambda s : ℝ) (hq : 0 ≤ q)
+    (hscore : initialHiddenKickPointScoreEnergyAtLeast
+      (nonAmplitudeEnvironmentTuple n r z) target
+      (initializationOutputAmplitudeVector n r z) (decodeInitialization z).1 x q)
+    (hs : 2 ≤ s) (hLambda : 8 * s ^ 2 ≤ Lambda)
+    (hkick : Lambda / s ≤
+      Real.sqrt ((r : ℝ) * expansion ^ 2 * q) / Real.sqrt (r : ℝ))
+    (hEnvelopeScale : anchorBound + nodeBound +
+      (Real.sqrt energyBound * Real.sqrt ((n : ℝ) * (4 : ℝ) ^ 11)) * (1 / N) ≤ s)
+    (hx : x ∈ Set.Icc (-1 : ℝ) 1) (hy : y ∈ Set.Icc (-1 : ℝ) 1) :
+    Lambda / (2 * s ^ 2) ≤
+      ‖hiddenCurvePointEuclideanVector (decodeInitialization z).1
+          (simultaneousStep (decodeInitialization z).2
+            (populationGradient (decodeInitialization z).1 (decodeInitialization z).2 target)
+            (etaKick n r expansion)) x -
+        hiddenCurvePointEuclideanVector (decodeInitialization z).1
+          (decodeInitialization z).2 y‖ / Real.sqrt (r : ℝ) := by
+  let E := anchorBound + nodeBound +
+    (Real.sqrt energyBound * Real.sqrt ((n : ℝ) * (4 : ℝ) ^ 11)) * (1 / N)
+  let post := hiddenCurvePointEuclideanVector (decodeInitialization z).1
+    (simultaneousStep (decodeInitialization z).2
+      (populationGradient (decodeInitialization z).1 (decodeInitialization z).2 target)
+      (etaKick n r expansion)) x
+  let oldY := hiddenCurvePointEuclideanVector (decodeInitialization z).1
+    (decodeInitialization z).2 y
+  have hrpos : 0 < (r : ℝ) := Nat.cast_pos.mpr (Nat.pos_of_ne_zero hr)
+  have hrootpos : 0 < Real.sqrt (r : ℝ) := Real.sqrt_pos.2 hrpos
+  have hE : 0 ≤ E := by dsimp [E]; positivity
+  have holdY : ‖oldY‖ ≤ Real.sqrt (r : ℝ) * E := by
+    simpa [oldY, E] using
+      initializationInitialCurveEnvelopeGoodEvent_norm_hiddenCurvePointEuclideanVector_le
+        hN hr hτ hanchor hnode hz hy
+  have hcoordinate (i : Fin r) :
+      |hiddenCoordinate (decodeInitialization z).1 (decodeInitialization z).2 i x| ≤ E := by
+    have hi := initializationInitialCurveEnvelopeGoodEvent_physicalOrderZero_abs_le
+      hN hτ hz hanchor hnode i hx
+    simpa only [iteratedDerivWithin_zero] using hi
+  have hinitial :
+      ∑ i, (hiddenCoordinate (decodeInitialization z).1
+        (decodeInitialization z).2 i x) ^ 2 ≤ (r : ℝ) * E ^ 2 := by
+    calc
+      _ ≤ ∑ _i : Fin r, E ^ 2 := by
+        apply Finset.sum_le_sum
+        intro i _
+        have hsquare := (sq_le_sq₀ (abs_nonneg _) hE).2 (hcoordinate i)
+        simpa only [sq_abs] using hsquare
+      _ = (r : ℝ) * E ^ 2 := by simp
+  have hpostLower :=
+    initialHiddenKickPointScoreEnergyAtLeast_firstKick_hiddenPointEnergy_sqrt_lower
+      z htarget hn expansion x q ((r : ℝ) * E ^ 2) hq hinitial hscore
+  have hpostNorm :
+      Real.sqrt ((r : ℝ) * expansion ^ 2 * q) - Real.sqrt ((r : ℝ) * E ^ 2) ≤
+        ‖post‖ := by
+    simpa only [post, norm_hiddenCurvePointEuclideanVector] using hpostLower
+  have htriangle : ‖post‖ ≤ ‖post - oldY‖ + ‖oldY‖ := by
+    simpa using norm_add_le (post - oldY) oldY
+  have hseparation :
+      Real.sqrt ((r : ℝ) * expansion ^ 2 * q) -
+        Real.sqrt ((r : ℝ) * E ^ 2) - Real.sqrt (r : ℝ) * E ≤
+        ‖post - oldY‖ := by
+    have hrootE : Real.sqrt ((r : ℝ) * E ^ 2) = Real.sqrt (r : ℝ) * E := by
+      rw [Real.sqrt_mul (Nat.cast_nonneg r), Real.sqrt_sq_eq_abs,
+        abs_of_nonneg hE]
+    rw [hrootE] at hpostNorm
+    linarith
+  have hdiv := div_le_div_of_nonneg_right hseparation (le_of_lt hrootpos)
+  have hkickNorm : Lambda / s ≤
+      Real.sqrt ((r : ℝ) * expansion ^ 2 * q) / Real.sqrt (r : ℝ) := hkick
+  have hscalar := shellScale_half_div_sq_le_kick_sub_two_old
+    hs hLambda hkickNorm hEnvelopeScale hEnvelopeScale
+  have hrootE : Real.sqrt ((r : ℝ) * E ^ 2) = Real.sqrt (r : ℝ) * E := by
+    rw [Real.sqrt_mul (Nat.cast_nonneg r), Real.sqrt_sq_eq_abs,
+      abs_of_nonneg hE]
+  have hrearrange :
+      (Real.sqrt ((r : ℝ) * expansion ^ 2 * q) -
+        Real.sqrt ((r : ℝ) * E ^ 2) - Real.sqrt (r : ℝ) * E) /
+          Real.sqrt (r : ℝ) =
+        Real.sqrt ((r : ℝ) * expansion ^ 2 * q) / Real.sqrt (r : ℝ) - E - E := by
+    rw [hrootE]
+    field_simp [ne_of_gt hrootpos]
+  rw [hrearrange] at hdiv
+  exact hscalar.trans hdiv
+
+/-- Uniform point-score and order-zero envelope events separate the whole
+post-kick curve from the old curve at manuscript shell scale. -/
+theorem initializationInitialCurveEnvelopeGoodEvent_uniformPointScoreEnergy_lower_oldNewSeparation_shellScale
+    {n r N : ℕ} {nodeBound energyBound anchorBound : ℝ}
+    {z : InitializationCoordinate n r → ℝ}
+    (hN : 0 < N) (hr : r ≠ 0) (hτ : 0 ≤ energyBound)
+    (hanchor : 0 ≤ anchorBound) (hnode : 0 ≤ nodeBound)
+    (hz : z ∈ initializationInitialCurveEnvelopeGoodEvent
+      n r N nodeBound energyBound anchorBound)
+    {target : ℝ → ℝ} (htarget : Continuous target) (hn : n ≠ 0)
+    (expansion q Lambda s : ℝ) (hq : 0 ≤ q)
+    (hscore : ∀ x ∈ Set.Icc (-1 : ℝ) 1,
+      initialHiddenKickPointScoreEnergyAtLeast
+        (nonAmplitudeEnvironmentTuple n r z) target
+        (initializationOutputAmplitudeVector n r z) (decodeInitialization z).1 x q)
+    (hs : 2 ≤ s) (hLambda : 8 * s ^ 2 ≤ Lambda)
+    (hkick : Lambda / s ≤
+      Real.sqrt ((r : ℝ) * expansion ^ 2 * q) / Real.sqrt (r : ℝ))
+    (hEnvelopeScale : anchorBound + nodeBound +
+      (Real.sqrt energyBound * Real.sqrt ((n : ℝ) * (4 : ℝ) ^ 11)) * (1 / N) ≤ s) :
+    ∀ x ∈ Set.Icc (-1 : ℝ) 1, ∀ y ∈ Set.Icc (-1 : ℝ) 1,
+      Lambda / (2 * s ^ 2) ≤
+        ‖hiddenCurvePointEuclideanVector (decodeInitialization z).1
+            (simultaneousStep (decodeInitialization z).2
+              (populationGradient (decodeInitialization z).1 (decodeInitialization z).2 target)
+              (etaKick n r expansion)) x -
+          hiddenCurvePointEuclideanVector (decodeInitialization z).1
+            (decodeInitialization z).2 y‖ / Real.sqrt (r : ℝ) := by
+  intro x hx y hy
+  exact initializationInitialCurveEnvelopeGoodEvent_pointScoreEnergy_lower_oldNewSeparation_shellScale
+    hN hr hτ hanchor hnode hz htarget hn expansion x y q Lambda s hq (hscore x hx)
+      hs hLambda hkick hEnvelopeScale hx hy
 
 end
 

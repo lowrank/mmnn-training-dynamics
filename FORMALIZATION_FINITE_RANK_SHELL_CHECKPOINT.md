@@ -1,0 +1,82 @@
+# Finite-rank shell and half-ridge checkpoint (2026-10-02)
+
+## Verified mathematical progress
+
+The source-radius shell no longer needs the crude full-source radius `n^3`.
+The actual strict-high and complementary amplitudes reconstruct the full
+source field. Their two tail exclusions imply the full Hilbert exclusion
+at the sum of the radii; the output coordinate incurs no extra charge.
+
+At logarithmic hidden rank, Gaussian full-entry caps, the finite-rank high
+radius `H`, and complementary radius `C = n^(-1/10)`, the shell with full
+radius `H + C` has probability at least `1 - (log n)^(-D)` eventually.
+
+The existing long map-error proof is generalized to every fixed kick exponent
+`lambda`, with the previous theorem preserved as a wrapper. The confidence
+allocation remains `(log n)^(-(D+5))`; it does not determine `lambda` or the
+accuracy/ridge exponent.
+
+On this smaller shell the covariance error is at most ten times the
+finite-rank map-error scale. Thus it is eventually below half the ridge
+`mu = (log n)^(-p)` for any fixed real exponent `p`. The installed
+strict-reference condition, covariance accuracy, and probability lower bound
+are combined in
+`eventually_exists_postKickStrictReferenceHilbertCondition_finiteRank_halfRidge`.
+
+## Verification
+
+Direct checks passed for the edited finite-rank source-tail owner, map-error
+schedule, and Hilbert-good-event owner. Checks use one worker pinned to CPU 0:
+
+```sh
+taskset -c 0 lake env lean -j 1 MMNNTrain/InitializationPostKickStrictReferenceMapErrorSchedule.lean -o .lake/build/lib/lean/MMNNTrain/InitializationPostKickStrictReferenceMapErrorSchedule.olean
+taskset -c 0 lake env lean -j 1 MMNNTrain/InitializationPostKickStrictReferenceHilbertGoodEvent.lean -o .lake/build/lib/lean/MMNNTrain/InitializationPostKickStrictReferenceHilbertGoodEvent.olean
+```
+
+The two new eventual half-ridge declarations report only `propext`,
+`Classical.choice`, and `Quot.sound`. These checks establish the named
+components, not the unconditional main theorem or a clean whole-project build.
+
+The adaptive low-filter Gaussian owner also passes its direct check. Its new
+localized adapter integrates the existing conditional tail only on a measurable
+exposed-fiber event `A`; shell membership must imply membership in `A`. The
+trace bound is required only on `A`, rather than on all frozen environments.
+The calibrated corollary gives the `3 U` threshold and `exp(-U/2)` charge
+from a local trace budget `7 U / 8`. Both new declarations use only the three
+standard axioms listed above. Their trace and exposed-event hypotheses remain
+explicit: this concentration adapter does not prove the geometric trace bound.
+
+## Remaining paper-route obligation
+
+The inverse-ridge effective-dimension bound in the installed condition is
+adequate for the deterministic comparison but too coarse for the shrinking
+low-filter field estimate. The next concentration adapter must use a trace
+bound only on a measurable event of the exposed environment and high
+amplitude. The paper's sharper effective-dimension estimate must still be
+established on those fibers; the full-sample shell cannot simply be treated
+as preserved by conditioning.
+
+This checkpoint does not increase the audited completed-paper-package count
+by itself. It closes the source-shell/covariance handoff within the still-open
+adaptive low-filter package. Selected-parameter integration, component-event
+intersection, capture/tube preservation, and the final unconditional theorem
+remain subject to their own proof and verification gates.
+
+## Publication gate
+
+A source-import audit of the committed tree found eleven imported local
+modules absent from Git. Those sources exist in the mixed worktree, but a
+push cannot rely on local `.olean` files to supply them. The missing-module
+closure must be intentionally staged and locally verified before publication.
+An audit of the full current source graph found 29 untracked imported modules;
+that larger count also includes dependencies introduced by other pending edits.
+No full-project rebuild was started for this audit.
+
+The publication closure is now verified: the eleven missing direct imports
+required 23 untracked source modules. A declaration-use audit additionally
+identified six modified tracked owners and one further untracked analytic-grid
+owner that those modules use. All 30 publication-closure files passed direct
+single-worker checks, with only absent cached prerequisites checked in addition.
+The tranche includes those exact sources; unrelated mixed-worktree edits are
+not staged. This resolves the missing-source gate, not the remaining theorem
+hypotheses or hosted CI verification.

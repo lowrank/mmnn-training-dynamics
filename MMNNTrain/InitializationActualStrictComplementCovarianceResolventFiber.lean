@@ -280,6 +280,77 @@ theorem initialization_actualStrictComplement_covarianceResolventEnergy_fiber_ex
           (finiteSourceCovarianceResolventQuadraticMatrix T S mu hmu)
           spectral threshold c traceBound hc hdomain hsum)
 
+/-- Fiberwise Gaussian quadratic concentration with the spectral-radius and
+trace budgets kept separate.  This is the form used when localization makes
+the covariance operator norm small although its trace remains of order one. -/
+theorem initialization_actualStrictComplement_covarianceResolventEnergy_fiber_exp_trace_of_eigenvalueBound
+    {n r M : ℕ} {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
+    [CompleteSpace H]
+    (T : InitialAmplitudeEuclideanSpace n →L[ℝ] H)
+    (e : NonAmplitudeEnvironment n r) (high : InitialAmplitudeEuclideanSpace n) (tau : ℝ)
+    {mu : ℝ} (hmu : 0 < mu) (threshold c eigenvalueBound traceBound : ℝ)
+    (hn : n ≠ 0) (hc : 0 ≤ c)
+    (heigenvalue : ∀ k,
+      (initializationActualStrictComplementSourceSpectralDiagonalization
+        (M := M) T e tau hmu hn).eigenvalue k ≤ eigenvalueBound)
+    (hhalf : c * eigenvalueBound / 3 ≤ 1 / 2)
+    (htraceBound :
+      (finiteSourceCovarianceResolventQuadraticMatrix T
+        (initializationActualStrictComplementCovarianceSourceMap (M := M) T e tau) mu hmu).trace ≤
+        traceBound) :
+    initializationActualStrictComplementFiberEnergyKernelMass (M := M) T e high tau hmu threshold ≤
+      ENNReal.ofReal (Real.exp (-(c * threshold / 2) + c * traceBound / 3)) := by
+  let P := Matrix.toEuclideanCLM (n := Fin n) (𝕜 := ℝ)
+    (sourceActualCompressionStrictHighComplementMatrix (M := M) e tau)
+  let S := initializationActualStrictComplementCovarianceSourceMap (M := M) T e tau
+  unfold initializationActualStrictComplementFiberEnergyKernelMass
+  rw [initializationActualStrictComplementFiberEnergyKernel_fiber_eq_measureReal
+    T e high tau hmu threshold]
+  unfold initializationActualStrictComplementProjectedFiberEnergyMeasure
+  rw [← MeasureTheory.ofReal_measureReal]
+  apply ENNReal.ofReal_le_ofReal
+  simpa only [S, P, initializationActualStrictComplementProjectedFiberEnergyEvent,
+    initializationActualStrictComplementCovarianceSourceMap,
+    initializationActualStrictComplementSourceSpectralDiagonalization,
+    ContinuousLinearMap.comp_apply] using
+    measureReal_finiteSourceCovarianceResolventEnergy_ge_exp_trace_of_eigenvalueBound
+      T S hmu threshold c eigenvalueBound traceBound hn hc heigenvalue hhalf htraceBound
+
+/-- Fiberwise sharp eighth-domain concentration. -/
+theorem initialization_actualStrictComplement_covarianceResolventEnergy_fiber_exp_trace_of_eigenvalueBound_eighth
+    {n r M : ℕ} {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
+    [CompleteSpace H]
+    (T : InitialAmplitudeEuclideanSpace n →L[ℝ] H)
+    (e : NonAmplitudeEnvironment n r) (high : InitialAmplitudeEuclideanSpace n) (tau : ℝ)
+    {mu : ℝ} (hmu : 0 < mu) (threshold c eigenvalueBound traceBound : ℝ)
+    (hn : n ≠ 0) (hc : 0 ≤ c)
+    (heigenvalue : ∀ k,
+      (initializationActualStrictComplementSourceSpectralDiagonalization
+        (M := M) T e tau hmu hn).eigenvalue k ≤ eigenvalueBound)
+    (heighth : c * eigenvalueBound / 3 ≤ 1 / 8)
+    (htraceBound :
+      (finiteSourceCovarianceResolventQuadraticMatrix T
+        (initializationActualStrictComplementCovarianceSourceMap (M := M) T e tau) mu hmu).trace ≤
+        traceBound) :
+    initializationActualStrictComplementFiberEnergyKernelMass (M := M) T e high tau hmu threshold ≤
+      ENNReal.ofReal
+        (Real.exp (-(c * threshold / 2) + (4 / 21 : ℝ) * c * traceBound)) := by
+  let P := Matrix.toEuclideanCLM (n := Fin n) (𝕜 := ℝ)
+    (sourceActualCompressionStrictHighComplementMatrix (M := M) e tau)
+  let S := initializationActualStrictComplementCovarianceSourceMap (M := M) T e tau
+  unfold initializationActualStrictComplementFiberEnergyKernelMass
+  rw [initializationActualStrictComplementFiberEnergyKernel_fiber_eq_measureReal
+    T e high tau hmu threshold]
+  unfold initializationActualStrictComplementProjectedFiberEnergyMeasure
+  rw [← MeasureTheory.ofReal_measureReal]
+  apply ENNReal.ofReal_le_ofReal
+  simpa only [S, P, initializationActualStrictComplementProjectedFiberEnergyEvent,
+    initializationActualStrictComplementCovarianceSourceMap,
+    initializationActualStrictComplementSourceSpectralDiagonalization,
+    ContinuousLinearMap.comp_apply] using
+    measureReal_finiteSourceCovarianceResolventEnergy_ge_exp_trace_of_eigenvalueBound_eighth
+      T S hmu threshold c eigenvalueBound traceBound hn hc heigenvalue heighth htraceBound
+
 end
 
 end MMNNTrain

@@ -4,6 +4,9 @@ import MMNNTrain.ManuscriptExponentSchedule
 import MMNNTrain.LogarithmicHiddenRank
 import MMNNTrain.Paper.RegularityBall
 import MMNNTrain.StoppedCandidateRegion
+import MMNNTrain.InitializationPostKickPointScoreSeparation
+import MMNNTrain.InitializationInitialDeterministicAnalyticCurveGridCover
+import MMNNTrain.InitializationPostEntryCandidateBallAnalyticGridEnvelope
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
 /-!
@@ -344,6 +347,114 @@ theorem norm_sum_hilbertRenewal_le_of_analyticSineAmbientClass_of_chordBounds
     _ ≤ _ := add_le_add hcentered' hsumMean
     _ = _ := by ring
 
+/-- Uniform uncentered renewal for analytic sine curves using only the
+environment-dependent row and grid events.  Unlike the initialization
+wrapper, the chosen curve's sample need not itself lie in full entry; this
+version applies after conditioning on a projected amplitude. -/
+theorem norm_sum_hilbertRenewal_le_of_analyticClass_and_chordBounds
+    {n r d L : ℕ} (hn : 1 ≤ n) (hr : r ≠ 0)
+    (step x : ℝ) (hstep : 0 < step)
+    (hreach : 2 * (n : ℝ) ^ 5 ≤ step * L)
+    {z : InitializationCoordinate n r → ℝ}
+    (hrowGood : z ∈ initializationOuterRowFourthConcreteGoodEvent n r)
+    (hgridGood : z ∉ initializationPostKickAnalyticTaylorGridHilbertBadEvent
+      n r d L ((n : ℝ) ^ 5) ((n : ℝ) ^ 5) step x)
+    (cNew cOld : EuclideanSpace ℝ (Fin r))
+    (aNew aOld : Fin n → EuclideanSpace ℝ (Fin r))
+    (omegaNew omegaOld betaNew betaOld : Fin n → ℝ)
+    (hfreqNew : ∀ j, |omegaNew j| ≤ 1)
+    (hfreqOld : ∀ j, |omegaOld j| ≤ 1)
+    (hbudgetNew : ‖cNew‖ + analyticSineColumnFrobeniusNorm aNew ≤ (n : ℝ) ^ 4)
+    (hbudgetOld : ‖cOld‖ + analyticSineColumnFrobeniusNorm aOld ≤ (n : ℝ) ^ 4)
+    {c U : ℝ} (hc : 0 < c)
+    (hprefactor : U / (6 * Real.sqrt (r : ℝ)) ≤ (n : ℝ) ^ 2)
+    (hmargin : 5000 * Real.log n ≤ 36 * c ^ 2)
+    (hlower : ∀ xy : deterministicTubeRenewalSourceSquare,
+      c ≤ Real.sqrt (∑ i,
+        (analyticSineCurve cNew aNew omegaNew betaNew xy.1.1 i -
+          analyticSineCurve cOld aOld omegaOld betaOld xy.2.1 i) ^ 2) /
+        Real.sqrt (r : ℝ))
+    (hupper : ∀ xy : deterministicTubeRenewalSourceSquare,
+      Real.sqrt (∑ i,
+        (analyticSineCurve cNew aNew omegaNew betaNew xy.1.1 i -
+          analyticSineCurve cOld aOld omegaOld betaOld xy.2.1 i) ^ 2) /
+        Real.sqrt (r : ℝ) ≤ U) :
+    ‖∑ k, deterministicTubeRenewalThreeBlockRowL2
+        (fun t i ↦ analyticSineCurve cNew aNew omegaNew betaNew t i)
+        (fun t i ↦ analyticSineCurve cOld aOld omegaOld betaOld t i)
+        (initializationOuterFeatureMatrix n r z k)
+        (continuous_analyticSineCurveCoordinateFunction cNew aNew omegaNew betaNew)
+        (continuous_analyticSineCurveCoordinateFunction cOld aOld omegaOld betaOld)‖ ≤
+      hilbertBernsteinRadius
+          ((n : ℝ) * (128 * (2 * Real.exp (7 / 4)))) 8 x +
+        16 * (n : ℝ) * (r : ℝ) *
+          (analyticSineAmbientGridApproximationError n r d aNew step +
+            analyticSineAmbientGridApproximationError n r d aOld step) +
+        3 * (n : ℝ) * Real.exp (-21 * Real.log n) := by
+  let Theta : ℝ → Fin r → ℝ :=
+    fun t i ↦ analyticSineCurve cNew aNew omegaNew betaNew t i
+  let Psi : ℝ → Fin r → ℝ :=
+    fun t i ↦ analyticSineCurve cOld aOld omegaOld betaOld t i
+  let rows : Fin n → ℝ × (Fin r → ℝ) := initializationOuterFeatureMatrix n r z
+  let row : Fin n → deterministicTubeRenewalHilbertSchmidtSpace r := fun k ↦
+    deterministicTubeRenewalThreeBlockRowL2 Theta Psi (rows k)
+      (continuous_analyticSineCurveCoordinateFunction cNew aNew omegaNew betaNew)
+      (continuous_analyticSineCurveCoordinateFunction cOld aOld omegaOld betaOld)
+  let mean : Fin n → deterministicTubeRenewalHilbertSchmidtSpace r := fun k ↦
+    deterministicTubeRenewalThreeBlockRowL2PairMean k Theta Psi
+      (continuous_analyticSineCurveCoordinateFunction cNew aNew omegaNew betaNew)
+      (continuous_analyticSineCurveCoordinateFunction cOld aOld omegaOld betaOld)
+  let centered : Fin n → deterministicTubeRenewalHilbertSchmidtSpace r := fun k ↦
+    deterministicTubeRenewalThreeBlockRowL2PairMeanCentered k Theta Psi
+      (continuous_analyticSineCurveCoordinateFunction cNew aNew omegaNew betaNew)
+      (continuous_analyticSineCurveCoordinateFunction cOld aOld omegaOld betaOld)
+      (rows k)
+  have hcentered := norm_sum_hilbertRenewal_le_of_analyticSineAmbientClass
+    hn hr step x hstep hreach hrowGood hgridGood cNew cOld aNew aOld
+    omegaNew omegaOld betaNew betaOld hfreqNew hfreqOld hbudgetNew hbudgetOld
+  have hpopulation (xy : deterministicTubeRenewalSourceSquare) :=
+    deterministicTubeRenewal_chord_bounds_to_populationMargins hr
+      (Theta xy.1.1) (Psi xy.2.1) hc
+      (by simpa [Theta, Psi] using hlower xy)
+      (by simpa [Theta, Psi] using hupper xy) hprefactor hmargin
+  have hmeanEach (k : Fin n) :
+      ‖mean k‖ ≤ 3 * Real.exp (-21 * Real.log n) := by
+    exact norm_deterministicTubeRenewalThreeBlockRowL2PairMean_le_renewal_envelope
+      hn hr k Theta Psi
+      (continuous_analyticSineCurveCoordinateFunction cNew aNew omegaNew betaNew)
+      (continuous_analyticSineCurveCoordinateFunction cOld aOld omegaOld betaOld)
+      (fun xy ↦ (hpopulation xy).1)
+      (fun xy ↦ (hpopulation xy).2.1)
+      (fun xy ↦ (hpopulation xy).2.2)
+  have hsumMean :
+      ‖∑ k, mean k‖ ≤ (n : ℝ) * (3 * Real.exp (-21 * Real.log n)) := by
+    calc
+      ‖∑ k, mean k‖ ≤ ∑ k, ‖mean k‖ := norm_sum_le _ _
+      _ ≤ ∑ _k : Fin n, 3 * Real.exp (-21 * Real.log n) := by
+        apply Finset.sum_le_sum
+        intro k _
+        exact hmeanEach k
+      _ = (n : ℝ) * (3 * Real.exp (-21 * Real.log n)) := by simp
+  have hdecomp : ∑ k, row k = ∑ k, centered k + ∑ k, mean k := by
+    simp only [row, centered, mean, rows,
+      deterministicTubeRenewalThreeBlockRowL2PairMeanCentered]
+    rw [Finset.sum_sub_distrib]
+    abel
+  have hcentered' :
+      ‖∑ k, centered k‖ ≤
+        hilbertBernsteinRadius
+            ((n : ℝ) * (128 * (2 * Real.exp (7 / 4)))) 8 x +
+          16 * (n : ℝ) * (r : ℝ) *
+            (analyticSineAmbientGridApproximationError n r d aNew step +
+              analyticSineAmbientGridApproximationError n r d aOld step) := by
+    simpa [centered, Theta, Psi, rows] using hcentered
+  change ‖∑ k, row k‖ ≤ _
+  calc
+    ‖∑ k, row k‖ = ‖∑ k, centered k + ∑ k, mean k‖ := by rw [hdecomp]
+    _ ≤ ‖∑ k, centered k‖ + ‖∑ k, mean k‖ := norm_add_le _ _
+    _ ≤ _ := add_le_add hcentered' hsumMean
+    _ = _ := by ring
+
 theorem normalizedEuclideanChord_le_of_norm_bounds
     {r : ℕ} (hr : r ≠ 0) (u v : EuclideanSpace ℝ (Fin r)) (A B : ℝ)
     (hu : ‖u‖ / Real.sqrt (r : ℝ) ≤ A)
@@ -477,6 +588,274 @@ theorem normalizedEuclideanChord_ge_of_trainableBall_and_centerMargin
       (by simpa only [centerCurve] using hcenter) htube
   rw [EuclideanSpace.norm_eq]
   simpa [newCurve, Real.norm_eq_abs, sq_abs] using hseparated x hx y hy
+
+/-- The literal first-kick point-score floor and full-entry envelope provide
+the center margin needed to propagate old--new separation across a stopped
+parameter ball.  This closes the deterministic point-score-to-tube bridge:
+the only tube-fit input is the selected scalar bound, while all geometric
+separation comes from the exact sampled first update. -/
+theorem initializedPointScore_oldNewSeparation_on_trainableBall
+    {n r : ℕ} (target : RealTrigPolynomial)
+    (B A W H etaInfinity expansion q rho Lambda s : ℝ)
+    (sample : InitializationCoordinate n r → ℝ)
+    (hentry : sample ∈ fullEntryEvent n r B A W H)
+    (hn : n ≠ 0) (hr : r ≠ 0) (hq : 0 ≤ q) (hrho : 0 ≤ rho)
+    (hscore : ∀ x ∈ Icc (-1 : ℝ) 1,
+      initialHiddenKickPointScoreEnergyAtLeast
+        (nonAmplitudeEnvironmentTuple n r sample) target.eval
+        (initializationOutputAmplitudeVector n r sample)
+        (decodeInitialization sample).1 x q)
+    (hs : 2 ≤ s) (hLambda : 8 * s ^ 2 ≤ Lambda)
+    (hkick : Lambda / s ≤
+      Real.sqrt ((r : ℝ) * expansion ^ 2 * q) / Real.sqrt (r : ℝ))
+    (hold : Real.sqrt ((r : ℝ) * (((n : ℝ) + 1) * H) ^ 2) /
+      Real.sqrt (r : ℝ) ≤ s)
+    (hfit : Real.sqrt (2 * ((n : ℝ) + 1)) * rho / Real.sqrt (r : ℝ) ≤
+      Lambda / (3 * s ^ 2)) :
+    ∀ parameters' : TrainableParameters n r,
+      trainableEuclideanDistance
+        ((initializedPopulationGradientRun target (etaKick n r expansion)
+          etaInfinity sample).postEntryTrajectory 0) parameters' ≤ rho →
+      ∀ x ∈ Icc (-1 : ℝ) 1, ∀ y ∈ Icc (-1 : ℝ) 1,
+        Lambda / (6 * s ^ 2) ≤
+          ‖(WithLp.toLp 2 (hiddenCurve (decodeInitialization sample).1
+            parameters' x) : EuclideanSpace ℝ (Fin r)) -
+            (WithLp.toLp 2 (hiddenCurve (decodeInitialization sample).1
+              (decodeInitialization sample).2 y) : EuclideanSpace ℝ (Fin r))‖ /
+              Real.sqrt (r : ℝ) := by
+  let fixed := (decodeInitialization sample).1
+  let initial := (decodeInitialization sample).2
+  let run := initializedPopulationGradientRun target (etaKick n r expansion)
+    etaInfinity sample
+  let old : ℝ → EuclideanSpace ℝ (Fin r) :=
+    fun y ↦ WithLp.toLp 2 (hiddenCurve fixed initial y)
+  have hcenterEq : run.postEntryTrajectory 0 =
+      simultaneousStep initial (populationGradient fixed initial target.eval)
+        (etaKick n r expansion) := by
+    change (exactPopulationGradientRun fixed target (etaKick n r expansion)
+      etaInfinity initial).trajectory 1 = _
+    exact exactPopulationGradientRun_first_update fixed target
+      (etaKick n r expansion) etaInfinity initial
+  have hcenter : ∀ x ∈ Icc (-1 : ℝ) 1, ∀ y ∈ Icc (-1 : ℝ) 1,
+      Lambda / (2 * s ^ 2) ≤
+        ‖(WithLp.toLp 2 (hiddenCurve fixed (run.postEntryTrajectory 0) x) :
+          EuclideanSpace ℝ (Fin r)) - old y‖ / Real.sqrt (r : ℝ) := by
+    intro x hx y hy
+    have hsep := fullEntryEvent_uniformPointScoreEnergy_lower_oldNewSeparation_shellScale
+      B A W H sample hentry target.continuous_eval hn hr expansion q Lambda s hq hscore
+      hs hLambda hkick hold x hx y hy
+    rw [hcenterEq]
+    change Lambda / (2 * s ^ 2) ≤
+      ‖hiddenCurvePointEuclideanVector fixed
+          (simultaneousStep initial (populationGradient fixed initial target.eval)
+            (etaKick n r expansion)) x -
+        hiddenCurvePointEuclideanVector fixed initial y‖ / Real.sqrt (r : ℝ)
+    exact hsep
+  exact normalizedEuclideanChord_ge_of_trainableBall_and_centerMargin
+    (hr := hr) (fixed := fixed) (center := run.postEntryTrajectory 0)
+    (old := old) (rho := rho) (Lambda := Lambda) (s := s)
+    hrho (lt_of_lt_of_le (by norm_num) hs) hfit hcenter
+
+/-- Uniform analytic-class renewal for every post-entry candidate in the
+stopped ball, with the separation premise discharged by the literal
+first-kick point-score event.  The candidate coefficient budget is obtained
+from the existing full-entry ball estimate; only the old-curve budget and
+the stated shell envelopes remain as inputs to the analytic-class estimate. -/
+theorem norm_sum_hilbertRenewal_le_of_initializedPointScore_candidateBall
+    {n r d L : ℕ} (target : RealTrigPolynomial)
+    (hn : 40 ≤ n) (hr : r ≠ 0) (hrank : (r : ℝ) ≤ 2 * (n : ℝ))
+    (B A W H step x Lambda s ell etaInfinity expansion q rho : ℝ)
+    (hB : 0 ≤ B) (hA : 0 ≤ A) (hW : 0 ≤ W) (hH : 0 ≤ H)
+    (hstep : 0 < step) (hreach : 2 * (n : ℝ) ^ 5 ≤ step * L)
+    (hLambda : 0 < Lambda) (hshell : 2 ≤ s) (hq : 0 ≤ q) (hrho : 0 ≤ rho)
+    (hprefactor : Lambda * ell / Real.sqrt (r : ℝ) ≤ (n : ℝ) ^ 2)
+    (hmargin : 5000 * Real.log n ≤ Lambda ^ 2 / s ^ 4)
+    (hLambdaCap : 8 * s ^ 2 ≤ Lambda)
+    (hkick : Lambda / s ≤
+      Real.sqrt ((r : ℝ) * expansion ^ 2 * q) / Real.sqrt (r : ℝ))
+    (hold : Real.sqrt ((r : ℝ) * (((n : ℝ) + 1) * H) ^ 2) /
+      Real.sqrt (r : ℝ) ≤ s)
+    (hfit : Real.sqrt (2 * ((n : ℝ) + 1)) * rho / Real.sqrt (r : ℝ) ≤
+      Lambda / (3 * s ^ 2))
+    (z : InitializationCoordinate n r → ℝ)
+    (hgood : z ∈ initializationPostKickHilbertRenewalGoodEvent
+      n r d L B A W H ((n : ℝ) ^ 5) ((n : ℝ) ^ 5) step x)
+    (hentry : z ∈ fullEntryEvent n r B A W H)
+    (hscore : ∀ u ∈ Icc (-1 : ℝ) 1,
+      initialHiddenKickPointScoreEnergyAtLeast
+        (nonAmplitudeEnvironmentTuple n r z) target.eval
+        (initializationOutputAmplitudeVector n r z) (decodeInitialization z).1 u q)
+    (hcap : postFirstKickHiddenWeightCoordinateUpper
+      n r B A W H target expansion ≤ (n : ℝ) ^ 2)
+    (hrhoCap : rho ≤ (n : ℝ))
+    (hbudgetOld :
+      ‖initializationInitialAnalyticCenter z‖ +
+        analyticSineColumnFrobeniusNorm (initializationInitialAnalyticColumn z) ≤
+          (n : ℝ) ^ 4)
+    (parameters : TrainableParameters n r)
+    (hball : trainableEuclideanDistance
+      ((initializedPopulationGradientRun target (etaKick n r expansion)
+        etaInfinity z).postEntryTrajectory 0) parameters ≤ rho)
+    (hnewEnvelope : ∀ t ∈ Icc (-1 : ℝ) 1,
+      ‖analyticSineCurve
+          (WithLp.toLp 2 parameters.hiddenBias)
+          (fun j ↦ WithLp.toLp 2 (fun i ↦ parameters.hiddenWeight i j))
+          (decodeInitialization z).1.innerFrequency
+          (decodeInitialization z).1.innerPhase t‖ / Real.sqrt (r : ℝ) ≤
+        3 * Lambda * ell)
+    (holdEnvelope : ∀ t ∈ Icc (-1 : ℝ) 1,
+      ‖analyticSineCurve (initializationInitialAnalyticCenter z)
+          (initializationInitialAnalyticColumn z)
+          (initializationInitialAnalyticFrequency z)
+          (initializationInitialAnalyticPhase z) t‖ / Real.sqrt (r : ℝ) ≤
+        3 * Lambda * ell) :
+    ‖∑ k, deterministicTubeRenewalThreeBlockRowL2
+        (fun t i ↦ analyticSineCurve
+          (WithLp.toLp 2 parameters.hiddenBias)
+          (fun j ↦ WithLp.toLp 2 (fun i ↦ parameters.hiddenWeight i j))
+          (decodeInitialization z).1.innerFrequency
+          (decodeInitialization z).1.innerPhase t i)
+        (fun t i ↦ analyticSineCurve
+          (initializationInitialAnalyticCenter z)
+          (initializationInitialAnalyticColumn z)
+          (initializationInitialAnalyticFrequency z)
+          (initializationInitialAnalyticPhase z) t i)
+        (initializationOuterFeatureMatrix n r z k)
+        (continuous_analyticSineCurveCoordinateFunction
+          (WithLp.toLp 2 parameters.hiddenBias)
+          (fun j ↦ WithLp.toLp 2 (fun i ↦ parameters.hiddenWeight i j))
+          (decodeInitialization z).1.innerFrequency
+          (decodeInitialization z).1.innerPhase)
+        (continuous_analyticSineCurveCoordinateFunction
+          (initializationInitialAnalyticCenter z)
+          (initializationInitialAnalyticColumn z)
+          (initializationInitialAnalyticFrequency z)
+          (initializationInitialAnalyticPhase z))‖ ≤
+      hilbertBernsteinRadius
+          ((n : ℝ) * (128 * (2 * Real.exp (7 / 4)))) 8 x +
+        16 * (n : ℝ) * (r : ℝ) *
+          (analyticSineAmbientGridApproximationError n r d
+              (fun j ↦ WithLp.toLp 2 (fun i ↦ parameters.hiddenWeight i j)) step +
+            analyticSineAmbientGridApproximationError n r d
+              (initializationInitialAnalyticColumn z) step) +
+        3 * (n : ℝ) * Real.exp (-21 * Real.log n) := by
+  let fixed := (decodeInitialization z).1
+  let initial := (decodeInitialization z).2
+  let run := initializedPopulationGradientRun target (etaKick n r expansion)
+    etaInfinity z
+  let cNew : EuclideanSpace ℝ (Fin r) := WithLp.toLp 2 parameters.hiddenBias
+  let aNew : Fin n → EuclideanSpace ℝ (Fin r) :=
+    fun j ↦ WithLp.toLp 2 (fun i ↦ parameters.hiddenWeight i j)
+  let cOld := initializationInitialAnalyticCenter z
+  let aOld := initializationInitialAnalyticColumn z
+  let omega := fixed.innerFrequency
+  let beta := fixed.innerPhase
+  have hs : 0 < s := by linarith
+  have hn' : 1 ≤ n := by omega
+  have hn0 : n ≠ 0 := by omega
+  have hcenterEq : run.postEntryTrajectory 0 =
+      simultaneousStep initial (populationGradient fixed initial target.eval)
+        (etaKick n r expansion) := by
+    change (exactPopulationGradientRun fixed target (etaKick n r expansion)
+      etaInfinity initial).trajectory 1 = _
+    exact exactPopulationGradientRun_first_update fixed target
+      (etaKick n r expansion) etaInfinity initial
+  have hball' : trainableEuclideanDistance
+      (simultaneousStep initial (populationGradient fixed initial target.eval)
+        (etaKick n r expansion)) parameters ≤ rho := by
+    rw [← hcenterEq]
+    exact hball
+  have hbudgetNew : ‖cNew‖ + analyticSineColumnFrobeniusNorm aNew ≤ (n : ℝ) ^ 4 := by
+    exact initializedPostEntryCandidate_analyticSineCoefficientBudget_of_ball
+      target B A W H expansion rho hB hA hW hH hn hrank hrho hrhoCap hcap z hentry
+      parameters hball'
+  have hfreq : ∀ j, |omega j| ≤ 1 := by
+    intro j
+    simpa [omega, fixed, initializationInitialAnalyticFrequency] using
+      fullEntryEvent_initializationInitialAnalyticFrequency_abs_le_one
+        B A W H z hentry j
+  have hscoreTube := initializedPointScore_oldNewSeparation_on_trainableBall
+    target B A W H etaInfinity expansion q rho Lambda s z hentry hn0 hr hq hrho
+    hscore hshell hLambdaCap hkick hold hfit
+  have hnewCoord (t : ℝ) (i : Fin r) :
+      analyticSineCurve cNew aNew omega beta t i = hiddenCurve fixed parameters t i := by
+    simp [cNew, aNew, omega, beta, fixed, analyticSineCurve, affineSine,
+      hiddenCurve, hiddenCoordinate, innerFeature, mul_comm]
+  have holdCoord (t : ℝ) (i : Fin r) :
+      analyticSineCurve cOld aOld omega beta t i = hiddenCurve fixed initial t i := by
+    have h := congrFun
+      (initializationInitialHiddenCurveContinuousMap_eq_analyticSineCurve z t) i
+    simpa [cOld, aOld, omega, beta, fixed, initial,
+      initializationInitialAnalyticFrequency, initializationInitialAnalyticPhase,
+      initializationInitialHiddenCurveContinuousMap] using h.symm
+  have hnorm (u v : ℝ → Fin r → ℝ) (t w : ℝ) :
+      ‖(WithLp.toLp 2 (u t) : EuclideanSpace ℝ (Fin r)) -
+        (WithLp.toLp 2 (v w) : EuclideanSpace ℝ (Fin r))‖ =
+        Real.sqrt (∑ i, (u t i - v w i) ^ 2) := by
+    rw [EuclideanSpace.norm_eq]
+    simp [Real.norm_eq_abs, sq_abs]
+  have hseparation : ∀ xy : deterministicTubeRenewalSourceSquare,
+      Lambda / (6 * s ^ 2) ≤ Real.sqrt (∑ i,
+        (analyticSineCurve cNew aNew omega beta xy.1.1 i -
+          analyticSineCurve cOld aOld omega beta xy.2.1 i) ^ 2) /
+        Real.sqrt (r : ℝ) := by
+    intro xy
+    have h := hscoreTube parameters hball xy.1.1 xy.1.2 xy.2.1 xy.2.2
+    rw [hnorm (hiddenCurve fixed parameters) (hiddenCurve fixed initial)
+      xy.1.1 xy.2.1] at h
+    simpa only [hnewCoord, holdCoord] using h
+  let c := Lambda / (6 * s ^ 2)
+  let U := 6 * Lambda * ell
+  have hc : 0 < c := by dsimp [c]; positivity
+  have hU : U = 3 * Lambda * ell + 3 * Lambda * ell := by
+    dsimp [U]
+    ring
+  have hroot : 0 < Real.sqrt (r : ℝ) :=
+    Real.sqrt_pos.2 (by exact_mod_cast Nat.pos_of_ne_zero hr)
+  have hprefactor' : U / (6 * Real.sqrt (r : ℝ)) ≤ (n : ℝ) ^ 2 := by
+    rw [hU]
+    have hnormalize :
+        (3 * Lambda * ell + 3 * Lambda * ell) / (6 * Real.sqrt (r : ℝ)) =
+          Lambda * ell / Real.sqrt (r : ℝ) := by
+      field_simp [ne_of_gt hroot]
+      ring
+    rw [hnormalize]
+    exact hprefactor
+  have hmargin' : 5000 * Real.log n ≤ 36 * c ^ 2 := by
+    dsimp [c]
+    have hsPos : 0 < s := lt_of_lt_of_le (by norm_num) hshell
+    have hidentity : 36 * (Lambda / (6 * s ^ 2)) ^ 2 = Lambda ^ 2 / s ^ 4 := by
+      field_simp [ne_of_gt hsPos]
+      ring
+    rw [hidentity]
+    exact hmargin
+  have hlower : ∀ xy : deterministicTubeRenewalSourceSquare,
+      c ≤ Real.sqrt (∑ i,
+        (analyticSineCurve cNew aNew omega beta xy.1.1 i -
+          analyticSineCurve cOld aOld omega beta xy.2.1 i) ^ 2) /
+        Real.sqrt (r : ℝ) := by
+    intro xy
+    simpa [c] using hseparation xy
+  have hupper : ∀ xy : deterministicTubeRenewalSourceSquare,
+      Real.sqrt (∑ i,
+        (analyticSineCurve cNew aNew omega beta xy.1.1 i -
+          analyticSineCurve cOld aOld omega beta xy.2.1 i) ^ 2) /
+        Real.sqrt (r : ℝ) ≤ U := by
+    intro xy
+    have h := normalizedEuclideanChord_le_of_norm_bounds hr
+      (analyticSineCurve cNew aNew omega beta xy.1.1)
+      (analyticSineCurve cOld aOld omega beta xy.2.1)
+      (3 * Lambda * ell) (3 * Lambda * ell)
+      (hnewEnvelope xy.1.1 xy.1.2) (holdEnvelope xy.2.1 xy.2.2)
+    calc
+      _ ≤ 3 * Lambda * ell + 3 * Lambda * ell := h
+      _ = U := hU.symm
+  have hbound := norm_sum_hilbertRenewal_le_of_analyticSineAmbientClass_of_chordBounds
+      hn' hr B A W H step x c U hstep hreach hgood hc hprefactor' hmargin'
+      cNew cOld aNew aOld omega omega beta beta hfreq hfreq hbudgetNew hbudgetOld
+      hlower hupper
+  simpa [cNew, aNew, cOld, aOld, omega, beta, fixed,
+    initializationInitialAnalyticFrequency, initializationInitialAnalyticPhase] using hbound
 
 /-- The local candidate-Taylor bootstrap puts every point of every actual
 post-entry GD segment in the selected hidden-curve tube.  Hence a center
@@ -1198,6 +1577,9 @@ theorem eventually_selectedTubeRenewalTubePopulationMargins
       _ ≤ s ^ (2 * lambda - 4 * Ksh) := hmarginBase
       _ = 36 * ((s ^ lambda / 6) * s ^ (-2 * Ksh)) ^ 2 := hexact.symm
   simpa [Ksh, lambda, s] using hmargin
+
+#print axioms initializedPointScore_oldNewSeparation_on_trainableBall
+#print axioms norm_sum_hilbertRenewal_le_of_initializedPointScore_candidateBall
 
 end
 

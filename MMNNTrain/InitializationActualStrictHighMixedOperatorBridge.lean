@@ -154,29 +154,31 @@ theorem opNorm_comp_sourceActualCompressionStrictHighProjection_le
     _ ≤ tau⁻¹ * ‖S.comp T.adjoint‖ := hAdjointBound
     _ = tau⁻¹ * ‖T.comp S.adjoint‖ := by rw [hcrossNorm]
 
-/-- A uniform mixed-operator bound on full entry converts the actual
+/-- A mixed-operator bound on a good event converts the actual
 environment-selected strict-high amplitude tail into a tail for the literal
-adaptive post-kick output field.  The post-kick synthesis map may depend on
-the entire initialization sample: no conditional Gaussian assertion is made
-about that adaptive map.  The only extra input is the distinct deterministic
-bound on its mixed compression operator over full entry. -/
-theorem measure_initializationPostFirstKickOutputStrictHighField_badEvent_le_of_mixedOperator
+adaptive post-kick output field.  The good event must imply full entry, where
+the deterministic compression estimates apply.  The post-kick synthesis map
+may depend on the entire initialization sample: no conditional Gaussian
+assertion is made about that adaptive map. -/
+theorem measure_initializationPostFirstKickOutputStrictHighField_badEvent_le_of_mixedOperator_on_goodEvent
     {n r M : ℕ} (target : RealTrigPolynomial) (hn : n ≠ 0)
     (eta tau : ℝ) (htau : 0 < tau)
     (B A W H C radius : ℝ) (hC : 0 ≤ C)
+    {goodEvent : Set (InitializationCoordinate n r → ℝ)}
+    (hgoodSubset : goodEvent ⊆ fullEntryEvent n r B A W H)
     {delta : ℝ} (hdelta : 0 < delta) (hdeltaOne : delta ≤ 1)
-    (hmixed : ∀ z ∈ fullEntryEvent n r B A W H,
+    (hmixed : ∀ z ∈ goodEvent,
       ‖(initializationPostFirstKickOutputFeatureEuclideanSynthesis target eta z).comp
         (sourceShiftedLegendreL2HilbertEuclideanCompression
           (nonAmplitudeEnvironmentTuple n r z) M).adjoint‖ ≤ C)
     (hradius : (tau⁻¹ * C) * Real.sqrt
       ((4 * (((r + 1) * (M + 1) : ℕ) : ℝ) / 3) *
         (Real.log delta⁻¹ + 1 / 2)) < radius) :
-    (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
       {z | radius < ‖initializationPostFirstKickOutputStrictHighField
         target (M := M) eta tau z‖} ≤
       (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
-        (fullEntryEvent n r B A W H)ᶜ + ENNReal.ofReal delta := by
+        goodEventᶜ + ENNReal.ofReal delta := by
   let μ : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
   let q : ℝ := (4 * (((r + 1) * (M + 1) : ℕ) : ℝ) / 3) *
     (Real.log delta⁻¹ + 1 / 2)
@@ -197,10 +199,11 @@ theorem measure_initializationPostFirstKickOutputStrictHighField_badEvent_le_of_
   have hsubset :
       {z | radius < ‖initializationPostFirstKickOutputStrictHighField
         target (M := M) eta tau z‖} ⊆
-        (fullEntryEvent n r B A W H)ᶜ ∪ {z | q ≤ ‖ampHigh z‖ ^ 2} := by
+        goodEventᶜ ∪ {z | q ≤ ‖ampHigh z‖ ^ 2} := by
     intro z hz
-    by_cases hentry : z ∈ fullEntryEvent n r B A W H
-    · right
+    by_cases hgood : z ∈ goodEvent
+    · have hentry : z ∈ fullEntryEvent n r B A W H := hgoodSubset hgood
+      right
       by_contra hnotAmplitude
       have hampSq : ‖ampHigh z‖ ^ 2 < q := lt_of_not_ge hnotAmplitude
       have hampNorm : ‖ampHigh z‖ < Real.sqrt q := by
@@ -241,7 +244,7 @@ theorem measure_initializationPostFirstKickOutputStrictHighField_badEvent_le_of_
       have hbridge :=
         opNorm_comp_sourceActualCompressionStrictHighProjection_le (M := M) e htau T
       have hmixed' : ‖T.comp S.adjoint‖ ≤ C := by
-        simpa only [T, S, e] using hmixed z hentry
+        simpa only [T, S, e] using hmixed z hgood
       have hoperator : ‖T.comp P‖ ≤ tau⁻¹ * C :=
         hbridge.trans (mul_le_mul_of_nonneg_left hmixed'
           (inv_nonneg.mpr htau.le))
@@ -261,16 +264,41 @@ theorem measure_initializationPostFirstKickOutputStrictHighField_badEvent_le_of_
         change radius < ‖T high‖ at hz
         exact hz
       exact (not_lt_of_ge hfieldRadius) hz'
-    · exact Or.inl (by simpa only [Set.mem_compl_iff] using hentry)
+    · exact Or.inl (by simpa only [Set.mem_compl_iff] using hgood)
   calc
     μ {z | radius < ‖initializationPostFirstKickOutputStrictHighField
         target (M := M) eta tau z‖} ≤
-        μ ((fullEntryEvent n r B A W H)ᶜ ∪ {z | q ≤ ‖ampHigh z‖ ^ 2}) :=
+        μ (goodEventᶜ ∪ {z | q ≤ ‖ampHigh z‖ ^ 2}) :=
       measure_mono hsubset
-    _ ≤ μ (fullEntryEvent n r B A W H)ᶜ + μ {z | q ≤ ‖ampHigh z‖ ^ 2} :=
+    _ ≤ μ goodEventᶜ + μ {z | q ≤ ‖ampHigh z‖ ^ 2} :=
       measure_union_le _ _
-    _ ≤ μ (fullEntryEvent n r B A W H)ᶜ + ENNReal.ofReal delta :=
+    _ ≤ μ goodEventᶜ + ENNReal.ofReal delta :=
       add_le_add le_rfl htail
+
+/-- A mixed-operator bound on full entry is the special case of the
+good-event tail transfer with the full-entry event itself as the good set. -/
+theorem measure_initializationPostFirstKickOutputStrictHighField_badEvent_le_of_mixedOperator
+    {n r M : ℕ} (target : RealTrigPolynomial) (hn : n ≠ 0)
+    (eta tau : ℝ) (htau : 0 < tau)
+    (B A W H C radius : ℝ) (hC : 0 ≤ C)
+    {delta : ℝ} (hdelta : 0 < delta) (hdeltaOne : delta ≤ 1)
+    (hmixed : ∀ z ∈ fullEntryEvent n r B A W H,
+      ‖(initializationPostFirstKickOutputFeatureEuclideanSynthesis target eta z).comp
+        (sourceShiftedLegendreL2HilbertEuclideanCompression
+          (nonAmplitudeEnvironmentTuple n r z) M).adjoint‖ ≤ C)
+    (hradius : (tau⁻¹ * C) * Real.sqrt
+      ((4 * (((r + 1) * (M + 1) : ℕ) : ℝ) / 3) *
+        (Real.log delta⁻¹ + 1 / 2)) < radius) :
+    (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+      {z | radius < ‖initializationPostFirstKickOutputStrictHighField
+        target (M := M) eta tau z‖} ≤
+      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+        (fullEntryEvent n r B A W H)ᶜ + ENNReal.ofReal delta := by
+  exact
+    measure_initializationPostFirstKickOutputStrictHighField_badEvent_le_of_mixedOperator_on_goodEvent
+      target hn eta tau htau B A W H C radius hC
+      (goodEvent := fullEntryEvent n r B A W H) (by intro z hz; exact hz)
+      hdelta hdeltaOne hmixed hradius
 
 end
 

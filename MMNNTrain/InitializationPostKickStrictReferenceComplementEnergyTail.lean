@@ -2,6 +2,7 @@ import MMNNTrain.InitializationPostKickActualResidualStrictSourceSplit
 import MMNNTrain.InitializationPostKickStrictReferenceCandidateProjectedEnergyGlobalTail
 import MMNNTrain.InitializationPostKickStrictReferenceRidgeTransfer
 import MMNNTrain.InitializationPostKickStrictReferenceCanonicalRidgeBudget
+import MMNNTrain.InitializationPostKickStrictReferenceProjectedTraceBound
 
 /-!
 The frozen-reference complementary-field energy event.
@@ -259,6 +260,77 @@ theorem measureReal_initializationPostFirstKickStrictReferenceComplementRidgeEne
       (ENNReal.toReal_le_toReal (measure_ne_top _ _) ENNReal.ofReal_ne_top).mpr hENN
     _ = Real.exp (-(rho * threshold / 2) + rho * rho⁻¹ / 3) :=
       ENNReal.toReal_ofReal (Real.exp_pos _).le
+
+/-- The frozen-reference complementary ridge energy has an effective-dimension
+tail with a ridge-independent Chernoff parameter.  The source compression is
+contractive, so every covariance-resolvent spectral coordinate is at most one;
+the trace input remains the condition's `2 * dimensionBound` estimate. -/
+theorem
+    InitializationPostFirstKickStrictReferenceCondition.measure_strictComplement_energy_le_exp_of_unit_spectralRadius
+    {n r M : ℕ} {target : RealTrigPolynomial} {eta tau mu : ℝ} {hmu : 0 < mu}
+    {shell : Set (InitializationCoordinate n r → ℝ)} {dimensionBound covarianceError : ℝ}
+    (condition : InitializationPostFirstKickStrictReferenceCondition
+      target eta M tau mu hmu shell dimensionBound covarianceError)
+    (hn : n ≠ 0) (threshold c : ℝ) (hc : 0 ≤ c)
+    (hhalf : c / 3 ≤ 1 / 2) :
+    (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+      (initializationActualStrictComplementCovarianceResolventEnergyEvent (M := M)
+        (fun e high ↦ condition.referenceFeatureMap e high) tau (mu / 2) (by linarith)
+        threshold) ≤
+      ENNReal.ofReal (Real.exp (-(c * threshold / 2) + c * (2 * dimensionBound) / 3)) := by
+  let T : NonAmplitudeEnvironment n r → InitialAmplitudeEuclideanSpace n →
+      InitialAmplitudeEuclideanSpace n →L[ℝ] Lp ℝ 2 normalizedIntervalMeasure :=
+    fun e high ↦ condition.referenceFeatureMap e high
+  let Tpair : NonAmplitudeEnvironment n r × InitialAmplitudeEuclideanSpace n →
+      InitialAmplitudeEuclideanSpace n →L[ℝ] Lp ℝ 2 normalizedIntervalMeasure :=
+    fun eh ↦ condition.referenceFeatureMap eh.1 eh.2
+  have hhalfRidge : 0 < mu / 2 := by linarith
+  have hmeasurable : Measurable (fun p :
+      (NonAmplitudeEnvironment n r × InitialAmplitudeEuclideanSpace n) ×
+        InitialAmplitudeEuclideanSpace n ↦
+      inner ℝ (finiteRankCovarianceResolvent (Tpair p.1) (mu / 2) hhalfRidge
+        (Tpair p.1 p.2)) (Tpair p.1 p.2)) := by
+    change Measurable (fun xu :
+        (NonAmplitudeEnvironment n r × InitialAmplitudeEuclideanSpace n) ×
+          InitialAmplitudeEuclideanSpace n ↦
+        inner ℝ (finiteRankCovarianceResolvent (Tpair xu.1) (mu / 2) hhalfRidge
+          (Tpair xu.1 xu.2)) (Tpair xu.1 xu.2))
+    refine measurable_uncurry_finiteRankCovarianceResolvent_rangeEnergy Tpair hhalfRidge ?_
+    intro k
+    simpa only [Tpair] using
+      condition.measurable_referenceFeatureMap_apply
+        (EuclideanSpace.basisFun (Fin n) ℝ k)
+  have heigenvalue : ∀ (e : NonAmplitudeEnvironment n r)
+      (high : InitialAmplitudeEuclideanSpace n) (k : Fin n),
+      (initializationActualStrictComplementSourceSpectralDiagonalization
+        (M := M) (T e high) e tau hhalfRidge hn).eigenvalue k ≤ 1 := by
+    intro e high k
+    let P := Matrix.toEuclideanCLM (n := Fin n) (𝕜 := ℝ)
+      (sourceActualCompressionStrictHighComplementMatrix (M := M) e tau)
+    have hP : ∀ x, ‖P x‖ ≤ ‖x‖ := by
+      intro x
+      change ‖Matrix.toEuclideanLin
+        (sourceActualCompressionStrictHighComplementMatrix (M := M) e tau) x‖ ≤ ‖x‖
+      exact norm_sourceActualCompressionStrictHighComplement_apply_le e tau x
+    simpa only [T, P, initializationActualStrictComplementSourceSpectralDiagonalization,
+      initializationActualStrictComplementCovarianceSourceMap] using
+      finiteSourceCovarianceResolventQuadraticSpectral_eigenvalue_le_one_of_source_contraction
+        (condition.referenceFeatureMap e high) P hhalfRidge hn hP k
+  have htrace : ∀ (e : NonAmplitudeEnvironment n r)
+      (high : InitialAmplitudeEuclideanSpace n),
+      (finiteSourceCovarianceResolventQuadraticMatrix (T e high)
+        ((T e high).comp (Matrix.toEuclideanCLM (n := Fin n) (𝕜 := ℝ)
+          (sourceActualCompressionStrictHighComplementMatrix (M := M) e tau)))
+        (mu / 2) hhalfRidge).trace ≤ 2 * dimensionBound := by
+    intro e high
+    simpa only [T] using condition.strictComplement_trace_le_two_dimensionBound e high
+  change (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+    (initializationActualStrictComplementCovarianceResolventEnergyEvent (M := M)
+      T tau (mu / 2) hhalfRidge threshold) ≤ _
+  have hhalf' : c * 1 / 3 ≤ 1 / 2 := by simpa using hhalf
+  exact measure_initializationActualStrictComplementCovarianceResolventEnergyEvent_le_exp_of_eigenvalueBound
+    T tau hhalfRidge threshold c 1 (2 * dimensionBound) hn hc hmeasurable heigenvalue
+    hhalf' htrace
 
 end
 

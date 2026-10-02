@@ -1,5 +1,6 @@
 import MMNNTrain.InitializationPostKickMixedAnalyticCurveNetRenewal
 import MMNNTrain.InitializationFullEntryGaussianBudgetLogarithmicRank
+import MMNNTrain.InitializationFullEntryGaussianTrainableUniformBound
 import MMNNTrain.LogarithmicHiddenRankTailRate
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
@@ -165,6 +166,139 @@ theorem eventually_abs_log_rpow_le_width (lambda : ℝ) :
   have hnnonneg : 0 ≤ (n : ℝ) := Nat.cast_nonneg n
   simpa only [Function.comp_apply, Real.norm_eq_abs, Real.rpow_one,
     abs_of_nonneg hnnonneg] using hn
+
+theorem eventually_abs_log_rpow_le_sqrt_width_div_hundred (lambda : ℝ) :
+    ∀ᶠ n : ℕ in atTop,
+      |(Real.log (n : ℝ)) ^ lambda| ≤ Real.sqrt (n : ℝ) / 100 := by
+  have hsmall :
+      (fun x : ℝ ↦ 100 * (Real.log x) ^ lambda) =o[atTop]
+        (fun x : ℝ ↦ x ^ ((1 : ℝ) / 2)) :=
+    (isLittleO_log_rpow_rpow_atTop lambda (by norm_num : (0 : ℝ) < 1 / 2)).const_mul_left
+      (100 : ℝ)
+  have hsmall := hsmall.comp_tendsto tendsto_natCast_atTop_atTop
+  filter_upwards [hsmall.eventuallyLE, eventually_ge_atTop (2 : ℕ)] with n hn hn2
+  have hnreal : 0 ≤ (n : ℝ) := Nat.cast_nonneg n
+  have hnrealPos : 0 < (n : ℝ) := by exact_mod_cast (show 0 < n by omega)
+  have hlogNonneg : 0 ≤ Real.log (n : ℝ) := Real.log_nonneg (by exact_mod_cast (show 1 ≤ n by omega))
+  have hlogPowNonneg : 0 ≤ (Real.log (n : ℝ)) ^ lambda :=
+    Real.rpow_nonneg hlogNonneg _
+  have hscaled :
+      100 * |(Real.log (n : ℝ)) ^ lambda| ≤ Real.sqrt (n : ℝ) := by
+    calc
+      100 * |(Real.log (n : ℝ)) ^ lambda| =
+          |100 * (Real.log (n : ℝ)) ^ lambda| := by
+            rw [abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 100)]
+      _ ≤ |(n : ℝ) ^ ((1 : ℝ) / 2)| := by
+        simpa only [Function.comp_apply, Real.norm_eq_abs] using hn
+      _ = Real.sqrt (n : ℝ) := by
+        rw [abs_of_nonneg (Real.rpow_nonneg hnreal _), Real.sqrt_eq_rpow]
+  apply (le_div_iff₀ (by norm_num : (0 : ℝ) < 100)).2
+  nlinarith [hscaled]
+
+/-- The full-entry first-kick coordinate cap is at most `n^2` under the
+selected logarithmic-rank Gaussian schedule.  This scalar bound makes the
+trainable-ball analytic-class inclusion unconditional on a separate cap
+premise. -/
+theorem eventually_selected_postFirstKickHiddenWeightCoordinateUpper_le_sq_width
+    (target : RealTrigPolynomial) {R D lambda : ℝ}
+    (hR : 2 ≤ R) (hD : 0 < D) :
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let δ := logarithmicTailTolerance n D
+      let T := fullEntryGaussianTrainableThreshold n r δ
+      let O := fullEntryGaussianOuterThreshold n r δ
+      postFirstKickHiddenWeightCoordinateUpper n r T O T T target
+        ((Real.log (n : ℝ)) ^ lambda) ≤ (n : ℝ) ^ 2 := by
+  have hrank := eventually_logarithmicHiddenRank_cast_le_two_mul (R := R)
+  have hT := eventually_fullEntryGaussianTrainableThreshold_logarithmicRank_le_two
+    (R := R) (D := D) hD.le
+  have hO := eventually_fullEntryGaussianOuterThreshold_logarithmicRank_le_two hR hD
+  have htarget : ∀ᶠ n : ℕ in atTop, target.coefficientSum ≤ (n : ℝ) :=
+    tendsto_natCast_atTop_atTop.eventually
+      (eventually_ge_atTop target.coefficientSum)
+  have hexpansion := eventually_abs_log_rpow_le_sqrt_width_div_hundred lambda
+  filter_upwards [eventually_ge_atTop (40 : ℕ), hrank, hT, hO, htarget, hexpansion]
+    with n hn hrank hT hO htarget hexpansion
+  let r := logarithmicHiddenRank R n
+  let δ := logarithmicTailTolerance n D
+  let T := fullEntryGaussianTrainableThreshold n r δ
+  let O := fullEntryGaussianOuterThreshold n r δ
+  let expansion := (Real.log (n : ℝ)) ^ lambda
+  have hnreal : (40 : ℝ) ≤ n := by exact_mod_cast hn
+  have hnpos : 0 < (n : ℝ) := by positivity
+  have hnsqrt : 0 ≤ (n : ℝ) := Nat.cast_nonneg n
+  have hT0 : 0 ≤ T := Real.sqrt_nonneg _
+  have hO0 : 0 ≤ O := Real.sqrt_nonneg _
+  have hTcap : T ≤ 2 := by simpa [T, r, δ] using hT
+  have hOcap : O ≤ 2 := by simpa [O, r, δ] using hO
+  have htarget' : target.coefficientSum ≤ (n : ℝ) := htarget
+  have hexpansion' : |expansion| ≤ Real.sqrt (n : ℝ) / 100 := by
+    simpa only [expansion] using hexpansion
+  have hsqrtR : Real.sqrt (r : ℝ) ≤ 2 * Real.sqrt (n : ℝ) := by
+    apply Real.sqrt_le_iff.mpr
+    constructor
+    · positivity
+    · nlinarith [hrank, Real.sq_sqrt hnsqrt]
+  have heta : |etaKick n r expansion| ≤ 1 / 50 := by
+    unfold etaKick
+    rw [abs_div, abs_mul, abs_of_nonneg (Real.sqrt_nonneg _), abs_of_pos hnpos]
+    apply (div_le_iff₀ hnpos).2
+    calc
+      Real.sqrt (r : ℝ) * |expansion| ≤
+          (2 * Real.sqrt (n : ℝ)) * (Real.sqrt (n : ℝ) / 100) :=
+        mul_le_mul hsqrtR hexpansion' (abs_nonneg _) (by positivity)
+      _ = (n : ℝ) / 50 := by
+        have hsquare : Real.sqrt (n : ℝ) ^ 2 = (n : ℝ) := Real.sq_sqrt hnsqrt
+        nlinarith [hsquare]
+      _ = (1 / 50) * (n : ℝ) := by ring
+  have hAW : (n : ℝ) * T * O ≤ 4 * (n : ℝ) := by
+    have hfirst : (n : ℝ) * T ≤ (n : ℝ) * 2 :=
+      mul_le_mul_of_nonneg_left hTcap (Nat.cast_nonneg n)
+    calc
+      (n : ℝ) * T * O ≤ ((n : ℝ) * 2) * O :=
+        mul_le_mul_of_nonneg_right hfirst hO0
+      _ ≤ ((n : ℝ) * 2) * 2 :=
+        mul_le_mul_of_nonneg_left hOcap (by positivity)
+      _ = 4 * (n : ℝ) := by ring
+  have hnO : (n : ℝ) * O ≤ (n : ℝ) * 2 :=
+    mul_le_mul_of_nonneg_left hOcap (Nat.cast_nonneg n)
+  have hbracket : T + (n : ℝ) * O + target.coefficientSum ≤ 4 * (n : ℝ) := by
+    calc
+      T + (n : ℝ) * O + target.coefficientSum ≤ 2 + 2 * n + n := by
+        linarith [hTcap, hnO, htarget']
+      _ ≤ 4 * (n : ℝ) := by linarith
+  have hbracket0 : 0 ≤ T + (n : ℝ) * O + target.coefficientSum := by
+    exact add_nonneg (add_nonneg hT0 (mul_nonneg (Nat.cast_nonneg n) hO0))
+      target.coefficientSum_nonneg
+  have hcap :
+      postFirstKickHiddenWeightCoordinateUpper n r T O T T target expansion ≤
+        (n : ℝ) ^ 2 := by
+    have hproduct : |etaKick n r expansion| * ((n : ℝ) * T * O) *
+        (T + (n : ℝ) * O + target.coefficientSum) ≤
+        (1 / 50) * (4 * (n : ℝ)) * (4 * (n : ℝ)) := by
+      have hAW0 : 0 ≤ (n : ℝ) * T * O :=
+        mul_nonneg (mul_nonneg (Nat.cast_nonneg n) hT0) hO0
+      have hfactor := mul_le_mul heta hAW hAW0 (by norm_num)
+      calc
+        |etaKick n r expansion| * ((n : ℝ) * T * O) *
+            (T + (n : ℝ) * O + target.coefficientSum) ≤
+          (1 / 50) * (4 * (n : ℝ)) *
+            (T + (n : ℝ) * O + target.coefficientSum) :=
+          mul_le_mul_of_nonneg_right hfactor hbracket0
+        _ ≤ (1 / 50) * (4 * (n : ℝ)) * (4 * (n : ℝ)) := by
+          gcongr
+    have hproduct' : |etaKick n r expansion| * ((n : ℝ) * O * T) *
+        (T + (n : ℝ) * O + target.coefficientSum) ≤
+        (1 / 50) * (4 * (n : ℝ)) * (4 * (n : ℝ)) := by
+      convert hproduct using 1 <;> ring
+    unfold postFirstKickHiddenWeightCoordinateUpper
+    calc
+      T + |etaKick n r expansion| * ((n : ℝ) * O * T) *
+          (T + (n : ℝ) * O + target.coefficientSum) ≤
+        2 + (1 / 50) * (4 * (n : ℝ)) * (4 * (n : ℝ)) :=
+          add_le_add hTcap hproduct'
+      _ ≤ (n : ℝ) ^ 2 := by nlinarith [hnreal]
+  simpa [r, δ, T, O, expansion] using hcap
 
 theorem postFirstKickHiddenWeightCoordinateUpper_le_coarse
     (target : RealTrigPolynomial) {n r : ℕ} (hn : 2 ≤ n)

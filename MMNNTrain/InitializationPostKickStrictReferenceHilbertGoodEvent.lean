@@ -1,6 +1,12 @@
 import MMNNTrain.InitializationPostKickStrictReferenceGoodEvent
 import MMNNTrain.InitializationPostKickStrictReferenceLedgerFullEntryBounds
 import MMNNTrain.InitializationPostKickStrictReferenceCandidateHilbertSchmidtBound
+import MMNNTrain.MeasureRealIntersectionTailLowerBound
+import MMNNTrain.InitializationActualStrictHighSourceFiniteRankTail
+import MMNNTrain.InitializationRenewalScalePositiveStrictCutoffTail
+import MMNNTrain.InitializationFullEntryGaussianBudgetLogarithmicRank
+import MMNNTrain.InitializationFullEntryGaussianBudgetNonneg
+import MMNNTrain.InitializationPostKickStrictReferenceMapErrorSchedule
 
 /-!
 The strict-reference shell with the full Hilbert source tail made explicit.
@@ -14,7 +20,7 @@ input.
 
 namespace MMNNTrain
 
-open MeasureTheory Set
+open Filter Topology MeasureTheory Set
 
 noncomputable section
 
@@ -42,6 +48,143 @@ theorem mem_initializationPostKickStrictReferenceHilbertGoodEvent
   have hgood := mem_initializationPostKickStrictReferenceGoodEvent
     B A W H tau fullRadius complementRadius hz.1
   exact ⟨hgood.1, hgood.2.1, hz.2, hgood.2.2⟩
+
+/-- Finite-rank high-field and complement caps give the full Hilbert shell
+at the sum of their radii. The output-coordinate cap follows from the same
+Hilbert bound and incurs no additional failure charge. -/
+theorem mem_initializationPostKickStrictReferenceHilbertGoodEvent_of_actualHigh_and_complement
+    {n r M : ℕ} {B A W H tau highRadius complementRadius : ℝ}
+    {z : InitializationCoordinate n r → ℝ}
+    (hentry : z ∈ fullEntryEvent n r B A W H)
+    (hhigh : z ∉ initializationActualStrictHighSourceTailEvent n r M tau highRadius)
+    (hcomplement : z ∉ initializationActualStrictComplementSourceTailEvent
+      n r M tau complementRadius) :
+    z ∈ initializationPostKickStrictReferenceHilbertGoodEvent n r M B A W H tau
+      (highRadius + complementRadius) complementRadius := by
+  have hfull : z ∉ initializationSourceInitialAmplitudeL2HilbertTailEvent n r
+      (highRadius + complementRadius) := by
+    intro hz
+    rcases initializationSourceInitialAmplitudeL2HilbertTailEvent_subset_actualStrictHigh_or_complement
+      tau highRadius complementRadius hz with hz | hz
+    · exact hhigh hz
+    · exact hcomplement hz
+  refine ⟨⟨⟨hentry, ?_⟩, hcomplement⟩, hfull⟩
+  intro hz
+  apply hfull
+  change highRadius + complementRadius ≤
+    ‖sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap
+      (nonAmplitudeEnvironmentTuple n r z)
+      (initializationStandardizedOutputAmplitudeEuclideanVector n r z)‖
+  change highRadius + complementRadius ≤ sourceInitialAmplitudeOutputL2Norm
+    (nonAmplitudeEnvironmentTuple n r z)
+    (initializationStandardizedOutputAmplitudeEuclideanVector n r z) at hz
+  apply hz.trans
+  rw [sourceInitialAmplitudeOutputL2Norm_eq]
+  change ‖(sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap
+    (nonAmplitudeEnvironmentTuple n r z)
+    (initializationStandardizedOutputAmplitudeEuclideanVector n r z)) none‖ ≤ _
+  exact PiLp.norm_apply_le _ none
+
+/-- The small-radius Hilbert shell has the same inverse-log confidence
+schedule as the coarse cubic shell. All radii and failure charges are
+instantiated from the existing finite-rank Gaussian and renewal tails. -/
+theorem eventually_measureReal_postKickStrictReferenceHilbertGoodEvent_finiteRank_lower
+    {R D : ℝ} (hR : 2 ≤ R) (hD : 0 ≤ D) :
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let q := logarithmicTailTolerance n (D + 5)
+      let delta := q / 4
+      let M := generalDeltaStrictTailDegree n r delta 1 (1 / (n : ℝ) ^ 20)
+      let tau := renewalScalePositiveStrictCutoff n r M
+      let B := fullEntryGaussianTrainableThreshold n r q
+      let W := fullEntryGaussianOuterThreshold n r q
+      let C := (n : ℝ) ^ (-(1 : ℝ) / 10)
+      let H := initializationStrictHighFiniteRankGaussianSourceRadius r M W delta
+      1 - logarithmicTailTolerance n D ≤
+        (initializationProbabilitySpace n r :
+          Measure (InitializationCoordinate n r → ℝ)).real
+          (initializationPostKickStrictReferenceHilbertGoodEvent n r M B B W B tau
+            (H + C) C) := by
+  have hbudget := eventually_fullEntryGaussianFailureBudget_sharedQuantile_logarithmicRank_le
+    (R := R) (D := D + 5) (by linarith) (by linarith)
+  have hmarkov := eventually_renewalScaleCutoffMarkovCharge_le_half_logTail (D + 5)
+  have hqOne := eventually_logarithmicTailTolerance_lt
+    (by linarith : 0 < D + 5) zero_lt_one
+  have hrank := (tendsto_logarithmicHiddenRank_atTop
+    (by linarith : 0 < R)).eventually (eventually_gt_atTop 0)
+  have hscale := eventually_const_mul_logarithmicTailTolerance_succ_lt
+    4 (D + 4) (by norm_num)
+  have hlog : ∀ᶠ n : ℕ in atTop, 1 ≤ Real.log (n : ℝ) :=
+    (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop).eventually
+      (eventually_ge_atTop 1)
+  filter_upwards [hbudget, hmarkov, hqOne, hrank, hscale, hlog,
+    eventually_gt_atTop 1] with n hbudget hmarkov hqOne hrank hscale hlog hn
+  dsimp only at hbudget hmarkov hqOne hscale ⊢
+  let r := logarithmicHiddenRank R n
+  let q := logarithmicTailTolerance n (D + 5)
+  let delta := q / 4
+  let M := generalDeltaStrictTailDegree n r delta 1 (1 / (n : ℝ) ^ 20)
+  let tau := renewalScalePositiveStrictCutoff n r M
+  let B := fullEntryGaussianTrainableThreshold n r q
+  let W := fullEntryGaussianOuterThreshold n r q
+  let C := (n : ℝ) ^ (-(1 : ℝ) / 10)
+  let H := initializationStrictHighFiniteRankGaussianSourceRadius r M W delta
+  let P : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
+  let E := fullEntryEvent n r B B W B
+  let highBad := initializationActualStrictHighSourceTailEvent n r M tau H
+  let complementBad := initializationActualStrictComplementSourceTailEvent n r M tau C
+  have hq : 0 < q := logarithmicTailTolerance_pos hn (D + 5)
+  have hdelta : 0 < delta := by dsimp [delta]; positivity
+  have hdeltaOne : delta ≤ 1 := by dsimp [delta, q]; linarith
+  have hB : 0 ≤ B := Real.sqrt_nonneg _
+  have hW : 0 ≤ W := Real.sqrt_nonneg _
+  have hentry : 1 - q ≤ P.real E := by
+    exact (sub_le_sub_left hbudget 1).trans
+      (initialization_fullEntry_measure_lower_bound_calibrated n r hB hB hW hB)
+  have hhighENN : P highBad ≤
+      ENNReal.ofReal (fullEntryGaussianFailureBudget n r B B W B) +
+        ENNReal.ofReal delta :=
+    measure_initializationActualStrictHighSourceTailEvent_le_explicitFiniteRankBudget
+      (by omega) tau B B W B hB hB hW hB hdelta hdeltaOne
+  have hhigh : P.real highBad ≤ q + delta := by
+    have h := ENNReal.toReal_mono
+      (ENNReal.add_ne_top.mpr ⟨ENNReal.ofReal_ne_top, ENNReal.ofReal_ne_top⟩) hhighENN
+    rw [ENNReal.toReal_add ENNReal.ofReal_ne_top ENNReal.ofReal_ne_top,
+      ENNReal.toReal_ofReal (fullEntryGaussianFailureBudget_nonneg n r B B W B),
+      ENNReal.toReal_ofReal hdelta.le] at h
+    exact h.trans (add_le_add hbudget (le_refl delta))
+  have hcompENN : P complementBad ≤ ENNReal.ofReal (2 * delta) +
+      ENNReal.ofReal ((4 / 3 : ℝ) * (n : ℝ) ^ (-(1 : ℝ) / 20)) :=
+    measure_initializationActualStrictComplementSourceTailEvent_renewalScaleCutoff
+      n r (by omega) (by dsimp [r]; omega) hdelta hdeltaOne
+      (by exact_mod_cast (show 1 ≤ n by omega))
+  have hcomp : P.real complementBad ≤ q := by
+    have h := ENNReal.toReal_mono
+      (ENNReal.add_ne_top.mpr ⟨ENNReal.ofReal_ne_top, ENNReal.ofReal_ne_top⟩) hcompENN
+    rw [ENNReal.toReal_add ENNReal.ofReal_ne_top ENNReal.ofReal_ne_top,
+      ENNReal.toReal_ofReal (by positivity : 0 ≤ 2 * delta),
+      ENNReal.toReal_ofReal (by positivity :
+        0 ≤ (4 / 3 : ℝ) * (n : ℝ) ^ (-(1 : ℝ) / 20))] at h
+    change P.real complementBad ≤
+      2 * delta + (4 / 3 : ℝ) * (n : ℝ) ^ (-(1 : ℝ) / 20) at h
+    dsimp only [delta, q] at h ⊢
+    linarith
+  have hfirst := measureReal_inter_compl_lower_of_measure_le P E complementBad hentry hcomp
+  have hsecond := measureReal_inter_compl_lower_of_measure_le P (E ∩ complementBadᶜ)
+    highBad hfirst hhigh
+  have hsubset : (E ∩ complementBadᶜ) ∩ highBadᶜ ⊆
+      initializationPostKickStrictReferenceHilbertGoodEvent n r M B B W B tau (H + C) C := by
+    intro z hz
+    exact mem_initializationPostKickStrictReferenceHilbertGoodEvent_of_actualHigh_and_complement
+      hz.1.1 hz.2 hz.1.2
+  have hscale' : 4 * q ≤ logarithmicTailTolerance n D := by
+    exact (show 4 * q ≤ logarithmicTailTolerance n (D + 4) by
+      simpa only [q, show D + 4 + 1 = D + 5 by ring] using hscale.le).trans
+        (logarithmicTailTolerance_antitone_of_log_ge_one hlog (by linarith))
+  exact (show 1 - logarithmicTailTolerance n D ≤ (1 - q - q) - (q + delta) by
+    dsimp only [delta]; linarith).trans (hsecond.trans (measureReal_mono hsubset))
+
+#print axioms eventually_measureReal_postKickStrictReferenceHilbertGoodEvent_finiteRank_lower
 
 /-- The augmented shell loses only the displayed full Hilbert-tail charge in
 addition to the three charges already used for the output strict-reference
@@ -141,6 +284,51 @@ noncomputable def initializationPostKickStrictReferenceCondition_of_hilbertGoodE
     (fun e high ↦
       initializationPostFirstKickStrictReferenceCandidate_effectiveDimension_le_inv
         target hn (etaKick n r expansion) mu hmu e high)
+
+/-- The finite-rank shell supplies a strict-reference condition, half-ridge
+covariance accuracy, and its probability bound for independently chosen kick,
+ridge, and confidence exponents. The dimension bound here is only the coarse
+inverse-ridge bound; a localized trace estimate is still needed for capture. -/
+theorem eventually_exists_postKickStrictReferenceHilbertCondition_finiteRank_halfRidge
+    (target : RealTrigPolynomial) (lambda p : ℝ) {R D : ℝ}
+    (hR : 2 ≤ R) (hD : 0 ≤ D) :
+    ∀ᶠ n : ℕ in atTop, ∀ hn : 1 < n,
+      let r := logarithmicHiddenRank R n
+      let q := logarithmicTailTolerance n (D + 5)
+      let delta := q / 4
+      let M := generalDeltaStrictTailDegree n r delta 1 (1 / (n : ℝ) ^ 20)
+      let tau := renewalScalePositiveStrictCutoff n r M
+      let B := fullEntryGaussianTrainableThreshold n r q
+      let W := fullEntryGaussianOuterThreshold n r q
+      let H := initializationStrictHighFiniteRankGaussianSourceRadius r M W delta
+      let C := (n : ℝ) ^ (-(1 : ℝ) / 10)
+      let expansion := (Real.log (n : ℝ)) ^ lambda
+      let mu := logarithmicTailTolerance n p
+      let hmu := logarithmicTailTolerance_pos hn p
+      let shell := initializationPostKickStrictReferenceHilbertGoodEvent
+        n r M B B W B tau (H + C) C
+      let error := 2 * ((r : ℝ) * W * (Real.sqrt (r : ℝ) * |expansion| *
+        (2 * C * (B + target.coefficientSum + 2 * ((H + C) + C) + C))))
+      ∃ condition : InitializationPostFirstKickStrictReferenceCondition
+          target (etaKick n r expansion) M tau mu hmu shell mu⁻¹ error,
+        error ≤ mu / 2 ∧
+          1 - logarithmicTailTolerance n D ≤
+            (initializationProbabilitySpace n r :
+              Measure (InitializationCoordinate n r → ℝ)).real shell := by
+  have hprob := eventually_measureReal_postKickStrictReferenceHilbertGoodEvent_finiteRank_lower
+    hR hD
+  have hcov := eventually_strictReferenceHilbertCovarianceError_le_half_logTail
+    target lambda p hR hD
+  filter_upwards [hprob, hcov] with n hp hc
+  intro hn
+  dsimp only
+  refine ⟨initializationPostKickStrictReferenceCondition_of_hilbertGoodEvent_inv
+    target (by omega) _ _ _ (logarithmicTailTolerance_pos hn p) _ _ _ _
+    (Real.sqrt_nonneg _) _ _, ?_, ?_⟩
+  · exact hc
+  · exact hp
+
+#print axioms eventually_exists_postKickStrictReferenceHilbertCondition_finiteRank_halfRidge
 
 /-- Package the usual scalar covariance budget together with the inverse-ridge
 strict-reference condition.  This is the small deterministic handoff needed
@@ -261,6 +449,108 @@ theorem measureReal_initializationPostKickStrictReferenceHalfRidgeGoodEvent_lowe
     _ = (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).real
         (initializationPostKickStrictReferenceHalfRidgeGoodEvent condition B A W H
           fullRadius complementRadius threshold) := by rfl
+
+/-- Intersect a capture event already contained in full entry with the
+strict-reference half-ridge event. The output, complement, Hilbert, and frozen
+energy tails are charged on top of the capture event, so the shared full-entry
+failure is not paid a second time. -/
+theorem measureReal_inter_strictReferenceHalfRidgeGoodEvent_lower_of_subset_fullEntry
+    {n r M : ℕ} {target : RealTrigPolynomial} {eta tau mu : ℝ} {hmu : 0 < mu}
+    {shell : Set (InitializationCoordinate n r → ℝ)} {dimensionBound covarianceError : ℝ}
+    (condition : InitializationPostFirstKickStrictReferenceCondition
+      target eta M tau mu hmu shell dimensionBound covarianceError)
+    (B A W H fullRadius complementRadius threshold : ℝ)
+    (good : Set (InitializationCoordinate n r → ℝ))
+    {goodFailure outputFailure complementFailure hilbertFailure energyFailure : ℝ}
+    (hgood : 1 - goodFailure ≤
+      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).real good)
+    (hgoodEntry : good ⊆ fullEntryEvent n r B A W H)
+    (houtput :
+      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).real
+        (initializationSourceInitialAmplitudeOutputL2NormTailEvent n r fullRadius) ≤
+        outputFailure)
+    (hcomplement :
+      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).real
+        (initializationActualStrictComplementSourceTailEvent n r M tau complementRadius) ≤
+        complementFailure)
+    (hhilbert :
+      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).real
+        (initializationSourceInitialAmplitudeL2HilbertTailEvent n r fullRadius) ≤
+        hilbertFailure)
+    (henergy :
+      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).real
+        (initializationPostFirstKickStrictReferenceComplementRidgeEnergyEvent
+          condition (mu / 2) (by linarith) threshold) ≤ energyFailure) :
+    1 - (goodFailure + outputFailure + complementFailure + hilbertFailure + energyFailure) ≤
+      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).real
+        (good ∩ initializationPostKickStrictReferenceHalfRidgeGoodEvent condition B A W H
+          fullRadius complementRadius threshold) := by
+  let μ : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
+  let outputTail := initializationSourceInitialAmplitudeOutputL2NormTailEvent n r fullRadius
+  let complementTail :=
+    initializationActualStrictComplementSourceTailEvent n r M tau complementRadius
+  let hilbertTail := initializationSourceInitialAmplitudeL2HilbertTailEvent n r fullRadius
+  let energyTail := initializationPostFirstKickStrictReferenceComplementRidgeEnergyEvent
+    condition (mu / 2) (by linarith) threshold
+  let goodOutput := good ∩ outputTailᶜ
+  let goodOutputComplement := goodOutput ∩ complementTailᶜ
+  let goodHilbert := goodOutputComplement ∩ hilbertTailᶜ
+  let goodHalfRidge := goodHilbert ∩ energyTailᶜ
+  have hgoodOutput : 1 - (goodFailure + outputFailure) ≤ μ.real goodOutput := by
+    have h := measureReal_inter_compl_lower_of_measure_le μ good outputTail hgood houtput
+    calc
+      1 - (goodFailure + outputFailure) = (1 - goodFailure) - outputFailure := by ring
+      _ ≤ μ.real goodOutput := by simpa only [goodOutput, outputTail] using h
+  have hgoodOutputComplement :
+      1 - (goodFailure + outputFailure + complementFailure) ≤
+        μ.real goodOutputComplement := by
+    have h := measureReal_inter_compl_lower_of_measure_le μ goodOutput complementTail
+      hgoodOutput hcomplement
+    calc
+      1 - (goodFailure + outputFailure + complementFailure) =
+          (1 - (goodFailure + outputFailure)) - complementFailure := by ring
+      _ ≤ μ.real goodOutputComplement := by
+        simpa only [goodOutputComplement, goodOutput, complementTail] using h
+  have hgoodHilbert :
+      1 - (goodFailure + outputFailure + complementFailure + hilbertFailure) ≤
+        μ.real goodHilbert := by
+    have h := measureReal_inter_compl_lower_of_measure_le μ goodOutputComplement hilbertTail
+      hgoodOutputComplement hhilbert
+    calc
+      1 - (goodFailure + outputFailure + complementFailure + hilbertFailure) =
+          (1 - (goodFailure + outputFailure + complementFailure)) - hilbertFailure := by ring
+      _ ≤ μ.real goodHilbert := by
+        simpa only [goodHilbert, goodOutputComplement, hilbertTail] using h
+  have hgoodHalfRidge :
+      1 - (goodFailure + outputFailure + complementFailure + hilbertFailure + energyFailure) ≤
+        μ.real goodHalfRidge := by
+    have h := measureReal_inter_compl_lower_of_measure_le μ goodHilbert energyTail
+      hgoodHilbert henergy
+    calc
+      1 - (goodFailure + outputFailure + complementFailure + hilbertFailure + energyFailure) =
+          (1 - (goodFailure + outputFailure + complementFailure + hilbertFailure)) -
+            energyFailure := by ring
+      _ ≤ μ.real goodHalfRidge := by
+        simpa only [goodHalfRidge, goodHilbert, energyTail] using h
+  have hsubset : goodHalfRidge ⊆
+      good ∩ initializationPostKickStrictReferenceHalfRidgeGoodEvent condition B A W H
+        fullRadius complementRadius threshold := by
+    intro z hz
+    rcases hz with ⟨⟨⟨⟨hg, hout⟩, hcomp⟩, hhilbert⟩, henergy⟩
+    refine ⟨hg, ?_⟩
+    change z ∈ initializationPostKickStrictReferenceHilbertGoodEvent n r M B A W H tau
+        fullRadius complementRadius ∧ z ∉ energyTail at ⊢
+    refine ⟨?_, henergy⟩
+    change z ∈ initializationPostKickStrictReferenceGoodEvent n r M B A W H tau
+        fullRadius complementRadius ∧ z ∉ hilbertTail at ⊢
+    refine ⟨?_, hhilbert⟩
+    change z ∈ ((fullEntryEvent n r B A W H ∩ outputTailᶜ) ∩ complementTailᶜ)
+    exact ⟨⟨hgoodEntry hg, hout⟩, hcomp⟩
+  calc
+    1 - (goodFailure + outputFailure + complementFailure + hilbertFailure + energyFailure) ≤
+        μ.real goodHalfRidge := hgoodHalfRidge
+    _ ≤ μ.real (good ∩ initializationPostKickStrictReferenceHalfRidgeGoodEvent condition
+        B A W H fullRadius complementRadius threshold) := measureReal_mono hsubset
 
 /-- Every point in the finite common event lies in the canonical component
 event at the deterministic target budget and the displayed source/error

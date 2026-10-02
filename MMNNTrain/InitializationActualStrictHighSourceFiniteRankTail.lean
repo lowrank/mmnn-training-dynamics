@@ -17,6 +17,88 @@ open scoped ENNReal
 
 noncomputable section
 
+/-- The full source-field tail at the sum of two radii is contained in the
+union of the actual strict-high and strict-complement field tails.  This is
+the converse triangle-inequality direction needed to replace a coarse full
+source radius by the finite-rank high-field radius plus the complement radius.
+-/
+theorem initializationSourceInitialAmplitudeL2HilbertTailEvent_subset_actualStrictHigh_or_complement
+    {n r M : ℕ} (tau fullRadius complementRadius : ℝ) :
+    initializationSourceInitialAmplitudeL2HilbertTailEvent n r
+      (fullRadius + complementRadius) ⊆
+      initializationActualStrictHighSourceTailEvent n r M tau fullRadius ∪
+        initializationActualStrictComplementSourceTailEvent n r M tau complementRadius := by
+  intro z hz
+  by_contra hnot
+  rw [Set.mem_union] at hnot
+  rcases not_or.mp hnot with ⟨hhigh, hcomplement⟩
+  change ¬ fullRadius ≤
+    ‖sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap
+      (nonAmplitudeEnvironmentTuple n r z)
+      (initializationActualStrictEnvironmentHigh (n := n) (r := r) M tau z).2‖ at hhigh
+  change ¬ complementRadius ≤
+    ‖sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap
+      (nonAmplitudeEnvironmentTuple n r z)
+      (initializationActualStrictComplement (n := n) (r := r) M tau z)‖ at hcomplement
+  change fullRadius + complementRadius ≤
+    ‖sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap
+      (nonAmplitudeEnvironmentTuple n r z)
+      (initializationStandardizedOutputAmplitudeEuclideanVector n r z)‖ at hz
+  let e : NonAmplitudeEnvironment n r := nonAmplitudeEnvironmentTuple n r z
+  let xi : InitialAmplitudeEuclideanSpace n :=
+    initializationStandardizedOutputAmplitudeEuclideanVector n r z
+  let high : InitialAmplitudeEuclideanSpace n :=
+    (initializationActualStrictEnvironmentHigh (n := n) (r := r) M tau z).2
+  let complement : InitialAmplitudeEuclideanSpace n :=
+    initializationActualStrictComplement (n := n) (r := r) M tau z
+  let L := sourceInitialAmplitudeL2HilbertEuclideanContinuousLinearMap e
+  have hsplit : high + complement = xi := by
+    change (sourceActualCompressionStrictProjectedAmplitudePair e M tau xi).fst +
+      (sourceActualCompressionStrictProjectedAmplitudePair e M tau xi).snd = xi
+    rw [sourceActualCompressionStrictProjectedAmplitudePair_eq_toEuclideanLin]
+    exact sourceActualCompressionStrictHighProjection_add_complement_apply (M := M) e tau xi
+  have hmap : L high + L complement = L xi := by
+    rw [← L.map_add, hsplit]
+  have hhigh' : ‖L high‖ < fullRadius := lt_of_not_ge hhigh
+  have hcomplement' : ‖L complement‖ < complementRadius :=
+    lt_of_not_ge hcomplement
+  have hnorm : ‖L xi‖ ≤ ‖L high‖ + ‖L complement‖ := by
+    rw [← hmap]
+    exact norm_add_le _ _
+  linarith
+
+/-- Measure form of the source-field tail decomposition; the two component
+tail bounds can be supplied independently and their charges add directly. -/
+theorem measure_initializationSourceInitialAmplitudeL2HilbertTailEvent_le_of_actualStrictHigh_and_complement
+    {n r M : ℕ} (tau fullRadius complementRadius : ℝ)
+    {highFailure complementFailure : ℝ≥0∞}
+    (hhigh : (initializationProbabilitySpace n r :
+      Measure (InitializationCoordinate n r → ℝ))
+        (initializationActualStrictHighSourceTailEvent n r M tau fullRadius) ≤ highFailure)
+    (hcomplement : (initializationProbabilitySpace n r :
+      Measure (InitializationCoordinate n r → ℝ))
+        (initializationActualStrictComplementSourceTailEvent n r M tau complementRadius) ≤
+          complementFailure) :
+    (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+      (initializationSourceInitialAmplitudeL2HilbertTailEvent n r
+        (fullRadius + complementRadius)) ≤ highFailure + complementFailure := by
+  calc
+    _ ≤ (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+        (initializationActualStrictHighSourceTailEvent n r M tau fullRadius ∪
+          initializationActualStrictComplementSourceTailEvent n r M tau complementRadius) :=
+      measure_mono
+        (initializationSourceInitialAmplitudeL2HilbertTailEvent_subset_actualStrictHigh_or_complement
+          tau fullRadius complementRadius)
+    _ ≤ (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+          (initializationActualStrictHighSourceTailEvent n r M tau fullRadius) +
+        (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+          (initializationActualStrictComplementSourceTailEvent n r M tau complementRadius) :=
+      measure_union_le _ _
+    _ ≤ highFailure + complementFailure := add_le_add hhigh hcomplement
+
+#print axioms initializationSourceInitialAmplitudeL2HilbertTailEvent_subset_actualStrictHigh_or_complement
+#print axioms measure_initializationSourceInitialAmplitudeL2HilbertTailEvent_le_of_actualStrictHigh_and_complement
+
 /-- A rank-sized amplitude radius and the full-entry source-map bound yield
 the literal high-source tail with only the full-entry and Gaussian charges.
 The scalar hypotheses leave the eventual polylogarithmic schedule explicit. -/

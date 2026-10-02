@@ -730,7 +730,9 @@ theorem norm_sum_initializationPostFirstKickThreeBlockRowL2_le_of_hilbertRenewal
                 target n r d B A W H step expansion +
             3 * (n : ℝ) * Real.exp (-21 * Real.log n) := by ring
 
-private theorem deterministicTubeRenewal_chord_bounds_to_populationMargins
+/-- Convert a normalized old--new chord interval and the two scalar renewal
+checks into the Gaussian population-kernel margins used by the Hilbert bound. -/
+theorem deterministicTubeRenewal_chord_bounds_to_populationMargins
     {n r : ℕ} (hr : r ≠ 0) (a b : Fin r → ℝ) {c U : ℝ}
     (hc : 0 < c)
     (hlower : c ≤ Real.sqrt (∑ i, (a i - b i) ^ 2) / Real.sqrt (r : ℝ))
@@ -899,6 +901,66 @@ private theorem initializationPostFirstKick_normalizedChord_lower_of_score
       initializationInitialHiddenCurveContinuousMap_apply,
       hiddenCurve,
       Real.norm_eq_abs, sq_abs]
+  change Lambda / (2 * s ^ 2) ≤
+    ‖hiddenCurvePointEuclideanVector (decodeInitialization z).1
+        (simultaneousStep (decodeInitialization z).2
+          (populationGradient (decodeInitialization z).1
+            (decodeInitialization z).2 target.eval)
+          (etaKick n r expansion)) xy.1.1 -
+      hiddenCurvePointEuclideanVector (decodeInitialization z).1
+        (decodeInitialization z).2 xy.2.1‖ / Real.sqrt (r : ℝ) at hpoint
+  rw [← hnorm]
+  exact hpoint
+
+private theorem initializationPostFirstKick_normalizedChord_lower_of_envelope
+    (target : RealTrigPolynomial) {n r N : ℕ} (hn : 1 ≤ n) (hr : r ≠ 0)
+    {nodeBound energyBound anchorBound : ℝ}
+    (hN : 0 < N) (hτ : 0 ≤ energyBound)
+    (hanchor : 0 ≤ anchorBound) (hnode : 0 ≤ nodeBound)
+    (z : InitializationCoordinate n r → ℝ)
+    (henvelope : z ∈ initializationInitialCurveEnvelopeGoodEvent
+      n r N nodeBound energyBound anchorBound)
+    (expansion q Lambda s : ℝ) (hq : 0 ≤ q)
+    (hscore : ∀ x ∈ Set.Icc (-1 : ℝ) 1,
+      initialHiddenKickPointScoreEnergyAtLeast
+        (nonAmplitudeEnvironmentTuple n r z) target.eval
+        (initializationOutputAmplitudeVector n r z) (decodeInitialization z).1 x q)
+    (hs : 2 ≤ s) (hLambda : 8 * s ^ 2 ≤ Lambda)
+    (hkick : Lambda / s ≤
+      Real.sqrt ((r : ℝ) * expansion ^ 2 * q) / Real.sqrt (r : ℝ))
+    (hEnvelopeScale : anchorBound + nodeBound +
+      (Real.sqrt energyBound * Real.sqrt ((n : ℝ) * (4 : ℝ) ^ 11)) * (1 / N) ≤ s) :
+    ∀ xy : deterministicTubeRenewalSourceSquare,
+      Lambda / (2 * s ^ 2) ≤
+        Real.sqrt (∑ i,
+          ((initializationPostFirstKickHiddenCurveContinuousMap target expansion z)
+              xy.1.1 i -
+            (initializationInitialHiddenCurveContinuousMap z) xy.2.1 i) ^ 2) /
+          Real.sqrt (r : ℝ) := by
+  have hseparation :=
+    initializationInitialCurveEnvelopeGoodEvent_uniformPointScoreEnergy_lower_oldNewSeparation_shellScale
+      hN hr hτ hanchor hnode henvelope target.continuous_eval
+      (Nat.one_le_iff_ne_zero.mp hn) expansion q Lambda s hq hscore hs hLambda hkick
+      hEnvelopeScale
+  intro xy
+  have hpoint := hseparation xy.1.1 xy.1.2 xy.2.1 xy.2.2
+  have hnorm :
+      ‖hiddenCurvePointEuclideanVector (decodeInitialization z).1
+          (simultaneousStep (decodeInitialization z).2
+            (populationGradient (decodeInitialization z).1
+              (decodeInitialization z).2 target.eval)
+            (etaKick n r expansion)) xy.1.1 -
+        hiddenCurvePointEuclideanVector (decodeInitialization z).1
+          (decodeInitialization z).2 xy.2.1‖ =
+        Real.sqrt (∑ i,
+          ((initializationPostFirstKickHiddenCurveContinuousMap target expansion z)
+              xy.1.1 i -
+            (initializationInitialHiddenCurveContinuousMap z) xy.2.1 i) ^ 2) := by
+    rw [EuclideanSpace.norm_eq]
+    simp [hiddenCurvePointEuclideanVector,
+      initializationPostFirstKickHiddenCurveContinuousMap_apply,
+      initializationInitialHiddenCurveContinuousMap_apply,
+      hiddenCurve, Real.norm_eq_abs, sq_abs]
   change Lambda / (2 * s ^ 2) ≤
     ‖hiddenCurvePointEuclideanVector (decodeInitialization z).1
         (simultaneousStep (decodeInitialization z).2
@@ -1089,6 +1151,75 @@ theorem norm_sum_initializationPostFirstKickThreeBlockRowL2_le_of_hilbertRenewal
     target hn hr B A W H expansion step x q Lambda s U
     hB hA hW hH hstep hnewReach holdReach hgood hq hscore hs hLambda hkick hold
     (by simpa [U] using hprefactor) hmargin (by simpa [U] using hupper)
+
+/-- The row renewal estimate can use the independent initialized-curve
+envelope event for old/new separation. Its order-zero bound is derived from
+that event; only the explicit envelope-to-shell scalar comparison is supplied.
+The full-entry part of `hgood` remains useful for the upper chord endpoint. -/
+theorem norm_sum_initializationPostFirstKickThreeBlockRowL2_le_of_hilbertRenewalGoodEvent_of_score_and_initialCurveEnvelope
+    (target : RealTrigPolynomial) {n r d Lgrid N : ℕ} (hn : 1 ≤ n) (hr : r ≠ 0)
+    (B A W H expansion step x q Lambda s : ℝ)
+    {nodeBound energyBound anchorBound : ℝ}
+    (hN : 0 < N) (hτ : 0 ≤ energyBound)
+    (hanchor : 0 ≤ anchorBound) (hnode : 0 ≤ nodeBound)
+    (hB : 0 ≤ B) (hA : 0 ≤ A) (hW : 0 ≤ W) (hH : 0 ≤ H)
+    (hstep : 0 < step)
+    (hnewReach :
+      2 * initializationPostFirstKickAnalyticTaylorCoefficientRadius
+        n r B A W H target expansion ≤ step * Lgrid)
+    (holdReach : 2 * initializationInitialAnalyticTaylorCoefficientRadius n r H ≤
+      step * Lgrid)
+    {z : InitializationCoordinate n r → ℝ}
+    (hgood : z ∈ initializationPostKickHilbertRenewalGoodEvent
+      n r d Lgrid B A W H
+      (initializationPostFirstKickAnalyticTaylorCoefficientRadius
+        n r B A W H target expansion)
+      (initializationInitialAnalyticTaylorCoefficientRadius n r H) step x)
+    (henvelope : z ∈ initializationInitialCurveEnvelopeGoodEvent
+      n r N nodeBound energyBound anchorBound)
+    (hq : 0 ≤ q)
+    (hscore : ∀ a ∈ Set.Icc (-1 : ℝ) 1,
+      initialHiddenKickPointScoreEnergyAtLeast
+        (nonAmplitudeEnvironmentTuple n r z) target.eval
+        (initializationOutputAmplitudeVector n r z) (decodeInitialization z).1 a q)
+    (hs : 2 ≤ s) (hLambda : 8 * s ^ 2 ≤ Lambda)
+    (hkick : Lambda / s ≤
+      Real.sqrt ((r : ℝ) * expansion ^ 2 * q) / Real.sqrt (r : ℝ))
+    (hEnvelopeScale : anchorBound + nodeBound +
+      (Real.sqrt energyBound * Real.sqrt ((n : ℝ) * (4 : ℝ) ^ 11)) * (1 / N) ≤ s)
+    (hprefactor :
+      (((n : ℝ) + 1) *
+        (postFirstKickHiddenWeightCoordinateUpper n r B A W H target expansion + H)) /
+        (6 * Real.sqrt (r : ℝ)) ≤ (n : ℝ) ^ 2)
+    (hmargin : 5000 * Real.log n ≤ 36 * (Lambda / (2 * s ^ 2)) ^ 2) :
+    ‖∑ k, deterministicTubeRenewalThreeBlockRowL2
+        (initializationPostFirstKickHiddenCurveContinuousMap target expansion z)
+        (initializationInitialHiddenCurveContinuousMap z)
+        (initializationOuterFeatureMatrix n r z k)
+        (initializationPostFirstKickHiddenCurveContinuousMap target expansion z).continuous_toFun
+        (initializationInitialHiddenCurveContinuousMap z).continuous_toFun‖ ≤
+      hilbertBernsteinRadius
+          ((n : ℝ) * (128 * (2 * Real.exp (7 / 4)))) 8 x +
+        32 * (n : ℝ) * (r : ℝ) *
+          postKickMixedAnalyticCurveCommonApproximationError
+            target n r d B A W H step expansion +
+        3 * (n : ℝ) * Real.exp (-21 * Real.log n) := by
+  let U := ((n : ℝ) + 1) *
+    (postFirstKickHiddenWeightCoordinateUpper n r B A W H target expansion + H)
+  have hupper := initializationPostFirstKick_normalizedChord_upper_of_fullEntry
+    target hr B A W H expansion hB hA hW hH z hgood.1
+  have hlower := initializationPostFirstKick_normalizedChord_lower_of_envelope
+    target hn hr hN hτ hanchor hnode z henvelope expansion q Lambda s hq hscore hs
+    hLambda hkick hEnvelopeScale
+  have hspos : 0 < s := by linarith
+  have hLambdapos : 0 < Lambda := by
+    have : 0 < 8 * s ^ 2 := by positivity
+    exact this.trans_le hLambda
+  have hc : 0 < Lambda / (2 * s ^ 2) := by positivity
+  exact norm_sum_initializationPostFirstKickThreeBlockRowL2_le_of_hilbertRenewalGoodEvent_of_chordBounds
+    target hn hr B A W H expansion step x (Lambda / (2 * s ^ 2)) U
+    hB hA hW hH hstep hnewReach holdReach hgood hc
+    (by simpa [U] using hprefactor) hmargin hlower (by simpa [U] using hupper)
 
 end
 
