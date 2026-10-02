@@ -299,6 +299,22 @@ theorem postKickPopulationAffineProfileCap_normalized
 #print axioms postKickPopulationAffineProfileVariationCoefficient_normalized
 #print axioms postKickPopulationAffineProfileCap_normalized
 
+/-- The normalized lower and upper chord bounds give exactly the
+rank-free ratio used by the localized endpoint calibration. -/
+theorem normalizedPhysicalShell_upper_div_sqrt_lower
+    {r : ℕ} (hr : r ≠ 0) {scale S : ℝ} (hscale : 0 < scale) (hS : 0 < S) :
+    (3 * Real.sqrt (r : ℝ) * scale * S) /
+      Real.sqrt ((r : ℝ) * scale ^ 2 / (9 * S ^ 2)) = 9 * S ^ 2 := by
+  have hrpos : 0 < (r : ℝ) := by exact_mod_cast Nat.pos_of_ne_zero hr
+  rw [Real.sqrt_div (by positivity), Real.sqrt_mul (Nat.cast_nonneg r),
+    Real.sqrt_sq hscale.le, Real.sqrt_mul (by norm_num : (0 : ℝ) ≤ 9),
+    Real.sqrt_sq hS.le]
+  norm_num
+  field_simp
+  ring
+
+#print axioms normalizedPhysicalShell_upper_div_sqrt_lower
+
 /-- A target-dependent constant for the normalized degree-5 local error. -/
 def initializationPostFirstKickRadialLocalShellErrorConstant
     (target : RealTrigPolynomial) (a b : ℝ) : ℝ :=
@@ -1662,6 +1678,61 @@ theorem initializationPostFirstKickRadialLocalizedAffineHardCutoffDefectRadius_l
     _ = tolerance := Real.sqrt_sq htolerance
 
 #print axioms initializationPostFirstKickRadialLocalizedAffineHardCutoffDefectRadius_le
+
+/-- Both scalar L2 shares are eventually calibrated at the manuscript's
+strict exponent gap, uniformly over nonzero rank. No radius bound remains
+as a hypothesis. Actual shell membership is a separate probabilistic input. -/
+theorem eventually_radialLocalizedRadius_le_tolerance
+    (target : RealTrigPolynomial) {K lambda a b tolerance : ℝ}
+    (hK : 0 ≤ K) (hgap : 10 * K < lambda) (htolerance : 0 < tolerance) :
+    ∀ᶠ n : ℕ in Filter.atTop, ∀ r : ℕ, r ≠ 0 →
+      let ell := Real.log (n : ℝ)
+      let scale := ell ^ lambda
+      let S := ell ^ (2 * K)
+      let lower := (r : ℝ) * scale ^ 2 / (9 * S ^ 2)
+      let upper := 3 * Real.sqrt (r : ℝ) * scale * S
+      let U := 40 * S * Real.sqrt ((lambda + 10 * K + 1) * Real.log ell)
+      let cutoff := 160 * ell ^ (2 * K - lambda) *
+        Real.sqrt ((lambda + 10 * K + 1) * Real.log ell)
+      initializationPostFirstKickRadialLocalizedAffineHardCutoffDefectRadius r target
+        lower upper upper upper scale U cutoff a b ≤ tolerance := by
+  have hcoeff := target.coefficientSum_nonneg
+  have hinterior := eventually_radialInterior_sq_le_half_budget
+    target hK hgap htolerance (a := a) (b := b)
+  have hendpoint := eventually_localizedBoundaryContribution_le_half_budget
+    hK hgap (by linarith : 0 ≤ lambda + 10 * K + 1)
+    (by positivity : 0 ≤ |a| + |b| * target.coefficientSum) htolerance
+  have hlog := (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop).eventually
+    (Filter.eventually_ge_atTop (1 : ℝ))
+  filter_upwards [hinterior, hendpoint, hlog] with n hi he hell
+  intro r hr
+  change 1 ≤ Real.log (n : ℝ) at hell
+  have hellpos : 0 < Real.log (n : ℝ) := by linarith
+  have hscale : 0 < (Real.log (n : ℝ)) ^ lambda := by positivity
+  have hSpos : 0 < (Real.log (n : ℝ)) ^ (2 * K) := by positivity
+  have hratio := normalizedPhysicalShell_upper_div_sqrt_lower hr hscale hSpos
+  have hSsq : ((Real.log (n : ℝ)) ^ (2 * K)) ^ 2 =
+      (Real.log (n : ℝ)) ^ (4 * K) := by
+    rw [pow_two, ← Real.rpow_add hellpos]
+    congr 1
+    ring
+  rw [hSsq] at hratio
+  have hboundary := he (9 * (Real.log (n : ℝ)) ^ (4 * K)) (by positivity) le_rfl
+  dsimp only at hi hboundary ⊢
+  apply initializationPostFirstKickRadialLocalizedAffineHardCutoffDefectRadius_le
+    r target htolerance.le (hi r hr)
+  rw [show
+    (3 * Real.sqrt (r : ℝ) * (Real.log (n : ℝ)) ^ lambda *
+        (Real.log (n : ℝ)) ^ (2 * K)) * (|a| + |b| * target.coefficientSum) /
+      Real.sqrt ((r : ℝ) * ((Real.log (n : ℝ)) ^ lambda) ^ 2 /
+        (9 * ((Real.log (n : ℝ)) ^ (2 * K)) ^ 2)) =
+      (9 * (Real.log (n : ℝ)) ^ (4 * K)) *
+        (|a| + |b| * target.coefficientSum) by
+      rw [mul_div_right_comm, hSsq, hratio]]
+  convert hboundary using 1
+  first | rfl | ring
+
+#print axioms eventually_radialLocalizedRadius_le_tolerance
 
 /-- The sharp radius reuses the same interior calculation and the localized
 endpoint estimate, preserving the inverse chord-scale gain in the L2 bound. -/

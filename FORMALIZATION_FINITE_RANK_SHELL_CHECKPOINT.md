@@ -1493,3 +1493,22 @@ pinned to CPU 0. Both new declarations have only the standard axioms; existing
 public signatures and docstrings remain unchanged. No module was added.
 Next: combine interior and endpoint half-budgets for the normalized L2 radius,
 then supply actual scheduled shell geometry and the empirical operator share.
+
+## Complete normalized radial L2 radius calibration
+
+The exact normalized chord ratio is `upper/sqrt(lower)=9*S^2`, independently
+of rank and kick scale. Substituting `S=ell^(2*K)` into the already-proved
+endpoint half-budget and combining it with the literal interior half-budget
+proves `eventually_radialLocalizedRadius_le_tolerance`. At every fixed
+positive tolerance, the full sharp normalized radius is eventually below
+that tolerance under exactly `K≥0` and `lambda>10*K`, uniformly over all
+nonzero ranks. There is no separately assumed interior, tail, endpoint, or
+radius bound in this scalar theorem.
+
+The existing owner passed direct Lean 4.34.0-rc2 checks on CPU 0 with one
+worker. The normalized ratio and combined calibration have only the three
+standard axioms. No module was added. Remaining before application to the
+literal safe budget: scheduled geometric window/Taylor calibration, actual
+probabilistic shell membership, and the empirical operator share. Final
+capture and tube/trajectory closure still remain open; this is not the
+unconditional paper theorem.
