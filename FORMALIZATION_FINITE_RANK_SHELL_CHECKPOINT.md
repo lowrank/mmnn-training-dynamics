@@ -1406,3 +1406,16 @@ The edited owner passed direct Lean 4.34.0-rc2 verification on CPU 0 with
 one worker, without new warnings. All three new declarations have only the
 standard axioms. No module was added. Next: instantiate the normalized
 physical-shell coefficients and logarithmic schedules, including the tails.
+
+## Rank-free normalized physical-shell coefficients
+
+The refined-shell owner proves exact identities at upper/tangent/remainder
+size `3*sqrt(r)*scale*S`. The radial Taylor coefficient is
+`sqrt(12)*S/scale`; profile variation and the uniform profile cap each have
+one power of `S`, with constants depending only on the target and affine
+coefficients. Rank and kick-scale factors cancel exactly.
+
+All three identities passed direct Lean 4.34.0-rc2 verification with one
+CPU-0 worker and only the standard axioms. No module was added. The next
+step is substitution into the verified common-floor moment estimate, then
+the logarithmic limit and Gaussian-tail calibration.

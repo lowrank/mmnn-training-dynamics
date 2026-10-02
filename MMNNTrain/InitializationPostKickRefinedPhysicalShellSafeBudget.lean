@@ -252,6 +252,53 @@ def postKickPopulationRadialKernelErrorCoefficient (r : ℕ) (scale remainder : 
   (2 * (1 / (6 * (r : ℝ))) * (Real.sqrt ((1 / (6 * (r : ℝ))) / 2))⁻¹) *
     remainder / scale ^ 2
 
+/-- The physical Taylor coefficient loses no rank factor on the normalized
+manuscript shell. -/
+theorem postKickPopulationRadialKernelErrorCoefficient_normalized
+    {r : ℕ} (hr : r ≠ 0) {scale S : ℝ} (hscale : 0 < scale) :
+    postKickPopulationRadialKernelErrorCoefficient r scale
+      (3 * Real.sqrt (r : ℝ) * scale * S) = Real.sqrt 12 * S / scale := by
+  have hrpos : 0 < (r : ℝ) := by exact_mod_cast Nat.pos_of_ne_zero hr
+  dsimp only [postKickPopulationRadialKernelErrorCoefficient]
+  rw [show (1 / (6 * (r : ℝ))) / 2 = 1 / (12 * (r : ℝ)) by ring]
+  rw [Real.sqrt_div (by norm_num : (0 : ℝ) ≤ 1), Real.sqrt_one]
+  simp only [one_div, inv_inv]
+  rw [Real.sqrt_mul (by norm_num : (0 : ℝ) ≤ 12)]
+  field_simp
+  ring_nf
+  simp [Real.sq_sqrt hrpos.le, mul_comm]
+
+/-- The normalized physical shell gives the profile variation coefficient
+with one shell-size power and no rank or kick-scale factor. -/
+theorem postKickPopulationAffineProfileVariationCoefficient_normalized
+    {r : ℕ} (hr : r ≠ 0) (target : RealTrigPolynomial)
+    {scale S a b : ℝ} (hscale : 0 < scale) :
+    postKickPopulationAffineProfileVariationCoefficient r scale
+      (3 * Real.sqrt (r : ℝ) * scale * S)
+      (3 * Real.sqrt (r : ℝ) * scale * S) target a b =
+      (12 * (|b| * target.lipschitzEnvelope +
+        (|a| + |b| * target.coefficientSum)) / Real.sqrt (6 * Real.pi)) * S := by
+  have hrpos : 0 < (r : ℝ) := by exact_mod_cast Nat.pos_of_ne_zero hr
+  dsimp only [postKickPopulationAffineProfileVariationCoefficient]
+  rw [abs_of_pos hscale, Real.sqrt_mul (by positivity : (0 : ℝ) ≤ 6 * Real.pi)]
+  field_simp
+  ring
+
+/-- The uniform profile cap has the same rank-free normalized shell size. -/
+theorem postKickPopulationAffineProfileCap_normalized
+    {r : ℕ} (hr : r ≠ 0) {scale S V : ℝ} (hscale : 0 < scale) :
+    4 * (3 * Real.sqrt (r : ℝ) * scale * S) * V /
+      (Real.sqrt (6 * Real.pi * (r : ℝ)) * scale) =
+      (12 * V / Real.sqrt (6 * Real.pi)) * S := by
+  have hrpos : 0 < (r : ℝ) := by exact_mod_cast Nat.pos_of_ne_zero hr
+  rw [Real.sqrt_mul (by positivity : (0 : ℝ) ≤ 6 * Real.pi)]
+  field_simp
+  ring
+
+#print axioms postKickPopulationRadialKernelErrorCoefficient_normalized
+#print axioms postKickPopulationAffineProfileVariationCoefficient_normalized
+#print axioms postKickPopulationAffineProfileCap_normalized
+
 /-- The actual refined shell supplies the sharp weighted kernel estimate;
 only the relative Taylor calibration depends on the local window. -/
 theorem abs_two_mul_postKickPopulationKernel_sub_tangent_le_radial_of_refinedShell
