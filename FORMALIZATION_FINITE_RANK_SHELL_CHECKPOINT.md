@@ -754,3 +754,29 @@ Only the edited adaptive bridge was checked, on CPU 0 with one worker. Both
 the generalized theorem and the preserved wrapper report only the standard
 three axioms. No new module or blanket build was introduced. The concrete
 upper-reference intersection and low-filter event assembly remain next.
+
+## Finite-net readable shell removes the legacy fourfold mismatch
+
+Auditing the next splice exposed a constant mismatch: the older exposed
+uniform-row shell supplies a fourfold row bound, while its readable-geometry
+consumer requires `4*threshold <= n/(2r)`. The existing half-domain MGF
+threshold only schedules `threshold <= n/(2r)` and has a nonvanishing
+sample-covariance-scale leading term. The stronger fourfold premise should
+not be treated as an available scheduling lemma.
+
+`initializationPostKickFiniteNetUpperReferenceShell` keeps the finite-net
+row event directly, alongside the same frozen-high chord-energy event.
+Its measurability is proved from a finite union of closed row-energy sets
+and the already closed chord-energy shell. The existing finite-net covariance
+theorem supplies the exact paper covariance bound at the already scheduled
+threshold. The readable equal-cell dimension proof is extracted once into
+`strictReferenceCandidate_effectiveDimension_half_le_five_scale_of_geometry`;
+the old shell theorem preserves its signature and calls this helper.
+The new finite-net shell consequently supplies the same local complementary
+trace bound without the incompatible fourfold scale premise.
+
+The edited shell owner passes its single-worker CPU-0 check, and all new and
+refactored declarations have only the standard three axioms. An inference
+timeout was removed by making the frozen sample argument explicit, without
+raising the heartbeat limit. No new module was added. The finite-net shell
+probability ledger and installation in the low-filter event are next.

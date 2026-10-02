@@ -320,6 +320,34 @@ theorem frozenHighSample_mem_chordUniformNormUpper_of_upperEnergyShell
   exact (Real.sqrt_le_sqrt (heh k)).trans_eq
     ((Real.sqrt_sq_eq_abs upper).trans (abs_of_nonneg hupper))
 
+/-- The equal-cell readable dimension needs the actual covariance and chord
+bounds, independently of the event used to supply them. -/
+theorem strictReferenceCandidate_effectiveDimension_half_le_five_scale_of_geometry
+    {n r : ℕ} (hn : n ≠ 0) (hr : 25 ≤ r)
+    (target : RealTrigPolynomial) (expansion q qThird Lambda ell : ℝ)
+    {eh : NonAmplitudeEnvironment n r × InitialAmplitudeEuclideanSpace n}
+    (hcov : paperOuterRowCovarianceBound
+      (decodeInitialization (initializationPostFirstKickStrictFrozenHighSample eh.1 eh.2)).1.outerWeight)
+    (hchord : initializationPostFirstKickStrictFrozenHighSample eh.1 eh.2 ∈
+      initializationPostFirstKickCompactifiedChordUniformNormUpperEvent n r target expansion
+        (3 * Real.sqrt (r : ℝ) * Lambda * ell))
+    (hq : 0 < q) (hqThird : 0 < qThird) (hqThird_cube : qThird ^ 3 = q)
+    (hLambda : 0 < Lambda) (hell : 1 ≤ ell)
+    (hbalance : qThird ≤ Lambda * ell) :
+    finiteSourceRidgeEffectiveDimension
+      (initializationPostFirstKickStrictReferenceCandidateFeatureMap target
+        (etaKick n r expansion) eh.1 eh.2)
+      ((q / Lambda) / 2) (by positivity) ≤ 5 * Lambda * ell / qThird := by
+  obtain ⟨J, hJ, hmeshWidth, hmeshRank⟩ :=
+    exists_readableEffectiveDimensionEqualCellMesh hLambda hell hqThird hbalance
+  simpa only [initializationPostFirstKickStrictReferenceCandidateFeatureMap,
+    initializationPostFirstKickStrictFrozenHighParameters,
+    initializationPostFirstKickReadableEffectiveDimensionParameters] using
+    initializationPostFirstKick_readableEffectiveDimension_half_le_five_scale
+      hn (by omega) hJ target expansion q qThird Lambda ell
+      (initializationPostFirstKickStrictFrozenHighSample eh.1 eh.2)
+      hcov hchord hq hqThird hqThird_cube hLambda hell hmeshWidth hmeshRank
+
 /-- Reuse the equal-cell readable effective-dimension bound on the measurable
 exposed upper shell, constructing its balanced mesh internally. No global
 bound over arbitrary frozen-high fibers is asserted. -/
@@ -337,20 +365,14 @@ theorem strictReferenceCandidate_effectiveDimension_half_le_five_scale_on_upperS
       (initializationPostFirstKickStrictReferenceCandidateFeatureMap target
         (etaKick n r expansion) eh.1 eh.2)
       ((q / Lambda) / 2) (by positivity) ≤ 5 * Lambda * ell / qThird := by
-  obtain ⟨J, hJ, hmeshWidth, hmeshRank⟩ :=
-    exists_readableEffectiveDimensionEqualCellMesh hLambda hell hqThird hbalance
   have hcov :=
     paperOuterRowCovarianceBound_of_mem_initializationPostKickStrictProjectionUpperReferenceShell
       hr heh hrow
   have hchord := frozenHighSample_mem_chordUniformNormUpper_of_upperEnergyShell
     (by positivity : 0 ≤ 3 * Real.sqrt (r : ℝ) * Lambda * ell) heh.2
-  simpa only [initializationPostFirstKickStrictReferenceCandidateFeatureMap,
-    initializationPostFirstKickStrictFrozenHighParameters,
-    initializationPostFirstKickReadableEffectiveDimensionParameters] using
-    initializationPostFirstKick_readableEffectiveDimension_half_le_five_scale
-      hn (by omega) hJ target expansion q qThird Lambda ell
-      (initializationPostFirstKickStrictFrozenHighSample eh.1 eh.2)
-      hcov hchord hq hqThird hqThird_cube hLambda hell hmeshWidth hmeshRank
+  exact strictReferenceCandidate_effectiveDimension_half_le_five_scale_of_geometry
+    hn hr target expansion q qThird Lambda ell hcov hchord
+    hq hqThird hqThird_cube hLambda hell hbalance
 
 #print axioms strictReferenceCandidate_effectiveDimension_half_le_five_scale_on_upperShell
 
@@ -478,6 +500,86 @@ theorem eventually_measureReal_strictProjectionUpperReferenceGoodEvent_compl_le
     · exact Or.inl hdistance
   exact (measureReal_mono hsub).trans
     ((measureReal_union_le _ _).trans (add_le_add hs.2 hrow))
+
+/-- The sharp readable shell keeps the finite-net row event itself, so its
+covariance input requires `threshold <= n/(2r)`, not four times that bound. -/
+def initializationPostKickFiniteNetUpperReferenceShell
+    {n r : ℕ} (target : RealTrigPolynomial) (expansion threshold upper : ℝ) :
+    Set (NonAmplitudeEnvironment n r × InitialAmplitudeEuclideanSpace n) :=
+  {eh | initializationPostFirstKickStrictFrozenHighSample eh.1 eh.2 ∉
+    initializationOuterWeightProjectedEnergyFiniteNetBadEvent n r threshold} ∩
+    initializationPostKickStrictProjectionFrozenHighChordUpperEnergyShell target expansion upper
+
+/-- The finite-net/chord exposed shell is Borel measurable. -/
+theorem measurableSet_initializationPostKickFiniteNetUpperReferenceShell
+    {n r : ℕ} (target : RealTrigPolynomial) (expansion threshold upper : ℝ) :
+    MeasurableSet (initializationPostKickFiniteNetUpperReferenceShell
+      (n := n) (r := r) target expansion threshold upper) := by
+  have hbad : IsClosed (initializationOuterWeightProjectedEnergyFiniteNetBadEvent
+      n r threshold) := by
+    unfold initializationOuterWeightProjectedEnergyFiniteNetBadEvent
+    apply isClosed_iUnion_of_finite
+    intro u
+    apply isClosed_le continuous_const
+    unfold initializationOuterWeightProjectedEnergy
+    fun_prop
+  apply MeasurableSet.inter
+  · exact hbad.measurableSet.compl.preimage
+      continuous_initializationPostFirstKickStrictFrozenHighSampleMap.measurable
+  · exact (isClosed_initializationPostKickStrictProjectionFrozenHighChordUpperEnergyShell
+      target expansion upper).measurableSet
+
+/-- The finite-net shell directly supplies the two genuine readable inputs. -/
+theorem initializationPostKickFiniteNetUpperReferenceShell_geometry
+    {n r : ℕ} (hr : 25 ≤ r) (target : RealTrigPolynomial)
+    (expansion threshold upper : ℝ) (hupper : 0 ≤ upper)
+    (hthreshold : threshold ≤ (n : ℝ) / (2 * (r : ℝ)))
+    {eh : NonAmplitudeEnvironment n r × InitialAmplitudeEuclideanSpace n}
+    (heh : eh ∈ initializationPostKickFiniteNetUpperReferenceShell
+      target expansion threshold upper) :
+    paperOuterRowCovarianceBound
+        (decodeInitialization (initializationPostFirstKickStrictFrozenHighSample eh.1 eh.2)).1.outerWeight ∧
+      initializationPostFirstKickStrictFrozenHighSample eh.1 eh.2 ∈
+        initializationPostFirstKickCompactifiedChordUniformNormUpperEvent n r target expansion upper := by
+  constructor
+  · change paperOuterRowCovarianceBound (fun k i ↦
+      initializationPostFirstKickStrictFrozenHighSample eh.1 eh.2 (.outerWeight k i))
+    exact paperOuterRowCovarianceBound_of_not_projectedEnergyFiniteNetBadEvent
+      hr (initializationPostFirstKickStrictFrozenHighSample eh.1 eh.2) hthreshold heh.1
+  · exact frozenHighSample_mem_chordUniformNormUpper_of_upperEnergyShell hupper heh.2
+
+/-- The sharp finite-net shell supplies the local complementary Gaussian
+trace at the existing calibrated row threshold. -/
+theorem strictReferenceCandidate_complementTrace_half_le_five_scale_on_finiteNetShell
+    {n r M : ℕ} (hn : n ≠ 0) (hr : 25 ≤ r)
+    (target : RealTrigPolynomial) (expansion tau q qThird Lambda ell threshold : ℝ)
+    {eh : NonAmplitudeEnvironment n r × InitialAmplitudeEuclideanSpace n}
+    (heh : eh ∈ initializationPostKickFiniteNetUpperReferenceShell
+      target expansion threshold (3 * Real.sqrt (r : ℝ) * Lambda * ell))
+    (hthreshold : threshold ≤ (n : ℝ) / (2 * (r : ℝ)))
+    (hq : 0 < q) (hqThird : 0 < qThird) (hqThird_cube : qThird ^ 3 = q)
+    (hLambda : 0 < Lambda) (hell : 1 ≤ ell)
+    (hbalance : qThird ≤ Lambda * ell) :
+    (finiteSourceCovarianceResolventQuadraticMatrix
+      (initializationPostFirstKickStrictReferenceCandidateFeatureMap target
+        (etaKick n r expansion) eh.1 eh.2)
+      ((initializationPostFirstKickStrictReferenceCandidateFeatureMap target
+        (etaKick n r expansion) eh.1 eh.2).comp
+          (Matrix.toEuclideanCLM (n := Fin n) (𝕜 := ℝ)
+            (sourceActualCompressionStrictHighComplementMatrix (M := M) eh.1 tau)))
+      ((q / Lambda) / 2) (by positivity)).trace ≤ 5 * Lambda * ell / qThird := by
+  have hgeometry := initializationPostKickFiniteNetUpperReferenceShell_geometry
+    hr target expansion threshold _ (by positivity) hthreshold heh
+  exact (finiteSourceStrictComplement_trace_le_effectiveDimension _ eh.1 tau
+    (by positivity)).trans
+      (strictReferenceCandidate_effectiveDimension_half_le_five_scale_of_geometry
+        hn hr target expansion q qThird Lambda ell hgeometry.1 hgeometry.2
+        hq hqThird hqThird_cube hLambda hell hbalance)
+
+#print axioms strictReferenceCandidate_effectiveDimension_half_le_five_scale_of_geometry
+#print axioms measurableSet_initializationPostKickFiniteNetUpperReferenceShell
+#print axioms initializationPostKickFiniteNetUpperReferenceShell_geometry
+#print axioms strictReferenceCandidate_complementTrace_half_le_five_scale_on_finiteNetShell
 
 end
 
