@@ -1548,3 +1548,20 @@ with one worker. Both shared ledger and preserved wrapper have only the
 standard axioms. The existing unrelated linter/tactic diagnostic remains
 nonfatal. No module was added. Next: choose the normalized kick-scaled
 margin and absorb constants at the existing score-to-shell exponent gap.
+
+## Actual normalized kick-scaled lower-shell probability
+
+`eventually_measureReal_actualPostKickChordLower_normalizedShell_compl_le`
+now supplies the literal lower shell at `r*scale^2/(9*S^2)`, where
+`scale=ell^lambda` and `S=ell^(2*K)`, with failure at most
+`10*logTail(D+1)`. It chooses the margin `ell^(lambda-2*K)/3` in the shared
+probability ledger and verifies its equality with the normalized energy floor.
+No lower-shell event or score-tail estimate remains as a hypothesis.
+
+The two scalar hypotheses are explicitly retained:
+`(D+1)/3+3/8 < 2*K` and `(D+1)/3+3/8+1 < lambda`. They are the existing
+score-to-shell and initialized-envelope dominance conditions, not a claim
+for arbitrary exponent choices. The edited paper owner passed direct Lean
+4.34.0-rc2 verification on CPU 0 with one worker; the new probability theorem
+has only the standard axioms. No module was added. Next: assemble this with
+the reusable actual upper and physical derivative shell probability bounds.

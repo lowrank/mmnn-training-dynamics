@@ -683,6 +683,54 @@ theorem eventually_measureReal_actualPostKickChordLower_compl_le
 
 #print axioms eventually_measureReal_actualPostKickChordLower_compl_le
 
+/-- The existing actual-score probability ledger supplies the normalized
+kick-scaled chord floor used by the sharp physical parametrix. -/
+theorem eventually_measureReal_actualPostKickChordLower_normalizedShell_compl_le
+    {R D K lambda : ℝ} (hR : 2 ≤ R) (hD : 0 ≤ D)
+    (hK : (D + 1) / 3 + 3 / 8 < 2 * K)
+    (hlambda : (D + 1) / 3 + 3 / 8 + 1 < lambda)
+    (target : RealTrigPolynomial) :
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let ell := Real.log (n : ℝ)
+      (initializationProbabilitySpace n r :
+        Measure (InitializationCoordinate n r → ℝ)).real
+        (initializationPostFirstKickCompactifiedChordUniformEnergyLowerEvent n r target
+          (ell ^ lambda)
+          ((r : ℝ) * (ell ^ lambda) ^ 2 / (9 * (ell ^ (2 * K)) ^ 2)))ᶜ ≤
+        10 * logarithmicTailTolerance n (D + 1) := by
+  let a : ℝ := (D + 1) / 3 + 3 / 8
+  have htargetMargin := eventually_const_mul_log_rpow_le_log_rpow
+    (80 / 3) (lambda - 2 * K) (lambda - a) (by dsimp only [a]; linarith)
+  have hinitialMargin := eventually_const_mul_log_rpow_le_log_rpow
+    80 1 (lambda - a) (by dsimp only [a]; linarith)
+  have hmargin : ∀ᶠ n : ℕ in atTop,
+      0 ≤ (Real.log (n : ℝ)) ^ (lambda - 2 * K) / 3 ∧
+      (Real.log (n : ℝ)) ^ (lambda - 2 * K) / 3 ≤
+        (Real.log (n : ℝ)) ^ (lambda - ((D + 1) / 3 + 3 / 8)) / 40 -
+          Real.log (n : ℝ) := by
+    filter_upwards [htargetMargin, hinitialMargin] with n ht hi
+    refine ⟨by positivity, ?_⟩
+    simp only [Real.rpow_one] at hi
+    dsimp only [a] at ht hi
+    nlinarith only [ht, hi]
+  have hprob := eventually_measureReal_actualPostKickChordLower_compl_le_of_margin
+    hR hD target (fun n ↦ (Real.log (n : ℝ)) ^ (lambda - 2 * K) / 3) hmargin
+  have hlog := (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop).eventually
+    (eventually_gt_atTop (0 : ℝ))
+  filter_upwards [hprob, hlog] with n hn hell
+  change 0 < Real.log (n : ℝ) at hell
+  have hfloor : (logarithmicHiddenRank R n : ℝ) *
+      ((Real.log (n : ℝ)) ^ (lambda - 2 * K) / 3) ^ 2 =
+        (logarithmicHiddenRank R n : ℝ) * ((Real.log (n : ℝ)) ^ lambda) ^ 2 /
+          (9 * ((Real.log (n : ℝ)) ^ (2 * K)) ^ 2) := by
+    rw [Real.rpow_sub hell]
+    ring
+  dsimp only at hn ⊢
+  simpa only [hfloor] using hn
+
+#print axioms eventually_measureReal_actualPostKickChordLower_normalizedShell_compl_le
+
 /-- The actual lower chord shell survives the canonical strict-high
 projection. Only the already proved source-tail ledger is added. -/
 theorem eventually_measureReal_frozenPostKickChordLower_compl_le
