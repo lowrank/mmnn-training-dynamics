@@ -850,6 +850,85 @@ theorem eventually_measureReal_frozenReferenceCovarianceComparison_bad_le
 
 #print axioms eventually_measureReal_frozenReferenceCovarianceComparison_bad_le
 
+/-- The literal frozen covariance has a shrinking operator norm with the
+complete unconditional chord/source/net failure ledger. -/
+theorem eventually_measureReal_frozenReferenceCovarianceNorm_bad_le
+    {R D lambda : ℝ} (hR : 2 ≤ R) (hD : 0 ≤ D)
+    (hlambda : (D + 1) / 3 + 3 / 8 + 2 < lambda)
+    (target : RealTrigPolynomial) (Dnet : ℕ) :
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let q := logarithmicTailTolerance n (D + 5)
+      let M := generalDeltaStrictTailDegree n r (q / 4) 1 (1 / (n : ℝ) ^ 20)
+      let tau := renewalScalePositiveStrictCutoff n r M
+      (initializationProbabilitySpace n r :
+        Measure (InitializationCoordinate n r → ℝ)).real
+        {z | let eh := initializationActualStrictEnvironmentHigh (n := n) (r := r) M tau z
+          (2 * Real.sqrt (6 * Real.pi) + 1) * logarithmicTailTolerance n 2 <
+            ‖finiteSourceFeatureCovariance
+              (initializationPostFirstKickStrictReferenceCandidateFeatureMap target
+                (etaKick n r ((Real.log (n : ℝ)) ^ lambda)) eh.1 eh.2)‖} ≤
+        10 * logarithmicTailTolerance n (D + 1) + 4 * q +
+          (4 / 3 : ℝ) * (n : ℝ) ^ (-(1 : ℝ) / 20) +
+          Real.exp (-((n : ℝ) ^ ((1 : ℝ) / 5) / 4)) := by
+  have hlower := eventually_measureReal_frozenPostKickChordLower_compl_le hR hD hlambda target
+  have hcomparison := eventually_measureReal_frozenReferenceCovarianceComparison_bad_le
+    hR hD target Dnet lambda
+  have hrank := (tendsto_logarithmicHiddenRank_atTop (by linarith : 0 < R)).eventually
+    (eventually_gt_atTop 0)
+  filter_upwards [hlower, hcomparison, hrank, eventually_gt_atTop (1 : ℕ)]
+    with n hlower hcomparison hrank hn
+  dsimp only at hlower hcomparison ⊢
+  let r := logarithmicHiddenRank R n
+  let q := logarithmicTailTolerance n (D + 5)
+  let M := generalDeltaStrictTailDegree n r (q / 4) 1 (1 / (n : ℝ) ^ 20)
+  let tau := renewalScalePositiveStrictCutoff n r M
+  let expansion := (Real.log (n : ℝ)) ^ lambda
+  let eh := initializationActualStrictEnvironmentHigh (n := n) (r := r) M tau
+  let lower := (r : ℝ) * ((Real.log (n : ℝ)) ^ 2 / 8) ^ 2
+  let T := fun z ↦ finiteSourceFeatureCovariance
+    (initializationPostFirstKickStrictReferenceCandidateFeatureMap target
+      (etaKick n r expansion) (eh z).1 (eh z).2)
+  have hr : r ≠ 0 := by dsimp [r]; omega
+  let P := fun z ↦ postKickPopulationGaussianCovarianceOperator hr
+    (initializationPostFirstKickHiddenCurveContinuousMap target expansion
+      (initializationPostFirstKickStrictFrozenHighSample (eh z).1 (eh z).2))
+  let lowerBad := {z | initializationPostFirstKickStrictFrozenHighSample (eh z).1 (eh z).2 ∉
+    initializationPostFirstKickCompactifiedChordUniformEnergyLowerEvent n r target expansion lower}
+  let comparisonBad := {z | logarithmicTailTolerance n 2 / 128 < ‖T z - P z‖}
+  have hlowerPos : 0 < lower := by
+    have : 0 < (r : ℝ) := Nat.cast_pos.mpr (Nat.pos_of_ne_zero hr)
+    have : 0 < Real.log (n : ℝ) := Real.log_pos (by exact_mod_cast hn)
+    dsimp [lower]
+    positivity
+  have hsub : {z | (2 * Real.sqrt (6 * Real.pi) + 1) * logarithmicTailTolerance n 2 <
+      ‖T z‖} ⊆ lowerBad ∪ comparisonBad := by
+    intro z hz
+    change (2 * Real.sqrt (6 * Real.pi) + 1) * logarithmicTailTolerance n 2 < ‖T z‖ at hz
+    by_cases hl : z ∈ lowerBad
+    · exact Or.inl hl
+    · right
+      by_contra hc
+      have hP : ‖P z‖ ≤ postKickPopulationGaussianLocalizedSchurBound r lower :=
+        norm_postKickPopulationGaussianCovarianceOperator_le_localizedSchur hr hlowerPos
+          (not_not.mp hl)
+      rw [show lower = (r : ℝ) * ((Real.log (n : ℝ)) ^ 2 / 8) ^ 2 by rfl,
+        postKickPopulationGaussianLocalizedSchurBound_frozenLogChord hn hr] at hP
+      have hC : ‖T z - P z‖ ≤ logarithmicTailTolerance n 2 / 128 := le_of_not_gt hc
+      have hnorm : ‖T z‖ ≤ ‖T z - P z‖ + ‖P z‖ := norm_le_norm_sub_add _ _
+      have hq := (logarithmicTailTolerance_pos hn 2).le
+      linarith
+  exact (measureReal_mono hsub).trans ((measureReal_union_le _ _).trans (by
+    have hl := hlower
+    have hc := hcomparison hr
+    change (initializationProbabilitySpace n r :
+      Measure (InitializationCoordinate n r → ℝ)).real lowerBad ≤ _ at hl
+    change (initializationProbabilitySpace n r :
+      Measure (InitializationCoordinate n r → ℝ)).real comparisonBad ≤ _ at hc
+    linarith))
+
+#print axioms eventually_measureReal_frozenReferenceCovarianceNorm_bad_le
+
 end
 
 end MMNNTrain

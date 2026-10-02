@@ -972,3 +972,22 @@ This reaches twenty locally verified commits since the previous push. The
 next composition is the shrinking norm bound for literal reference covariance
 on the measurable intersection, then the Gaussian full-field cap. Final
 target projection, capture, and tube preservation are not yet closed.
+
+## Shrinking literal covariance norm and measurable Gaussian shell
+
+The paper chord owner now proves
+`eventually_measureReal_frozenReferenceCovarianceNorm_bad_le`: the literal
+frozen covariance exceeds `(2*sqrt(6*pi)+1)*logTail(2)` only with the
+unconditional sum of the verified chord/source/net charges. No covariance
+norm or localization hypothesis remains. The existing scalar continuity
+owner now also proves operator-norm continuity of the finite-source reference
+map and its covariance, using its already continuous source columns and
+Mathlib's bounded rank-one/composition/adjoint maps. This makes the covariance
+norm shell measurable for conditional Gaussian integration.
+
+Both edited owners passed sequential CPU-0 verification and all three new
+theorems report only standard axioms. These are inputs to, not yet a proof of,
+the full-field `3/4` cap. The published twenty-commit batch `9422f9a` passed
+an additional local snapshot check of all eleven changed sources against
+published versions of the three dirty prerequisites; unpublished edits were
+preserved. Its GitHub run `37034525695` is still in progress at this checkpoint.

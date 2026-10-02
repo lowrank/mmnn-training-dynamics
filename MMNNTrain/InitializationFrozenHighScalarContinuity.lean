@@ -385,6 +385,48 @@ theorem measurable_initializationPostFirstKickStrictReferenceCandidateFeatureMap
   (continuous_initializationPostFirstKickStrictReferenceCandidateFeatureMap_apply
     target (n := n) (r := r) eta u).measurable
 
+/-- Finite source dimension upgrades continuity of the literal reference
+columns to operator-norm continuity of the whole feature map. -/
+theorem continuous_initializationPostFirstKickStrictReferenceCandidateFeatureMap_operator
+    (target : RealTrigPolynomial) {n r : ℕ} (eta : ℝ) :
+    Continuous (fun eh : NonAmplitudeEnvironment n r × InitialAmplitudeEuclideanSpace n ↦
+      initializationPostFirstKickStrictReferenceCandidateFeatureMap target eta eh.1 eh.2) := by
+  let T := fun eh : NonAmplitudeEnvironment n r × InitialAmplitudeEuclideanSpace n ↦
+    initializationPostFirstKickStrictReferenceCandidateFeatureMap target eta eh.1 eh.2
+  let b := EuclideanSpace.basisFun (Fin n) ℝ
+  have heq : T = fun eh ↦ ∑ k : Fin n,
+      ContinuousLinearMap.smulRightL ℝ (InitialAmplitudeEuclideanSpace n)
+        (Lp ℝ 2 normalizedIntervalMeasure) (innerSL ℝ (b k)) (T eh (b k)) := by
+    funext eh
+    apply ContinuousLinearMap.ext
+    intro x
+    nth_rw 1 [← b.sum_repr' x]
+    simp only [map_sum, map_smul, sum_apply,
+      ContinuousLinearMap.smulRightL_apply_apply, ContinuousLinearMap.smulRight_apply]
+    rfl
+  change Continuous T
+  rw [heq]
+  apply continuous_finsetSum
+  intro k _
+  exact (ContinuousLinearMap.smulRightL ℝ (InitialAmplitudeEuclideanSpace n)
+    (Lp ℝ 2 normalizedIntervalMeasure) (innerSL ℝ (b k))).continuous.comp
+      (continuous_initializationPostFirstKickStrictReferenceCandidateFeatureMap_apply
+        target eta (b k))
+
+/-- The literal reference covariance varies continuously with its exposed
+environment/high pair. Its norm sublevel sets are therefore measurable. -/
+theorem continuous_finiteSourceFeatureCovariance_strictReferenceCandidate
+    (target : RealTrigPolynomial) {n r : ℕ} (eta : ℝ) :
+    Continuous (fun eh : NonAmplitudeEnvironment n r × InitialAmplitudeEuclideanSpace n ↦
+      finiteSourceFeatureCovariance
+        (initializationPostFirstKickStrictReferenceCandidateFeatureMap target eta eh.1 eh.2)) := by
+  have hT := continuous_initializationPostFirstKickStrictReferenceCandidateFeatureMap_operator
+    target (n := n) (r := r) eta
+  exact hT.clm_comp (ContinuousLinearMap.adjoint.continuous.comp hT)
+
+#print axioms continuous_initializationPostFirstKickStrictReferenceCandidateFeatureMap_operator
+#print axioms continuous_finiteSourceFeatureCovariance_strictReferenceCandidate
+
 end
 
 end MMNNTrain
