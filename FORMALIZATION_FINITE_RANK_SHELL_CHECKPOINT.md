@@ -1927,3 +1927,28 @@ then address the capture/tube conditions on that route.
 The edited first-loss owner passed direct Lean 4.34.0-rc2 verification with
 one MMNN worker pinned to CPU 0. The new larger-kick theorem uses only
 `propext`, `Classical.choice` and `Quot.sound`. No dependency rebuild was run.
+
+## Same-event first-loss cap and all-target inverse-log ridge
+
+`eventually_measureReal_firstLoss_and_empiricalTargetLogRidge_lower` joins
+the actual all-target covariance ridge and the first-update loss cap at the
+same logarithmic kick exponent. Its common event gives loss at most two
+for every continuation learning rate and the explicit ridge
+`log(n)^(-(2*lambda+4*K+1))` on the manuscript target subspace.
+The failure charge is the previously proved shell/net charge plus
+`2*logTail(D)`. The exponent must satisfy both existing shell and first-loss
+conditions; no constant-target exclusion or stochastic interface is added.
+
+The proof reuses the finite-measure intersection ledger. The existential
+first-loss failure event is contained in the previously supplied good-event
+complement, so neither independence nor new event-measurability assumptions
+are needed. No source module was added and existing declarations were preserved.
+
+The next substantive obligation is residual alignment and covariance transport
+over the stopped tube, not another proof of the initial target ridge. Existing
+stopped-ball assembly already exposes the source-alignment, movement and
+positive PL-strength conditions; these still need to be supplied on the actual
+scheduled event. The final trajectory theorem is not yet closed.
+The edited shell owner passed direct Lean 4.34.0-rc2 verification with one
+worker pinned to CPU 0. The new joint-event theorem uses only `propext`,
+`Classical.choice` and `Quot.sound`. No dependency rebuild was run.

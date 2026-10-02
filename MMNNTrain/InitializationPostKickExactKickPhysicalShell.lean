@@ -2,6 +2,7 @@ import MMNNTrain.InitializationInitialCurveEnvelopeTailBridge
 import MMNNTrain.InitializationPostKickExactKickH10DerivativeBridge
 import MMNNTrain.InitializationPostKickMixedNetDiagonalSchedule
 import MMNNTrain.InitializationFullEntryFactorialCauchyHiddenGoodEventFailure
+import MMNNTrain.Paper.ExactKickPointScoreScheduledClosure
 
 /-!
 # The scheduled exact-kick tail implies the physical derivative shell
@@ -1276,8 +1277,60 @@ theorem eventually_measureReal_normalizedPhysicalShell_empiricalTargetLogRidge_l
   exact eventually_measureReal_normalizedPhysicalShell_empiricalTargetLogRidge_lower_allTargets
     hR hD hKgap hlambda target htarget Dnet
 
+/-- The first-loss cap and actual all-target ridge hold on one initialization
+event, at the same kick scale, with their proved failure charges added. -/
+theorem eventually_measureReal_firstLoss_and_empiricalTargetLogRidge_lower
+    {R D K lambda : ℝ} (hR : 2 ≤ R) (hD : 0 < D)
+    (hKgap : (D + 1) / 3 + 3 / 8 < 2 * K) (hlambda : 10 * K < lambda)
+    (hlambdaFirst : 2 * (((D + 1) + 5) / 3 + 3 / 4) + 2 ≤ lambda)
+    (target : RealTrigPolynomial) (htarget : populationNormSq target.eval = 1)
+    (Dnet : ℕ) :
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let scale := (Real.log (n : ℝ)) ^ lambda
+      let rho := (Real.log (n : ℝ)) ^ (-(2 * lambda + 4 * K + 1))
+      let μ : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
+      1 - ((((200 * (D + 20) + 4) * logarithmicTailTolerance n D +
+        4 * ((n : ℝ) ^ D)⁻¹ + 10 * logarithmicTailTolerance n (D + 1)) +
+        (logarithmicTailTolerance n D + Real.exp (-((n : ℝ) ^ ((1 : ℝ) / 5) / 4)))) +
+        2 * logarithmicTailTolerance n D) ≤
+        μ.real {z : InitializationCoordinate n r → ℝ |
+          (∀ etaInfinity,
+            initializedMMNNPostEntryLoss target (etaKick n r scale) etaInfinity z 0 ≤ 2) ∧
+          ∀ f : Lp ℝ 2 normalizedIntervalMeasure, f ∈ target.targetL2Subspace →
+            rho * ‖f‖ ^ 2 ≤ inner ℝ
+              (normalizedOutputFeatureCovariance (decodeInitialization z).1
+                (simultaneousStep (decodeInitialization z).2
+                  (populationGradient (decodeInitialization z).1
+                    (decodeInitialization z).2 target.eval) (etaKick n r scale)) f) f} := by
+  have hridge :=
+    eventually_measureReal_normalizedPhysicalShell_empiricalTargetLogRidge_lower_allTargets
+      hR hD hKgap hlambda target htarget Dnet
+  have hloss := eventually_exists_paperScheduledFirstUpdateLoss_le_two_event_of_largeKickExponent
+    target htarget hR hD.le Dnet hlambdaFirst
+  filter_upwards [hridge, hloss] with n hn hfirst
+  dsimp only at hn hfirst ⊢
+  rcases hfirst with ⟨good, hgood, hcap⟩
+  let μ : Measure (InitializationCoordinate n (logarithmicHiddenRank R n) → ℝ) :=
+    initializationProbabilitySpace n (logarithmicHiddenRank R n)
+  let bad : Set (InitializationCoordinate n (logarithmicHiddenRank R n) → ℝ) :=
+    {z | ∃ etaInfinity, 2 < initializedMMNNPostEntryLoss target
+      (etaKick n (logarithmicHiddenRank R n) ((Real.log (n : ℝ)) ^ lambda)) etaInfinity z 0}
+  have hbad : μ.real bad ≤ 2 * logarithmicTailTolerance n D := by
+    apply (measureReal_mono (show bad ⊆ goodᶜ from ?_)).trans hgood
+    rintro z ⟨etaInfinity, hz⟩ hzg
+    exact (not_lt_of_ge (hcap etaInfinity z hzg)) hz
+  have hinter := measureReal_inter_compl_lower_of_measure_le μ _ bad hn hbad
+  apply le_trans ?_ (hinter.trans (measureReal_mono ?_))
+  · linarith
+  · intro z hz
+    refine ⟨?_, hz.1⟩
+    intro etaInfinity
+    exact le_of_not_gt (fun h ↦ hz.2 ⟨etaInfinity, h⟩)
+
 end
 
+#print axioms eventually_measureReal_firstLoss_and_empiricalTargetLogRidge_lower
 #print axioms eventually_measureReal_normalizedPhysicalShell_empiricalTargetRidge_lower_allTargets
 #print axioms eventually_measureReal_normalizedPhysicalShell_empiricalTargetLogRidge_lower_allTargets
 #print axioms eventually_normalizedShell_radiusRidge_ge_logPower
