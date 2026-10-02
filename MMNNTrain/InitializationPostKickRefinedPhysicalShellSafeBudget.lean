@@ -1063,6 +1063,77 @@ def initializationPostFirstKickRefinedAffineHardCutoffDefectRadius
   let C := 4 * upper * V / Real.sqrt (6 * Real.pi * (r : ℝ))
   Real.sqrt (E ^ 2 + (V + C / 2) ^ 2 * (2 * cutoff))
 
+/-- Common L2 assembly for any proved interior bound and endpoint integral. -/
+theorem norm_initializationPostFirstKick_affineHardCutoffParametrixDefectL2_le_of_interiorBoundaryBudgets
+    {n r : ℕ} (hr : r ≠ 0)
+    (target : RealTrigPolynomial) (expansion cutoff : ℝ)
+    {z : InitializationCoordinate n r → ℝ}
+    {lower upper tangentLipschitz remainder scale a b boundaryBudget E : ℝ}
+    (hlower : 0 < lower) (hupper : 0 ≤ upper)
+    (hscale : 0 < scale) (hcutoff : 0 ≤ cutoff)
+    (hbudget : 0 ≤ boundaryBudget) (hE : 0 ≤ E)
+    (hzShell : initializationPostFirstKickRefinedPhysicalParametrixShell
+      target expansion z lower upper tangentLipschitz remainder)
+    (hpoint : ∀ x ∈ Icc (-1 + 2 * cutoff) (1 - 2 * cutoff),
+      |postKickPopulationParametrixDefect r
+        (initializationPostFirstKickHiddenCurveContinuousMap target expansion z)
+        (fun y ↦ a + b * target.eval y)
+        (postKickPopulationGaussianHardCutoffCandidate cutoff scale
+          (initializationPostFirstKickTangentVector target expansion z)
+          (fun y ↦ a + b * target.eval y)) x| ≤ E)
+    (hboundary : ∫ x, (postKickPopulationParametrixDefect r
+        (initializationPostFirstKickHiddenCurveContinuousMap target expansion z)
+        (fun y ↦ a + b * target.eval y)
+        (postKickPopulationGaussianHardCutoffCandidate cutoff scale
+          (initializationPostFirstKickTangentVector target expansion z)
+          (fun y ↦ a + b * target.eval y)) x) ^ 2
+        ∂(normalizedIntervalMeasure.restrict
+          (postKickPopulationBoundaryLayer (2 * cutoff))) ≤ boundaryBudget) :
+    ‖initializationPostFirstKickAffineTargetHardCutoffDefectL2
+      (a := a) (b := b) hr target expansion hlower hupper hscale hcutoff
+        hzShell.1 hzShell.2.1‖ ≤
+      Real.sqrt (E ^ 2 + boundaryBudget) := by
+  let Theta := initializationPostFirstKickHiddenCurveContinuousMap
+    (r := r) target expansion z
+  let tangent := initializationPostFirstKickTangentVector target expansion z
+  let v : ℝ → ℝ := fun y ↦ a + b * target.eval y
+  let h := postKickPopulationGaussianHardCutoffCandidate cutoff scale tangent v
+  let f := postKickPopulationParametrixDefect r Theta v h
+  let R := E ^ 2 + boundaryBudget
+  have hR : 0 ≤ R := by
+    dsimp only [R]
+    exact add_nonneg (sq_nonneg E) hbudget
+  have hf : MeasureTheory.MemLp f 2 normalizedIntervalMeasure :=
+    initializationPostFirstKick_affineTargetHardCutoffDefect_memLpTwo
+      hr target expansion hlower hupper hscale hcutoff hzShell.1 hzShell.2.1
+  have hsource : ∀ᵐ x ∂normalizedIntervalMeasure, x ∈ Icc (-1 : ℝ) 1 := by
+    rw [normalizedIntervalMeasure]
+    exact MeasureTheory.Measure.ae_smul_measure
+      (MeasureTheory.ae_restrict_mem measurableSet_Icc) (1 / 2 : ENNReal)
+  have hoff : ∀ᵐ x ∂(normalizedIntervalMeasure.restrict
+      (postKickPopulationBoundaryLayer (2 * cutoff))ᶜ), |f x| ≤ E := by
+    have hsource' : ∀ᵐ x ∂(normalizedIntervalMeasure.restrict
+        (postKickPopulationBoundaryLayer (2 * cutoff))ᶜ), x ∈ Icc (-1 : ℝ) 1 :=
+      MeasureTheory.ae_mono MeasureTheory.Measure.restrict_le_self hsource
+    have hout := MeasureTheory.ae_restrict_mem
+      (measurableSet_postKickPopulationBoundaryLayer (2 * cutoff)).compl
+      (μ := normalizedIntervalMeasure)
+    filter_upwards [hsource', hout] with x hx hout
+    have hxInterior : x ∈ Icc (-1 + 2 * cutoff) (1 - 2 * cutoff) :=
+      mem_postKickPopulationInterior_of_mem_source_of_not_mem_boundaryLayer
+        hx (by simpa only [mem_compl_iff] using hout)
+    exact hpoint x hxInterior
+  have hsq :
+      (∫ x, (postKickPopulationParametrixDefect r Theta v h x) ^ 2
+        ∂normalizedIntervalMeasure) ≤ R := by
+    exact integral_sq_normalizedIntervalMeasure_le_sq_add_boundaryLayer
+      hf hE hoff hboundary
+  apply norm_initializationPostFirstKickAffineTargetHardCutoffDefectL2_le_of_integral_sq_le
+    hr target expansion hlower hupper hscale hcutoff hzShell.1 hzShell.2.1
+    (ε := Real.sqrt R) (Real.sqrt_nonneg R)
+  rw [Real.sq_sqrt hR]
+  simpa only [Theta, tangent, v, h, R] using hsq
+
 /-- Shared interior/endpoint assembly, allowing either the coarse endpoint
 estimate or the localized Schur estimate without duplicating the local proof. -/
 theorem norm_initializationPostFirstKick_affineHardCutoffParametrixDefectL2_le_of_boundaryBudget
@@ -1093,76 +1164,21 @@ theorem norm_initializationPostFirstKick_affineHardCutoffParametrixDefectL2_le_o
         hzShell.1 hzShell.2.1‖ ≤
       Real.sqrt ((initializationPostFirstKickRefinedAffineHardCutoffInteriorError r target
         lower upper tangentLipschitz remainder scale U a b) ^ 2 + boundaryBudget) := by
-  let Theta := initializationPostFirstKickHiddenCurveContinuousMap
-    (r := r) target expansion z
-  let tangent := initializationPostFirstKickTangentVector target expansion z
-  let v : ℝ → ℝ := fun y ↦ a + b * target.eval y
-  let h := postKickPopulationGaussianHardCutoffCandidate cutoff scale tangent v
-  let f := postKickPopulationParametrixDefect r Theta v h
-  let E := initializationPostFirstKickRefinedAffineHardCutoffInteriorError
-    r target lower upper tangentLipschitz remainder scale U a b
-  let R := E ^ 2 + boundaryBudget
-  have hE : 0 ≤ E := by
-    dsimp only [E, initializationPostFirstKickRefinedAffineHardCutoffInteriorError]
-    have hC1 : 0 ≤ postKickPopulationAffineProfileVariationCoefficient
-        r scale upper tangentLipschitz target a b :=
-      postKickPopulationAffineProfileVariationCoefficient_nonneg
-        hr hscale.ne' hupper htangentLipschitz target a b
-    have hC2 : 0 ≤ postKickPopulationLocalKernelErrorCoefficient
-        r scale remainder upper U :=
-      postKickPopulationLocalKernelErrorCoefficient_nonneg
-        hr hscale hremainder hupper hU
-    have hrPos : 0 < (r : ℝ) := by exact_mod_cast Nat.pos_of_ne_zero hr
-    have hP : 0 ≤ 4 * upper * (|a| + |b| * target.coefficientSum) /
-        (Real.sqrt (6 * Real.pi * (r : ℝ)) * scale) := by
-      exact div_nonneg
-        (mul_nonneg (mul_nonneg (by norm_num) hupper)
-          (add_nonneg (abs_nonneg a)
-            (mul_nonneg (abs_nonneg b) target.coefficientSum_nonneg)))
-        (mul_nonneg (Real.sqrt_nonneg _) hscale.le)
-    have ha0 : 0 < lower / (6 * (r : ℝ) * scale ^ 2) := by positivity
-    unfold postKickPopulationGaussianLocalMomentErrorBound
-    rw [abs_of_nonneg hP]
+  apply norm_initializationPostFirstKick_affineHardCutoffParametrixDefectL2_le_of_interiorBoundaryBudgets
+    hr target expansion cutoff hlower hupper hscale hcutoff hbudget _ hzShell _ hboundary
+  · have hrpos : 0 < (r : ℝ) := by exact_mod_cast Nat.pos_of_ne_zero hr
+    have hC1 := postKickPopulationAffineProfileVariationCoefficient_nonneg
+      hr hscale.ne' hupper htangentLipschitz target a b
+    have hC2 := postKickPopulationLocalKernelErrorCoefficient_nonneg
+      hr hscale hremainder hupper hU
+    have hcoeff := target.coefficientSum_nonneg
+    dsimp only [initializationPostFirstKickRefinedAffineHardCutoffInteriorError,
+      postKickPopulationGaussianLocalMomentErrorBound]
     positivity
-  have hR : 0 ≤ R := by
-    dsimp only [R]
-    exact add_nonneg (sq_nonneg E) hbudget
-  have hf : MeasureTheory.MemLp f 2 normalizedIntervalMeasure :=
-    initializationPostFirstKick_affineTargetHardCutoffDefect_memLpTwo
-      hr target expansion hlower hupper hscale hcutoff hzShell.1 hzShell.2.1
-  have hsource : ∀ᵐ x ∂normalizedIntervalMeasure, x ∈ Icc (-1 : ℝ) 1 := by
-    rw [normalizedIntervalMeasure]
-    exact MeasureTheory.Measure.ae_smul_measure
-      (MeasureTheory.ae_restrict_mem measurableSet_Icc) (1 / 2 : ENNReal)
-  have hoff : ∀ᵐ x ∂(normalizedIntervalMeasure.restrict
-      (postKickPopulationBoundaryLayer (2 * cutoff))ᶜ), |f x| ≤ E := by
-    have hsource' : ∀ᵐ x ∂(normalizedIntervalMeasure.restrict
-        (postKickPopulationBoundaryLayer (2 * cutoff))ᶜ), x ∈ Icc (-1 : ℝ) 1 :=
-      MeasureTheory.ae_mono MeasureTheory.Measure.restrict_le_self hsource
-    have hout := MeasureTheory.ae_restrict_mem
-      (measurableSet_postKickPopulationBoundaryLayer (2 * cutoff)).compl
-      (μ := normalizedIntervalMeasure)
-    filter_upwards [hsource', hout] with x hx hout
-    have hxInterior : x ∈ Icc (-1 + 2 * cutoff) (1 - 2 * cutoff) :=
-      mem_postKickPopulationInterior_of_mem_source_of_not_mem_boundaryLayer
-        hx (by simpa only [mem_compl_iff] using hout)
-    have hpoint :=
-      abs_initializationPostFirstKick_affineHardCutoffParametrixDefect_le_of_refinedShell
-        (a := a) (b := b) hr target expansion cutoff hlower hupper
-        htangentLipschitz hremainder hscale hU hzShell hxInterior hwindow
-        hcalibration (x := x) (U := U)
-    simpa only [Theta, tangent, v, h, f, E,
-      initializationPostFirstKickRefinedAffineHardCutoffInteriorError] using hpoint
-  have hsq :
-      (∫ x, (postKickPopulationParametrixDefect r Theta v h x) ^ 2
-        ∂normalizedIntervalMeasure) ≤ R := by
-    exact integral_sq_normalizedIntervalMeasure_le_sq_add_boundaryLayer
-      hf hE hoff hboundary
-  apply norm_initializationPostFirstKickAffineTargetHardCutoffDefectL2_le_of_integral_sq_le
-    hr target expansion hlower hupper hscale hcutoff hzShell.1 hzShell.2.1
-    (ε := Real.sqrt R) (Real.sqrt_nonneg R)
-  rw [Real.sq_sqrt hR]
-  simpa only [Theta, tangent, v, h, R] using hsq
+  · intro x hx
+    exact abs_initializationPostFirstKick_affineHardCutoffParametrixDefect_le_of_refinedShell
+      hr target expansion cutoff hlower hupper htangentLipschitz hremainder hscale hU
+      hzShell hx hwindow hcalibration
 
 /-- The refined shell directly bounds the exact normalized `L²` defect by
 the refined radius.  This is the discharge theorem for the `hconstant` and
@@ -1222,6 +1238,61 @@ theorem localizedHardCutoffBoundaryFactor_eq
   field_simp
 
 #print axioms localizedHardCutoffBoundaryFactor_eq
+
+/-- Sharp radial interior error plus the rank-free localized endpoint term. -/
+def initializationPostFirstKickRadialLocalizedAffineHardCutoffDefectRadius
+    (r : ℕ) (target : RealTrigPolynomial)
+    (lower upper tangentLipschitz remainder scale U cutoff a b : ℝ) : ℝ :=
+  let E := initializationPostFirstKickRadialAffineHardCutoffInteriorError
+    r target lower upper tangentLipschitz remainder scale U a b
+  let V := |a| + |b| * target.coefficientSum
+  Real.sqrt (E ^ 2 + (V + upper * V / Real.sqrt lower) ^ 2 * (2 * cutoff))
+
+/-- The actual L2 defect has both the sharp radial interior estimate and
+the localized endpoint gain, through the common L2 assembly. -/
+theorem norm_initializationPostFirstKick_affineHardCutoffParametrixDefectL2_le_radialLocalizedRadius
+    {n r : ℕ} (hr : r ≠ 0) (target : RealTrigPolynomial) (expansion cutoff : ℝ)
+    {z : InitializationCoordinate n r → ℝ}
+    {lower upper tangentLipschitz remainder scale U a b : ℝ}
+    (hlower : 0 < lower) (hupper : 0 ≤ upper)
+    (hL : 0 ≤ tangentLipschitz) (hM : 0 ≤ remainder)
+    (hscale : 0 < scale) (hU : 0 ≤ U)
+    (hcutoff : 0 ≤ cutoff) (h2cutoff : 2 * cutoff ≤ 2) (hwindow : U / scale ≤ cutoff)
+    (hzShell : initializationPostFirstKickRefinedPhysicalParametrixShell
+      target expansion z lower upper tangentLipschitz remainder)
+    (hcalibration : remainder * (U / scale) ≤ Real.sqrt lower / 2) :
+    ‖initializationPostFirstKickAffineTargetHardCutoffDefectL2
+      (a := a) (b := b) hr target expansion hlower hupper hscale hcutoff
+        hzShell.1 hzShell.2.1‖ ≤
+      initializationPostFirstKickRadialLocalizedAffineHardCutoffDefectRadius r target
+        lower upper tangentLipschitz remainder scale U cutoff a b := by
+  dsimp only [initializationPostFirstKickRadialLocalizedAffineHardCutoffDefectRadius]
+  refine norm_initializationPostFirstKick_affineHardCutoffParametrixDefectL2_le_of_interiorBoundaryBudgets
+    hr target expansion cutoff hlower hupper hscale hcutoff (by positivity) ?_ hzShell ?_ ?_
+  · have hrpos : 0 < (r : ℝ) := by exact_mod_cast Nat.pos_of_ne_zero hr
+    have hC1 := postKickPopulationAffineProfileVariationCoefficient_nonneg
+      hr hscale.ne' hupper hL target a b
+    have hC2 : 0 ≤ postKickPopulationRadialKernelErrorCoefficient r scale remainder := by
+      dsimp [postKickPopulationRadialKernelErrorCoefficient]
+      positivity
+    have hcoeff := target.coefficientSum_nonneg
+    dsimp only [initializationPostFirstKickRadialAffineHardCutoffInteriorError,
+      postKickPopulationGaussianLocalMomentErrorBound]
+    positivity
+  · intro x hx
+    exact abs_initializationPostFirstKick_affineHardCutoffParametrixDefect_le_radialInterior
+      hr target expansion cutoff hlower hupper hL hM hscale hU hzShell hx hwindow hcalibration
+  · have h := integral_sq_initializedHardCutoffBoundaryDefect_le_localizedSchur
+      (a := a) (b := b) hr target expansion hlower hupper hscale hcutoff h2cutoff
+      hzShell.1 hzShell.2.1
+    dsimp only at h
+    rw [localizedHardCutoffBoundaryFactor_eq hr hlower] at h
+    exact h
+
+#print axioms
+  norm_initializationPostFirstKick_affineHardCutoffParametrixDefectL2_le_of_interiorBoundaryBudgets
+#print axioms
+  norm_initializationPostFirstKick_affineHardCutoffParametrixDefectL2_le_radialLocalizedRadius
 
 /-- Scalar calibration of the localized radius with its rank-free endpoint
 factor. Interior and endpoint contributions each spend half the tolerance. -/

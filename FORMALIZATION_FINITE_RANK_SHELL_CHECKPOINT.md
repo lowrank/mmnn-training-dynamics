@@ -1351,3 +1351,20 @@ this sharp interior bound with the localized endpoint contribution in the
 actual L2 radius, then discharge its logarithmic scalar calibration. Actual
 scheduled chord inputs, operator calibration, capture, and tube preservation
 remain necessary for the final theorem.
+
+## Sharp radial interior and localized endpoint L2 radius
+
+The existing L2 assembly now accepts an arbitrary proved interior error and
+boundary integral budget. The previous public boundary-budget theorem retains
+its signature and delegates to this shared assembly.
+`norm_initializationPostFirstKick_affineHardCutoffParametrixDefectL2_le_radialLocalizedRadius`
+combines the literal sharp radial interior estimate with the localized Schur
+endpoint estimate. Its radius is
+`sqrt(E_radial^2 + (V + upper*V/sqrt(lower))^2*(2*cutoff))`.
+Thus neither the old window-dependent kernel comparison nor the global
+boundary row cap is used in this actual L2 bound.
+
+The edited owner passed direct Lean 4.34.0-rc2 verification with one worker
+pinned to CPU 0. Both new assembly and radial L2 theorem have only the three
+standard axioms. No module was added. Scheduled scalar calibration and its
+connection to the safe budget remain next; the final theorem is still open.
