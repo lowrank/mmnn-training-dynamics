@@ -7,6 +7,7 @@ import MMNNTrain.StoppedCandidateRegion
 import MMNNTrain.InitializationPostKickPointScoreSeparation
 import MMNNTrain.InitializationInitialDeterministicAnalyticCurveGridCover
 import MMNNTrain.InitializationPostEntryCandidateBallAnalyticGridEnvelope
+import MMNNTrain.InitializationPostKickMixedAnalyticCurveNetSchedule
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
 /-!
@@ -1303,6 +1304,34 @@ theorem deterministicTubeRenewalGridStep_schedule_bounds
         field_simp [hnpos.ne']
         nlinarith [one_le_pow₀ hnreal (n := 3)]
   exact ⟨hstepPos, by rw [hstepEq]; linarith, hstepBound⟩
+
+/-- The fixed ambient grid has uniformly negligible approximation error on
+the full `n^4` analytic coefficient ball at logarithmic hidden rank. -/
+theorem eventually_analyticSineAmbientGridApproximationError_le_n25
+    (Dnet : ℕ) (R : ℝ) :
+    ∀ᶠ n : ℕ in atTop,
+      ∀ (c : EuclideanSpace ℝ (Fin (logarithmicHiddenRank R n)))
+        (a : Fin n → EuclideanSpace ℝ (Fin (logarithmicHiddenRank R n))),
+      ‖c‖ + analyticSineColumnFrobeniusNorm a ≤ (n : ℝ) ^ 4 →
+      analyticSineAmbientGridApproximationError n (logarithmicHiddenRank R n)
+        (deterministicTubeRenewalTaylorDegree Dnet n) a
+        (deterministicTubeRenewalGridStep n) ≤ 1 / (n : ℝ) ^ 25 := by
+  have hrank := eventually_logarithmicHiddenRank_cast_le_two_mul (R := R)
+  have hready := eventually_analyticCurveNetCalibrationReady (41 + Dnet) 1 (by omega)
+  have htwo := eventually_analyticCurveNetTaylorDegree_two_pow_le (41 + Dnet) (by omega)
+  have hexp : ∀ᶠ n : ℕ in atTop, Real.exp 2 ≤ (n : ℝ) :=
+    tendsto_natCast_atTop_atTop.eventually (eventually_ge_atTop (Real.exp 2))
+  have hlarge : ∀ᶠ n : ℕ in atTop, (280 : ℝ) ≤ (n : ℝ) ^ 4 :=
+    ((tendsto_pow_atTop (by norm_num : (4 : ℕ) ≠ 0)).comp
+      tendsto_natCast_atTop_atTop).eventually (eventually_ge_atTop 280)
+  filter_upwards [eventually_ge_atTop 2, hrank, hready, htwo, hexp, hlarge] with
+    n hn hrank hready htwo hexp hlarge
+  intro c a hbudget
+  have hstep := deterministicTubeRenewalGridStep_schedule_bounds hn
+  exact analyticSineAmbientGridApproximationError_le_n25_of_schedule
+    Dnet hn hrank hready htwo hexp hlarge hstep.1.le hstep.2.2 c a hbudget
+
+#print axioms eventually_analyticSineAmbientGridApproximationError_le_n25
 
 theorem measureReal_initializationPostKickAnalyticTaylorGridHilbertBadEvent_fixedAmbientRenewalSchedule_le
     {Dnet r n : ℕ} (hn : 2 ≤ n) (hr : r ≠ 0)

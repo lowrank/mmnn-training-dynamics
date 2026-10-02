@@ -304,3 +304,15 @@ Both generalized declarations pass a direct Lean 4.34.0-rc2 source check and
 report only `propext`, `Classical.choice`, and `Quot.sound`. Verification is
 one worker pinned to CPU 0; no whole-project build is used. This is not a new
 completed paper package or an end-to-end theorem claim.
+
+The fixed ambient-grid approximation schedule is now also installed in its
+existing analytic-class owner. The new
+`eventually_analyticSineAmbientGridApproximationError_le_n25` reuses that
+owner's deterministic error estimate and grid-step bounds, uniformly for
+every center-plus-Frobenius coefficient budget at most `n^4` at logarithmic
+rank. It uses the actual fixed `n^5` grid, rather than identifying it with the
+literal mixed-net grid. This adds a 28-line scheduling wrapper, not another
+approximation proof or source module. The edited owner passes its direct
+single-worker check with only the three standard axioms. Connecting the
+fixed-grid radius and probability ledger to the selected geometric events
+remains open.
