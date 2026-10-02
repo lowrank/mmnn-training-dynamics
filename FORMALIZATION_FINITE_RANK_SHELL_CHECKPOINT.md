@@ -2186,8 +2186,6 @@ The target/bias entry component is now supplied with an actual probability
 bound. Next: match the actual correction tail to the same kick, intersect
 the three component events, and close stopped-filter propagation/capture.
 
-## Shrinking radial parametrix budgets for the paper's fixed-filter route
-
 ## Actual correction tail matched to the selected entry kick
 
 `eventually_measureReal_actualFirstUpdateCorrection_bad_le_logTail_of_largeKickExponent`
@@ -2203,7 +2201,29 @@ on one CPU-0 worker. The new tail theorem reports only the standard three
 axioms. The actual target/bias, initialized-field and correction bounds
 can now be intersected at one physical kick and normalized ridge.
 
-### Shrinking radial budgets
+## Actual smooth entry residual assembled at one kick and ridge
+
+`eventually_measureReal_normalizedPhysicalShell_smoothEntryResidual_lower`
+intersects the actual target/bias event with the complements of the actual
+initialized-field and correction tails. The existing three-component smooth
+filter assembly gives `||smoothFilter(actualFirstUpdateResidual)|| ≤
+sqrt(log(n)^(-zeta))/32` at the literal first kick and common normalized ridge.
+The bound is stated for each admissible manuscript cutoff, without any
+covariance, effective-dimension, reconstruction, field, correction or event
+probability hypothesis. The explicit exponent inequalities are still visible.
+The failure ledger is the physical-shell/analytic-net charge plus three
+`log(n)^(-D)` component charges. No independence or unproved event
+measurability is assumed in the intersections.
+
+The edited shell owner and its newly explicit existing component-assembly
+prerequisite passed direct sequential Lean 4.34.0-rc2 checks on CPU 0.
+The new actual entry theorem reports only `propext`, `Classical.choice`
+and `Quot.sound`. No new source file or whole-project build was introduced.
+The former actual entry-component assembly gap is closed at compatible scalar
+exponents. Parameter selection/ledger simplification and the stopped-filter
+propagation/capture/trajectory closure remain; the main theorem is not complete.
+
+## Shrinking radial parametrix budgets for the paper's fixed-filter route
 
 `eventually_localizedBoundaryContribution_le_logRate` and
 `eventually_radialLocalizedRadius_le_logRate` strengthen the previously

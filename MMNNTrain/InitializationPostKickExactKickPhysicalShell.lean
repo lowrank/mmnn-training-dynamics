@@ -4,6 +4,7 @@ import MMNNTrain.InitializationPostKickMixedNetDiagonalSchedule
 import MMNNTrain.InitializationFullEntryFactorialCauchyHiddenGoodEventFailure
 import MMNNTrain.Paper.ExactKickPointScoreScheduledClosure
 import MMNNTrain.PositiveRidgeLowFilterWidthOrder
+import MMNNTrain.InitializationPostKickFullActualLowFilterEntryBudget
 
 /-!
 # The scheduled exact-kick tail implies the physical derivative shell
@@ -1558,6 +1559,80 @@ theorem eventually_measureReal_normalizedPhysicalShell_smoothTargetBias_lower
       chi ((Real.log (n : ℝ)) ^ (-(2 * lambda + 4 * K + 1))) f)]
 
 #print axioms eventually_measureReal_normalizedPhysicalShell_smoothTargetBias_lower
+
+/-- The three actual entry components give the manuscript smooth residual
+filter at one kick and ridge, with their proved failure charges added. -/
+theorem eventually_measureReal_normalizedPhysicalShell_smoothEntryResidual_lower
+    {R D K lambda zeta : ℝ} (hR : 2 ≤ R) (hD : 0 < D)
+    (hKgap : (D + 1) / 3 + 3 / 8 < 2 * K)
+    (hlambda : 10 * K + zeta + 2 < lambda) (hzeta : 0 < zeta)
+    (hfirst : 2 * (((max D zeta + 1) + 5) / 3 + 3 / 4) + 2 ≤ lambda)
+    (hmargin : zeta + (lambda - 2) / 2 < (2 / 3 : ℝ) * (lambda + 4 * K + 1))
+    (target : RealTrigPolynomial) (htarget : populationNormSq target.eval = 1) (Dnet : ℕ) :
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let scale := (Real.log (n : ℝ)) ^ lambda
+      let rho := (Real.log (n : ℝ)) ^ (-(2 * lambda + 4 * K + 1))
+      let μ : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
+      ∀ chi : ℝ → ℝ, TeXSmoothSpectralCutoff chi →
+        1 - ((((200 * (D + 20) + 4) * logarithmicTailTolerance n D +
+          4 * ((n : ℝ) ^ D)⁻¹ + 10 * logarithmicTailTolerance n (D + 1)) +
+          (logarithmicTailTolerance n D + Real.exp (-((n : ℝ) ^ ((1 : ℝ) / 5) / 4)))) +
+          3 * logarithmicTailTolerance n D) ≤
+          μ.real {z : InitializationCoordinate n r → ℝ |
+            ‖normalizedTangentSmoothSpectralLowFilter (decodeInitialization z).1
+              (simultaneousStep (decodeInitialization z).2
+                (populationGradient (decodeInitialization z).1
+                  (decodeInitialization z).2 target.eval) (etaKick n r scale))
+              chi rho (initializationPostFirstKickOutputResidual target (etaKick n r scale) z)‖ ≤
+                Real.sqrt (logarithmicTailTolerance n zeta) / 32} := by
+  have htargetTail := eventually_measureReal_normalizedPhysicalShell_smoothTargetBias_lower
+    hR hD hKgap hlambda hzeta target htarget Dnet
+  have hfieldTail := eventually_measureReal_actualLowFilterField_bad_le_normalizedShellRate
+    target htarget Dnet (R := R) (D := D) (K := K) (zeta := zeta) (lambda := lambda)
+    hR hD.le (by linarith) (by linarith [le_max_left D zeta]) hmargin
+  have hcorrectionTail :=
+    eventually_measureReal_actualFirstUpdateCorrection_bad_le_logTail_of_largeKickExponent
+      target htarget (R := R) (D := D) (zeta := zeta) (lambda := lambda) hR hD.le Dnet hfirst
+  have hlog := (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop).eventually
+    (eventually_ge_atTop (1 : ℝ))
+  filter_upwards [htargetTail, hfieldTail, hcorrectionTail, hlog, eventually_ge_atTop 2]
+    with n ht hf hc hell hn2
+  dsimp only at ht hf hc ⊢
+  change 1 ≤ Real.log (n : ℝ) at hell
+  intro chi hcut
+  let r := logarithmicHiddenRank R n
+  let scale := (Real.log (n : ℝ)) ^ lambda
+  let rho := (Real.log (n : ℝ)) ^ (-(2 * lambda + 4 * K + 1))
+  let μ : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
+  let fieldBad : Set (InitializationCoordinate n r → ℝ) :=
+    {z | Real.sqrt (logarithmicTailTolerance n zeta) / 96 <
+      ‖normalizedTangentSmoothSpectralLowFilter (decodeInitialization z).1
+        (simultaneousStep (decodeInitialization z).2
+          (populationGradient (decodeInitialization z).1
+            (decodeInitialization z).2 target.eval) (etaKick n r scale))
+        chi rho (initializationPostFirstKickOutputInitialAmplitudeField
+          target (etaKick n r scale) z)‖}
+  let correctionBad : Set (InitializationCoordinate n r → ℝ) :=
+    {z | Real.sqrt (logarithmicTailTolerance n zeta) / 96 <
+      ‖initializationPostFirstKickOutputBiasCorrection target (etaKick n r scale) z‖ +
+      ‖initializationPostFirstKickOutputAmplitudeCorrection target (etaKick n r scale) z‖}
+  have hfirstEvent := measureReal_inter_compl_lower_of_measure_le μ _ fieldBad ht (hf chi hcut)
+  have hsecondEvent := measureReal_inter_compl_lower_of_measure_le
+    μ _ correctionBad hfirstEvent hc
+  refine le_trans ?_ (hsecondEvent.trans (measureReal_mono ?_))
+  · linarith
+  · intro z hz
+    have hrho : 0 < rho := by
+      dsimp only [rho]
+      exact Real.rpow_pos_of_pos (by linarith) _
+    exact initializationPostFirstKickSmoothLowFilter_le_of_component_filters
+      (target := target) (eta := etaKick n r scale) (mu := rho)
+      (eps := logarithmicTailTolerance n zeta) (hmu := hrho)
+      (by omega : n ≠ 0) chi hcut (hz.1.1 chi hcut)
+      (le_of_not_gt hz.1.2) (le_of_not_gt hz.2)
+
+#print axioms eventually_measureReal_normalizedPhysicalShell_smoothEntryResidual_lower
 
 
 /-- The actual common event supplies the deterministic positive radius
