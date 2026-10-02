@@ -141,17 +141,16 @@ theorem initializationPostFirstKick_defect_half_budget_of_basis_tolerances
     _ = 1 / 4 := ht
     _ ≤ 1 / 2 := by norm_num
 
-/-- The scheduled operator tolerance spends exactly one quarter after
-multiplication by the closed safe-parametrix norm radius, and therefore lies
-strictly inside the reserved half-budget. -/
-theorem initializationPostKick_operator_half_budget_of_tolerance
+/-- Retain the actual quarter-share supplied by the scheduled operator
+tolerance, including the closed safe-parametrix norm radius. -/
+theorem initializationPostKick_operator_quarter_budget_of_tolerance
     (r : ℕ) (target : RealTrigPolynomial) {upper operatorError : ℝ}
     (hupper : 0 ≤ upper)
     (hoperatorError : operatorError ≤
       target.initializationPostKickSafeAnalyticNetOperatorTolerance r upper) :
     operatorError *
         (1 + initializationPostFirstKickTargetHardCutoffParametrixNormRadius
-          r target upper) < 1 / 2 := by
+          r target upper) ≤ 1 / 4 := by
   let R := initializationPostFirstKickTargetHardCutoffParametrixNormRadius r target upper
   have hR : 0 ≤ R :=
     target.initializationPostFirstKickTargetHardCutoffParametrixNormRadius_nonneg r hupper
@@ -165,7 +164,21 @@ theorem initializationPostKick_operator_half_budget_of_tolerance
         target.initializationPostKickSafeAnalyticNetOperatorTolerance r upper * (1 + R) :=
       mul_le_mul_of_nonneg_right hoperatorError (by positivity)
     _ = 1 / 4 := hscheduled
-    _ < 1 / 2 := by norm_num
+
+/-- The scheduled operator tolerance spends exactly one quarter after
+multiplication by the closed safe-parametrix norm radius, and therefore lies
+strictly inside the reserved half-budget. -/
+theorem initializationPostKick_operator_half_budget_of_tolerance
+    (r : ℕ) (target : RealTrigPolynomial) {upper operatorError : ℝ}
+    (hupper : 0 ≤ upper)
+    (hoperatorError : operatorError ≤
+      target.initializationPostKickSafeAnalyticNetOperatorTolerance r upper) :
+    operatorError *
+        (1 + initializationPostFirstKickTargetHardCutoffParametrixNormRadius
+          r target upper) < 1 / 2 := by
+  exact lt_of_le_of_lt
+    (target.initializationPostKick_operator_quarter_budget_of_tolerance r hupper hoperatorError)
+    (by norm_num)
 
 /-- Three quarter-shares suffice for the analytic-net error: the fixed-curve
 concentration threshold, curve approximation, and endpoint-grid interpolation

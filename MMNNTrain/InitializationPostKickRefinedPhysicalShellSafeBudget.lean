@@ -1897,9 +1897,9 @@ theorem initializationPostFirstKick_refinedNormalizedWindow_le
   four_mul_normalizedWindow_le_of_localCalibration
     hremainder hupper hq hcalibration
 
-/-- Radius-independent assembly of the two basis defects and empirical
-operator share. Both coarse and localized radii use this same argument. -/
-theorem initializationPostFirstKick_safeParametrixBudget_of_basisRadii
+/-- The scheduled basis tolerances and operator share leave a fixed half
+margin in the literal safe budget, independent of the choice of radii. -/
+theorem initializationPostFirstKick_safeParametrixBudget_le_half_of_basisRadii
     {n r d L N : ℕ} (hr : r ≠ 0)
     (target : RealTrigPolynomial) (expansion B A W H : ℝ)
     {lower upper tangentLipschitz remainder scale cutoff step epsilon : ℝ}
@@ -1935,9 +1935,9 @@ theorem initializationPostFirstKick_safeParametrixBudget_of_basisRadii
         initializationPostKickAnalyticCurveNetOperatorError
             n r d L N B A W H step epsilon target expansion *
           initializationPostFirstKickTargetHardCutoffSafeParametrixNormConstant
-            hr target expansion hlower hupper hscale hcutoff hzShell.1 hzShell.2.1 < 1 := by
+            hr target expansion hlower hupper hscale hcutoff hzShell.1 hzShell.2.1 ≤ 1 / 2 := by
   have hdefect : initializationPostFirstKickTargetHardCutoffDefectConstant
-        hr target expansion hlower hupper hscale hcutoff hzShell.1 hzShell.2.1 ≤ 1 / 2 := by
+        hr target expansion hlower hupper hscale hcutoff hzShell.1 hzShell.2.1 ≤ 1 / 4 := by
     unfold initializationPostFirstKickTargetHardCutoffDefectConstant
     have h0 := hconstant.trans hconstantRadius
     have h1 := hcentered.trans hcenteredRadius
@@ -1954,8 +1954,7 @@ theorem initializationPostFirstKick_safeParametrixBudget_of_basisRadii
         add_le_add h0 hweighted
       _ = target.initializationPostFirstKickSafeDefectBasisTolerance * (1 + s) := by ring
       _ = 1 / 4 := ht
-      _ ≤ 1 / 2 := by norm_num
-  have hop := target.initializationPostKick_operator_half_budget_of_tolerance
+  have hop := target.initializationPostKick_operator_quarter_budget_of_tolerance
     r hupper hoperator
   unfold initializationPostFirstKickTargetHardCutoffSafeParametrixNormConstant
   have hnorm := target.initializationPostFirstKickTargetHardCutoffParametrixNormConstant_le_radius
@@ -1967,19 +1966,61 @@ theorem initializationPostFirstKick_safeParametrixBudget_of_basisRadii
   have hop' : initializationPostKickAnalyticCurveNetOperatorError
         n r d L N B A W H step epsilon target expansion *
       initializationPostFirstKickTargetHardCutoffSafeParametrixNormConstant
-        hr target expansion hlower hupper hscale hcutoff hzShell.1 hzShell.2.1 < 1 / 2 := by
+        hr target expansion hlower hupper hscale hcutoff hzShell.1 hzShell.2.1 ≤ 1 / 4 := by
     change initializationPostKickAnalyticCurveNetOperatorError
         n r d L N B A W H step epsilon target expansion *
       (1 + initializationPostFirstKickTargetHardCutoffParametrixNormConstant
-        hr target expansion hlower hupper hscale hcutoff hzShell.1 hzShell.2.1) < 1 / 2
-    apply lt_of_le_of_lt (mul_le_mul_of_nonneg_left ?_ herr) hop
+        hr target expansion hlower hupper hscale hcutoff hzShell.1 hzShell.2.1) ≤ 1 / 4
+    apply le_trans (mul_le_mul_of_nonneg_left ?_ herr) hop
     simpa only [add_comm] using add_le_add_left hnorm 1
   change initializationPostKickAnalyticCurveNetOperatorError
       n r d L N B A W H step epsilon target expansion *
     (1 + initializationPostFirstKickTargetHardCutoffParametrixNormConstant
-      hr target expansion hlower hupper hscale hcutoff hzShell.1 hzShell.2.1) < 1 / 2
+      hr target expansion hlower hupper hscale hcutoff hzShell.1 hzShell.2.1) ≤ 1 / 4
     at hop'
   linarith
+
+/-- Radius-independent assembly of the two basis defects and empirical
+operator share. Both coarse and localized radii use this same argument. -/
+theorem initializationPostFirstKick_safeParametrixBudget_of_basisRadii
+    {n r d L N : ℕ} (hr : r ≠ 0)
+    (target : RealTrigPolynomial) (expansion B A W H : ℝ)
+    {lower upper tangentLipschitz remainder scale cutoff step epsilon : ℝ}
+    (hB : 0 ≤ B) (hA : 0 ≤ A) (hW : 0 ≤ W) (hH : 0 ≤ H)
+    (hstep : 0 ≤ step) (hepsilon : 0 ≤ epsilon)
+    (hlower : 0 < lower) (hupper : 0 ≤ upper) (hscale : 0 < scale)
+    (hcutoff : 0 ≤ cutoff) {z : InitializationCoordinate n r → ℝ}
+    (hzShell : initializationPostFirstKickRefinedPhysicalParametrixShell
+      target expansion z lower upper tangentLipschitz remainder)
+    (basisRadius : ℝ → ℝ → ℝ)
+    (hconstant :
+      ‖initializationPostFirstKickAffineTargetHardCutoffDefectL2
+          (a := 1) (b := 0) hr target expansion hlower hupper hscale hcutoff
+            hzShell.1 hzShell.2.1‖ ≤ basisRadius 1 0)
+    (hcentered :
+      ‖initializationPostFirstKickAffineTargetHardCutoffDefectL2
+          (a := -target.cosine 0) (b := 1)
+          hr target expansion hlower hupper hscale hcutoff hzShell.1 hzShell.2.1‖ ≤
+        basisRadius (-target.cosine 0) 1)
+    (hconstantRadius : basisRadius 1 0 ≤ target.initializationPostFirstKickSafeDefectBasisTolerance)
+    (hcenteredRadius : basisRadius (-target.cosine 0) 1 ≤
+      target.initializationPostFirstKickSafeDefectBasisTolerance)
+    (hoperator : initializationPostKickAnalyticCurveNetOperatorError
+      n r d L N B A W H step epsilon target expansion ≤
+      target.initializationPostKickSafeAnalyticNetOperatorTolerance r upper) :
+    initializationPostFirstKickTargetHardCutoffDefectConstant
+          hr target expansion hlower hupper hscale hcutoff hzShell.1 hzShell.2.1 +
+        initializationPostKickAnalyticCurveNetOperatorError
+            n r d L N B A W H step epsilon target expansion *
+          initializationPostFirstKickTargetHardCutoffSafeParametrixNormConstant
+            hr target expansion hlower hupper hscale hcutoff hzShell.1 hzShell.2.1 < 1 := by
+  exact lt_of_le_of_lt
+    (target.initializationPostFirstKick_safeParametrixBudget_le_half_of_basisRadii
+      hr expansion B A W H hB hA hW hH hstep hepsilon hlower hupper hscale hcutoff
+      hzShell basisRadius hconstant hcentered hconstantRadius hcenteredRadius hoperator)
+    (by norm_num)
+
+#print axioms initializationPostFirstKick_safeParametrixBudget_le_half_of_basisRadii
 
 /-- Once a refined-shell analytic estimate bounds the two exact basis
 defects by the refined radii, the scheduled scalar shares close the literal

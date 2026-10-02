@@ -1746,3 +1746,27 @@ Both edited owners passed direct Lean 4.34.0-rc2 verification sequentially,
 using one MMNN worker pinned to CPU 0. The new actual safe-budget event and
 the diagonal probability result use only `propext`, `Classical.choice` and
 `Quot.sound`. No new source module or admitted proof was introduced.
+
+## Fixed half-margin retained for quantitative ridge transfer
+
+The operator-share proof now exposes its actual quarter-budget bound as
+`initializationPostKick_operator_quarter_budget_of_tolerance`; the previous
+strict half-budget statement and docstring are retained as a wrapper.
+The shared basis-radius assembly similarly exposes
+`initializationPostFirstKick_safeParametrixBudget_le_half_of_basisRadii`.
+Its proof retains the quarter-share for the two weighted basis defects and
+the quarter-share for the operator times the safe parametrix norm, yielding
+a literal total budget at most `1/2`. The old strict-budget contract remains
+unchanged and follows from the same proof, rather than a duplicate argument.
+
+`eventually_normalizedPhysicalShell_analyticNet_safeParametrixHalfBudget`
+supplies this uniform margin on the actual common shell/net event with the
+same proved failure charge. The earlier actual strict-budget event remains
+available under its original statement and docstring as a wrapper. This
+fixed margin is needed for a quantitative empirical ridge bound; merely
+positive pointwise ridge constants would not suffice for capture.
+Next: transfer the half-margin through the existing empirical ridge theorem
+and bound its denominator by the calibrated target norm radius.
+All three edited owners passed direct Lean 4.34.0-rc2 verification
+sequentially, using one MMNN worker pinned to CPU 0. The strengthened shared
+assembly and actual half-budget event have only the standard axioms.
