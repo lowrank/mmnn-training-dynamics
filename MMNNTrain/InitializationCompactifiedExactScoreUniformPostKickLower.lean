@@ -58,6 +58,42 @@ theorem normalized_norm_hiddenCurveCompactifiedDividedDifference_ge_of_mem_postK
   exact (div_le_div_iff_of_pos_right hrpos).2
     (norm_hiddenCurveCompactifiedDividedDifference_ge_of_mem_postKickUniform hlower hz k)
 
+/-- Transfer separately controlled initialized chords and exact-score norms
+to lower post-kick chord energy, without the entrywise `n * H` loss. -/
+theorem postFirstKickCompactifiedChordUniformEnergyLower_of_initial_and_score
+    {n r : ℕ} (z : InitializationCoordinate n r → ℝ)
+    (target : RealTrigPolynomial) (hn : n ≠ 0) (expansion initialUpper scoreLower : ℝ)
+    (hfrequency : ∀ j, |(decodeInitialization z).1.innerFrequency j| ≤ 1)
+    (hinitial : ∀ k : CompactifiedChordEndpoint,
+      ‖hiddenCurveCompactifiedDividedDifferenceEuclideanVector (decodeInitialization z).1
+        (decodeInitialization z).2 k.1.1 k.1.2‖ ≤ initialUpper)
+    (hscore : ∀ k : CompactifiedChordEndpoint,
+      scoreLower ≤ ‖initialHiddenKickCompactifiedChordScoreEuclideanVector
+        (nonAmplitudeEnvironmentTuple n r z) target.eval
+        (initializationOutputAmplitudeVector n r z) (decodeInitialization z).1
+        k.1.1 k.1.2‖)
+    (hmargin : 0 ≤ Real.sqrt (r : ℝ) * |expansion| * scoreLower - initialUpper) :
+    z ∈ initializationPostFirstKickCompactifiedChordUniformEnergyLowerEvent n r target
+      expansion ((Real.sqrt (r : ℝ) * |expansion| * scoreLower - initialUpper) ^ 2) := by
+  intro k
+  have hpost :=
+    initializationPostFirstKickHiddenCurveCompactifiedDividedDifferenceEuclideanVector_ge_score_sub
+      z target.continuous_eval hn expansion k.1.1 k.1.2 hfrequency
+  have hscaled := mul_le_mul_of_nonneg_left (hscore k)
+    (mul_nonneg (Real.sqrt_nonneg (r : ℝ)) (abs_nonneg expansion))
+  have hnorm : Real.sqrt (r : ℝ) * |expansion| * scoreLower - initialUpper ≤
+      ‖hiddenCurveCompactifiedDividedDifferenceEuclideanVector (decodeInitialization z).1
+        (simultaneousStep (decodeInitialization z).2
+          (populationGradient (decodeInitialization z).1 (decodeInitialization z).2 target.eval)
+          (etaKick n r expansion)) k.1.1 k.1.2‖ := by
+    linarith [hinitial k]
+  have hsquared := (sq_le_sq₀ hmargin (norm_nonneg _)).2 hnorm
+  rw [norm_hiddenCurveCompactifiedDividedDifferenceEuclideanVector,
+    Real.sq_sqrt (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)] at hsquared
+  exact hsquared
+
+#print axioms postFirstKickCompactifiedChordUniformEnergyLower_of_initial_and_score
+
 /-- Full entry and failure of the endpoint small-score event imply the uniform post-kick
 compactified-chord lower bound. -/
 theorem fullEntryEvent_inter_compl_compactifiedExactScoreEndpointSmallEvent_subset_postKickUniform
@@ -69,31 +105,20 @@ theorem fullEntryEvent_inter_compl_compactifiedExactScoreEndpointSmallEvent_subs
       initializationPostFirstKickCompactifiedChordUniformEnergyLowerEvent n r target expansion
         ((Real.sqrt (r : ℝ) * |expansion| * Real.sqrt (u ^ 2) -
           Real.sqrt ((r : ℝ) * ((n : ℝ) * H) ^ 2)) ^ 2) := by
-  intro z hz k
-  apply fullEntryEvent_compactifiedScoreEnergy_lower B A W H z hz.1
-    target.continuous_eval hn expansion k.1.1 k.1.2 (u ^ 2) (sq_nonneg u)
-  · change u ^ 2 ≤ ∑ i, (initialHiddenKickCompactifiedChordScore
-      (nonAmplitudeEnvironmentTuple n r z) target.eval
-      (initializationOutputAmplitudeVector n r z) (decodeInitialization z).1
-        k.1.1 k.1.2 i) ^ 2
-    let S := ∑ i, (initialHiddenKickCompactifiedChordScore
-      (nonAmplitudeEnvironmentTuple n r z) target.eval
-      (initializationOutputAmplitudeVector n r z) (decodeInitialization z).1
-        k.1.1 k.1.2 i) ^ 2
-    have hnot : ¬ ‖initialHiddenKickCompactifiedChordScoreEuclideanVector
-        (nonAmplitudeEnvironmentTuple n r z) target.eval
-        (initializationOutputAmplitudeVector n r z) (decodeInitialization z).1
-          k.1.1 k.1.2‖ ≤ u := by
-      intro hk
-      apply hz.2
-      exact ⟨k, hk⟩
-    have hroot : u < Real.sqrt S := by
-      rw [norm_initialHiddenKickCompactifiedChordScoreEuclideanVector] at hnot
-      exact lt_of_not_ge hnot
-    have hS : 0 ≤ S := Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
-    have hsqrt : (Real.sqrt S) ^ 2 = S := Real.sq_sqrt hS
-    dsimp only [S] at hsqrt ⊢
-    nlinarith [Real.sqrt_nonneg S]
+  intro z hz
+  have hfrequency := decodeInitialization_innerFrequency_abs_le_one_of_mem_allInnerFrequencyUnitEvent
+    z (basicEntryUniformSupportEvent_mem_allInnerFrequencyUnitEvent B A W z
+      (fullEntryEvent_mem_basicEntryUniformSupportEvent B A W H z hz.1))
+  apply postFirstKickCompactifiedChordUniformEnergyLower_of_initial_and_score
+    z target hn expansion _ (Real.sqrt (u ^ 2)) hfrequency
+  · intro k
+    rw [norm_hiddenCurveCompactifiedDividedDifferenceEuclideanVector]
+    exact Real.sqrt_le_sqrt
+      (fullEntryEvent_sum_sq_decoded_hiddenCoordinateCompactifiedChord_le B A W H z hz.1
+        k.1.1 k.1.2)
+  · intro k
+    rw [Real.sqrt_sq hu]
+    exact (lt_of_not_ge fun hk ↦ hz.2 ⟨k, hk⟩).le
   · exact hmargin
 
 /-- The uniform post-kick lower-chord failure costs only full-entry failure and the already

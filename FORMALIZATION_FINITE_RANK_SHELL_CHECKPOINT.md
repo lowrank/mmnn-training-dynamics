@@ -865,3 +865,19 @@ comparison event.
 
 The edited owner passed single-worker CPU-0 verification on Lean 4.34.0-rc2.
 The new theorem uses only `propext`, `Classical.choice`, and `Quot.sound`.
+
+## Sharp initial-chord lower-energy transfer
+
+`postFirstKickCompactifiedChordUniformEnergyLower_of_initial_and_score`
+now transfers a uniform exact-score norm lower bound and a separately
+controlled initialized-chord norm directly to literal post-kick chord energy.
+Unlike the old entrywise transfer, its initialized-chord input need not be
+`sqrt(r)*n*H`; it can use the already implemented sharp logarithmic envelope.
+The old full-entry theorem retains its signature and is refactored through
+this helper, replacing rather than duplicating its score-energy argument.
+
+The edited owner passed sequential CPU-0 verification, including the old
+specialization. The new theorem uses only the standard three axioms. No source
+module was added. Supplying the uniform score probability at the physical
+kick schedule and the empirical covariance comparison is still required for
+the full-field cap; this deterministic transfer alone does not close it.
