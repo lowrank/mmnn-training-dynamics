@@ -711,29 +711,36 @@ def initializationPostFirstKickRefinedAffineHardCutoffDefectRadius
   let C := 4 * upper * V / Real.sqrt (6 * Real.pi * (r : ℝ))
   Real.sqrt (E ^ 2 + (V + C / 2) ^ 2 * (2 * cutoff))
 
-/-- The refined shell directly bounds the exact normalized `L²` defect by
-the refined radius.  This is the discharge theorem for the `hconstant` and
-`hcentered` premises of the safe-budget result below. -/
-theorem norm_initializationPostFirstKick_affineHardCutoffParametrixDefectL2_le_refinedRadius
+/-- Shared interior/endpoint assembly, allowing either the coarse endpoint
+estimate or the localized Schur estimate without duplicating the local proof. -/
+theorem norm_initializationPostFirstKick_affineHardCutoffParametrixDefectL2_le_of_boundaryBudget
     {n r : ℕ} (hr : r ≠ 0)
     (target : RealTrigPolynomial) (expansion cutoff : ℝ)
     {z : InitializationCoordinate n r → ℝ}
-    {lower upper tangentLipschitz remainder scale U a b : ℝ}
+    {lower upper tangentLipschitz remainder scale U a b boundaryBudget : ℝ}
     (hlower : 0 < lower) (hupper : 0 ≤ upper)
     (htangentLipschitz : 0 ≤ tangentLipschitz) (hremainder : 0 ≤ remainder)
     (hscale : 0 < scale) (hU : 0 ≤ U)
-    (hcutoff : 0 ≤ cutoff) (h2cutoff : 2 * cutoff ≤ 2)
+    (hcutoff : 0 ≤ cutoff) (hbudget : 0 ≤ boundaryBudget)
     (hwindow : U / scale ≤ cutoff)
     (hzShell : initializationPostFirstKickRefinedPhysicalParametrixShell
       target expansion z lower upper tangentLipschitz remainder)
     (hcalibration : remainder *
       (2 * (U / scale) * upper + remainder * (U / scale) ^ 2) ≤
-        (Real.sqrt lower) ^ 2 / 2) :
+        (Real.sqrt lower) ^ 2 / 2)
+    (hboundary : ∫ x, (postKickPopulationParametrixDefect r
+        (initializationPostFirstKickHiddenCurveContinuousMap target expansion z)
+        (fun y ↦ a + b * target.eval y)
+        (postKickPopulationGaussianHardCutoffCandidate cutoff scale
+          (initializationPostFirstKickTangentVector target expansion z)
+          (fun y ↦ a + b * target.eval y)) x) ^ 2
+        ∂(normalizedIntervalMeasure.restrict
+          (postKickPopulationBoundaryLayer (2 * cutoff))) ≤ boundaryBudget) :
     ‖initializationPostFirstKickAffineTargetHardCutoffDefectL2
       (a := a) (b := b) hr target expansion hlower hupper hscale hcutoff
         hzShell.1 hzShell.2.1‖ ≤
-      initializationPostFirstKickRefinedAffineHardCutoffDefectRadius r target
-        lower upper tangentLipschitz remainder scale U cutoff a b := by
+      Real.sqrt ((initializationPostFirstKickRefinedAffineHardCutoffInteriorError r target
+        lower upper tangentLipschitz remainder scale U a b) ^ 2 + boundaryBudget) := by
   let Theta := initializationPostFirstKickHiddenCurveContinuousMap
     (r := r) target expansion z
   let tangent := initializationPostFirstKickTangentVector target expansion z
@@ -742,9 +749,7 @@ theorem norm_initializationPostFirstKick_affineHardCutoffParametrixDefectL2_le_r
   let f := postKickPopulationParametrixDefect r Theta v h
   let E := initializationPostFirstKickRefinedAffineHardCutoffInteriorError
     r target lower upper tangentLipschitz remainder scale U a b
-  let V := |a| + |b| * target.coefficientSum
-  let C := 4 * upper * V / Real.sqrt (6 * Real.pi * (r : ℝ))
-  let R := E ^ 2 + (V + C / 2) ^ 2 * (2 * cutoff)
+  let R := E ^ 2 + boundaryBudget
   have hE : 0 ≤ E := by
     dsimp only [E, initializationPostFirstKickRefinedAffineHardCutoffInteriorError]
     have hC1 : 0 ≤ postKickPopulationAffineProfileVariationCoefficient
@@ -769,9 +774,7 @@ theorem norm_initializationPostFirstKick_affineHardCutoffParametrixDefectL2_le_r
     positivity
   have hR : 0 ≤ R := by
     dsimp only [R]
-    exact add_nonneg (sq_nonneg E)
-      (mul_nonneg (sq_nonneg (V + C / 2))
-        (mul_nonneg (by norm_num) hcutoff))
+    exact add_nonneg (sq_nonneg E) hbudget
   have hf : MeasureTheory.MemLp f 2 normalizedIntervalMeasure :=
     initializationPostFirstKick_affineTargetHardCutoffDefect_memLpTwo
       hr target expansion hlower hupper hscale hcutoff hzShell.1 hzShell.2.1
@@ -798,16 +801,6 @@ theorem norm_initializationPostFirstKick_affineHardCutoffParametrixDefectL2_le_r
         hcalibration (x := x) (U := U)
     simpa only [Theta, tangent, v, h, f, E,
       initializationPostFirstKickRefinedAffineHardCutoffInteriorError] using hpoint
-  have hboundary :
-      ∫ x, f x ^ 2 ∂(normalizedIntervalMeasure.restrict
-          (postKickPopulationBoundaryLayer (2 * cutoff))) ≤
-        (V + C / 2) ^ 2 * (2 * cutoff) := by
-    have hbound :=
-      integral_sq_restrict_boundaryLayer_two_mul_d_initializedHardCutoffDefect_le
-        hr target expansion hlower hupper hscale hcutoff h2cutoff
-        hzShell.1 hzShell.2.1
-        (d := cutoff) (scale := scale) (a := a) (b := b)
-    simpa only [Theta, tangent, v, h, f, V, C] using hbound
   have hsq :
       (∫ x, (postKickPopulationParametrixDefect r Theta v h x) ^ 2
         ∂normalizedIntervalMeasure) ≤ R := by
@@ -818,6 +811,79 @@ theorem norm_initializationPostFirstKick_affineHardCutoffParametrixDefectL2_le_r
     (ε := Real.sqrt R) (Real.sqrt_nonneg R)
   rw [Real.sq_sqrt hR]
   simpa only [Theta, tangent, v, h, R] using hsq
+
+/-- The refined shell directly bounds the exact normalized `L²` defect by
+the refined radius.  This is the discharge theorem for the `hconstant` and
+`hcentered` premises of the safe-budget result below. -/
+theorem norm_initializationPostFirstKick_affineHardCutoffParametrixDefectL2_le_refinedRadius
+    {n r : ℕ} (hr : r ≠ 0)
+    (target : RealTrigPolynomial) (expansion cutoff : ℝ)
+    {z : InitializationCoordinate n r → ℝ}
+    {lower upper tangentLipschitz remainder scale U a b : ℝ}
+    (hlower : 0 < lower) (hupper : 0 ≤ upper)
+    (htangentLipschitz : 0 ≤ tangentLipschitz) (hremainder : 0 ≤ remainder)
+    (hscale : 0 < scale) (hU : 0 ≤ U)
+    (hcutoff : 0 ≤ cutoff) (h2cutoff : 2 * cutoff ≤ 2)
+    (hwindow : U / scale ≤ cutoff)
+    (hzShell : initializationPostFirstKickRefinedPhysicalParametrixShell
+      target expansion z lower upper tangentLipschitz remainder)
+    (hcalibration : remainder *
+      (2 * (U / scale) * upper + remainder * (U / scale) ^ 2) ≤
+        (Real.sqrt lower) ^ 2 / 2) :
+    ‖initializationPostFirstKickAffineTargetHardCutoffDefectL2
+      (a := a) (b := b) hr target expansion hlower hupper hscale hcutoff
+        hzShell.1 hzShell.2.1‖ ≤
+      initializationPostFirstKickRefinedAffineHardCutoffDefectRadius r target
+        lower upper tangentLipschitz remainder scale U cutoff a b := by
+  apply norm_initializationPostFirstKick_affineHardCutoffParametrixDefectL2_le_of_boundaryBudget
+    hr target expansion cutoff hlower hupper htangentLipschitz hremainder hscale hU
+    hcutoff (by positivity) hwindow hzShell hcalibration
+  exact integral_sq_restrict_boundaryLayer_two_mul_d_initializedHardCutoffDefect_le
+    hr target expansion hlower hupper hscale hcutoff h2cutoff hzShell.1 hzShell.2.1
+
+/-- Refined defect radius with the Gaussian-localized endpoint contribution. -/
+def initializationPostFirstKickLocalizedAffineHardCutoffDefectRadius
+    (r : ℕ) (target : RealTrigPolynomial)
+    (lower upper tangentLipschitz remainder scale U cutoff a b : ℝ) : ℝ :=
+  let E := initializationPostFirstKickRefinedAffineHardCutoffInteriorError
+    r target lower upper tangentLipschitz remainder scale U a b
+  let V := |a| + |b| * target.coefficientSum
+  let C := 4 * upper * V / Real.sqrt (6 * Real.pi * (r : ℝ))
+  Real.sqrt (E ^ 2 +
+    (V + C * postKickPopulationGaussianLocalizedSchurBound r lower) ^ 2 * (2 * cutoff))
+
+/-- The sharp radius reuses the same interior calculation and the localized
+endpoint estimate, preserving the inverse chord-scale gain in the L2 bound. -/
+theorem norm_initializationPostFirstKick_affineHardCutoffParametrixDefectL2_le_localizedRadius
+    {n r : ℕ} (hr : r ≠ 0)
+    (target : RealTrigPolynomial) (expansion cutoff : ℝ)
+    {z : InitializationCoordinate n r → ℝ}
+    {lower upper tangentLipschitz remainder scale U a b : ℝ}
+    (hlower : 0 < lower) (hupper : 0 ≤ upper)
+    (htangentLipschitz : 0 ≤ tangentLipschitz) (hremainder : 0 ≤ remainder)
+    (hscale : 0 < scale) (hU : 0 ≤ U)
+    (hcutoff : 0 ≤ cutoff) (h2cutoff : 2 * cutoff ≤ 2)
+    (hwindow : U / scale ≤ cutoff)
+    (hzShell : initializationPostFirstKickRefinedPhysicalParametrixShell
+      target expansion z lower upper tangentLipschitz remainder)
+    (hcalibration : remainder *
+      (2 * (U / scale) * upper + remainder * (U / scale) ^ 2) ≤
+        (Real.sqrt lower) ^ 2 / 2) :
+    ‖initializationPostFirstKickAffineTargetHardCutoffDefectL2
+      (a := a) (b := b) hr target expansion hlower hupper hscale hcutoff
+        hzShell.1 hzShell.2.1‖ ≤
+      initializationPostFirstKickLocalizedAffineHardCutoffDefectRadius r target
+        lower upper tangentLipschitz remainder scale U cutoff a b := by
+  apply norm_initializationPostFirstKick_affineHardCutoffParametrixDefectL2_le_of_boundaryBudget
+    hr target expansion cutoff hlower hupper htangentLipschitz hremainder hscale hU
+    hcutoff (by positivity) hwindow hzShell hcalibration
+  exact integral_sq_initializedHardCutoffBoundaryDefect_le_localizedSchur
+    hr target expansion hlower hupper hscale hcutoff h2cutoff hzShell.1 hzShell.2.1
+
+#print axioms
+  norm_initializationPostFirstKick_affineHardCutoffParametrixDefectL2_le_of_boundaryBudget
+#print axioms norm_initializationPostFirstKick_affineHardCutoffParametrixDefectL2_le_refinedRadius
+#print axioms norm_initializationPostFirstKick_affineHardCutoffParametrixDefectL2_le_localizedRadius
 
 /-- The legacy radius is exactly the coarse specialization of the refined
 one. -/

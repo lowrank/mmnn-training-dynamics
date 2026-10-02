@@ -1152,3 +1152,26 @@ one worker pinned to CPU 0. Both new declarations have only the three
 standard axioms. Next: feed this sharper endpoint contribution into a
 shared L2 defect assembly, then discharge the scheduled scalar bounds.
 The old coarse refined radius must not be cited as closing this gap.
+
+## Localized endpoint contribution assembled into the actual L2 defect
+
+The refined safe-budget owner now has a shared
+`norm_initializationPostFirstKick_affineHardCutoffParametrixDefectL2_le_of_boundaryBudget`
+assembly. It combines the already-proved interior estimate with any proved
+nonnegative endpoint contribution. The existing coarse-radius theorem keeps
+its complete public signature and docstring and delegates to this helper.
+Its former interior proof was moved into the helper, not copied.
+
+`initializationPostFirstKickLocalizedAffineHardCutoffDefectRadius` replaces
+the coarse endpoint factor by the localized Schur factor, and
+`norm_initializationPostFirstKick_affineHardCutoffParametrixDefectL2_le_localizedRadius`
+bounds the literal initialized L2 defect by that radius. This completes the
+endpoint-to-L2 splice and makes the sharper endpoint estimate usable by
+the target parametrix, without adding a source module.
+
+The edited owner passed direct Lean 4.34.0-rc2 verification, one worker
+pinned to CPU 0. The shared assembly, preserved coarse theorem, and new
+localized theorem all use only the three standard axioms. Next: scalar
+calibration of the localized radius and its integration with the safe
+budget. The theorem still has explicit window/calibration premises and
+is not the scheduled paper target-parametrix lemma yet.
