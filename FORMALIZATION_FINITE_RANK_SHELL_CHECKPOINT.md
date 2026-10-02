@@ -241,3 +241,38 @@ amplitude with the high-sector finite-rank radius: the project already has a
 nested-cutoff small/lower-complement split, which must be reused with its own
 conditional Gaussian charge. The candidate renewal tail and that split still
 need integration at the selected schedule before closing the entry package.
+
+## Reused complementary-error charge in the readable entry estimate
+
+The existing zero-cutoff three-way route has now been locally verified through
+`eventually_measureReal_zeroCutoffStrictComplementFieldError_le_threeLogTail`.
+Its degree, `q/4` confidence allocation, and renewal cutoff agree with the
+current finite-rank route. It bounds the actual complementary reference error
+at `22*n^(-1/400)` with failure at most `3*logTail n D`, for every fixed kick
+exponent. The three sectors are the finite-rank small field, the conditional
+Gaussian compression-null field, and the correlated actual-map error, whose
+source factor is suppressed by the direct Taylor compression remainder.
+The cubic full-source radius in the last sector is only a deliberately coarse
+bound multiplied by that `n^(-20)` remainder; it is not substituted for the
+small Hilbert shell used for covariance accuracy or the local trace estimate.
+
+`eventually_readableLowFilter_tail_le_of_highField_charge` now inserts this
+existing probability theorem into the readable low-filter bound. The result
+keeps accuracy `q` independent of the confidence allocation and needs no
+separately supplied complementary-error probability. Its remaining inputs are
+the actual high-field charge, reference condition, upper-shell membership and
+row bound, covariance margin, and scalar accuracy budget. Those inputs must
+still be assembled at the selected schedule; the whole entry package and
+the end-to-end main theorem are not claimed complete.
+
+The existing route's absent cached prerequisites were checked sequentially;
+no existing cached prerequisite was rebuilt just for this check. The edited
+adaptive low-filter owner passes its direct check, and its new assembly
+theorem reports only the three standard axioms. All prerequisite sources were
+already in Git; no new source file or duplicate complementary proof was added.
+
+The existing unconditional literal-discrepancy theorem
+`eventually_measureReal_zeroCutoffFrozenHighCandidateFieldError_le_threeLogTail`
+also passes its direct check and standard-axiom audit. This confirms that the
+complementary error charge is about the concrete actual/frozen-candidate
+fields, not merely an uninstantiated strict-reference interface.

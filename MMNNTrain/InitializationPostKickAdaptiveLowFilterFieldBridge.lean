@@ -10,6 +10,7 @@ import MMNNTrain.InitializationPostKickStrictProjectionAnalyticKernelEvent
 import MMNNTrain.InitializationActualCompressionSpectralCutoff
 import MMNNTrain.InitializationStrictComplementHilbertSchmidtReduction
 import MMNNTrain.InitializationPostKickFrozenHighCandidateFieldTail
+import MMNNTrain.InitializationZeroCutoffStrictComplementCanonicalTail
 import MMNNTrain.ExponentLedger
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
@@ -1282,6 +1283,77 @@ theorem measureReal_initializationPostFirstKickSmoothLowFilter_initialField_badE
     hhighFailureNonneg hhighFailure herrorFailure
   simpa only [μ, highFailure, highBudget, errorFailure, mapBudget] using hfilter
 
+/-- The canonical three-way complementary-error charge is inserted into
+the readable local-trace estimate. Only the high-field charge, geometric
+upper-shell membership, and deterministic accuracy budget remain inputs. -/
+theorem eventually_readableLowFilter_tail_le_of_highField_charge
+    (target : RealTrigPolynomial) (lambda : ℝ) {R D : ℝ}
+    (hR : 2 ≤ R) (hD : 0 ≤ D) :
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let confidence := logarithmicTailTolerance n (D + 5)
+      let M := generalDeltaStrictTailDegree n r (confidence / 4) 1 (1 / (n : ℝ) ^ 20)
+      let tau := renewalScalePositiveStrictCutoff n r M
+      let expansion := (Real.log (n : ℝ)) ^ lambda
+      ∀ (q qThird Lambda ell rowThreshold eps : ℝ)
+        (hq : 0 < q) (hqThird : 0 < qThird) (hqThird_cube : qThird ^ 3 = q)
+        (hLambda : 0 < Lambda) (hell : 1 ≤ ell) (hbalance : qThird ≤ Lambda * ell)
+        (dimensionBound covarianceError : ℝ)
+        (shell : Set (InitializationCoordinate n r → ℝ))
+        (condition : InitializationPostFirstKickStrictReferenceCondition
+          target (etaKick n r expansion) M tau (q / Lambda) (div_pos hq hLambda)
+          shell dimensionBound covarianceError),
+        condition.referenceFeatureMap =
+          initializationPostFirstKickStrictReferenceCandidateFeatureMap target
+            (etaKick n r expansion) →
+        n ≠ 0 → 25 ≤ r → 4 * rowThreshold ≤ (n : ℝ) / (2 * (r : ℝ)) →
+        (∀ z ∈ shell, initializationActualStrictEnvironmentHigh
+          (n := n) (r := r) M tau z ∈
+            initializationPostKickStrictProjectionUpperReferenceShell target expansion
+              rowThreshold (3 * Real.sqrt (r : ℝ) * Lambda * ell)) →
+        covarianceError ≤ (q / Lambda) / 2 → 0 < eps →
+        ∀ (chi : ℝ → ℝ), TeXSmoothSpectralCutoff chi →
+        ∀ (highCap highFailure : ℝ),
+        24 * highCap ^ 2 + 6 * (q / Lambda) * (5 * Lambda * ell / qThird) +
+          24 * (22 * (n : ℝ) ^ (-(1 : ℝ) / 400)) ^ 2 ≤ eps / 96 ^ 2 →
+        0 ≤ highFailure →
+        (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+          ({z | highCap < ‖initializationPostFirstKickOutputStrictHighField
+            target (M := M) (etaKick n r expansion) tau z‖} ∩ shell) ≤
+              ENNReal.ofReal highFailure →
+        (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).real
+          (shell ∩ {z | Real.sqrt eps / 96 <
+            ‖normalizedTangentSmoothSpectralLowFilter (decodeInitialization z).1
+              (simultaneousStep (decodeInitialization z).2
+                (populationGradient (decodeInitialization z).1
+                  (decodeInitialization z).2 target.eval) (etaKick n r expansion))
+              chi (q / Lambda)
+              (initializationPostFirstKickOutputInitialAmplitudeField target
+                (etaKick n r expansion) z)‖}) ≤
+          highFailure + 3 * logarithmicTailTolerance n D +
+            Real.exp (-(13 / 112 : ℝ) * (5 * Lambda * ell / qThird)) := by
+  filter_upwards [eventually_measureReal_zeroCutoffStrictComplementFieldError_le_threeLogTail
+    target hR hD lambda] with n herror
+  dsimp only at herror ⊢
+  intro q qThird Lambda ell rowThreshold eps hq hqThird hqThird_cube
+    hLambda hell hbalance dimensionBound covarianceError shell condition
+    hreference hn hr hrow hshell hsmall heps chi hcut highCap highFailure
+    hscalar hfailureNonneg hfailure
+  have herrorGlobal := herror (q / Lambda) (div_pos hq hLambda) shell
+    dimensionBound covarianceError condition hreference
+  have herrorJoint :
+      (initializationProbabilitySpace n (logarithmicHiddenRank R n) :
+        Measure (InitializationCoordinate n (logarithmicHiddenRank R n) → ℝ)).real
+        (shell ∩ {z | 22 * (n : ℝ) ^ (-(1 : ℝ) / 400) <
+          ‖initializationPostFirstKickStrictComplementFieldError condition z‖}) ≤
+        3 * logarithmicTailTolerance n D :=
+    (measureReal_mono Set.inter_subset_right).trans herrorGlobal
+  exact measureReal_initializationPostFirstKickSmoothLowFilter_initialField_badEvent_inter_shell_le_of_readable_upperShell
+    target ((Real.log (n : ℝ)) ^ lambda) q qThird Lambda ell rowThreshold eps
+    hq hqThird hqThird_cube hLambda hell hbalance condition hreference hn hr hrow hshell
+    hsmall heps chi hcut highCap (22 * (n : ℝ) ^ (-(1 : ℝ) / 400)) highFailure
+    (3 * logarithmicTailTolerance n D) hscalar hfailureNonneg hfailure herrorJoint
+
 /-- On the canonical renewal schedule, the finite-rank discrepancy charge
 transfers any frozen-candidate estimate to the literal strict-high field.
 No global source-amplitude bound or strict-reference condition is needed. -/
@@ -1349,3 +1421,4 @@ open MMNNTrain
 #print axioms
   measureReal_initializationPostFirstKickSmoothLowFilter_initialField_badEvent_inter_shell_le
 #print axioms eventually_strictHighField_tail_le_candidate_add_logTail
+#print axioms eventually_readableLowFilter_tail_le_of_highField_charge
