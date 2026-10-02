@@ -1,6 +1,7 @@
 import MMNNTrain.InitializationPostKickMixedAnalyticCurveNetSchedule
 import MMNNTrain.InitializationPostKickAnalyticCurveNetGoodEvent
 import MMNNTrain.InitializationPostKickAnalyticCurveNetParametrixRidge
+import MMNNTrain.InitializationPostKickRefinedPhysicalShellSafeBudget
 
 /-!
 # The mixed renewal net controls its single-curve diagonal
@@ -327,8 +328,51 @@ theorem eventually_postKickAnalyticCurveNet_diagonalFailure_and_operatorError
     simpa only [radius, step, Nat.add_zero, Nat.reduceAdd] using hnet
   · exact herror
 
+/-- The reused diagonal net meets the literal normalized-shell safe operator
+tolerance at a logarithmic kick scale. All scalar calibration, including
+the kick-versus-width condition, is discharged eventually. -/
+theorem eventually_normalizedShell_analyticCurveNetOperatorError_le_safeTolerance
+    (target : RealTrigPolynomial) (Dnet : ℕ) {R Dtail K lambda : ℝ}
+    (hR : 0 < R) (hDtail : 0 ≤ Dtail) (hK : 0 ≤ K) (hlambda : 0 ≤ lambda) :
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let ell := Real.log (n : ℝ)
+      let scale := ell ^ lambda
+      let upper := 3 * Real.sqrt (r : ℝ) * scale * ell ^ (2 * K)
+      let δ := logarithmicTailTolerance n Dtail
+      let B := fullEntryGaussianTrainableThreshold n r δ
+      let W := fullEntryGaussianOuterThreshold n r δ
+      let d := analyticCurveNetTaylorDegree (41 + Dnet) n
+      let L := analyticCurveNetPolynomialGridParameter 40 n
+      let step := postKickMixedAnalyticCurveCanonicalStep target n r L B B W B scale
+      initializationPostKickAnalyticCurveNetOperatorError
+        n r d L (n ^ 25 - 1) B B W B step
+          (postKickMixedRenewalHoeffdingAccuracy n) target scale ≤
+        target.initializationPostKickSafeAnalyticNetOperatorTolerance r upper := by
+  have hexpansion : ∀ᶠ n : ℕ in atTop,
+      |(Real.log (n : ℝ)) ^ lambda| ≤ (n : ℝ) := by
+    have hsmall :=
+      (isLittleO_log_rpow_rpow_atTop lambda (by norm_num : (0 : ℝ) < 1)).comp_tendsto
+        tendsto_natCast_atTop_atTop
+    filter_upwards [hsmall.eventuallyLE] with n hn
+    simpa only [Function.comp_def, Real.rpow_one, Real.norm_eq_abs,
+      abs_of_nonneg (show 0 ≤ (n : ℝ) from Nat.cast_nonneg n)] using hn
+  have herror := eventually_initializationPostKickAnalyticCurveNetOperatorError_le_twiceRenewalAccuracy
+    target Dnet (R := R) hDtail (fun n ↦ (Real.log (n : ℝ)) ^ lambda) hexpansion
+  have htolerance := target.eventually_normalizedShell_operatorTolerance_dominates_widthAccuracy
+    hK hlambda (by norm_num : (0 : ℝ) < 2 / 5)
+  have hrank := (tendsto_logarithmicHiddenRank_atTop hR).eventually
+    (eventually_ge_atTop (1 : ℕ))
+  filter_upwards [herror, htolerance, hrank] with n he ht hr
+  have hrne : logarithmicHiddenRank R n ≠ 0 := by omega
+  dsimp only at he ⊢
+  exact he.trans (by
+    simpa only [postKickMixedRenewalHoeffdingAccuracy, neg_div] using
+      ht (logarithmicHiddenRank R n) hrne)
+
 end
 
+#print axioms eventually_normalizedShell_analyticCurveNetOperatorError_le_safeTolerance
 #print axioms eventually_initializationPostKickAnalyticCurveNetOperatorError_le_twiceRenewalAccuracy
 #print axioms eventually_initializationPostKickAnalyticCurveNetOperatorError_le_one_div_128
 

@@ -2180,6 +2180,77 @@ theorem initializationPostFirstKick_safeParametrixBudget_of_radialLocalizedShell
 
 #print axioms initializationPostFirstKick_safeParametrixBudget_of_radialLocalizedShell
 
+/-- The normalized shell's parametrix norm radius is rank independent after
+cancelling its common square-root factor. -/
+theorem initializationPostFirstKickTargetHardCutoffParametrixNormRadius_normalizedShell
+    {r : ℕ} (hr : r ≠ 0) (target : RealTrigPolynomial) (scale S : ℝ) :
+    initializationPostFirstKickTargetHardCutoffParametrixNormRadius r target
+      (3 * Real.sqrt (r : ℝ) * scale * S) =
+      (12 / Real.sqrt (6 * Real.pi) *
+        (1 + Real.sqrt target.centeredTargetL2Energy⁻¹ *
+          (|target.cosine 0| + target.coefficientSum))) * scale * S := by
+  have hrpos : 0 < (r : ℝ) := by exact_mod_cast (Nat.pos_of_ne_zero hr)
+  have hsqrt : Real.sqrt (r : ℝ) ≠ 0 := ne_of_gt (Real.sqrt_pos.mpr hrpos)
+  unfold initializationPostFirstKickTargetHardCutoffParametrixNormRadius
+  rw [Real.sqrt_mul (by positivity : 0 ≤ 6 * Real.pi)]
+  field_simp
+  ring
+
+/-- Any inverse-width accuracy eventually fits the literal safe operator
+tolerance on a normalized shell, uniformly over every nonzero hidden rank.
+The norm-radius factor is only a fixed target constant times a log power. -/
+theorem eventually_normalizedShell_operatorTolerance_dominates_widthAccuracy
+    (target : RealTrigPolynomial) {K lambda a : ℝ}
+    (hK : 0 ≤ K) (hlambda : 0 ≤ lambda) (ha : 0 < a) :
+    ∀ᶠ n : ℕ in Filter.atTop, ∀ r : ℕ, r ≠ 0 →
+      2 * (n : ℝ) ^ (-a) ≤
+        target.initializationPostKickSafeAnalyticNetOperatorTolerance r
+          (3 * Real.sqrt (r : ℝ) * (Real.log (n : ℝ)) ^ lambda *
+            (Real.log (n : ℝ)) ^ (2 * K)) := by
+  let C : ℝ := 12 / Real.sqrt (6 * Real.pi) *
+    (1 + Real.sqrt target.centeredTargetL2Energy⁻¹ *
+      (|target.cosine 0| + target.coefficientSum))
+  have hC : 0 ≤ C := by
+    have hcoeff := target.coefficientSum_nonneg
+    dsimp only [C]
+    positivity
+  have hsmall : (fun n : ℕ ↦ 8 * (1 + C) *
+      (Real.log (n : ℝ)) ^ (lambda + 2 * K)) =o[Filter.atTop]
+        (fun n : ℕ ↦ (n : ℝ) ^ a) := by
+    simpa only [Function.comp_def] using
+      ((isLittleO_log_rpow_rpow_atTop (lambda + 2 * K) ha).comp_tendsto
+        tendsto_natCast_atTop_atTop).const_mul_left (8 * (1 + C))
+  have hlog := (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop).eventually
+    (Filter.eventually_ge_atTop (1 : ℝ))
+  filter_upwards [hsmall.eventuallyLE, hlog, Filter.eventually_ge_atTop 1]
+    with n hsmall hell hn
+  change 1 ≤ Real.log (n : ℝ) at hell
+  have hellpos : 0 < Real.log (n : ℝ) := by linarith
+  have hnpos : 0 < (n : ℝ) := by exact_mod_cast (show 0 < n by omega)
+  have hpower : 1 ≤ (Real.log (n : ℝ)) ^ (lambda + 2 * K) :=
+    Real.one_le_rpow hell (by linarith)
+  have hbound : 8 * (1 + C) * (Real.log (n : ℝ)) ^ (lambda + 2 * K) ≤
+      (n : ℝ) ^ a := by
+    simpa only [Real.norm_eq_abs, abs_of_nonneg (by positivity :
+      0 ≤ 8 * (1 + C) * (Real.log (n : ℝ)) ^ (lambda + 2 * K)),
+      abs_of_nonneg (Real.rpow_nonneg hnpos.le a)] using hsmall
+  intro r hr
+  unfold initializationPostKickSafeAnalyticNetOperatorTolerance
+  rw [initializationPostFirstKickTargetHardCutoffParametrixNormRadius_normalizedShell hr,
+    mul_assoc C, ← Real.rpow_add hellpos, Real.rpow_neg hnpos.le]
+  change 2 * ((n : ℝ) ^ a)⁻¹ ≤
+    1 / (4 * (1 + C * (Real.log (n : ℝ)) ^ (lambda + 2 * K)))
+  have hden : 0 < 4 * (1 + C * (Real.log (n : ℝ)) ^ (lambda + 2 * K)) := by
+    positivity
+  apply (le_div_iff₀ hden).mpr
+  calc
+    _ = (2 * (4 * (1 + C * (Real.log (n : ℝ)) ^ (lambda + 2 * K)))) /
+        (n : ℝ) ^ a := by ring
+    _ ≤ 1 := (div_le_iff₀ (Real.rpow_pos_of_pos hnpos a)).mpr (by nlinarith)
+
+#print axioms initializationPostFirstKickTargetHardCutoffParametrixNormRadius_normalizedShell
+#print axioms eventually_normalizedShell_operatorTolerance_dominates_widthAccuracy
+
 end RealTrigPolynomial
 
 end

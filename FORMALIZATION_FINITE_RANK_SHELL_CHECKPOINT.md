@@ -1682,3 +1682,40 @@ available diagonal failure charge with the actual basis-defect event.
 The edited owner passed direct Lean 4.34.0-rc2 verification with one MMNN
 worker pinned to CPU 0. Both the sharper theorem and preserved wrapper use
 only the standard axioms. The last published CI run remains in progress.
+
+## Literal safe operator tolerance versus inverse-width accuracy
+
+The existing refined-shell calibration owner now exposes the exact identity
+`initializationPostFirstKickTargetHardCutoffParametrixNormRadius_normalizedShell`:
+at `upper=3*sqrt(r)*scale*S`, the norm radius equals a fixed target constant
+times `scale*S`, independently of nonzero rank. The square-root rank factors
+cancel exactly, without an additional rank-dependent estimate.
+
+`eventually_normalizedShell_operatorTolerance_dominates_widthAccuracy`
+then compares `2*n^(-a)` to the literal safe operator tolerance, for every
+fixed `a>0`, nonnegative `K,lambda`, and every nonzero rank. It uses the
+existing mathlib logarithm-versus-power little-o theorem. This supplies the
+scalar comparison needed for the reused mixed-net accuracy `a=2/5`; no
+operator concentration or event membership is assumed by this comparison.
+Next: connect that schedule to the actual normalized shell and its two
+basis defects, retaining the proved probability charges.
+The scalar calibration owner passed direct Lean 4.34.0-rc2 verification with
+one MMNN worker on CPU 0; both new results have only the standard axioms.
+
+## The existing analytic net meets the normalized safe tolerance
+
+`eventually_normalizedShell_analyticCurveNetOperatorError_le_safeTolerance`
+specializes the preceding scalar comparison to the reused mixed-net schedule.
+It supplies the literal operator-error bound at kick scale `ell^lambda`,
+endpoint mesh `n^25-1`, and the existing manuscript Taylor/coefficient grid.
+The kick-versus-width premise is also discharged using mathlib's log-power
+little-o estimate, rather than left as a caller hypothesis. This theorem
+requires positive rank exponent and nonnegative confidence/shell exponents.
+
+This closes the scalar operator share for the normalized safe budget.
+The next assembly must still intersect the analytic-net and actual shell
+events and apply the safe parametrix result. Capture and tube closure remain
+separate final-theorem obligations.
+The edited diagonal-schedule owner also passed direct Lean 4.34.0-rc2
+verification with one MMNN worker pinned to CPU 0. Its new safe-tolerance
+theorem uses only the standard axioms; no additional module was created.
