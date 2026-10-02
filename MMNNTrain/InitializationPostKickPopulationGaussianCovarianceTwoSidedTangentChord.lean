@@ -17,6 +17,133 @@ open Set
 
 noncomputable section
 
+/-- A Lipschitz tangent gives a two-sided quadratic Taylor remainder. This
+uses the mean-value theorem on the interval between the endpoints. -/
+theorem norm_chord_sub_tangent_le_of_derivative_lipschitz
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] (f f' : ℝ → E)
+    (hf : ∀ t, HasDerivAt f (f' t) t) {L x y : ℝ} (hL : 0 ≤ L)
+    (hx : x ∈ Icc (-1 : ℝ) 1) (hy : y ∈ Icc (-1 : ℝ) 1)
+    (hlip : ∀ s ∈ Icc (-1 : ℝ) 1, ∀ t ∈ Icc (-1 : ℝ) 1,
+      ‖f' t - f' s‖ ≤ L * |t - s|) :
+    ‖f y - f x - (y - x) • f' x‖ ≤ L * (y - x) ^ 2 := by
+  let g := fun t ↦ f t - f x - (t - x) • f' x
+  have hg (t : ℝ) : HasDerivAt g (f' t - f' x) t := by
+    simpa only [g, one_smul, Pi.sub_def, id_eq] using
+      ((hf t).sub_const (f x)).sub (((hasDerivAt_id t).sub_const x).smul_const (f' x))
+  have hbound (t : ℝ) (ht : t ∈ uIcc x y) :
+      ‖f' t - f' x‖ ≤ L * |y - x| :=
+    (hlip x hx t (uIcc_subset_Icc hx hy ht)).trans
+      (mul_le_mul_of_nonneg_left (abs_sub_left_of_mem_uIcc ht) hL)
+  have hmean := Convex.norm_image_sub_le_of_norm_hasDerivWithin_le
+    (fun t _ ↦ (hg t).hasDerivWithinAt) hbound (convex_uIcc x y)
+      left_mem_uIcc right_mem_uIcc
+  simpa only [g, sub_self, zero_smul, sub_zero, Real.norm_eq_abs,
+    mul_assoc, ← pow_two, sq_abs] using hmean
+
+/-- The diagonal compactified chord is the derivative of the literal
+Euclidean hidden curve; no coordinate envelope is needed for this identity. -/
+theorem hasDerivAt_postFirstKickHiddenCurveEuclidean
+    {n r : ℕ} (target : RealTrigPolynomial) (expansion : ℝ)
+    (z : InitializationCoordinate n r → ℝ) (x : ℝ) :
+    HasDerivAt (fun t ↦ WithLp.toLp 2 (hiddenCurve (decodeInitialization z).1
+      (simultaneousStep (decodeInitialization z).2
+        (populationGradient (decodeInitialization z).1
+          (decodeInitialization z).2 target.eval) (etaKick n r expansion)) t))
+      (initializationPostFirstKickTangentVector target expansion z x) x := by
+  let fixed := (decodeInitialization z).1
+  let post := simultaneousStep (decodeInitialization z).2
+    (populationGradient fixed (decodeInitialization z).2 target.eval)
+    (etaKick n r expansion)
+  have hpi : HasDerivAt (fun t i ↦ hiddenCoordinate fixed post i t)
+      (fun i ↦ deriv (hiddenCoordinate fixed post i) x) x :=
+    hasDerivAt_pi.mpr (fun i ↦ (hasDerivAt_hiddenCoordinate fixed post i x).differentiableAt.hasDerivAt)
+  let e := (PiLp.continuousLinearEquiv 2 ℝ (fun _ : Fin r ↦ ℝ)).symm
+  have h := e.toContinuousLinearMap.hasFDerivAt.comp_hasDerivAt x hpi
+  change HasDerivAt (fun t ↦ WithLp.toLp 2 (hiddenCurve fixed post t))
+    (WithLp.toLp 2 (fun i ↦ deriv (hiddenCoordinate fixed post i) x)) x at h
+  have heq : WithLp.toLp 2 (fun i ↦ deriv (hiddenCoordinate fixed post i) x) =
+      initializationPostFirstKickTangentVector target expansion z x := by
+    ext i
+    simp only [initializationPostFirstKickTangentVector,
+      hiddenCurveCompactifiedDividedDifferenceEuclideanVector_apply,
+      hiddenCurveCompactifiedDividedDifference, hiddenCoordinateCompactifiedDividedDifference,
+      ite_eq_left, fixed, post]
+  rw [heq] at h
+  exact h
+
+/-- The actual hidden Taylor remainder can use the sharp tube tangent
+Lipschitz bound directly, avoiding a width-dependent coordinate majorant. -/
+theorem norm_initializationPostFirstKickHiddenChordTangentRemainder_le_of_tangentLipschitz
+    {n r : ℕ} (target : RealTrigPolynomial) (expansion : ℝ)
+    (z : InitializationCoordinate n r → ℝ) {L x y : ℝ} (hL : 0 ≤ L)
+    (hx : x ∈ Icc (-1 : ℝ) 1) (hy : y ∈ Icc (-1 : ℝ) 1)
+    (hlip : ∀ s ∈ Icc (-1 : ℝ) 1, ∀ t ∈ Icc (-1 : ℝ) 1,
+      ‖initializationPostFirstKickTangentVector target expansion z t -
+          initializationPostFirstKickTangentVector target expansion z s‖ ≤ L * |t - s|) :
+    ‖initializationPostFirstKickHiddenChordTangentRemainder target expansion z x y‖ ≤
+      L * (y - x) ^ 2 := by
+  have h := norm_chord_sub_tangent_le_of_derivative_lipschitz
+    _ _ (hasDerivAt_postFirstKickHiddenCurveEuclidean target expansion z) hL hx hy hlip
+  have heq : (WithLp.toLp 2 (hiddenCurve (decodeInitialization z).1
+      (simultaneousStep (decodeInitialization z).2
+        (populationGradient (decodeInitialization z).1
+          (decodeInitialization z).2 target.eval) (etaKick n r expansion)) y) -
+      WithLp.toLp 2 (hiddenCurve (decodeInitialization z).1
+      (simultaneousStep (decodeInitialization z).2
+        (populationGradient (decodeInitialization z).1
+          (decodeInitialization z).2 target.eval) (etaKick n r expansion)) x)) =
+      initializationPostFirstKickHiddenChordVector target expansion z x y := by
+    ext i
+    rfl
+  rw [heq, initializationPostFirstKickHiddenChordVector_eq_tangent_add_remainder,
+    add_sub_cancel_left] at h
+  exact h
+
+#print axioms norm_initializationPostFirstKickHiddenChordTangentRemainder_le_of_tangentLipschitz
+
+/-- The Euclidean hidden chord has exactly the population kernel's squared distance. -/
+theorem norm_sq_postFirstKickHiddenChordVector
+    {n r : ℕ} (target : RealTrigPolynomial) (expansion : ℝ)
+    (z : InitializationCoordinate n r → ℝ) (x y : ℝ) :
+    ‖initializationPostFirstKickHiddenChordVector target expansion z x y‖ ^ 2 =
+      postKickHiddenCurveChordSq r (hiddenCurve (decodeInitialization z).1
+        (simultaneousStep (decodeInitialization z).2
+          (populationGradient (decodeInitialization z).1
+            (decodeInitialization z).2 target.eval) (etaKick n r expansion))) x y := by
+  rw [EuclideanSpace.norm_sq_eq]
+  unfold postKickHiddenCurveChordSq
+  apply Finset.sum_congr rfl
+  intro i _
+  dsimp only [initializationPostFirstKickHiddenChordVector, hiddenCurve]
+  rw [Real.norm_eq_abs, sq_abs]
+  ring
+
+/-- A sharp tangent Lipschitz bound gives the literal chord-square error
+needed by the Gaussian parametrix, with no full-entry coordinate factor. -/
+theorem abs_postFirstKickHiddenCurveChordSq_sub_tangent_sq_le_of_tangentLipschitz
+    {n r : ℕ} (target : RealTrigPolynomial) (expansion : ℝ)
+    (z : InitializationCoordinate n r → ℝ) {L x y : ℝ} (hL : 0 ≤ L)
+    (hx : x ∈ Icc (-1 : ℝ) 1) (hy : y ∈ Icc (-1 : ℝ) 1)
+    (hlip : ∀ s ∈ Icc (-1 : ℝ) 1, ∀ t ∈ Icc (-1 : ℝ) 1,
+      ‖initializationPostFirstKickTangentVector target expansion z t -
+          initializationPostFirstKickTangentVector target expansion z s‖ ≤ L * |t - s|) :
+    |postKickHiddenCurveChordSq r (hiddenCurve (decodeInitialization z).1
+        (simultaneousStep (decodeInitialization z).2
+          (populationGradient (decodeInitialization z).1
+            (decodeInitialization z).2 target.eval) (etaKick n r expansion))) x y -
+      (y - x) ^ 2 * ‖initializationPostFirstKickTangentVector target expansion z x‖ ^ 2| ≤
+      (L * (y - x) ^ 2) *
+        (2 * |y - x| * ‖initializationPostFirstKickTangentVector target expansion z x‖ +
+          L * (y - x) ^ 2) := by
+  have h := abs_norm_sq_sub_scaled_tangent_sq_le _ _ _ (y - x) L
+    (initializationPostFirstKickHiddenChordVector_eq_tangent_add_remainder
+      target expansion z x y)
+    (norm_initializationPostFirstKickHiddenChordTangentRemainder_le_of_tangentLipschitz
+      target expansion z hL hx hy hlip) hL
+  rwa [norm_sq_postFirstKickHiddenChordVector] at h
+
+#print axioms abs_postFirstKickHiddenCurveChordSq_sub_tangent_sq_le_of_tangentLipschitz
+
 /-- The scalar Taylor remainder is quadratic on both sides of its fixed base
 point.  The factor two pays for transporting the tangent back from the other
 endpoint in the reverse ordering. -/
@@ -239,20 +366,8 @@ theorem abs_postFirstKickHiddenCurveChordSq_sub_tangent_sq_le_twoSided
           n r B A W H target expansion hB hA hW hH))
   have hsquare := abs_norm_sq_sub_scaled_tangent_sq_le
     chord tangent remainder (y - x) M hdecomp hrem hM
-  have hchord : ‖chord‖ ^ 2 = postKickHiddenCurveChordSq r
-      (hiddenCurve (decodeInitialization z).1
-        (simultaneousStep (decodeInitialization z).2
-          (populationGradient (decodeInitialization z).1
-            (decodeInitialization z).2 target.eval)
-          (etaKick n r expansion))) x y := by
-    rw [EuclideanSpace.norm_sq_eq]
-    unfold postKickHiddenCurveChordSq
-    apply Finset.sum_congr rfl
-    intro i _
-    dsimp only [chord, initializationPostFirstKickHiddenChordVector, hiddenCurve]
-    rw [Real.norm_eq_abs, sq_abs]
-    ring
-  rw [hchord] at hsquare
+  rw [show ‖chord‖ ^ 2 = _ from
+    norm_sq_postFirstKickHiddenChordVector target expansion z x y] at hsquare
   simpa only [chord, tangent, remainder, M] using hsquare
 
 /-- The two-sided chord-square estimate after the local substitution

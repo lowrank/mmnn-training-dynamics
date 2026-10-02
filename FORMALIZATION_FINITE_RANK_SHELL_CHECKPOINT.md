@@ -1037,3 +1037,35 @@ tail complement. No source module was added. This closes the scheduled
 sharp-energy/loss-cap input, not the target-ridge/PL or later-trajectory
 requirements of the final theorem. The twenty-commit publication cadence
 continues; these results are local checkpoints.
+
+## Sharp tangent route for the target parametrix
+
+The existing two-sided chord owner now derives the literal Euclidean
+Taylor remainder from a tangent Lipschitz bound, by Mathlib's convex
+mean-value theorem on the unordered source interval. It also proves the
+Euclidean hidden-curve derivative identity and the corresponding literal
+chord-square error. This avoids inserting the old coordinate majorant
+`n*postFirstKickHiddenWeightCoordinateUpper` when a sharp tube derivative
+bound is available.
+
+The existing weighted local-kernel owner now accepts an arbitrary calibrated
+chord-square error and specializes it to that sharp tangent route in
+`abs_two_mul_postKickPopulationKernel_sub_tangent_le_weighted_of_tangentLipschitz`.
+Its previous public theorem retains its statement and docstring and delegates
+to the shared Gaussian comparison proof. No second copy of the concentration
+or weighted exponential proof was introduced, and no module was added.
+
+Both edited owners passed sequential direct Lean 4.34.0-rc2 checks with one
+worker pinned to CPU 0. The new actual remainder, chord-square, and weighted
+kernel declarations, as well as the preserved legacy weighted theorem,
+report only the three standard axioms.
+
+This is a deterministic analytic bridge, not the scheduled target-ridge
+theorem: its sharp tangent Lipschitz and finite-scale calibration inputs
+remain explicit. The next splice is the local Gaussian-moment/defect bound
+with this same sharp constant, followed by the actual tube derivative
+probability event and asymptotic calibration. Parameter integration must
+also respect the manuscript's `lambda>10*Ksh` target-parametrix requirement;
+the recently proved field/loss schedule `lambda=2*Ksh+2` alone does not
+discharge that requirement. Generalizing the existing schedule proofs while
+preserving their APIs is preferable to a separate duplicated route.
