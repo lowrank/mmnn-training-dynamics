@@ -1276,3 +1276,28 @@ integration declaration have only the three standard axioms. No module
 was added and existing public statements were retained. Next: supply the
 literal profile-variation estimate to this shared assembly and derive the
 sharp interior radius; its scheduled asymptotic calibration remains open.
+
+## Literal sharp local affine-profile integral
+
+`abs_affineParametrixProfile_add_div_sub_le_of_refinedShell` extracts the
+existing profile-variation calculation into a reusable helper. The legacy
+local integral now calls it rather than retaining a second copy.
+`abs_integral_postKickPopulation_local_affineProfile_error_le_radialScalar`
+combines that literal profile estimate with the actual radial kernel bound
+and the shared scalar integration assembly. Its scalar bound has the sharp
+window-independent coefficient and the `48*r*scale^2` Gaussian weight.
+No new profile-variation or integration argument was proved from scratch.
+
+`postKickPopulationGaussianLocalMomentErrorBound_mono_coefficients`, in the
+existing uniform scalar-bound owner, proves that lower Gaussian coefficients
+majorize the shared moment expression. It will replace point-dependent
+tangent coefficients by the uniform lower-chord coefficients in the sharp
+radius without repeating the moment integrals.
+
+Both edited owners passed sequential direct Lean 4.34.0-rc2 checks, one
+worker pinned to CPU 0. The shared profile estimate, literal sharp local
+integral, and moment monotonicity lemma all have only the three standard
+axioms. Existing public signatures and docstrings were retained; no module
+was added. Remaining: hard-cutoff transfer and uniformization of the sharp
+local bound, then its assembly with the already-proved tails and localized
+endpoint contribution, followed by the scheduled interior calibration.

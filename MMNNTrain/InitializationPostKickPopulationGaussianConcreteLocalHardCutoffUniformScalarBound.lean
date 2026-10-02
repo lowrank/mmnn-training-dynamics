@@ -265,6 +265,21 @@ theorem abs_integral_kernel_profile_error_le_scalar_of_weighted_bounds
 
 #print axioms abs_integral_kernel_profile_error_le_scalar_of_weighted_bounds
 
+/-- Lower Gaussian coefficients uniformly majorize the shared local moment
+bound. This applies to both the legacy and sharp radial kernel weights. -/
+theorem postKickPopulationGaussianLocalMomentErrorBound_mono_coefficients
+    {C1 C2 scale p0 a0 a1 q0 q1 : ℝ}
+    (hC1 : 0 ≤ C1) (hC2 : 0 ≤ C2) (hscale : 0 < scale)
+    (ha0 : 0 < a0) (ha1 : 0 < a1) (h0 : a0 ≤ q0) (h1 : a1 ≤ q1) :
+    postKickPopulationGaussianLocalMomentErrorBound C1 C2 scale p0 q0 q1 ≤
+      postKickPopulationGaussianLocalMomentErrorBound C1 C2 scale p0 a0 a1 := by
+  have hq0 : 0 < q0 := ha0.trans_le h0
+  have hq1 : 0 < q1 := ha1.trans_le h1
+  unfold postKickPopulationGaussianLocalMomentErrorBound
+  gcongr
+
+#print axioms postKickPopulationGaussianLocalMomentErrorBound_mono_coefficients
+
 end
 
 end MMNNTrain

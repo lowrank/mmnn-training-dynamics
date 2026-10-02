@@ -312,6 +312,96 @@ theorem abs_two_mul_postKickPopulationKernel_sub_tangent_le_radial_of_refinedShe
 
 #print axioms abs_two_mul_postKickPopulationKernel_sub_tangent_le_radial_of_refinedShell
 
+/-- Affine profile variation from the actual refined tangent shell. This
+estimate is shared by the legacy and sharp radial local integrations. -/
+theorem abs_affineParametrixProfile_add_div_sub_le_of_refinedShell
+    {n r : ℕ} (hr : r ≠ 0) (target : RealTrigPolynomial) (expansion : ℝ)
+    {z : InitializationCoordinate n r → ℝ}
+    {lower upper tangentLipschitz remainder scale u x a b : ℝ}
+    (hlower : 0 < lower) (hupper : 0 ≤ upper) (hL : 0 ≤ tangentLipschitz)
+    (hscale : 0 < scale)
+    (hzShell : initializationPostFirstKickRefinedPhysicalParametrixShell
+      target expansion z lower upper tangentLipschitz remainder)
+    (hx : x ∈ Icc (-1 : ℝ) 1) (hy : x + u / scale ∈ Icc (-1 : ℝ) 1) :
+    |postKickPopulationGaussianParametrixProfile scale
+          (initializationPostFirstKickTangentVector target expansion z)
+          (fun y ↦ a + b * target.eval y) (x + u / scale) -
+        postKickPopulationGaussianParametrixProfile scale
+          (initializationPostFirstKickTangentVector target expansion z)
+          (fun y ↦ a + b * target.eval y) x| ≤
+      postKickPopulationAffineProfileVariationCoefficient r scale upper tangentLipschitz
+        target a b * |u| / scale := by
+  have hne y (hy : y ∈ Icc (-1 : ℝ) 1) :=
+    initializationPostFirstKickTangentVector_ne_zero_of_mem_uniformChordLower hlower hzShell.1 hy
+  have hnorm y (hy : y ∈ Icc (-1 : ℝ) 1) :
+      ‖initializationPostFirstKickTangentVector target expansion z y‖ ≤ upper := by
+    exact hzShell.2.1 ⟨(y, y), hy, hy⟩
+  have h := abs_postKickPopulationGaussianParametrixProfile_affineTarget_sub_le
+    hr hscale.ne' (initializationPostFirstKickTangentVector target expansion z)
+    target a b x (x + u / scale) upper tangentLipschitz
+    (hne x hx) (hne _ hy) hupper hL (hnorm x hx) (hnorm _ hy)
+    (hzShell.2.2.1 x hx _ hy)
+  rw [show x + u / scale - x = u / scale by ring, abs_div, abs_of_pos hscale] at h
+  dsimp only [postKickPopulationAffineProfileVariationCoefficient]
+  rw [abs_of_pos hscale]
+  simpa only [div_eq_mul_inv, mul_assoc] using h
+
+#print axioms abs_affineParametrixProfile_add_div_sub_le_of_refinedShell
+
+/-- The actual local affine-profile integral with the sharp radial kernel
+coefficient. All integration and Gaussian moments are reused. -/
+theorem abs_integral_postKickPopulation_local_affineProfile_error_le_radialScalar
+    {n r : ℕ} (hr : r ≠ 0) (target : RealTrigPolynomial) (expansion : ℝ)
+    {z : InitializationCoordinate n r → ℝ}
+    {lower upper tangentLipschitz remainder scale U x a b : ℝ}
+    (hlower : 0 < lower) (hupper : 0 ≤ upper)
+    (hL : 0 ≤ tangentLipschitz) (hM : 0 ≤ remainder) (hscale : 0 < scale)
+    (hzShell : initializationPostFirstKickRefinedPhysicalParametrixShell
+      target expansion z lower upper tangentLipschitz remainder)
+    (hx : x ∈ Icc (-1 : ℝ) 1) (hleft : U / scale ≤ x + 1)
+    (hright : U / scale ≤ 1 - x)
+    (hcalibration : remainder * (U / scale) ≤ Real.sqrt lower / 2) :
+    let Theta := initializationPostFirstKickHiddenCurveContinuousMap target expansion z
+    let tangent := initializationPostFirstKickTangentVector target expansion z
+    let p := postKickPopulationGaussianParametrixProfile scale tangent
+      (fun y ↦ a + b * target.eval y)
+    let C1 := postKickPopulationAffineProfileVariationCoefficient
+      r scale upper tangentLipschitz target a b
+    let C2 := postKickPopulationRadialKernelErrorCoefficient r scale remainder
+    |∫ u, (2 * postKickPopulationGaussianCovarianceKernel r Theta x (x + u / scale) *
+        p (x + u / scale) - postKickPopulationTangentGaussianKernel scale (tangent x) u * p x)
+        ∂(MeasureTheory.volume.restrict (Icc (-U) U))| ≤
+      postKickPopulationGaussianLocalMomentErrorBound C1 C2 scale (p x)
+        (‖tangent x‖ ^ 2 / (6 * (r : ℝ) * scale ^ 2))
+        (‖tangent x‖ ^ 2 / (48 * (r : ℝ) * scale ^ 2)) := by
+  dsimp only
+  have hrpos : 0 < (r : ℝ) := by exact_mod_cast Nat.pos_of_ne_zero hr
+  have hne := initializationPostFirstKickTangentVector_ne_zero_of_mem_uniformChordLower
+    hlower hzShell.1 hx
+  have hnorm : 0 < ‖initializationPostFirstKickTangentVector target expansion z x‖ :=
+    norm_pos_iff.mpr hne
+  have hy (u : ℝ) (hu : |u| ≤ U) : x + u / scale ∈ Icc (-1 : ℝ) 1 := by
+    have hlow := div_le_div_of_nonneg_right (abs_le.mp hu).1 hscale.le
+    rw [neg_div] at hlow
+    have hhigh := div_le_div_of_nonneg_right (abs_le.mp hu).2 hscale.le
+    constructor <;> linarith
+  apply abs_integral_kernel_profile_error_le_scalar_of_weighted_bounds
+    _ _ _ _ _ _ _ _ _ hscale
+    (postKickPopulationAffineProfileVariationCoefficient_nonneg
+      hr hscale.ne' hupper hL target a b)
+    (by dsimp [postKickPopulationRadialKernelErrorCoefficient]; positivity)
+    (by positivity) (by positivity)
+  · intro u hu
+    simpa only [postKickPopulationTangentGaussianKernel,
+      initializationPostFirstKickHiddenCurveContinuousMap, ContinuousMap.coe_mk, neg_mul] using
+      abs_two_mul_postKickPopulationKernel_sub_tangent_le_radial_of_refinedShell
+      hr target expansion hlower.le hM hscale hu hx (hy u hu) hzShell hcalibration
+  · intro u hu
+    exact abs_affineParametrixProfile_add_div_sub_le_of_refinedShell
+      hr target expansion hlower hupper hL hscale hzShell hx (hy u hu)
+
+#print axioms abs_integral_postKickPopulation_local_affineProfile_error_le_radialScalar
+
 /-- The local-window affine-profile estimate with both derivative constants
 supplied by the refined physical shell. -/
 theorem abs_integral_postKickPopulation_local_affineProfile_error_le_of_refinedShell
@@ -428,19 +518,8 @@ theorem abs_integral_postKickPopulation_local_affineProfile_error_le_of_refinedS
       |p u - p0| ≤ C1 * |u| / scale := by
     intro u hu
     have hy := hy_of_window u hu
-    have hvariation := hzShell.2.2.1 x hx (x + u / scale) hy
-    have hraw := abs_postKickPopulationGaussianParametrixProfile_affineTarget_sub_le
-      hr hscale0 tangent target a b x (x + u / scale) upper tangentLipschitz
-      (htangent_ne x hx) (htangent_ne (x + u / scale) hy) hupper
-      htangentLipschitz (htangent_norm_le x hx)
-      (htangent_norm_le (x + u / scale) hy) (by
-        simpa only [tangent] using hvariation)
-    dsimp only [p, p0]
-    rw [show x + u / scale - x = u / scale by ring,
-      abs_div, abs_of_pos hscale] at hraw
-    dsimp only [C1, postKickPopulationAffineProfileVariationCoefficient]
-    rw [abs_of_pos hscale]
-    simpa only [div_eq_mul_inv, mul_assoc] using hraw
+    exact abs_affineParametrixProfile_add_div_sub_le_of_refinedShell
+      hr target expansion hlower hupper htangentLipschitz hscale hzShell hx hy
   let a0 := ‖tangent x‖ ^ 2 / (6 * (r : ℝ) * scale ^ 2)
   let a1 := ‖tangent x‖ ^ 2 / (12 * (r : ℝ) * scale ^ 2)
   have ha0 : 0 < a0 := by
