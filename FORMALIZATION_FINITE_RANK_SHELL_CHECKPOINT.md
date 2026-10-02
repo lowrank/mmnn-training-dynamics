@@ -216,3 +216,28 @@ local source checks: the first reuses the existing energy-bound owner (removing
 the duplicated proof), and the second explicitly imports the quantile owner.
 These are exactly the two reported integration failures, not evidence of a
 new hosted green run. CI is not restarted before the next scheduled push.
+
+## Canonical finite-rank high-block error charge
+
+`eventually_measureReal_strictHighBlockMapError_bad_le_logTail` now charges the
+literal high-block discrepancy at `n^(-1/400)` by `logTail n D`, on the same
+`q/4` Taylor degree and renewal cutoff used by the upper shell. This is an
+unconditional eventual probability estimate for every fixed kick exponent
+`lambda`; neither a scalar map-error premise nor the coarse `n*A` amplitude
+factor remains. It reuses the finite-rank amplitude tail, existing scalar
+schedule, full-entry budget, and renewal complement-source Markov charge.
+
+`eventually_strictHighField_tail_le_candidate_add_logTail` transfers any
+frozen-candidate field tail to the actual strict-high field with this charged
+discrepancy. The candidate probability estimate remains explicit; this is not
+an unconditional high-field or adaptive-entry theorem. Unlike the older
+transfer, it needs no strict-reference condition and no coarse map-error cap.
+
+Both edited source owners pass direct checks, sequentially with one worker
+pinned to CPU 0. Both new declarations use only `propext`, `Classical.choice`,
+and `Quot.sound`. No additional source file or whole-project build was needed.
+The remaining complementary field error cannot be bounded by replacing its
+amplitude with the high-sector finite-rank radius: the project already has a
+nested-cutoff small/lower-complement split, which must be reused with its own
+conditional Gaussian charge. The candidate renewal tail and that split still
+need integration at the selected schedule before closing the entry package.

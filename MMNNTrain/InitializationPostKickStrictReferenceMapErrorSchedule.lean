@@ -734,6 +734,97 @@ theorem eventually_strictReferenceChordComparison_normalized_le_one
       simp only [logarithmicTailTolerance, Real.rpow_zero, neg_zero] at hsmall
       simpa only [neg_div] using hsmall.trans (by norm_num : (1 : ℝ) / 2 ≤ 1)
 
+/-- At the canonical renewal cutoff, the literal high-block discrepancy is
+below the four-hundredth-power cap outside an inverse-logarithmic exceptional
+event. The confidence exponent is independent of the kick exponent. -/
+theorem eventually_measureReal_strictHighBlockMapError_bad_le_logTail
+    (target : RealTrigPolynomial) (lambda : ℝ) {R D : ℝ}
+    (hR : 2 ≤ R) (hD : 0 ≤ D) :
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let q := logarithmicTailTolerance n (D + 5)
+      let M := generalDeltaStrictTailDegree n r (q / 4) 1 (1 / (n : ℝ) ^ 20)
+      let tau := renewalScalePositiveStrictCutoff n r M
+      (initializationProbabilitySpace n r :
+        Measure (InitializationCoordinate n r → ℝ)).real
+        {z | (n : ℝ) ^ (-(1 : ℝ) / 400) <
+          ‖initializationPostFirstKickStrictHighBlockMapError (M := M) target
+            ((Real.log (n : ℝ)) ^ lambda) tau z‖} ≤ logarithmicTailTolerance n D := by
+  have hrank := (tendsto_logarithmicHiddenRank_atTop
+    (by linarith : 0 < R)).eventually (eventually_gt_atTop 0)
+  filter_upwards [
+    eventually_initializationPostFirstKickStrictHighMapErrorScale_logKick_le_fourHundredthPower
+      target lambda hR hD,
+    eventually_fullEntryGaussianFailureBudget_sharedQuantile_logarithmicRank_le
+      (R := R) (D := D + 5) (by linarith) (by linarith),
+    eventually_renewalScaleCutoffMarkovCharge_le_half_logTail (D + 5),
+    eventually_logarithmicTailTolerance_lt (by linarith : 0 < D + 5) zero_lt_one,
+    eventually_const_mul_logarithmicTailTolerance_succ_lt 4 (D + 4) (by norm_num),
+    hrank, (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop).eventually
+      (eventually_ge_atTop 1), eventually_gt_atTop 1] with
+      n hscale hbudget hmarkov hqOne hsmall hr hlogn hn
+  dsimp only at hscale hbudget hmarkov hqOne hsmall ⊢
+  let r := logarithmicHiddenRank R n
+  let q := logarithmicTailTolerance n (D + 5)
+  let delta := q / 4
+  let M := generalDeltaStrictTailDegree n r delta 1 (1 / (n : ℝ) ^ 20)
+  let tau := renewalScalePositiveStrictCutoff n r M
+  let B := fullEntryGaussianTrainableThreshold n r q
+  let W := fullEntryGaussianOuterThreshold n r q
+  let H := initializationStrictHighFiniteRankGaussianSourceRadius r M W delta
+  let amplitude := initializationStrictHighFiniteRankGaussianAmplitudeRadius r M delta
+  let C := (n : ℝ) ^ (-(1 : ℝ) / 10)
+  let P : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
+  have hdelta : 0 < delta := by
+    have := logarithmicTailTolerance_pos hn (D + 5)
+    dsimp [delta, q]; positivity
+  have hdeltaOne : delta ≤ 1 := by dsimp [delta, q]; linarith
+  have hlog : 0 ≤ Real.log delta⁻¹ :=
+    Real.log_nonneg ((one_le_inv₀ hdelta).2 hdeltaOne)
+  have hgaussian :
+      (4 * (((r + 1) * (M + 1) : ℕ) : ℝ) / 3) *
+        (Real.log delta⁻¹ + 1 / 2) ≤ amplitude ^ 2 := by
+    dsimp [amplitude, initializationStrictHighFiniteRankGaussianAmplitudeRadius]
+    rw [Real.sq_sqrt (by positivity)]
+  have hsource : Real.sqrt (1 + (r : ℝ) * W ^ 2) * amplitude < H := by
+    dsimp [H, initializationStrictHighFiniteRankGaussianSourceRadius, amplitude]
+    linarith
+  have hcomp := measure_initializationActualStrictComplementSourceTailEvent_renewalScaleCutoff
+    n r (by omega) (by dsimp [r]; omega) hdelta hdeltaOne
+      (by exact_mod_cast (show 1 ≤ n by omega))
+  have htail :=
+    measure_initializationPostFirstKickStrictHighBlockMapError_badEvent_inter_shell_le_of_finiteRankAmplitude_and_complementTail
+      (n := n) (r := r) (M := M) target (by omega)
+      ((Real.log (n : ℝ)) ^ lambda) tau B B W B H C amplitude
+      ((n : ℝ) ^ (-(1 : ℝ) / 400))
+      (Real.sqrt_nonneg _) (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)
+      (Real.sqrt_nonneg _) (Real.sqrt_nonneg _) hdelta hgaussian hsource hscale
+      (shell := Set.univ) hcomp
+  have hreal := ENNReal.toReal_mono
+    (by finiteness) htail
+  simp only [Set.inter_univ] at hreal
+  rw [ENNReal.toReal_add (by finiteness) (by finiteness),
+    ENNReal.toReal_add (by finiteness) (by finiteness),
+    ENNReal.toReal_add (by finiteness) (by finiteness),
+    ENNReal.toReal_ofReal (fullEntryGaussianFailureBudget_nonneg n r B B W B),
+    ENNReal.toReal_ofReal hdelta.le,
+    ENNReal.toReal_ofReal (by positivity : 0 ≤ 2 * delta),
+    ENNReal.toReal_ofReal (by positivity :
+      0 ≤ (4 / 3 : ℝ) * (n : ℝ) ^ (-(1 : ℝ) / 20))] at hreal
+  have hbound : P.real {z | (n : ℝ) ^ (-(1 : ℝ) / 400) <
+      ‖initializationPostFirstKickStrictHighBlockMapError (M := M) target
+        ((Real.log (n : ℝ)) ^ lambda) tau z‖} ≤ 4 * q := by
+    change P.real _ ≤ _ at hreal
+    change fullEntryGaussianFailureBudget n r B B W B ≤ q at hbudget
+    dsimp only [delta, q] at hreal ⊢
+    dsimp only [q] at hbudget
+    linarith [(logarithmicTailTolerance_pos hn (D + 5)).le]
+  exact hbound.trans ((show 4 * q ≤ logarithmicTailTolerance n (D + 4) by
+    simpa only [q, show D + 4 + 1 = D + 5 by ring] using hsmall.le).trans
+      (logarithmicTailTolerance_antitone_of_log_ge_one hlogn (by linarith)))
+
 end
 
 end MMNNTrain
+
+#print axioms MMNNTrain.eventually_measureReal_strictHighBlockMapError_bad_le_logTail

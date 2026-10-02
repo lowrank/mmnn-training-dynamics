@@ -1282,6 +1282,58 @@ theorem measureReal_initializationPostFirstKickSmoothLowFilter_initialField_badE
     hhighFailureNonneg hhighFailure herrorFailure
   simpa only [μ, highFailure, highBudget, errorFailure, mapBudget] using hfilter
 
+/-- On the canonical renewal schedule, the finite-rank discrepancy charge
+transfers any frozen-candidate estimate to the literal strict-high field.
+No global source-amplitude bound or strict-reference condition is needed. -/
+theorem eventually_strictHighField_tail_le_candidate_add_logTail
+    (target : RealTrigPolynomial) (lambda : ℝ) {R D : ℝ}
+    (hR : 2 ≤ R) (hD : 0 ≤ D) :
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let q := logarithmicTailTolerance n (D + 5)
+      let M := generalDeltaStrictTailDegree n r (q / 4) 1 (1 / (n : ℝ) ^ 20)
+      let tau := renewalScalePositiveStrictCutoff n r M
+      ∀ (environmentShell : Set (NonAmplitudeEnvironment n r))
+        (shell : Set (InitializationCoordinate n r → ℝ)) (candidateRadius : ℝ)
+        (candidateFailure : ℝ≥0∞),
+        (∀ z, z ∈ shell → nonAmplitudeEnvironmentTuple n r z ∈ environmentShell) →
+        (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+          {z | nonAmplitudeEnvironmentTuple n r z ∈ environmentShell ∧
+            candidateRadius < ‖initializationPostKickFrozenHighCandidateField
+              target (M := M) (etaKick n r ((Real.log (n : ℝ)) ^ lambda)) tau z‖} ≤
+          candidateFailure →
+        (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+          ({z | candidateRadius + (n : ℝ) ^ (-(1 : ℝ) / 400) <
+            ‖initializationPostFirstKickOutputStrictHighField target (M := M)
+              (etaKick n r ((Real.log (n : ℝ)) ^ lambda)) tau z‖} ∩ shell) ≤
+          candidateFailure + ENNReal.ofReal (logarithmicTailTolerance n D) := by
+  filter_upwards [eventually_measureReal_strictHighBlockMapError_bad_le_logTail
+    target lambda hR hD] with n hmap
+  dsimp only at hmap ⊢
+  intro environmentShell shell candidateRadius candidateFailure henv hcandidate
+  let r := logarithmicHiddenRank R n
+  let M := generalDeltaStrictTailDegree n r
+    (logarithmicTailTolerance n (D + 5) / 4) 1 (1 / (n : ℝ) ^ 20)
+  let tau := renewalScalePositiveStrictCutoff n r M
+  let P : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
+  let mapBad : Set (InitializationCoordinate n r → ℝ) :=
+    {z | (n : ℝ) ^ (-(1 : ℝ) / 400) <
+    ‖initializationPostFirstKickStrictHighBlockMapError (M := M) target
+      ((Real.log (n : ℝ)) ^ lambda) tau z‖}
+  have hmapENN : P (mapBad ∩ shell) ≤
+      ENNReal.ofReal (logarithmicTailTolerance n D) := by
+    calc
+      P (mapBad ∩ shell) ≤ P mapBad := measure_mono Set.inter_subset_left
+      _ = ENNReal.ofReal (P.real mapBad) := (ofReal_measureReal (by finiteness)).symm
+      _ ≤ ENNReal.ofReal (logarithmicTailTolerance n D) := ENNReal.ofReal_le_ofReal hmap
+  have htail := measure_initializationPostKickActualStrictHighField_badEvent_le_of_candidate_and_mapError
+    target (n := n) (r := r) (M := M) ((Real.log (n : ℝ)) ^ lambda) tau
+    candidateRadius ((n : ℝ) ^ (-(1 : ℝ) / 400)) environmentShell shell
+    hcandidate hmapENN
+  refine (measure_mono ?_).trans htail
+  intro z hz
+  exact ⟨⟨henv z hz.2, hz.1⟩, hz.2⟩
+
 end
 
 end MMNNTrain
@@ -1296,3 +1348,4 @@ open MMNNTrain
   norm_initializationPostFirstKickSmoothLowFilter_initialField_le_of_referenceSplit_scalarBudget
 #print axioms
   measureReal_initializationPostFirstKickSmoothLowFilter_initialField_badEvent_inter_shell_le
+#print axioms eventually_strictHighField_tail_le_candidate_add_logTail
