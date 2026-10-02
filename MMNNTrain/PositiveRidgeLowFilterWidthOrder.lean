@@ -221,6 +221,36 @@ theorem sq_norm_postFirstKickFullActualLowFilter_le_outputRidgeQuadratic
   rw [hresolvent] at h
   exact h
 
+/-- The literal covariance reconstruction controls its positive resolvent,
+shared by the rational and manuscript smooth-filter transfers. -/
+theorem postFirstKickOutputRidgeQuadratic_le_of_output_reconstruction
+    (target : RealTrigPolynomial) {n r : ℕ} (hn : n ≠ 0) (eta : ℝ)
+    (z : InitializationCoordinate n r → ℝ) {mu : ℝ} (hmu : 0 < mu)
+    (f h remainder : Lp ℝ 2 normalizedIntervalMeasure)
+    (hreconstruct : f = initializationPostFirstKickOutputFeatureCovariance target eta z h +
+      remainder) :
+    mu * inner ℝ (initializationPostFirstKickOutputFeatureCovarianceRidgeResolvent
+      target eta z mu hmu f) f ≤
+      2 * mu * ‖h‖ * (‖f‖ + ‖remainder‖) + 4 * ‖remainder‖ ^ 2 := by
+  let T := initializationPostFirstKickOutputFeatureEuclideanSynthesis target eta z
+  change mu * inner ℝ (finiteRankCovarianceResolvent T mu hmu f) f ≤ _
+  apply resolvent_quadratic_le_of_parametrix_norm
+    (T.comp (ContinuousLinearMap.adjoint T))
+    (finiteRankCovarianceResolvent T mu hmu) hmu
+    (finiteRankCovarianceResolvent_isSelfAdjoint T hmu)
+    (finiteRankCovarianceResolvent_quadratic_nonneg T hmu)
+    (finiteRankCovarianceResolvent_covariance_range_le T hmu) ?_ f h remainder ?_
+  · intro u
+    have hu := finiteRankCovarianceResolvent_quadratic_le_norm_sq T hmu u
+    have hnonneg := finiteRankCovarianceResolvent_quadratic_nonneg T hmu u
+    nlinarith
+  · change f = finiteSourceFeatureCovariance T h + remainder
+    rw [finiteSourceFeatureCovariance_initializationPostFirstKickOutputFeatureEuclideanSynthesis
+      target hn]
+    exact hreconstruct
+
+#print axioms postFirstKickOutputRidgeQuadratic_le_of_output_reconstruction
+
 /-- A reconstruction by the literal post-kick covariance directly bounds
 the full actual low filter, without a strict-reference comparison premise. -/
 theorem sq_norm_postFirstKickFullActualLowFilter_le_of_output_reconstruction
@@ -240,26 +270,74 @@ theorem sq_norm_postFirstKickFullActualLowFilter_le_of_output_reconstruction
               (decodeInitialization z).2 target.eval) eta))
         (mul_pos (Nat.cast_pos.mpr (Nat.pos_of_ne_zero hn)) hmu) f‖ ^ 2 ≤
       2 * mu * ‖h‖ * (‖f‖ + ‖remainder‖) + 4 * ‖remainder‖ ^ 2 := by
-  let T := initializationPostFirstKickOutputFeatureEuclideanSynthesis target eta z
-  apply (sq_norm_postFirstKickFullActualLowFilter_le_outputRidgeQuadratic
+  exact (sq_norm_postFirstKickFullActualLowFilter_le_outputRidgeQuadratic
     target hn eta z hmu f).trans
-  change mu * inner ℝ (finiteRankCovarianceResolvent T mu hmu f) f ≤ _
-  apply resolvent_quadratic_le_of_parametrix_norm
-    (T.comp (ContinuousLinearMap.adjoint T))
-    (finiteRankCovarianceResolvent T mu hmu) hmu
-    (finiteRankCovarianceResolvent_isSelfAdjoint T hmu)
-    (finiteRankCovarianceResolvent_quadratic_nonneg T hmu)
-    (finiteRankCovarianceResolvent_covariance_range_le T hmu) ?_ f h remainder ?_
-  · intro u
-    have hu := finiteRankCovarianceResolvent_quadratic_le_norm_sq T hmu u
-    have hnonneg := finiteRankCovarianceResolvent_quadratic_nonneg T hmu u
-    nlinarith
-  · change f = finiteSourceFeatureCovariance T h + remainder
-    rw [finiteSourceFeatureCovariance_initializationPostFirstKickOutputFeatureEuclideanSynthesis
-      target hn]
-    exact hreconstruct
+      (postFirstKickOutputRidgeQuadratic_le_of_output_reconstruction
+        target hn eta z hmu f h remainder hreconstruct)
 
 #print axioms sq_norm_postFirstKickFullActualLowFilter_le_of_output_reconstruction
+
+/-- The manuscript smooth cutoff is controlled by the same literal output
+resolvent, with the explicit cutoff comparison factor three. -/
+theorem sq_norm_postFirstKickSmoothLowFilter_le_outputRidgeQuadratic
+    (target : RealTrigPolynomial) {n r : ℕ} (hn : n ≠ 0) (eta : ℝ)
+    (z : InitializationCoordinate n r → ℝ) {mu : ℝ} (hmu : 0 < mu)
+    (chi : ℝ → ℝ) (hcut : TeXSmoothSpectralCutoff chi)
+    (f : Lp ℝ 2 normalizedIntervalMeasure) :
+    ‖normalizedTangentSmoothSpectralLowFilter (decodeInitialization z).1
+      (simultaneousStep (decodeInitialization z).2
+        (populationGradient (decodeInitialization z).1
+          (decodeInitialization z).2 target.eval) eta) chi mu f‖ ^ 2 ≤
+      3 * (mu * inner ℝ (initializationPostFirstKickOutputFeatureCovarianceRidgeResolvent
+        target eta z mu hmu f) f) := by
+  let fixed := (decodeInitialization z).1
+  let entry := simultaneousStep (decodeInitialization z).2
+    (populationGradient fixed (decodeInitialization z).2 target.eval) eta
+  let T := initializationPostFirstKickOutputFeatureEuclideanSynthesis target eta z
+  have horder := positiveRidgeResolvent_quadratic_antitone
+    (initializationPostFirstKickOutputFeatureCovariance target eta z)
+    (normalizedL2TangentOperator fixed entry)
+    (normalizedOutputFeatureCovariance_isSelfAdjoint fixed entry)
+    (initializationPostFirstKickOutputFeatureCovariance_quadratic_nonneg target eta z)
+    (normalizedL2TangentOperator_quadratic_nonneg fixed entry)
+    (normalizedOutputFeatureCovariance_quadratic_le_normalizedL2TangentOperator fixed entry)
+    hmu f
+  have hresolventEq : positiveRidgeResolvent
+      (initializationPostFirstKickOutputFeatureCovariance target eta z)
+      (initializationPostFirstKickOutputFeatureCovariance_quadratic_nonneg target eta z) hmu =
+      initializationPostFirstKickOutputFeatureCovarianceRidgeResolvent target eta z mu hmu := by
+    simpa only [← finiteSourceFeatureCovariance_initializationPostFirstKickOutputFeatureEuclideanSynthesis
+      target hn, initializationPostFirstKickOutputFeatureCovarianceRidgeResolvent, T] using
+      positiveRidgeResolvent_finiteSourceFeatureCovariance_eq_finiteRankCovarianceResolvent
+        T (finiteSourceFeatureCovariance_quadratic_nonneg T) hmu
+  rw [hresolventEq] at horder
+  have hsmooth := normalizedTangentSmoothSpectralLowFilter_sq_norm_le_resolvent_quadratic
+    fixed entry chi hcut hmu f
+  exact hsmooth.trans (by
+    simpa only [mul_assoc] using mul_le_mul_of_nonneg_left horder
+      (by positivity : 0 ≤ 3 * mu))
+
+/-- Approximate literal covariance reconstruction bounds the manuscript
+smooth low filter; no strict-reference covariance premise is required. -/
+theorem sq_norm_postFirstKickSmoothLowFilter_le_of_output_reconstruction
+    (target : RealTrigPolynomial) {n r : ℕ} (hn : n ≠ 0) (eta : ℝ)
+    (z : InitializationCoordinate n r → ℝ) {mu : ℝ} (hmu : 0 < mu)
+    (chi : ℝ → ℝ) (hcut : TeXSmoothSpectralCutoff chi)
+    (f h remainder : Lp ℝ 2 normalizedIntervalMeasure)
+    (hreconstruct : f = initializationPostFirstKickOutputFeatureCovariance target eta z h +
+      remainder) :
+    ‖normalizedTangentSmoothSpectralLowFilter (decodeInitialization z).1
+      (simultaneousStep (decodeInitialization z).2
+        (populationGradient (decodeInitialization z).1
+          (decodeInitialization z).2 target.eval) eta) chi mu f‖ ^ 2 ≤
+      3 * (2 * mu * ‖h‖ * (‖f‖ + ‖remainder‖) + 4 * ‖remainder‖ ^ 2) := by
+  exact (sq_norm_postFirstKickSmoothLowFilter_le_outputRidgeQuadratic
+    target hn eta z hmu chi hcut f).trans
+      (mul_le_mul_of_nonneg_left (postFirstKickOutputRidgeQuadratic_le_of_output_reconstruction
+        target hn eta z hmu f h remainder hreconstruct) (by norm_num))
+
+#print axioms sq_norm_postFirstKickSmoothLowFilter_le_outputRidgeQuadratic
+#print axioms sq_norm_postFirstKickSmoothLowFilter_le_of_output_reconstruction
 
 /-- The safe hard-cutoff reconstruction bounds the full actual low filter
 for all targets. Only the literal empirical-to-population error is needed;

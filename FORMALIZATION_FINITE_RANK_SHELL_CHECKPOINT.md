@@ -2051,8 +2051,6 @@ preserved all-target ridge, direct actual reconstruction transfer and its
 safe-hard-cutoff low-filter application use only `propext`, `Classical.choice`
 and `Quot.sound`. No dependency rebuild or whole-project check was run.
 
-## Actual all-target low-filter rate with the supplied probability ledger
-
 ## Initialized-output tail aligned with the physical-shell schedule
 
 `eventually_measureReal_actualLowFilterField_bad_le_paperRate_of_largeKickExponent`
@@ -2079,7 +2077,7 @@ in the paper schedule owner; the missing handoff was the kick/ridge calibration.
 The rational target bound still needs its explicit smooth-filter resolvent
 transfer, component-event assembly and stopped-filter capture/trajectory closure.
 
-### Actual all-target low-filter probability ledger
+## Actual all-target low-filter rate with the supplied probability ledger
 
 `eventually_normalizedShell_lowFilterCoefficient_le_logRate` selects
 `rho=log(n)^(-(2*lambda+4*K+1))` and absorbs the fixed target norm-radius
@@ -2107,6 +2105,31 @@ part of the entry residual and stopped-filter propagation/capture still remain;
 this is not yet the final first-hitting theorem.
 
 ## Shrinking radial parametrix budgets for the paper's fixed-filter route
+
+## Shared literal resolvent transfer to the manuscript smooth filter
+
+`postFirstKickOutputRidgeQuadratic_le_of_output_reconstruction` extracts the
+already proved literal covariance reconstruction argument into a shared
+resolvent bound. The previous rational reconstruction theorem keeps its exact
+statement and now calls that bound, rather than duplicating its proof.
+
+`sq_norm_postFirstKickSmoothLowFilter_le_outputRidgeQuadratic` combines the
+existing smooth-cutoff domination with output/full-tangent inverse order and
+the exact finite-source resolvent identity. Its reconstruction corollary gives
+`||smoothFilter(f)||^2 ≤ 3*(2*mu*||h||*(||f||+||remainder||)+4*||remainder||^2)`
+from the literal identity `f=actualOutputCovariance(h)+remainder`.
+No strict-reference condition is required. The factor three is explicit;
+the rational and smooth filters are not identified.
+
+The edited existing owner passed direct single-worker, CPU-0 verification
+with Lean 4.34.0-rc2. The new shared resolvent and both smooth-transfer
+declarations report only the three standard axioms. The preserved rational
+reconstruction and safe-parametrix theorems also passed in that check.
+Next: reuse the all-target hard-cutoff reconstruction norm/defect bounds for
+the smooth estimate on the actual shell/net event, then assemble the entry
+components and close stopped-filter propagation/capture.
+
+### Shrinking radial budgets
 
 `eventually_localizedBoundaryContribution_le_logRate` and
 `eventually_radialLocalizedRadius_le_logRate` strengthen the previously
