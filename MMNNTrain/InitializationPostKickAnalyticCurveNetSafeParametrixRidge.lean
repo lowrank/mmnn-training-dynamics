@@ -139,6 +139,88 @@ theorem quadratic_lower_on_targetL2Subspace_of_calibratedSafeHardCutoffParametri
     dsimp only [B]
     linarith
 
+/-- The same literal hard-cutoff reconstruction supplies norm and defect
+bounds for every target, including the constant-target degeneration. -/
+theorem norm_and_defect_safeHardCutoffParametrix_le_allTargets
+    {n r : ℕ} (hr : r ≠ 0) (target : RealTrigPolynomial)
+    (expansion : ℝ) {lower upper scale d : ℝ}
+    (hlower : 0 < lower) (hupper : 0 ≤ upper) (hscale : 0 < scale)
+    (hd : 0 ≤ d) {z : InitializationCoordinate n r → ℝ}
+    (hzLower : z ∈ initializationPostFirstKickCompactifiedChordUniformEnergyLowerEvent
+      n r target expansion lower)
+    (hzUpper : z ∈ initializationPostFirstKickCompactifiedChordUniformNormUpperEvent
+      n r target expansion upper)
+    (f : Lp ℝ 2 normalizedIntervalMeasure) (hf : f ∈ target.targetL2Subspace) :
+    let Q := initializationPostFirstKickTargetHardCutoffParametrixOperator
+      hr target expansion hlower hupper hscale hd hzLower hzUpper
+    ‖Q f‖ ≤ initializationPostFirstKickTargetHardCutoffSafeParametrixNormConstant
+        hr target expansion hlower hupper hscale hd hzLower hzUpper * ‖f‖ ∧
+      ‖f - postKickPopulationGaussianCovarianceOperator hr
+        (initializationPostFirstKickHiddenCurveContinuousMap target expansion z) (Q f)‖ ≤
+        initializationPostFirstKickTargetHardCutoffDefectConstant
+          hr target expansion hlower hupper hscale hd hzLower hzUpper * ‖f‖ := by
+  let population := postKickPopulationGaussianCovarianceOperator hr
+    (initializationPostFirstKickHiddenCurveContinuousMap target expansion z)
+  let Q := initializationPostFirstKickTargetHardCutoffParametrixOperator
+    hr target expansion hlower hupper hscale hd hzLower hzUpper
+  let ε := initializationPostFirstKickTargetHardCutoffDefectConstant
+    hr target expansion hlower hupper hscale hd hzLower hzUpper
+  let safeB := initializationPostFirstKickTargetHardCutoffSafeParametrixNormConstant
+    hr target expansion hlower hupper hscale hd hzLower hzUpper
+  change ‖Q f‖ ≤ safeB * ‖f‖ ∧ ‖f - population (Q f)‖ ≤ ε * ‖f‖
+  by_cases henergy : target.centeredTargetL2Energy = 0
+  · let q0 := initializationPostFirstKickAffineTargetHardCutoffCandidateL2
+      (a := 1) (b := 0) hr target expansion hlower hupper hscale hd hzLower hzUpper
+    let defect0 := initializationPostFirstKickAffineTargetHardCutoffDefectL2
+      (a := 1) (b := 0) hr target expansion hlower hupper hscale hd hzLower hzUpper
+    have hε : ε = ‖defect0‖ := by
+      simp [ε, initializationPostFirstKickTargetHardCutoffDefectConstant, henergy, defect0]
+    have hsafe : safeB = 1 + ‖q0‖ := by
+      simp [safeB, initializationPostFirstKickTargetHardCutoffSafeParametrixNormConstant,
+        initializationPostFirstKickTargetHardCutoffParametrixNormConstant, henergy, q0]
+    have hone : ‖oneL2‖ = 1 := by
+      have hs : ‖oneL2‖ ^ 2 = 1 := by
+        rw [← real_inner_self_eq_norm_sq, inner_oneL2_self_eq_one]
+      nlinarith [norm_nonneg oneL2]
+    have hQ (a : ℝ) : Q (a • oneL2) = a • q0 := by
+      simp [Q, initializationPostFirstKickTargetHardCutoffParametrixOperator,
+        centeredTargetL2Coordinate, henergy, hone, q0]
+    have hconstant : affineTargetL2 target 1 0 = oneL2 := by
+      simpa [centeredTargetL2Synthesis] using target.affineTargetL2_sub_cosine_synthesis 1 0
+    have hdefect : oneL2 - population q0 = defect0 := by
+      dsimp only [defect0]
+      rw [initializationPostFirstKickAffineTargetHardCutoffDefectL2_eq_operatorDefect
+        hr target expansion hlower hupper hscale hd hzLower hzUpper, hconstant]
+    rw [target.targetL2Subspace_eq_span_oneL2_of_centeredTargetL2Energy_eq_zero henergy] at hf
+    obtain ⟨a, rfl⟩ := Submodule.mem_span_singleton.mp hf
+    constructor
+    · rw [hQ, norm_smul, norm_smul, hone, hsafe]
+      simp only [Real.norm_eq_abs, mul_one]
+      nlinarith [abs_nonneg a]
+    · rw [hQ, map_smul, ← smul_sub, hdefect, norm_smul, norm_smul, hone, hε]
+      simp only [Real.norm_eq_abs]
+      nlinarith
+  · have hpositive := lt_of_le_of_ne target.centeredTargetL2Energy_nonneg (Ne.symm henergy)
+    constructor
+    · have hraw := target.norm_initializationPostFirstKick_targetHardCutoffParametrix_le
+        hr expansion hlower hupper hscale hd hzLower hzUpper hpositive f hf
+      apply hraw.trans
+      apply mul_le_mul_of_nonneg_right _ (norm_nonneg f)
+      dsimp only [safeB, initializationPostFirstKickTargetHardCutoffSafeParametrixNormConstant]
+      linarith
+    · rcases target.exists_centeredTargetL2Synthesis_eq_of_mem hf with ⟨a, b, rfl⟩
+      dsimp only [Q, population]
+      rw [target.initializationPostFirstKickTargetHardCutoffParametrixOperator_synthesis
+        hr expansion hlower hupper hscale hd hzLower hzUpper hpositive.ne']
+      rw [← target.affineTargetL2_sub_cosine_synthesis]
+      rw [← initializationPostFirstKickAffineTargetHardCutoffDefectL2_eq_operatorDefect
+        hr target expansion hlower hupper hscale hd hzLower hzUpper]
+      simpa only [ε, target.affineTargetL2_sub_cosine_synthesis] using
+        target.norm_initializationPostFirstKick_targetHardCutoffDefect_le
+          hr expansion hlower hupper hscale hd hzLower hzUpper hpositive (a := a) (b := b)
+
+#print axioms norm_and_defect_safeHardCutoffParametrix_le_allTargets
+
 /-- The same calibrated safe ridge covers all targets. In the degenerate
 centered-energy case, the existing target-space theorem reduces the
 parametrix to its constant Riesz coordinate; otherwise reuse the rank-two
@@ -169,57 +251,23 @@ theorem quadratic_lower_on_targetL2Subspace_of_calibratedSafeHardCutoffParametri
       (initializationPostFirstKickTargetHardCutoffSafeParametrixNormConstant
         hr target expansion hlower hupper hscale hd hzLower hzUpper) ^ 2) * ‖f‖ ^ 2 ≤
       inner ℝ (normalizedOutputFeatureCovariance fixed parameters f) f := by
-  by_cases henergy : target.centeredTargetL2Energy = 0
-  · let population := postKickPopulationGaussianCovarianceOperator hr
-      (initializationPostFirstKickHiddenCurveContinuousMap target expansion z)
-    let Q := initializationPostFirstKickTargetHardCutoffParametrixOperator
-      hr target expansion hlower hupper hscale hd hzLower hzUpper
-    let q0 := initializationPostFirstKickAffineTargetHardCutoffCandidateL2
-      (a := 1) (b := 0) hr target expansion hlower hupper hscale hd hzLower hzUpper
-    let defect0 := initializationPostFirstKickAffineTargetHardCutoffDefectL2
-      (a := 1) (b := 0) hr target expansion hlower hupper hscale hd hzLower hzUpper
-    let ε := initializationPostFirstKickTargetHardCutoffDefectConstant
-      hr target expansion hlower hupper hscale hd hzLower hzUpper
-    let safeB := initializationPostFirstKickTargetHardCutoffSafeParametrixNormConstant
-      hr target expansion hlower hupper hscale hd hzLower hzUpper
-    have hε : ε = ‖defect0‖ := by
-      simp [ε, initializationPostFirstKickTargetHardCutoffDefectConstant, henergy, defect0]
-    have hsafe : safeB = 1 + ‖q0‖ := by
-      simp [safeB, initializationPostFirstKickTargetHardCutoffSafeParametrixNormConstant,
-        initializationPostFirstKickTargetHardCutoffParametrixNormConstant, henergy, q0]
-    have hone : ‖oneL2‖ = 1 := by
-      have hs : ‖oneL2‖ ^ 2 = 1 := by
-        rw [← real_inner_self_eq_norm_sq, inner_oneL2_self_eq_one]
-      nlinarith [norm_nonneg oneL2]
-    have hQ (a : ℝ) : Q (a • oneL2) = a • q0 := by
-      simp [Q, initializationPostFirstKickTargetHardCutoffParametrixOperator,
-        centeredTargetL2Coordinate, henergy, hone, q0]
-    have hconstant : affineTargetL2 target 1 0 = oneL2 := by
-      simpa [centeredTargetL2Synthesis] using target.affineTargetL2_sub_cosine_synthesis 1 0
-    have hdefect : oneL2 - population q0 = defect0 := by
-      dsimp only [defect0]
-      rw [initializationPostFirstKickAffineTargetHardCutoffDefectL2_eq_operatorDefect
-        hr target expansion hlower hupper hscale hd hzLower hzUpper, hconstant]
-    apply target.quadratic_lower_on_targetL2Subspace_of_populationParametrix_normalizedOutputCovariance
-      hn fixed parameters population Q (ε := ε) (η := η) (B := safeB)
-      (by rw [hε]; positivity) hη (by rw [hsafe]; positivity)
-      hbudget ?_ hoperatorError ?_ f hf
-    · intro v hv
-      rw [target.targetL2Subspace_eq_span_oneL2_of_centeredTargetL2Energy_eq_zero henergy] at hv
-      obtain ⟨a, rfl⟩ := Submodule.mem_span_singleton.mp hv
-      rw [hQ, map_smul, ← smul_sub, hdefect, norm_smul, norm_smul, hone, hε]
-      simp only [Real.norm_eq_abs]
-      nlinarith
-    · intro v hv
-      rw [target.targetL2Subspace_eq_span_oneL2_of_centeredTargetL2Energy_eq_zero henergy] at hv
-      obtain ⟨a, rfl⟩ := Submodule.mem_span_singleton.mp hv
-      rw [hQ, norm_smul, norm_smul, hone, hsafe]
-      simp only [Real.norm_eq_abs, mul_one]
-      nlinarith [abs_nonneg a]
-  · exact target.quadratic_lower_on_targetL2Subspace_of_calibratedSafeHardCutoffParametrix_normalizedOutputCovariance
-      hn hr expansion hlower hupper hscale hd hzLower hzUpper
-      (lt_of_le_of_ne target.centeredTargetL2Energy_nonneg (Ne.symm henergy))
-      fixed parameters hη hbudget hoperatorError f hf
+  let population := postKickPopulationGaussianCovarianceOperator hr
+    (initializationPostFirstKickHiddenCurveContinuousMap target expansion z)
+  let Q := initializationPostFirstKickTargetHardCutoffParametrixOperator
+    hr target expansion hlower hupper hscale hd hzLower hzUpper
+  apply target.quadratic_lower_on_targetL2Subspace_of_populationParametrix_normalizedOutputCovariance
+    hn fixed parameters population Q (by
+      unfold initializationPostFirstKickTargetHardCutoffDefectConstant
+      positivity) hη
+    (target.initializationPostFirstKickTargetHardCutoffSafeParametrixNormConstant_pos
+      hr expansion hlower hupper hscale hd hzLower hzUpper)
+    hbudget ?_ hoperatorError ?_ f hf
+  · intro v hv
+    exact (target.norm_and_defect_safeHardCutoffParametrix_le_allTargets
+      hr expansion hlower hupper hscale hd hzLower hzUpper v hv).2
+  · intro v hv
+    exact (target.norm_and_defect_safeHardCutoffParametrix_le_allTargets
+      hr expansion hlower hupper hscale hd hzLower hzUpper v hv).1
 
 #print axioms quadratic_lower_on_targetL2Subspace_of_calibratedSafeHardCutoffParametrix_normalizedOutputCovariance_allTargets
 

@@ -2021,6 +2021,36 @@ one worker pinned to CPU 0. The new logarithmic remainder theorem and
 its fixed half-budget wrapper use only `propext`, `Classical.choice` and
 `Quot.sound`. No dependency rebuild or whole-project check was run.
 
+## All-target reconstruction to the full actual tangent low filter
+
+`norm_and_defect_safeHardCutoffParametrix_le_allTargets` exposes the norm
+and population reconstruction-error bounds of the same literal hard-cutoff
+operator for every target, including the constant-target degeneration.
+The existing all-target ridge now uses these shared bounds, rather than
+maintaining its own constant-case reconstruction proof. Its public contract
+and docstring are preserved.
+
+`sq_norm_postFirstKickFullActualLowFilter_le_of_output_reconstruction`
+reuses the finite-rank resolvent energy theorem to bound the full actual
+tangent low filter directly from a reconstruction by the literal post-kick
+output covariance. No strict-reference covariance or comparison-smallness
+premise is needed. Its all-target safe-hard-cutoff application gives the
+finite-scale estimate
+`||lowFilter(f)||^2 ≤ (2*mu*B*(1+epsilon)+4*epsilon^2)*||f||^2`,
+where `B` is the safe parametrix norm and `epsilon` is the actual covariance
+reconstruction remainder. This retains the shrinking remainder proved on
+the actual shell/net event and does not exclude constant targets.
+
+Both results are in existing tracked owners; no untracked adapter or new
+module was introduced. Next: select the logarithmic ridge scale and absorb
+the target-dependent norm-radius coefficient on the actual event, then
+complete initialized-output splitting and stopped-filter propagation.
+Both edited owners passed direct Lean 4.34.0-rc2 verification sequentially,
+with one worker pinned to CPU 0. The shared all-target reconstruction lemma,
+preserved all-target ridge, direct actual reconstruction transfer and its
+safe-hard-cutoff low-filter application use only `propext`, `Classical.choice`
+and `Quot.sound`. No dependency rebuild or whole-project check was run.
+
 ## Shrinking radial parametrix budgets for the paper's fixed-filter route
 
 `eventually_localizedBoundaryContribution_le_logRate` and
