@@ -2978,6 +2978,42 @@ theorem eventually_exists_paperScheduledFirstUpdateLoss_le_two_event
 
 #print axioms eventually_exists_paperScheduledFirstUpdateLoss_le_two_event
 
+/-- Raising the confidence allocation realizes any larger logarithmic kick
+exponent in the existing unconditional first-loss theorem. Its stronger
+failure charge is then weakened back to the caller's requested confidence. -/
+theorem eventually_exists_paperScheduledFirstUpdateLoss_le_two_event_of_largeKickExponent
+    (target : RealTrigPolynomial) (htarget : populationNormSq target.eval = 1)
+    {R D lambda : ℝ} (hR : 2 ≤ R) (hD : 0 ≤ D) (Dnet : ℕ)
+    (hlambda : 2 * (((D + 1) + 5) / 3 + 3 / 4) + 2 ≤ lambda) :
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let expansion := (Real.log (n : ℝ)) ^ lambda
+      ∃ goodEvent : Set (InitializationCoordinate n r → ℝ),
+        (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).real
+          goodEventᶜ ≤ 2 * logarithmicTailTolerance n D ∧
+        ∀ etaInfinity z, z ∈ goodEvent →
+          initializedMMNNPostEntryLoss target (etaKick n r expansion) etaInfinity z 0 ≤ 2 := by
+  let confidence := D + (3 / 2 : ℝ) *
+    (lambda - (2 * (((D + 1) + 5) / 3 + 3 / 4) + 2))
+  have hconfidence : D ≤ confidence := by dsimp only [confidence]; linarith
+  have hkick : 2 * (((confidence + 1) + 5) / 3 + 3 / 4) + 2 = lambda := by
+    dsimp only [confidence]
+    ring
+  have hbase := eventually_exists_paperScheduledFirstUpdateLoss_le_two_event
+    target htarget (D := confidence) hR (hD.trans hconfidence) Dnet
+  have hlog := (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop).eventually
+    (eventually_ge_atTop (1 : ℝ))
+  filter_upwards [hbase, hlog] with n hn hell
+  change 1 ≤ Real.log (n : ℝ) at hell
+  dsimp only at hn ⊢
+  rw [hkick] at hn
+  rcases hn with ⟨good, hprob, hloss⟩
+  refine ⟨good, hprob.trans ?_, hloss⟩
+  exact mul_le_mul_of_nonneg_left
+    (logarithmicTailTolerance_antitone_of_log_ge_one hell hconfidence) (by norm_num)
+
+#print axioms eventually_exists_paperScheduledFirstUpdateLoss_le_two_event_of_largeKickExponent
+
 end
 
 end MMNNTrain

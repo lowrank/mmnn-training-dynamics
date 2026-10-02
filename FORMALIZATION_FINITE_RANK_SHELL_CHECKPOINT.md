@@ -1906,3 +1906,24 @@ only the standard axioms. All twenty commits use the configured author
 `YIMIN ZHONG <yzz0225@auburn.edu>`. The remote repository remains private.
 Hosted CI is a separate check; the preceding published run was still in
 progress at this checkpoint, so no hosted success is claimed here.
+
+## Larger-kick first-loss compatibility by confidence reallocation
+
+`eventually_exists_paperScheduledFirstUpdateLoss_le_two_event_of_largeKickExponent`
+reuses the existing unconditional first-loss theorem for every kick exponent
+at least its original prescribed exponent at the requested confidence `D`.
+The proof chooses the higher allocation
+`confidence=D+(3/2)*(lambda-lambdaPaper(D))`. It proves `confidence≥D` and
+`lambdaPaper(confidence)=lambda`, then weakens the stronger inverse-logarithmic
+failure charge back to `2*logTail(D)` using the existing antitone tail lemma.
+All covariance, initial-field, renewal and first-update estimates are inherited
+from the prior theorem unchanged; none is reproved or assumed as an interface.
+
+This supplies first-step loss at most two at the same arbitrarily large kick
+exponents needed by the normalized shell/ridge route. The original first-loss
+API and docstring are unchanged, and no new module was added. Next: put this
+first-loss cap and the actual all-target ridge on one initialization event,
+then address the capture/tube conditions on that route.
+The edited first-loss owner passed direct Lean 4.34.0-rc2 verification with
+one MMNN worker pinned to CPU 0. The new larger-kick theorem uses only
+`propext`, `Classical.choice` and `Quot.sound`. No dependency rebuild was run.
