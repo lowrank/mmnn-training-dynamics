@@ -2565,3 +2565,21 @@ all new theorems report only standard axioms. Logs:
 Next: carry the certificate through the net/TA1 and selected scalar adapters
 into the actual common event, then assemble the source-index shift, explicit
 ceiling horizon, positive exponents and width threshold of the full theorem.
+
+### Net/TA1 geometric adapter
+
+`initializedPostEntry_captureOrPL_geometric_and_captureBy_paperHorizon_of_scheduledTA1NetGoodEvent`
+exports the least hit, absence of any earlier hit, and exponential decay
+through that hit for the literal initialized population-gradient run.
+The existing net/TA1 spatial construction is shared with the old
+capture-or-PL/hitting interface; its original docstring and signature remain
+as a projection. The half-descent certificate from the readable shell and
+the existing abstract first-hit theorem supply the new conclusion.
+
+The complete edited adapter owner passed direct Lean 4.34.0-rc2 verification
+with one CPU-0 worker. All new and retained interfaces report only standard
+axioms; log `/tmp/mmnn-net-TA1-geometric-adapter.log`. The required rate bound
+is obtained from the same `etaInfinity*n*mu≤1/4` premise after exposing the
+literal rate, rather than relying on an unreduced run projection.
+The selected scalar specialization is implemented and still pending its
+separate owner check at this checkpoint.
