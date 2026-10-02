@@ -21,28 +21,39 @@ It is linear in hidden rank because the Gaussian kernel has variance scale
 def postKickPopulationGaussianCanonicalLowerChordThreshold (r : ℕ) : ℝ :=
   6144 * Real.pi * (r : ℝ)
 
+/-- A quadratic lower-chord share calibrates any positive covariance bound,
+including shrinking inverse-logarithmic bounds for the sharp-energy tail. -/
+theorem postKickPopulationGaussianLocalizedSchurBound_le_of_share
+    {r : ℕ} (hr : r ≠ 0) {lower share : ℝ} (hlower : 0 < lower) (hshare : 0 < share)
+    (hgrowth : 6 * Real.pi * (r : ℝ) ≤ 16 * share ^ 2 * lower) :
+    postKickPopulationGaussianLocalizedSchurBound r lower ≤ share := by
+  have hrpos : 0 < (r : ℝ) := by exact_mod_cast Nat.pos_of_ne_zero hr
+  let a : ℝ := lower / (6 * (r : ℝ))
+  have ha : 0 < a := by
+    dsimp only [a]
+    positivity
+  have hratio : Real.pi / a ≤ (4 * share) ^ 2 := by
+    rw [div_le_iff₀ ha]
+    dsimp only [a]
+    rw [← mul_div_assoc, le_div_iff₀ (by positivity : 0 < 6 * (r : ℝ))]
+    nlinarith
+  have hsqrt : Real.sqrt (Real.pi / a) ≤ 4 * share :=
+    Real.sqrt_le_iff.mpr ⟨by positivity, hratio⟩
+  unfold postKickPopulationGaussianLocalizedSchurBound
+  dsimp only [a] at hsqrt
+  nlinarith
+
 /-- The threshold `lower ≥ 6144 π r` makes the population Schur contribution
 at most `1/128`. -/
 theorem postKickPopulationGaussianLocalizedSchurBound_le_one_div_128
     {r : ℕ} (hr : r ≠ 0) {lower : ℝ} (hlower : 0 < lower)
     (hgrowth : postKickPopulationGaussianCanonicalLowerChordThreshold r ≤ lower) :
     postKickPopulationGaussianLocalizedSchurBound r lower ≤ 1 / 128 := by
-  have hrpos : 0 < (r : ℝ) := by exact_mod_cast Nat.pos_of_ne_zero hr
-  let a : ℝ := lower / (6 * (r : ℝ))
-  have ha : 0 < a := by
-    dsimp only [a]
-    positivity
-  have hratio : Real.pi / a ≤ (1 / 32 : ℝ) ^ 2 := by
-    rw [div_le_iff₀ ha]
-    dsimp only [a, postKickPopulationGaussianCanonicalLowerChordThreshold] at hgrowth ⊢
-    have hpi : 0 < Real.pi := Real.pi_pos
-    field_simp
-    nlinarith
-  have hsqrt : Real.sqrt (Real.pi / a) ≤ 1 / 32 := by
-    exact Real.sqrt_le_iff.mpr ⟨by norm_num, hratio⟩
-  unfold postKickPopulationGaussianLocalizedSchurBound
-  dsimp only [a] at hsqrt
+  apply postKickPopulationGaussianLocalizedSchurBound_le_of_share hr hlower (by norm_num)
+  dsimp only [postKickPopulationGaussianCanonicalLowerChordThreshold] at hgrowth
   nlinarith
+
+#print axioms postKickPopulationGaussianLocalizedSchurBound_le_of_share
 
 /-- Two equal covariance shares close the canonical `1/64` requirement. -/
 theorem postKickPopulationGaussianLocalizedSchur_add_empirical_le_one_div_64

@@ -851,3 +851,17 @@ conditional Gaussian norm theorem to yield the fixed `3/4` full-field cap.
 The covariance/Schur and Gaussian composition owners already exist and
 should be reused; their actual scheduled geometric inputs must be supplied.
 Target-projection integration, capture, and tube preservation remain open.
+
+## Shrinking covariance-share calibration
+
+The existing localized Gaussian Schur owner now proves
+`postKickPopulationGaussianLocalizedSchurBound_le_of_share` for every positive
+share: `6*pi*r <= 16*share^2*lower` implies the population covariance
+contribution is at most that share. The previous `1/128` theorem is preserved
+as a specialization, with its public signature unchanged. This removes the
+fixed-share restriction from the scalar calibration needed for sharp entry
+energy; it does not yet construct the probabilistic chord-lower or empirical
+comparison event.
+
+The edited owner passed single-worker CPU-0 verification on Lean 4.34.0-rc2.
+The new theorem uses only `propext`, `Classical.choice`, and `Quot.sound`.
