@@ -899,3 +899,23 @@ of the older fixed-endpoint atlas. The edited owner passed CPU-0
 single-worker verification; both its existing theorem and the new theorem
 report only the standard three axioms. The physical kick and initialized
 chord margins still need to be composed into the frozen covariance event.
+
+## Actual post-kick internal chord lower shell
+
+The stronger existing paper-kick chord-jet theorem was found during reuse
+audit and is now composed directly in the paper H10/chord owner:
+`eventually_measureReal_actualPostKickChordLower_compl_le` proves that the
+literal actual curve has uniform compactified chord energy at least
+`r*((log n)^2/4)^2`, outside probability `10*logTail(D+1)`.
+Its kick exponent only needs
+`lambda > (D+1)/3+3/8+2`, so the existing physical choice
+`lambda=2*((D+1)/3+3/4)+2` already suffices; increasing the kick is not
+needed. This includes the diagonal derivative chart and does not assume a
+geometric lower shell or pay an entrywise `n*H` margin.
+
+The proof reuses the existing paper-scale score probability, sharp initial
+chord envelope, zero-cost frequency support, and the verified deterministic
+lower transfer. The edited paper owner passed single-worker CPU-0
+verification and the new theorem has only the standard three axioms. Strict
+projection transport and empirical covariance localization remain to be
+joined before invoking the full-field Gaussian theorem.

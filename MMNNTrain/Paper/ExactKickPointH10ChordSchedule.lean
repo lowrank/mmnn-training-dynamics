@@ -1,6 +1,7 @@
 import MMNNTrain.Paper.ExactKickPointH10ScheduledTail
 import MMNNTrain.InitializationInitialCurveEnvelopeRenewalSchedule
 import MMNNTrain.InitializationPostKickStrictProjectionUpperReferenceShell
+import MMNNTrain.InitializationFrozenHiddenTaylorChordJetPaperKickSlackExactScoreTail
 
 /-!
 # Uniform compactified-chord bounds from the scheduled point-score `H^10` tail
@@ -548,6 +549,109 @@ theorem eventually_measureReal_exactKickPointH10_finiteNetReferenceUpper_compl_l
     target ((Real.log (n : ℝ)) ^ lambda) _ _ _).trans (add_le_add hupper hrow)
 
 #print axioms eventually_measureReal_exactKickPointH10_finiteNetReferenceUpper_compl_le
+
+/-- The existing paper-scale continuum score tail and sharp initialized-chord
+envelope give the actual post-kick lower shell, without an entrywise weight
+loss. The only kick restriction is a strict logarithmic exponent gap. -/
+theorem eventually_measureReal_actualPostKickChordLower_compl_le
+    {R D lambda : ℝ} (hR : 2 ≤ R) (hD : 0 ≤ D)
+    (hlambda : (D + 1) / 3 + 3 / 8 + 2 < lambda) (target : RealTrigPolynomial) :
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      (initializationProbabilitySpace n r :
+        Measure (InitializationCoordinate n r → ℝ)).real
+        (initializationPostFirstKickCompactifiedChordUniformEnergyLowerEvent n r target
+          ((Real.log (n : ℝ)) ^ lambda)
+          ((r : ℝ) * ((Real.log (n : ℝ)) ^ 2 / 4) ^ 2))ᶜ ≤
+        10 * logarithmicTailTolerance n (D + 1) := by
+  obtain ⟨_, _, _, _, hscoreTail⟩ :=
+    exists_eventually_compactifiedExactScoreEndpointSmallEvent_le_paperKickSlackRadius
+      hR (by linarith : 0 ≤ D + 1) target
+  have hinitialTail := eventually_measureReal_initializedCompactifiedChord_norm_bad_le_of_half_lt
+    (R := R) (D := D + 1) (p := 1) (by linarith) (by linarith) (by norm_num)
+  let a : ℝ := (D + 1) / 3 + 3 / 8
+  have hscale := eventually_const_mul_log_rpow_le_log_rpow 80 2 (lambda - a)
+    (by dsimp [a]; linarith)
+  have hlog := (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop).eventually
+    (eventually_ge_atTop (1 : ℝ))
+  filter_upwards [hscoreTail, hinitialTail, hscale, hlog, eventually_gt_atTop (1 : ℕ)]
+    with n hscoreTail hinitialTail hscale hlog hn
+  change 1 ≤ Real.log (n : ℝ) at hlog
+  let r := logarithmicHiddenRank R n
+  let ell := Real.log (n : ℝ)
+  let expansion := ell ^ lambda
+  let u := logarithmicTailTolerance n a / 40
+  let μ : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
+  let scoreBad := compactifiedExactScoreEndpointSmallEvent (n := n) (r := r) target u
+  let initialBad : Set (InitializationCoordinate n r → ℝ) := {z | ∃ k : CompactifiedChordEndpoint,
+    Real.sqrt (r : ℝ) * ell <
+      ‖hiddenCurveCompactifiedDividedDifferenceEuclideanVector (decodeInitialization z).1
+        (decodeInitialization z).2 k.1.1 k.1.2‖}
+  let frequencyBad := (allInnerFrequencyUnitEvent n r)ᶜ
+  have hell : 0 < ell := by dsimp [ell]; linarith
+  have hexpansion : 0 ≤ expansion := Real.rpow_nonneg hell.le _
+  have hproduct : |expansion| * u = ell ^ (lambda - a) / 40 := by
+    dsimp only [expansion, u, logarithmicTailTolerance]
+    rw [abs_of_nonneg hexpansion, ← mul_div_assoc, ← Real.rpow_add hell]
+    congr 1
+  have hscalar : ell ^ (2 : ℕ) / 4 ≤ |expansion| * u - ell := by
+    rw [hproduct]
+    have hscale' : 80 * ell ^ (2 : ℕ) ≤ ell ^ (lambda - a) := by
+      simpa only [ell, Real.rpow_two] using hscale
+    have hellOne : 1 ≤ ell := hlog
+    have hellSq : ell ≤ ell ^ (2 : ℕ) := by nlinarith
+    nlinarith only [hscale', hellSq, sq_nonneg ell]
+  have hsub : (initializationPostFirstKickCompactifiedChordUniformEnergyLowerEvent n r target
+      expansion ((r : ℝ) * (ell ^ 2 / 4) ^ 2))ᶜ ⊆
+      (frequencyBad ∪ scoreBad) ∪ initialBad := by
+    intro z hz
+    by_contra hbad
+    have hfrequency := decodeInitialization_innerFrequency_abs_le_one_of_mem_allInnerFrequencyUnitEvent
+      z (show z ∈ allInnerFrequencyUnitEvent n r from
+        not_not.mp fun h ↦ hbad (Or.inl (Or.inl h)))
+    have hinitial : ∀ k : CompactifiedChordEndpoint,
+        ‖hiddenCurveCompactifiedDividedDifferenceEuclideanVector (decodeInitialization z).1
+          (decodeInitialization z).2 k.1.1 k.1.2‖ ≤ Real.sqrt (r : ℝ) * ell :=
+      fun k ↦ le_of_not_gt fun hk ↦ hbad (Or.inr ⟨k, hk⟩)
+    have hscore : ∀ k : CompactifiedChordEndpoint, u ≤
+        ‖initialHiddenKickCompactifiedChordScoreEuclideanVector
+          (nonAmplitudeEnvironmentTuple n r z) target.eval
+          (initializationOutputAmplitudeVector n r z) (decodeInitialization z).1
+          k.1.1 k.1.2‖ :=
+      fun k ↦ (lt_of_not_ge fun hk ↦ hbad (Or.inl (Or.inr ⟨k, hk⟩))).le
+    have hscaled := mul_le_mul_of_nonneg_left hscalar (Real.sqrt_nonneg (r : ℝ))
+    have hnormMargin : Real.sqrt (r : ℝ) * (ell ^ 2 / 4) ≤
+        Real.sqrt (r : ℝ) * |expansion| * u - Real.sqrt (r : ℝ) * ell := by
+      nlinarith [hscaled]
+    have hmargin : 0 ≤ Real.sqrt (r : ℝ) * |expansion| * u -
+        Real.sqrt (r : ℝ) * ell := (by positivity : 0 ≤ Real.sqrt (r : ℝ) *
+          (ell ^ 2 / 4)).trans hnormMargin
+    have hgood := postFirstKickCompactifiedChordUniformEnergyLower_of_initial_and_score
+      z target (by omega : n ≠ 0) expansion (Real.sqrt (r : ℝ) * ell) u
+        hfrequency hinitial hscore hmargin
+    apply hz
+    intro k
+    have hsq := (sq_le_sq₀ (by positivity : 0 ≤ Real.sqrt (r : ℝ) * (ell ^ 2 / 4))
+      hmargin).2 hnormMargin
+    rw [mul_pow, Real.sq_sqrt (Nat.cast_nonneg r)] at hsq
+    exact hsq.trans (hgood k)
+  have hfrequencyTail : μ.real frequencyBad = 0 := by
+    have hzero : μ frequencyBad = 0 := ae_iff.mp (ae_mem_allInnerFrequencyUnitEvent n r)
+    simp only [measureReal_def, hzero, ENNReal.toReal_zero]
+  have hscoreTail' : μ.real scoreBad ≤ 9 * logarithmicTailTolerance n (D + 1) := by
+    have htail : μ scoreBad ≤ ENNReal.ofReal (9 * logarithmicTailTolerance n (D + 1)) := by
+      simpa only [μ, scoreBad, r, u, a] using hscoreTail
+    exact (ENNReal.toReal_mono ENNReal.ofReal_ne_top htail).trans_eq
+      (ENNReal.toReal_ofReal (by positivity [logarithmicTailTolerance_pos hn (D + 1)]))
+  have hinitialTail' : μ.real initialBad ≤ logarithmicTailTolerance n (D + 1) := by
+    simpa only [μ, initialBad, r, ell, Real.rpow_one] using hinitialTail
+  exact (measureReal_mono hsub).trans
+    (((measureReal_union_le _ _).trans
+      (add_le_add (measureReal_union_le _ _) le_rfl)).trans (by
+        rw [hfrequencyTail]
+        linarith))
+
+#print axioms eventually_measureReal_actualPostKickChordLower_compl_le
 
 end
 
