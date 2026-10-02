@@ -687,3 +687,20 @@ dependency path back to the paper closure owner. The edited owner passes
 single-worker CPU-0 verification and the theorem has only the standard
 three axioms. No source file was added. Transfer to the actual strict-high
 field, full entry, capture, and tube preservation remain next.
+
+## Actual strict-high field tail transferred
+
+The concrete candidate estimate now transfers, by the existing scheduled
+finite-rank discrepancy charge, to the literal post-first-kick strict-high
+field. Its tail radius is `2*n^(-1/400)` and its failure ledger is the
+candidate ledger above plus `logarithmicTailTolerance n D`. This transfer
+has no strict-reference-condition or global source-amplitude hypothesis.
+It uses the already proved comparison theorem instead of reproving its
+field split or Gaussian estimate.
+
+The edited paper owner passed single-worker CPU-0 verification, including
+standard-three-axiom audits for both concrete field-tail theorems. The
+adaptive-low-filter bridge import was checked for a backward dependency
+path; none exists. No new module or whole-project build was added. Full
+entry still needs the complementary/ridge reference integration; capture
+and tube preservation remain open. The end-to-end goal is not complete.

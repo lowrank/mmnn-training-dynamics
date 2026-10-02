@@ -14,6 +14,7 @@ import MMNNTrain.InitializationPostKickNormalizedTargetSharpEntry
 import MMNNTrain.InitializationPostKickSharpEntryEnergyAssembly
 import MMNNTrain.InitializationPostKickStrictReferenceMapErrorSchedule
 import MMNNTrain.InitializationActualRenewalStrictHighRadiusSchedule
+import MMNNTrain.InitializationPostKickAdaptiveLowFilterFieldBridge
 
 /-!
 # Scheduled literal point-score lower tail for the kick/entry chain
@@ -2345,6 +2346,40 @@ theorem eventually_measure_frozenHighCandidateField_bad_le_concreteGeometryBudge
       simpa only [abs_of_nonneg hLambda0] using hup xy.1.1 xy.1.2 xy.2.1 xy.2.2
 
 #print axioms eventually_measure_frozenHighCandidateField_bad_le_concreteGeometryBudget
+
+/-- The candidate estimate transfers to the actual strict-high field with
+one scheduled comparison charge and twice the candidate radius. -/
+theorem eventually_measure_actualStrictHighField_bad_le_concreteGeometryBudget
+    (target : RealTrigPolynomial) (htarget : populationNormSq target.eval = 1)
+    (Dnet : ℕ) {R D : ℝ} (hR : 2 ≤ R) (hD : 0 ≤ D) :
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let q := logarithmicTailTolerance n (D + 5)
+      let M := generalDeltaStrictTailDegree n r (q / 4) 1 (1 / (n : ℝ) ^ 20)
+      let tau := renewalScalePositiveStrictCutoff n r M
+      let lambda := 2 * ((D + 1) / 3 + 3 / 4) + 2
+      let expansion := (Real.log (n : ℝ)) ^ lambda
+      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+        {z | 2 * (n : ℝ) ^ (-(1 : ℝ) / 400) <
+          ‖initializationPostFirstKickOutputStrictHighField target (n := n) (r := r) (M := M)
+            (etaKick n r expansion) tau z‖} ≤
+        ENNReal.ofReal (100 * (D + 26) * logarithmicTailTolerance n D +
+          (q + ((n : ℝ) ^ (20 : ℝ))⁻¹ +
+            Real.exp (-((n : ℝ) ^ ((1 : ℝ) / 5) / 4)))) +
+          ENNReal.ofReal (q / 4) + ENNReal.ofReal (logarithmicTailTolerance n D) := by
+  let lambda := 2 * ((D + 1) / 3 + 3 / 4) + 2
+  have hcandidate := eventually_measure_frozenHighCandidateField_bad_le_concreteGeometryBudget
+    target htarget Dnet hR hD
+  have htransfer := eventually_strictHighField_tail_le_candidate_add_logTail
+    target lambda hR hD
+  filter_upwards [hcandidate, htransfer] with n hcandidate htransfer
+  dsimp only at hcandidate htransfer ⊢
+  have htail := htransfer Set.univ Set.univ ((n : ℝ) ^ (-(1 : ℝ) / 400)) _
+    (by intro z _; exact Set.mem_univ _) (by
+      simpa only [Set.mem_univ, true_and] using hcandidate)
+  simpa only [Set.inter_univ, ← two_mul] using htail
+
+#print axioms eventually_measure_actualStrictHighField_bad_le_concreteGeometryBudget
 
 end
 
