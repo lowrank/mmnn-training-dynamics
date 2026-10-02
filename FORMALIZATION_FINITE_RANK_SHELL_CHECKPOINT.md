@@ -936,3 +936,17 @@ single-worker check; both new chord-shell theorems have only standard axioms.
 The remaining immediate full-field input is empirical covariance comparison
 for this same literal frozen curve, followed by shrinking Schur calibration
 and the existing conditional Gaussian norm-tail composition.
+
+## Frozen shell's population covariance rate
+
+The localized Schur calibration owner now proves exact rank cancellation:
+for a chord floor `r*c^2`, its contribution is `sqrt(6*pi)/(4*c)`.
+At the verified frozen floor `r*((log n)^2/8)^2`, this is exactly
+`2*sqrt(6*pi)*logTail(2)`. Thus the population covariance contribution
+shrinks at the needed rate without a hidden-rank loss. The existing
+empirical net accuracy `logTail(2)/128` is compatible with that rate.
+
+Both scalar equalities passed single-worker CPU-0 verification and use only
+standard axioms. They do not assert empirical comparison or the full-field
+energy theorem; the actual adaptive empirical-net event still needs its
+probability and deterministic covariance splice.

@@ -55,6 +55,37 @@ theorem postKickPopulationGaussianLocalizedSchurBound_le_one_div_128
 
 #print axioms postKickPopulationGaussianLocalizedSchurBound_le_of_share
 
+/-- A rank-scaled lower chord cancels the hidden-rank factor in the Gaussian
+Schur bound. This is the exact scalar form used by the frozen chord shell. -/
+theorem postKickPopulationGaussianLocalizedSchurBound_rank_sq
+    {r : ℕ} (hr : r ≠ 0) {c : ℝ} (hc : 0 < c) :
+    postKickPopulationGaussianLocalizedSchurBound r ((r : ℝ) * c ^ 2) =
+      Real.sqrt (6 * Real.pi) / (4 * c) := by
+  have hrReal : (r : ℝ) ≠ 0 := by exact_mod_cast hr
+  have hratio : Real.pi / (((r : ℝ) * c ^ 2) / (6 * (r : ℝ))) =
+      (6 * Real.pi) / c ^ 2 := by
+    field_simp
+  unfold postKickPopulationGaussianLocalizedSchurBound
+  rw [hratio, Real.sqrt_div (by positivity : 0 ≤ 6 * Real.pi), Real.sqrt_sq hc.le]
+  ring
+
+/-- On the explicit frozen lower chord, the population contribution is
+inverse-square-logarithmic. The hidden rank does not worsen the bound. -/
+theorem postKickPopulationGaussianLocalizedSchurBound_frozenLogChord
+    {n r : ℕ} (hn : 1 < n) (hr : r ≠ 0) :
+    postKickPopulationGaussianLocalizedSchurBound r
+      ((r : ℝ) * ((Real.log (n : ℝ)) ^ 2 / 8) ^ 2) =
+      (2 * Real.sqrt (6 * Real.pi)) * logarithmicTailTolerance n 2 := by
+  have hlog : 0 < Real.log (n : ℝ) := Real.log_pos (by exact_mod_cast hn)
+  rw [postKickPopulationGaussianLocalizedSchurBound_rank_sq hr (by positivity)]
+  unfold logarithmicTailTolerance
+  rw [Real.rpow_neg hlog.le, Real.rpow_two]
+  field_simp
+  <;> ring
+
+#print axioms postKickPopulationGaussianLocalizedSchurBound_rank_sq
+#print axioms postKickPopulationGaussianLocalizedSchurBound_frozenLogChord
+
 /-- Two equal covariance shares close the canonical `1/64` requirement. -/
 theorem postKickPopulationGaussianLocalizedSchur_add_empirical_le_one_div_64
     {r : ℕ} (hr : r ≠ 0) {lower empiricalError : ℝ}
