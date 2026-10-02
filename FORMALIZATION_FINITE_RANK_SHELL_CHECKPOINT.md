@@ -2652,3 +2652,19 @@ and its headline and adapters print only standard axioms. Log:
 This is a source-level verified headline milestone, not yet a fresh published
 snapshot/CI validation. Next: committed dependency-route audit, intentional
 export integration, and final source/statement correspondence checks.
+
+### Exact-iterate scalar continuity
+
+`InitializedRunScalarContinuity.lean` proves continuity of every coordinate
+of the actual exact simultaneous-GD iterate by induction on the concrete
+recurrence, reusing the existing decoded gradient continuity theorems.
+Its coordinate encoding decodes to exactly the original fixed sample and
+trainable iterate, not a surrogate dynamics. Compact-source integration
+then gives continuity of the actual population loss at every source index.
+
+Both theorems passed direct single-worker CPU-0 Lean 4.34.0-rc2 verification
+with only standard axioms: `/tmp/mmnn-initialized-run-scalar-continuity.log`.
+Next: derive measurability of the complete headline event from these scalar
+loss maps. The isolated committed-route check has also identified missing
+links for newer unchanged artifacts in its older temporary layer; those
+links have been added without replacing its verified isolated outputs.
