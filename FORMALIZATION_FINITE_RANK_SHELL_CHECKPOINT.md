@@ -1797,3 +1797,29 @@ kick, not the full capture/tube trajectory or final training theorem.
 Both edited owners passed direct Lean 4.34.0-rc2 verification sequentially
 with one MMNN worker pinned to CPU 0. The quantitative transfer and actual
 probability theorem have only the standard axioms. No source module was added.
+
+## Explicit actual inverse-logarithmic target ridge
+
+`eventually_normalizedShell_radiusRidge_ge_logPower` absorbs the fixed
+target-dependent norm-radius coefficient into one extra logarithmic power.
+For every nonzero rank, it bounds the deterministic safe ridge below by
+`ell^(-(2*lambda+4*K+1))`, with no remaining target-dependent constant or
+scalar numerical premise. It reuses the normalized radius identity and the
+existing strict log-power comparison; `K,lambda` are nonnegative.
+
+`eventually_measureReal_normalizedPhysicalShell_empiricalTargetLogRidge_lower`
+then supplies this literal inverse-log ridge on the actual first-kick target
+subspace, keeping the complete proved shell/net probability charge. The
+edited existing owner passed direct Lean 4.34.0-rc2 verification with one
+MMNN worker pinned to CPU 0; both new theorems have only the standard axioms.
+No source module was added.
+
+The manuscript's target assumptions at `MMNN_GD.tex:589` require only a fixed
+finite trigonometric polynomial of unit norm: constant targets are allowed.
+Thus centered-energy positivity cannot be deduced from those assumptions.
+The current rank-two empirical ridge keeps that premise explicit. Existing
+`TargetConstantModeProjection` and centered-coordinate scaffolds identify
+the zero-centered-energy target space as the span of `oneL2`; reuse that
+one-dimensional case next instead of narrowing the main theorem to
+nonconstant targets. Capture/tube closure and compatible larger-kick
+first-loss bounds remain additional obligations.
