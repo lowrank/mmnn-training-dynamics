@@ -823,4 +823,31 @@ The edited paper owner passes the CPU-0 single-worker check and its new
 theorem reports only the standard three axioms. The large declaration uses
 a local 800000-heartbeat limit, matching the existing large paper splices;
 no whole-project rebuild or extra worker was introduced. No source module
-was added. Sharp full-field entry energy, target-projection integration,+capture, and tube preservation remain open; this is not the final theorem.
+was added. Sharp full-field entry energy, target-projection integration,
+capture, and tube preservation remain open; this is not the final theorem.
+
+## Low-filter rate aligned with the sharp first-update schedule
+
+`eventually_measureReal_actualLowFilterField_bad_le_paperRate` shifts the
+internal confidence exponent to `D+5`, aligning the physical kick exponent
+with the existing sharp first-update theorem's
+`Dtail=(D+1)+5`. The extra confidence slack absorbs the complete prefactor
+into the single requested charge `logarithmicTailTolerance n D`, including
+`D=0`. Its field threshold is `sqrt(logTail(zeta))/96` and the positive
+ridge is `logTail(Q)/(log n)^lambda`; the only accuracy restriction is
+`zeta+Dtail/3+3/4 < (2/3)*Q` with `Q>0`.
+
+The edited paper owner passes sequential single-worker CPU-0 verification;
+both unconditional low-filter theorems report only the standard three
+axioms. No additional source module was added. The last published batch
+`8e0742a` is now confirmed CI-successful in GitHub run `37013257695`.
+The subsequent local commits have not been submitted to CI yet; publication
+remains at the requested twenty-commit cadence.
+
+The next sharp-energy gap is distinct from the low-filter estimate: the
+literal frozen-reference covariance needs its shrinking operator-norm bound
+on the internal chord-lower/empirical-covariance event, allowing the existing
+conditional Gaussian norm theorem to yield the fixed `3/4` full-field cap.
+The covariance/Schur and Gaussian composition owners already exist and
+should be reused; their actual scheduled geometric inputs must be supplied.
+Target-projection integration, capture, and tube preservation remain open.

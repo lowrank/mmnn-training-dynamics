@@ -2708,6 +2708,48 @@ theorem eventually_measureReal_actualLowFilterField_bad_le_logTail
 
 #print axioms eventually_measureReal_actualLowFilterField_bad_le_logTail
 
+/-- The physical kick exponent is aligned with the sharp first-update paper
+schedule. A shifted confidence allocation absorbs the whole low-filter ledger
+into one requested inverse-logarithmic charge. -/
+theorem eventually_measureReal_actualLowFilterField_bad_le_paperRate
+    (target : RealTrigPolynomial) (htarget : populationNormSq target.eval = 1)
+    (Dnet : ℕ) {R D Q zeta : ℝ} (hR : 2 ≤ R) (hD : 0 ≤ D) (hQ : 0 < Q)
+    (hmargin : zeta + (((D + 1) + 5) / 3 + 3 / 4) < (2 / 3 : ℝ) * Q) :
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let lambda := 2 * (((D + 1) + 5) / 3 + 3 / 4) + 2
+      let Lambda := (Real.log (n : ℝ)) ^ lambda
+      let mu := logarithmicTailTolerance n Q / Lambda
+      ∀ chi : ℝ → ℝ, TeXSmoothSpectralCutoff chi →
+        (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).real
+          {z | Real.sqrt (logarithmicTailTolerance n zeta) / 96 <
+            ‖normalizedTangentSmoothSpectralLowFilter (decodeInitialization z).1
+              (simultaneousStep (decodeInitialization z).2
+                (populationGradient (decodeInitialization z).1
+                  (decodeInitialization z).2 target.eval) (etaKick n r Lambda))
+              chi mu (initializationPostFirstKickOutputInitialAmplitudeField
+                target (etaKick n r Lambda) z)‖} ≤ logarithmicTailTolerance n D := by
+  have htail := eventually_measureReal_actualLowFilterField_bad_le_logTail
+    target htarget Dnet (D := D + 5) (Q := Q) (zeta := zeta)
+    hR (show 0 < D + 5 by linarith) hQ (by
+      convert hmargin using 1 <;> ring)
+  have hcharge := eventually_const_mul_logarithmicTailTolerance_succ_lt
+    (1000 * (D + 31)) D (by positivity)
+  have hlog := (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop).eventually
+    (eventually_ge_atTop (1 : ℝ))
+  filter_upwards [htail, hcharge, hlog] with n htail hcharge hlog
+  dsimp only at htail ⊢
+  simp only [show (D + 5) + 1 = (D + 1) + 5 by ring,
+    show (D + 5) + 26 = D + 31 by ring] at htail
+  intro chi hcut
+  have hmono : logarithmicTailTolerance n (D + 5) ≤ logarithmicTailTolerance n (D + 1) :=
+    logarithmicTailTolerance_antitone_of_log_ge_one hlog (by linarith)
+  have hbound := (htail chi hcut).trans
+    (mul_le_mul_of_nonneg_left hmono (by positivity : 0 ≤ 1000 * (D + 31)))
+  exact hbound.trans hcharge.le
+
+#print axioms eventually_measureReal_actualLowFilterField_bad_le_paperRate
+
 end
 
 end MMNNTrain
