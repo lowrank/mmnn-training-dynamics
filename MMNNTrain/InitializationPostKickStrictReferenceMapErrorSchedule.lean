@@ -478,28 +478,38 @@ theorem strictReferenceHilbertCovarianceError_le_ten_mul_highMapErrorScale
   dsimp [F] at hmul hampMul
   nlinarith
 
-private theorem eventually_ten_mul_fourHundredthPower_le_half_logTail (p : ℝ) :
-    ∀ᶠ n : ℕ in atTop, 10 * (n : ℝ) ^ (-(1 : ℝ) / 400) ≤
+/-- Every positive width power absorbs an arbitrary inverse-log accuracy
+scale and fixed prefactor. This reuses the standard log-versus-power little-o theorem. -/
+theorem eventually_const_mul_width_neg_rpow_le_half_logTail
+    (C alpha p : ℝ) (halpha : 0 < alpha) :
+    ∀ᶠ n : ℕ in atTop, C * (n : ℝ) ^ (-alpha) ≤
       logarithmicTailTolerance n p / 2 := by
-  have hsmall := ((isLittleO_log_rpow_rpow_atTop p
-    (by norm_num : (0 : ℝ) < 1 / 400)).comp_tendsto
-      tendsto_natCast_atTop_atTop).const_mul_left (20 : ℝ)
+  have hsmall := ((isLittleO_log_rpow_rpow_atTop p halpha).comp_tendsto
+      tendsto_natCast_atTop_atTop).const_mul_left (2 * C)
   filter_upwards [hsmall.eventuallyLE, eventually_gt_atTop 1] with n hs hn
   have hnpos : 0 < (n : ℝ) := by exact_mod_cast (show 0 < n by omega)
   have hlog : 0 < Real.log (n : ℝ) := Real.log_pos (by exact_mod_cast hn)
   let L := (Real.log (n : ℝ)) ^ p
-  let P := (n : ℝ) ^ ((1 : ℝ) / 400)
+  let P := (n : ℝ) ^ alpha
   have hL : 0 < L := Real.rpow_pos_of_pos hlog _
   have hP : 0 < P := Real.rpow_pos_of_pos hnpos _
-  have hbound : 20 * L ≤ P := by
-    simpa only [L, P, Real.norm_eq_abs, Function.comp_apply,
-      abs_of_pos (mul_pos (by norm_num : (0 : ℝ) < 20) hL), abs_of_pos hP] using hs
-  have hdiv : 10 / P ≤ (1 / L) / 2 := by
+  have hbound : (2 * C) * L ≤ P := by
+    calc
+      (2 * C) * L ≤ |(2 * C) * L| := le_abs_self _
+      _ ≤ |P| := by simpa only [L, P, Real.norm_eq_abs, Function.comp_apply] using hs
+      _ = P := abs_of_pos hP
+  have hdiv : C / P ≤ (1 / L) / 2 := by
     rw [show (1 / L) / 2 = 1 / (2 * L) by ring]
     apply (div_le_div_iff₀ hP (by positivity : 0 < 2 * L)).mpr
     nlinarith
   simpa only [P, L, logarithmicTailTolerance, neg_div,
     Real.rpow_neg hnpos.le, Real.rpow_neg hlog.le, inv_eq_one_div, mul_one_div] using hdiv
+
+private theorem eventually_ten_mul_fourHundredthPower_le_half_logTail (p : ℝ) :
+    ∀ᶠ n : ℕ in atTop, 10 * (n : ℝ) ^ (-(1 : ℝ) / 400) ≤
+      logarithmicTailTolerance n p / 2 := by
+  simpa only [neg_div] using
+    eventually_const_mul_width_neg_rpow_le_half_logTail 10 (1 / 400) p (by norm_num)
 
 /-- The smaller reference shell has covariance error below half any fixed
 inverse-log ridge, with independent confidence and kick exponents. -/

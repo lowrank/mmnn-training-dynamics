@@ -103,3 +103,27 @@ and row-covariance assumptions. It does not supply the selected schedule's
 sharp upper-shell probability, high-field/map-error charges, or the scalar
 accuracy budget. In particular the confidence exponent must not be substituted
 for the independently selected accuracy exponent `Q` in that remaining budget.
+
+## Independent accuracy and confidence calibration
+
+The accuracy scalar budget is now proved in
+`eventually_initializationPostFirstKickSmoothLowFilter_component_budget_of_accuracy_margin`.
+For every `zeta + Keff < 2 Q / 3`, with `q = (log n)^(-Q)` and
+`mu * Lambda = q`, the finite-width caps `n^(-1/400)` and
+`22 n^(-1/400)` together with complementary energy
+`5 Lambda q^(-1/3) (log n)^Keff` fit `epsilon / 96^2`, where
+`epsilon = (log n)^(-zeta)`. The paper's selected `Q` has this strict margin.
+There is no confidence exponent in this accuracy statement.
+
+The generic log-versus-width absorption helper reuses mathlib's little-o
+theorem and replaces the previously fixed prefactor/width-power proof.
+The separate exponential calibration shows that a positive log-power energy
+scale beats any fixed inverse-log confidence tolerance; the previous `7 S`
+calibration is preserved as a shorter wrapper. Both edited owners pass direct
+checks, and the new scalar helpers' axiom audits use only standard axioms.
+
+The still-open step is event integration at the literal selected schedule:
+establish the sharp frozen-high upper shell with its charge, insert the actual
+high-field and complementary map-error charges, and intersect with the other
+entry components. The calibrated scalar estimates alone do not close that
+probability or the main theorem.

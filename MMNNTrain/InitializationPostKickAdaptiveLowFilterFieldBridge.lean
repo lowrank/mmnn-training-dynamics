@@ -3,6 +3,7 @@ import MMNNTrain.InitializationPostKickActualResidualStrictSourceSplit
 import MMNNTrain.InitializationPostKickStrictReferenceComplementEnergyTail
 import MMNNTrain.InitializationPostKickAdaptiveLowFilterGaussianBridge
 import MMNNTrain.InitializationPostKickStrictProjectionUpperReferenceShell
+import MMNNTrain.InitializationPostKickStrictReferenceMapErrorSchedule
 import MMNNTrain.InitializationPostKickStrictReferenceCandidate
 import MMNNTrain.InitializationPostKickStrictReferenceFeatureMapHilbertSchmidtComparison
 import MMNNTrain.InitializationPostKickStrictProjectionAnalyticKernelEvent
@@ -25,7 +26,7 @@ low-filter event, not yet its full probability schedule.
 
 namespace MMNNTrain
 
-open Filter MeasureTheory
+open Filter MeasureTheory Topology
 open scoped ENNReal
 
 noncomputable section
@@ -416,6 +417,85 @@ theorem
     nlinarith [hsq, hscalarBudget, Real.sq_sqrt heps.le]
   apply (sq_le_sq₀ (norm_nonneg _) (by positivity)).mp at hthreshold
   nlinarith
+
+/-- The adaptive field ledger fits every accuracy exponent with the paper's
+strict `Q` margin. The accuracy exponent is independent of the confidence
+schedule used to charge exceptional events. -/
+theorem eventually_initializationPostFirstKickSmoothLowFilter_component_budget_of_accuracy_margin
+    (Q Keff zeta : ℝ) (hmargin : zeta + Keff < (2 / 3 : ℝ) * Q) :
+    ∀ᶠ n : ℕ in atTop,
+      let ell := Real.log (n : ℝ)
+      let q := logarithmicTailTolerance n Q
+      ∀ (mu Lambda : ℝ), mu * Lambda = q →
+        24 * ((n : ℝ) ^ (-(1 : ℝ) / 400)) ^ 2 +
+          6 * mu * (5 * Lambda * q ^ (-(1 : ℝ) / 3) * ell ^ Keff) +
+          24 * (22 * (n : ℝ) ^ (-(1 : ℝ) / 400)) ^ 2 ≤
+            logarithmicTailTolerance n zeta / 96 ^ 2 := by
+  let rho := (2 / 3 : ℝ) * Q - Keff - zeta
+  have hrho : 0 < rho := by dsimp [rho]; linarith
+  have hlog : Tendsto (fun n : ℕ ↦ Real.log (n : ℝ)) atTop atTop :=
+    Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
+  have hgauss : Tendsto (fun n : ℕ ↦
+      (30 * 96 ^ 2 : ℝ) * (Real.log (n : ℝ)) ^ (-rho)) atTop (𝓝 0) := by
+    simpa only [mul_zero] using
+      (tendsto_const_nhds.mul ((tendsto_rpow_neg_atTop hrho).comp hlog) :
+        Tendsto (fun n : ℕ ↦ (30 * 96 ^ 2 : ℝ) *
+          (Real.log (n : ℝ)) ^ (-rho)) atTop (𝓝 ((30 * 96 ^ 2 : ℝ) * 0)))
+  have hwidth := eventually_const_mul_width_neg_rpow_le_half_logTail
+    (11640 * 96 ^ 2) (1 / 200) zeta (by norm_num)
+  filter_upwards [hwidth, hgauss.eventually (Iio_mem_nhds
+    (by norm_num : (0 : ℝ) < 1 / 2)), eventually_gt_atTop 1] with n hw hg hn
+  dsimp only
+  intro mu Lambda hmuLambda
+  let ell := Real.log (n : ℝ)
+  let q := logarithmicTailTolerance n Q
+  let eps := logarithmicTailTolerance n zeta
+  have hnpos : 0 < (n : ℝ) := by exact_mod_cast (show 0 < n by omega)
+  have hell : 0 < ell := Real.log_pos (by exact_mod_cast hn)
+  have hqpos : 0 < q := logarithmicTailTolerance_pos hn Q
+  have heps : 0 < eps := logarithmicTailTolerance_pos hn zeta
+  have hw' : 11640 * (n : ℝ) ^ (-(1 : ℝ) / 200) ≤ eps / (2 * 96 ^ 2) := by
+    dsimp only [eps]
+    simpa only [neg_div] using
+      (show 11640 * (n : ℝ) ^ (-(1 / 200 : ℝ)) ≤
+        logarithmicTailTolerance n zeta / (2 * 96 ^ 2) by linarith [hw])
+  have hg' : 30 * ell ^ (-rho) ≤ 1 / (2 * 96 ^ 2) := by
+    dsimp only [ell] at ⊢
+    linarith [hg]
+  have hqfactor : q * q ^ (-(1 : ℝ) / 3) = q ^ (2 / 3 : ℝ) := by
+    conv_lhs => arg 1; rw [← Real.rpow_one q]
+    rw [← Real.rpow_add hqpos]
+    congr 1
+    ring
+  have htail : q ^ (2 / 3 : ℝ) * ell ^ Keff = eps * ell ^ (-rho) := by
+    dsimp only [q, eps, logarithmicTailTolerance]
+    rw [← Real.rpow_mul hell.le, ← Real.rpow_add hell, ← Real.rpow_add hell]
+    congr 1
+    dsimp [rho]
+    ring
+  have hgbudget : 30 * q ^ (2 / 3 : ℝ) * ell ^ Keff ≤ eps / (2 * 96 ^ 2) := by
+    calc
+      _ = eps * (30 * ell ^ (-rho)) := by rw [mul_assoc, htail]; ring
+      _ ≤ eps * (1 / (2 * 96 ^ 2)) := mul_le_mul_of_nonneg_left hg' heps.le
+      _ = _ := by ring
+  have hnsq : ((n : ℝ) ^ (-(1 : ℝ) / 400)) ^ 2 =
+      (n : ℝ) ^ (-(1 : ℝ) / 200) := by
+    rw [← Real.rpow_natCast, ← Real.rpow_mul hnpos.le]
+    congr 1
+    ring
+  have henergy : 6 * mu * (5 * Lambda * q ^ (-(1 : ℝ) / 3) * ell ^ Keff) =
+      30 * q ^ (2 / 3 : ℝ) * ell ^ Keff := by
+    calc
+      _ = 30 * (mu * Lambda) * q ^ (-(1 : ℝ) / 3) * ell ^ Keff := by ring
+      _ = _ := by rw [hmuLambda, mul_assoc 30, hqfactor]
+  change 24 * ((n : ℝ) ^ (-(1 : ℝ) / 400)) ^ 2 +
+    6 * mu * (5 * Lambda * q ^ (-(1 : ℝ) / 3) * ell ^ Keff) +
+    24 * (22 * (n : ℝ) ^ (-(1 : ℝ) / 400)) ^ 2 ≤ eps / 96 ^ 2
+  rw [henergy, mul_pow, hnsq]
+  nlinarith [hw', hgbudget]
+
+#print axioms
+  eventually_initializationPostFirstKickSmoothLowFilter_component_budget_of_accuracy_margin
 
 /-- At the TeX choice `deltaExp = 3/4`, the high-field and zero-cutoff error
 caps fit the adaptive low-filter ledger. The identity
@@ -1010,6 +1090,35 @@ theorem measureReal_initializationPostFirstKickStrictReferenceComplementEnergy_i
   change μ.real (shell ∩ E) ≤ Real.exp (-S / 6)
   exact (measureReal_mono Set.inter_subset_right).trans htailReal
 
+/-- An exponential tail at any positive log-power scale beats every fixed
+inverse-log confidence tolerance. Accuracy and confidence exponents are independent. -/
+theorem eventually_exp_neg_mul_log_rpow_le_logTail
+    (c p D : ℝ) (hc : 0 < c) (hp : 0 < p) :
+    ∀ᶠ n : ℕ in atTop,
+      Real.exp (-(c * (Real.log (n : ℝ)) ^ p)) ≤ logarithmicTailTolerance n D := by
+  have hlog : Tendsto (fun n : ℕ ↦ Real.log (n : ℝ)) atTop atTop :=
+    Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
+  have hsmall := ((isLittleO_log_rpow_rpow_atTop 1 hp).comp_tendsto hlog).const_mul_left
+    (D / c)
+  filter_upwards [hsmall.eventuallyLE, hlog.eventually (eventually_gt_atTop 1)]
+    with n hs hn
+  let L := Real.log (n : ℝ)
+  have hL : 0 < L := by dsimp [L]; linarith
+  have hscale : (D / c) * Real.log L ≤ L ^ p := by
+    calc
+      _ ≤ |(D / c) * Real.log L| := le_abs_self _
+      _ ≤ |L ^ p| := by
+        simpa only [L, Real.norm_eq_abs, Function.comp_apply, Real.rpow_one] using hs
+      _ = L ^ p := abs_of_nonneg (Real.rpow_nonneg hL.le _)
+  have hcoef : c * (D / c) = D := by field_simp
+  have hbound : D * Real.log L ≤ c * L ^ p := by
+    calc
+      _ = c * ((D / c) * Real.log L) := by rw [← mul_assoc, hcoef]
+      _ ≤ _ := mul_le_mul_of_nonneg_left hscale hc.le
+  change Real.exp (-(c * L ^ p)) ≤ L ^ (-D)
+  conv_rhs => rw [Real.rpow_def_of_pos hL]
+  exact Real.exp_le_exp.mpr (by nlinarith [hbound])
+
 /-- The selected logarithmic schedule makes the `7 S` complementary-energy
 tail smaller than the requested inverse-logarithmic charge. -/
 theorem eventually_exp_neg_texAdaptiveLowFilter_schedule_le_inverseLog
@@ -1019,8 +1128,6 @@ theorem eventually_exp_neg_texAdaptiveLowFilter_schedule_le_inverseLog
         (lambda + (D + 5) / 3 +
           selectedEffectiveExponent (selectedShellExponent D (3 / 4))) / 6)) ≤
         (Real.log (n : ℝ)) ^ (-(D + 4)) := by
-  have hlog : Tendsto (fun n : ℕ ↦ Real.log (n : ℝ)) atTop atTop :=
-    Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
   have hKeff : selectedEffectiveExponent (selectedShellExponent D (3 / 4)) =
       2 * (D / 3 + 3 / 4) := by
     simp [selectedEffectiveExponent, selectedShellExponent]
@@ -1030,49 +1137,9 @@ theorem eventually_exp_neg_texAdaptiveLowFilter_schedule_le_inverseLog
     dsimp [p]
     rw [hKeff]
     positivity
-  have hpEq : p = lambda + D + 19 / 6 := by
-    dsimp [p]
-    rw [hKeff]
-    ring
-  have hsmallBase :=
-    (isLittleO_log_rpow_rpow_atTop (1 : ℝ) hp).comp_tendsto hlog
-  have hsmall := hsmallBase.const_mul_left (6 * (D + 4))
-  have hscale : ∀ᶠ n : ℕ in atTop,
-      6 * (D + 4) * Real.log (Real.log (n : ℝ)) ≤
-        (Real.log (n : ℝ)) ^ p := by
-    filter_upwards [hsmall.eventuallyLE,
-      hlog.eventually (eventually_gt_atTop (1 : ℝ))] with n hsmallN hlogN
-    have hlogLogNonneg : 0 ≤ Real.log (Real.log (n : ℝ)) :=
-      le_of_lt (Real.log_pos hlogN)
-    have hleft : 0 ≤ 6 * (D + 4) * Real.log (Real.log (n : ℝ)) := by
-      positivity
-    have hright : 0 ≤ (Real.log (n : ℝ)) ^ p :=
-      (Real.rpow_pos_of_pos (by linarith : 0 < Real.log (n : ℝ)) p).le
-    simpa only [Function.comp_apply, Real.norm_eq_abs, abs_of_nonneg hleft,
-      abs_of_nonneg hright, Real.rpow_one] using hsmallN
-  filter_upwards [hscale, hlog.eventually (eventually_gt_atTop (1 : ℝ))]
-    with n hscaleN hlogN
-  let ell : ℝ := Real.log (n : ℝ)
-  let Keff : ℝ := selectedEffectiveExponent (selectedShellExponent D (3 / 4))
-  have hell : 1 < ell := by simpa [ell] using hlogN
-  have hKeffVal : Keff = 2 * (D / 3 + 3 / 4) := by
-    exact hKeff
-  have hpower : lambda + (D + 5) / 3 + Keff = lambda + D + 19 / 6 := by
-    rw [hKeffVal]
-    ring
-  have hscaleN' : 6 * (D + 4) * Real.log ell ≤ ell ^ (lambda + D + 19 / 6) := by
-    simpa only [ell, hpEq] using hscaleN
-  have hneeded : -(ell ^ (lambda + D + 19 / 6) / 6) ≤
-      -(D + 4) * Real.log ell := by
-    nlinarith [hscaleN']
-  change Real.exp (-(ell ^ (lambda + (D + 5) / 3 + Keff) / 6)) ≤
-    ell ^ (-(D + 4))
-  calc
-    _ = Real.exp (-(ell ^ (lambda + D + 19 / 6) / 6)) := by rw [hpower]
-    _ ≤ Real.exp (-(D + 4) * Real.log ell) := Real.exp_le_exp.mpr hneeded
-    _ = ell ^ (-(D + 4)) := by
-      rw [Real.rpow_def_of_pos (by linarith : 0 < ell)]
-      congr 1 <;> ring
+  have h := eventually_exp_neg_mul_log_rpow_le_logTail (1 / 6) p (D + 4)
+    (by norm_num) hp
+  simpa only [p, logarithmicTailTolerance, one_div, div_eq_mul_inv, mul_comm, one_mul] using h
 
 /-- Obtain the initialized-field low-filter bad-event charge directly from
 the reusable renewal candidate tail and strict-block map-error ledger. -/
