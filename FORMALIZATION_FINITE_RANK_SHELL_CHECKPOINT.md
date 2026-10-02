@@ -2535,3 +2535,33 @@ The remaining geometric conclusion will reuse the existing
 proves the needed whole-prefix half-descent internally, but its published
 interface does not yet expose that certificate. Preserve its old statement
 as a projection of a stronger export instead of reproving the stopped path.
+
+### Geometric decay through the least first hit
+
+`ScheduledMMNNRun.captureOrPL_halfDescent_and_captureBy_paperHorizon_of_readableShell`
+exposes the whole-prefix half-descent already proved inside the readable-shell
+stopped argument. Its original capture-or-PL/hitting interface is a projection,
+with the original docstring and signature retained. The candidate-segment and
+stopped-ball proof is shared, not copied into a second argument.
+
+`ScheduledMMNNRun.firstHit_geometric_of_halfDescent_captureOrPL` uses
+`Nat.find` to select the least hit from the existing finite hitting witness.
+Before that index, the capture-or-PL disjunction yields actual PL. It then
+reuses `postEntry_exponential_bound_of_local_halfDescent_pl`, with the exact
+energy radius, to give the exponential estimate through the first hit.
+It does not assume or claim PL after capture.
+
+`ScheduledMMNNRun.firstHit_geometric_of_readableShell` composes those results
+on the same spatial and entry certificate. The least hit is bounded by the
+paper horizon; every preceding loss exceeds the tolerance; exponential decay
+holds up to and including the hit. This is the manuscript stopped-geometric
+conclusion at the deterministic readable-shell layer, not yet its actual
+initialization probability export.
+
+Both edited owners passed direct Lean 4.34.0-rc2 checks sequentially on CPU 0;
+all new theorems report only standard axioms. Logs:
+`/tmp/mmnn-first-hit-geometric-prefix.log` and
+`/tmp/mmnn-readable-shell-first-hit-geometric.log`.
+Next: carry the certificate through the net/TA1 and selected scalar adapters
+into the actual common event, then assemble the source-index shift, explicit
+ceiling horizon, positive exponents and width threshold of the full theorem.

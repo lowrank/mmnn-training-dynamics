@@ -272,4 +272,51 @@ theorem ScheduledMMNNRun.postEntry_captureBy_paperHorizon_of_local_halfDescent_p
 
 end
 
+/-- Half-descent and capture-or-PL on a finite prefix give exponential decay
+up to its first capture index. The stopped-prefix exponential theorem is
+reused with an auxiliary energy radius; no route-specific PL proof is repeated. -/
+theorem ScheduledMMNNRun.firstHit_geometric_of_halfDescent_captureOrPL
+    {n r : ℕ} (run : ScheduledMMNNRun n r) (N : ℕ) (nmu epsilon : ℝ)
+    (hInfinity : 0 < run.etaInfinity) (hKick : run.etaInfinity < run.etaKick)
+    (hnmu : 0 ≤ nmu) (hrate : run.etaInfinity * nmu / 2 ≤ 1)
+    (hdescent : ∀ t < N,
+      run.postEntryLossTrace (t + 1) ≤ run.postEntryLossTrace t -
+        learningRate run.etaKick run.etaInfinity (t + 1) / 2 *
+          trainableNormSq (run.parameterGradient (run.postEntryTrajectory t)))
+    (hchoice : ∀ t ≤ N, run.postEntryLossTrace t ≤ epsilon ∨
+      nmu * run.postEntryLossTrace t ≤
+        trainableNormSq (run.parameterGradient (run.postEntryTrajectory t)))
+    (hhit : HitsBy run.postEntryLossTrace epsilon N) :
+    ∃ tau : ℕ, tau ≤ N ∧ run.postEntryLossTrace tau ≤ epsilon ∧
+      (∀ t < tau, epsilon < run.postEntryLossTrace t) ∧
+      (∀ t ≤ tau, run.postEntryLossTrace t ≤
+        Real.exp (-(run.etaInfinity * nmu / 2) * (t : ℝ)) * run.postEntryLossTrace 0) := by
+  classical
+  have hex : ∃ t, run.postEntryLossTrace t ≤ epsilon := by
+    obtain ⟨t, _, ht⟩ := hhit
+    exact ⟨t, ht⟩
+  let tau := Nat.find hex
+  have htau : run.postEntryLossTrace tau ≤ epsilon := Nat.find_spec hex
+  have htauN : tau ≤ N := by
+    obtain ⟨t, htN, ht⟩ := hhit
+    exact (Nat.find_min' hex ht).trans htN
+  have hbefore : ∀ t < tau, epsilon < run.postEntryLossTrace t := by
+    intro t ht
+    exact lt_of_not_ge (Nat.find_min hex ht)
+  let E := run.postEntryLossTrace 0
+  let rho := Real.sqrt (4 * E * run.etaInfinity * tau)
+  have hE : 0 ≤ E := run.postEntryLossTrace_nonneg 0
+  have hbudget : 4 * E * run.etaInfinity * tau ≤ rho ^ 2 := by
+    dsimp only [rho]
+    rw [Real.sq_sqrt (by positivity)]
+  refine ⟨tau, htauN, htau, hbefore, ?_⟩
+  intro t ht
+  exact run.postEntry_exponential_bound_of_local_halfDescent_pl tau E rho nmu
+    (Real.sqrt_nonneg _) hInfinity hKick hnmu hrate (le_refl _) hbudget
+    (fun j hj _ ↦ hdescent j (Nat.lt_of_lt_of_le hj htauN))
+    (fun j hj _ ↦ (hchoice j (Nat.le_trans hj.le htauN)).resolve_left
+      (not_le_of_gt (hbefore j hj))) ht
+
+#print axioms ScheduledMMNNRun.firstHit_geometric_of_halfDescent_captureOrPL
+
 end MMNNTrain

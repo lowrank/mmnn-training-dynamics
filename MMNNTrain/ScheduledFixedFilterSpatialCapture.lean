@@ -1111,17 +1111,10 @@ theorem readableShell_driftBudget_of_selectedKernelMotionTest
     _ ≤ 20 * delta / mu * L * Real.sqrt (2 * E) := hdriftCeiling
     _ ≤ Real.sqrt eps / 32 := hscale
 
-/-- Paper Lemma `lem: decay iii` (`Capture from uniform spatial conditions`),
-with its finite-prefix capture-or-PL alternative exposed alongside the
-first-hitting conclusion.
-
-The run is the exact scheduled simultaneous-GD run.  The single spatial
-certificate is restricted to the manuscript's radius-and-loss tube; the
-candidate margin and first-crossing argument below prove that every complete
-update segment is eligible before using its Taylor estimate.  The entry
-low-filter charge, finite-prefix drift budget, and Taylor budget are exposed
-separately, matching the tracked residual recurrence. -/
-theorem ScheduledMMNNRun.captureOrPL_and_captureBy_paperHorizon_of_readableShell
+/-- The readable-shell stopped proof also certifies actual half-descent on
+the full paper prefix, including the complete candidate updates. This export
+shares the original proof and permits geometric decay up to the first hit. -/
+theorem ScheduledMMNNRun.captureOrPL_halfDescent_and_captureBy_paperHorizon_of_readableShell
     {n r : ℕ} (run : ScheduledMMNNRun n r) (hn : n ≠ 0)
     (hgradient : ∀ parameters,
       run.parameterGradient parameters =
@@ -1153,12 +1146,16 @@ theorem ScheduledMMNNRun.captureOrPL_and_captureBy_paperHorizon_of_readableShell
     (hspatial : ReadableShellSpatialBounds run.fixed
       (run.postEntryTrajectory 0) run.target.eval
       (paperStoppedRadius E eps ((n : ℝ) * mu)) E J HL Hf delta) :
-    (∀ m ≤ paperHorizon E eps (run.etaInfinity * ((n : ℝ) * mu) / 2),
+    ((∀ m ≤ paperHorizon E eps (run.etaInfinity * ((n : ℝ) * mu) / 2),
       run.postEntryLossTrace m ≤ eps ∨
         (n : ℝ) * mu * run.postEntryLossTrace m ≤
           trainableNormSq (run.parameterGradient (run.postEntryTrajectory m))) ∧
       HitsBy run.postEntryLossTrace eps
-        (paperHorizon E eps (run.etaInfinity * ((n : ℝ) * mu) / 2)) := by
+        (paperHorizon E eps (run.etaInfinity * ((n : ℝ) * mu) / 2))) ∧
+      (∀ t < paperHorizon E eps (run.etaInfinity * ((n : ℝ) * mu) / 2),
+        run.postEntryLossTrace (t + 1) ≤ run.postEntryLossTrace t -
+          learningRate run.etaKick run.etaInfinity (t + 1) / 2 *
+            trainableNormSq (run.parameterGradient (run.postEntryTrajectory t))) := by
   let center := run.postEntryTrajectory 0
   let nmu : ℝ := (n : ℝ) * mu
   let rho : ℝ := paperStoppedRadius E eps nmu
@@ -1496,7 +1493,120 @@ theorem ScheduledMMNNRun.captureOrPL_and_captureBy_paperHorizon_of_readableShell
   have hhit' : HitsBy run.postEntryLossTrace eps
       (paperHorizon E eps (run.etaInfinity * ((n : ℝ) * mu) / 2)) := by
     simpa only [hentry] using hhit
-  exact ⟨hchoice', hhit'⟩
+  refine ⟨⟨hchoice', hhit'⟩, ?_⟩
+  intro t ht
+  exact hlocalDescent t ht
+    (hregion t (Nat.le_of_lt ht)).1 (hregion t (Nat.le_of_lt ht)).2
+
+#print axioms ScheduledMMNNRun.captureOrPL_halfDescent_and_captureBy_paperHorizon_of_readableShell
+
+/-- Paper Lemma `lem: decay iii` (`Capture from uniform spatial conditions`),
+with its finite-prefix capture-or-PL alternative exposed alongside the
+first-hitting conclusion.
+
+The run is the exact scheduled simultaneous-GD run.  The single spatial
+certificate is restricted to the manuscript's radius-and-loss tube; the
+candidate margin and first-crossing argument below prove that every complete
+update segment is eligible before using its Taylor estimate.  The entry
+low-filter charge, finite-prefix drift budget, and Taylor budget are exposed
+separately, matching the tracked residual recurrence. -/
+theorem ScheduledMMNNRun.captureOrPL_and_captureBy_paperHorizon_of_readableShell
+    {n r : ℕ} (run : ScheduledMMNNRun n r) (hn : n ≠ 0)
+    (hgradient : ∀ parameters,
+      run.parameterGradient parameters =
+        populationGradient run.fixed parameters run.target.eval)
+    {mu eps E J HL Hf delta : ℝ}
+    (chi : ℝ → ℝ) (hcut : TeXSmoothSpectralCutoff chi)
+    (hmu : 0 < mu) (heps : 0 < eps) (hthreshold : eps < E)
+    (hInfinity : 0 < run.etaInfinity)
+    (hKick : run.etaInfinity < run.etaKick)
+    (hsmall : run.etaInfinity * ((n : ℝ) * mu) ≤ 1 / 4)
+    (hentry : run.postEntryLossTrace 0 = E)
+    (hJ : 0 ≤ J) (hHL : 0 ≤ HL) (hHf : 0 ≤ Hf)
+    (hstableLoss : 2 * run.etaInfinity * HL ≤ 1)
+    (hstableJacobian : 2 * run.etaInfinity * J ^ 2 ≤ 1)
+    (hdelta : delta ≤ mu / 8)
+    (hmargin : 4 * run.etaInfinity * Real.sqrt E * J ≤
+      paperStoppedRadius E eps ((n : ℝ) * mu) / 10)
+    (hentryFilter :
+      ‖normalizedTangentSmoothSpectralLowFilter run.fixed
+          (run.postEntryTrajectory 0) chi mu
+          (residualL2 run.fixed (run.postEntryTrajectory 0)
+            run.target.continuous_eval)‖ ≤ Real.sqrt eps / 16)
+    (hdriftBudget :
+      4 * ((n : ℝ) * delta) *
+        (paperHorizon E eps (run.etaInfinity * ((n : ℝ) * mu) / 2) : ℝ) *
+          run.etaInfinity * Real.sqrt (2 * E) ≤ Real.sqrt eps / 32)
+    (hTaylorBudget :
+      2 * Hf * run.etaInfinity * E ≤ Real.sqrt eps / 32)
+    (hspatial : ReadableShellSpatialBounds run.fixed
+      (run.postEntryTrajectory 0) run.target.eval
+      (paperStoppedRadius E eps ((n : ℝ) * mu)) E J HL Hf delta) :
+    (∀ m ≤ paperHorizon E eps (run.etaInfinity * ((n : ℝ) * mu) / 2),
+      run.postEntryLossTrace m ≤ eps ∨
+        (n : ℝ) * mu * run.postEntryLossTrace m ≤
+          trainableNormSq (run.parameterGradient (run.postEntryTrajectory m))) ∧
+      HitsBy run.postEntryLossTrace eps
+        (paperHorizon E eps (run.etaInfinity * ((n : ℝ) * mu) / 2)) := by
+  exact (run.captureOrPL_halfDescent_and_captureBy_paperHorizon_of_readableShell
+    hn hgradient chi hcut hmu heps hthreshold hInfinity hKick hsmall hentry
+    hJ hHL hHf hstableLoss hstableJacobian hdelta hmargin hentryFilter
+    hdriftBudget hTaylorBudget hspatial).1
+
+/-- The same spatial/entry certificate supplies the least post-entry capture
+index and the manuscript exponential bound through that index. Capture-or-PL
+is used only before capture; no PL claim is made after the first hit. -/
+theorem ScheduledMMNNRun.firstHit_geometric_of_readableShell
+    {n r : ℕ} (run : ScheduledMMNNRun n r) (hn : n ≠ 0)
+    (hgradient : ∀ parameters,
+      run.parameterGradient parameters =
+        populationGradient run.fixed parameters run.target.eval)
+    {mu eps E J HL Hf delta : ℝ}
+    (chi : ℝ → ℝ) (hcut : TeXSmoothSpectralCutoff chi)
+    (hmu : 0 < mu) (heps : 0 < eps) (hthreshold : eps < E)
+    (hInfinity : 0 < run.etaInfinity)
+    (hKick : run.etaInfinity < run.etaKick)
+    (hsmall : run.etaInfinity * ((n : ℝ) * mu) ≤ 1 / 4)
+    (hentry : run.postEntryLossTrace 0 = E)
+    (hJ : 0 ≤ J) (hHL : 0 ≤ HL) (hHf : 0 ≤ Hf)
+    (hstableLoss : 2 * run.etaInfinity * HL ≤ 1)
+    (hstableJacobian : 2 * run.etaInfinity * J ^ 2 ≤ 1)
+    (hdelta : delta ≤ mu / 8)
+    (hmargin : 4 * run.etaInfinity * Real.sqrt E * J ≤
+      paperStoppedRadius E eps ((n : ℝ) * mu) / 10)
+    (hentryFilter :
+      ‖normalizedTangentSmoothSpectralLowFilter run.fixed
+          (run.postEntryTrajectory 0) chi mu
+          (residualL2 run.fixed (run.postEntryTrajectory 0)
+            run.target.continuous_eval)‖ ≤ Real.sqrt eps / 16)
+    (hdriftBudget :
+      4 * ((n : ℝ) * delta) *
+        (paperHorizon E eps (run.etaInfinity * ((n : ℝ) * mu) / 2) : ℝ) *
+          run.etaInfinity * Real.sqrt (2 * E) ≤ Real.sqrt eps / 32)
+    (hTaylorBudget :
+      2 * Hf * run.etaInfinity * E ≤ Real.sqrt eps / 32)
+    (hspatial : ReadableShellSpatialBounds run.fixed
+      (run.postEntryTrajectory 0) run.target.eval
+      (paperStoppedRadius E eps ((n : ℝ) * mu)) E J HL Hf delta) :
+    ∃ tau : ℕ,
+      tau ≤ paperHorizon E eps (run.etaInfinity * ((n : ℝ) * mu) / 2) ∧
+      run.postEntryLossTrace tau ≤ eps ∧
+      (∀ t < tau, eps < run.postEntryLossTrace t) ∧
+      (∀ t ≤ tau, run.postEntryLossTrace t ≤
+        Real.exp (-(run.etaInfinity * ((n : ℝ) * mu) / 2) * (t : ℝ)) * E) := by
+  have h := run.captureOrPL_halfDescent_and_captureBy_paperHorizon_of_readableShell
+    hn hgradient chi hcut hmu heps hthreshold hInfinity hKick hsmall hentry
+    hJ hHL hHf hstableLoss hstableJacobian hdelta hmargin hentryFilter
+    hdriftBudget hTaylorBudget hspatial
+  have hgeo := run.firstHit_geometric_of_halfDescent_captureOrPL
+    (paperHorizon E eps (run.etaInfinity * ((n : ℝ) * mu) / 2))
+    ((n : ℝ) * mu) eps hInfinity hKick
+    (mul_nonneg (Nat.cast_nonneg _) hmu.le) (by nlinarith [hsmall])
+    h.2 h.1.1 h.1.2
+  simpa only [hentry] using hgeo
+
+#print axioms ScheduledMMNNRun.firstHit_geometric_of_readableShell
+
 
 /-- The original hitting-only interface is a projection of the reusable
 capture-or-PL plus hitting result. -/
