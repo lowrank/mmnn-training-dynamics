@@ -1266,9 +1266,9 @@ theorem eventually_normalizedShell_lowFilterCoefficient_le_logRate
 
 #print axioms eventually_normalizedShell_lowFilterCoefficient_le_logRate
 
-/-- With its actual shell/net probability ledger, every manuscript target
-subspace has the selected inverse-log bound for the full tangent low filter. -/
-theorem eventually_measureReal_normalizedPhysicalShell_fullActualTargetLowFilter_lower
+/-- The selected all-target resolvent rate on the actual physical-shell/net
+event, shared by the rational and smooth entry-filter estimates. -/
+theorem eventually_measureReal_normalizedPhysicalShell_actualTargetRidgeQuadratic_lower
     {R D K lambda rate : ℝ} (hR : 2 ≤ R) (hD : 0 < D)
     (hKgap : (D + 1) / 3 + 3 / 8 < 2 * K)
     (hlambda : 10 * K + 2 * rate < lambda) (hrate : 0 ≤ rate)
@@ -1284,16 +1284,8 @@ theorem eventually_measureReal_normalizedPhysicalShell_fullActualTargetLowFilter
           (logarithmicTailTolerance n D + Real.exp (-((n : ℝ) ^ ((1 : ℝ) / 5) / 4)))) ≤
         μ.real {z : InitializationCoordinate n r → ℝ |
           ∀ f : Lp ℝ 2 normalizedIntervalMeasure, f ∈ target.targetL2Subspace →
-            ‖positiveRidgeLowFilter
-                (populationL2TangentOperator (decodeInitialization z).1
-                  (simultaneousStep (decodeInitialization z).2
-                    (populationGradient (decodeInitialization z).1
-                      (decodeInitialization z).2 target.eval) (etaKick n r scale)))
-                (populationL2TangentOperator_quadratic_nonneg (decodeInitialization z).1
-                  (simultaneousStep (decodeInitialization z).2
-                    (populationGradient (decodeInitialization z).1
-                      (decodeInitialization z).2 target.eval) (etaKick n r scale)))
-                (mul_pos (Nat.cast_pos.mpr (Nat.pos_of_ne_zero hn)) hrho) f‖ ^ 2 ≤
+            rho * inner ℝ (initializationPostFirstKickOutputFeatureCovarianceRidgeResolvent
+              target (etaKick n r scale) z rho hrho f) f ≤
               2 * (Real.log (n : ℝ)) ^ (-2 * rate) * ‖f‖ ^ 2} := by
   have hK : 0 ≤ K := by linarith
   have hbudget := eventually_normalizedPhysicalShell_analyticNet_safeParametrixLogBudget
@@ -1362,12 +1354,99 @@ theorem eventually_measureReal_normalizedPhysicalShell_fullActualTargetLowFilter
     positivity
   have hcoefficient := hs.2 r hr normBound remainder hnorm hnormUpper hrem hsmall
   intro f hf
-  have hfilter := sq_norm_postFirstKickFullActualLowFilter_le_of_safeHardCutoffParametrix
+  have hfilter := postFirstKickOutputRidgeQuadratic_le_of_safeHardCutoffParametrix
     target hnzero hr scale hlower hupper hscale hcutoff herror hrho
       hshell.1 hshell.2.1 hoperator f hf
   exact hfilter.trans (mul_le_mul_of_nonneg_right hcoefficient (sq_nonneg ‖f‖))
 
+
+#print axioms eventually_measureReal_normalizedPhysicalShell_actualTargetRidgeQuadratic_lower
+
+/-- With its actual shell/net probability ledger, every manuscript target
+subspace has the selected inverse-log bound for the full tangent low filter. -/
+theorem eventually_measureReal_normalizedPhysicalShell_fullActualTargetLowFilter_lower
+    {R D K lambda rate : ℝ} (hR : 2 ≤ R) (hD : 0 < D)
+    (hKgap : (D + 1) / 3 + 3 / 8 < 2 * K)
+    (hlambda : 10 * K + 2 * rate < lambda) (hrate : 0 ≤ rate)
+    (target : RealTrigPolynomial) (htarget : populationNormSq target.eval = 1) (Dnet : ℕ) :
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let scale := (Real.log (n : ℝ)) ^ lambda
+      let rho := (Real.log (n : ℝ)) ^ (-(2 * lambda + 4 * K + 1))
+      let μ : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
+      ∃ (hn : n ≠ 0) (hrho : 0 < rho),
+        1 - (((200 * (D + 20) + 4) * logarithmicTailTolerance n D +
+          4 * ((n : ℝ) ^ D)⁻¹ + 10 * logarithmicTailTolerance n (D + 1)) +
+          (logarithmicTailTolerance n D + Real.exp (-((n : ℝ) ^ ((1 : ℝ) / 5) / 4)))) ≤
+        μ.real {z : InitializationCoordinate n r → ℝ |
+          ∀ f : Lp ℝ 2 normalizedIntervalMeasure, f ∈ target.targetL2Subspace →
+            ‖positiveRidgeLowFilter
+                (populationL2TangentOperator (decodeInitialization z).1
+                  (simultaneousStep (decodeInitialization z).2
+                    (populationGradient (decodeInitialization z).1
+                      (decodeInitialization z).2 target.eval) (etaKick n r scale)))
+                (populationL2TangentOperator_quadratic_nonneg (decodeInitialization z).1
+                  (simultaneousStep (decodeInitialization z).2
+                    (populationGradient (decodeInitialization z).1
+                      (decodeInitialization z).2 target.eval) (etaKick n r scale)))
+                (mul_pos (Nat.cast_pos.mpr (Nat.pos_of_ne_zero hn)) hrho) f‖ ^ 2 ≤
+              2 * (Real.log (n : ℝ)) ^ (-2 * rate) * ‖f‖ ^ 2} := by
+  have hquad := eventually_measureReal_normalizedPhysicalShell_actualTargetRidgeQuadratic_lower
+    hR hD hKgap hlambda hrate target htarget Dnet
+  filter_upwards [hquad] with n hn
+  dsimp only at hn ⊢
+  rcases hn with ⟨hnzero, hrho, hprob⟩
+  refine ⟨hnzero, hrho, hprob.trans (measureReal_mono ?_)⟩
+  intro z hz f hf
+  exact (sq_norm_postFirstKickFullActualLowFilter_le_outputRidgeQuadratic
+    target hnzero
+    (etaKick n (logarithmicHiddenRank R n) ((Real.log (n : ℝ)) ^ lambda))
+    z hrho f).trans (hz f hf)
+
 #print axioms eventually_measureReal_normalizedPhysicalShell_fullActualTargetLowFilter_lower
+
+/-- The actual shell/net probability theorem for the manuscript smooth
+target filter, including constant modes and all admissible cutoff functions. -/
+theorem eventually_measureReal_normalizedPhysicalShell_smoothTargetLowFilter_lower
+    {R D K lambda rate : ℝ} (hR : 2 ≤ R) (hD : 0 < D)
+    (hKgap : (D + 1) / 3 + 3 / 8 < 2 * K)
+    (hlambda : 10 * K + 2 * rate < lambda) (hrate : 0 ≤ rate)
+    (target : RealTrigPolynomial) (htarget : populationNormSq target.eval = 1) (Dnet : ℕ) :
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let scale := (Real.log (n : ℝ)) ^ lambda
+      let rho := (Real.log (n : ℝ)) ^ (-(2 * lambda + 4 * K + 1))
+      let μ : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
+      ∃ (hn : n ≠ 0) (hrho : 0 < rho),
+        1 - (((200 * (D + 20) + 4) * logarithmicTailTolerance n D +
+          4 * ((n : ℝ) ^ D)⁻¹ + 10 * logarithmicTailTolerance n (D + 1)) +
+          (logarithmicTailTolerance n D + Real.exp (-((n : ℝ) ^ ((1 : ℝ) / 5) / 4)))) ≤
+        μ.real {z : InitializationCoordinate n r → ℝ |
+          ∀ chi : ℝ → ℝ, TeXSmoothSpectralCutoff chi →
+          ∀ f : Lp ℝ 2 normalizedIntervalMeasure, f ∈ target.targetL2Subspace →
+            ‖normalizedTangentSmoothSpectralLowFilter (decodeInitialization z).1
+              (simultaneousStep (decodeInitialization z).2
+                (populationGradient (decodeInitialization z).1
+                  (decodeInitialization z).2 target.eval) (etaKick n r scale))
+              chi rho f‖ ^ 2 ≤
+              6 * (Real.log (n : ℝ)) ^ (-2 * rate) * ‖f‖ ^ 2} := by
+  have hquad := eventually_measureReal_normalizedPhysicalShell_actualTargetRidgeQuadratic_lower
+    hR hD hKgap hlambda hrate target htarget Dnet
+  filter_upwards [hquad] with n hn
+  dsimp only at hn ⊢
+  rcases hn with ⟨hnzero, hrho, hprob⟩
+  refine ⟨hnzero, hrho, hprob.trans (measureReal_mono ?_)⟩
+  intro z hz chi hcut f hf
+  have hfilter := sq_norm_postFirstKickSmoothLowFilter_le_outputRidgeQuadratic
+    target hnzero
+    (etaKick n (logarithmicHiddenRank R n) ((Real.log (n : ℝ)) ^ lambda))
+    z hrho chi hcut f
+  exact hfilter.trans (by
+    have hbound := mul_le_mul_of_nonneg_left (hz f hf) (by norm_num : (0 : ℝ) ≤ 3)
+    nlinarith)
+
+#print axioms eventually_measureReal_normalizedPhysicalShell_smoothTargetLowFilter_lower
+
 
 /-- The actual common event supplies the deterministic positive radius
 ridge for every manuscript target, including constant targets. -/

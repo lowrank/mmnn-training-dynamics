@@ -2144,6 +2144,31 @@ already proved actual physical-shell/analytic-net probability event.
 
 ## Shrinking radial parametrix budgets for the paper's fixed-filter route
 
+## Actual smooth all-target filter rate on the supplied shell event
+
+`eventually_measureReal_normalizedPhysicalShell_actualTargetRidgeQuadratic_lower`
+exposes the actual resolvent estimate underlying the previously proved rational
+target-filter probability theorem. The shell, analytic-net comparison and
+scalar absorption proof now have a single owner; the historical rational
+probability theorem retains its exact statement as a short transfer wrapper.
+
+`eventually_measureReal_normalizedPhysicalShell_smoothTargetLowFilter_lower`
+gives `||smoothFilter(f)||^2 ≤ 6*log(n)^(-2*rate)*||f||^2` simultaneously for
+all admissible cutoff functions and all vectors in the manuscript target
+space. It uses the same literal first kick, normalized ridge and actual
+shell/net failure ledger as the rational result, under
+`lambda>10*K+2*rate`. Constants are included. All covariance accuracy,
+reconstruction, nonzero-width/rank and ridge-sign facts are supplied internally.
+
+The edited shell owner passed direct Lean 4.34.0-rc2 verification with one
+worker pinned to CPU 0. The shared probability estimate, smooth corollary
+and preserved rational theorem report only the three standard axioms.
+Next: apply this shrinking estimate to the target/bias residual, intersect
+with the already aligned Gaussian field and correction events, and then
+complete stopped-filter propagation/capture. The main theorem is still open.
+
+### Shrinking radial budgets
+
 `eventually_localizedBoundaryContribution_le_logRate` and
 `eventually_radialLocalizedRadius_le_logRate` strengthen the previously
 constant-tolerance calibration to `tolerance*log(n)^(-rate)`, uniformly in
