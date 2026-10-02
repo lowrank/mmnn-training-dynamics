@@ -1,4 +1,6 @@
 import MMNNTrain.InitializationActualScoreGaussianPolynomialBridge
+import MMNNTrain.InitializationActualScoreProjectedRowSpectralSchedule
+import MMNNTrain.InitializationFirstKickQuadraticRemainderBound
 import MMNNTrain.GaussianHilbertCovarianceFiveSmallBallShift
 
 /-!
@@ -174,8 +176,8 @@ theorem measure_exactScoreFiveProjectionVector_norm_le_of_quadratic_spectral_bud
         linarith
       have hnegExp : Real.exp (-(tau * (remainderRadius / Real.sqrt 5) / 2) +
           (tau ^ 2 / 9) * ∑ k, sourceInitialHiddenSignedQuadraticEigenvalue (-Mj) hMj.neg k ^ 2) ≤
-          Real.exp (-(tau * (remainderRadius / Real.sqrt 5) / 2) +
-            (tau ^ 2 / 9) * spectralMass) := by
+            Real.exp (-(tau * (remainderRadius / Real.sqrt 5) / 2) +
+              (tau ^ 2 / 9) * spectralMass) := by
         apply Real.exp_le_exp.mpr
         have hmul := mul_le_mul_of_nonneg_left hsumNeg
           (by positivity : 0 ≤ (tau ^ 2 / 9 : ℝ))
@@ -189,7 +191,8 @@ theorem measure_exactScoreFiveProjectionVector_norm_le_of_quadratic_spectral_bud
         _ ≤ Real.exp (-(tau * (remainderRadius / Real.sqrt 5) / 2) +
               (tau ^ 2 / 9) * ∑ k, sourceInitialHiddenSignedQuadraticEigenvalue Mj hMj k ^ 2) +
             Real.exp (-(tau * (remainderRadius / Real.sqrt 5) / 2) +
-              (tau ^ 2 / 9) * ∑ k, sourceInitialHiddenSignedQuadraticEigenvalue (-Mj) hMj.neg k ^ 2) :=
+              (tau ^ 2 / 9) *
+                ∑ k, sourceInitialHiddenSignedQuadraticEigenvalue (-Mj) hMj.neg k ^ 2) :=
               htail
         _ ≤ _ := by
           calc
@@ -271,8 +274,265 @@ theorem measure_exactScoreFiveProjectionVector_norm_le_of_quadratic_spectral_bud
       add_le_add hbadMeasure hlinearSmall
     _ = _ := by simp [Finset.sum_const, add_comm]
 
+/-- The coordinate covector selecting one hidden-score coordinate. -/
+def exactScoreCoordinateSelector {r : ℕ} (a : Fin 5 → Fin r) :
+    Fin 5 → Fin r → ℝ :=
+  fun j i ↦ if i = a j then 1 else 0
+
+/-- A small full hidden-score energy forces any five selected score
+coordinates into a Euclidean ball. The exact Gaussian-plus-quadratic
+small-ball estimate therefore controls the literal full point-score energy
+under its explicit covariance and spectral hypotheses. -/
+theorem measure_initialHiddenKickScore_energy_le_sq_of_exactScoreFiveProjection
+    {n r : ℕ} (hn : n ≠ 0) (e : NonAmplitudeEnvironment n r)
+    (target v : ℝ → ℝ) (a : Fin 5 → Fin r)
+    {sigma t remainderRadius tau spectralMass : ℝ}
+    (htarget : Continuous target) (hv : Continuous v) (hsigma : 0 < sigma)
+    (hsingular : sigma ≤ LinearMap.singularValues
+      ((Real.sqrt (1 / 3 : ℝ) • exactScoreFiveProjectionLinearMap e target v
+        (exactScoreCoordinateSelector a)).toLinearMap) 4)
+    (ht : 0 ≤ t) (hremainder : 0 ≤ remainderRadius) (htau : 0 ≤ tau)
+    (hpositiveMass : ∀ j,
+      ∑ k, sourceInitialHiddenSignedQuadraticEigenvalue
+        (exactScoreProjectedHermitianMatrix e v (exactScoreCoordinateSelector a j))
+        (exactScoreProjectedHermitianMatrix_isHermitian e v
+          (exactScoreCoordinateSelector a j)) k ^ 2 ≤ spectralMass)
+    (hnegativeMass : ∀ j,
+      ∑ k, sourceInitialHiddenSignedQuadraticEigenvalue
+        (-exactScoreProjectedHermitianMatrix e v (exactScoreCoordinateSelector a j))
+        (exactScoreProjectedHermitianMatrix_isHermitian e v
+          (exactScoreCoordinateSelector a j)).neg k ^ 2 ≤ spectralMass)
+    (hhalfPos : ∀ j k, tau * |sourceInitialHiddenSignedQuadraticEigenvalue
+      (exactScoreProjectedHermitianMatrix e v (exactScoreCoordinateSelector a j))
+      (exactScoreProjectedHermitianMatrix_isHermitian e v
+        (exactScoreCoordinateSelector a j)) k| / 3 ≤ 1 / 2)
+    (hhalfNeg : ∀ j k, tau * |sourceInitialHiddenSignedQuadraticEigenvalue
+      (-exactScoreProjectedHermitianMatrix e v (exactScoreCoordinateSelector a j))
+      (exactScoreProjectedHermitianMatrix_isHermitian e v
+        (exactScoreCoordinateSelector a j)).neg k| / 3 ≤ 1 / 2) :
+    (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+      {z | ∑ i, (initialHiddenKickScore e target
+        (initializationOutputAmplitudeVector n r z) v i) ^ 2 ≤ t ^ 2} ≤
+      (ENNReal.ofReal ((√(2 * Real.pi) * sigma)⁻¹) *
+        ENNReal.ofReal (2 * (Real.sqrt 5 * t + remainderRadius))) ^ 5 +
+      5 * ENNReal.ofReal (2 * Real.exp
+        (-(tau * (remainderRadius / Real.sqrt 5) / 2) +
+          (tau ^ 2 / 9) * spectralMass)) := by
+  let V : (InitializationCoordinate n r → ℝ) → EuclideanSpace ℝ (Fin 5) :=
+    exactScoreFiveProjectionVector e target v (exactScoreCoordinateSelector a)
+  have hcoord (z : InitializationCoordinate n r → ℝ) (j : Fin 5) :
+      V z j = initialHiddenKickScore e target
+        (initializationOutputAmplitudeVector n r z) v (a j) := by
+    simp [V, exactScoreFiveProjectionVector, exactScoreProjectedAtInitialization,
+      exactScoreCoordinateSelector, PiLp.toLp_apply, Finset.sum_ite_eq']
+  have hsubset :
+      {z | ∑ i, (initialHiddenKickScore e target
+        (initializationOutputAmplitudeVector n r z) v i) ^ 2 ≤ t ^ 2} ⊆
+      {z | ‖V z‖ ≤ Real.sqrt 5 * t} := by
+    intro z hz
+    have hselected : ∑ j : Fin 5, (V z j) ^ 2 ≤ 5 * t ^ 2 := by
+      calc
+        ∑ j : Fin 5, (V z j) ^ 2 ≤ ∑ _j : Fin 5, t ^ 2 := by
+          apply Finset.sum_le_sum
+          intro j _
+          rw [hcoord]
+          exact (Finset.single_le_sum (fun i _ ↦ sq_nonneg
+            (initialHiddenKickScore e target
+              (initializationOutputAmplitudeVector n r z) v i))
+            (Finset.mem_univ (a j))).trans hz
+        _ = 5 * t ^ 2 := by simp
+    have hnorm : ‖V z‖ ^ 2 = ∑ j : Fin 5, (V z j) ^ 2 := by
+      rw [EuclideanSpace.real_norm_sq_eq]
+    have hradius : (Real.sqrt 5 * t) ^ 2 = 5 * t ^ 2 := by
+      rw [mul_pow, Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 5)]
+    apply (sq_le_sq₀ (norm_nonneg (V z))
+      (mul_nonneg (Real.sqrt_nonneg _) ht)).mp
+    calc
+      ‖V z‖ ^ 2 = ∑ j : Fin 5, (V z j) ^ 2 := hnorm
+      _ ≤ 5 * t ^ 2 := hselected
+      _ = (Real.sqrt 5 * t) ^ 2 := hradius.symm
+  have htail := measure_exactScoreFiveProjectionVector_norm_le_of_quadratic_spectral_budget
+    hn e target v (exactScoreCoordinateSelector a) htarget hv hsigma hsingular
+      hremainder htau hpositiveMass hnegativeMass hhalfPos hhalfNeg
+      (radius := Real.sqrt 5 * t)
+  exact (measure_mono hsubset).trans htail
+
+private theorem exactScoreProjectedHermitianMatrix_pointEntry_le_of_coordinate_outerWeightCap
+    {n r : ℕ} (hn : n ≠ 0) (e : NonAmplitudeEnvironment n r)
+    (fixed : FixedParameters n r) (x : ℝ) (a : Fin 5 → Fin r) (j : Fin 5)
+    {W : ℝ}
+    (hweight : ∀ k i, |initialOuterWeightFromEnvironment e k i| ≤ W) :
+    ∀ k l, |exactScoreProjectedHermitianMatrix e (innerKernel fixed x)
+      (exactScoreCoordinateSelector a j) k l| ≤ 2 * W / (n : ℝ) := by
+  let v := innerKernel fixed x
+  let w := exactScoreCoordinateSelector a j
+  let C := exactScoreProjectedQuadraticCoefficientMatrix e v w
+  have hCeq (k l : Fin n) : C k l =
+      initialHiddenKickScoreQuadraticCoefficient e v (a j) k l := by
+    change exactScoreProjectedQuadraticCoefficientMatrix e v w k l = _
+    rw [exactScoreProjectedQuadraticCoefficientMatrix_apply]
+    simp [w, exactScoreCoordinateSelector]
+  have hC (k l : Fin n) : |C k l| ≤ 2 * W := by
+    rw [hCeq]
+    calc
+      |initialHiddenKickScoreQuadraticCoefficient e v (a j) k l| ≤
+          2 * |initialOuterWeightFromEnvironment e l (a j)| :=
+        abs_initialHiddenKickScoreQuadraticCoefficient_innerKernel_le
+          hn e fixed x (a j) k l
+      _ ≤ 2 * W := mul_le_mul_of_nonneg_left (hweight l (a j)) (by norm_num)
+  have hsym (k l : Fin n) :
+      |sourceInitialHiddenQuadraticSymmetricPart C k l| ≤ 2 * W := by
+    change |(1 / 2 : ℝ) * (C k l + C l k)| ≤ 2 * W
+    rw [abs_mul, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 1 / 2)]
+    calc
+      (1 / 2 : ℝ) * |C k l + C l k| ≤
+          (1 / 2 : ℝ) * (|C k l| + |C l k|) :=
+        mul_le_mul_of_nonneg_left (abs_add_le _ _) (by norm_num)
+      _ ≤ (1 / 2 : ℝ) * (2 * W + 2 * W) := by
+        exact mul_le_mul_of_nonneg_left (add_le_add (hC k l) (hC l k)) (by norm_num)
+      _ = 2 * W := by ring
+  have hnReal : 0 < (n : ℝ) := by exact_mod_cast Nat.pos_of_ne_zero hn
+  have hscale : (Real.sqrt (n : ℝ))⁻¹ ^ 2 = (n : ℝ)⁻¹ := by
+    rw [inv_pow, Real.sq_sqrt hnReal.le]
+  intro k l
+  change |(Real.sqrt (n : ℝ))⁻¹ ^ 2 *
+    sourceInitialHiddenQuadraticSymmetricPart C k l| ≤ 2 * W / (n : ℝ)
+  rw [hscale, abs_mul, abs_of_nonneg (inv_nonneg.mpr hnReal.le)]
+  calc
+    (n : ℝ)⁻¹ * |sourceInitialHiddenQuadraticSymmetricPart C k l| ≤
+        (n : ℝ)⁻¹ * (2 * W) :=
+      mul_le_mul_of_nonneg_left (hsym k l) (inv_nonneg.mpr hnReal.le)
+    _ = 2 * W / (n : ℝ) := by rw [div_eq_mul_inv]; ring
+
+/-- On a fixed non-amplitude environment with an outer-weight cap, the exact
+point-score quadratic chaos has spectral mass at most `4 W^2`. This supplies
+the quadratic hypotheses of the exact five-projection tail without a separate
+projected-row event. -/
+theorem measure_initialHiddenKickScore_energy_le_sq_of_exactScoreFiveProjection_outerWeightCap
+    {n r : ℕ} (hn : n ≠ 0) (e : NonAmplitudeEnvironment n r)
+    (target : ℝ → ℝ) (fixed : FixedParameters n r) (x : ℝ) (a : Fin 5 → Fin r)
+    {sigma t remainderRadius tau W : ℝ}
+    (htarget : Continuous target) (hsigma : 0 < sigma)
+    (hsingular : sigma ≤ LinearMap.singularValues
+      ((Real.sqrt (1 / 3 : ℝ) • exactScoreFiveProjectionLinearMap e target
+        (innerKernel fixed x) (exactScoreCoordinateSelector a)).toLinearMap) 4)
+    (ht : 0 ≤ t) (hremainder : 0 ≤ remainderRadius) (htau : 0 ≤ tau)
+    (hW : 0 < W) (hhalf : tau * (2 * W) / 3 ≤ 1 / 2)
+    (hweight : ∀ k i, |initialOuterWeightFromEnvironment e k i| ≤ W) :
+    (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+      {z | ∑ i, (initialHiddenKickScore e target
+        (initializationOutputAmplitudeVector n r z) (innerKernel fixed x) i) ^ 2 ≤ t ^ 2} ≤
+      (ENNReal.ofReal ((√(2 * Real.pi) * sigma)⁻¹) *
+        ENNReal.ofReal (2 * (Real.sqrt 5 * t + remainderRadius))) ^ 5 +
+      5 * ENNReal.ofReal (2 * Real.exp
+        (-(tau * (remainderRadius / Real.sqrt 5) / 2) +
+          (tau ^ 2 / 9) * (2 * W) ^ 2)) := by
+  have hpositiveMass (j : Fin 5) :
+      ∑ k, sourceInitialHiddenSignedQuadraticEigenvalue
+        (exactScoreProjectedHermitianMatrix e (innerKernel fixed x)
+          (exactScoreCoordinateSelector a j))
+        (exactScoreProjectedHermitianMatrix_isHermitian e (innerKernel fixed x)
+          (exactScoreCoordinateSelector a j)) k ^ 2 ≤ (2 * W) ^ 2 := by
+    let Q := exactScoreProjectedHermitianMatrix e (innerKernel fixed x)
+      (exactScoreCoordinateSelector a j)
+    have hQ : Q.IsHermitian := by
+      simpa only [Q] using exactScoreProjectedHermitianMatrix_isHermitian e
+        (innerKernel fixed x) (exactScoreCoordinateSelector a j)
+    have hentry : ∀ k l, |Q k l| ≤ 2 * W / (n : ℝ) := by
+      simpa only [Q] using
+        exactScoreProjectedHermitianMatrix_pointEntry_le_of_coordinate_outerWeightCap
+          hn e fixed x a j hweight
+    simpa only [sourceInitialHiddenSignedQuadraticEigenvalue, Q] using
+      actualScoreSignedEigenvalue_sq_sum_le_of_entry_bound hn Q hQ (by positivity) hentry
+  have hnegativeMass (j : Fin 5) :
+      ∑ k, sourceInitialHiddenSignedQuadraticEigenvalue
+        (-exactScoreProjectedHermitianMatrix e (innerKernel fixed x)
+          (exactScoreCoordinateSelector a j))
+        (exactScoreProjectedHermitianMatrix_isHermitian e (innerKernel fixed x)
+          (exactScoreCoordinateSelector a j)).neg k ^ 2 ≤ (2 * W) ^ 2 := by
+    let Q := -exactScoreProjectedHermitianMatrix e (innerKernel fixed x)
+      (exactScoreCoordinateSelector a j)
+    have hQ : Q.IsHermitian := by
+      simpa only [Q] using
+        (exactScoreProjectedHermitianMatrix_isHermitian e (innerKernel fixed x)
+          (exactScoreCoordinateSelector a j)).neg
+    have hentry : ∀ k l, |Q k l| ≤ 2 * W / (n : ℝ) := by
+      intro k l
+      simpa only [Q, Matrix.neg_apply, abs_neg] using
+        exactScoreProjectedHermitianMatrix_pointEntry_le_of_coordinate_outerWeightCap
+          hn e fixed x a j hweight k l
+    simpa only [sourceInitialHiddenSignedQuadraticEigenvalue, Q] using
+      actualScoreSignedEigenvalue_sq_sum_le_of_entry_bound hn Q hQ (by positivity) hentry
+  have hhalfPos (j : Fin 5) (k : Fin n) :
+      tau * |sourceInitialHiddenSignedQuadraticEigenvalue
+        (exactScoreProjectedHermitianMatrix e (innerKernel fixed x)
+          (exactScoreCoordinateSelector a j))
+        (exactScoreProjectedHermitianMatrix_isHermitian e (innerKernel fixed x)
+          (exactScoreCoordinateSelector a j)) k| / 3 ≤ 1 / 2 := by
+    let Q := exactScoreProjectedHermitianMatrix e (innerKernel fixed x)
+      (exactScoreCoordinateSelector a j)
+    have hQ : Q.IsHermitian := by
+      simpa only [Q] using exactScoreProjectedHermitianMatrix_isHermitian e
+        (innerKernel fixed x) (exactScoreCoordinateSelector a j)
+    have hentry : ∀ k l, |Q k l| ≤ 2 * W / (n : ℝ) := by
+      simpa only [Q] using
+        exactScoreProjectedHermitianMatrix_pointEntry_le_of_coordinate_outerWeightCap
+          hn e fixed x a j hweight
+    have hmass := hpositiveMass j
+    have hcoord :
+        sourceInitialHiddenSignedQuadraticEigenvalue Q hQ k ^ 2 ≤
+          ∑ l, sourceInitialHiddenSignedQuadraticEigenvalue Q hQ l ^ 2 :=
+      Finset.single_le_sum (fun l _ ↦ sq_nonneg
+        (sourceInitialHiddenSignedQuadraticEigenvalue Q hQ l)) (Finset.mem_univ k)
+    have hsq : |sourceInitialHiddenSignedQuadraticEigenvalue Q hQ k| ^ 2 ≤ (2 * W) ^ 2 := by
+      simpa only [sq_abs] using hcoord.trans hmass
+    have hvalue : |sourceInitialHiddenSignedQuadraticEigenvalue Q hQ k| ≤ 2 * W :=
+      (sq_le_sq₀ (abs_nonneg _) (by positivity)).mp hsq
+    calc
+      tau * |sourceInitialHiddenSignedQuadraticEigenvalue Q hQ k| / 3 ≤
+          tau * (2 * W) / 3 :=
+        div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hvalue htau) (by norm_num)
+      _ ≤ 1 / 2 := hhalf
+  have hhalfNeg (j : Fin 5) (k : Fin n) :
+      tau * |sourceInitialHiddenSignedQuadraticEigenvalue
+        (-exactScoreProjectedHermitianMatrix e (innerKernel fixed x)
+          (exactScoreCoordinateSelector a j))
+        (exactScoreProjectedHermitianMatrix_isHermitian e (innerKernel fixed x)
+          (exactScoreCoordinateSelector a j)).neg k| / 3 ≤ 1 / 2 := by
+    let Q := -exactScoreProjectedHermitianMatrix e (innerKernel fixed x)
+      (exactScoreCoordinateSelector a j)
+    have hQ : Q.IsHermitian := by
+      simpa only [Q] using
+        (exactScoreProjectedHermitianMatrix_isHermitian e (innerKernel fixed x)
+          (exactScoreCoordinateSelector a j)).neg
+    have hentry : ∀ k l, |Q k l| ≤ 2 * W / (n : ℝ) := by
+      intro k l
+      simpa only [Q, Matrix.neg_apply, abs_neg] using
+        exactScoreProjectedHermitianMatrix_pointEntry_le_of_coordinate_outerWeightCap
+          hn e fixed x a j hweight k l
+    have hmass := hnegativeMass j
+    have hcoord :
+        sourceInitialHiddenSignedQuadraticEigenvalue Q hQ k ^ 2 ≤
+          ∑ l, sourceInitialHiddenSignedQuadraticEigenvalue Q hQ l ^ 2 :=
+      Finset.single_le_sum (fun l _ ↦ sq_nonneg
+        (sourceInitialHiddenSignedQuadraticEigenvalue Q hQ l)) (Finset.mem_univ k)
+    have hsq : |sourceInitialHiddenSignedQuadraticEigenvalue Q hQ k| ^ 2 ≤ (2 * W) ^ 2 := by
+      simpa only [sq_abs] using hcoord.trans hmass
+    have hvalue : |sourceInitialHiddenSignedQuadraticEigenvalue Q hQ k| ≤ 2 * W :=
+      (sq_le_sq₀ (abs_nonneg _) (by positivity)).mp hsq
+    calc
+      tau * |sourceInitialHiddenSignedQuadraticEigenvalue Q hQ k| / 3 ≤
+          tau * (2 * W) / 3 :=
+        div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hvalue htau) (by norm_num)
+      _ ≤ 1 / 2 := hhalf
+  exact measure_initialHiddenKickScore_energy_le_sq_of_exactScoreFiveProjection
+    hn e target (innerKernel fixed x) a htarget (continuous_innerKernel_right fixed x)
+    hsigma hsingular ht hremainder htau hpositiveMass hnegativeMass hhalfPos hhalfNeg
+
 end
 
 #print axioms measure_exactScoreFiveProjectionVector_norm_le_of_quadratic_spectral_budget
+#print axioms measure_initialHiddenKickScore_energy_le_sq_of_exactScoreFiveProjection
+#print axioms measure_initialHiddenKickScore_energy_le_sq_of_exactScoreFiveProjection_outerWeightCap
 
 end MMNNTrain

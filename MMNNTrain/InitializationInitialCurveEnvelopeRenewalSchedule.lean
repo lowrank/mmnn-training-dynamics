@@ -234,22 +234,23 @@ theorem initializationInitialCurveEnvelopeGoodEvent_compactifiedChord_norm_le
   linarith [abs_nonneg (deriv
     (hiddenCoordinate (decodeInitialization z).1 (decodeInitialization z).2 i) x)]
 
-/-- The initialized compactified-chord cap inherits the existing envelope's
-inverse-log failure charge at the literal logarithmic-rank schedule. -/
-theorem eventually_measureReal_initializedCompactifiedChord_norm_bad_le
-    {R D : ℝ} (hR : 0 < R) (hD : 0 < D) :
+/-- The initialized chord's confidence charge is independent of the
+chosen envelope exponent, provided that exponent is above one half. -/
+theorem eventually_measureReal_initializedCompactifiedChord_norm_bad_le_of_half_lt
+    {R D p : ℝ} (hR : 0 < R) (hD : 0 < D) (hp : (1 / 2 : ℝ) < p) :
     ∀ᶠ n : ℕ in atTop,
       let r := logarithmicHiddenRank R n
       (initializationProbabilitySpace n r :
         Measure (InitializationCoordinate n r → ℝ)).real
         {z | ∃ k : CompactifiedChordEndpoint,
-          Real.sqrt (r : ℝ) * (Real.log (n : ℝ)) ^ (D / 3 + 3 / 4) <
+          Real.sqrt (r : ℝ) * (Real.log (n : ℝ)) ^ p <
             ‖hiddenCurveCompactifiedDividedDifferenceEuclideanVector (decodeInitialization z).1
               (decodeInitialization z).2 k.1.1 k.1.2‖} ≤ logarithmicTailTolerance n D := by
   filter_upwards [eventually_initializationInitialCurveEnvelopeRenewalSchedule hR hD,
-    eventually_gt_atTop (0 : ℕ),
+    eventually_initializationInitialCurveEnvelope_calibratedBound_le_log_power_of_half_lt
+      hR hD hp, eventually_gt_atTop (0 : ℕ),
     (tendsto_logarithmicHiddenRank_atTop hR).eventually (eventually_ge_atTop 1)]
-    with n hs hn hr
+    with n hs hbound hn hr
   let r := logarithmicHiddenRank R n
   let N := n ^ 2
   let δ := initializationInitialCurveEnvelopeFailureAllocation n D
@@ -274,7 +275,7 @@ theorem eventually_measureReal_initializedCompactifiedChord_norm_bad_le
       (Nat.ne_of_gt hn) (by dsimp [r]; omega) hδpos
       (hδle.trans (by nlinarith))
   have hsub : {z | ∃ k : CompactifiedChordEndpoint,
-      Real.sqrt (r : ℝ) * (Real.log (n : ℝ)) ^ (D / 3 + 3 / 4) <
+      Real.sqrt (r : ℝ) * (Real.log (n : ℝ)) ^ p <
         ‖hiddenCurveCompactifiedDividedDifferenceEuclideanVector (decodeInitialization z).1
           (decodeInitialization z).2 k.1.1 k.1.2‖} ⊆ envelopeᶜ := by
     rintro z ⟨k, hk⟩ hz
@@ -284,7 +285,7 @@ theorem eventually_measureReal_initializedCompactifiedChord_norm_bad_le
       (show 0 ≤ nodeBound by
         dsimp [nodeBound, initializationUnitIntervalMeshEnergyNodeThreshold]; positivity)
       hz k
-    have hshell := mul_le_mul_of_nonneg_left hs.2.2.1 (Real.sqrt_nonneg (r : ℝ))
+    have hshell := mul_le_mul_of_nonneg_left hbound (Real.sqrt_nonneg (r : ℝ))
     have hanchor : 0 ≤ anchorBound := by
       dsimp [anchorBound, initializationHiddenZeroTaylorThreshold]; positivity
     have hfull : nodeBound + (Real.sqrt energyBound *
@@ -292,8 +293,26 @@ theorem eventually_measureReal_initializedCompactifiedChord_norm_bad_le
         anchorBound + nodeBound + (Real.sqrt energyBound *
           Real.sqrt ((n : ℝ) * (4 : ℝ) ^ 11)) * (1 / N) := by linarith
     exact (not_lt_of_ge (hcap.trans
-      ((mul_le_mul_of_nonneg_left hfull (Real.sqrt_nonneg _)).trans hshell))) hk
+      ((mul_le_mul_of_nonneg_left hfull (Real.sqrt_nonneg _)).trans
+        (by simpa only [r, N, δ, anchorBound, nodeBound, energyBound, Nat.cast_pow]
+          using hshell)))) hk
   exact (measureReal_mono hsub).trans hs.2.1
+
+
+/-- The initialized compactified-chord cap inherits the existing envelope's
+inverse-log failure charge at the literal logarithmic-rank schedule. -/
+theorem eventually_measureReal_initializedCompactifiedChord_norm_bad_le
+    {R D : ℝ} (hR : 0 < R) (hD : 0 < D) :
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      (initializationProbabilitySpace n r :
+        Measure (InitializationCoordinate n r → ℝ)).real
+        {z | ∃ k : CompactifiedChordEndpoint,
+          Real.sqrt (r : ℝ) * (Real.log (n : ℝ)) ^ (D / 3 + 3 / 4) <
+            ‖hiddenCurveCompactifiedDividedDifferenceEuclideanVector (decodeInitialization z).1
+              (decodeInitialization z).2 k.1.1 k.1.2‖} ≤ logarithmicTailTolerance n D := by
+  exact eventually_measureReal_initializedCompactifiedChord_norm_bad_le_of_half_lt
+    hR hD (by linarith)
 
 end
 

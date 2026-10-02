@@ -166,11 +166,11 @@ theorem eventually_initializationInitialCurveEnvelopeGoodEvent_measureReal_lower
     ring
   simpa only [r, N, δ, hcharge] using hbase
 
-/-- The exact mesh and anchor thresholds from the polynomial failure
-allocation fit below the paper's shell envelope when we choose the permitted
-slack `δ_exp = 3/4`.  The mesh interpolation error is included. -/
-theorem eventually_initializationInitialCurveEnvelope_calibratedBound_le_log_power
-    {R D : ℝ} (hR : 0 < R) (hD : 0 < D) :
+set_option maxHeartbeats 800000 in
+/-- The calibrated initialized envelope fits any fixed log power strictly
+above one half, independently of its confidence exponent. -/
+theorem eventually_initializationInitialCurveEnvelope_calibratedBound_le_log_power_of_half_lt
+    {R D p : ℝ} (hR : 0 < R) (hD : 0 < D) (hp : (1 / 2 : ℝ) < p) :
     ∀ᶠ n : ℕ in atTop,
       initializationHiddenZeroTaylorThreshold (logarithmicHiddenRank R n)
           (initializationInitialCurveEnvelopeFailureAllocation n D) +
@@ -182,12 +182,12 @@ theorem eventually_initializationInitialCurveEnvelope_calibratedBound_le_log_pow
           (logarithmicHiddenRank R n)
           (initializationInitialCurveEnvelopeFailureAllocation n D)) *
           Real.sqrt ((n : ℝ) * (4 : ℝ) ^ 11)) * (1 / (n ^ 2 : ℝ)) ≤
-        (Real.log (n : ℝ)) ^ (D / 3 + 3 / 4) := by
+        (Real.log (n : ℝ)) ^ (p) := by
   have hlog : Tendsto (fun n : ℕ ↦ Real.log (n : ℝ)) atTop atTop :=
     Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
   have hlogPower : Tendsto (fun n : ℕ ↦
-      (Real.log (n : ℝ)) ^ (D / 3 + 1 / 4)) atTop atTop :=
-    (tendsto_rpow_atTop (by linarith : 0 < D / 3 + 1 / 4)).comp hlog
+      (Real.log (n : ℝ)) ^ (p - 1 / 2)) atTop atTop :=
+    (tendsto_rpow_atTop (by linarith : 0 < p - 1 / 2)).comp hlog
   have hlogOne : ∀ᶠ n : ℕ in atTop, 1 ≤ Real.log (n : ℝ) :=
     hlog.eventually (eventually_ge_atTop 1)
   have hrankOne : ∀ᶠ n : ℕ in atTop, 1 ≤ (logarithmicHiddenRank R n : ℝ) := by
@@ -209,7 +209,7 @@ theorem eventually_initializationInitialCurveEnvelope_calibratedBound_le_log_pow
   have hcScale : 0 < cScale := by dsimp [cScale]; positivity
   have hcTotal : 0 ≤ cTotal := by dsimp [cTotal]; positivity
   have hlargeTotal : ∀ᶠ n : ℕ in atTop,
-      cTotal ≤ (Real.log (n : ℝ)) ^ (D / 3 + 1 / 4) :=
+      cTotal ≤ (Real.log (n : ℝ)) ^ (p - 1 / 2) :=
     hlogPower.eventually (eventually_ge_atTop cTotal)
   filter_upwards [eventually_ge_atTop 2,
     eventually_logarithmicHiddenRank_cast_le_two_mul (R := R), hlargeTotal,
@@ -446,14 +446,35 @@ theorem eventually_initializationInitialCurveEnvelope_calibratedBound_le_log_pow
       _ = cTotal * Real.sqrt (Real.log z) := by dsimp [cTotal]; ring
   have hlogRoot : 0 ≤ Real.sqrt (Real.log z) := Real.sqrt_nonneg _
   have hfinal : cTotal * Real.sqrt (Real.log z) ≤
-      (Real.log z) ^ (D / 3 + 3 / 4) := by
+      (Real.log z) ^ (p) := by
     have hlogPos : 0 < Real.log z := by linarith
-    rw [show D / 3 + 3 / 4 = (1 / 2 : ℝ) + (D / 3 + 1 / 4) by ring,
+    rw [show p = (1 / 2 : ℝ) + (p - 1 / 2) by ring,
       Real.rpow_add hlogPos, ← Real.sqrt_eq_rpow]
     simpa [mul_comm] using mul_le_mul_of_nonneg_right hlargeTotal hlogRoot
   have hcard : initializationInitialCurveEnvelopeMeshOrders.card = 11 := by
     simp [initializationInitialCurveEnvelopeMeshOrders]
   simpa [r, δ, N, z, cScale, hcard] using hsum.trans hfinal
+
+
+/-- The exact mesh and anchor thresholds from the polynomial failure
+allocation fit below the paper's shell envelope when we choose the permitted
+slack `δ_exp = 3/4`.  The mesh interpolation error is included. -/
+theorem eventually_initializationInitialCurveEnvelope_calibratedBound_le_log_power
+    {R D : ℝ} (hR : 0 < R) (hD : 0 < D) :
+    ∀ᶠ n : ℕ in atTop,
+      initializationHiddenZeroTaylorThreshold (logarithmicHiddenRank R n)
+          (initializationInitialCurveEnvelopeFailureAllocation n D) +
+        initializationUnitIntervalMeshEnergyNodeThreshold (n ^ 2)
+          (logarithmicHiddenRank R n)
+          initializationInitialCurveEnvelopeMeshOrders.card 11
+          (initializationInitialCurveEnvelopeFailureAllocation n D) +
+        (Real.sqrt (initializationUnitIntervalMeshEnergyRowThreshold n
+          (logarithmicHiddenRank R n)
+          (initializationInitialCurveEnvelopeFailureAllocation n D)) *
+          Real.sqrt ((n : ℝ) * (4 : ℝ) ^ 11)) * (1 / (n ^ 2 : ℝ)) ≤
+        (Real.log (n : ℝ)) ^ (D / 3 + 3 / 4) := by
+  exact eventually_initializationInitialCurveEnvelope_calibratedBound_le_log_power_of_half_lt
+    hR hD (by linarith)
 
 /-- Every positive derivative through order ten has an all-source bound on
 the finite-mesh good event.  The displayed interpolation term is the exact

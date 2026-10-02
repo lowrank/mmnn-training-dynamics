@@ -16,6 +16,8 @@ the fifth singular-value floor `sqrt (d / (3 * T^4))`.
 
 namespace MMNNTrain
 
+open MeasureTheory
+
 noncomputable section
 
 /-- Coordinate selection identifies the five exact-score linear amplitude
@@ -178,6 +180,45 @@ theorem
       4 := by rfl
   rw [← hscaled]
   exact (sq_le_sq₀ hsigmaPos.le (L.singularValues_nonneg 4)).mp hsigmaSq
+
+/-- A determinant floor and trace ceiling for the literal point-score row
+Gram feed directly into the exact point-score small-ball estimate. The
+quadratic spectral budget is supplied by the outer-weight cap. -/
+theorem measure_initialHiddenKickScore_energy_le_sq_of_selectedRowGram_det_trace_outerWeightCap
+    {n r : ℕ} (hn : n ≠ 0) (e : NonAmplitudeEnvironment n r)
+    (target : ℝ → ℝ) (fixed : FixedParameters n r) (x : ℝ) (a : Fin 5 → Fin r)
+    {d T t remainderRadius tau W : ℝ}
+    (htarget : Continuous target) (hd : 0 < d)
+    (hdet : d ≤ (sourceInitialHiddenKickQuadraticLiteralLinearizationRowGram target
+      (fun _ ↦ innerKernel fixed x) a e).det)
+    (htrace : (sourceInitialHiddenKickQuadraticLiteralLinearizationRowGram
+      target (fun _ ↦ innerKernel fixed x) a e).trace ≤ T)
+    (hT : 0 < T) (ht : 0 ≤ t) (hremainder : 0 ≤ remainderRadius) (htau : 0 ≤ tau)
+    (hW : 0 < W) (hhalf : tau * (2 * W) / 3 ≤ 1 / 2)
+    (hweight : ∀ k i, |initialOuterWeightFromEnvironment e k i| ≤ W) :
+    (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+      {z | ∑ i, (initialHiddenKickScore e target
+        (initializationOutputAmplitudeVector n r z) (innerKernel fixed x) i) ^ 2 ≤ t ^ 2} ≤
+      (ENNReal.ofReal ((√(2 * Real.pi) * Real.sqrt (d / (3 * T ^ 4)))⁻¹) *
+        ENNReal.ofReal (2 * (Real.sqrt 5 * t + remainderRadius))) ^ 5 +
+      5 * ENNReal.ofReal (2 * Real.exp
+        (-(tau * (remainderRadius / Real.sqrt 5) / 2) +
+          (tau ^ 2 / 9) * (2 * W) ^ 2)) := by
+  have hmargin :=
+    exactScoreFiveProjectionLinearMap_singularValue_four_lower_of_literalSelectedRowGram_det_trace
+      e target (innerKernel fixed x) a hd hdet htrace hT
+  have hselectors : exactScoreCoordinateSelector a = outerWeightNormalCoordinateTuple r a := by
+    funext j i
+    simp [exactScoreCoordinateSelector, outerWeightNormalCoordinateTuple, Pi.single_apply]
+  have hsingular : Real.sqrt (d / (3 * T ^ 4)) ≤ LinearMap.singularValues
+      ((Real.sqrt (1 / 3 : ℝ) • exactScoreFiveProjectionLinearMap e target
+        (innerKernel fixed x) (exactScoreCoordinateSelector a)).toLinearMap) 4 := by
+    simpa only [hselectors] using hmargin.2
+  exact measure_initialHiddenKickScore_energy_le_sq_of_exactScoreFiveProjection_outerWeightCap
+    (sigma := Real.sqrt (d / (3 * T ^ 4))) hn e target fixed x a htarget hmargin.1
+    hsingular ht hremainder htau hW hhalf hweight
+
+#print axioms measure_initialHiddenKickScore_energy_le_sq_of_selectedRowGram_det_trace_outerWeightCap
 
 end
 

@@ -149,3 +149,32 @@ The new chord charge and transfers have standard axioms only. The remaining
 sharp upper-shell assembly must insert the H10 score cap, absorb initialized
 and complementary comparison terms at the selected exponents, and combine
 their actual event charges. This is not yet a closed adaptive-entry package.
+
+## Sharp actual post-kick upper-shell probability
+
+The H10 point-score route is now connected to the literal first kick.
+`eventually_measureReal_exactKickPointH10_postKickUpper_scaled_compl_le`
+proves the actual chord cap `2 * sqrt r * Lambda * (log n)^Ksh` with
+failure ledger
+`100 * (D + 20) * logTail n D + 2 * (n^D)^(-1) + 2 * logTail n D`.
+Its exponent hypotheses are `0 < K < Ksh` and `1/2 < lambda + Ksh`;
+normalization of the target and logarithmic rank `R >= 2` remain explicit.
+The proof reuses the existing unconditional H10 finite-union charge and the
+initialized chord charge, rather than introducing another Gaussian tail.
+
+The initialized-envelope proof now accepts any envelope log exponent above
+`1/2`, independently of confidence `D`. This removes the previous hard-coded
+`3/4` slack from the new upper-shell assembly. The original published envelope
+theorem and original chord-charge theorem are preserved as wrappers. The H10
+canonical fixed block is explicitly identified with the decoded sample's
+fixed block before using the exact update identity.
+
+Nineteen existing untracked H10 dependencies passed serialized source checks;
+two existing modified support owners are required by the point-score
+measurability route and also pass. The publication closure uses committed
+versions of unrelated tracked modules, not their pending worktree edits.
+The new unconditional probability theorems have standard axioms only.
+The strict frozen-high upper shell still needs the complementary comparison
+error absorbed into the remaining one-shell-radius budget and its reference
+good-event complement charged. Subsequent adaptive-entry components and the
+final theorem remain open.

@@ -1,0 +1,432 @@
+import MMNNTrain.Paper.ExactKickPointH10ScheduledTail
+import MMNNTrain.InitializationInitialCurveEnvelopeRenewalSchedule
+import MMNNTrain.InitializationPostKickStrictProjectionUpperReferenceShell
+
+/-!
+# Uniform compactified-chord bounds from the scheduled point-score `H^10` tail
+
+The scheduled event controls each coordinate's point-score `H^10` norm at
+scale `(log n)^K / sqrt r`. The deterministic divided-difference estimate
+then gives the uniform coordinate chord bound, while the finite Hilbert sum
+cancels `sqrt r` and gives the vector bound.
+-/
+
+namespace MMNNTrain
+
+open Filter MeasureTheory Set
+
+noncomputable section
+
+/-- The measurable finite-coordinate failure event from the scheduled
+point-score `H^10` estimate. -/
+def exactKickPointH10ScheduledChordFailureEvent
+    (n r : ℕ) (threshold K : ℝ) (target : RealTrigPolynomial) :
+    Set (InitializationCoordinate n r → ℝ) :=
+  (exactKickUpperAmplitudeMomentGoodSampleEvent n r threshold)ᶜ ∪
+    ⋃ ij : Fin r × Fin 9, {z |
+      (Real.log (n : ℝ)) ^ K / Real.sqrt (r : ℝ) <
+        |exactKickPointScoreH10CoordinateIntegratedEnergyFormula
+          (nonAmplitudeEnvironmentTuple n r z) target.eval
+          (initializationOutputAmplitudeVector n r z) ij.1 ij.2.1|}
+
+/-- Off the scheduled failure event, the actual compactified chord is
+uniformly bounded on the whole chart: each coordinate has the `r^(-1/2)`
+scale, and its Euclidean vector has no width loss. -/
+theorem exactKickPointH10ScheduledChord_bounds_of_not_mem_failureEvent
+    {n r : ℕ} (hn : 0 < n) (hr : 25 ≤ r) (threshold K : ℝ)
+    (hthreshold : threshold ≤ (n : ℝ) / (2 * (r : ℝ)))
+    (hlog : 1 < Real.log (n : ℝ))
+    (target : RealTrigPolynomial)
+    (htarget : populationNormSq target.eval = 1)
+    (z : InitializationCoordinate n r → ℝ)
+    (hz : z ∉ exactKickPointH10ScheduledChordFailureEvent n r threshold K target) :
+    (∀ (i : Fin r) (x y : ℝ), x ∈ Icc (-1 : ℝ) 1 → y ∈ Icc (-1 : ℝ) 1 →
+      |initialHiddenKickCompactifiedChordScore
+          (nonAmplitudeEnvironmentTuple n r z) target.eval
+          (initializationOutputAmplitudeVector n r z)
+          (exactKickH10FixedFromEnvironment (nonAmplitudeEnvironmentTuple n r z))
+          x y i| ≤ 3 * (Real.log (n : ℝ)) ^ K / Real.sqrt (r : ℝ)) ∧
+    (∀ (x y : ℝ), x ∈ Icc (-1 : ℝ) 1 → y ∈ Icc (-1 : ℝ) 1 →
+      ‖initialHiddenKickCompactifiedChordScoreEuclideanVector
+          (nonAmplitudeEnvironmentTuple n r z) target.eval
+          (initializationOutputAmplitudeVector n r z)
+          (exactKickH10FixedFromEnvironment (nonAmplitudeEnvironmentTuple n r z))
+          x y‖ ≤ 3 * (Real.log (n : ℝ)) ^ K) ∧
+    (∀ (i : Fin r) (j : Fin 9) (x : ℝ), x ∈ Icc (-1 : ℝ) 1 →
+      |initialHiddenKickPointScoreIteratedDerivative
+          (nonAmplitudeEnvironmentTuple n r z) target.eval
+          (initializationOutputAmplitudeVector n r z)
+          (exactKickH10FixedFromEnvironment (nonAmplitudeEnvironmentTuple n r z))
+          i j.1 x| ≤ 3 * (Real.log (n : ℝ)) ^ K / Real.sqrt (r : ℝ)) ∧
+    (∀ (j : Fin 9) (x : ℝ), x ∈ Icc (-1 : ℝ) 1 →
+      Real.sqrt (∑ i : Fin r,
+        (initialHiddenKickPointScoreIteratedDerivative
+          (nonAmplitudeEnvironmentTuple n r z) target.eval
+          (initializationOutputAmplitudeVector n r z)
+          (exactKickH10FixedFromEnvironment (nonAmplitudeEnvironmentTuple n r z))
+          i j.1 x) ^ 2) ≤ 3 * (Real.log (n : ℝ)) ^ K) := by
+  let e := nonAmplitudeEnvironmentTuple n r z
+  let a := initializationOutputAmplitudeVector n r z
+  let X := nonAmplitudeEnvironmentTuple n r
+  let fixed := exactKickH10FixedFromEnvironment e
+  let E := exactKickUpperAmplitudeMomentGoodEnvironment n r threshold
+  let G := exactKickUpperAmplitudeMomentGoodSampleEvent n r threshold
+  let ε := (Real.log (n : ℝ)) ^ K / Real.sqrt (r : ℝ)
+  have hgood : z ∈ G := by
+    have hGnot : z ∉ Gᶜ := by
+      intro hG
+      apply hz
+      change z ∈ Gᶜ ∪ _
+      exact Or.inl hG
+    by_contra h
+    have hGcompl : z ∈ Gᶜ := by simpa only [Set.mem_compl_iff] using h
+    exact hGnot hGcompl
+  have hpre : G = X ⁻¹' E := by
+    dsimp [G, E, X]
+    exact (exactKickUpperAmplitudeMomentGoodEnvironment_preimage_eq n r threshold).symm
+  have he : e ∈ E := by
+    have hzpre : z ∈ X ⁻¹' E := by
+      rw [← hpre]
+      exact hgood
+    change X z ∈ E
+    exact Set.mem_preimage.mp hzpre
+  have hbounds := exactKickUpperAmplitudeMomentGoodEnvironment_bounds
+    hr threshold hthreshold e he target htarget
+  have hfrequency : ∀ k, |fixed.innerFrequency k| ≤ 1 := by
+    intro k
+    have hf := hbounds.2.2.2.2 k
+    rw [exactKickUpperEnvironmentFixedParameters_eq_h10Fixed e] at hf
+    exact hf
+  have henergy (i : Fin r) (j : Fin 9) :
+      |exactKickPointScoreH10CoordinateIntegratedEnergyFormula e target.eval a i j.1| ≤ ε := by
+    apply le_of_not_gt
+    intro hlt
+    apply hz
+    change z ∈ Gᶜ ∪ _
+    right
+    exact Set.mem_iUnion.mpr ⟨(i, j), by
+      simpa [exactKickPointH10ScheduledChordFailureEvent, e, a, ε] using hlt⟩
+  have hnorm (i : Fin r) (j : Fin 9) :
+      initialHiddenKickPointScoreIteratedDerivativeH10CoordinateNorm
+        e target.eval a fixed i j.1 target.continuous_eval hn hfrequency ≤ ε := by
+    have hEq :=
+      initialHiddenKickPointScoreIteratedDerivativeH10CoordinateNorm_eq_exactKickPointScoreH10CoordinateIntegratedEnergyFormula
+        e target.eval a i j.1 target.continuous_eval hn hfrequency
+    have h := henergy i j
+    rw [← hEq] at h
+    have hnonneg : 0 ≤ initialHiddenKickPointScoreIteratedDerivativeH10CoordinateNorm
+        e target.eval a fixed i j.1 target.continuous_eval hn hfrequency := by
+      unfold initialHiddenKickPointScoreIteratedDerivativeH10CoordinateNorm
+      exact norm_nonneg _
+    simpa [fixed, abs_of_nonneg hnonneg] using h
+  let H : Fin r → Fin 9 → ℝ := fun i j ↦ normalizedIntervalH10Norm
+    (fun u ↦ iteratedDeriv j.1
+      (fun v ↦ initialHiddenKickPointScore e target.eval a fixed v i) u)
+    (contDiff_initialHiddenKickPointScore_iterated_ten
+      e target.eval a fixed i target.continuous_eval hn hfrequency j.1)
+  have hHnorm (i : Fin r) (j : Fin 9) :
+      H i j = initialHiddenKickPointScoreIteratedDerivativeH10CoordinateNorm
+        e target.eval a fixed i j.1 target.continuous_eval hn hfrequency := by
+    dsimp [H, initialHiddenKickPointScoreIteratedDerivativeH10CoordinateNorm]
+  have hHbound (i : Fin r) (j : Fin 9) : H i j ≤ ε := by
+    rw [hHnorm i j]
+    exact hnorm i j
+  have hsum : ∑ i : Fin r, H i 0 ^ 2 ≤ (r : ℝ) * ε ^ 2 := by
+    calc
+      ∑ i : Fin r, H i 0 ^ 2 ≤ ∑ _i : Fin r, ε ^ 2 := by
+        apply Finset.sum_le_sum
+        intro i hi
+        have hHi : 0 ≤ H i 0 := norm_nonneg _
+        exact (sq_le_sq₀ hHi (by positivity)).2 (hHbound i 0)
+      _ = (r : ℝ) * ε ^ 2 := by simp
+  have hrpos : (0 : ℝ) < (r : ℝ) := by exact_mod_cast (show 0 < r by omega)
+  have hsqrtR : 0 < Real.sqrt (r : ℝ) := Real.sqrt_pos.2 hrpos
+  have hLnonneg : 0 ≤ (Real.log (n : ℝ)) ^ K :=
+    Real.rpow_nonneg (by linarith) _
+  have hεnonneg : 0 ≤ ε := by
+    dsimp [ε]
+    exact div_nonneg hLnonneg hsqrtR.le
+  have hroot : Real.sqrt ((r : ℝ) * ε ^ 2) = (Real.log (n : ℝ)) ^ K := by
+    calc
+      Real.sqrt ((r : ℝ) * ε ^ 2) = Real.sqrt (r : ℝ) * ε := by
+        rw [Real.sqrt_mul hrpos.le, Real.sqrt_sq hεnonneg]
+      _ = (Real.log (n : ℝ)) ^ K := by
+        dsimp [ε]
+        field_simp [ne_of_gt hsqrtR]
+  have hrow : initialHiddenKickPointScoreH10RowEnergy
+      e target.eval a fixed target.continuous_eval hn hfrequency ≤
+        (Real.log (n : ℝ)) ^ K := by
+    change Real.sqrt (∑ i : Fin r, H i 0 ^ 2) ≤ (Real.log (n : ℝ)) ^ K
+    exact (Real.sqrt_le_sqrt hsum).trans_eq hroot
+  have hcoordinates : ∀ (i : Fin r) (x y : ℝ),
+      x ∈ Icc (-1 : ℝ) 1 → y ∈ Icc (-1 : ℝ) 1 →
+        |initialHiddenKickCompactifiedChordScore e target.eval a fixed x y i| ≤
+          3 * (Real.log (n : ℝ)) ^ K / Real.sqrt (r : ℝ) := by
+    intro i x y hx hy
+    have hpoint := abs_initialHiddenKickCompactifiedChordScore_le_three_mul_H10
+      e target.eval a fixed i target.continuous_eval hn hfrequency hx hy
+    calc
+      |initialHiddenKickCompactifiedChordScore e target.eval a fixed x y i| ≤
+          3 * H i 0 := by simpa [H, iteratedDeriv_zero] using hpoint
+      _ ≤ 3 * (Real.log (n : ℝ)) ^ K / Real.sqrt (r : ℝ) := by
+        calc
+          3 * H i 0 ≤ 3 * ((Real.log (n : ℝ)) ^ K / Real.sqrt (r : ℝ)) :=
+            mul_le_mul_of_nonneg_left (by simpa [ε] using hHbound i 0) (by norm_num)
+          _ = 3 * (Real.log (n : ℝ)) ^ K / Real.sqrt (r : ℝ) := by ring
+  have hvector : ∀ (x y : ℝ), x ∈ Icc (-1 : ℝ) 1 → y ∈ Icc (-1 : ℝ) 1 →
+      ‖initialHiddenKickCompactifiedChordScoreEuclideanVector e target.eval a fixed x y‖ ≤
+        3 * (Real.log (n : ℝ)) ^ K := by
+    intro x y hx hy
+    calc
+      _ ≤ 3 * initialHiddenKickPointScoreH10RowEnergy
+          e target.eval a fixed target.continuous_eval hn hfrequency :=
+        norm_initialHiddenKickCompactifiedChordScoreEuclideanVector_le_three_mul_pointH10RowEnergy
+          e target.eval a fixed target.continuous_eval hn hfrequency hx hy
+      _ ≤ 3 * (Real.log (n : ℝ)) ^ K := by
+        exact mul_le_mul_of_nonneg_left hrow (by norm_num)
+  have hsections : ∀ (i : Fin r) (j : Fin 9) (x : ℝ),
+      x ∈ Icc (-1 : ℝ) 1 →
+        |initialHiddenKickPointScoreIteratedDerivative e target.eval a fixed i j.1 x| ≤
+          3 * (Real.log (n : ℝ)) ^ K / Real.sqrt (r : ℝ) := by
+    intro i j x hx
+    let f : ℝ → ℝ := fun u ↦ iteratedDeriv j.1
+      (fun v ↦ initialHiddenKickPointScore e target.eval a fixed v i) u
+    have hf := contDiff_initialHiddenKickPointScore_iterated_ten
+      e target.eval a fixed i target.continuous_eval hn hfrequency j.1
+    have hpoint := norm_iteratedDeriv_le_three_mul_normalizedIntervalH10Norm
+      f hf ⟨0, by omega⟩ hx
+    have hnormpoint : ‖iteratedDeriv j.1
+        (fun v ↦ initialHiddenKickPointScore e target.eval a fixed v i) x‖ ≤ 3 * H i j := by
+      simpa [f, H] using hpoint
+    have hvalueEq := congrFun
+      (iteratedDeriv_initialHiddenKickPointScore_eq_iteratedScore
+        e target.eval a fixed i target.continuous_eval hn hfrequency j.1) x
+    have hpoint' : |initialHiddenKickPointScoreIteratedDerivative
+        e target.eval a fixed i j.1 x| ≤ 3 * H i j := by
+      rw [Real.norm_eq_abs, hvalueEq] at hnormpoint
+      exact hnormpoint
+    calc
+      |initialHiddenKickPointScoreIteratedDerivative e target.eval a fixed i j.1 x| ≤
+          3 * ((Real.log (n : ℝ)) ^ K / Real.sqrt (r : ℝ)) := by
+        calc
+          _ ≤ 3 * H i j := hpoint'
+          _ ≤ 3 * ((Real.log (n : ℝ)) ^ K / Real.sqrt (r : ℝ)) :=
+            mul_le_mul_of_nonneg_left (by simpa [ε] using hHbound i j) (by norm_num)
+      _ = 3 * (Real.log (n : ℝ)) ^ K / Real.sqrt (r : ℝ) := by ring
+  have hsectionVectors : ∀ (j : Fin 9) (x : ℝ), x ∈ Icc (-1 : ℝ) 1 →
+      Real.sqrt (∑ i : Fin r,
+        (initialHiddenKickPointScoreIteratedDerivative e target.eval a fixed i j.1 x) ^ 2) ≤
+          3 * (Real.log (n : ℝ)) ^ K := by
+    intro j x hx
+    have hsumJ : ∑ i : Fin r,
+        (initialHiddenKickPointScoreIteratedDerivative e target.eval a fixed i j.1 x) ^ 2 ≤
+          (r : ℝ) * (3 * ε) ^ 2 := by
+      calc
+        _ ≤ ∑ _i : Fin r, (3 * ε) ^ 2 := by
+          apply Finset.sum_le_sum
+          intro i hi
+          have h := hsections i j x hx
+          have hscaled :
+              |initialHiddenKickPointScoreIteratedDerivative e target.eval a fixed i j.1 x| ≤
+                3 * ε := by
+            calc
+              _ ≤ 3 * (Real.log (n : ℝ)) ^ K / Real.sqrt (r : ℝ) := h
+              _ = 3 * ε := by simp [ε]; ring
+          have hsquare := (sq_le_sq₀ (abs_nonneg _) (by positivity)).2 hscaled
+          simpa [sq_abs] using hsquare
+        _ = (r : ℝ) * (3 * ε) ^ 2 := by simp
+    have hroot3 : Real.sqrt ((r : ℝ) * (3 * ε) ^ 2) =
+        3 * (Real.log (n : ℝ)) ^ K := by
+      have hrootFactor : Real.sqrt (r : ℝ) * ε = (Real.log (n : ℝ)) ^ K := by
+        calc
+          _ = Real.sqrt ((r : ℝ) * ε ^ 2) := by
+            rw [Real.sqrt_mul hrpos.le, Real.sqrt_sq hεnonneg]
+          _ = _ := hroot
+      calc
+        Real.sqrt ((r : ℝ) * (3 * ε) ^ 2) = Real.sqrt (r : ℝ) * (3 * ε) := by
+          rw [Real.sqrt_mul hrpos.le, Real.sqrt_sq (by positivity)]
+        _ = 3 * (Real.log (n : ℝ)) ^ K := by
+          calc
+            _ = 3 * (Real.sqrt (r : ℝ) * ε) := by ring
+            _ = 3 * (Real.log (n : ℝ)) ^ K := by rw [hrootFactor]
+    exact (Real.sqrt_le_sqrt hsumJ).trans_eq hroot3
+  exact ⟨by simpa [e, a] using hcoordinates, by simpa [e, a] using hvector,
+    by simpa [e, a] using hsections, by simpa [e, a] using hsectionVectors⟩
+
+/-- The uniform chord event inherits the explicit logarithmic-rank failure
+charge from the finite-coordinate scheduled `H^10` tail. -/
+theorem eventually_measureReal_exactKickPointH10ScheduledChordFailureEvent_le
+    {R D K : ℝ} (hR : 2 ≤ R) (hD : 0 < D) (hK : 0 < K)
+    (target : RealTrigPolynomial) (htarget : populationNormSq target.eval = 1) :
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let threshold := initializationOuterWeightProjectedEnergyNetThreshold n r
+        ((n : ℝ) ^ (-D))
+      let μ : Measure (InitializationCoordinate n r → ℝ) :=
+        initializationProbabilitySpace n r
+      μ.real (exactKickPointH10ScheduledChordFailureEvent n r threshold K target) ≤
+        100 * (D + 20) * logarithmicTailTolerance n D +
+          2 * ((n : ℝ) ^ D)⁻¹ + logarithmicTailTolerance n D := by
+  simpa [exactKickPointH10ScheduledChordFailureEvent] using
+    eventually_measureReal_exactKickPointH10ScheduledTail_le
+      hR hD hK target htarget
+
+/-- Insert the sharp H10 score cap into the literal first-kick norm identity.
+The initialized-chord cap is kept separate so its confidence event can be
+charged independently. -/
+theorem exactKickPointH10ScheduledChord_postKickUpper_of_not_mem_failureEvent
+    {n r : ℕ} (hn : 0 < n) (hr : 25 ≤ r) (threshold K : ℝ)
+    (hthreshold : threshold ≤ (n : ℝ) / (2 * (r : ℝ)))
+    (hlog : 1 < Real.log (n : ℝ))
+    (target : RealTrigPolynomial) (htarget : populationNormSq target.eval = 1)
+    (z : InitializationCoordinate n r → ℝ)
+    (hz : z ∉ exactKickPointH10ScheduledChordFailureEvent n r threshold K target)
+    (hfrequency : ∀ j, |(decodeInitialization z).1.innerFrequency j| ≤ 1)
+    (expansion initialUpper : ℝ)
+    (hinitial : ∀ k : CompactifiedChordEndpoint,
+      ‖hiddenCurveCompactifiedDividedDifferenceEuclideanVector (decodeInitialization z).1
+        (decodeInitialization z).2 k.1.1 k.1.2‖ ≤ initialUpper) :
+    z ∈ initializationPostFirstKickCompactifiedChordUniformNormUpperEvent n r target expansion
+      (initialUpper + Real.sqrt (r : ℝ) * |expansion| *
+        (3 * (Real.log (n : ℝ)) ^ K)) := by
+  apply postFirstKickCompactifiedChordUniformNormUpper_of_initial_and_score
+    z target (Nat.ne_of_gt hn) expansion initialUpper _ hfrequency hinitial
+  intro k
+  have h := (exactKickPointH10ScheduledChord_bounds_of_not_mem_failureEvent
+    hn hr threshold K hthreshold hlog target htarget z hz).2.1
+    k.1.1 k.1.2 k.2.1 k.2.2
+  rwa [exactKickH10FixedFromEnvironment_nonAmplitudeEnvironmentTuple] at h
+
+/-- The sharp actual post-kick upper shell at a logarithmic kick scale.
+The displayed ledger charges the existing initialized-envelope and H10
+score failures; it is an unconditional initialization-probability estimate. -/
+theorem eventually_measureReal_exactKickPointH10_postKickUpper_compl_le
+    {R D K p lambda : ℝ} (hR : 2 ≤ R) (hD : 0 < D) (hK : 0 < K)
+    (hp : (1 / 2 : ℝ) < p)
+    (target : RealTrigPolynomial) (htarget : populationNormSq target.eval = 1) :
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let expansion := (Real.log (n : ℝ)) ^ lambda
+      let upper := Real.sqrt (r : ℝ) * (Real.log (n : ℝ)) ^ p +
+        Real.sqrt (r : ℝ) * |expansion| * (3 * (Real.log (n : ℝ)) ^ K)
+      (initializationProbabilitySpace n r :
+        Measure (InitializationCoordinate n r → ℝ)).real
+        (initializationPostFirstKickCompactifiedChordUniformNormUpperEvent
+          n r target expansion upper)ᶜ ≤
+        100 * (D + 20) * logarithmicTailTolerance n D +
+          2 * ((n : ℝ) ^ D)⁻¹ + 2 * logarithmicTailTolerance n D := by
+  have hRpos : 0 < R := by linarith
+  have hlog := (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop).eventually
+    (eventually_gt_atTop (1 : ℝ))
+  filter_upwards [eventually_measureReal_exactKickPointH10ScheduledChordFailureEvent_le
+      hR hD hK target htarget,
+    eventually_measureReal_initializedCompactifiedChord_norm_bad_le_of_half_lt hRpos hD hp,
+    eventually_projectedRowNet_threshold_le_half_div_power_failure R D hRpos hD,
+    (tendsto_logarithmicHiddenRank_atTop hRpos).eventually (eventually_ge_atTop 25),
+    eventually_gt_atTop (0 : ℕ), hlog] with n htail hinitialTail hthreshold hr hn hlog
+  let r := logarithmicHiddenRank R n
+  let threshold := initializationOuterWeightProjectedEnergyNetThreshold n r ((n : ℝ) ^ (-D))
+  let μ : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
+  let scoreBad := exactKickPointH10ScheduledChordFailureEvent n r threshold K target
+  let initialBad : Set (InitializationCoordinate n r → ℝ) := {z | ∃ k : CompactifiedChordEndpoint,
+    Real.sqrt (r : ℝ) * (Real.log (n : ℝ)) ^ p <
+      ‖hiddenCurveCompactifiedDividedDifferenceEuclideanVector (decodeInitialization z).1
+        (decodeInitialization z).2 k.1.1 k.1.2‖}
+  have hsub : (initializationPostFirstKickCompactifiedChordUniformNormUpperEvent
+      n r target ((Real.log (n : ℝ)) ^ lambda)
+      (Real.sqrt (r : ℝ) * (Real.log (n : ℝ)) ^ p + Real.sqrt (r : ℝ) *
+        |(Real.log (n : ℝ)) ^ lambda| * (3 * (Real.log (n : ℝ)) ^ K)))ᶜ ⊆
+      scoreBad ∪ initialBad := by
+    intro z hz
+    by_contra hbad
+    have hscore : z ∉ scoreBad := fun h ↦ hbad (Or.inl h)
+    have hinit : ∀ k : CompactifiedChordEndpoint,
+        ‖hiddenCurveCompactifiedDividedDifferenceEuclideanVector (decodeInitialization z).1
+          (decodeInitialization z).2 k.1.1 k.1.2‖ ≤
+          Real.sqrt (r : ℝ) * (Real.log (n : ℝ)) ^ p := by
+      intro k
+      apply le_of_not_gt
+      exact fun h ↦ hbad (Or.inr ⟨k, h⟩)
+    have hgood : z ∈ exactKickUpperAmplitudeMomentGoodSampleEvent n r threshold := by
+      by_contra h
+      exact hscore (Or.inl h)
+    have hfrequency :=
+      decodeInitialization_innerFrequency_abs_le_one_of_mem_allInnerFrequencyUnitEvent z
+        hgood.2
+    exact hz (exactKickPointH10ScheduledChord_postKickUpper_of_not_mem_failureEvent
+      hn hr threshold K hthreshold hlog target htarget z hscore hfrequency _ _ hinit)
+  calc
+    _ ≤ μ.real (scoreBad ∪ initialBad) :=
+      measureReal_mono hsub
+    _ ≤ μ.real scoreBad + μ.real initialBad := measureReal_union_le _ _
+    _ ≤ _ := by linarith
+
+/-- A strict log-exponent gap absorbs any fixed multiplicative constant. -/
+theorem eventually_const_mul_log_rpow_le_log_rpow
+    (C a b : ℝ) (hab : a < b) :
+    ∀ᶠ n : ℕ in atTop, C * (Real.log (n : ℝ)) ^ a ≤ (Real.log (n : ℝ)) ^ b := by
+  have hlog := Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
+  have hlarge := ((tendsto_rpow_atTop (sub_pos.mpr hab)).comp hlog).eventually
+    (eventually_ge_atTop C)
+  filter_upwards [hlarge, hlog.eventually (eventually_gt_atTop (0 : ℝ))]
+    with n hlarge hn
+  change 0 < Real.log (n : ℝ) at hn
+  calc
+    C * (Real.log (n : ℝ)) ^ a ≤
+        (Real.log (n : ℝ)) ^ (b - a) * (Real.log (n : ℝ)) ^ a :=
+      mul_le_mul_of_nonneg_right hlarge (Real.rpow_nonneg hn.le _)
+    _ = (Real.log (n : ℝ)) ^ b := by rw [← Real.rpow_add hn]; congr 1; ring
+
+/-- At a strict score-to-shell exponent gap, the actual curve lies below
+twice the manuscript shell scale with the same failure ledger. -/
+theorem eventually_measureReal_exactKickPointH10_postKickUpper_scaled_compl_le
+    {R D K Ksh lambda : ℝ} (hR : 2 ≤ R) (hD : 0 < D) (hK : 0 < K)
+    (hgap : K < Ksh) (hdominance : (1 / 2 : ℝ) < lambda + Ksh)
+    (target : RealTrigPolynomial) (htarget : populationNormSq target.eval = 1) :
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      (initializationProbabilitySpace n r :
+        Measure (InitializationCoordinate n r → ℝ)).real
+        (initializationPostFirstKickCompactifiedChordUniformNormUpperEvent
+          n r target ((Real.log (n : ℝ)) ^ lambda)
+          (2 * Real.sqrt (r : ℝ) * (Real.log (n : ℝ)) ^ lambda *
+            (Real.log (n : ℝ)) ^ Ksh))ᶜ ≤
+        100 * (D + 20) * logarithmicTailTolerance n D +
+          2 * ((n : ℝ) ^ D)⁻¹ + 2 * logarithmicTailTolerance n D := by
+  let p := ((1 / 2 : ℝ) + lambda + Ksh) / 2
+  have hp : (1 / 2 : ℝ) < p := by dsimp [p]; linarith
+  have hpupper : p < lambda + Ksh := by dsimp [p]; linarith
+  filter_upwards [eventually_measureReal_exactKickPointH10_postKickUpper_compl_le
+      hR hD hK hp target htarget,
+    eventually_const_mul_log_rpow_le_log_rpow 1 p (lambda + Ksh) hpupper,
+    eventually_const_mul_log_rpow_le_log_rpow 3 K Ksh hgap,
+    (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop).eventually
+      (eventually_gt_atTop (0 : ℝ))] with n htail hinit hscore hn
+  change 0 < Real.log (n : ℝ) at hn
+  let r := logarithmicHiddenRank R n
+  have hexp : 0 ≤ (Real.log (n : ℝ)) ^ lambda := Real.rpow_nonneg hn.le _
+  have hupper : Real.sqrt (r : ℝ) * (Real.log (n : ℝ)) ^ p +
+      Real.sqrt (r : ℝ) * |(Real.log (n : ℝ)) ^ lambda| *
+        (3 * (Real.log (n : ℝ)) ^ K) ≤
+      2 * Real.sqrt (r : ℝ) * (Real.log (n : ℝ)) ^ lambda *
+        (Real.log (n : ℝ)) ^ Ksh := by
+    rw [abs_of_nonneg hexp]
+    have hinit' : (Real.log (n : ℝ)) ^ p ≤
+        (Real.log (n : ℝ)) ^ lambda * (Real.log (n : ℝ)) ^ Ksh := by
+      simpa only [one_mul, Real.rpow_add hn] using hinit
+    nlinarith [mul_le_mul_of_nonneg_left hinit' (Real.sqrt_nonneg (r : ℝ)),
+      mul_le_mul_of_nonneg_left hscore (mul_nonneg (Real.sqrt_nonneg (r : ℝ)) hexp)]
+  apply (measureReal_mono (s₂ :=
+    (initializationPostFirstKickCompactifiedChordUniformNormUpperEvent n r target
+      ((Real.log (n : ℝ)) ^ lambda)
+      (Real.sqrt (r : ℝ) * (Real.log (n : ℝ)) ^ p +
+        Real.sqrt (r : ℝ) * |(Real.log (n : ℝ)) ^ lambda| *
+          (3 * (Real.log (n : ℝ)) ^ K)))ᶜ) ?_).trans htail
+  intro z hz hsmall
+  apply hz
+  intro k
+  exact (hsmall k).trans hupper
+
+end
+
+end MMNNTrain
