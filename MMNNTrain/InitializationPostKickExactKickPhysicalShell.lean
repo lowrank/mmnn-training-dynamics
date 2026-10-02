@@ -1716,6 +1716,65 @@ theorem eventually_measureReal_actualRun_smoothEntryResidual_selectedExponents
 
 #print axioms eventually_measureReal_actualRun_smoothEntryResidual_selectedExponents
 
+/-- The selected smooth-entry estimate and absolute first-loss cap hold on
+one actual initialization event for every later learning rate. -/
+theorem eventually_measureReal_actualRun_smoothEntryResidual_and_firstLoss_selectedExponents
+    {R D zeta : ℝ} (hR : 2 ≤ R) (hD : 0 < D) (hzeta : 0 < zeta)
+    (target : RealTrigPolynomial) (htarget : populationNormSq target.eval = 1) (Dnet : ℕ) :
+    let K := D + 2
+    let lambda := 20 * K + 6 * zeta + 10 * D + 100
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let scale := (Real.log (n : ℝ)) ^ lambda
+      let rho := (Real.log (n : ℝ)) ^ (-(2 * lambda + 4 * K + 1))
+      let μ : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
+      ∀ chi : ℝ → ℝ, TeXSmoothSpectralCutoff chi →
+        1 - ((((200 * (D + 20) + 4) * logarithmicTailTolerance n D +
+          4 * ((n : ℝ) ^ D)⁻¹ + 10 * logarithmicTailTolerance n (D + 1)) +
+          (logarithmicTailTolerance n D + Real.exp (-((n : ℝ) ^ ((1 : ℝ) / 5) / 4)))) +
+          5 * logarithmicTailTolerance n D) ≤
+          μ.real {z : InitializationCoordinate n r → ℝ |
+            ∀ etaInfinity : ℝ,
+            ‖normalizedTangentSmoothSpectralLowFilter
+              (initializedPopulationGradientRun target (etaKick n r scale) etaInfinity z).fixed
+              ((initializedPopulationGradientRun target
+                (etaKick n r scale) etaInfinity z).postEntryTrajectory 0) chi rho
+              (residualL2
+                (initializedPopulationGradientRun target (etaKick n r scale) etaInfinity z).fixed
+                ((initializedPopulationGradientRun target
+                  (etaKick n r scale) etaInfinity z).postEntryTrajectory 0)
+                target.continuous_eval)‖ ≤
+                Real.sqrt (logarithmicTailTolerance n zeta) / 32 ∧
+              initializedMMNNPostEntryLoss target (etaKick n r scale) etaInfinity z 0 ≤ 2} := by
+  have hentry := eventually_measureReal_actualRun_smoothEntryResidual_selectedExponents hR hD hzeta target htarget Dnet
+  have hkick : 2 * (((D + 1) + 5) / 3 + 3 / 4) + 2 ≤
+      20 * (D + 2) + 6 * zeta + 10 * D + 100 := by linarith
+  have hloss := eventually_exists_paperScheduledFirstUpdateLoss_le_two_event_of_largeKickExponent
+    target htarget (R := R) (D := D)
+    (lambda := 20 * (D + 2) + 6 * zeta + 10 * D + 100) hR hD.le Dnet hkick
+  filter_upwards [hentry, hloss] with n hn hl
+  dsimp only at hn hl ⊢
+  rcases hl with ⟨good, hgood, hcap⟩
+  intro chi hcut
+  let r := logarithmicHiddenRank R n
+  let scale := (Real.log (n : ℝ)) ^ (20 * (D + 2) + 6 * zeta + 10 * D + 100)
+  let μ : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
+  let bad : Set (InitializationCoordinate n r → ℝ) :=
+    {z | ∃ etaInfinity, 2 < initializedMMNNPostEntryLoss target
+      (etaKick n r scale) etaInfinity z 0}
+  have hbad : μ.real bad ≤ 2 * logarithmicTailTolerance n D := by
+    refine (measureReal_mono ?_).trans hgood
+    rintro z ⟨etaInfinity, hz⟩ hzg
+    exact (not_lt_of_ge (hcap etaInfinity z hzg)) hz
+  have hinter := measureReal_inter_compl_lower_of_measure_le μ _ bad (hn chi hcut) hbad
+  refine le_trans ?_ (hinter.trans (measureReal_mono ?_))
+  · linarith
+  · intro z hz etaInfinity
+    exact ⟨hz.1 etaInfinity, le_of_not_gt (fun h ↦ hz.2 ⟨etaInfinity, h⟩)⟩
+
+#print axioms eventually_measureReal_actualRun_smoothEntryResidual_and_firstLoss_selectedExponents
+
+
 
 
 

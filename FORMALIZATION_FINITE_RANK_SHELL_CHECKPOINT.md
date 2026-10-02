@@ -2260,6 +2260,24 @@ needed by stopped capture, not another reconstruction or Gaussian proof.
 
 ## Shrinking radial parametrix budgets for the paper's fixed-filter route
 
+## Literal-run entry and first-loss cap on one event
+
+`eventually_measureReal_actualRun_smoothEntryResidual_and_firstLoss_selectedExponents`
+intersects the selected initialized-run smooth-entry event with the actual
+first-loss event at the same kick. For each admissible cutoff, the resulting
+event gives the time-zero filter bound and `initializedMMNNPostEntryLoss≤2`
+for every later learning rate. The only additional failure charge is the
+proved `2*log(n)^(-D)` first-loss charge. No entry-energy premise is needed.
+
+The edited shell owner passed direct Lean 4.34.0-rc2 verification with one
+CPU-0 worker, and the joint theorem reports only the standard three axioms.
+The selected spatial-ball bounds and their kernel-motion, Taylor and step-size
+calibration remain the next stopped-capture obligations. The event's failure
+ledger still requires its final inverse-log simplification for publication
+as the unconditional headline theorem.
+
+### Shrinking radial budgets
+
 `eventually_localizedBoundaryContribution_le_logRate` and
 `eventually_radialLocalizedRadius_le_logRate` strengthen the previously
 constant-tolerance calibration to `tolerance*log(n)^(-rate)`, uniformly in
