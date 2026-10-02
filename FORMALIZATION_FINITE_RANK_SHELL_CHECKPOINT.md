@@ -418,3 +418,26 @@ The remaining candidate integration must apply these budgets inside the
 amplitude-good part of the tail argument and supply uniform old/new
 separation. The literal point-score probability estimate and final stopped
 dynamics are still not claimed complete.
+
+## Candidate tail on its existing amplitude-good event
+
+The frozen-high candidate-field owner now provides amplitude-restricted
+versions of its environment-shell and sample-good tail theorems. The
+source-cross hypothesis is required only where the concrete strict-high
+amplitude norm is at most the finite-rank Gaussian radius. The bad-event
+split still uses exactly the same renewal complement and Gaussian tail;
+there is no extra amplitude-event failure charge.
+
+The old public theorem statements remain unchanged and delegate to the
+generalized proofs. The new variants retain the original probability ledgers
+and are checked directly, with only the standard three axioms. No import or
+new source module was needed. This is the precise interface needed to apply
+the concrete coefficient budgets: on the canonical amplitude-good event,
+its Gaussian radius is below `sqrt n`, so both literal curves lie in the
+proved `n^4` coefficient balls.
+
+The candidate source-cross estimate must still be assembled there using the
+fixed-grid renewal transfer and the selected old/new geometric separation.
+This change does not assume that an arbitrary full-sample shell is preserved
+under conditioning, and it does not prove the missing point-score charge or
+the end-to-end theorem.

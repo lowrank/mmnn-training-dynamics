@@ -189,14 +189,9 @@ private theorem measurable_nonAmplitudeEnvironmentTuple_candidateFieldTail
   exact measurable_pi_lambda _ fun j ↦
     measurable_pi_apply (j : InitializationCoordinate n r)
 
-/-- A measurable shell of non-amplitude environments and a renewal-good
-sample event give a frozen-high candidate field tail. The renewal failure
-charge and the finite-rank Gaussian tail charge are kept separate. The only
-analytic hypothesis is the source-cross bound on shell points in the supplied
-renewal event; in the intended application it is obtained from
-`norm_frozenHighCandidateSourceCross_le_of_uniformRenewal`, with its curve and
-schedule hypotheses still explicit at the call site. -/
-theorem measure_initializationPostKickFrozenHighCandidateField_badEvent_le_on_environmentShell
+/-- The source-cross comparison is needed only below the already charged
+finite-rank Gaussian amplitude radius. -/
+theorem measure_initializationPostKickFrozenHighCandidateField_badEvent_le_on_environmentShell_and_amplitudeBound
     (target : RealTrigPolynomial) {n r M : ℕ} (hn : n ≠ 0)
     (eta tau radius C : ℝ) (htau : 0 < tau) (hC : 0 ≤ C)
     (shell : Set (NonAmplitudeEnvironment n r)) (hshell : MeasurableSet shell)
@@ -209,6 +204,11 @@ theorem measure_initializationPostKickFrozenHighCandidateField_badEvent_le_on_en
           ENNReal.ofReal renewalFailure)
     (hcross : ∀ z : InitializationCoordinate n r → ℝ,
       nonAmplitudeEnvironmentTuple n r z ∈ shell → z ∈ renewalGood →
+        ‖(sourceActualCompressionStrictHighProjectionMatrix (M := M)
+            (nonAmplitudeEnvironmentTuple n r z) tau).toEuclideanLin
+              (initializationStandardizedOutputAmplitudeEuclideanVector n r z)‖ ≤
+          Real.sqrt ((4 * (((r + 1) * (M + 1) : ℕ) : ℝ) / 3) *
+            (Real.log delta⁻¹ + 1 / 2)) →
         ‖(initializationPostFirstKickStrictReferenceCandidateFeatureMap
             target eta (nonAmplitudeEnvironmentTuple n r z)
             ((sourceActualCompressionStrictHighProjectionMatrix (M := M)
@@ -259,10 +259,7 @@ theorem measure_initializationPostKickFrozenHighCandidateField_badEvent_le_on_en
         renewalGoodᶜ ∪ {z | q ≤ ‖ampHigh z‖ ^ 2} := by
     intro z hz
     by_cases hgood : z ∈ renewalGood
-    · have hcrossz := hcross z hz.1 hgood
-      have hfield := norm_initializationPostKickFrozenHighCandidateField_le_of_sourceCross
-        target eta tau C htau hC z hcrossz
-      by_cases hamp : q ≤ ‖ampHigh z‖ ^ 2
+    · by_cases hamp : q ≤ ‖ampHigh z‖ ^ 2
       · exact Or.inr hamp
       · right
         by_contra hnot
@@ -270,6 +267,9 @@ theorem measure_initializationPostKickFrozenHighCandidateField_badEvent_le_on_en
         have hampNorm : ‖ampHigh z‖ < Real.sqrt q := by
           rw [← hroot] at hampSq
           exact (sq_lt_sq₀ (norm_nonneg _) (Real.sqrt_nonneg _)).mp hampSq
+        have hcrossz := hcross z hz.1 hgood hampNorm.le
+        have hfield := norm_initializationPostKickFrozenHighCandidateField_le_of_sourceCross
+          target eta tau C htau hC z hcrossz
         have hcoefficient : 0 ≤ tau⁻¹ * C :=
           mul_nonneg (inv_nonneg.mpr htau.le) hC
         have hfieldRadius :
@@ -297,6 +297,50 @@ theorem measure_initializationPostKickFrozenHighCandidateField_badEvent_le_on_en
     _ ≤ μ renewalGoodᶜ + μ {z | q ≤ ‖ampHigh z‖ ^ 2} := measure_union_le _ _
     _ ≤ ENNReal.ofReal renewalFailure + ENNReal.ofReal delta :=
       add_le_add hrenewalLedger htail
+
+/-- A measurable shell of non-amplitude environments and a renewal-good
+sample event give a frozen-high candidate field tail. The renewal failure
+charge and the finite-rank Gaussian tail charge are kept separate. The only
+analytic hypothesis is the source-cross bound on shell points in the supplied
+renewal event; in the intended application it is obtained from
+`norm_frozenHighCandidateSourceCross_le_of_uniformRenewal`, with its curve and
+schedule hypotheses still explicit at the call site. -/
+theorem measure_initializationPostKickFrozenHighCandidateField_badEvent_le_on_environmentShell
+    (target : RealTrigPolynomial) {n r M : ℕ} (hn : n ≠ 0)
+    (eta tau radius C : ℝ) (htau : 0 < tau) (hC : 0 ≤ C)
+    (shell : Set (NonAmplitudeEnvironment n r)) (hshell : MeasurableSet shell)
+    (renewalGood : Set (InitializationCoordinate n r → ℝ))
+    {renewalFailure delta : ℝ} (hrenewalFailure : 0 ≤ renewalFailure)
+    (hdelta : 0 < delta) (hdeltaOne : delta ≤ 1)
+    (hrenewalLedger :
+      (initializationProbabilitySpace n r : Measure
+        (InitializationCoordinate n r → ℝ)) renewalGoodᶜ ≤
+          ENNReal.ofReal renewalFailure)
+    (hcross : ∀ z : InitializationCoordinate n r → ℝ,
+      nonAmplitudeEnvironmentTuple n r z ∈ shell → z ∈ renewalGood →
+        ‖(initializationPostFirstKickStrictReferenceCandidateFeatureMap
+            target eta (nonAmplitudeEnvironmentTuple n r z)
+            ((sourceActualCompressionStrictHighProjectionMatrix (M := M)
+              (nonAmplitudeEnvironmentTuple n r z) tau).toEuclideanLin
+              (initializationStandardizedOutputAmplitudeEuclideanVector n r z))).comp
+          (sourceShiftedLegendreL2HilbertEuclideanCompression
+            (nonAmplitudeEnvironmentTuple n r z) M).adjoint‖ ≤ C)
+    (hradius : (tau⁻¹ * C) * Real.sqrt
+      ((4 * (((r + 1) * (M + 1) : ℕ) : ℝ) / 3) *
+        (Real.log delta⁻¹ + 1 / 2)) < radius) :
+    MeasurableSet {z | nonAmplitudeEnvironmentTuple n r z ∈ shell ∧
+      radius < ‖initializationPostKickFrozenHighCandidateField
+        target (n := n) (r := r) (M := M) eta tau z‖} ∧
+    (initializationProbabilitySpace n r : Measure
+      (InitializationCoordinate n r → ℝ))
+      {z | nonAmplitudeEnvironmentTuple n r z ∈ shell ∧
+        radius < ‖initializationPostKickFrozenHighCandidateField
+          target (n := n) (r := r) (M := M) eta tau z‖} ≤
+        ENNReal.ofReal renewalFailure + ENNReal.ofReal delta := by
+  exact measure_initializationPostKickFrozenHighCandidateField_badEvent_le_on_environmentShell_and_amplitudeBound
+    target hn eta tau radius C htau hC shell hshell renewalGood hrenewalFailure
+    hdelta hdeltaOne hrenewalLedger
+    (fun z hzShell hzGood _ ↦ hcross z hzShell hzGood) hradius
 
 /-- Transfer a candidate-field tail to the literal actual strict-high output
 field, charging the actual/reference feature-map discrepancy separately. -/
@@ -614,11 +658,9 @@ theorem measure_initializationPostKickActualStrictHighField_badEvent_inter_shell
           ENNReal.ofReal delta) + complementFailure) := by
       simpa only [μ] using hactual
 
-/-- Restrict the candidate cross estimate to a declared sample event and
-charge that event's failure separately from the renewal ledger. This lets the
-candidate tail use the same pointwise good event as the paper argument rather
-than requiring a cross estimate for every amplitude over the environment shell. -/
-theorem measure_initializationPostKickFrozenHighCandidateField_badEvent_le_of_sampleGood
+/-- The sample-good and renewal ledgers retain their original charges when
+the cross bound is supplied only on the Gaussian amplitude-good part. -/
+theorem measure_initializationPostKickFrozenHighCandidateField_badEvent_le_of_sampleGood_and_amplitudeBound
     (target : RealTrigPolynomial) {n r M : ℕ} (hn : n ≠ 0)
     (eta tau radius C : ℝ) (htau : 0 < tau) (hC : 0 ≤ C)
     (shell : Set (NonAmplitudeEnvironment n r)) (hshell : MeasurableSet shell)
@@ -636,6 +678,11 @@ theorem measure_initializationPostKickFrozenHighCandidateField_badEvent_le_of_sa
     (hcross : ∀ z : InitializationCoordinate n r → ℝ,
       nonAmplitudeEnvironmentTuple n r z ∈ shell → z ∈ sampleGood →
         z ∈ renewalGood →
+        ‖(sourceActualCompressionStrictHighProjectionMatrix (M := M)
+            (nonAmplitudeEnvironmentTuple n r z) tau).toEuclideanLin
+              (initializationStandardizedOutputAmplitudeEuclideanVector n r z)‖ ≤
+          Real.sqrt ((4 * (((r + 1) * (M + 1) : ℕ) : ℝ) / 3) *
+            (Real.log delta⁻¹ + 1 / 2)) →
           ‖(initializationPostFirstKickStrictReferenceCandidateFeatureMap
               target eta (nonAmplitudeEnvironmentTuple n r z)
               ((sourceActualCompressionStrictHighProjectionMatrix (M := M)
@@ -673,6 +720,11 @@ theorem measure_initializationPostKickFrozenHighCandidateField_badEvent_le_of_sa
         (ENNReal.ofReal_add hsourceFailureNonneg hrenewalFailureNonneg).symm
   have hcrossCombined : ∀ z : InitializationCoordinate n r → ℝ,
       nonAmplitudeEnvironmentTuple n r z ∈ shell → z ∈ combinedGood →
+        ‖(sourceActualCompressionStrictHighProjectionMatrix (M := M)
+            (nonAmplitudeEnvironmentTuple n r z) tau).toEuclideanLin
+              (initializationStandardizedOutputAmplitudeEuclideanVector n r z)‖ ≤
+          Real.sqrt ((4 * (((r + 1) * (M + 1) : ℕ) : ℝ) / 3) *
+            (Real.log delta⁻¹ + 1 / 2)) →
         ‖(initializationPostFirstKickStrictReferenceCandidateFeatureMap
             target eta (nonAmplitudeEnvironmentTuple n r z)
             ((sourceActualCompressionStrictHighProjectionMatrix (M := M)
@@ -680,12 +732,58 @@ theorem measure_initializationPostKickFrozenHighCandidateField_badEvent_le_of_sa
               (initializationStandardizedOutputAmplitudeEuclideanVector n r z))).comp
           (sourceShiftedLegendreL2HilbertEuclideanCompression
             (nonAmplitudeEnvironmentTuple n r z) M).adjoint‖ ≤ C := by
-    intro z hzShell hzGood
-    exact hcross z hzShell hzGood.1 hzGood.2
-  exact (measure_initializationPostKickFrozenHighCandidateField_badEvent_le_on_environmentShell
+    intro z hzShell hzGood hamp
+    exact hcross z hzShell hzGood.1 hzGood.2 hamp
+  exact (measure_initializationPostKickFrozenHighCandidateField_badEvent_le_on_environmentShell_and_amplitudeBound
     target hn eta tau radius C htau hC shell hshell combinedGood
     (add_nonneg hsourceFailureNonneg hrenewalFailureNonneg)
     hdelta hdeltaOne hcombinedLedger hcrossCombined hradius).2
+
+/-- Restrict the candidate cross estimate to a declared sample event and
+charge that event's failure separately from the renewal ledger. This lets the
+candidate tail use the same pointwise good event as the paper argument rather
+than requiring a cross estimate for every amplitude over the environment shell. -/
+theorem measure_initializationPostKickFrozenHighCandidateField_badEvent_le_of_sampleGood
+    (target : RealTrigPolynomial) {n r M : ℕ} (hn : n ≠ 0)
+    (eta tau radius C : ℝ) (htau : 0 < tau) (hC : 0 ≤ C)
+    (shell : Set (NonAmplitudeEnvironment n r)) (hshell : MeasurableSet shell)
+    (sampleGood renewalGood : Set (InitializationCoordinate n r → ℝ))
+    (sourceFailure renewalFailure delta : ℝ)
+    (hsourceFailureNonneg : 0 ≤ sourceFailure)
+    (hrenewalFailureNonneg : 0 ≤ renewalFailure)
+    (hsourceFailure :
+      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+        sampleGoodᶜ ≤ ENNReal.ofReal sourceFailure)
+    (hrenewalLedger :
+      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+        renewalGoodᶜ ≤ ENNReal.ofReal renewalFailure)
+    (hdelta : 0 < delta) (hdeltaOne : delta ≤ 1)
+    (hcross : ∀ z : InitializationCoordinate n r → ℝ,
+      nonAmplitudeEnvironmentTuple n r z ∈ shell → z ∈ sampleGood →
+        z ∈ renewalGood →
+          ‖(initializationPostFirstKickStrictReferenceCandidateFeatureMap
+              target eta (nonAmplitudeEnvironmentTuple n r z)
+              ((sourceActualCompressionStrictHighProjectionMatrix (M := M)
+                (nonAmplitudeEnvironmentTuple n r z) tau).toEuclideanLin
+                (initializationStandardizedOutputAmplitudeEuclideanVector n r z))).comp
+            (sourceShiftedLegendreL2HilbertEuclideanCompression
+              (nonAmplitudeEnvironmentTuple n r z) M).adjoint‖ ≤ C)
+    (hradius : (tau⁻¹ * C) * Real.sqrt
+      ((4 * (((r + 1) * (M + 1) : ℕ) : ℝ) / 3) *
+        (Real.log delta⁻¹ + 1 / 2)) < radius) :
+    (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+      {z | nonAmplitudeEnvironmentTuple n r z ∈ shell ∧
+        radius < ‖initializationPostKickFrozenHighCandidateField
+          target (n := n) (r := r) (M := M) eta tau z‖} ≤
+      ENNReal.ofReal (sourceFailure + renewalFailure) + ENNReal.ofReal delta := by
+  exact measure_initializationPostKickFrozenHighCandidateField_badEvent_le_of_sampleGood_and_amplitudeBound
+    target hn eta tau radius C htau hC shell hshell sampleGood renewalGood
+    sourceFailure renewalFailure delta hsourceFailureNonneg hrenewalFailureNonneg
+    hsourceFailure hrenewalLedger hdelta hdeltaOne
+    (fun z hzShell hzGood hzRenewal _ ↦ hcross z hzShell hzGood hzRenewal) hradius
+
+#print axioms measure_initializationPostKickFrozenHighCandidateField_badEvent_le_on_environmentShell_and_amplitudeBound
+#print axioms measure_initializationPostKickFrozenHighCandidateField_badEvent_le_of_sampleGood_and_amplitudeBound
 
 end
 
