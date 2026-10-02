@@ -950,3 +950,25 @@ Both scalar equalities passed single-worker CPU-0 verification and use only
 standard axioms. They do not assert empirical comparison or the full-field
 energy theorem; the actual adaptive empirical-net event still needs its
 probability and deterministic covariance splice.
+
+## Literal frozen empirical covariance comparison
+
+`eventually_measureReal_frozenReferenceCovarianceComparison_bad_le` now
+supplies that splice for the canonical positive cutoff and any fixed
+logarithmic kick exponent. The literal frozen empirical/population covariance
+error exceeds `logTail(2)/128` with probability at most
+`logTail(D+5)+exp(-n^(1/5)/4)` eventually. Its inputs are only `R>=2`, `D>=0`,
+the target, the fixed analytic degree slack, and the kick exponent: no
+analytic-net membership or empirical comparison hypothesis remains.
+
+The proof reuses the projection-robust analytic event, the projected amplitude
+cap `sqrt(n)*B+1`, the existing finite-net probability and shrinking accuracy,
+and the deterministic operator comparison. It checks the adaptive frozen
+curve against the grid selected before initialization. The edited paper
+owner passed the CPU-0 single-worker check; all three new actual/frozen
+chord and covariance probability theorems report only standard axioms.
+
+This reaches twenty locally verified commits since the previous push. The
+next composition is the shrinking norm bound for literal reference covariance
+on the measurable intersection, then the Gaussian full-field cap. Final
+target projection, capture, and tube preservation are not yet closed.

@@ -751,6 +751,105 @@ theorem eventually_measureReal_frozenPostKickChordLower_compl_le
 
 #print axioms eventually_measureReal_frozenPostKickChordLower_compl_le
 
+/-- The projection-robust finite analytic net supplies inverse-square-log
+empirical covariance accuracy for the same canonical frozen reference.
+Adaptive selection is covered before taking the finite-net probability. -/
+theorem eventually_measureReal_frozenReferenceCovarianceComparison_bad_le
+    {R D : ℝ} (hR : 2 ≤ R) (hD : 0 ≤ D)
+    (target : RealTrigPolynomial) (Dnet : ℕ) (lambda : ℝ) :
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let q := logarithmicTailTolerance n (D + 5)
+      let M := generalDeltaStrictTailDegree n r (q / 4) 1 (1 / (n : ℝ) ^ 20)
+      let tau := renewalScalePositiveStrictCutoff n r M
+      ∀ hr : r ≠ 0,
+      (initializationProbabilitySpace n r :
+        Measure (InitializationCoordinate n r → ℝ)).real
+        {z | let eh := initializationActualStrictEnvironmentHigh (n := n) (r := r) M tau z
+          logarithmicTailTolerance n 2 / 128 <
+            ‖finiteSourceFeatureCovariance
+                (initializationPostFirstKickStrictReferenceCandidateFeatureMap target
+                  (etaKick n r ((Real.log (n : ℝ)) ^ lambda)) eh.1 eh.2) -
+              postKickPopulationGaussianCovarianceOperator hr
+                (initializationPostFirstKickHiddenCurveContinuousMap target
+                  ((Real.log (n : ℝ)) ^ lambda)
+                  (initializationPostFirstKickStrictFrozenHighSample eh.1 eh.2))‖} ≤
+        q + Real.exp (-((n : ℝ) ^ ((1 : ℝ) / 5) / 4)) := by
+  let expansion : ℕ → ℝ := fun n ↦ (Real.log (n : ℝ)) ^ lambda
+  have hexpansion : ∀ᶠ n : ℕ in atTop, |expansion n| ≤ (n : ℝ) := by
+    have hsmall := (isLittleO_log_rpow_rpow_atTop lambda
+      (by norm_num : (0 : ℝ) < 1)).comp_tendsto tendsto_natCast_atTop_atTop
+    filter_upwards [hsmall.eventuallyLE, eventually_gt_atTop (0 : ℕ)] with n hsmall hn
+    simpa only [expansion, Function.comp_apply, Real.norm_eq_abs, Real.rpow_one,
+      abs_of_nonneg (Nat.cast_nonneg n : 0 ≤ (n : ℝ))] using hsmall
+  have hfine := eventually_postKickProjectedAmplitudeFineNet_failure_and_operatorError
+    target Dnet (R := R) (Dtail := D + 5) (by linarith) (by linarith) expansion hexpansion
+  have haccuracy := eventually_postKickProjectedAmplitudeFineNetOperatorError_le_inverseLogSqShare
+    target Dnet (R := R) (Dtail := D + 5) (by linarith) expansion hexpansion
+  have hfull := eventually_fullEntryGaussianFailureBudget_sharedQuantile_logarithmicRank_le
+    (R := R) (D := D + 5) (by linarith) (by linarith)
+  filter_upwards [hfine, haccuracy, hfull, eventually_ge_atTop (2 : ℕ)]
+    with n hfine haccuracy hfull hn
+  dsimp only at hfine haccuracy hfull ⊢
+  let r := logarithmicHiddenRank R n
+  let q := logarithmicTailTolerance n (D + 5)
+  let B := fullEntryGaussianTrainableThreshold n r q
+  let W := fullEntryGaussianOuterThreshold n r q
+  let Aproj := Real.sqrt (n : ℝ) * B + 1
+  let d := analyticCurveNetTaylorDegree (41 + Dnet) n
+  let L := analyticCurveNetPolynomialGridParameter 40 n
+  let N := n ^ 25 - 1
+  let step := postKickMixedAnalyticCurveCanonicalStep target n r L B Aproj W B (expansion n)
+  let epsilon := postKickMixedRenewalHoeffdingAccuracy n
+  let M := generalDeltaStrictTailDegree n r (q / 4) 1 (1 / (n : ℝ) ^ 20)
+  let tau := renewalScalePositiveStrictCutoff n r M
+  let good := initializationPostKickStrictProjectionAnalyticKernelGoodEvent
+    n r d L N M target B B Aproj W B step epsilon (expansion n) tau
+  let μ : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
+  intro hr
+  have hn0 : n ≠ 0 := by omega
+  have hN : 0 < N := by
+    have hp : 1 < n ^ 25 := Nat.one_lt_pow (by omega) (by omega)
+    dsimp [N]
+    omega
+  have hB : 0 ≤ B := Real.sqrt_nonneg _
+  have hW : 0 ≤ W := Real.sqrt_nonneg _
+  have hAproj : 0 ≤ Aproj := by dsimp [Aproj]; positivity
+  have hL : 0 < L := analyticCurveNetPolynomialGridParameter_pos (by norm_num) hn
+  have hstep : 0 < step := postKickMixedAnalyticCurveCanonicalStep_pos
+    target hB hAproj hW hB hL
+  have hreach := postKickMixedAnalyticCurve_newRadius_le_canonicalStep_mul
+    target (n := n) (r := r) (L := L) (B := B) (A := Aproj) (W := W) (H := B)
+    (expansion := expansion n) hL
+  have hentry : μ.real (fullEntryEvent n r B B W B)ᶜ ≤ q := by
+    have htail := (measure_fullEntryEvent_compl_le_gaussianBudget n r B B W B hB hB hW hB).trans
+      (ENNReal.ofReal_le_ofReal hfull)
+    exact (ENNReal.toReal_mono ENNReal.ofReal_ne_top htail).trans_eq
+      (ENNReal.toReal_ofReal (logarithmicTailTolerance_pos (by omega) (D + 5)).le)
+  have hsub : {z | let eh := initializationActualStrictEnvironmentHigh (n := n) (r := r) M tau z
+      logarithmicTailTolerance n 2 / 128 <
+        ‖finiteSourceFeatureCovariance
+            (initializationPostFirstKickStrictReferenceCandidateFeatureMap target
+              (etaKick n r (expansion n)) eh.1 eh.2) -
+          postKickPopulationGaussianCovarianceOperator hr
+            (initializationPostFirstKickHiddenCurveContinuousMap target (expansion n)
+              (initializationPostFirstKickStrictFrozenHighSample eh.1 eh.2))‖} ⊆ goodᶜ := by
+    intro z hz hg
+    have hcomparison :=
+      norm_finiteSourceFeatureCovariance_actualStrictReference_sub_population_le_of_projectionRobustEvent
+        hn0 hr hN target (expansion n) hB hB hAproj hW hB hstep
+        (Real.rpow_nonneg (Nat.cast_nonneg n) _) (by dsimp [Aproj]; linarith) hreach hg
+    exact not_lt_of_ge (hcomparison.trans haccuracy) hz
+  calc
+    _ ≤ μ.real goodᶜ := measureReal_mono hsub
+    _ ≤ q + Real.exp (-((n : ℝ) ^ ((1 : ℝ) / 5) / 4)) := by
+      dsimp only [good, initializationPostKickStrictProjectionAnalyticKernelGoodEvent,
+        initializationPostKickAnalyticCurveNetGoodEvent]
+      rw [compl_inter, compl_compl]
+      exact (measureReal_union_le _ _).trans (add_le_add hentry hfine.1)
+
+#print axioms eventually_measureReal_frozenReferenceCovarianceComparison_bad_le
+
 end
 
 end MMNNTrain
