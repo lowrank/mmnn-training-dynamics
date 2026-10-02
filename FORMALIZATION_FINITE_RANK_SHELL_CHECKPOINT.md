@@ -276,3 +276,31 @@ The existing unconditional literal-discrepancy theorem
 also passes its direct check and standard-axiom audit. This confirms that the
 complementary error charge is about the concrete actual/frozen-candidate
 fields, not merely an uninstantiated strict-reference interface.
+
+## Fixed-kick renewal radius calibration
+
+The existing worktree owner
+`InitializationActualRenewalStrictHighRadiusSchedule.lean` has been repaired
+and generalized without changing its manuscript-schedule wrapper statements.
+Its canonical mixed approximation error is eventually at most `n^(-25)` for
+every fixed kick exponent `lambda`. On the same logarithmic rank, `q/4`
+degree and positive renewal cutoff, the Bernstein/cross-error scalar radius
+is eventually strictly smaller than `n^(-1/400)`. Confidence and kick
+exponents are independent. The proof reuses the existing quantile, analytic
+mesh, finite-rank radius and logarithmic-degree estimates; no new analytic
+tail is postulated.
+
+This closes the scalar radius obligation of the literal mixed-net route,
+not the selected candidate-renewal probability obligation. In particular,
+the frozen-high analytic-class transfer uses coefficient radii `n^5` and
+step `(2*n^5+1)/L`, whereas this owner uses the literal canonical step.
+Those grids cannot be identified just by comparing their coefficient radii.
+The sharper route must calibrate its own approximation error and supply its
+curve coefficient budgets and old/new separation before applying the
+existing candidate-field probability theorem. The coarse full-entry
+old-curve envelope must not replace the sharp Hilbert shell in that step.
+
+Both generalized declarations pass a direct Lean 4.34.0-rc2 source check and
+report only `propext`, `Classical.choice`, and `Quot.sound`. Verification is
+one worker pinned to CPU 0; no whole-project build is used. This is not a new
+completed paper package or an end-to-end theorem claim.
