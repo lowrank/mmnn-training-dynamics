@@ -722,3 +722,21 @@ accuracy relative to the ridge, and supply the readable upper-reference
 shell. It must also align the kick/confidence exponents with the existing
 sharp first-update-loss theorem; that theorem currently uses the shifted
 exponent `Dtail=(D+1)+5`. No full-entry or trajectory closure is claimed here.
+
+## Literal reference constructed on the concrete geometric event
+
+`frozenHighRenewalGeometryReferenceCondition` now installs the existing
+frozen-high candidate on the concrete event, for every positive ridge and
+positive source width. Full entry supplies the residual and row envelopes;
+the event supplies both source-L2 caps. Joint candidate measurability and
+the global inverse-ridge dimension bound are reused from their existing
+owners. The reference map is proved definitionally equal to the literal
+candidate, not supplied by an interface assumption.
+
+The covariance error uses the harmless enlarged high-source cap
+`(H+C)+C`, matching the already proved half-inverse-log-ridge covariance
+schedule exactly. This global dimension bound is structural only: the
+readable local dimension still comes from the upper-reference shell.
+The edited owner passes the CPU-0 single-worker check and both new
+declarations have only the standard three axioms. Neither new import has a
+backward dependency path. No new source module was created.

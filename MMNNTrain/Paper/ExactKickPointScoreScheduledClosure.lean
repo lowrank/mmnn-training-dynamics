@@ -15,6 +15,8 @@ import MMNNTrain.InitializationPostKickSharpEntryEnergyAssembly
 import MMNNTrain.InitializationPostKickStrictReferenceMapErrorSchedule
 import MMNNTrain.InitializationActualRenewalStrictHighRadiusSchedule
 import MMNNTrain.InitializationPostKickAdaptiveLowFilterFieldBridge
+import MMNNTrain.InitializationPostKickStrictReferenceConditionSourceBounds
+import MMNNTrain.InitializationPostKickStrictReferenceCandidateHilbertSchmidtBound
 
 /-!
 # Scheduled literal point-score lower tail for the kick/entry chain
@@ -2458,6 +2460,61 @@ theorem eventually_measure_actualStrictHighField_bad_le_logTail
       ring
 
 #print axioms eventually_measure_actualStrictHighField_bad_le_logTail
+
+/-- The literal frozen-high reference is installed on the concrete geometric
+event. Its harmless enlarged source cap matches the already scheduled
+Hilbert covariance error. The global inverse-ridge bound supplies only the
+record's structural dimension field; readable local trace is still separate. -/
+noncomputable def frozenHighRenewalGeometryReferenceCondition
+    (target : RealTrigPolynomial) (R D : ℝ) (n : ℕ) (hn : n ≠ 0)
+    (mu : ℝ) (hmu : 0 < mu) :
+    let r := logarithmicHiddenRank R n
+    let q := logarithmicTailTolerance n (D + 5)
+    let B := fullEntryGaussianTrainableThreshold n r q
+    let W := fullEntryGaussianOuterThreshold n r q
+    let M := generalDeltaStrictTailDegree n r (q / 4) 1 (1 / (n : ℝ) ^ 20)
+    let tau := renewalScalePositiveStrictCutoff n r M
+    let H := initializationStrictHighFiniteRankGaussianSourceRadius r M W (q / 4)
+    let C := (n : ℝ) ^ (-(1 : ℝ) / 10)
+    let expansion := (Real.log (n : ℝ)) ^ (2 * ((D + 1) / 3 + 3 / 4) + 2)
+    InitializationPostFirstKickStrictReferenceCondition target (etaKick n r expansion) M tau
+      mu hmu (initializationFrozenHighRenewalGeometrySampleGoodEvent target R D n) mu⁻¹
+      (2 * ((r : ℝ) * W * (Real.sqrt (r : ℝ) * |expansion| *
+        (2 * C * (B + target.coefficientSum + 2 * ((H + C) + C) + C))))) := by
+  dsimp only
+  apply initializationPostFirstKickStrictReferenceConditionOfCandidate_of_sourceL2Bounds
+    target hn _ _ mu hmu _ _ _ _ _ mu⁻¹
+      (mul_nonneg (Nat.cast_nonneg _) (Real.sqrt_nonneg _))
+  · intro z hz
+    exact target.norm_initialResidualOffsetL2_le_fullEntry _ _ _ _ z hz.1.2.1.1
+  · intro z hz
+    have hhigh := hz.1.2.1.2
+    simp only [Set.mem_compl_iff, initializationActualStrictHighSourceTailEvent,
+      Set.mem_setOf_eq] at hhigh
+    linarith [lt_of_not_ge hhigh,
+      Real.rpow_nonneg (Nat.cast_nonneg n) (-(1 : ℝ) / 10)]
+  · intro z hz
+    apply le_of_lt
+    apply lt_of_not_ge
+    exact hz.1.2.2
+  · intro z hz k
+    exact fullEntryEvent_decoded_outerWeight_row_sum_le _ _ _ _ z hz.1.2.1.1 k
+  · intro e high
+    exact initializationPostFirstKickStrictReferenceCandidate_effectiveDimension_le_inv
+      target hn _ mu hmu e high
+
+/-- The constructed reference makes no abstract feature-map choice. -/
+theorem frozenHighRenewalGeometryReferenceCondition_referenceFeatureMap
+    (target : RealTrigPolynomial) (R D : ℝ) (n : ℕ) (hn : n ≠ 0)
+    (mu : ℝ) (hmu : 0 < mu) :
+    (frozenHighRenewalGeometryReferenceCondition target R D n hn mu hmu).referenceFeatureMap =
+      initializationPostFirstKickStrictReferenceCandidateFeatureMap target
+        (etaKick n (logarithmicHiddenRank R n)
+          ((Real.log (n : ℝ)) ^ (2 * ((D + 1) / 3 + 3 / 4) + 2))) := by
+  rfl
+
+#print axioms frozenHighRenewalGeometryReferenceCondition
+#print axioms frozenHighRenewalGeometryReferenceCondition_referenceFeatureMap
 
 end
 
