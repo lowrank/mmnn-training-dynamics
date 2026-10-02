@@ -2374,6 +2374,64 @@ theorem initializationPostFirstKickTargetHardCutoffParametrixNormRadius_normaliz
   field_simp
   ring
 
+/-- Any inverse-width accuracy, weighted by the normalized shell's safe
+parametrix radius, beats every fixed inverse-log rate. -/
+theorem eventually_normalizedShell_weightedWidthAccuracy_le_logRate
+    (target : RealTrigPolynomial) {K lambda a rate tolerance : ℝ}
+    (hK : 0 ≤ K) (hlambda : 0 ≤ lambda) (ha : 0 < a)
+    (hrate : 0 ≤ rate) (htolerance : 0 < tolerance) :
+    ∀ᶠ n : ℕ in Filter.atTop, ∀ r : ℕ, r ≠ 0 →
+      2 * (n : ℝ) ^ (-a) *
+        (1 + target.initializationPostFirstKickTargetHardCutoffParametrixNormRadius r
+          (3 * Real.sqrt (r : ℝ) * (Real.log (n : ℝ)) ^ lambda *
+            (Real.log (n : ℝ)) ^ (2 * K))) ≤
+        tolerance * (Real.log (n : ℝ)) ^ (-rate) := by
+  let C : ℝ := 12 / Real.sqrt (6 * Real.pi) *
+    (1 + Real.sqrt target.centeredTargetL2Energy⁻¹ *
+      (|target.cosine 0| + target.coefficientSum))
+  have hC : 0 ≤ C := by
+    have hcoeff := target.coefficientSum_nonneg
+    dsimp only [C]
+    positivity
+  have hsmall : (fun n : ℕ ↦ 2 * (1 + C) *
+      (Real.log (n : ℝ)) ^ (lambda + 2 * K + rate)) =o[Filter.atTop]
+        (fun n : ℕ ↦ (n : ℝ) ^ a) := by
+    simpa only [Function.comp_def] using
+      ((isLittleO_log_rpow_rpow_atTop (lambda + 2 * K + rate) ha).comp_tendsto
+        tendsto_natCast_atTop_atTop).const_mul_left (2 * (1 + C))
+  have hlog := (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop).eventually
+    (Filter.eventually_ge_atTop (1 : ℝ))
+  filter_upwards [hsmall.def htolerance, hlog, Filter.eventually_ge_atTop 1]
+    with n hs hell hn
+  change 1 ≤ Real.log (n : ℝ) at hell
+  have hellpos : 0 < Real.log (n : ℝ) := by linarith
+  have hnpos : 0 < (n : ℝ) := by exact_mod_cast (show 0 < n by omega)
+  have hbound : 2 * (1 + C) * (Real.log (n : ℝ)) ^ (lambda + 2 * K + rate) ≤
+      tolerance * (n : ℝ) ^ a := by
+    simpa only [Real.norm_eq_abs, abs_of_nonneg (by positivity :
+      0 ≤ 2 * (1 + C) * (Real.log (n : ℝ)) ^ (lambda + 2 * K + rate)),
+      abs_of_nonneg (Real.rpow_nonneg hnpos.le a)] using hs
+  have hpower : 1 ≤ (Real.log (n : ℝ)) ^ (lambda + 2 * K) :=
+    Real.one_le_rpow hell (by linarith)
+  have hnorm : 1 + C * (Real.log (n : ℝ)) ^ (lambda + 2 * K) ≤
+      (1 + C) * (Real.log (n : ℝ)) ^ (lambda + 2 * K) := by nlinarith
+  intro r hr
+  rw [initializationPostFirstKickTargetHardCutoffParametrixNormRadius_normalizedShell hr,
+    mul_assoc C, ← Real.rpow_add hellpos, Real.rpow_neg hellpos.le,
+    ← div_eq_mul_inv]
+  apply (le_div_iff₀ (Real.rpow_pos_of_pos hellpos rate)).mpr
+  calc
+    _ ≤ 2 * (n : ℝ) ^ (-a) *
+        ((1 + C) * (Real.log (n : ℝ)) ^ (lambda + 2 * K)) *
+        (Real.log (n : ℝ)) ^ rate := by gcongr
+    _ = (2 * (1 + C) * (Real.log (n : ℝ)) ^ (lambda + 2 * K + rate)) /
+        (n : ℝ) ^ a := by
+      simp only [Real.rpow_add hellpos, Real.rpow_neg hnpos.le]
+      ring
+    _ ≤ tolerance := (div_le_iff₀ (Real.rpow_pos_of_pos hnpos a)).mpr hbound
+
+#print axioms eventually_normalizedShell_weightedWidthAccuracy_le_logRate
+
 /-- Any inverse-width accuracy eventually fits the literal safe operator
 tolerance on a normalized shell, uniformly over every nonzero hidden rank.
 The norm-radius factor is only a fixed target constant times a log power. -/

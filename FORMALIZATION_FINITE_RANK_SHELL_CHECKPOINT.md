@@ -1973,6 +1973,30 @@ with one worker pinned to CPU 0. The new rate theorem and the preserved
 safe-basis wrapper use only `propext`, `Classical.choice` and `Quot.sound`.
 No dependency rebuild or whole-project check was run.
 
+## Weighted empirical operator error at every fixed inverse-log rate
+
+`eventually_normalizedShell_weightedWidthAccuracy_le_logRate` proves that
+`2*n^(-a)*(1+NormRadius)` is eventually at most
+`tolerance*log(n)^(-rate)`, uniformly in nonzero rank, for every positive
+width exponent and tolerance. It uses the exact normalized-shell rank
+cancellation and mathlib's logarithmic-power little-o theorem.
+
+`eventually_normalizedShell_weightedAnalyticCurveNetOperatorError_le_logRate`
+then applies this bound to the already proved actual mixed-net diagonal
+operator accuracy `2*n^(-2/5)`. The canonical quantiles, kick scale,
+Taylor degree, grid and mesh remain unchanged, and the kick-versus-width
+condition is supplied internally. This retains a shrinking covariance
+reconstruction remainder instead of weakening the operator error to a fixed
+safe share. The historical safe-operator-tolerance theorem is now its
+zero-rate, quarter-budget specialization, with the original contract preserved.
+
+Both edited owners passed direct Lean 4.34.0-rc2 verification sequentially,
+using one worker pinned to CPU 0; the new scalar and actual operator-rate
+theorems use only `propext`, `Classical.choice` and `Quot.sound`.
+No new source module or whole-project rebuild was introduced. Next: assemble
+the shrinking defect and weighted operator shares on the actual common event,
+then transfer this remainder to the actual low filter and initialized output.
+
 ## Shrinking radial parametrix budgets for the paper's fixed-filter route
 
 `eventually_localizedBoundaryContribution_le_logRate` and
