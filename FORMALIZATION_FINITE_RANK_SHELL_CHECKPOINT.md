@@ -2629,3 +2629,26 @@ on one CPU-0 worker, with only standard axioms. Log:
 `/tmp/mmnn-actual-probability-first-hit-geometric.log`.
 The manuscript-indexed headline owner is drafted and pending verification;
 its status must not be inferred from this probability-owner check.
+
+### Manuscript-indexed finite-width headline
+
+`MMNNTrain/Paper/FiniteWidthFirstHitting.lean` now supplies a locally verified
+`finiteWidthFirstHitting` theorem. The five explicit positive exponents are
+chosen from `D,zeta` before the target is quantified; an eventual threshold
+`n0≥2` is then extracted for each unit-norm real trigonometric polynomial.
+The event gives entry loss at source iterate one at most two, a least hit
+at or after that iterate within the floor-logarithmic horizon, exponential
+decay through that hit, and the manuscript's explicit ceiling bound.
+The failure bound is `19 * logarithmicTailTolerance n D`.
+
+The short source-index adapter reuses the actual post-entry probability
+certificate. It converts `t` to `t+1` and `paperHorizon` to the explicit
+`ceil(4/(etaInfinity*n*mu)*log(2E/epsilon))`; it neither duplicates the
+stopped proof nor assumes decay after capture.
+
+The new owner passed direct single-worker CPU-0 Lean 4.34.0-rc2 verification,
+and its headline and adapters print only standard axioms. Log:
+`/tmp/mmnn-paper-finite-width-first-hitting.log`.
+This is a source-level verified headline milestone, not yet a fresh published
+snapshot/CI validation. Next: committed dependency-route audit, intentional
+export integration, and final source/statement correspondence checks.
