@@ -3,6 +3,7 @@ import MMNNTrain.InitializationLowerCutoffFineRadiusCap
 import MMNNTrain.InitializationPostKickNormalizedTargetSharpEntry
 import MMNNTrain.InitializationStrictLocalizedCovarianceFineScheduledLedger
 import MMNNTrain.Paper.DeterministicTubeRenewalHilbertAnalyticClass
+import MMNNTrain.InitializationPostKickFrozenHighCandidateFieldTail
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
 /-!
@@ -16,7 +17,7 @@ the scheduled spectral factors are subpower.  This file records the resulting
 
 namespace MMNNTrain
 
-open Filter Topology
+open Filter Topology MeasureTheory
 
 noncomputable section
 
@@ -606,6 +607,113 @@ theorem eventually_initializationActualRenewalStrictHighRadius_lt_fourHundredthP
   eventually_initializationActualRenewalStrictHighRadius_lt_fourHundredthPower_of_logKick target Dnet
     (manuscriptLambdaExponent (D + 4) 1 1) hR hD
 
+
+/-- The canonical frozen-high candidate tail has no external renewal,
+coefficient, cross-operator or scalar-radius premise. The selected geometric
+separation and the failure of the sample event supplying it remain explicit. -/
+theorem eventually_measure_frozenHighCandidateField_bad_le_fixedAmbientBudget
+    (target : RealTrigPolynomial) (Dnet : ℕ) {R D lambda : ℝ}
+    (hR : 2 ≤ R) (hD : 0 ≤ D) :
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let q := logarithmicTailTolerance n (D + 5)
+      let delta := q / 4
+      let M := generalDeltaStrictTailDegree n r delta 1 (1 / (n : ℝ) ^ 20)
+      let tau := renewalScalePositiveStrictCutoff n r M
+      let expansion := (Real.log (n : ℝ)) ^ lambda
+      let B := fullEntryGaussianTrainableThreshold n r q
+      let W := fullEntryGaussianOuterThreshold n r q
+      let renewalGood := initializationPostKickHilbertRenewalGoodEvent n r
+        (deterministicTubeRenewalTaylorDegree Dnet n) (deterministicTubeRenewalGridParameter n)
+        B B W B ((n : ℝ) ^ 5) ((n : ℝ) ^ 5) (deterministicTubeRenewalGridStep n)
+        ((n : ℝ) ^ ((1 : ℝ) / 5) / 2)
+      let G := Real.sqrt ((4 * (((r + 1) * (M + 1) : ℕ) : ℝ) / 3) *
+        (Real.log delta⁻¹ + 1 / 2))
+      ∀ (shell : Set (NonAmplitudeEnvironment n r)), MeasurableSet shell →
+      ∀ (sampleGood : Set (InitializationCoordinate n r → ℝ)) (sourceFailure : ℝ),
+      0 ≤ sourceFailure →
+      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+        sampleGoodᶜ ≤ ENNReal.ofReal sourceFailure →
+      ∀ c U : ℝ, 0 < c → U / (6 * Real.sqrt (r : ℝ)) ≤ (n : ℝ) ^ 2 →
+      5000 * Real.log n ≤ 36 * c ^ 2 →
+      (∀ z : InitializationCoordinate n r → ℝ,
+        nonAmplitudeEnvironmentTuple n r z ∈ shell → z ∈ sampleGood → z ∈ renewalGood →
+        let high := (sourceActualCompressionStrictHighProjectionMatrix (M := M)
+          (nonAmplitudeEnvironmentTuple n r z) tau).toEuclideanLin
+            (initializationStandardizedOutputAmplitudeEuclideanVector n r z)
+        ‖high‖ ≤ G →
+        let frozen := initializationPostFirstKickStrictFrozenHighSample
+          (nonAmplitudeEnvironmentTuple n r z) high
+        (∀ xy : deterministicTubeRenewalSourceSquare,
+          c ≤ Real.sqrt (∑ i,
+            (initializationPostFirstKickHiddenCurveContinuousMap target expansion frozen xy.1.1 i -
+              initializationInitialHiddenCurveContinuousMap frozen xy.2.1 i) ^ 2) /
+            Real.sqrt (r : ℝ)) ∧
+        (∀ xy : deterministicTubeRenewalSourceSquare,
+          Real.sqrt (∑ i,
+            (initializationPostFirstKickHiddenCurveContinuousMap target expansion frozen xy.1.1 i -
+              initializationInitialHiddenCurveContinuousMap frozen xy.2.1 i) ^ 2) /
+            Real.sqrt (r : ℝ) ≤ U)) →
+      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+        {z | nonAmplitudeEnvironmentTuple n r z ∈ shell ∧
+          (n : ℝ) ^ (-(1 : ℝ) / 400) < ‖initializationPostKickFrozenHighCandidateField
+            target (n := n) (r := r) (M := M) (etaKick n r expansion) tau z‖} ≤
+        ENNReal.ofReal (sourceFailure +
+          (q + ((n : ℝ) ^ (20 : ℝ))⁻¹ +
+            Real.exp (-((n : ℝ) ^ ((1 : ℝ) / 5) / 4)))) + ENNReal.ofReal delta := by
+  have hrenewal := eventually_measureReal_fixedAmbientRenewalGoodEvent_compl_le Dnet hR hD
+  have hcross := eventually_norm_frozenHighCandidateSourceCross_le_fixedAmbientBudget
+    target Dnet (lambda := lambda) hR hD
+  have hscalar := eventually_strictHighRenewalRadius_lt_of_approximationBudget hR hD
+  have hnorm := eventually_strictHighGaussianRadius_le_sqrt_width hR hD
+  have hsmall := eventually_logarithmicTailTolerance_lt
+    (show 0 < D + 5 by linarith) zero_lt_one
+  filter_upwards [hrenewal, hcross, hscalar, hnorm, hsmall,
+    eventually_ge_atTop (2 : ℕ)] with n hrenewal hcross hscalar hnorm hsmall hn
+  dsimp only at hrenewal hcross hscalar hnorm ⊢
+  intro shell hshell sampleGood sourceFailure hsource0 hsource c U hc hprefactor hmargin hgeometry
+  let r := logarithmicHiddenRank R n
+  let q := logarithmicTailTolerance n (D + 5)
+  let delta := q / 4
+  let M := generalDeltaStrictTailDegree n r delta 1 (1 / (n : ℝ) ^ 20)
+  let tau := renewalScalePositiveStrictCutoff n r M
+  let expansion := (Real.log (n : ℝ)) ^ lambda
+  let B := fullEntryGaussianTrainableThreshold n r q
+  let W := fullEntryGaussianOuterThreshold n r q
+  let renewalGood := initializationPostKickHilbertRenewalGoodEvent n r
+    (deterministicTubeRenewalTaylorDegree Dnet n) (deterministicTubeRenewalGridParameter n)
+    B B W B ((n : ℝ) ^ 5) ((n : ℝ) ^ 5) (deterministicTubeRenewalGridStep n)
+    ((n : ℝ) ^ ((1 : ℝ) / 5) / 2)
+  let renewalFailure := q + ((n : ℝ) ^ (20 : ℝ))⁻¹ +
+    Real.exp (-((n : ℝ) ^ ((1 : ℝ) / 5) / 4))
+  let C := (hilbertBernsteinRadius ((n : ℝ) * (128 * (2 * Real.exp (7 / 4)))) 8
+    ((n : ℝ) ^ ((1 : ℝ) / 5) / 2) + 32 * (n : ℝ) * (r : ℝ) * (1 / (n : ℝ) ^ 25) +
+    3 * (n : ℝ) * Real.exp (-21 * Real.log n)) / (n : ℝ)
+  have hq0 : 0 < q := logarithmicTailTolerance_pos (by omega : 1 < n) (D + 5)
+  have hdelta : 0 < delta := div_pos hq0 (by norm_num)
+  have hdeltaOne : delta ≤ 1 := by dsimp only [delta, q]; linarith
+  have hC0 : 0 ≤ C := by dsimp [C, hilbertBernsteinRadius]; positivity
+  have hrenewal0 : 0 ≤ renewalFailure := by dsimp [renewalFailure]; positivity
+  have hledger : (initializationProbabilitySpace n r :
+      Measure (InitializationCoordinate n r → ℝ)) renewalGoodᶜ ≤
+      ENNReal.ofReal renewalFailure := by
+    rw [← ENNReal.ofReal_toReal (measure_ne_top _ _)]
+    exact ENNReal.ofReal_le_ofReal hrenewal
+  apply measure_initializationPostKickFrozenHighCandidateField_badEvent_le_of_sampleGood_and_amplitudeBound
+    target (by omega : n ≠ 0) (etaKick n r expansion) tau
+    ((n : ℝ) ^ (-(1 : ℝ) / 400)) C
+    (renewalScalePositiveStrictCutoff_pos n r M (by omega)) hC0
+    shell hshell sampleGood renewalGood sourceFailure renewalFailure delta
+    hsource0 hrenewal0 hsource hledger hdelta hdeltaOne
+  · intro z hzShell hzGood hzRenewal hamp
+    have hgeom := hgeometry z hzShell hzGood hzRenewal hamp
+    exact hcross M z _ (hamp.trans hnorm) hzRenewal c U hc hprefactor hmargin
+      hgeom.1 hgeom.2
+  · have hbound := hscalar (1 / (n : ℝ) ^ 25) (by positivity) le_rfl
+    dsimp only [C, tau, M, delta, q, r]
+    convert hbound using 1 <;> ring
+
+#print axioms eventually_measure_frozenHighCandidateField_bad_le_fixedAmbientBudget
 
 end
 

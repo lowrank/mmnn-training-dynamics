@@ -466,3 +466,29 @@ added. The next probability assembly must combine this bound with the
 canonical radius and renewal failure ledger using the amplitude-restricted
 candidate-tail theorem. The selected uniform separation and its point-score
 probability input remain open, as do capture and the final theorem.
+
+## Canonical candidate probability assembly
+
+`eventually_measure_frozenHighCandidateField_bad_le_fixedAmbientBudget`
+now combines the literal source-cross estimate, fixed ambient-grid renewal
+probability, canonical Gaussian radius comparison, and scalar radius
+calibration into the amplitude-restricted candidate tail theorem. At the
+canonical degree and renewal cutoff, the candidate field exceeds
+`n^(-1/400)` on the environment shell with probability at most
+`ofReal(sourceFailure + logTail(n,D+5) + n^(-20) + exp(-n^(1/5)/4))`
+plus `ofReal(logTail(n,D+5)/4)`.
+
+There is no external renewal ledger, analytic representation, coefficient
+budget, cross-operator estimate or scalar-radius premise. The selected
+population margin and uniform normalized lower/upper old-new separation on
+the sample-good event remain explicit, together with that event's failure
+budget. The geometry is used only on the already charged Gaussian
+amplitude-good part; an arbitrary full-sample event is not treated as
+preserved by conditioning.
+
+The existing radius/schedule owner passes its direct single-CPU check; the
+new probability theorem reports only the standard three axioms. Its added
+candidate-tail import is tracked and introduces no dependency cycle. No new
+module or whole-project build was needed. The geometric event and its
+literal point-score probability input must still be supplied before an
+unconditional high-field or entry package can be claimed complete.
