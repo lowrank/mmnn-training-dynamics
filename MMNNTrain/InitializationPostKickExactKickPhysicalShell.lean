@@ -713,11 +713,69 @@ theorem eventually_initializationPostFirstKickExactKickPhysicalDerivativeShellGo
   intro z hz m x hx
   exact (hn.2 z hz m x hx).trans (by linarith)
 
+/-- The common event supplies exactly the normalized physical-shell
+curvature scale, by absorbing initial and kick contributions separately. -/
+theorem eventually_initializationPostFirstKickExactKickPhysicalDerivativeShellGoodEvent_normalizedShell
+    {R D K lambda : ℝ} (hR : 2 ≤ R) (hD : 0 < D) (hK : 0 < K)
+    (hdominance : D / 3 + 3 / 4 < lambda + 2 * K)
+    (target : RealTrigPolynomial) (htarget : populationNormSq target.eval = 1) :
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let N := n ^ 2
+      let δ := initializationInitialCurveEnvelopeFailureAllocation n D
+      let nodeBound := initializationUnitIntervalMeshEnergyNodeThreshold N r
+        initializationInitialCurveEnvelopeMeshOrders.card 11 δ
+      let energyBound := initializationUnitIntervalMeshEnergyRowThreshold n r δ
+      let anchorBound := initializationHiddenZeroTaylorThreshold r δ
+      let threshold := initializationOuterWeightProjectedEnergyNetThreshold n r
+        ((n : ℝ) ^ (-D))
+      let μ : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
+      let good := initializationPostFirstKickExactKickPhysicalDerivativeShellGoodEvent
+        (n := n) (r := r) (N := N) target nodeBound energyBound anchorBound threshold K
+      1 - ((100 * (D + 20) + 2) * logarithmicTailTolerance n D +
+        2 * ((n : ℝ) ^ D)⁻¹) ≤ μ.real good ∧
+      ∀ z ∈ good, ∀ m : Fin 7, ∀ x ∈ Icc (-1 : ℝ) 1,
+        ‖initializationPostFirstKickPhysicalHiddenDerivativeVector target
+          ((Real.log (n : ℝ)) ^ lambda) z (m.1 + 2) x‖ ≤
+          3 * Real.sqrt (r : ℝ) * (Real.log (n : ℝ)) ^ lambda *
+            (Real.log (n : ℝ)) ^ (2 * K) := by
+  have hbase :=
+    eventually_initializationPostFirstKickExactKickPhysicalDerivativeShellGoodEvent_normalizedEnvelope
+      hR hD hK target htarget (lambda := lambda)
+  have hinit := eventually_const_mul_log_rpow_le_log_rpow
+    1 (D / 3 + 3 / 4 - lambda) (2 * K) (by linarith)
+  have hkick := eventually_const_mul_log_rpow_le_log_rpow 3 K (2 * K) (by linarith)
+  have hlog := (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop).eventually
+    (eventually_gt_atTop (0 : ℝ))
+  have hrank := (tendsto_logarithmicHiddenRank_atTop
+    (by linarith : 0 < R)).eventually (eventually_ge_atTop (1 : ℕ))
+  filter_upwards [hbase, hinit, hkick, hlog, hrank] with n hn hi hk hell hr
+  change 0 < Real.log (n : ℝ) at hell
+  have hscale : 0 < (Real.log (n : ℝ)) ^ lambda := by positivity
+  have hsqrt : 0 < Real.sqrt (logarithmicHiddenRank R n : ℝ) := by
+    apply Real.sqrt_pos.mpr
+    exact_mod_cast (show 0 < logarithmicHiddenRank R n by omega)
+  have hden : 0 < Real.sqrt (logarithmicHiddenRank R n : ℝ) *
+      (Real.log (n : ℝ)) ^ lambda := mul_pos hsqrt hscale
+  have hinitBound : (Real.log (n : ℝ)) ^ (D / 3 + 3 / 4) /
+      (Real.log (n : ℝ)) ^ lambda ≤ (Real.log (n : ℝ)) ^ (2 * K) := by
+    simpa only [one_mul, Real.rpow_sub hell] using hi
+  have hscalar : (Real.log (n : ℝ)) ^ (D / 3 + 3 / 4) /
+      (Real.log (n : ℝ)) ^ lambda + 3 * (Real.log (n : ℝ)) ^ K ≤
+        3 * (Real.log (n : ℝ)) ^ (2 * K) := by
+    nlinarith [Real.rpow_nonneg hell.le (2 * K)]
+  dsimp only at hn ⊢
+  refine ⟨hn.1, ?_⟩
+  intro z hz m x hx
+  have hnorm := (div_le_iff₀ hden).mp ((hn.2 z hz m x hx).trans hscalar)
+  convert hnorm using 1 <;> first | rfl | ring
+
 end
 
 #print axioms measureReal_postFirstKickPhysicalSecondDerivativeCorrectionTailEvent_le_of_exactKickH10
 #print axioms eventually_measureReal_refinedSecondDerivativeGoodEvent_compl_le_exactKickH10Schedule
 #print axioms eventually_initializationPostFirstKickExactKickPhysicalDerivativeShellGoodEvent_logPower
 #print axioms eventually_initializationPostFirstKickExactKickPhysicalDerivativeShellGoodEvent_normalizedEnvelope
+#print axioms eventually_initializationPostFirstKickExactKickPhysicalDerivativeShellGoodEvent_normalizedShell
 
 end MMNNTrain

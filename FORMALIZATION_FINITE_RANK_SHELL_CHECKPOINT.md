@@ -1603,3 +1603,19 @@ Both the shared estimate and preserved wrapper passed direct Lean 4.34.0-rc2
 verification with one MMNN worker pinned to CPU 0 and have only the standard
 axioms. No module was added. Next: absorb the two scalar contributions into
 the normalized shell curvature bound, then intersect the actual shell events.
+
+## Actual normalized physical derivative event
+
+`eventually_initializationPostFirstKickExactKickPhysicalDerivativeShellGoodEvent_normalizedShell`
+now proves that the common event bounds every order-two-through-eight
+post-kick physical derivative by `3*sqrt(r)*scale*ell^(2*K)`. It retains
+the established event probability and assumes only the explicit initial
+dominance `D/3+3/4 < lambda+2*K`, besides positive confidence/score exponents
+and normalized target energy. The proof absorbs the two scalar contributions
+separately using the already-implemented strict log-power comparison.
+It does not require `K≥1` or increase the physical shell exponent to `K+1`.
+
+The edited existing owner passed direct Lean 4.34.0-rc2 verification with
+one MMNN worker on CPU 0; the new theorem has only the standard axioms.
+No module was added. Next: intersect the actual lower, upper, and derivative
+events to supply the literal normalized refined shell with a proved charge.
