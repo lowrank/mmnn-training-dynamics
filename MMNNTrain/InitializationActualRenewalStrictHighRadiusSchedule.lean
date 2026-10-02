@@ -2,6 +2,7 @@ import MMNNTrain.Scaffold.HilbertBernstein
 import MMNNTrain.InitializationLowerCutoffFineRadiusCap
 import MMNNTrain.InitializationPostKickNormalizedTargetSharpEntry
 import MMNNTrain.InitializationStrictLocalizedCovarianceFineScheduledLedger
+import MMNNTrain.Paper.DeterministicTubeRenewalHilbertAnalyticClass
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
 /-!
@@ -195,32 +196,22 @@ theorem eventually_postKickMixedAnalyticCurveCommonApproximationError_le_schedul
   eventually_postKickMixedAnalyticCurveCommonApproximationError_le_scheduled_of_logKick target Dnet
     (manuscriptLambdaExponent (D + 4) 1 1) hD
 
-/-- The renewal-cutoff finite-rank radius fits the four-hundredth-power
-cap for every fixed kick exponent; the confidence schedule is unchanged. -/
-theorem eventually_initializationActualRenewalStrictHighRadius_lt_fourHundredthPower_of_logKick
-    (target : RealTrigPolynomial) (Dnet : ℕ) (lambda : ℝ) {R D : ℝ}
-    (hR : 2 ≤ R) (hD : 0 ≤ D) :
+/-- Any nonnegative approximation error at most `n^(-25)` satisfies the
+renewal-cutoff radius budget, independently of how its coefficient grid is chosen. -/
+theorem eventually_strictHighRenewalRadius_lt_of_approximationBudget
+    {R D : ℝ} (hR : 2 ≤ R) (hD : 0 ≤ D) :
     ∀ᶠ n : ℕ in atTop,
       let r := logarithmicHiddenRank R n
       let q := logarithmicTailTolerance n (D + 5)
       let delta := q / 4
-      let B := fullEntryGaussianTrainableThreshold n r q
-      let A := Real.sqrt (n : ℝ) * B + 1
-      let W := fullEntryGaussianOuterThreshold n r q
-      let expansion := (Real.log (n : ℝ)) ^ lambda
-      let d := analyticCurveNetTaylorDegree (41 + Dnet) n
-      let L := analyticCurveNetPolynomialGridParameter 40 n
-      let step := postKickMixedAnalyticCurveCanonicalStep
-        target n r L B A W B expansion
       let M := generalDeltaStrictTailDegree n r delta 1 (1 / (n : ℝ) ^ 20)
       let tau := renewalScalePositiveStrictCutoff n r M
+      ∀ E : ℝ, 0 ≤ E → E ≤ 1 / (n : ℝ) ^ 25 →
       (tau⁻¹ *
         (hilbertBernsteinRadius
             ((n : ℝ) * (128 * (2 * Real.exp (7 / 4)))) 8
             (((n : ℝ) ^ ((1 : ℝ) / 5)) / 2) +
-          32 * (n : ℝ) * (r : ℝ) *
-            postKickMixedAnalyticCurveCommonApproximationError
-              target n r d B A W B step expansion +
+          32 * (n : ℝ) * (r : ℝ) * E +
           3 * (n : ℝ) * Real.exp (-21 * Real.log n)) / (n : ℝ)) *
         Real.sqrt ((4 * (((r + 1) * (M + 1) : ℕ) : ℝ) / 3) *
           (Real.log delta⁻¹ + 1 / 2)) < (n : ℝ) ^ (-(1 : ℝ) / 400) := by
@@ -230,8 +221,6 @@ theorem eventually_initializationActualRenewalStrictHighRadius_lt_fourHundredthP
     hR hD
   have hamp := eventually_positiveFineLowerCutoffFiniteRankRadius_le_hundredthPower
     hR hD
-  have happrox := eventually_postKickMixedAnalyticCurveCommonApproximationError_le_scheduled_of_logKick
-    target Dnet lambda (R := R) hD
   have hbern := eventually_hilbertBernsteinRadius_le_two_sixtyFirst_power
   have hlargeSqrt : ∀ᶠ n : ℕ in atTop,
       32 ≤ Real.sqrt (n : ℝ) :=
@@ -246,21 +235,14 @@ theorem eventually_initializationActualRenewalStrictHighRadius_lt_fourHundredthP
     ((tendsto_rpow_atTop (by norm_num : (0 : ℝ) < (99 : ℝ) / 400)).comp
       tendsto_natCast_atTop_atTop).eventually (eventually_ge_atTop 5)
   filter_upwards [eventually_ge_atTop 2, hrank, hdegree, hamp,
-    happrox, hbern, hlargeSqrt, hlargeExp, hlargeFinal] with
-      n hn hrank hdegree hamp happrox hbern hlargeSqrt hlargeExp hlargeFinal
-  dsimp only at hrank hdegree hamp happrox ⊢
+    hbern, hlargeSqrt, hlargeExp, hlargeFinal] with
+      n hn hrank hdegree hamp hbern hlargeSqrt hlargeExp hlargeFinal
+  dsimp only at hrank hdegree hamp ⊢
+  intro E hE0 hE
   let N : ℝ := n
   let r := logarithmicHiddenRank R n
   let q := logarithmicTailTolerance n (D + 5)
   let delta := q / 4
-  let B := fullEntryGaussianTrainableThreshold n r q
-  let A := Real.sqrt (n : ℝ) * B + 1
-  let W := fullEntryGaussianOuterThreshold n r q
-  let expansion := (Real.log (n : ℝ)) ^ lambda
-  let d := analyticCurveNetTaylorDegree (41 + Dnet) n
-  let L := analyticCurveNetPolynomialGridParameter 40 n
-  let step := postKickMixedAnalyticCurveCanonicalStep
-    target n r L B A W B expansion
   let M := generalDeltaStrictTailDegree n r delta 1 (1 / (n : ℝ) ^ 20)
   let tau := renewalScalePositiveStrictCutoff n r M
   let dim : ℝ := (((r + 1) * (M + 1) : ℕ) : ℝ)
@@ -319,20 +301,6 @@ theorem eventually_initializationActualRenewalStrictHighRadius_lt_fourHundredthP
         rw [← Real.rpow_add hnpos, ← Real.rpow_add hnpos]
         congr 1
         norm_num
-  have hE : postKickMixedAnalyticCurveCommonApproximationError
-      target n r d B A W B step expansion ≤ 1 / N ^ 25 := by
-    simpa only [N, r, q, B, A, W, expansion, d, L, step] using happrox
-  have hE0 : 0 ≤ postKickMixedAnalyticCurveCommonApproximationError
-      target n r d B A W B step expansion := by
-    have hstep : 0 ≤ step := by
-      dsimp [step, postKickMixedAnalyticCurveCanonicalStep,
-        initializationPostFirstKickAnalyticTaylorCoefficientRadius,
-        initializationInitialAnalyticTaylorCoefficientRadius]
-      positivity
-    unfold postKickMixedAnalyticCurveCommonApproximationError
-    apply le_max_of_le_right
-    unfold postKickAnalyticCurveGridApproximationError
-    positivity
   have hrle : (r : ℝ) ≤ N := by
     have hpow : N ^ ((1 : ℝ) / 200) ≤ N := by
       simpa only [Real.rpow_one] using
@@ -341,8 +309,7 @@ theorem eventually_initializationActualRenewalStrictHighRadius_lt_fourHundredthP
     have := hdimFactors.1
     push_cast at this
     linarith
-  have hEsmall : postKickMixedAnalyticCurveCommonApproximationError
-      target n r d B A W B step expansion ≤ 1 / N ^ 2 := by
+  have hEsmall : E ≤ 1 / N ^ 2 := by
     calc
       _ ≤ 1 / N ^ 25 := hE
       _ ≤ 1 / N ^ 2 := by
@@ -350,19 +317,15 @@ theorem eventually_initializationActualRenewalStrictHighRadius_lt_fourHundredthP
         simpa only [one_mul] using
           (pow_le_pow_right₀ hnreal (by norm_num : 2 ≤ 25))
   have happroxTerm : (32 * N * (r : ℝ) *
-      postKickMixedAnalyticCurveCommonApproximationError
-        target n r d B A W B step expansion) / N ≤ N ^ (-(1 : ℝ) / 2) := by
+      E) / N ≤ N ^ (-(1 : ℝ) / 2) := by
     have hsqrt : 32 ≤ N ^ ((1 : ℝ) / 2) := by
       simpa only [Real.sqrt_eq_rpow] using hlargeSqrt
     rw [show (32 * N * (r : ℝ) *
-      postKickMixedAnalyticCurveCommonApproximationError
-        target n r d B A W B step expansion) / N =
-        32 * (r : ℝ) * postKickMixedAnalyticCurveCommonApproximationError
-          target n r d B A W B step expansion by
+      E) / N =
+        32 * (r : ℝ) * E by
         field_simp [ne_of_gt hnpos]]
     calc
-      32 * (r : ℝ) * postKickMixedAnalyticCurveCommonApproximationError
-          target n r d B A W B step expansion ≤ 32 * N * (1 / N ^ 2) := by
+      32 * (r : ℝ) * E ≤ 32 * N * (1 / N ^ 2) := by
         gcongr
       _ = 32 / N := by field_simp
       _ ≤ N ^ (-(1 : ℝ) / 2) := by
@@ -420,8 +383,7 @@ theorem eventually_initializationActualRenewalStrictHighRadius_lt_fourHundredthP
   have hhalfTo39 : N ^ (-(1 : ℝ) / 2) ≤ N ^ (-(39 : ℝ) / 100) :=
     Real.rpow_le_rpow_of_exponent_le hnreal (by norm_num)
   have happroxTerm' : (32 * N * (r : ℝ) *
-      postKickMixedAnalyticCurveCommonApproximationError
-        target n r d B A W B step expansion) / N ≤
+      E) / N ≤
         N ^ (-(39 : ℝ) / 100) := happroxTerm.trans hhalfTo39
   have hexpTerm' : (3 * N * Real.exp (-21 * Real.log N)) / N ≤
       N ^ (-(39 : ℝ) / 100) := hexpTerm.trans hhalfTo39
@@ -430,8 +392,7 @@ theorem eventually_initializationActualRenewalStrictHighRadius_lt_fourHundredthP
           (N * (128 * (2 * Real.exp (7 / 4)))) 8
           (((n : ℝ) ^ ((1 : ℝ) / 5)) / 2) +
         32 * N * (r : ℝ) *
-          postKickMixedAnalyticCurveCommonApproximationError
-            target n r d B A W B step expansion +
+          E +
         3 * N * Real.exp (-21 * Real.log N)) / N ≤
       4 * N ^ (-(39 : ℝ) / 100) := by
     rw [add_div, add_div]
@@ -439,8 +400,7 @@ theorem eventually_initializationActualRenewalStrictHighRadius_lt_fourHundredthP
   have hsumNonneg : 0 ≤ (hilbertBernsteinRadius
       (N * (128 * (2 * Real.exp (7 / 4)))) 8
       (((n : ℝ) ^ ((1 : ℝ) / 5)) / 2) +
-    32 * N * (r : ℝ) * postKickMixedAnalyticCurveCommonApproximationError
-      target n r d B A W B step expansion +
+    32 * N * (r : ℝ) * E +
     3 * N * Real.exp (-21 * Real.log N)) / N := by
     unfold hilbertBernsteinRadius
     positivity
@@ -450,8 +410,7 @@ theorem eventually_initializationActualRenewalStrictHighRadius_lt_fourHundredthP
             (N * (128 * (2 * Real.exp (7 / 4)))) 8
             (((n : ℝ) ^ ((1 : ℝ) / 5)) / 2) +
           32 * N * (r : ℝ) *
-            postKickMixedAnalyticCurveCommonApproximationError
-              target n r d B A W B step expansion +
+            E +
           3 * N * Real.exp (-21 * Real.log N))) / N) *
         Real.sqrt ((4 * dim / 3) * (Real.log delta⁻¹ + 1 / 2)) ≤
       4 * N ^ (-(1 : ℝ) / 4) := by
@@ -462,8 +421,7 @@ theorem eventually_initializationActualRenewalStrictHighRadius_lt_fourHundredthP
               (N * (128 * (2 * Real.exp (7 / 4)))) 8
               (((n : ℝ) ^ ((1 : ℝ) / 5)) / 2) +
             32 * N * (r : ℝ) *
-              postKickMixedAnalyticCurveCommonApproximationError
-                target n r d B A W B step expansion +
+              E +
             3 * N * Real.exp (-21 * Real.log N)) / N) := by ring
       _ ≤ N ^ ((7 : ℝ) / 50) * (4 * N ^ (-(39 : ℝ) / 100)) :=
         mul_le_mul hfactor hsumDiv hsumNonneg (by positivity)
@@ -482,8 +440,116 @@ theorem eventually_initializationActualRenewalStrictHighRadius_lt_fourHundredthP
         congr 1
         norm_num
   have hfinal := htotal.trans_lt hcompare
-  simpa only [N, dim, r, q, delta, B, A, W, expansion, d, L, step, M, tau,
-    Nat.cast_mul] using hfinal
+  simpa only [N, dim, r, q, delta, M, tau, Nat.cast_mul] using hfinal
+
+
+/-- The renewal-cutoff finite-rank radius fits the four-hundredth-power
+cap for every fixed kick exponent; the confidence schedule is unchanged. -/
+theorem eventually_initializationActualRenewalStrictHighRadius_lt_fourHundredthPower_of_logKick
+    (target : RealTrigPolynomial) (Dnet : ℕ) (lambda : ℝ) {R D : ℝ}
+    (hR : 2 ≤ R) (hD : 0 ≤ D) :
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let q := logarithmicTailTolerance n (D + 5)
+      let delta := q / 4
+      let B := fullEntryGaussianTrainableThreshold n r q
+      let A := Real.sqrt (n : ℝ) * B + 1
+      let W := fullEntryGaussianOuterThreshold n r q
+      let expansion := (Real.log (n : ℝ)) ^ lambda
+      let d := analyticCurveNetTaylorDegree (41 + Dnet) n
+      let L := analyticCurveNetPolynomialGridParameter 40 n
+      let step := postKickMixedAnalyticCurveCanonicalStep
+        target n r L B A W B expansion
+      let M := generalDeltaStrictTailDegree n r delta 1 (1 / (n : ℝ) ^ 20)
+      let tau := renewalScalePositiveStrictCutoff n r M
+      (tau⁻¹ *
+        (hilbertBernsteinRadius
+            ((n : ℝ) * (128 * (2 * Real.exp (7 / 4)))) 8
+            (((n : ℝ) ^ ((1 : ℝ) / 5)) / 2) +
+          32 * (n : ℝ) * (r : ℝ) *
+            postKickMixedAnalyticCurveCommonApproximationError
+              target n r d B A W B step expansion +
+          3 * (n : ℝ) * Real.exp (-21 * Real.log n)) / (n : ℝ)) *
+        Real.sqrt ((4 * (((r + 1) * (M + 1) : ℕ) : ℝ) / 3) *
+          (Real.log delta⁻¹ + 1 / 2)) < (n : ℝ) ^ (-(1 : ℝ) / 400) := by
+  have hscalar := eventually_strictHighRenewalRadius_lt_of_approximationBudget hR hD
+  have happrox := eventually_postKickMixedAnalyticCurveCommonApproximationError_le_scheduled_of_logKick
+    target Dnet lambda (R := R) hD
+  filter_upwards [hscalar, happrox] with n hscalar happrox
+  dsimp only at hscalar happrox ⊢
+  apply hscalar _ _ happrox
+  unfold postKickMixedAnalyticCurveCommonApproximationError
+  apply le_max_of_le_right
+  dsimp [postKickAnalyticCurveGridApproximationError,
+    postKickMixedAnalyticCurveCanonicalStep,
+    initializationPostFirstKickAnalyticTaylorCoefficientRadius,
+    initializationInitialAnalyticTaylorCoefficientRadius]
+  positivity
+
+/-- The fixed ambient-grid source-cross budget, uniformly over both analytic
+coefficient balls, fits the actual finite-rank strict-high field radius. -/
+theorem eventually_frozenHighAmbientRenewalRadius_lt_fourHundredthPower
+    (Dnet : ℕ) {R D : ℝ} (hR : 2 ≤ R) (hD : 0 ≤ D) :
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let delta := logarithmicTailTolerance n (D + 5) / 4
+      let M := generalDeltaStrictTailDegree n r delta 1 (1 / (n : ℝ) ^ 20)
+      let tau := renewalScalePositiveStrictCutoff n r M
+      ∀ (cNew cOld : EuclideanSpace ℝ (Fin r))
+        (aNew aOld : Fin n → EuclideanSpace ℝ (Fin r)),
+      ‖cNew‖ + analyticSineColumnFrobeniusNorm aNew ≤ (n : ℝ) ^ 4 →
+      ‖cOld‖ + analyticSineColumnFrobeniusNorm aOld ≤ (n : ℝ) ^ 4 →
+      (tau⁻¹ *
+        (hilbertBernsteinRadius
+            ((n : ℝ) * (128 * (2 * Real.exp (7 / 4)))) 8
+            (((n : ℝ) ^ ((1 : ℝ) / 5)) / 2) +
+          16 * (n : ℝ) * (r : ℝ) *
+            (analyticSineAmbientGridApproximationError n r
+                (deterministicTubeRenewalTaylorDegree Dnet n) aNew
+                (deterministicTubeRenewalGridStep n) +
+              analyticSineAmbientGridApproximationError n r
+                (deterministicTubeRenewalTaylorDegree Dnet n) aOld
+                (deterministicTubeRenewalGridStep n)) +
+          3 * (n : ℝ) * Real.exp (-21 * Real.log n)) / (n : ℝ)) *
+        Real.sqrt ((4 * (((r + 1) * (M + 1) : ℕ) : ℝ) / 3) *
+          (Real.log delta⁻¹ + 1 / 2)) < (n : ℝ) ^ (-(1 : ℝ) / 400) := by
+  have hscalar := eventually_strictHighRenewalRadius_lt_of_approximationBudget hR hD
+  have herror := eventually_analyticSineAmbientGridApproximationError_le_n25 Dnet R
+  filter_upwards [hscalar, herror] with n hscalar herror
+  dsimp only at hscalar herror ⊢
+  intro cNew cOld aNew aOld hbudgetNew hbudgetOld
+  have hnew := herror cNew aNew hbudgetNew
+  have hold := herror cOld aOld hbudgetOld
+  have hcap := hscalar (1 / (n : ℝ) ^ 25) (by positivity) le_rfl
+  have hterm :
+      16 * (n : ℝ) * (logarithmicHiddenRank R n : ℝ) *
+        (analyticSineAmbientGridApproximationError n (logarithmicHiddenRank R n)
+            (deterministicTubeRenewalTaylorDegree Dnet n) aNew
+            (deterministicTubeRenewalGridStep n) +
+          analyticSineAmbientGridApproximationError n (logarithmicHiddenRank R n)
+            (deterministicTubeRenewalTaylorDegree Dnet n) aOld
+            (deterministicTubeRenewalGridStep n)) ≤
+      32 * (n : ℝ) * (logarithmicHiddenRank R n : ℝ) * (1 / (n : ℝ) ^ 25) := by
+    calc
+      _ ≤ 16 * (n : ℝ) * (logarithmicHiddenRank R n : ℝ) *
+          (2 / (n : ℝ) ^ 25) :=
+        mul_le_mul_of_nonneg_left
+          (by convert add_le_add hnew hold using 1 <;> ring) (by positivity)
+      _ = _ := by ring
+  have htau : 0 ≤ (renewalScalePositiveStrictCutoff n (logarithmicHiddenRank R n)
+      (generalDeltaStrictTailDegree n (logarithmicHiddenRank R n)
+        (logarithmicTailTolerance n (D + 5) / 4) 1 (1 / (n : ℝ) ^ 20)))⁻¹ := by
+    unfold renewalScalePositiveStrictCutoff
+    positivity
+  apply lt_of_le_of_lt _ hcap
+  exact mul_le_mul_of_nonneg_right
+    (div_le_div_of_nonneg_right
+      (mul_le_mul_of_nonneg_left
+        (add_le_add (add_le_add le_rfl hterm) le_rfl) htau)
+      (Nat.cast_nonneg n)) (Real.sqrt_nonneg _)
+
+#print axioms eventually_strictHighRenewalRadius_lt_of_approximationBudget
+#print axioms eventually_frozenHighAmbientRenewalRadius_lt_fourHundredthPower
 
 /-- The actual positive-cutoff strict-high theorem's scalar radius condition
 is eventually satisfied at the paper's `n^-1/400` tube scale.  This theorem

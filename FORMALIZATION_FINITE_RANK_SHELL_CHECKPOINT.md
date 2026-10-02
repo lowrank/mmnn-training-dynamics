@@ -316,3 +316,29 @@ approximation proof or source module. The edited owner passes its direct
 single-worker check with only the three standard axioms. Connecting the
 fixed-grid radius and probability ledger to the selected geometric events
 remains open.
+
+## Fixed ambient-grid strict-high radius
+
+`eventually_frozenHighAmbientRenewalRadius_lt_fourHundredthPower` now
+calibrates the exact two-error numerator of
+`norm_frozenHighCandidateSourceCross_le_of_uniformRenewal`, on the fixed
+ambient coefficient grid and canonical positive strict cutoff. Uniformly
+over both `n^4` analytic coefficient balls, its finite-rank field radius is
+eventually below `n^(-1/400)`.
+
+The previous scalar calculation was extracted into
+`eventually_strictHighRenewalRadius_lt_of_approximationBudget`; the literal
+mixed-net theorems keep their signatures and now reuse it. Thus the two grid
+choices share one arithmetic proof, not an unsupported identification of
+their events. The existing fixed-grid approximation owner supplies both
+errors, and `16*n*r*(errorNew+errorOld)` is bounded by `32*n*r*n^(-25)`.
+
+The edited radius owner passes its direct single-worker source check; the
+generic and fixed-grid declarations have only the standard three axioms.
+This removes the fixed-grid scalar radius premise. The selected renewal
+failure ledger, concrete curve coefficient budgets, and uniform old/new
+separation still need assembly before the candidate probability theorem can
+close the high-field charge. In particular, the existing frozen-high
+separation proof consumes a literal uniform point-score event; the radius
+calibration does not prove that event. Capture and the final theorem remain
+open.
