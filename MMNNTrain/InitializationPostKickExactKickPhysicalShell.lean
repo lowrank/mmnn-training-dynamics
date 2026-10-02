@@ -1849,6 +1849,47 @@ theorem eventually_measureReal_actualRun_smoothEntryResidual_and_firstLoss_le_co
 
 #print axioms eventually_measureReal_actualRun_smoothEntryResidual_and_firstLoss_le_confidenceRate
 
+/-- A one-unit confidence shift absorbs the joint entry coefficient. The
+literal initialized run has the paper smooth-entry bound and absolute first
+loss cap with failure at most the requested inverse-log tolerance. -/
+theorem eventually_measureReal_actualRun_smoothEntryResidual_and_firstLoss_le_paperRate
+    {R D zeta : ℝ} (hR : 2 ≤ R) (hD : 0 < D) (hzeta : 0 < zeta)
+    (target : RealTrigPolynomial) (htarget : populationNormSq target.eval = 1) (Dnet : ℕ) :
+    let confidence := D + 1
+    let K := confidence + 2
+    let lambda := 20 * K + 6 * zeta + 10 * confidence + 100
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let scale := (Real.log (n : ℝ)) ^ lambda
+      let rho := (Real.log (n : ℝ)) ^ (-(2 * lambda + 4 * K + 1))
+      let μ : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
+      ∀ chi : ℝ → ℝ, TeXSmoothSpectralCutoff chi →
+        1 - logarithmicTailTolerance n D ≤
+          μ.real {z : InitializationCoordinate n r → ℝ |
+            ∀ etaInfinity : ℝ,
+            ‖normalizedTangentSmoothSpectralLowFilter
+              (initializedPopulationGradientRun target (etaKick n r scale) etaInfinity z).fixed
+              ((initializedPopulationGradientRun target
+                (etaKick n r scale) etaInfinity z).postEntryTrajectory 0) chi rho
+              (residualL2
+                (initializedPopulationGradientRun target (etaKick n r scale) etaInfinity z).fixed
+                ((initializedPopulationGradientRun target
+                  (etaKick n r scale) etaInfinity z).postEntryTrajectory 0)
+                target.continuous_eval)‖ ≤
+                Real.sqrt (logarithmicTailTolerance n zeta) / 32 ∧
+              initializedMMNNPostEntryLoss target (etaKick n r scale) etaInfinity z 0 ≤ 2} := by
+  have hentry := eventually_measureReal_actualRun_smoothEntryResidual_and_firstLoss_le_confidenceRate
+    (D := D + 1) hR (by linarith) hzeta target htarget Dnet
+  have hcharge := eventually_const_mul_logarithmicTailTolerance_succ_lt
+    (200 * ((D + 1) + 20) + 21) D (by positivity)
+  filter_upwards [hentry, hcharge] with n hn hc
+  dsimp only at hn ⊢
+  intro chi hcut
+  exact (sub_le_sub_left hc.le 1).trans (hn chi hcut)
+
+#print axioms eventually_measureReal_actualRun_smoothEntryResidual_and_firstLoss_le_paperRate
+
+
 
 
 

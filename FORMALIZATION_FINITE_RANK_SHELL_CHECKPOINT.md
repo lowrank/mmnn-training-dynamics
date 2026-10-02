@@ -2292,6 +2292,35 @@ preserving target-independent parameter selection; stopped capture remains open.
 
 ## Shrinking radial parametrix budgets for the paper's fixed-filter route
 
+## Joint actual entry event with the requested paper probability
+
+`eventually_measureReal_actualRun_smoothEntryResidual_and_firstLoss_le_paperRate`
+raises the internal confidence to `D+1` and absorbs the fixed ledger
+coefficient. For each admissible smooth cutoff, the actual initialized run
+now has the entry-filter bound `sqrt(log(n)^(-zeta))/32` and first loss at
+most two on an event of probability at least `1-log(n)^(-D)` eventually,
+uniformly in the later learning rate. Its explicit kick and ridge exponents
+still depend only on `D,zeta`, not on the target. Any rank exponent `R≥2`
+is allowed here, so later spatial/capture calibration can choose it larger.
+
+The edited shell owner passed direct Lean 4.34.0-rc2 verification on one
+CPU-0 worker; the paper-rate theorem reports only the standard three axioms.
+No new source modules were introduced. This closes the actual selected
+entry event and its probability ledger, not the stopped trajectory theorem.
+
+The publication import audit finds all 1,666 reachable local source modules
+tracked. The batch reaches twenty local verified commits since `90d76b4`;
+the committed-source gate passed all six changed owners and two necessary
+prerequisites sequentially on CPU 0, using the published source versions
+of their dependencies rather than the unrelated dirty worktree. The log
+`/tmp/mmnn-publish-entry-batch.log` ends with `PUBLISHED SNAPSHOT CHECK PASSED`
+and contains no errors or `sorryAx`. This is a targeted publication check,
+not a whole-project build or a proof of the still-open main theorem.
+The previous hosted run for
+`90d76b4` completed successfully; the upcoming push needs its own CI result.
+
+### Shrinking radial budgets
+
 `eventually_localizedBoundaryContribution_le_logRate` and
 `eventually_radialLocalizedRadius_le_logRate` strengthen the previously
 constant-tolerance calibration to `tolerance*log(n)^(-rate)`, uniformly in
