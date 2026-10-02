@@ -128,6 +128,41 @@ theorem measureReal_adaptiveLowFilterGaussian_complement_energy_inter_shell_le_e
 #print axioms
   measureReal_adaptiveLowFilterGaussian_complement_energy_inter_shell_le_exp_of_local_trace
 
+/-- At the local trace bound itself, the complementary quadratic has an
+exponentially small joint-shell tail. This uses the amplitude variance `1/3`
+already built into the conditional Gaussian theorem; no global dimension
+bound is substituted for the exposed-fiber trace. -/
+theorem measureReal_adaptiveLowFilterGaussian_complement_energy_inter_shell_le_trace_exp
+    {n r M : ℕ} {target : RealTrigPolynomial} {eta tau mu : ℝ} {hmu : 0 < mu}
+    {shell : Set (InitializationCoordinate n r → ℝ)}
+    {dimensionBound covarianceError S : ℝ}
+    (condition : InitializationPostFirstKickStrictReferenceCondition
+      target eta M tau mu hmu shell dimensionBound covarianceError)
+    (hn : n ≠ 0)
+    (A : Set (NonAmplitudeEnvironment n r × InitialAmplitudeEuclideanSpace n))
+    (hA : MeasurableSet A)
+    (hshell : ∀ z ∈ shell, initializationActualStrictEnvironmentHigh
+      (n := n) (r := r) M tau z ∈ A)
+    (htrace : ∀ e high, (e, high) ∈ A →
+      (finiteSourceCovarianceResolventQuadraticMatrix (condition.referenceFeatureMap e high)
+        ((condition.referenceFeatureMap e high).comp
+          (Matrix.toEuclideanCLM (n := Fin n) (𝕜 := ℝ)
+            (sourceActualCompressionStrictHighComplementMatrix (M := M) e tau)))
+        (mu / 2) (by linarith)).trace ≤ S) :
+    (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).real
+      (shell ∩ initializationPostFirstKickStrictReferenceComplementRidgeEnergyEvent
+        condition (mu / 2) (by linarith) S) ≤ Real.exp (-(13 / 112 : ℝ) * S) := by
+  have h := condition.measure_adaptiveLowFilterGaussian_complement_energy_inter_shell_le_of_local_trace
+    hn S (3 / 8) S (by norm_num) (by norm_num) A hA hshell htrace
+  rw [show -((3 / 8 : ℝ) * S / 2) + (4 / 21 : ℝ) * (3 / 8) * S =
+    -(13 / 112 : ℝ) * S by ring] at h
+  rw [Measure.real]
+  exact (ENNReal.toReal_mono ENNReal.ofReal_ne_top h).trans_eq
+    (ENNReal.toReal_ofReal (Real.exp_pos _).le)
+
+#print axioms
+  measureReal_adaptiveLowFilterGaussian_complement_energy_inter_shell_le_trace_exp
+
 /-- At the TeX concentration threshold `3 U`, the conditional Gaussian
 strict-complement ridge energy has tail `exp (-U / 2)`.  The displayed
 dimension hypothesis is the precise conversion from the reference

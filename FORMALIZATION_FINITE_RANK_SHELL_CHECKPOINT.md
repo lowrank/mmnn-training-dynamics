@@ -80,3 +80,26 @@ single-worker checks, with only absent cached prerequisites checked in addition.
 The tranche includes those exact sources; unrelated mixed-worktree edits are
 not staged. This resolves the missing-source gate, not the remaining theorem
 hypotheses or hosted CI verification.
+
+## Local readable trace handoff
+
+After the push, targeted checks also passed for the local dimension/trace
+handoff. `exists_readableEffectiveDimensionEqualCellMesh` constructs the balanced
+cell count by a ceiling, removing the mesh certificate from the exposed-shell
+theorem. The existing equal-cell and derivative-energy lemmas are reused to
+obtain `5 * Lambda * ell / qThird` at half ridge on the measurable frozen-high
+upper shell. Strict-complement projection cannot increase this trace.
+
+The localized Gaussian adapter consequently charges the complementary energy
+at that same trace threshold by `exp (-(13/112) * threshold)`.
+`measureReal_initializationPostFirstKickSmoothLowFilter_initialField_badEvent_inter_shell_le_of_readable_upperShell`
+composes this with the deterministic low-filter split and the joint-shell
+high-field/map-error charges. All new audited declarations use standard axioms
+only. The earlier public global-tail theorem remains a wrapper around the
+general joint-shell energy-charge proof, avoiding a duplicate field-split proof.
+
+This closes the local geometric trace input under the displayed upper-shell
+and row-covariance assumptions. It does not supply the selected schedule's
+sharp upper-shell probability, high-field/map-error charges, or the scalar
+accuracy budget. In particular the confidence exponent must not be substituted
+for the independently selected accuracy exponent `Q` in that remaining budget.

@@ -1,11 +1,14 @@
 import MMNNTrain.InitializationPostKickFullActualLowFilterEntryBudget
 import MMNNTrain.InitializationPostKickActualResidualStrictSourceSplit
 import MMNNTrain.InitializationPostKickStrictReferenceComplementEnergyTail
+import MMNNTrain.InitializationPostKickAdaptiveLowFilterGaussianBridge
+import MMNNTrain.InitializationPostKickStrictProjectionUpperReferenceShell
 import MMNNTrain.InitializationPostKickStrictReferenceCandidate
 import MMNNTrain.InitializationPostKickStrictReferenceFeatureMapHilbertSchmidtComparison
 import MMNNTrain.InitializationPostKickStrictProjectionAnalyticKernelEvent
 import MMNNTrain.InitializationActualCompressionSpectralCutoff
 import MMNNTrain.InitializationStrictComplementHilbertSchmidtReduction
+import MMNNTrain.InitializationPostKickFrozenHighCandidateFieldTail
 import MMNNTrain.ExponentLedger
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
@@ -23,8 +26,17 @@ low-filter event, not yet its full probability schedule.
 namespace MMNNTrain
 
 open Filter MeasureTheory
+open scoped ENNReal
 
 noncomputable section
+
+local instance {r M : ℕ} :
+    FiniteDimensional ℝ (shiftedLegendreL2HilbertSubspace r M) :=
+  finiteDimensional_shiftedLegendreL2HilbertSubspace r M
+
+local instance {r M : ℕ} :
+    CompleteSpace (shiftedLegendreL2HilbertSubspace r M) :=
+  FiniteDimensional.complete ℝ (shiftedLegendreL2HilbertSubspace r M)
 
 /-- The smooth low-filter energy of the initialized post-kick field is
 controlled by the frozen complementary ridge energy and the ordinary
@@ -673,6 +685,146 @@ theorem eventually_initializationPostFirstKickSmoothLowFilter_component_budget_o
     _ ≤ 45 * q ^ (2 / 3 : ℝ) * ell ^ Keff + 40 * (n : ℝ) ^ (-(1 : ℝ) / 5) := by
       exact le_add_of_nonneg_right (by positivity)
 
+/-- The deterministic field split consumes a joint-shell complementary-energy
+charge. It therefore applies to the localized exposed-fiber Gaussian tail,
+without requiring a global effective-dimension estimate. -/
+theorem measureReal_initializationPostFirstKickSmoothLowFilter_initialField_badEvent_inter_shell_le_of_energy_charge
+    {n r M : ℕ} {target : RealTrigPolynomial} {eta tau mu eps : ℝ}
+    {hmu : 0 < mu} {shell : Set (InitializationCoordinate n r → ℝ)}
+    {dimensionBound covarianceError : ℝ}
+    (condition : InitializationPostFirstKickStrictReferenceCondition
+      target eta M tau mu hmu shell dimensionBound covarianceError)
+    (hn : n ≠ 0)
+    (hsmall : covarianceError ≤ mu / 2) (heps : 0 < eps)
+    (chi : ℝ → ℝ) (hcut : TeXSmoothSpectralCutoff chi)
+    (highCap errorCap complementEnergy : ℝ)
+    (hscalarBudget :
+      24 * highCap ^ 2 + 6 * mu * complementEnergy + 24 * errorCap ^ 2 ≤
+        eps / 96 ^ 2)
+    (highFailure errorFailure complementFailure : ℝ)
+    (hhighFailureNonneg : 0 ≤ highFailure)
+    (hhighFailure :
+      (initializationProbabilitySpace n r :
+        Measure (InitializationCoordinate n r → ℝ))
+          ({z | highCap < ‖initializationPostFirstKickOutputStrictHighField
+            target (M := M) eta tau z‖} ∩ shell) ≤ ENNReal.ofReal highFailure)
+    (herrorFailure :
+      (initializationProbabilitySpace n r :
+        Measure (InitializationCoordinate n r → ℝ)).real
+          (shell ∩ {z | errorCap < ‖initializationPostFirstKickStrictComplementFieldError
+            condition z‖}) ≤ errorFailure)
+    (hcomplementFailure :
+      (initializationProbabilitySpace n r :
+        Measure (InitializationCoordinate n r → ℝ)).real
+          (shell ∩ initializationPostFirstKickStrictReferenceComplementRidgeEnergyEvent
+            condition (mu / 2) (by linarith) complementEnergy) ≤ complementFailure) :
+    (initializationProbabilitySpace n r :
+      Measure (InitializationCoordinate n r → ℝ)).real
+        (shell ∩ {z | Real.sqrt eps / 96 <
+          ‖normalizedTangentSmoothSpectralLowFilter (decodeInitialization z).1
+            (simultaneousStep (decodeInitialization z).2
+              (populationGradient (decodeInitialization z).1
+                (decodeInitialization z).2 target.eval) eta)
+            chi mu (initializationPostFirstKickOutputInitialAmplitudeField target eta z)‖}) ≤
+      highFailure + errorFailure + complementFailure := by
+  let μ : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
+  let highBad : Set (InitializationCoordinate n r → ℝ) :=
+    {z | highCap < ‖initializationPostFirstKickOutputStrictHighField
+      target (M := M) eta tau z‖}
+  let errorBad : Set (InitializationCoordinate n r → ℝ) :=
+    {z | errorCap < ‖initializationPostFirstKickStrictComplementFieldError condition z‖}
+  let complementBad : Set (InitializationCoordinate n r → ℝ) :=
+    {z | complementEnergy < inner ℝ
+      (finiteRankCovarianceResolvent
+        (initializationPostFirstKickStrictReferenceFeatureMapAt condition z)
+        (mu / 2) (by linarith)
+        (initializationPostFirstKickStrictReferenceComplementField condition z))
+      (initializationPostFirstKickStrictReferenceComplementField condition z)}
+  let complementEnergyEvent :=
+    initializationPostFirstKickStrictReferenceComplementRidgeEnergyEvent
+      condition (mu / 2) (by linarith) complementEnergy
+  have hbadSubset : shell ∩ {z | Real.sqrt eps / 96 <
+      ‖normalizedTangentSmoothSpectralLowFilter (decodeInitialization z).1
+        (simultaneousStep (decodeInitialization z).2
+          (populationGradient (decodeInitialization z).1
+            (decodeInitialization z).2 target.eval) eta)
+        chi mu (initializationPostFirstKickOutputInitialAmplitudeField target eta z)‖} ⊆
+      ((shell ∩ highBad) ∪ (shell ∩ errorBad)) ∪ (shell ∩ complementBad) := by
+    intro z hz
+    rcases hz with ⟨hzShell, hzFilter⟩
+    by_contra hnot
+    have hnotHigh : z ∉ highBad := by
+      intro h
+      exact hnot (Or.inl (Or.inl ⟨hzShell, h⟩))
+    have hnotError : z ∉ errorBad := by
+      intro h
+      exact hnot (Or.inl (Or.inr ⟨hzShell, h⟩))
+    have hnotComplement : z ∉ complementBad := by
+      intro h
+      exact hnot (Or.inr ⟨hzShell, h⟩)
+    have hhigh : ‖initializationPostFirstKickOutputStrictHighField
+        target (M := M) eta tau z‖ ≤ highCap := by
+      exact le_of_not_gt (by simpa only [highBad, Set.mem_setOf_eq] using hnotHigh)
+    have herror : ‖initializationPostFirstKickStrictComplementFieldError
+        condition z‖ ≤ errorCap := by
+      exact le_of_not_gt (by simpa only [errorBad, Set.mem_setOf_eq] using hnotError)
+    have hcomplement :
+        inner ℝ
+          (finiteRankCovarianceResolvent
+            (initializationPostFirstKickStrictReferenceFeatureMapAt condition z)
+            (mu / 2) (by linarith)
+            (initializationPostFirstKickStrictReferenceComplementField condition z))
+          (initializationPostFirstKickStrictReferenceComplementField condition z) ≤
+          complementEnergy := by
+      exact le_of_not_gt
+        (by simpa only [complementBad, Set.mem_setOf_eq] using hnotComplement)
+    have hfield :=
+      norm_initializationPostFirstKickSmoothLowFilter_initialField_le_of_referenceSplit_scalarBudget
+      condition hn hzShell hsmall heps chi hcut highCap errorCap complementEnergy
+      hhigh herror hcomplement hscalarBudget
+    exact (not_lt_of_ge hfield) hzFilter
+  have hcomplementSubset : shell ∩ complementBad ⊆ shell ∩ complementEnergyEvent := by
+    intro z hz
+    refine ⟨hz.1, ?_⟩
+    exact (show complementEnergy < _ from hz.2).le
+  have hcomplementTail : μ.real (shell ∩ complementBad) ≤ complementFailure :=
+    (measureReal_mono hcomplementSubset).trans hcomplementFailure
+  have hunion : μ.real (((shell ∩ highBad) ∪ (shell ∩ errorBad)) ∪
+      (shell ∩ complementBad)) ≤
+      μ.real (shell ∩ highBad) + μ.real (shell ∩ errorBad) +
+        μ.real (shell ∩ complementBad) := by
+    have htwo : μ.real ((shell ∩ highBad) ∪ (shell ∩ errorBad)) ≤
+        μ.real (shell ∩ highBad) + μ.real (shell ∩ errorBad) :=
+      measureReal_union_le _ _
+    calc
+      μ.real (((shell ∩ highBad) ∪ (shell ∩ errorBad)) ∪ (shell ∩ complementBad)) ≤
+          μ.real ((shell ∩ highBad) ∪ (shell ∩ errorBad)) +
+            μ.real (shell ∩ complementBad) :=
+        measureReal_union_le _ _
+      _ ≤ _ := by nlinarith [htwo]
+  calc
+    μ.real (shell ∩ {z | Real.sqrt eps / 96 <
+        ‖normalizedTangentSmoothSpectralLowFilter (decodeInitialization z).1
+          (simultaneousStep (decodeInitialization z).2
+            (populationGradient (decodeInitialization z).1
+              (decodeInitialization z).2 target.eval) eta)
+          chi mu (initializationPostFirstKickOutputInitialAmplitudeField target eta z)‖}) ≤
+        μ.real (((shell ∩ highBad) ∪ (shell ∩ errorBad)) ∪ (shell ∩ complementBad)) := by
+      apply measureReal_mono hbadSubset
+    _ ≤ highFailure + errorFailure + complementFailure := by
+      have hhigh : μ.real (shell ∩ highBad) ≤ highFailure := by
+        have hhigh' : μ (shell ∩ highBad) ≤ ENNReal.ofReal highFailure := by
+          simpa only [highBad, Set.inter_comm] using hhighFailure
+        calc
+          μ.real (shell ∩ highBad) ≤ (ENNReal.ofReal highFailure).toReal := by
+            rw [Measure.real]
+            exact (ENNReal.toReal_le_toReal (measure_ne_top μ _)
+              ENNReal.ofReal_ne_top).mpr hhigh'
+          _ = highFailure := ENNReal.toReal_ofReal hhighFailureNonneg
+      have herror : μ.real (shell ∩ errorBad) ≤ errorFailure := by
+        simpa only [μ, errorBad] using herrorFailure
+      nlinarith [hunion, hhigh, herror, hcomplementTail]
+
 /-- Joint shell probability for the adaptive smooth-filter failure.  The
 strict-high and comparison-error tails are charged only on the shell, matching
 the paper's joint probability statement.  The frozen-complement ridge tail is
@@ -713,133 +865,101 @@ theorem measureReal_initializationPostFirstKickSmoothLowFilter_initialField_badE
             chi mu (initializationPostFirstKickOutputInitialAmplitudeField target eta z)‖}) ≤
       highFailure + errorFailure +
         Real.exp (-(c * complementEnergy / 2) + c * (2 * dimensionBound) / 3) := by
-  let μ : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
-  let highBad : Set (InitializationCoordinate n r → ℝ) :=
-    {z | highCap < ‖initializationPostFirstKickOutputStrictHighField
-      target (M := M) eta tau z‖}
-  let errorBad : Set (InitializationCoordinate n r → ℝ) :=
-    {z | errorCap < ‖initializationPostFirstKickStrictComplementFieldError condition z‖}
-  let complementBad : Set (InitializationCoordinate n r → ℝ) :=
-    {z | complementEnergy < inner ℝ
-      (finiteRankCovarianceResolvent
-        (initializationPostFirstKickStrictReferenceFeatureMapAt condition z)
-        (mu / 2) (by linarith)
-        (initializationPostFirstKickStrictReferenceComplementField condition z))
-      (initializationPostFirstKickStrictReferenceComplementField condition z)}
-  let complementEnergyEvent :=
-    initializationPostFirstKickStrictReferenceComplementRidgeEnergyEvent
-      condition (mu / 2) (by linarith) complementEnergy
-  have hbadSubset : shell ∩ {z | Real.sqrt eps / 96 <
-      ‖normalizedTangentSmoothSpectralLowFilter (decodeInitialization z).1
-        (simultaneousStep (decodeInitialization z).2
-          (populationGradient (decodeInitialization z).1
-            (decodeInitialization z).2 target.eval) eta)
-        chi mu (initializationPostFirstKickOutputInitialAmplitudeField target eta z)‖} ⊆
-      ((shell ∩ highBad) ∪ (shell ∩ errorBad)) ∪ complementBad := by
-    intro z hz
-    rcases hz with ⟨hzShell, hzFilter⟩
-    by_contra hnot
-    have hnotHigh : z ∉ highBad := by
-      intro h
-      exact hnot (Or.inl (Or.inl ⟨hzShell, h⟩))
-    have hnotError : z ∉ errorBad := by
-      intro h
-      exact hnot (Or.inl (Or.inr ⟨hzShell, h⟩))
-    have hnotComplement : z ∉ complementBad := by
-      intro h
-      exact hnot (Or.inr h)
-    have hhigh : ‖initializationPostFirstKickOutputStrictHighField
-        target (M := M) eta tau z‖ ≤ highCap := by
-      exact le_of_not_gt (by simpa only [highBad, Set.mem_setOf_eq] using hnotHigh)
-    have herror : ‖initializationPostFirstKickStrictComplementFieldError
-        condition z‖ ≤ errorCap := by
-      exact le_of_not_gt (by simpa only [errorBad, Set.mem_setOf_eq] using hnotError)
-    have hcomplement :
-        inner ℝ
-          (finiteRankCovarianceResolvent
-            (initializationPostFirstKickStrictReferenceFeatureMapAt condition z)
-            (mu / 2) (by linarith)
-            (initializationPostFirstKickStrictReferenceComplementField condition z))
-          (initializationPostFirstKickStrictReferenceComplementField condition z) ≤
-          complementEnergy := by
-      exact le_of_not_gt
-        (by simpa only [complementBad, Set.mem_setOf_eq] using hnotComplement)
-    have hfield :=
-      norm_initializationPostFirstKickSmoothLowFilter_initialField_le_of_referenceSplit_scalarBudget
-      condition hn hzShell hsmall heps chi hcut highCap errorCap complementEnergy
-      hhigh herror hcomplement hscalarBudget
-    exact (not_lt_of_ge hfield) hzFilter
-  have hcomplementSubset : complementBad ⊆ complementEnergyEvent := by
-    intro z hz
-    change complementEnergy < _ at hz
-    change complementEnergy ≤ _
-    exact hz.le
-  have htailENN : μ complementEnergyEvent ≤
-      ENNReal.ofReal
-        (Real.exp (-(c * complementEnergy / 2) + c * (2 * dimensionBound) / 3)) := by
-    have htail :=
-      condition.measure_strictComplement_energy_le_exp_of_unit_spectralRadius
-        hn complementEnergy c hc hhalf
-    simpa only [μ, complementEnergyEvent, Set.mem_setOf_eq,
+  let P : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
+  let E := initializationPostFirstKickStrictReferenceComplementRidgeEnergyEvent
+    condition (mu / 2) (by linarith) complementEnergy
+  have htail := condition.measure_strictComplement_energy_le_exp_of_unit_spectralRadius
+    hn complementEnergy c hc hhalf
+  have hENN : P E ≤ ENNReal.ofReal
+      (Real.exp (-(c * complementEnergy / 2) + c * (2 * dimensionBound) / 3)) := by
+    simpa only [P, E, Set.mem_setOf_eq,
       initializationPostFirstKickStrictReferenceComplementRidgeEnergyEvent,
       initializationPostFirstKickStrictReferenceFeatureMapAt,
       initializationPostFirstKickStrictReferenceComplementField_apply,
       initializationActualStrictComplementCovarianceResolventEnergyEvent,
       initializationActualStrictComplementCovarianceResolventEnergyPairEvent,
-      initializationActualStrictEnvironmentHigh,
-      initializationActualStrictComplement,
+      initializationActualStrictEnvironmentHigh, initializationActualStrictComplement,
       sourceActualCompressionStrictProjectedAmplitudePair_eq_toEuclideanLin] using htail
-  have hcomplementTail : μ.real complementBad ≤
+  have henergy : P.real (shell ∩ E) ≤
       Real.exp (-(c * complementEnergy / 2) + c * (2 * dimensionBound) / 3) := by
-    have hmono := measureReal_mono hcomplementSubset
-      (measure_ne_top μ complementEnergyEvent)
-    calc
-      μ.real complementBad ≤ μ.real complementEnergyEvent := by
-        simpa only [μ, complementEnergyEvent] using hmono
-      _ ≤ _ := by
-        rw [Measure.real]
-        calc
-          (μ complementEnergyEvent).toReal ≤
-              (ENNReal.ofReal
-                (Real.exp (-(c * complementEnergy / 2) + c * (2 * dimensionBound) / 3))).toReal :=
-            (ENNReal.toReal_le_toReal (measure_ne_top μ complementEnergyEvent)
-              ENNReal.ofReal_ne_top).mpr htailENN
-          _ = Real.exp (-(c * complementEnergy / 2) + c * (2 * dimensionBound) / 3) :=
-            ENNReal.toReal_ofReal (Real.exp_pos _).le
-  have hunion : μ.real (((shell ∩ highBad) ∪ (shell ∩ errorBad)) ∪ complementBad) ≤
-      μ.real (shell ∩ highBad) + μ.real (shell ∩ errorBad) +
-        μ.real complementBad := by
-    have htwo : μ.real ((shell ∩ highBad) ∪ (shell ∩ errorBad)) ≤
-        μ.real (shell ∩ highBad) + μ.real (shell ∩ errorBad) :=
-      measureReal_union_le _ _
-    calc
-      μ.real (((shell ∩ highBad) ∪ (shell ∩ errorBad)) ∪ complementBad) ≤
-          μ.real ((shell ∩ highBad) ∪ (shell ∩ errorBad)) + μ.real complementBad :=
-        measureReal_union_le _ _
-      _ ≤ _ := by nlinarith [htwo]
-  calc
-    μ.real (shell ∩ {z | Real.sqrt eps / 96 <
+    apply (measureReal_mono Set.inter_subset_right).trans
+    rw [Measure.real]
+    exact (ENNReal.toReal_mono ENNReal.ofReal_ne_top hENN).trans_eq
+      (ENNReal.toReal_ofReal (Real.exp_pos _).le)
+  exact measureReal_initializationPostFirstKickSmoothLowFilter_initialField_badEvent_inter_shell_le_of_energy_charge
+    condition hn hsmall heps chi hcut highCap errorCap complementEnergy hscalarBudget
+    highFailure errorFailure _ hhighFailureNonneg hhighFailure herrorFailure henergy
+
+#print axioms
+  measureReal_initializationPostFirstKickSmoothLowFilter_initialField_badEvent_inter_shell_le_of_energy_charge
+
+/-- The paper's measurable frozen-high upper shell supplies the local trace
+input for the initialized-field low-filter charge. The inverse-ridge global
+dimension field of `condition` is not used to calibrate the Gaussian tail. -/
+theorem measureReal_initializationPostFirstKickSmoothLowFilter_initialField_badEvent_inter_shell_le_of_readable_upperShell
+    {n r M : ℕ} (target : RealTrigPolynomial)
+    (expansion q qThird Lambda ell rowThreshold eps : ℝ)
+    (hq : 0 < q) (hqThird : 0 < qThird) (hqThird_cube : qThird ^ 3 = q)
+    (hLambda : 0 < Lambda) (hell : 1 ≤ ell) (hbalance : qThird ≤ Lambda * ell)
+    {tau dimensionBound covarianceError : ℝ}
+    {shell : Set (InitializationCoordinate n r → ℝ)}
+    (condition : InitializationPostFirstKickStrictReferenceCondition
+      target (etaKick n r expansion) M tau (q / Lambda) (div_pos hq hLambda)
+      shell dimensionBound covarianceError)
+    (hreference : condition.referenceFeatureMap =
+      initializationPostFirstKickStrictReferenceCandidateFeatureMap target
+        (etaKick n r expansion))
+    (hn : n ≠ 0) (hr : 25 ≤ r)
+    (hrow : 4 * rowThreshold ≤ (n : ℝ) / (2 * (r : ℝ)))
+    (hshell : ∀ z ∈ shell, initializationActualStrictEnvironmentHigh
+      (n := n) (r := r) M tau z ∈
+        initializationPostKickStrictProjectionUpperReferenceShell target expansion
+          rowThreshold (3 * Real.sqrt (r : ℝ) * Lambda * ell))
+    (hsmall : covarianceError ≤ (q / Lambda) / 2) (heps : 0 < eps)
+    (chi : ℝ → ℝ) (hcut : TeXSmoothSpectralCutoff chi)
+    (highCap errorCap highFailure errorFailure : ℝ)
+    (hscalarBudget :
+      24 * highCap ^ 2 + 6 * (q / Lambda) * (5 * Lambda * ell / qThird) +
+        24 * errorCap ^ 2 ≤ eps / 96 ^ 2)
+    (hhighFailureNonneg : 0 ≤ highFailure)
+    (hhighFailure :
+      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+        ({z | highCap < ‖initializationPostFirstKickOutputStrictHighField
+          target (M := M) (etaKick n r expansion) tau z‖} ∩ shell) ≤
+          ENNReal.ofReal highFailure)
+    (herrorFailure :
+      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).real
+        (shell ∩ {z | errorCap < ‖initializationPostFirstKickStrictComplementFieldError
+          condition z‖}) ≤ errorFailure) :
+    (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).real
+      (shell ∩ {z | Real.sqrt eps / 96 <
         ‖normalizedTangentSmoothSpectralLowFilter (decodeInitialization z).1
           (simultaneousStep (decodeInitialization z).2
             (populationGradient (decodeInitialization z).1
-              (decodeInitialization z).2 target.eval) eta)
-          chi mu (initializationPostFirstKickOutputInitialAmplitudeField target eta z)‖}) ≤
-        μ.real (((shell ∩ highBad) ∪ (shell ∩ errorBad)) ∪ complementBad) := by
-      apply measureReal_mono hbadSubset
-    _ ≤ highFailure + errorFailure +
-        Real.exp (-(c * complementEnergy / 2) + c * (2 * dimensionBound) / 3) := by
-      have hhigh : μ.real (shell ∩ highBad) ≤ highFailure := by
-        have hhigh' : μ (shell ∩ highBad) ≤ ENNReal.ofReal highFailure := by
-          simpa only [highBad, Set.inter_comm] using hhighFailure
-        calc
-          μ.real (shell ∩ highBad) ≤ (ENNReal.ofReal highFailure).toReal := by
-            rw [Measure.real]
-            exact (ENNReal.toReal_le_toReal (measure_ne_top μ _)
-              ENNReal.ofReal_ne_top).mpr hhigh'
-          _ = highFailure := ENNReal.toReal_ofReal hhighFailureNonneg
-      have herror : μ.real (shell ∩ errorBad) ≤ errorFailure := by
-        simpa only [μ, errorBad] using herrorFailure
-      nlinarith [hunion, hhigh, herror, hcomplementTail]
+              (decodeInitialization z).2 target.eval) (etaKick n r expansion))
+          chi (q / Lambda)
+          (initializationPostFirstKickOutputInitialAmplitudeField target
+            (etaKick n r expansion) z)‖}) ≤
+      highFailure + errorFailure +
+        Real.exp (-(13 / 112 : ℝ) * (5 * Lambda * ell / qThird)) := by
+  have henergy :=
+    condition.measureReal_adaptiveLowFilterGaussian_complement_energy_inter_shell_le_trace_exp
+      (S := 5 * Lambda * ell / qThird)
+      hn (initializationPostKickStrictProjectionUpperReferenceShell target expansion
+        rowThreshold (3 * Real.sqrt (r : ℝ) * Lambda * ell))
+      (measurableSet_initializationPostKickStrictProjectionUpperReferenceShell
+        target expansion rowThreshold _) hshell ?_
+  · exact measureReal_initializationPostFirstKickSmoothLowFilter_initialField_badEvent_inter_shell_le_of_energy_charge
+      condition hn hsmall heps chi hcut highCap errorCap _ hscalarBudget
+      highFailure errorFailure _ hhighFailureNonneg hhighFailure herrorFailure henergy
+  · intro e high heh
+    rw [hreference]
+    exact strictReferenceCandidate_complementTrace_half_le_five_scale_on_upperShell
+      hn hr target expansion tau q qThird Lambda ell rowThreshold
+      heh hrow hq hqThird hqThird_cube hLambda hell hbalance
+
+#print axioms
+  measureReal_initializationPostFirstKickSmoothLowFilter_initialField_badEvent_inter_shell_le_of_readable_upperShell
 
 /-- The global strict-complement Gaussian tail at the conservative `7 S`
 energy threshold.  With the selected dimension ledger `dimensionBound ≤ 5 S`,
@@ -953,6 +1073,147 @@ theorem eventually_exp_neg_texAdaptiveLowFilter_schedule_le_inverseLog
     _ = ell ^ (-(D + 4)) := by
       rw [Real.rpow_def_of_pos (by linarith : 0 < ell)]
       congr 1 <;> ring
+
+/-- Obtain the initialized-field low-filter bad-event charge directly from
+the reusable renewal candidate tail and strict-block map-error ledger. -/
+theorem measureReal_initializationPostFirstKickSmoothLowFilter_initialField_badEvent_inter_shell_le_of_renewal_and_blockError
+    {n r : ℕ} {target : RealTrigPolynomial} (hn : n ≠ 0) (hr : r ≠ 0)
+    (expansion mu delta candidateRadius errorCap B A W H : ℝ) (hmu : 0 < mu)
+    (hdelta : 0 < delta) (hdeltaOne : delta ≤ 1)
+    (hB : 0 ≤ B) (hA : 0 ≤ A) (hW : 0 ≤ W) (hH : 0 ≤ H)
+    {shell : Set (InitializationCoordinate n r → ℝ)}
+    {dimensionBound covarianceError : ℝ}
+    (environmentShell : Set (NonAmplitudeEnvironment n r))
+    (henvironmentShell : MeasurableSet environmentShell)
+    (hsampleEnvironment : ∀ z, z ∈ shell →
+      nonAmplitudeEnvironmentTuple n r z ∈ environmentShell)
+    (renewalGood : Set (InitializationCoordinate n r → ℝ))
+    (renewalFailure : ℝ) (hrenewalFailure : 0 ≤ renewalFailure)
+    (hrenewalLedger :
+      (initializationProbabilitySpace n r : Measure
+        (InitializationCoordinate n r → ℝ)) renewalGoodᶜ ≤
+          ENNReal.ofReal renewalFailure)
+    (C : ℝ) (hC : 0 ≤ C)
+    (htau : 0 < positiveStrictTailCutoff n r delta 1 (1 / (n : ℝ) ^ 20))
+    (hcross : ∀ z : InitializationCoordinate n r → ℝ,
+      nonAmplitudeEnvironmentTuple n r z ∈ environmentShell → z ∈ renewalGood →
+        ‖(initializationPostFirstKickStrictReferenceCandidateFeatureMap
+            target (etaKick n r expansion) (nonAmplitudeEnvironmentTuple n r z)
+            ((sourceActualCompressionStrictHighProjectionMatrix
+              (M := generalDeltaStrictTailDegree n r delta 1 (1 / (n : ℝ) ^ 20))
+              (nonAmplitudeEnvironmentTuple n r z)
+              (positiveStrictTailCutoff n r delta 1 (1 / (n : ℝ) ^ 20))).toEuclideanLin
+              (initializationStandardizedOutputAmplitudeEuclideanVector n r z))).comp
+          (sourceShiftedLegendreL2HilbertEuclideanCompression
+            (nonAmplitudeEnvironmentTuple n r z)
+            (generalDeltaStrictTailDegree n r delta 1 (1 / (n : ℝ) ^ 20))).adjoint‖ ≤ C)
+    (hCandidateRadius : ((positiveStrictTailCutoff n r delta 1
+      (1 / (n : ℝ) ^ 20))⁻¹ * C) *
+      Real.sqrt ((4 * (((r + 1) *
+        (generalDeltaStrictTailDegree n r delta 1 (1 / (n : ℝ) ^ 20) + 1) : ℕ) : ℝ) / 3) *
+        (Real.log delta⁻¹ + 1 / 2)) < candidateRadius)
+    (condition : InitializationPostFirstKickStrictReferenceCondition
+      target (etaKick n r expansion)
+      (generalDeltaStrictTailDegree n r delta 1 (1 / (n : ℝ) ^ 20))
+      (positiveStrictTailCutoff n r delta 1 (1 / (n : ℝ) ^ 20))
+      mu hmu shell dimensionBound covarianceError)
+    (hreference : condition.referenceFeatureMap =
+      initializationPostFirstKickStrictReferenceCandidateFeatureMap target
+        (etaKick n r expansion))
+    (hscalar : initializationPostFirstKickStrictReferenceMapErrorScale
+      (n := n) (r := r) target expansion B A W
+      (initializationStrictHighFiniteRankGaussianSourceRadius r
+        (generalDeltaStrictTailDegree n r delta 1 (1 / (n : ℝ) ^ 20)) W delta)
+      (1 / (n : ℝ) ^ 10) ≤ errorCap)
+    (hsmall : covarianceError ≤ mu / 2) (eps : ℝ) (heps : 0 < eps)
+    (chi : ℝ → ℝ) (hcut : TeXSmoothSpectralCutoff chi)
+    (complementEnergy c : ℝ) (hc : 0 ≤ c) (hhalf : c / 3 ≤ 1 / 2)
+    (hscalarBudget :
+      24 * (candidateRadius + errorCap) ^ 2 + 6 * mu * complementEnergy +
+        24 * errorCap ^ 2 ≤ eps / 96 ^ 2) :
+    let mapBudget :=
+      (ENNReal.ofReal (fullEntryGaussianFailureBudget n r B A W H) +
+        (ENNReal.ofReal (fullEntryGaussianFailureBudget n r B A W H) +
+          ENNReal.ofReal delta)) +
+        (ENNReal.ofReal (2 * delta) +
+          ENNReal.ofReal ((4 / 3 : ℝ) / (n : ℝ) ^ 20));
+    (initializationProbabilitySpace n r :
+      Measure (InitializationCoordinate n r → ℝ)).real
+        (shell ∩ {z | Real.sqrt eps / 96 <
+          ‖normalizedTangentSmoothSpectralLowFilter (decodeInitialization z).1
+            (simultaneousStep (decodeInitialization z).2
+              (populationGradient (decodeInitialization z).1
+                (decodeInitialization z).2 target.eval) (etaKick n r expansion))
+            chi mu (initializationPostFirstKickOutputInitialAmplitudeField
+              target (etaKick n r expansion) z)‖}) ≤
+      (ENNReal.ofReal renewalFailure + ENNReal.ofReal delta + mapBudget).toReal +
+        mapBudget.toReal +
+          Real.exp (-(c * complementEnergy / 2) + c * (2 * dimensionBound) / 3) := by
+  let M := generalDeltaStrictTailDegree n r delta 1 (1 / (n : ℝ) ^ 20)
+  let tau := positiveStrictTailCutoff n r delta 1 (1 / (n : ℝ) ^ 20)
+  let μ : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
+  let mapBudget :=
+    (ENNReal.ofReal (fullEntryGaussianFailureBudget n r B A W H) +
+      (ENNReal.ofReal (fullEntryGaussianFailureBudget n r B A W H) +
+        ENNReal.ofReal delta)) +
+      (ENNReal.ofReal (2 * delta) + ENNReal.ofReal ((4 / 3 : ℝ) / (n : ℝ) ^ 20))
+  let highBudget := ENNReal.ofReal renewalFailure + ENNReal.ofReal delta + mapBudget
+  let highFailure := highBudget.toReal
+  let errorFailure := mapBudget.toReal
+  have hmapBudgetFinite : mapBudget ≠ ∞ := by
+    dsimp [mapBudget]
+    apply ENNReal.add_ne_top.mpr
+    constructor
+    · apply ENNReal.add_ne_top.mpr
+      constructor
+      · exact ENNReal.ofReal_ne_top
+      · apply ENNReal.add_ne_top.mpr
+        exact ⟨ENNReal.ofReal_ne_top, ENNReal.ofReal_ne_top⟩
+    · apply ENNReal.add_ne_top.mpr
+      exact ⟨ENNReal.ofReal_ne_top, ENNReal.ofReal_ne_top⟩
+  have hhighBudgetFinite : highBudget ≠ ∞ := by
+    dsimp [highBudget]
+    apply ENNReal.add_ne_top.mpr
+    exact ⟨ENNReal.add_ne_top.mpr
+      ⟨ENNReal.ofReal_ne_top, ENNReal.ofReal_ne_top⟩, hmapBudgetFinite⟩
+  have hhighFailureNonneg : 0 ≤ highFailure := by positivity
+  have hhighTail := measure_initializationPostKickActualStrictHighField_badEvent_inter_shell_le
+    target hn hr expansion mu delta candidateRadius errorCap B A W H hmu hdelta hdeltaOne
+    hB hA hW hH environmentShell henvironmentShell hsampleEnvironment renewalGood renewalFailure
+    hrenewalFailure hrenewalLedger C hC htau hcross hCandidateRadius condition hreference hscalar
+  let highBad := {z | candidateRadius + errorCap <
+    ‖initializationPostFirstKickOutputStrictHighField target (M := M)
+      (etaKick n r expansion) tau z‖} ∩ shell
+  have hhighRaw : μ highBad ≤ highBudget := by
+    simpa only [μ, highBad, M, tau, highBudget, mapBudget] using hhighTail
+  have hhighFailure : μ highBad ≤ ENNReal.ofReal highFailure := by
+    change μ highBad ≤ ENNReal.ofReal highBudget.toReal
+    rw [ENNReal.ofReal_toReal hhighBudgetFinite]
+    exact hhighRaw
+  have hMapUnion := measure_initializationPostFirstKickStrictReferenceBlockMapError_badEvent_inter_shell_le
+    (n := n) (r := r) target hn hr expansion mu hmu (shell := shell)
+    (dimensionBound := dimensionBound) (covarianceError := covarianceError)
+    delta errorCap B A W H hdelta hdeltaOne hB hA hW hH condition hreference hscalar
+  let errorBad := {z | errorCap <
+    ‖initializationPostFirstKickStrictComplementFieldError condition z‖}
+  let highMapBad := {z | errorCap <
+    ‖initializationPostFirstKickStrictHighBlockMapError
+      (n := n) (r := r) (M := M) target expansion tau z‖}
+  have herrorENN : μ (shell ∩ errorBad) ≤ mapBudget := by
+    have hsubset : shell ∩ errorBad ⊆ (highMapBad ∪ errorBad) ∩ shell := by
+      intro z hz
+      exact ⟨Or.inr hz.2, hz.1⟩
+    calc
+      μ (shell ∩ errorBad) ≤ μ ((highMapBad ∪ errorBad) ∩ shell) := measure_mono hsubset
+      _ ≤ mapBudget := by simpa only [μ, M, tau, mapBudget, highMapBad, errorBad] using hMapUnion
+  have herrorFailure : μ.real (shell ∩ errorBad) ≤ errorFailure := by
+    change (μ (shell ∩ errorBad)).toReal ≤ mapBudget.toReal
+    exact ENNReal.toReal_mono hmapBudgetFinite herrorENN
+  have hfilter := measureReal_initializationPostFirstKickSmoothLowFilter_initialField_badEvent_inter_shell_le
+    condition hn hsmall heps chi hcut (candidateRadius + errorCap) errorCap
+    complementEnergy c hc hhalf hscalarBudget highFailure errorFailure
+    hhighFailureNonneg hhighFailure herrorFailure
+  simpa only [μ, highFailure, highBudget, errorFailure, mapBudget] using hfilter
 
 end
 

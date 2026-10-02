@@ -239,6 +239,36 @@ theorem finiteSourceRidgeEffectiveDimension_half_le_two
       intro k hk
       rw [finiteRankGramResolvent_apply_intertwines_covarianceResolvent]
 
+/-- Projecting onto the actual strict-high complement cannot increase the
+covariance-resolvent trace, at the same ridge. This form can use a local
+effective-dimension bound without installing it as a global condition field. -/
+theorem finiteSourceStrictComplement_trace_le_effectiveDimension
+    {n r M : ℕ}
+    (T : InitialAmplitudeEuclideanSpace n →L[ℝ] Lp ℝ 2 normalizedIntervalMeasure)
+    (e : NonAmplitudeEnvironment n r) (tau : ℝ) {mu : ℝ} (hmu : 0 < mu) :
+    (finiteSourceCovarianceResolventQuadraticMatrix T
+      (T.comp (Matrix.toEuclideanCLM (n := Fin n) (𝕜 := ℝ)
+        (sourceActualCompressionStrictHighComplementMatrix (M := M) e tau))) mu hmu).trace ≤
+      finiteSourceRidgeEffectiveDimension T mu hmu := by
+  let K : Submodule ℝ (InitialAmplitudeEuclideanSpace n) := LinearMap.range
+    (sourceShiftedLegendreHilbertOrthonormalCoordinateGramPositiveCutoff
+      (M := M) e (tau ^ 2)).toEuclideanLin
+  let _ : CompleteSpace K := FiniteDimensional.complete ℝ K
+  have hP : Matrix.toEuclideanCLM (n := Fin n) (𝕜 := ℝ)
+      (sourceActualCompressionStrictHighComplementMatrix (M := M) e tau) =
+      Kᗮ.starProjection := by
+    apply ContinuousLinearMap.ext
+    intro x
+    change (sourceActualCompressionStrictHighComplementMatrix (M := M) e tau).toEuclideanLin x =
+      (Kᗮ.starProjection) x
+    rw [sourceActualCompressionStrictHighComplementMatrix_toEuclideanLin_eq,
+      Submodule.starProjection_orthogonal]
+    rfl
+  rw [hP]
+  exact (finiteSourceCovarianceResolventQuadraticMatrix_trace_le_of_orthogonalProjection
+    T Kᗮ hmu).trans_eq
+      (finiteSourceCovarianceResolventQuadraticMatrix_trace_eq_effectiveDimension T hmu)
+
 /-- The covariance-resolvent trace of a source map projected onto the literal
 strict-high complement, at the ledger's half-ridge, is at most twice the
 reference effective-dimension bound recorded at ridge `mu`.
@@ -259,24 +289,6 @@ theorem
           (sourceActualCompressionStrictHighComplementMatrix (M := M) e tau)))
       (mu / 2) (by linarith)).trace ≤ 2 * dimensionBound := by
   let T := condition.referenceFeatureMap e high
-  let K : Submodule ℝ (InitialAmplitudeEuclideanSpace n) := LinearMap.range
-    (sourceShiftedLegendreHilbertOrthonormalCoordinateGramPositiveCutoff
-      (M := M) e (tau ^ 2)).toEuclideanLin
-  let _ : CompleteSpace K := FiniteDimensional.complete ℝ K
-  have hP : Matrix.toEuclideanCLM (n := Fin n) (𝕜 := ℝ)
-      (sourceActualCompressionStrictHighComplementMatrix (M := M) e tau) =
-      Kᗮ.starProjection := by
-    apply ContinuousLinearMap.ext
-    intro x
-    change (sourceActualCompressionStrictHighComplementMatrix (M := M) e tau).toEuclideanLin x =
-      (Kᗮ.starProjection) x
-    rw [sourceActualCompressionStrictHighComplementMatrix_toEuclideanLin_eq,
-      Submodule.starProjection_orthogonal]
-    rfl
-  have htrace := finiteSourceCovarianceResolventQuadraticMatrix_trace_le_of_orthogonalProjection
-    T Kᗮ (by linarith : 0 < mu / 2)
-  have htraceEff := finiteSourceCovarianceResolventQuadraticMatrix_trace_eq_effectiveDimension
-    T (by linarith : 0 < mu / 2)
   have hhalf := finiteSourceRidgeEffectiveDimension_half_le_two T hmu
   have hdim := condition.effectiveDimension e high
   calc
@@ -284,12 +296,8 @@ theorem
       (T.comp (Matrix.toEuclideanCLM (n := Fin n) (𝕜 := ℝ)
         (sourceActualCompressionStrictHighComplementMatrix (M := M) e tau)))
       (mu / 2) (by linarith)).trace ≤
-        (finiteSourceCovarianceResolventQuadraticMatrix T (T.comp Kᗮ.starProjection)
-          (mu / 2) (by linarith)).trace := by
-      rw [hP]
-    _ ≤ (finiteSourceCovarianceResolventQuadraticMatrix T T (mu / 2) (by linarith)).trace :=
-      htrace
-    _ = finiteSourceRidgeEffectiveDimension T (mu / 2) (by linarith) := htraceEff
+        finiteSourceRidgeEffectiveDimension T (mu / 2) (by linarith) :=
+      finiteSourceStrictComplement_trace_le_effectiveDimension T e tau (by linarith)
     _ ≤ 2 * finiteSourceRidgeEffectiveDimension T mu hmu := hhalf
     _ ≤ 2 * dimensionBound := mul_le_mul_of_nonneg_left hdim (by norm_num)
 

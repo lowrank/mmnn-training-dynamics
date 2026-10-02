@@ -17,6 +17,32 @@ open scoped BigOperators
 
 noncomputable section
 
+/-- Rounding the balanced equal-cell count supplies both mesh inequalities
+in the readable effective-dimension estimate. -/
+theorem exists_readableEffectiveDimensionEqualCellMesh
+    {Lambda ell qThird : ℝ} (hLambda : 0 < Lambda) (hell : 1 ≤ ell)
+    (hqThird : 0 < qThird) (hbalance : qThird ≤ Lambda * ell) :
+    ∃ J : ℕ, 0 < J ∧
+      (2 : ℝ) / J ≤ qThird / (Lambda * ell) ∧
+      (J : ℝ) ≤ 3 * Lambda * ell / qThird := by
+  let a := Lambda * ell / qThird
+  have hLe : 0 < Lambda * ell := mul_pos hLambda (by linarith)
+  have ha : 1 ≤ a := (le_div_iff₀ hqThird).mpr (by simpa using hbalance)
+  let J := Nat.ceil (2 * a)
+  have hJ : 0 < J := Nat.ceil_pos.mpr (by dsimp [a]; positivity)
+  have hJreal : 0 < (J : ℝ) := by exact_mod_cast hJ
+  have hlower : 2 * a ≤ (J : ℝ) := Nat.le_ceil _
+  have hupper : (J : ℝ) < 2 * a + 1 :=
+    Nat.ceil_lt_add_one (by linarith)
+  refine ⟨J, hJ, ?_, ?_⟩
+  · apply (div_le_div_iff₀ hJreal hLe).mpr
+    have h := mul_le_mul_of_nonneg_right hlower hqThird.le
+    dsimp [a] at h
+    rw [mul_assoc, div_mul_cancel₀ _ hqThird.ne'] at h
+    nlinarith
+  · have h : (J : ℝ) ≤ 3 * a := by linarith
+    simpa only [a, mul_div_assoc, mul_assoc] using h
+
 /-- The literal trainable parameters after the first simultaneous population
 gradient kick from initialization sample `z`. -/
 def initializationPostFirstKickReadableEffectiveDimensionParameters
