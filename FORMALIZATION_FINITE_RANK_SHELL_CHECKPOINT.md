@@ -1952,3 +1952,26 @@ scheduled event. The final trajectory theorem is not yet closed.
 The edited shell owner passed direct Lean 4.34.0-rc2 verification with one
 worker pinned to CPU 0. The new joint-event theorem uses only `propext`,
 `Classical.choice` and `Quot.sound`. No dependency rebuild was run.
+
+## Shrinking radial parametrix budgets for the paper's fixed-filter route
+
+`eventually_localizedBoundaryContribution_le_logRate` and
+`eventually_radialLocalizedRadius_le_logRate` strengthen the previously
+constant-tolerance calibration to `tolerance*log(n)^(-rate)`, uniformly in
+every nonzero rank, under `rate≥0` and `lambda>10*K+2*rate`.
+The endpoint contribution fits half the square of that shrinking tolerance;
+the sharp radial interior error fits the other half. The proofs reuse the
+existing rank-normalized kernel estimate, endpoint coefficient bound,
+log-log little-o theorem and L2 radius assembly. No new analytic estimates,
+source modules or assumptions about the actual initialization event were added.
+
+This follows the manuscript fixed low-filter mechanism. A fixed safe budget
+is enough for a positive target ridge but not for a vanishing filtered target
+error. The new rate removes that scalar calibration gap. It still needs to
+be attached to the actual physical shell and combined with the actual
+covariance resolvent estimate, initialized-output split and stopped-filter
+transport. The older direct target-alignment PL interfaces alone do not
+constitute the manuscript's capture proof.
+The edited radial-calibration owner passed direct Lean 4.34.0-rc2 verification
+with one worker pinned to CPU 0. Both new inverse-log rate theorems use only
+`propext`, `Classical.choice` and `Quot.sound`; no dependency rebuild was run.

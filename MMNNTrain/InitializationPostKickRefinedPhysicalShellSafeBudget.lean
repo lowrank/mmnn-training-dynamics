@@ -97,6 +97,59 @@ theorem eventually_localizedBoundaryContribution_le_half_budget
 #print axioms localizedBoundaryContribution_le_logPower
 #print axioms eventually_localizedBoundaryContribution_le_half_budget
 
+/-- The endpoint budget decays at any prescribed inverse-log square rate
+allowed by the strict exponent gap; the log-log factor costs no fixed power. -/
+theorem eventually_localizedBoundaryContribution_le_logRate
+    {K lambda c V rate tolerance : ℝ} (hK : 0 ≤ K)
+    (hgap : 10 * K + 2 * rate < lambda)
+    (hc : 0 ≤ c) (hV : 0 ≤ V) (htolerance : 0 < tolerance) :
+    ∀ᶠ n : ℕ in Filter.atTop, ∀ q : ℝ, 0 ≤ q →
+      q ≤ 9 * (Real.log (n : ℝ)) ^ (4 * K) →
+      (V + q * V) ^ 2 *
+          (320 * (Real.log (n : ℝ)) ^ (2 * K - lambda) *
+            Real.sqrt (c * Real.log (Real.log (n : ℝ)))) ≤
+        (tolerance * (Real.log (n : ℝ)) ^ (-rate)) ^ 2 / 2 := by
+  have hrate := (tendsto_logPower_mul_sqrt_logLog hgap hc).const_mul (32000 * V ^ 2)
+  simp only [mul_zero] at hrate
+  have hsmall := hrate.eventually (gt_mem_nhds (by positivity : 0 < tolerance ^ 2 / 2))
+  have hlog := (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop).eventually
+    (Filter.eventually_ge_atTop (1 : ℝ))
+  filter_upwards [hsmall, hlog] with n hn hell
+  change 1 ≤ Real.log (n : ℝ) at hell
+  have hellpos : 0 < Real.log (n : ℝ) := by linarith
+  intro q hq hqupper
+  apply (localizedBoundaryContribution_le_logPower hell hK hV hq hqupper).trans
+  have hscaled := mul_le_mul_of_nonneg_right hn.le
+    (Real.rpow_nonneg hellpos.le (-2 * rate))
+  have hpowers : (Real.log (n : ℝ)) ^ (10 * K + 2 * rate - lambda) *
+      (Real.log (n : ℝ)) ^ (-2 * rate) =
+      (Real.log (n : ℝ)) ^ (10 * K - lambda) := by
+    rw [← Real.rpow_add hellpos]
+    congr 1
+    ring
+  have hsquare : ((Real.log (n : ℝ)) ^ (-rate)) ^ 2 =
+      (Real.log (n : ℝ)) ^ (-2 * rate) := by
+    rw [pow_two, ← Real.rpow_add hellpos]
+    congr 1
+    ring
+  rw [mul_pow, hsquare]
+  have hid : (32000 * V ^ 2 *
+      ((Real.log (n : ℝ)) ^ (10 * K + 2 * rate - lambda) *
+        Real.sqrt (c * Real.log (Real.log (n : ℝ))))) *
+      (Real.log (n : ℝ)) ^ (-2 * rate) =
+      32000 * V ^ 2 * (Real.log (n : ℝ)) ^ (10 * K - lambda) *
+        Real.sqrt (c * Real.log (Real.log (n : ℝ))) := by
+    calc
+      _ = 32000 * V ^ 2 *
+          ((Real.log (n : ℝ)) ^ (10 * K + 2 * rate - lambda) *
+            (Real.log (n : ℝ)) ^ (-2 * rate)) *
+          Real.sqrt (c * Real.log (Real.log (n : ℝ))) := by ring
+      _ = _ := by rw [hpowers]
+  rw [hid] at hscaled
+  linarith
+
+#print axioms eventually_localizedBoundaryContribution_le_logRate
+
 /-- Physical geometric data needed by the local Gaussian parametrix. -/
 def initializationPostFirstKickRefinedPhysicalParametrixShell
     {n r : ℕ} (target : RealTrigPolynomial) (expansion : ℝ)
@@ -1733,6 +1786,90 @@ theorem eventually_radialLocalizedRadius_le_tolerance
   first | rfl | ring
 
 #print axioms eventually_radialLocalizedRadius_le_tolerance
+
+/-- The literal radial L2 radius decays at a prescribed inverse-log rate,
+uniformly over nonzero ranks. This supplies a shrinking, not merely fixed,
+parametrix defect budget for the manuscript's low-filter estimate. -/
+theorem eventually_radialLocalizedRadius_le_logRate
+    (target : RealTrigPolynomial) {K lambda a b rate tolerance : ℝ}
+    (hK : 0 ≤ K) (hrate : 0 ≤ rate) (hgap : 10 * K + 2 * rate < lambda)
+    (htolerance : 0 < tolerance) :
+    ∀ᶠ n : ℕ in Filter.atTop, ∀ r : ℕ, r ≠ 0 →
+      let ell := Real.log (n : ℝ)
+      let scale := ell ^ lambda
+      let S := ell ^ (2 * K)
+      let lower := (r : ℝ) * scale ^ 2 / (9 * S ^ 2)
+      let upper := 3 * Real.sqrt (r : ℝ) * scale * S
+      let U := 40 * S * Real.sqrt ((lambda + 10 * K + 1) * Real.log ell)
+      let cutoff := 160 * ell ^ (2 * K - lambda) *
+        Real.sqrt ((lambda + 10 * K + 1) * Real.log ell)
+      initializationPostFirstKickRadialLocalizedAffineHardCutoffDefectRadius r target
+        lower upper upper upper scale U cutoff a b ≤ tolerance * ell ^ (-rate) := by
+  have hcoeff := target.coefficientSum_nonneg
+  have hlog := Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
+  have hi := ((tendsto_rpow_neg_atTop
+    (by linarith : 0 < lambda - 10 * K - rate)).comp hlog).const_mul
+      (initializationPostFirstKickRadialInteriorShellErrorConstant target a b)
+  simp only [mul_zero] at hi
+  have hismall := hi.eventually (gt_mem_nhds (half_pos htolerance))
+  have he := eventually_localizedBoundaryContribution_le_logRate
+    hK hgap (by linarith : 0 ≤ lambda + 10 * K + 1)
+    (by positivity : 0 ≤ |a| + |b| * target.coefficientSum) htolerance
+  filter_upwards [hismall, he, hlog.eventually (Filter.eventually_ge_atTop (1 : ℝ))]
+    with n hn he hell
+  change 1 ≤ Real.log (n : ℝ) at hell
+  have hellpos : 0 < Real.log (n : ℝ) := by linarith
+  have hscale : 0 < (Real.log (n : ℝ)) ^ lambda := by positivity
+  have hSpos : 0 < (Real.log (n : ℝ)) ^ (2 * K) := by positivity
+  have htol : 0 < tolerance * (Real.log (n : ℝ)) ^ (-rate) := by positivity
+  intro r hr
+  have hbound := initializationPostFirstKickRadialAffineHardCutoffInteriorError_le_logPower
+    hr target hell hK (by linarith : 10 * K ≤ lambda) (a := a) (b := b)
+  have hscaled := mul_le_mul_of_nonneg_right hn.le
+    (Real.rpow_nonneg hellpos.le (-rate))
+  simp only [Function.comp_apply] at hscaled
+  have hiRate : -(lambda - 10 * K - rate) + -rate = 10 * K - lambda := by ring
+  rw [mul_assoc, ← Real.rpow_add hellpos, hiRate] at hscaled
+  have hhalf := hbound.trans hscaled
+  have hupper : 0 ≤ 3 * Real.sqrt (r : ℝ) *
+      (Real.log (n : ℝ)) ^ lambda * (Real.log (n : ℝ)) ^ (2 * K) := by positivity
+  have hnonneg := initializationPostFirstKickRadialAffineHardCutoffInteriorError_nonneg
+    hr target (lower := (r : ℝ) * ((Real.log (n : ℝ)) ^ lambda) ^ 2 /
+      (9 * ((Real.log (n : ℝ)) ^ (2 * K)) ^ 2))
+    (upper := 3 * Real.sqrt (r : ℝ) * (Real.log (n : ℝ)) ^ lambda *
+      (Real.log (n : ℝ)) ^ (2 * K))
+    (tangentLipschitz := 3 * Real.sqrt (r : ℝ) * (Real.log (n : ℝ)) ^ lambda *
+      (Real.log (n : ℝ)) ^ (2 * K))
+    (remainder := 3 * Real.sqrt (r : ℝ) * (Real.log (n : ℝ)) ^ lambda *
+      (Real.log (n : ℝ)) ^ (2 * K))
+    (scale := (Real.log (n : ℝ)) ^ lambda)
+    (U := 40 * (Real.log (n : ℝ)) ^ (2 * K) *
+      Real.sqrt ((lambda + 10 * K + 1) * Real.log (Real.log (n : ℝ)))) (a := a) (b := b)
+    (by positivity) hupper hupper hupper (by positivity)
+  have hsquare := pow_le_pow_left₀ hnonneg hhalf 2
+  have hratio := normalizedPhysicalShell_upper_div_sqrt_lower hr hscale hSpos
+  have hSsq : ((Real.log (n : ℝ)) ^ (2 * K)) ^ 2 =
+      (Real.log (n : ℝ)) ^ (4 * K) := by
+    rw [pow_two, ← Real.rpow_add hellpos]
+    congr 1
+    ring
+  rw [hSsq] at hratio
+  have hboundary := he (9 * (Real.log (n : ℝ)) ^ (4 * K)) (by positivity) le_rfl
+  dsimp only at hbound hsquare hboundary ⊢
+  apply initializationPostFirstKickRadialLocalizedAffineHardCutoffDefectRadius_le
+    r target htol.le (by nlinarith [sq_nonneg (tolerance * (Real.log (n : ℝ)) ^ (-rate))])
+  rw [show
+    (3 * Real.sqrt (r : ℝ) * (Real.log (n : ℝ)) ^ lambda *
+        (Real.log (n : ℝ)) ^ (2 * K)) * (|a| + |b| * target.coefficientSum) /
+      Real.sqrt ((r : ℝ) * ((Real.log (n : ℝ)) ^ lambda) ^ 2 /
+        (9 * ((Real.log (n : ℝ)) ^ (2 * K)) ^ 2)) =
+      (9 * (Real.log (n : ℝ)) ^ (4 * K)) *
+        (|a| + |b| * target.coefficientSum) by
+      rw [mul_div_right_comm, hSsq, hratio]]
+  convert hboundary using 1
+  first | rfl | ring
+
+#print axioms eventually_radialLocalizedRadius_le_logRate
 
 /-- The manuscript window eventually satisfies every scalar geometric
 condition in the radial L2 theorem at the same strict exponent gap. -/
