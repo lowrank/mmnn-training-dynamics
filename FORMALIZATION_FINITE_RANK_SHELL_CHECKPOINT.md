@@ -1478,3 +1478,18 @@ No module was added. Next: turn the strict exponent gap into the interior
 half-budget and combine it with the verified endpoint half-budget. The
 scheduled actual shell, empirical operator share, and final trajectory
 closure remain open. The pushed batch's CI is still running at this checkpoint.
+
+## Interior half-budget at the strict manuscript exponent gap
+
+`eventually_radialInterior_sq_le_half_budget` turns the literal rate into
+the reserved interior square budget at every fixed positive tolerance,
+uniformly over all nonzero ranks, under exactly `K≥0` and `lambda>10*K`.
+It reuses mathlib's negative-power limit and the verified normalized error
+bound. A shared nonnegativity lemma was extracted from the existing L2
+assembly, which now calls it; no positivity proof was duplicated.
+
+The edited owner passed direct Lean 4.34.0-rc2 verification with one worker
+pinned to CPU 0. Both new declarations have only the standard axioms; existing
+public signatures and docstrings remain unchanged. No module was added.
+Next: combine interior and endpoint half-budgets for the normalized L2 radius,
+then supply actual scheduled shell geometry and the empirical operator share.

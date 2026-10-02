@@ -1143,6 +1143,25 @@ def initializationPostFirstKickRadialAffineHardCutoffInteriorError
   (1 / 4 : ℝ) *
     (postKickPopulationGaussianLocalMomentErrorBound C1 C2 scale P a0 a1 + P * tail + P * tail)
 
+/-- All components of the radial interior error are nonnegative. -/
+theorem initializationPostFirstKickRadialAffineHardCutoffInteriorError_nonneg
+    {r : ℕ} (hr : r ≠ 0) (target : RealTrigPolynomial)
+    {lower upper tangentLipschitz remainder scale U a b : ℝ}
+    (hlower : 0 < lower) (hupper : 0 ≤ upper)
+    (hL : 0 ≤ tangentLipschitz) (hM : 0 ≤ remainder) (hscale : 0 < scale) :
+    0 ≤ initializationPostFirstKickRadialAffineHardCutoffInteriorError
+      r target lower upper tangentLipschitz remainder scale U a b := by
+  have hrpos : 0 < (r : ℝ) := by exact_mod_cast Nat.pos_of_ne_zero hr
+  have hC1 := postKickPopulationAffineProfileVariationCoefficient_nonneg
+    hr hscale.ne' hupper hL target a b
+  have hC2 : 0 ≤ postKickPopulationRadialKernelErrorCoefficient r scale remainder := by
+    dsimp [postKickPopulationRadialKernelErrorCoefficient]
+    positivity
+  have hcoeff := target.coefficientSum_nonneg
+  dsimp only [initializationPostFirstKickRadialAffineHardCutoffInteriorError,
+    postKickPopulationGaussianLocalMomentErrorBound]
+  positivity
+
 /-- The complete normalized scalar interior error has the degree-5 local
 charge and the explicitly calibrated Gaussian tail charge. -/
 theorem initializationPostFirstKickRadialAffineHardCutoffInteriorError_le_normalizedShell
@@ -1268,6 +1287,57 @@ theorem initializationPostFirstKickRadialAffineHardCutoffInteriorError_le_logPow
       ring
 
 #print axioms initializationPostFirstKickRadialAffineHardCutoffInteriorError_le_logPower
+
+/-- At the manuscript's strict exponent gap, the literal interior square
+eventually fits its half-budget, uniformly over every nonzero rank. -/
+theorem eventually_radialInterior_sq_le_half_budget
+    (target : RealTrigPolynomial) {K lambda a b tolerance : ℝ}
+    (hK : 0 ≤ K) (hgap : 10 * K < lambda) (htolerance : 0 < tolerance) :
+    ∀ᶠ n : ℕ in Filter.atTop, ∀ r : ℕ, r ≠ 0 →
+      let ell := Real.log (n : ℝ)
+      let scale := ell ^ lambda
+      let S := ell ^ (2 * K)
+      let lower := (r : ℝ) * scale ^ 2 / (9 * S ^ 2)
+      let upper := 3 * Real.sqrt (r : ℝ) * scale * S
+      (initializationPostFirstKickRadialAffineHardCutoffInteriorError r target
+        lower upper upper upper scale
+        (40 * S * Real.sqrt ((lambda + 10 * K + 1) * Real.log ell)) a b) ^ 2 ≤
+        tolerance ^ 2 / 2 := by
+  have hlog := Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
+  have hrate := ((tendsto_rpow_neg_atTop (sub_pos.mpr hgap)).comp hlog).const_mul
+    (initializationPostFirstKickRadialInteriorShellErrorConstant target a b)
+  simp only [mul_zero] at hrate
+  have hsmall := hrate.eventually (gt_mem_nhds (half_pos htolerance))
+  filter_upwards [hsmall, hlog.eventually (Filter.eventually_ge_atTop (1 : ℝ))]
+    with n hn hell
+  intro r hr
+  change 1 ≤ Real.log (n : ℝ) at hell
+  have hrpos : 0 < (r : ℝ) := by exact_mod_cast Nat.pos_of_ne_zero hr
+  have hellpos : 0 < Real.log (n : ℝ) := by linarith
+  have hbound := initializationPostFirstKickRadialAffineHardCutoffInteriorError_le_logPower
+    hr target hell hK hgap.le (a := a) (b := b)
+  let upper := 3 * Real.sqrt (r : ℝ) * (Real.log (n : ℝ)) ^ lambda *
+    (Real.log (n : ℝ)) ^ (2 * K)
+  have hupper : 0 ≤ upper := by dsimp only [upper]; positivity
+  have hnonneg := initializationPostFirstKickRadialAffineHardCutoffInteriorError_nonneg
+    hr target (lower := (r : ℝ) * ((Real.log (n : ℝ)) ^ lambda) ^ 2 /
+      (9 * ((Real.log (n : ℝ)) ^ (2 * K)) ^ 2))
+    (upper := upper) (tangentLipschitz := upper) (remainder := upper)
+    (scale := (Real.log (n : ℝ)) ^ lambda)
+    (U := 40 * (Real.log (n : ℝ)) ^ (2 * K) *
+      Real.sqrt ((lambda + 10 * K + 1) * Real.log (Real.log (n : ℝ)))) (a := a) (b := b)
+    (by positivity) hupper hupper hupper (by positivity)
+  have hhalf := hbound.trans (show
+      initializationPostFirstKickRadialInteriorShellErrorConstant target a b *
+        (Real.log (n : ℝ)) ^ (10 * K - lambda) ≤ tolerance / 2 by
+    simpa only [Function.comp_apply, show 10 * K - lambda = -(lambda - 10 * K) by ring]
+      using hn.le)
+  have hsquare := pow_le_pow_left₀ hnonneg hhalf 2
+  dsimp only at hsquare ⊢
+  nlinarith [sq_nonneg tolerance]
+
+#print axioms initializationPostFirstKickRadialAffineHardCutoffInteriorError_nonneg
+#print axioms eventually_radialInterior_sq_le_half_budget
 
 /-- Actual interior defect with the sharp local kernel error and shared tails. -/
 theorem abs_initializationPostFirstKick_affineHardCutoffParametrixDefect_le_radialInterior
@@ -1533,16 +1603,8 @@ theorem norm_initializationPostFirstKick_affineHardCutoffParametrixDefectL2_le_r
   dsimp only [initializationPostFirstKickRadialLocalizedAffineHardCutoffDefectRadius]
   refine norm_initializationPostFirstKick_affineHardCutoffParametrixDefectL2_le_of_interiorBoundaryBudgets
     hr target expansion cutoff hlower hupper hscale hcutoff (by positivity) ?_ hzShell ?_ ?_
-  · have hrpos : 0 < (r : ℝ) := by exact_mod_cast Nat.pos_of_ne_zero hr
-    have hC1 := postKickPopulationAffineProfileVariationCoefficient_nonneg
-      hr hscale.ne' hupper hL target a b
-    have hC2 : 0 ≤ postKickPopulationRadialKernelErrorCoefficient r scale remainder := by
-      dsimp [postKickPopulationRadialKernelErrorCoefficient]
-      positivity
-    have hcoeff := target.coefficientSum_nonneg
-    dsimp only [initializationPostFirstKickRadialAffineHardCutoffInteriorError,
-      postKickPopulationGaussianLocalMomentErrorBound]
-    positivity
+  · exact initializationPostFirstKickRadialAffineHardCutoffInteriorError_nonneg
+      hr target hlower hupper hL hM hscale
   · intro x hx
     exact abs_initializationPostFirstKick_affineHardCutoffParametrixDefect_le_radialInterior
       hr target expansion cutoff hlower hupper hL hM hscale hU hzShell hx hwindow hcalibration
