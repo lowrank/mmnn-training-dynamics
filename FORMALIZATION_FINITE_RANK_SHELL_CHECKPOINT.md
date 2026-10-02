@@ -2612,3 +2612,20 @@ The full edited owner passed single-worker CPU-0 Lean 4.34.0-rc2 verification,
 with only standard axioms: `/tmp/mmnn-actual-entry-geometric-constructor.log`.
 The probability extension and manuscript source-index adapter are drafted
 but are not counted as verified at this checkpoint.
+
+### Actual initialization probability for least-hit geometry
+
+`eventually_measureReal_actualRun_selectedFirstHitGeometric_lower` lifts the
+least-hit geometric prefix and source-index horizon reserve onto the existing
+common initialization event. The earlier hitting-only probability interface
+retains its docstring and signature as an event projection.
+`eventually_measureReal_actualRun_selectedFirstHitGeometric_paperRate` absorbs
+the same stretched-exponential charge and gives failure at most
+`19 * logarithmicTailTolerance n D`, together with the absolute entry cap two.
+No analytic record or trajectory estimate is assumed by either new theorem.
+
+The full edited probability owner passed direct Lean 4.34.0-rc2 verification
+on one CPU-0 worker, with only standard axioms. Log:
+`/tmp/mmnn-actual-probability-first-hit-geometric.log`.
+The manuscript-indexed headline owner is drafted and pending verification;
+its status must not be inferred from this probability-owner check.

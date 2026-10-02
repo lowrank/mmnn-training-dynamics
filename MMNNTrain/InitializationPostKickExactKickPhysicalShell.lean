@@ -2049,9 +2049,9 @@ theorem eventually_measureReal_actualRun_selectedCaptureCommonEvent_lower
 
 #print axioms eventually_measureReal_actualRun_selectedCaptureCommonEvent_lower
 
-/-- Actual selected-schedule first hitting and the absolute entry-loss cap
-on the common initialization event. No analytic or capture record is assumed. -/
-theorem eventually_measureReal_actualRun_selectedCaptureHitting_lower
+/-- The actual common initialization event supplies the least hit, its
+geometric prefix, and the one-step source-index reserve, with the entry cap. -/
+theorem eventually_measureReal_actualRun_selectedFirstHitGeometric_lower
     {D zeta : ℝ} (hD : 0 < D) (hzeta : 0 < zeta)
     (target : RealTrigPolynomial) (htarget : populationNormSq target.eval = 1) (Dnet : ℕ) :
     let K : ℝ := (D + 1) + 2
@@ -2067,9 +2067,14 @@ theorem eventually_measureReal_actualRun_selectedCaptureHitting_lower
       1 - (18 * logarithmicTailTolerance n D +
         Real.exp (-((n : ℝ) ^ ((1 : ℝ) / 5) / 4))) ≤
         (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).real
-          {z | initializedMMNNPostEntryLoss target kick late z 0 ≤ 2 ∧
-            HitsBy (initializedMMNNPostEntryLoss target kick late z)
-              (logarithmicTailTolerance n zeta) (logarithmicHorizon n MT)} := by
+          {z | let loss := initializedMMNNPostEntryLoss target kick late z
+            let epsilon := logarithmicTailTolerance n zeta
+            let rate := late * ((n : ℝ) * (Real.log (n : ℝ)) ^ (-(Q + lambda))) / 2
+            loss 0 ≤ 2 ∧ ∃ tau : ℕ,
+              tau ≤ paperHorizon (loss 0) epsilon rate ∧
+              tau + 1 ≤ logarithmicHorizon n MT ∧ loss tau ≤ epsilon ∧
+              (∀ t < tau, epsilon < loss t) ∧
+              (∀ t ≤ tau, loss t ≤ Real.exp (-rate * (t : ℝ)) * loss 0)} := by
   let K := (D + 1) + 2
   let lambda := 20 * K + 6 * zeta + 10 * (D + 1) + 100
   let Q := lambda + 4 * K + 1
@@ -2081,7 +2086,7 @@ theorem eventually_measureReal_actualRun_selectedCaptureHitting_lower
   have hQ' : selectedQExponent zeta Keff (1 / 4) = Q := hQ
   have hlam' : selectedLambdaExponent zeta Ktgt K (1 / 4) = lambda := hlam
   have hanc' : selectedAnchorExponent lambda = lambda := hanc
-  have hpoint := eventually_selectedTA1Capture_of_net_TA1_and_actualEntry
+  have hpoint := eventually_selectedTA1FirstHitGeometric_of_net_TA1_and_actualEntry
     target hzeta hKeff hKtgt hK (by norm_num : (0 : ℝ) < 1 / 4) hD htarget
   -- Keep the dimension-dependent instances inside a single parameterized
   -- predicate while rewriting its scalar arguments, rather than their types.
@@ -2105,9 +2110,14 @@ theorem eventually_measureReal_actualRun_selectedCaptureHitting_lower
               ((initializedPopulationGradientRun target kick late z).postEntryTrajectory 0)
               target.continuous_eval)‖ ≤ Real.sqrt (logarithmicTailTolerance n zeta) / 32 →
           initializedMMNNPostEntryLoss target kick late z 0 ≤ 2 →
-          HitsBy (initializedMMNNPostEntryLoss target kick late z)
-            (logarithmicTailTolerance n zeta)
-            (logarithmicHorizon n (selectedTimeExponent anc q lam (1 / 4)))
+          let loss := initializedMMNNPostEntryLoss target kick late z
+          let epsilon := logarithmicTailTolerance n zeta
+          let rate := late * ((n : ℝ) * (Real.log (n : ℝ)) ^ (-(q + lam))) / 2
+          ∃ tau : ℕ,
+            tau ≤ paperHorizon (loss 0) epsilon rate ∧
+            tau + 1 ≤ logarithmicHorizon n (selectedTimeExponent anc q lam (1 / 4)) ∧
+            loss tau ≤ epsilon ∧ (∀ t < tau, epsilon < loss t) ∧
+            (∀ t ≤ tau, loss t ≤ Real.exp (-rate * (t : ℝ)) * loss 0)
   have hp : P (selectedTA1CaptureRankScale zeta Keff Ktgt K (1 / 4))
       (selectedQExponent zeta Keff (1 / 4))
       (selectedLambdaExponent zeta Ktgt K (1 / 4))
@@ -2139,6 +2149,38 @@ theorem eventually_measureReal_actualRun_selectedCaptureHitting_lower
   intro z hz
   exact ⟨hz.2.2.2,
     hp _ _ _ _ _ _ chi hcut z hz.1 hz.2.1 hz.2.2.1 hz.2.2.2⟩
+
+
+#print axioms eventually_measureReal_actualRun_selectedFirstHitGeometric_lower
+
+/-- Actual selected-schedule first hitting and the absolute entry-loss cap
+on the common initialization event. No analytic or capture record is assumed. -/
+theorem eventually_measureReal_actualRun_selectedCaptureHitting_lower
+    {D zeta : ℝ} (hD : 0 < D) (hzeta : 0 < zeta)
+    (target : RealTrigPolynomial) (htarget : populationNormSq target.eval = 1) (Dnet : ℕ) :
+    let K : ℝ := (D + 1) + 2
+    let lambda : ℝ := 20 * K + 6 * zeta + 10 * (D + 1) + 100
+    let Q : ℝ := lambda + 4 * K + 1
+    let R : ℝ := selectedRankExponent lambda Q lambda zeta (1 / 4)
+    let Mη := selectedStepExponent lambda (1 / 4)
+    let MT := selectedTimeExponent lambda Q lambda (1 / 4)
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let kick := etaKick n r ((Real.log (n : ℝ)) ^ lambda)
+      let late := MMNNTrain.etaInfinity n Mη
+      1 - (18 * logarithmicTailTolerance n D +
+        Real.exp (-((n : ℝ) ^ ((1 : ℝ) / 5) / 4))) ≤
+        (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).real
+          {z | initializedMMNNPostEntryLoss target kick late z 0 ≤ 2 ∧
+            HitsBy (initializedMMNNPostEntryLoss target kick late z)
+              (logarithmicTailTolerance n zeta) (logarithmicHorizon n MT)} := by
+  have h := eventually_measureReal_actualRun_selectedFirstHitGeometric_lower hD hzeta target htarget Dnet
+  filter_upwards [h] with n hn
+  dsimp only at hn ⊢
+  refine hn.trans (measureReal_mono ?_)
+  intro z hz
+  rcases hz.2 with ⟨tau, _, hbound, hhit, _, _⟩
+  exact ⟨hz.1, tau, by omega, hhit⟩
 
 #print axioms eventually_measureReal_actualRun_selectedCaptureHitting_lower
 
@@ -2190,6 +2232,40 @@ theorem eventually_measureReal_actualRun_selectedCaptureHitting_paperRate
   linarith
 
 #print axioms eventually_measureReal_actualRun_selectedCaptureHitting_paperRate
+
+/-- The actual least-hit geometric certificate has the paper inverse-log failure rate. -/
+theorem eventually_measureReal_actualRun_selectedFirstHitGeometric_paperRate
+    {D zeta : ℝ} (hD : 0 < D) (hzeta : 0 < zeta)
+    (target : RealTrigPolynomial) (htarget : populationNormSq target.eval = 1) (Dnet : ℕ) :
+    let K : ℝ := (D + 1) + 2
+    let lambda : ℝ := 20 * K + 6 * zeta + 10 * (D + 1) + 100
+    let Q : ℝ := lambda + 4 * K + 1
+    let R : ℝ := selectedRankExponent lambda Q lambda zeta (1 / 4)
+    let Mη := selectedStepExponent lambda (1 / 4)
+    let MT := selectedTimeExponent lambda Q lambda (1 / 4)
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let kick := etaKick n r ((Real.log (n : ℝ)) ^ lambda)
+      let late := MMNNTrain.etaInfinity n Mη
+      1 - 19 * logarithmicTailTolerance n D ≤
+        (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).real
+          {z | let loss := initializedMMNNPostEntryLoss target kick late z
+            let epsilon := logarithmicTailTolerance n zeta
+            let rate := late * ((n : ℝ) * (Real.log (n : ℝ)) ^ (-(Q + lambda))) / 2
+            loss 0 ≤ 2 ∧ ∃ tau : ℕ,
+              tau ≤ paperHorizon (loss 0) epsilon rate ∧
+              tau + 1 ≤ logarithmicHorizon n MT ∧ loss tau ≤ epsilon ∧
+              (∀ t < tau, epsilon < loss t) ∧
+              (∀ t ≤ tau, loss t ≤ Real.exp (-rate * (t : ℝ)) * loss 0)} := by
+  have h := eventually_measureReal_actualRun_selectedFirstHitGeometric_lower hD hzeta target htarget Dnet
+  have hcharge := eventually_stretchedRenewalCharge_le_logTail D
+  filter_upwards [h, hcharge] with n hn hc
+  dsimp only at hn ⊢
+  refine le_trans ?_ hn
+  linarith
+
+
+#print axioms eventually_measureReal_actualRun_selectedFirstHitGeometric_paperRate
 
 
 
