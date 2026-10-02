@@ -12,6 +12,7 @@ import MMNNTrain.InitializationInitialCurveEnvelopeRenewalSchedule
 import MMNNTrain.InitializationPostKickPointScoreSeparation
 import MMNNTrain.InitializationPostKickNormalizedTargetSharpEntry
 import MMNNTrain.InitializationPostKickSharpEntryEnergyAssembly
+import MMNNTrain.InitializationPostKickStrictReferenceMapErrorSchedule
 
 /-!
 # Scheduled literal point-score lower tail for the kick/entry chain
@@ -1943,6 +1944,180 @@ theorem eventually_measureReal_uniformPointScore_compl_le_logTail
   exact hscore.trans hbound
 
 #print axioms eventually_measureReal_uniformPointScore_compl_le_logTail
+
+/-- The existing physical envelope gives the normalized initial-point event
+needed by both sides of the frozen-high old/new geometry. -/
+theorem eventually_measureReal_initialPointEnvelope_compl_le_logTail
+    {R D : ℝ} (hR : 0 < R) (hD : 0 < D) :
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let s := (Real.log (n : ℝ)) ^ (D / 3 + 3 / 4)
+      (initializationProbabilitySpace n r :
+        Measure (InitializationCoordinate n r → ℝ)).real
+        {z | ∀ y ∈ Icc (-1 : ℝ) 1,
+          ‖hiddenCurvePointEuclideanVector (decodeInitialization z).1
+            (decodeInitialization z).2 y‖ / Real.sqrt (r : ℝ) ≤ s}ᶜ ≤
+        logarithmicTailTolerance n D := by
+  have hschedule := eventually_initializationInitialCurveEnvelopeRenewalSchedule hR hD
+  have hrank := (tendsto_logarithmicHiddenRank_atTop hR).eventually (eventually_ge_atTop 1)
+  filter_upwards [hschedule, hrank, eventually_ge_atTop 2] with n hschedule hrank hn
+  dsimp only at hschedule ⊢
+  let r := logarithmicHiddenRank R n
+  let N := n ^ 2
+  let delta := initializationInitialCurveEnvelopeFailureAllocation n D
+  let node := initializationUnitIntervalMeshEnergyNodeThreshold N r
+    initializationInitialCurveEnvelopeMeshOrders.card 11 delta
+  let energy := initializationUnitIntervalMeshEnergyRowThreshold n r delta
+  let anchor := initializationHiddenZeroTaylorThreshold r delta
+  let envelope := initializationInitialCurveEnvelopeGoodEvent n r N node energy anchor
+  have hnreal : 1 ≤ (n : ℝ) := by exact_mod_cast (show 1 ≤ n by omega)
+  have hrreal : 1 ≤ (r : ℝ) := by exact_mod_cast hrank
+  have hdelta : 0 < delta := by
+    dsimp [delta, initializationInitialCurveEnvelopeFailureAllocation]; positivity
+  have hdeltaOne : delta ≤ 1 := by
+    have hp := Real.rpow_le_one_of_one_le_of_nonpos hnreal
+      (show -(D + 8) ≤ 0 by linarith)
+    dsimp [delta, initializationInitialCurveEnvelopeFailureAllocation]
+    linarith
+  have henergy : 0 ≤ energy :=
+    initializationUnitIntervalMeshEnergy_rowThreshold_nonneg n r
+      (by omega) (by dsimp [r]; omega) hdelta (hdeltaOne.trans (by nlinarith))
+  have hbad : {z | ∀ y ∈ Icc (-1 : ℝ) 1,
+      ‖hiddenCurvePointEuclideanVector (decodeInitialization z).1
+        (decodeInitialization z).2 y‖ / Real.sqrt (r : ℝ) ≤
+          (Real.log (n : ℝ)) ^ (D / 3 + 3 / 4)}ᶜ ⊆ envelopeᶜ := by
+    intro z hz henv
+    apply hz
+    intro y hy
+    have hpoint := initializationInitialCurveEnvelopeGoodEvent_norm_hiddenCurvePointEuclideanVector_le
+      (by dsimp [N]; positivity) (by dsimp [r]; omega) henergy
+      (show 0 ≤ anchor by dsimp [anchor, initializationHiddenZeroTaylorThreshold]; positivity)
+      (show 0 ≤ node by
+        dsimp [node, initializationUnitIntervalMeshEnergyNodeThreshold]; positivity)
+      henv hy
+    have hroot : 0 < Real.sqrt (r : ℝ) := Real.sqrt_pos.2 (by linarith)
+    apply (div_le_iff₀ hroot).2
+    exact hpoint.trans (by
+      simpa only [mul_comm, N, Nat.cast_pow] using
+        mul_le_mul_of_nonneg_left hschedule.2.2.1 (Real.sqrt_nonneg (r : ℝ)))
+  exact (measureReal_mono hbad).trans hschedule.2.1
+
+#print axioms eventually_measureReal_initialPointEnvelope_compl_le_logTail
+
+/-- The literal sample events supplying frozen-high renewal geometry. The
+definition contains no abstract geometric or probabilistic certificate. -/
+noncomputable def initializationFrozenHighRenewalGeometrySampleGoodEvent
+    (target : RealTrigPolynomial) (R D : ℝ) (n : ℕ) :
+    Set (InitializationCoordinate n (logarithmicHiddenRank R n) → ℝ) :=
+  let r := logarithmicHiddenRank R n
+  let q := logarithmicTailTolerance n (D + 5)
+  let B := fullEntryGaussianTrainableThreshold n r q
+  let W := fullEntryGaussianOuterThreshold n r q
+  let M := generalDeltaStrictTailDegree n r (q / 4) 1 (1 / (n : ℝ) ^ 20)
+  let tau := renewalScalePositiveStrictCutoff n r M
+  let H := initializationStrictHighFiniteRankGaussianSourceRadius r M W (q / 4)
+  let C := (n : ℝ) ^ (-(1 : ℝ) / 10)
+  let Ksh := (D + 1) / 3 + 3 / 4
+  let u := logarithmicTailTolerance n ((D + 1) / 3 + 3 / 8) / 40
+  let threshold := initializationOuterWeightProjectedEnergyNetThreshold n r
+    ((n : ℝ) ^ (-(D + 5)))
+  ((initializationPostKickMixedPointScoreGoodEvent target n r (u ^ 2) ∩
+    {z | ∀ y ∈ Icc (-1 : ℝ) 1,
+      ‖hiddenCurvePointEuclideanVector (decodeInitialization z).1
+        (decodeInitialization z).2 y‖ / Real.sqrt (r : ℝ) ≤
+          (Real.log (n : ℝ)) ^ Ksh}) ∩
+    ((fullEntryEvent n r B B W B ∩
+      (initializationActualStrictHighSourceTailEvent n r M tau H)ᶜ) ∩
+      (initializationActualStrictComplementSourceTailEvent n r M tau C)ᶜ)) ∩
+    (exactKickPointH10ScheduledChordFailureEvent n r threshold Ksh target)ᶜ
+
+/-- The point-score, initialized envelope, source-radius and H10 events have
+a single unconditional inverse-logarithmic failure budget. -/
+theorem eventually_measureReal_frozenHighRenewalGeometrySampleGood_compl_le_logTail
+    {R D : ℝ} (hR : 2 ≤ R) (hD : 0 ≤ D) (target : RealTrigPolynomial)
+    (htarget : populationNormSq target.eval = 1) :
+    ∀ᶠ n : ℕ in atTop,
+      (initializationProbabilitySpace n (logarithmicHiddenRank R n) :
+        Measure (InitializationCoordinate n (logarithmicHiddenRank R n) → ℝ)).real
+        (initializationFrozenHighRenewalGeometrySampleGoodEvent target R D n)ᶜ ≤
+        100 * (D + 26) * logarithmicTailTolerance n D := by
+  have hscore := eventually_measureReal_uniformPointScore_compl_le_logTail hR hD target htarget
+  have hinitial := eventually_measureReal_initialPointEnvelope_compl_le_logTail
+    (R := R) (D := D + 1) (by linarith) (by linarith)
+  have hsource := eventually_measure_strictReferenceSourceGood_compl_le_canonicalLedger hR hD
+  have hH10 := eventually_measureReal_exactKickPointH10ScheduledChordFailureEvent_le
+    (R := R) (D := D + 5) (K := (D + 1) / 3 + 3 / 4)
+    hR (by linarith) (by linarith) target htarget
+  have hpoly := eventually_const_div_width_lt_logarithmicTailTolerance 2 D
+  have hmarkov := eventually_renewalScaleCutoffMarkovCharge_le_half_logTail D
+  have hlog := (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop).eventually
+    (eventually_ge_atTop 1)
+  filter_upwards [hscore, hinitial, hsource, hH10, hpoly, hmarkov, hlog,
+    eventually_ge_atTop 2] with n hscore hinitial hsource hH10 hpoly hmarkov hlog hn
+  dsimp only at hscore hinitial hsource hH10 ⊢
+  let r := logarithmicHiddenRank R n
+  let q := logarithmicTailTolerance n (D + 5)
+  let t := logarithmicTailTolerance n D
+  let B := fullEntryGaussianTrainableThreshold n r q
+  let W := fullEntryGaussianOuterThreshold n r q
+  let M := generalDeltaStrictTailDegree n r (q / 4) 1 (1 / (n : ℝ) ^ 20)
+  let tau := renewalScalePositiveStrictCutoff n r M
+  let H := initializationStrictHighFiniteRankGaussianSourceRadius r M W (q / 4)
+  let C := (n : ℝ) ^ (-(1 : ℝ) / 10)
+  let Ksh := (D + 1) / 3 + 3 / 4
+  let u := logarithmicTailTolerance n ((D + 1) / 3 + 3 / 8) / 40
+  let threshold := initializationOuterWeightProjectedEnergyNetThreshold n r
+    ((n : ℝ) ^ (-(D + 5)))
+  let scoreGood := initializationPostKickMixedPointScoreGoodEvent target n r (u ^ 2)
+  let initialGood : Set (InitializationCoordinate n r → ℝ) := {z | ∀ y ∈ Icc (-1 : ℝ) 1,
+    ‖hiddenCurvePointEuclideanVector (decodeInitialization z).1
+      (decodeInitialization z).2 y‖ / Real.sqrt (r : ℝ) ≤ (Real.log (n : ℝ)) ^ Ksh}
+  let sourceGood := (fullEntryEvent n r B B W B ∩
+    (initializationActualStrictHighSourceTailEvent n r M tau H)ᶜ) ∩
+    (initializationActualStrictComplementSourceTailEvent n r M tau C)ᶜ
+  let upperGood := (exactKickPointH10ScheduledChordFailureEvent n r threshold Ksh target)ᶜ
+  let μ : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
+  let p := (4 / 3 : ℝ) * (n : ℝ) ^ (-(1 : ℝ) / 20)
+  have hq : 0 < q := logarithmicTailTolerance_pos (by omega) (D + 5)
+  have ht : 0 ≤ t := (logarithmicTailTolerance_pos (by omega) D).le
+  have hqle : q ≤ t :=
+    logarithmicTailTolerance_antitone_of_log_ge_one hlog (by linarith)
+  have hinitial' : μ.real initialGoodᶜ ≤ t :=
+    hinitial.trans (logarithmicTailTolerance_antitone_of_log_ge_one hlog (by linarith))
+  have hsource' : μ.real sourceGoodᶜ ≤ 3 * q + p := by
+    simpa only [Measure.real, μ, sourceGood, r, q, B, W, M, tau, H, C, p,
+      ENNReal.toReal_ofReal (by positivity : 0 ≤ 3 * q + p)] using
+        ENNReal.toReal_mono (by finiteness) hsource
+  have hH10' : μ.real upperGoodᶜ ≤
+      100 * (D + 25) * q + 2 * ((n : ℝ) ^ (D + 5))⁻¹ + q := by
+    simpa only [μ, upperGood, r, threshold, Ksh, q, compl_compl,
+      show D + 5 + 20 = D + 25 by ring] using hH10
+  have hpoly' : 2 * ((n : ℝ) ^ (D + 5))⁻¹ ≤ t := by
+    calc
+      _ = 2 * (n : ℝ) ^ (-(D + 5)) := by rw [Real.rpow_neg (Nat.cast_nonneg n)]
+      _ ≤ 2 * (n : ℝ) ^ (-1 : ℝ) := by
+        gcongr
+        · exact_mod_cast (show 1 ≤ n by omega)
+        · linarith
+      _ = 2 / (n : ℝ) := by rw [Real.rpow_neg_one, div_eq_mul_inv]
+      _ ≤ t := hpoly.le
+  have hp : p ≤ t / 2 := hmarkov
+  have hweighted : 100 * (D + 25) * q ≤ 100 * (D + 25) * t :=
+    mul_le_mul_of_nonneg_left hqle (by positivity)
+  change μ.real (((scoreGood ∩ initialGood) ∩ sourceGood) ∩ upperGood)ᶜ ≤ _
+  rw [compl_inter, compl_inter, compl_inter]
+  calc
+    _ ≤ ((μ.real scoreGoodᶜ + μ.real initialGoodᶜ) + μ.real sourceGoodᶜ) +
+        μ.real upperGoodᶜ :=
+      (measureReal_union_le _ _).trans
+        (add_le_add ((measureReal_union_le _ _).trans
+          (add_le_add (measureReal_union_le _ _) le_rfl)) le_rfl)
+    _ ≤ ((t + t) + (3 * q + p)) +
+        (100 * (D + 25) * q + 2 * ((n : ℝ) ^ (D + 5))⁻¹ + q) :=
+      add_le_add (add_le_add (add_le_add hscore hinitial') hsource') hH10'
+    _ ≤ 100 * (D + 26) * t := by nlinarith
+
+#print axioms eventually_measureReal_frozenHighRenewalGeometrySampleGood_compl_le_logTail
 
 end
 

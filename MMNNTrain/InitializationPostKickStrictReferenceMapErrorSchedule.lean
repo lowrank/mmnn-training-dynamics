@@ -882,6 +882,86 @@ theorem eventually_strictReferenceNormalizedPointError_le_two
 
 #print axioms eventually_strictReferenceNormalizedPointError_le_two
 
+/-- Full entry and both canonical source-radius events have an explicit
+joint failure ledger. No independence of these events is assumed. -/
+theorem eventually_measure_strictReferenceSourceGood_compl_le_canonicalLedger
+    {R D : ℝ} (hR : 2 ≤ R) (hD : 0 ≤ D) :
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let q := logarithmicTailTolerance n (D + 5)
+      let delta := q / 4
+      let B := fullEntryGaussianTrainableThreshold n r q
+      let W := fullEntryGaussianOuterThreshold n r q
+      let M := generalDeltaStrictTailDegree n r delta 1 (1 / (n : ℝ) ^ 20)
+      let tau := renewalScalePositiveStrictCutoff n r M
+      let H := initializationStrictHighFiniteRankGaussianSourceRadius r M W delta
+      let C := (n : ℝ) ^ (-(1 : ℝ) / 10)
+      (initializationProbabilitySpace n r :
+        Measure (InitializationCoordinate n r → ℝ))
+        ((fullEntryEvent n r B B W B ∩
+          (initializationActualStrictHighSourceTailEvent n r M tau H)ᶜ) ∩
+          (initializationActualStrictComplementSourceTailEvent n r M tau C)ᶜ)ᶜ ≤
+        ENNReal.ofReal (3 * q + (4 / 3 : ℝ) * (n : ℝ) ^ (-(1 : ℝ) / 20)) := by
+  have hentry := eventually_fullEntryGaussianFailureBudget_sharedQuantile_logarithmicRank_le
+    (R := R) (D := D + 5) (by linarith) (by linarith)
+  have hsmall := eventually_logarithmicTailTolerance_lt
+    (by linarith : 0 < D + 5) zero_lt_one
+  have hrank := (tendsto_logarithmicHiddenRank_atTop
+    (by linarith : 0 < R)).eventually (eventually_ge_atTop 1)
+  filter_upwards [hentry, hsmall, hrank, eventually_ge_atTop 2] with
+    n hentry hsmall hrank hn
+  dsimp only at hentry ⊢
+  let r := logarithmicHiddenRank R n
+  let q := logarithmicTailTolerance n (D + 5)
+  let delta := q / 4
+  let B := fullEntryGaussianTrainableThreshold n r q
+  let W := fullEntryGaussianOuterThreshold n r q
+  let M := generalDeltaStrictTailDegree n r delta 1 (1 / (n : ℝ) ^ 20)
+  let tau := renewalScalePositiveStrictCutoff n r M
+  let H := initializationStrictHighFiniteRankGaussianSourceRadius r M W delta
+  let C := (n : ℝ) ^ (-(1 : ℝ) / 10)
+  let p := (4 / 3 : ℝ) * (n : ℝ) ^ (-(1 : ℝ) / 20)
+  let μ : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
+  have hq : 0 < q := logarithmicTailTolerance_pos (by omega) (D + 5)
+  have hdelta : 0 < delta := by dsimp [delta]; positivity
+  have hdeltaOne : delta ≤ 1 := by dsimp [delta, q]; linarith
+  have hp : 0 ≤ p := by dsimp [p]; positivity
+  have hfull : μ (fullEntryEvent n r B B W B)ᶜ ≤ ENNReal.ofReal q :=
+    (measure_fullEntryEvent_compl_le_gaussianBudget n r B B W B
+      (Real.sqrt_nonneg _) (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)
+      (Real.sqrt_nonneg _)).trans (ENNReal.ofReal_le_ofReal hentry)
+  have hhigh : μ (initializationActualStrictHighSourceTailEvent n r M tau H) ≤
+      ENNReal.ofReal q + ENNReal.ofReal delta :=
+    (measure_initializationActualStrictHighSourceTailEvent_le_explicitFiniteRankBudget
+      (M := M) (by omega : n ≠ 0) tau B B W B
+      (Real.sqrt_nonneg _) (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)
+      (Real.sqrt_nonneg _) hdelta hdeltaOne).trans
+        (add_le_add (ENNReal.ofReal_le_ofReal hentry) le_rfl)
+  have hcomp : μ (initializationActualStrictComplementSourceTailEvent n r M tau C) ≤
+      ENNReal.ofReal (2 * delta) + ENNReal.ofReal p :=
+    measure_initializationActualStrictComplementSourceTailEvent_renewalScaleCutoff
+      n r (by omega) (by dsimp [r]; omega) hdelta hdeltaOne
+        (by exact_mod_cast (show 1 ≤ n by omega))
+  rw [compl_inter, compl_inter, compl_compl, compl_compl]
+  calc
+    _ ≤ (μ (fullEntryEvent n r B B W B)ᶜ +
+        μ (initializationActualStrictHighSourceTailEvent n r M tau H)) +
+        μ (initializationActualStrictComplementSourceTailEvent n r M tau C) :=
+      (measure_union_le _ _).trans (add_le_add (measure_union_le _ _) le_rfl)
+    _ ≤ (ENNReal.ofReal q + (ENNReal.ofReal q + ENNReal.ofReal delta)) +
+        (ENNReal.ofReal (2 * delta) + ENNReal.ofReal p) :=
+      add_le_add (add_le_add hfull hhigh) hcomp
+    _ = ENNReal.ofReal ((q + (q + delta)) + (2 * delta + p)) := by
+      rw [ENNReal.ofReal_add (by positivity) (by positivity),
+        ENNReal.ofReal_add hq.le (by positivity), ENNReal.ofReal_add hq.le hdelta.le,
+        ENNReal.ofReal_add (by positivity) hp]
+    _ ≤ ENNReal.ofReal (3 * q + p) := by
+      apply ENNReal.ofReal_le_ofReal
+      dsimp only [delta]
+      linarith
+
+#print axioms eventually_measure_strictReferenceSourceGood_compl_le_canonicalLedger
+
 end
 
 end MMNNTrain

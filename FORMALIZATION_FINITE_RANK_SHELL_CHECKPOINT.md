@@ -631,3 +631,25 @@ events. Their probability intersection, selected lower-margin and upper
 prefactor scheduling, and installation in the candidate-tail theorem remain
 to be assembled. Capture, tube preservation and the final theorem remain
 open; this checkpoint does not claim unconditional entry geometry.
+
+## Concrete frozen-high geometric-event probability ledger
+
+The canonical full-entry and source-radius intersection now has complement
+probability at most `3*q + (4/3)*n^(-1/20)`, where
+`q = logarithmicTailTolerance n (D+5)`. It combines the existing finite-rank
+high-source tail and positive-cutoff complement tail by a union bound, with
+no independence premise.
+
+The paper point-score owner defines one concrete sample event intersecting
+the uniform point-score lower event, the initial-point envelope, these source
+events, and the scheduled H10 upper event. For a normalized trigonometric
+target its complement has probability at most
+`100*(D+26)*logarithmicTailTolerance n D`, eventually at logarithmic rank.
+The initial-point envelope charge is also exposed at the clean logarithmic
+rate by reusing its existing quantile/mesh schedule.
+
+Both edited Lean owners passed sequential local verification on CPU 0 with
+one worker. Their new theorem axiom audits contain only `propext`,
+`Classical.choice`, and `Quot.sound`. No source module was added. Selected
+shell-margin and upper-prefactor scalar scheduling, application to the
+candidate-tail theorem, capture, and tube preservation still remain.
