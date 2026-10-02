@@ -1301,3 +1301,28 @@ axioms. Existing public signatures and docstrings were retained; no module
 was added. Remaining: hard-cutoff transfer and uniformization of the sharp
 local bound, then its assembly with the already-proved tails and localized
 endpoint contribution, followed by the scheduled interior calibration.
+
+## Uniform sharp hard-cutoff local bound
+
+`integral_local_hardCutoffProfile_error_eq_uncut`, in the existing cutoff
+integral owner, supplies a kernel-independent local cutoff equality. Both
+the new sharp route and the existing refined route use it; the duplicated
+restricted-integral equality proof in the latter was removed.
+
+`postKickPopulationGaussianLocalMomentErrorBound_mono_profile` replaces
+the pointwise profile value by its existing uniform cap. Combined with
+the previously verified Gaussian-coefficient monotonicity and literal
+lower-chord floor, it yields
+`abs_integral_postKickPopulation_local_affineHardCutoffProfile_error_le_radialUniformScalar`.
+This bounds the actual hard-cutoff local error by the shared scalar moment
+expression with the radial coefficient and uniform Gaussian coefficients
+`lower/(6*r*scale^2)` and `lower/(48*r*scale^2)`. The scalar right-hand side
+contains no source point or pointwise tangent/profile value.
+
+The three edited owners passed sequential direct Lean 4.34.0-rc2 checks,
+one worker pinned to CPU 0. The generic cutoff equality, profile-cap
+monotonicity, and actual uniform sharp local bound have only the three
+standard axioms. No module was added; existing public signatures and
+docstrings were retained. Next: assemble this sharp local error with the
+already-proved Gaussian tails and localized endpoint contribution, then
+prove the scheduled interior calibration. The final theorem remains open.

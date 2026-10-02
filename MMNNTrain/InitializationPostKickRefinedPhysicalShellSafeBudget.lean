@@ -402,6 +402,71 @@ theorem abs_integral_postKickPopulation_local_affineProfile_error_le_radialScala
 
 #print axioms abs_integral_postKickPopulation_local_affineProfile_error_le_radialScalar
 
+/-- Uniform sharp scalar local error for the literal hard-cutoff candidate.
+The lower chord floor removes all source-point dependence from the moments. -/
+theorem abs_integral_postKickPopulation_local_affineHardCutoffProfile_error_le_radialUniformScalar
+    {n r : ℕ} (hr : r ≠ 0) (target : RealTrigPolynomial) (expansion d : ℝ)
+    {z : InitializationCoordinate n r → ℝ}
+    {lower upper tangentLipschitz remainder scale U x a b : ℝ}
+    (hlower : 0 < lower) (hupper : 0 ≤ upper)
+    (hL : 0 ≤ tangentLipschitz) (hM : 0 ≤ remainder)
+    (hscale : 0 < scale) (hU : 0 ≤ U)
+    (hzShell : initializationPostFirstKickRefinedPhysicalParametrixShell
+      target expansion z lower upper tangentLipschitz remainder)
+    (hxInterior : x ∈ Icc (-1 + 2 * d) (1 - 2 * d)) (hwindow : U / scale ≤ d)
+    (hcalibration : remainder * (U / scale) ≤ Real.sqrt lower / 2) :
+    let Theta := initializationPostFirstKickHiddenCurveContinuousMap target expansion z
+    let tangent := initializationPostFirstKickTangentVector target expansion z
+    let p := postKickPopulationGaussianHardCutoffProfile d scale tangent
+      (fun y ↦ a + b * target.eval y)
+    let C1 := postKickPopulationAffineProfileVariationCoefficient
+      r scale upper tangentLipschitz target a b
+    let C2 := postKickPopulationRadialKernelErrorCoefficient r scale remainder
+    let P := 4 * upper * (|a| + |b| * target.coefficientSum) /
+      (Real.sqrt (6 * Real.pi * (r : ℝ)) * scale)
+    |∫ u, (2 * postKickPopulationGaussianCovarianceKernel r Theta x (x + u / scale) *
+        p (x + u / scale) - postKickPopulationTangentGaussianKernel scale (tangent x) u * p x)
+        ∂(MeasureTheory.volume.restrict (Icc (-U) U))| ≤
+      postKickPopulationGaussianLocalMomentErrorBound C1 C2 scale P
+        (lower / (6 * (r : ℝ) * scale ^ 2))
+        (lower / (48 * (r : ℝ) * scale ^ 2)) := by
+  dsimp only
+  have hd : 0 ≤ d := (div_nonneg hU hscale.le).trans hwindow
+  have hx : x ∈ Icc (-1 : ℝ) 1 := by
+    constructor <;> linarith [hxInterior.1, hxInterior.2]
+  have hleft : U / scale ≤ x + 1 := by linarith [hxInterior.1]
+  have hright : U / scale ≤ 1 - x := by linarith [hxInterior.2]
+  rw [integral_local_hardCutoffProfile_error_eq_uncut
+    _ _ d scale U x _ _ hscale hU hxInterior hwindow]
+  have hmain := abs_integral_postKickPopulation_local_affineProfile_error_le_radialScalar
+    (a := a) (b := b) hr target expansion hlower hupper hL hM hscale
+    hzShell hx hleft hright hcalibration
+  dsimp only at hmain
+  apply hmain.trans
+  have hrpos : 0 < (r : ℝ) := by exact_mod_cast Nat.pos_of_ne_zero hr
+  have hnorm := norm_initializationPostFirstKickTangentVector_ge_of_mem_uniformChordLower
+    hlower.le hzShell.1 hx
+  have hnormSq : lower ≤ ‖initializationPostFirstKickTangentVector target expansion z x‖ ^ 2 := by
+    have h := pow_le_pow_left₀ (Real.sqrt_nonneg lower) hnorm 2
+    simpa only [Real.sq_sqrt hlower.le] using h
+  have hC1 := postKickPopulationAffineProfileVariationCoefficient_nonneg
+    hr hscale.ne' hupper hL target a b
+  have hC2 : 0 ≤ postKickPopulationRadialKernelErrorCoefficient r scale remainder := by
+    dsimp [postKickPopulationRadialKernelErrorCoefficient]
+    positivity
+  have hP := abs_initializationPostFirstKick_affineTargetParametrixProfile_le
+    (a := a) (b := b) hr target expansion hlower hupper hscale hzShell.1 hzShell.2.1 hx
+  have hnormSqPos : 0 < ‖initializationPostFirstKickTangentVector target expansion z x‖ ^ 2 :=
+    hlower.trans_le hnormSq
+  apply (postKickPopulationGaussianLocalMomentErrorBound_mono_profile hC2 (by positivity) hP).trans
+  apply postKickPopulationGaussianLocalMomentErrorBound_mono_coefficients
+    hC1 hC2 hscale (by positivity) (by positivity)
+  · exact div_le_div_of_nonneg_right hnormSq (by positivity)
+  · exact div_le_div_of_nonneg_right hnormSq (by positivity)
+
+#print axioms
+  abs_integral_postKickPopulation_local_affineHardCutoffProfile_error_le_radialUniformScalar
+
 /-- The local-window affine-profile estimate with both derivative constants
 supplied by the refined physical shell. -/
 theorem abs_integral_postKickPopulation_local_affineProfile_error_le_of_refinedShell
@@ -623,20 +688,14 @@ theorem abs_integral_postKickPopulation_local_affineHardCutoffProfile_error_le_o
         postKickPopulationGaussianParametrixProfile scale tangent
           (fun y ↦ a + b * target.eval y) x := by
     simpa only [p0, q0] using hp0
-  have hpq : ∀ᵐ u ∂(MeasureTheory.volume.restrict (Icc (-U) U)), p u = q u := by
-    filter_upwards [MeasureTheory.ae_restrict_mem measurableSet_Icc] with u hu
-    exact postKickPopulationGaussianHardCutoffProfile_add_div_eq
-      (r := r) (d := d) (scale := scale) (U := U) (x := x) (u := u)
-      (tangent := tangent) (v := fun y ↦ a + b * target.eval y)
-      hscale hxInterior ((abs_le).2 hu) hwindow
   have hintegral :
       (∫ u, (K u * p u - G0 u * p0)
         ∂(MeasureTheory.volume.restrict (Icc (-U) U))) =
       ∫ u, (K u * q u - G0 u * q0)
         ∂(MeasureTheory.volume.restrict (Icc (-U) U)) := by
-    apply MeasureTheory.integral_congr_ae
-    filter_upwards [hpq] with u hu
-    rw [hu, hp0]
+    exact integral_local_hardCutoffProfile_error_eq_uncut
+      K G0 d scale U x tangent (fun y ↦ a + b * target.eval y)
+      hscale hU hxInterior hwindow
   have hmain :=
     abs_integral_postKickPopulation_local_affineProfile_error_le_of_refinedShell
       (a := a) (b := b) hr target expansion hlower hupper htangentLipschitz

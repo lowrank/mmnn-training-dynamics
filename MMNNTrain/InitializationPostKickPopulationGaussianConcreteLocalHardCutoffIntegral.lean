@@ -15,6 +15,31 @@ open MeasureTheory Set
 
 noncomputable section
 
+/-- On an interior local window, inserting the hard cutoff leaves any
+kernel/profile error integral unchanged. -/
+theorem integral_local_hardCutoffProfile_error_eq_uncut
+    {r : ℕ} (K G : ℝ → ℝ) (d scale U x : ℝ)
+    (tangent : ℝ → EuclideanSpace ℝ (Fin r)) (v : ℝ → ℝ)
+    (hscale : 0 < scale) (hU : 0 ≤ U)
+    (hx : x ∈ Icc (-1 + 2 * d) (1 - 2 * d)) (hwindow : U / scale ≤ d) :
+    (∫ u, (K u * postKickPopulationGaussianHardCutoffProfile d scale tangent v
+          (x + u / scale) - G u * postKickPopulationGaussianHardCutoffProfile d scale
+          tangent v x) ∂(volume.restrict (Icc (-U) U))) =
+      ∫ u, (K u * postKickPopulationGaussianParametrixProfile scale tangent v
+          (x + u / scale) - G u * postKickPopulationGaussianParametrixProfile scale
+          tangent v x) ∂(volume.restrict (Icc (-U) U)) := by
+  have hx0 : postKickPopulationGaussianHardCutoffProfile d scale tangent v x =
+      postKickPopulationGaussianParametrixProfile scale tangent v x := by
+    simpa only [zero_div, add_zero] using
+      (postKickPopulationGaussianHardCutoffProfile_add_div_eq
+        hscale hx (by simpa using hU) hwindow (u := 0) (tangent := tangent) (v := v))
+  apply integral_congr_ae
+  filter_upwards [ae_restrict_mem measurableSet_Icc] with u hu
+  rw [postKickPopulationGaussianHardCutoffProfile_add_div_eq
+    hscale hx (abs_le.mpr hu) hwindow, hx0]
+
+#print axioms integral_local_hardCutoffProfile_error_eq_uncut
+
 /-- The local affine-profile error estimate with the literal hard cutoff.
 The interior-window hypotheses eliminate the cutoff pointwise on the
 restricted integration domain, so the right-hand side is unchanged. -/

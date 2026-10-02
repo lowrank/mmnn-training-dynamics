@@ -280,6 +280,18 @@ theorem postKickPopulationGaussianLocalMomentErrorBound_mono_coefficients
 
 #print axioms postKickPopulationGaussianLocalMomentErrorBound_mono_coefficients
 
+/-- A uniform profile cap majorizes the shared moment bound. -/
+theorem postKickPopulationGaussianLocalMomentErrorBound_mono_profile
+    {C1 C2 scale p0 P q0 q1 : ℝ} (hC2 : 0 ≤ C2) (hq1 : 0 < q1) (hP : |p0| ≤ P) :
+    postKickPopulationGaussianLocalMomentErrorBound C1 C2 scale p0 q0 q1 ≤
+      postKickPopulationGaussianLocalMomentErrorBound C1 C2 scale P q0 q1 := by
+  have hP0 : 0 ≤ P := (abs_nonneg p0).trans hP
+  unfold postKickPopulationGaussianLocalMomentErrorBound
+  rw [abs_of_nonneg hP0]
+  gcongr
+
+#print axioms postKickPopulationGaussianLocalMomentErrorBound_mono_profile
+
 end
 
 end MMNNTrain
