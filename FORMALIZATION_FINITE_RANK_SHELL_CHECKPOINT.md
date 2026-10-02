@@ -1619,3 +1619,26 @@ The edited existing owner passed direct Lean 4.34.0-rc2 verification with
 one MMNN worker on CPU 0; the new theorem has only the standard axioms.
 No module was added. Next: intersect the actual lower, upper, and derivative
 events to supply the literal normalized refined shell with a proved charge.
+
+## Actual normalized refined-shell probability assembled
+
+`eventually_measureReal_normalizedRefinedPhysicalParametrixShell_lower`
+now supplies the literal actual refined physical shell at
+`lower=r*scale^2/(9*S^2)` and `upper=L=M=3*sqrt(r)*scale*S`.
+It intersects the proved lower, upper, and physical derivative events,
+derives tangent Lipschitz continuity from the actual second derivative,
+and uses the existing remainder constructor. Its explicit failure charge is
+`(200*(D+20)+4)*logTail(D) + 4*n^(-D) + 10*logTail(D+1)`.
+No shell membership, derivative estimate, score tail, or concentration
+bound is assumed in the result.
+
+Requirements remain explicit: `R≥2`, `D>0`, normalized target energy,
+`(D+1)/3+3/8 < 2*K`, and `lambda>10*K`. The latter two imply the constituent
+initial-envelope and upper-shell dominance conditions. They can be met by
+choosing exponents in the existential main theorem; this does not claim
+every arbitrarily small auxiliary exponent gap in the paper is formalized.
+The existing physical-shell owner passed direct Lean 4.34.0-rc2 verification
+with one MMNN worker on CPU 0; the assembled actual probability theorem has
+only the standard axioms. No module was added. Next: connect this actual
+shell and the verified scalar calibration to the two literal basis defects,
+and supply the empirical operator share before capture/tube closure.

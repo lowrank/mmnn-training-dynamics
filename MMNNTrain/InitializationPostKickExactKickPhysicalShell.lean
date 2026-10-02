@@ -770,6 +770,82 @@ theorem eventually_initializationPostFirstKickExactKickPhysicalDerivativeShellGo
   have hnorm := (div_le_iff₀ hden).mp ((hn.2 z hz m x hx).trans hscalar)
   convert hnorm using 1 <;> first | rfl | ring
 
+/-- The actual lower/upper chord and physical derivative events assemble
+the literal normalized refined shell with a completely supplied probability
+ledger. The scalar exponent hypotheses suffice for all three constituents. -/
+theorem eventually_measureReal_normalizedRefinedPhysicalParametrixShell_lower
+    {R D K lambda : ℝ} (hR : 2 ≤ R) (hD : 0 < D)
+    (hKgap : (D + 1) / 3 + 3 / 8 < 2 * K) (hlambda : 10 * K < lambda)
+    (target : RealTrigPolynomial) (htarget : populationNormSq target.eval = 1) :
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let ell := Real.log (n : ℝ)
+      let scale := ell ^ lambda
+      let S := ell ^ (2 * K)
+      let lower := (r : ℝ) * scale ^ 2 / (9 * S ^ 2)
+      let upper := 3 * Real.sqrt (r : ℝ) * scale * S
+      let μ : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
+      1 - ((200 * (D + 20) + 4) * logarithmicTailTolerance n D +
+          4 * ((n : ℝ) ^ D)⁻¹ + 10 * logarithmicTailTolerance n (D + 1)) ≤
+        μ.real {z | target.initializationPostFirstKickRefinedPhysicalParametrixShell
+          scale z lower upper upper upper} := by
+  have hK : 0 < K := by linarith
+  have hlow := eventually_measureReal_actualPostKickChordLower_normalizedShell_compl_le
+    (lambda := lambda) hR hD.le hKgap (by linarith) target
+  have hupp := eventually_measureReal_actualPostKickChordUpper_normalizedShell_compl_le
+    (lambda := lambda) hR hD hK (by linarith) target htarget
+  have hphys :=
+    eventually_initializationPostFirstKickExactKickPhysicalDerivativeShellGoodEvent_normalizedShell
+      (lambda := lambda) hR hD hK (by linarith) target htarget
+  have hlog := (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop).eventually
+    (eventually_gt_atTop (0 : ℝ))
+  filter_upwards [hlow, hupp, hphys, hlog] with n hl hu hp hell
+  change 0 < Real.log (n : ℝ) at hell
+  let r := logarithmicHiddenRank R n
+  let ell := Real.log (n : ℝ)
+  let scale := ell ^ lambda
+  let S := ell ^ (2 * K)
+  let lower := (r : ℝ) * scale ^ 2 / (9 * S ^ 2)
+  let upper := 3 * Real.sqrt (r : ℝ) * scale * S
+  let μ : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
+  let N := n ^ 2
+  let δ := initializationInitialCurveEnvelopeFailureAllocation n D
+  let nodeBound := initializationUnitIntervalMeshEnergyNodeThreshold N r
+    initializationInitialCurveEnvelopeMeshOrders.card 11 δ
+  let energyBound := initializationUnitIntervalMeshEnergyRowThreshold n r δ
+  let anchorBound := initializationHiddenZeroTaylorThreshold r δ
+  let threshold := initializationOuterWeightProjectedEnergyNetThreshold n r ((n : ℝ) ^ (-D))
+  let good := initializationPostFirstKickExactKickPhysicalDerivativeShellGoodEvent
+    (n := n) (r := r) (N := N) target nodeBound energyBound anchorBound threshold K
+  let lowerEvent := initializationPostFirstKickCompactifiedChordUniformEnergyLowerEvent
+    n r target scale lower
+  let upperEvent := initializationPostFirstKickCompactifiedChordUniformNormUpperEvent
+    n r target scale upper
+  have hgood : 1 - ((100 * (D + 20) + 2) * logarithmicTailTolerance n D +
+      2 * ((n : ℝ) ^ D)⁻¹) ≤ μ.real good := hp.1
+  have hlower : μ.real lowerEventᶜ ≤ 10 * logarithmicTailTolerance n (D + 1) := hl
+  have hupper : μ.real upperEventᶜ ≤ 100 * (D + 20) * logarithmicTailTolerance n D +
+      2 * ((n : ℝ) ^ D)⁻¹ + 2 * logarithmicTailTolerance n D := hu
+  have hfirst := measureReal_inter_compl_lower_of_measure_le μ good lowerEventᶜ hgood hlower
+  simp only [compl_compl] at hfirst
+  have hsecond := measureReal_inter_compl_lower_of_measure_le μ
+    (good ∩ lowerEvent) upperEventᶜ hfirst hupper
+  simp only [compl_compl] at hsecond
+  have hsubset : (good ∩ lowerEvent) ∩ upperEvent ⊆
+      {z | target.initializationPostFirstKickRefinedPhysicalParametrixShell
+        scale z lower upper upper upper} := by
+    intro z hz
+    apply target.initializationPostFirstKickRefinedPhysicalParametrixShell_of_tangentLipschitz
+      scale (by dsimp only [upper, scale, S, ell]; positivity) hz.1.2 hz.2
+    intro x hx y hy
+    apply norm_postFirstKickTangentVector_sub_le_of_physicalSecondDerivative
+      target scale z _ hx hy
+    intro t ht
+    exact hp.2 z hz.1.1 ⟨0, by omega⟩ t ht
+  dsimp only
+  have hmeasure := hsecond.trans (measureReal_mono hsubset)
+  linarith
+
 end
 
 #print axioms measureReal_postFirstKickPhysicalSecondDerivativeCorrectionTailEvent_le_of_exactKickH10
@@ -777,5 +853,6 @@ end
 #print axioms eventually_initializationPostFirstKickExactKickPhysicalDerivativeShellGoodEvent_logPower
 #print axioms eventually_initializationPostFirstKickExactKickPhysicalDerivativeShellGoodEvent_normalizedEnvelope
 #print axioms eventually_initializationPostFirstKickExactKickPhysicalDerivativeShellGoodEvent_normalizedShell
+#print axioms eventually_measureReal_normalizedRefinedPhysicalParametrixShell_lower
 
 end MMNNTrain
