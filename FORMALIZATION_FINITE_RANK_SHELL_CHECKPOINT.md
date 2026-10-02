@@ -1102,3 +1102,27 @@ tangent/refined-budget interface, discharge the target-parametrix asymptotic
 calibrations, and integrate a kick exponent satisfying `lambda>10*Ksh`.
 Capture and tube preservation are still required for the end-to-end theorem.
 These results do not establish final-theorem completion.
+
+## Physical curvature to the refined tangent shell
+
+`norm_postFirstKickTangentVector_sub_le_of_physicalSecondDerivative`
+now uses Mathlib's vector mean-value theorem to turn the literal Euclidean
+physical order-two derivative bound directly into the tangent Lipschitz
+bound. There is no extra `sqrt(r)` beyond the physical derivative bound
+already established. The tangent derivative is proved through the finite
+product derivative and the Euclidean continuous linear equivalence.
+
+`refinedPhysicalParametrixShell_of_exactKickPhysicalDerivativeShell`
+feeds the existing exact-kick physical event into the refined parametrix
+shell. It supplies both Lipschitz and quadratic-remainder fields with the
+same sharp constant, leaving only the independent lower/upper chord events
+as geometric premises. This connects the actual probabilistic derivative
+route to the existing local integral and L2 defect chain without duplicating
+that chain or adding a source module.
+
+The edited physical-shell owner passed direct Lean 4.34.0-rc2 verification
+with one worker pinned to CPU 0; both new declarations use only the three
+standard axioms. The finite-scale window, defect-radius, and empirical
+operator calibrations remain explicit in the existing safe-budget theorem.
+Discharging these at the manuscript's logarithmic schedules is the next
+analytic task, not something established by the shell constructor alone.

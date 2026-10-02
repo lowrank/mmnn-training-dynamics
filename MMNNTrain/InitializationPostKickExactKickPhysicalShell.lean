@@ -264,6 +264,90 @@ theorem initializationPostFirstKickExactKickPhysicalDerivativeShellGoodEvent_bou
     hN hτ hnode hz.1 hn hr threshold K hthreshold hlog target htarget
     hzKick expansion m hx
 
+/-- A physical Euclidean curvature bound gives the sharp tangent Lipschitz
+constant directly, without an additional coordinate aggregation factor. -/
+theorem norm_postFirstKickTangentVector_sub_le_of_physicalSecondDerivative
+    {n r : ℕ} (target : RealTrigPolynomial) (expansion : ℝ)
+    (z : InitializationCoordinate n r → ℝ) {C : ℝ}
+    (hbound : ∀ t ∈ Icc (-1 : ℝ) 1,
+      ‖initializationPostFirstKickPhysicalHiddenDerivativeVector target expansion z 2 t‖ ≤ C)
+    {x y : ℝ} (hx : x ∈ Icc (-1 : ℝ) 1) (hy : y ∈ Icc (-1 : ℝ) 1) :
+    ‖initializationPostFirstKickTangentVector target expansion z y -
+        initializationPostFirstKickTangentVector target expansion z x‖ ≤ C * |y - x| := by
+  let fixed := (decodeInitialization z).1
+  let post := simultaneousStep (decodeInitialization z).2
+    (populationGradient fixed (decodeInitialization z).2 target.eval)
+    (etaKick n r expansion)
+  let f (t : ℝ) := WithLp.toLp 2 (fun i : Fin r ↦ deriv (hiddenCoordinate fixed post i) t)
+  let f' (t : ℝ) := WithLp.toLp 2
+    (fun i : Fin r ↦ deriv (deriv (hiddenCoordinate fixed post i)) t)
+  have hsmooth (i : Fin r) : ContDiff ℝ 2 (hiddenCoordinate fixed post i) := by
+    unfold hiddenCoordinate innerFeature
+    fun_prop
+  have hd (t : ℝ) : HasDerivAt f (f' t) t := by
+    have hpi : HasDerivAt (fun s i ↦ deriv (hiddenCoordinate fixed post i) s)
+        (fun i ↦ deriv (deriv (hiddenCoordinate fixed post i)) t) t :=
+      hasDerivAt_pi.mpr (fun i ↦ ((hsmooth i).differentiable_deriv_two t).hasDerivAt)
+    exact (PiLp.continuousLinearEquiv 2 ℝ (fun _ : Fin r ↦ ℝ)).symm.toContinuousLinearMap
+      |>.hasFDerivAt.comp_hasDerivAt t hpi
+  have hsecond (t : ℝ) (ht : t ∈ Icc (-1 : ℝ) 1) :
+      f' t = initializationPostFirstKickPhysicalHiddenDerivativeVector
+        target expansion z 2 t := by
+    ext i
+    change deriv (deriv (hiddenCoordinate fixed post i)) t = _
+    rw [show deriv (deriv (hiddenCoordinate fixed post i)) =
+      iteratedDeriv 2 (hiddenCoordinate fixed post i) by
+        rw [show (2 : ℕ) = 1 + 1 by norm_num, iteratedDeriv_succ, iteratedDeriv_one]]
+    exact (iteratedDerivWithin_eq_iteratedDeriv
+      (uniqueDiffOn_Icc (by norm_num)) (hsmooth i).contDiffAt ht).symm
+  have h := (convex_Icc (-1 : ℝ) 1).norm_image_sub_le_of_norm_hasDerivWithin_le
+    (fun t _ ↦ (hd t).hasDerivWithinAt)
+    (fun t ht ↦ by rw [hsecond t ht]; exact hbound t ht) hx hy
+  have heq (t : ℝ) : f t = initializationPostFirstKickTangentVector target expansion z t := by
+    ext i
+    simp only [f, initializationPostFirstKickTangentVector,
+      hiddenCurveCompactifiedDividedDifferenceEuclideanVector_apply,
+      hiddenCurveCompactifiedDividedDifference, hiddenCoordinateCompactifiedDividedDifference,
+      ite_eq_left, fixed, post]
+  simpa only [heq, Real.norm_eq_abs] using h
+
+#print axioms norm_postFirstKickTangentVector_sub_le_of_physicalSecondDerivative
+
+/-- The existing exact-kick event supplies both differential fields of the
+refined parametrix shell. Only the separately charged chord bounds remain. -/
+theorem refinedPhysicalParametrixShell_of_exactKickPhysicalDerivativeShell
+    {n r N : ℕ} {nodeBound energyBound anchorBound : ℝ}
+    (hN : 0 < N) (hτ : 0 ≤ energyBound) (hnode : 0 ≤ nodeBound)
+    (target : RealTrigPolynomial) (expansion threshold K : ℝ)
+    {z : InitializationCoordinate n r → ℝ}
+    (hz : z ∈ initializationPostFirstKickExactKickPhysicalDerivativeShellGoodEvent
+      (N := N) target nodeBound energyBound anchorBound threshold K)
+    (hn : 0 < n) (hr : 25 ≤ r)
+    (hthreshold : threshold ≤ (n : ℝ) / (2 * (r : ℝ)))
+    (hlog : 1 < Real.log (n : ℝ)) (htarget : populationNormSq target.eval = 1)
+    {lower upper : ℝ}
+    (hlower : z ∈ initializationPostFirstKickCompactifiedChordUniformEnergyLowerEvent
+      n r target expansion lower)
+    (hupper : z ∈ initializationPostFirstKickCompactifiedChordUniformNormUpperEvent
+      n r target expansion upper) :
+    let C := Real.sqrt (r : ℝ) * (nodeBound +
+      (Real.sqrt energyBound * Real.sqrt ((n : ℝ) * (4 : ℝ) ^ 11)) * (1 / N) +
+      3 * |expansion| * (Real.log (n : ℝ)) ^ K)
+    target.initializationPostFirstKickRefinedPhysicalParametrixShell
+      expansion z lower upper C C := by
+  dsimp only
+  apply target.initializationPostFirstKickRefinedPhysicalParametrixShell_of_tangentLipschitz
+    expansion (by positivity) hlower hupper
+  intro x hx y hy
+  apply norm_postFirstKickTangentVector_sub_le_of_physicalSecondDerivative
+    target expansion z _ hx hy
+  intro t ht
+  exact initializationPostFirstKickExactKickPhysicalDerivativeShellGoodEvent_bounds
+    hN hτ hnode target expansion threshold K hz hn hr hthreshold hlog htarget
+    ⟨0, by omega⟩ t ht
+
+#print axioms refinedPhysicalParametrixShell_of_exactKickPhysicalDerivativeShell
+
 /-- The initialized curve envelope and scheduled exact-kick tail have the
 explicit additive failure charge inherited from their two source schedules. -/
 theorem eventually_measureReal_initializationPostFirstKickExactKickPhysicalDerivativeShellGoodEvent_lower
