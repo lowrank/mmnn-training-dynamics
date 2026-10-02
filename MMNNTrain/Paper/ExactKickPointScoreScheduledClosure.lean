@@ -2924,6 +2924,60 @@ theorem eventually_measureReal_actualInitialAmplitudeField_bad_le_logTail
 
 #print axioms eventually_measureReal_actualInitialAmplitudeField_bad_le_logTail
 
+/-- Shift the internal confidence allocation to the physical first-update
+schedule and absorb the full-field tail prefactor into the requested charge. -/
+theorem eventually_measureReal_actualInitialAmplitudeField_bad_le_paperRate
+    (target : RealTrigPolynomial) (htarget : populationNormSq target.eval = 1)
+    (Dnet : ℕ) {R D : ℝ} (hR : 2 ≤ R) (hD : 0 ≤ D) :
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let lambda := 2 * (((D + 1) + 5) / 3 + 3 / 4) + 2
+      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).real
+        (initializationPostFirstKickOutputInitialAmplitudeFieldTailEvent target n r
+          (etaKick n r ((Real.log (n : ℝ)) ^ lambda)) (3 / 4)) ≤
+        logarithmicTailTolerance n D := by
+  have htail := eventually_measureReal_actualInitialAmplitudeField_bad_le_logTail
+    target htarget Dnet (D := D + 5) hR (by linarith)
+  have hcharge := eventually_const_mul_logarithmicTailTolerance_succ_lt
+    (1000 * (D + 31)) D (by positivity)
+  have hlog := (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop).eventually
+    (eventually_ge_atTop (1 : ℝ))
+  filter_upwards [htail, hcharge, hlog] with n htail hcharge hlog
+  dsimp only at htail ⊢
+  simp only [show (D + 5) + 1 = (D + 1) + 5 by ring,
+    show (D + 5) + 26 = D + 31 by ring] at htail
+  have hmono : logarithmicTailTolerance n (D + 5) ≤ logarithmicTailTolerance n (D + 1) :=
+    logarithmicTailTolerance_antitone_of_log_ge_one hlog (by linarith)
+  exact (htail.trans (mul_le_mul_of_nonneg_left hmono
+    (by positivity : 0 ≤ 1000 * (D + 31)))).trans hcharge.le
+
+#print axioms eventually_measureReal_actualInitialAmplitudeField_bad_le_paperRate
+
+/-- The actual scheduled first update has loss at most two off an
+inverse-logarithmic bad event, with no initialized-field-tail premise. -/
+theorem eventually_exists_paperScheduledFirstUpdateLoss_le_two_event
+    (target : RealTrigPolynomial) (htarget : populationNormSq target.eval = 1)
+    {R D : ℝ} (hR : 2 ≤ R) (hD : 0 ≤ D) (Dnet : ℕ) :
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let lambda := 2 * (((D + 1) + 5) / 3 + 3 / 4) + 2
+      let expansion := (Real.log (n : ℝ)) ^ lambda
+      ∃ goodEvent : Set (InitializationCoordinate n r → ℝ),
+        (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).real
+          goodEventᶜ ≤ 2 * logarithmicTailTolerance n D ∧
+        ∀ etaInfinity z, z ∈ goodEvent →
+          initializedMMNNPostEntryLoss target (etaKick n r expansion) etaInfinity z 0 ≤ 2 := by
+  have hfield := eventually_measureReal_actualInitialAmplitudeField_bad_le_paperRate
+    target htarget Dnet hR hD
+  have hloss := eventually_paperScheduledFirstUpdateLoss_le_two_of_fieldTail
+    target htarget hR hD Dnet (fun n ↦ logarithmicTailTolerance n D) hfield
+  filter_upwards [hloss] with n hloss
+  dsimp only at hloss ⊢
+  refine ⟨_, ?_, hloss.2⟩
+  simpa only [two_mul] using hloss.1
+
+#print axioms eventually_exists_paperScheduledFirstUpdateLoss_le_two_event
+
 end
 
 end MMNNTrain

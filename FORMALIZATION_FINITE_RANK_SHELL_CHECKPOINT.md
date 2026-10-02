@@ -1013,3 +1013,27 @@ with one worker pinned to CPU 0. Both new declarations report only
 Next: absorb the prefactor at the first-update confidence schedule and feed
 the existing loss-cap composition. Target-ridge asymptotic calibration,
 capture, and tube preservation remain open.
+
+## Sharp first-update loss without a field-tail assumption
+
+`eventually_measureReal_actualInitialAmplitudeField_bad_le_paperRate` now
+absorbs the full-field prefactor by using internal confidence `D+5`.
+Its physical kick exponent is exactly the existing first-update schedule
+`2*(((D+1)+5)/3+3/4)+2`, and its bad probability is at most `logTail(D)`
+for every requested `D>=0`.
+
+`eventually_exists_paperScheduledFirstUpdateLoss_le_two_event` feeds that
+proved field tail to the existing sharp loss composition. Eventually there
+is a good initialization event whose complement has probability at most
+`2*logTail(D)`, on which the literal first-update loss is at most `2`.
+The result has no field-tail, shell-membership, or correction-bound premise.
+It reuses the existing entry/envelope event and deterministic correction
+proof, rather than proving the loss estimate again.
+
+Both new declarations passed direct single-worker CPU-0 verification in
+Lean 4.34.0-rc2 and have only the three standard axioms. The concrete good
+event is the existing entry/envelope event intersected with the full-field
+tail complement. No source module was added. This closes the scheduled
+sharp-energy/loss-cap input, not the target-ridge/PL or later-trajectory
+requirements of the final theorem. The twenty-commit publication cadence
+continues; these results are local checkpoints.
