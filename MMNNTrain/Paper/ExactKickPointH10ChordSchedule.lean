@@ -550,19 +550,22 @@ theorem eventually_measureReal_exactKickPointH10_finiteNetReferenceUpper_compl_l
 
 #print axioms eventually_measureReal_exactKickPointH10_finiteNetReferenceUpper_compl_le
 
-/-- The existing paper-scale continuum score tail and sharp initialized-chord
-envelope give the actual post-kick lower shell, without an entrywise weight
-loss. The only kick restriction is a strict logarithmic exponent gap. -/
-theorem eventually_measureReal_actualPostKickChordLower_compl_le
+/-- The actual lower-shell probability ledger accepts any nonnegative
+margin below the literal kick-scaled score floor minus the initialized
+chord envelope. No weakening to a fixed logarithmic floor is required. -/
+theorem eventually_measureReal_actualPostKickChordLower_compl_le_of_margin
     {R D lambda : ℝ} (hR : 2 ≤ R) (hD : 0 ≤ D)
-    (hlambda : (D + 1) / 3 + 3 / 8 + 2 < lambda) (target : RealTrigPolynomial) :
+    (target : RealTrigPolynomial) (margin : ℕ → ℝ)
+    (hmargin : ∀ᶠ n : ℕ in atTop, 0 ≤ margin n ∧
+      margin n ≤ (Real.log (n : ℝ)) ^ (lambda - ((D + 1) / 3 + 3 / 8)) / 40 -
+        Real.log (n : ℝ)) :
     ∀ᶠ n : ℕ in atTop,
       let r := logarithmicHiddenRank R n
       (initializationProbabilitySpace n r :
         Measure (InitializationCoordinate n r → ℝ)).real
         (initializationPostFirstKickCompactifiedChordUniformEnergyLowerEvent n r target
           ((Real.log (n : ℝ)) ^ lambda)
-          ((r : ℝ) * ((Real.log (n : ℝ)) ^ 2 / 4) ^ 2))ᶜ ≤
+          ((r : ℝ) * (margin n) ^ 2))ᶜ ≤
         10 * logarithmicTailTolerance n (D + 1) := by
   obtain ⟨_, _, _, _, hscoreTail⟩ :=
     exists_eventually_compactifiedExactScoreEndpointSmallEvent_le_paperKickSlackRadius
@@ -570,12 +573,10 @@ theorem eventually_measureReal_actualPostKickChordLower_compl_le
   have hinitialTail := eventually_measureReal_initializedCompactifiedChord_norm_bad_le_of_half_lt
     (R := R) (D := D + 1) (p := 1) (by linarith) (by linarith) (by norm_num)
   let a : ℝ := (D + 1) / 3 + 3 / 8
-  have hscale := eventually_const_mul_log_rpow_le_log_rpow 80 2 (lambda - a)
-    (by dsimp [a]; linarith)
   have hlog := (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop).eventually
     (eventually_ge_atTop (1 : ℝ))
-  filter_upwards [hscoreTail, hinitialTail, hscale, hlog, eventually_gt_atTop (1 : ℕ)]
-    with n hscoreTail hinitialTail hscale hlog hn
+  filter_upwards [hscoreTail, hinitialTail, hmargin, hlog, eventually_gt_atTop (1 : ℕ)]
+    with n hscoreTail hinitialTail hmargin hlog hn
   change 1 ≤ Real.log (n : ℝ) at hlog
   let r := logarithmicHiddenRank R n
   let ell := Real.log (n : ℝ)
@@ -594,15 +595,11 @@ theorem eventually_measureReal_actualPostKickChordLower_compl_le
     dsimp only [expansion, u, logarithmicTailTolerance]
     rw [abs_of_nonneg hexpansion, ← mul_div_assoc, ← Real.rpow_add hell]
     congr 1
-  have hscalar : ell ^ (2 : ℕ) / 4 ≤ |expansion| * u - ell := by
+  have hscalar : margin n ≤ |expansion| * u - ell := by
     rw [hproduct]
-    have hscale' : 80 * ell ^ (2 : ℕ) ≤ ell ^ (lambda - a) := by
-      simpa only [ell, Real.rpow_two] using hscale
-    have hellOne : 1 ≤ ell := hlog
-    have hellSq : ell ≤ ell ^ (2 : ℕ) := by nlinarith
-    nlinarith only [hscale', hellSq, sq_nonneg ell]
+    simpa only [ell, a] using hmargin.2
   have hsub : (initializationPostFirstKickCompactifiedChordUniformEnergyLowerEvent n r target
-      expansion ((r : ℝ) * (ell ^ 2 / 4) ^ 2))ᶜ ⊆
+      expansion ((r : ℝ) * (margin n) ^ 2))ᶜ ⊆
       (frequencyBad ∪ scoreBad) ∪ initialBad := by
     intro z hz
     by_contra hbad
@@ -620,19 +617,19 @@ theorem eventually_measureReal_actualPostKickChordLower_compl_le
           k.1.1 k.1.2‖ :=
       fun k ↦ (lt_of_not_ge fun hk ↦ hbad (Or.inl (Or.inr ⟨k, hk⟩))).le
     have hscaled := mul_le_mul_of_nonneg_left hscalar (Real.sqrt_nonneg (r : ℝ))
-    have hnormMargin : Real.sqrt (r : ℝ) * (ell ^ 2 / 4) ≤
+    have hnormMargin : Real.sqrt (r : ℝ) * margin n ≤
         Real.sqrt (r : ℝ) * |expansion| * u - Real.sqrt (r : ℝ) * ell := by
       nlinarith [hscaled]
-    have hmargin : 0 ≤ Real.sqrt (r : ℝ) * |expansion| * u -
-        Real.sqrt (r : ℝ) * ell := (by positivity : 0 ≤ Real.sqrt (r : ℝ) *
-          (ell ^ 2 / 4)).trans hnormMargin
+    have hchordMargin : 0 ≤ Real.sqrt (r : ℝ) * |expansion| * u -
+        Real.sqrt (r : ℝ) * ell :=
+      (mul_nonneg (Real.sqrt_nonneg _) hmargin.1).trans hnormMargin
     have hgood := postFirstKickCompactifiedChordUniformEnergyLower_of_initial_and_score
       z target (by omega : n ≠ 0) expansion (Real.sqrt (r : ℝ) * ell) u
-        hfrequency hinitial hscore hmargin
+        hfrequency hinitial hscore hchordMargin
     apply hz
     intro k
-    have hsq := (sq_le_sq₀ (by positivity : 0 ≤ Real.sqrt (r : ℝ) * (ell ^ 2 / 4))
-      hmargin).2 hnormMargin
+    have hsq := (sq_le_sq₀ (mul_nonneg (Real.sqrt_nonneg _) hmargin.1)
+      hchordMargin).2 hnormMargin
     rw [mul_pow, Real.sq_sqrt (Nat.cast_nonneg r)] at hsq
     exact hsq.trans (hgood k)
   have hfrequencyTail : μ.real frequencyBad = 0 := by
@@ -650,6 +647,39 @@ theorem eventually_measureReal_actualPostKickChordLower_compl_le
       (add_le_add (measureReal_union_le _ _) le_rfl)).trans (by
         rw [hfrequencyTail]
         linarith))
+
+#print axioms eventually_measureReal_actualPostKickChordLower_compl_le_of_margin
+
+/-- The existing paper-scale continuum score tail and sharp initialized-chord
+envelope give the actual post-kick lower shell, without an entrywise weight
+loss. The only kick restriction is a strict logarithmic exponent gap. -/
+theorem eventually_measureReal_actualPostKickChordLower_compl_le
+    {R D lambda : ℝ} (hR : 2 ≤ R) (hD : 0 ≤ D)
+    (hlambda : (D + 1) / 3 + 3 / 8 + 2 < lambda) (target : RealTrigPolynomial) :
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      (initializationProbabilitySpace n r :
+        Measure (InitializationCoordinate n r → ℝ)).real
+        (initializationPostFirstKickCompactifiedChordUniformEnergyLowerEvent n r target
+          ((Real.log (n : ℝ)) ^ lambda)
+          ((r : ℝ) * ((Real.log (n : ℝ)) ^ 2 / 4) ^ 2))ᶜ ≤
+        10 * logarithmicTailTolerance n (D + 1) := by
+  apply eventually_measureReal_actualPostKickChordLower_compl_le_of_margin hR hD target
+    (fun n ↦ (Real.log (n : ℝ)) ^ 2 / 4)
+  let a : ℝ := (D + 1) / 3 + 3 / 8
+  have hscale := eventually_const_mul_log_rpow_le_log_rpow 80 2 (lambda - a)
+    (by dsimp [a]; linarith)
+  have hlog := (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop).eventually
+    (eventually_ge_atTop (1 : ℝ))
+  filter_upwards [hscale, hlog] with n hscale hell
+  change 1 ≤ Real.log (n : ℝ) at hell
+  refine ⟨by positivity, ?_⟩
+  have hscale' : 80 * (Real.log (n : ℝ)) ^ (2 : ℕ) ≤
+      (Real.log (n : ℝ)) ^ (lambda - a) := by
+    simpa only [Real.rpow_two] using hscale
+  have hellSq : Real.log (n : ℝ) ≤ (Real.log (n : ℝ)) ^ (2 : ℕ) := by nlinarith
+  dsimp only [a] at hscale'
+  nlinarith only [hscale', hellSq, sq_nonneg (Real.log (n : ℝ))]
 
 #print axioms eventually_measureReal_actualPostKickChordLower_compl_le
 

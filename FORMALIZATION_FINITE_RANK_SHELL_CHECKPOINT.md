@@ -1532,3 +1532,19 @@ at these normalized scales and the empirical operator share, then finish
 capture/tube closure. The existing lower-shell probability proof discards
 its stronger kick-scaled margin; the economical next step is to expose that
 margin in the shared proof and reuse its score/envelope tail ledger.
+
+## Actual lower-shell probability ledger made margin-preserving
+
+`eventually_measureReal_actualPostKickChordLower_compl_le_of_margin`
+extracts the existing continuum score/envelope/frequency union proof. Any
+nonnegative margin below the literal kick-scaled score floor minus the
+initialized chord envelope now receives the same actual-event failure bound
+`10*logTail(D+1)`. The old lower-shell theorem retains its exact signature
+and docstring, supplies its former coarse `log^2/4` margin, and delegates
+to the shared ledger. The probability argument was moved, not duplicated.
+
+The edited paper owner passed direct Lean 4.34.0-rc2 verification on CPU 0
+with one worker. Both shared ledger and preserved wrapper have only the
+standard axioms. The existing unrelated linter/tactic diagnostic remains
+nonfatal. No module was added. Next: choose the normalized kick-scaled
+margin and absorb constants at the existing score-to-shell exponent gap.
