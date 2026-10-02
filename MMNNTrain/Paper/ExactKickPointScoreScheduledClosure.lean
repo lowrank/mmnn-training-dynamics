@@ -2516,6 +2516,198 @@ theorem frozenHighRenewalGeometryReferenceCondition_referenceFeatureMap
 #print axioms frozenHighRenewalGeometryReferenceCondition
 #print axioms frozenHighRenewalGeometryReferenceCondition_referenceFeatureMap
 
+set_option maxHeartbeats 800000 in
+/-- The actual smooth low-filter field has an unconditional inverse-log tail
+on the selected kick schedule. Confidence and accuracy are independent; the
+only extra scalar requirement is the paper's strict ridge-accuracy margin. -/
+theorem eventually_measureReal_actualLowFilterField_bad_le_logTail
+    (target : RealTrigPolynomial) (htarget : populationNormSq target.eval = 1)
+    (Dnet : ℕ) {R D Q zeta : ℝ} (hR : 2 ≤ R) (hD : 0 < D) (hQ : 0 < Q)
+    (hmargin : zeta + ((D + 1) / 3 + 3 / 4) < (2 / 3 : ℝ) * Q) :
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let lambda := 2 * ((D + 1) / 3 + 3 / 4) + 2
+      let Lambda := (Real.log (n : ℝ)) ^ lambda
+      let mu := logarithmicTailTolerance n Q / Lambda
+      ∀ chi : ℝ → ℝ, TeXSmoothSpectralCutoff chi →
+        (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).real
+          {z | Real.sqrt (logarithmicTailTolerance n zeta) / 96 <
+            ‖normalizedTangentSmoothSpectralLowFilter (decodeInitialization z).1
+              (simultaneousStep (decodeInitialization z).2
+                (populationGradient (decodeInitialization z).1
+                  (decodeInitialization z).2 target.eval) (etaKick n r Lambda))
+              chi mu (initializationPostFirstKickOutputInitialAmplitudeField
+                target (etaKick n r Lambda) z)‖} ≤
+          1000 * (D + 26) * logarithmicTailTolerance n D := by
+  let Ksh := (D + 1) / 3 + 3 / 4
+  let lambda := 2 * Ksh + 2
+  have hKsh : 0 < Ksh := by dsimp [Ksh]; linarith
+  have hprob := eventually_measureReal_frozenHighRenewalGeometrySampleGood_compl_le_logTail
+    hR hD.le target htarget
+  have hhigh := eventually_measure_actualStrictHighField_bad_le_logTail
+    target htarget Dnet hR hD.le
+  have hupper := eventually_measureReal_exactKickPointH10_finiteNetReferenceUpper_compl_le
+    (K := Ksh / 2) (Ksh := Ksh) (lambda := lambda)
+    hR hD (by positivity) (by linarith) (by dsimp [lambda]; linarith) target htarget
+  have hcov := eventually_strictReferenceHilbertCovarianceError_le_half_logTail
+    target lambda (Q + lambda) hR hD.le
+  have hbudget :=
+    eventually_initializationPostFirstKickSmoothLowFilter_component_budget_of_accuracy_margin_with_highFactor
+      2 Q Ksh zeta hmargin
+  have herror := eventually_measureReal_zeroCutoffStrictComplementFieldError_le_threeLogTail
+    target hR hD.le lambda
+  have hthreshold := eventually_projectedRowNet_threshold_le_half_div_power_failure
+    R D (by linarith) hD
+  have hgauss := eventually_exp_neg_mul_log_rpow_le_logTail (65 / 112)
+    (lambda + Ksh + Q / 3) D (by norm_num) (by dsimp [lambda]; linarith)
+  have hwidth := eventually_const_mul_width_neg_rpow_le_half_logTail 8 D D hD
+  have hrank := (tendsto_logarithmicHiddenRank_atTop (by linarith : 0 < R)).eventually
+    (eventually_ge_atTop 25)
+  have hlog := (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop).eventually
+    (eventually_ge_atTop (1 : ℝ))
+  filter_upwards [hprob, hhigh, hupper, hcov, hbudget, herror, hthreshold,
+    hgauss, hwidth, hrank, hlog, eventually_ge_atTop (2 : ℕ)] with
+    n hprob hhigh hupper hcov hbudget herror hthreshold hgauss hwidth hr hlog hn
+  dsimp only at hhigh hupper hcov hbudget herror hthreshold ⊢
+  let r := logarithmicHiddenRank R n
+  let q := logarithmicTailTolerance n (D + 5)
+  let B := fullEntryGaussianTrainableThreshold n r q
+  let W := fullEntryGaussianOuterThreshold n r q
+  let M := generalDeltaStrictTailDegree n r (q / 4) 1 (1 / (n : ℝ) ^ 20)
+  let tau := renewalScalePositiveStrictCutoff n r M
+  let H := initializationStrictHighFiniteRankGaussianSourceRadius r M W (q / 4)
+  let C := (n : ℝ) ^ (-(1 : ℝ) / 10)
+  let L := Real.log (n : ℝ)
+  let Lambda := L ^ lambda
+  let ell := L ^ Ksh
+  let qRidge := logarithmicTailTolerance n Q
+  let qThird := qRidge ^ ((1 : ℝ) / 3)
+  let mu := qRidge / Lambda
+  let eps := logarithmicTailTolerance n zeta
+  let t := logarithmicTailTolerance n D
+  let threshold := initializationOuterWeightProjectedEnergyNetThreshold n r ((n : ℝ) ^ (-D))
+  let referenceShell := initializationPostKickFiniteNetUpperReferenceShell (n := n) (r := r)
+    target Lambda threshold
+    (3 * Real.sqrt (r : ℝ) * Lambda * ell)
+  let good := initializationFrozenHighRenewalGeometrySampleGoodEvent target R D n
+  let shell := good ∩ (initializationActualStrictEnvironmentHigh (n := n) (r := r) M tau) ⁻¹'
+    referenceShell
+  let covarianceError := 2 * ((r : ℝ) * W * (Real.sqrt (r : ℝ) * |Lambda| *
+    (2 * C * (B + target.coefficientSum + 2 * ((H + C) + C) + C))))
+  let highFailure := (100 * (D + 26) + 4) * t
+  let S := 5 * Lambda * ell / qThird
+  let P : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
+  have hn0 : n ≠ 0 := by omega
+  have hL : 0 < L := Real.log_pos (by exact_mod_cast (show 1 < n by omega))
+  have hLambda : 0 < Lambda := Real.rpow_pos_of_pos hL _
+  have hqRidge : 0 < qRidge := logarithmicTailTolerance_pos (by omega) Q
+  have hmu : 0 < mu := div_pos hqRidge hLambda
+  have heps : 0 < eps := logarithmicTailTolerance_pos (by omega) zeta
+  have ht : 0 ≤ t := (logarithmicTailTolerance_pos (by omega) D).le
+  have hqThird : 0 < qThird := Real.rpow_pos_of_pos hqRidge _
+  have hmuEq : mu = logarithmicTailTolerance n (Q + lambda) := by
+    dsimp only [mu, qRidge, Lambda, L, logarithmicTailTolerance]
+    rw [← Real.rpow_sub hL]
+    congr 1
+    ring
+  have hsmall : covarianceError ≤ mu / 2 := by rw [hmuEq]; exact hcov
+  let original := frozenHighRenewalGeometryReferenceCondition target R D n hn0 mu hmu
+  let condition : InitializationPostFirstKickStrictReferenceCondition target (etaKick n r Lambda)
+      M tau mu hmu shell mu⁻¹ covarianceError := {
+    referenceFeatureMap := original.referenceFeatureMap
+    measurable_referenceFeatureMap_apply := original.measurable_referenceFeatureMap_apply
+    covarianceApproximation := fun z hz ↦ original.covarianceApproximation z hz.1
+    effectiveDimension := original.effectiveDimension }
+  have hreference : condition.referenceFeatureMap =
+      initializationPostFirstKickStrictReferenceCandidateFeatureMap target (etaKick n r Lambda) := rfl
+  have hcube : qThird ^ 3 = qRidge := by
+    dsimp only [qThird]
+    rw [← Real.rpow_natCast, ← Real.rpow_mul hqRidge.le]
+    norm_num
+  have hell : 1 ≤ ell := Real.one_le_rpow hlog hKsh.le
+  have hbalance : qThird ≤ Lambda * ell := by
+    have hqOne : qRidge ≤ 1 := Real.rpow_le_one_of_one_le_of_nonpos hlog (by linarith)
+    have hthirdOne : qThird ≤ 1 := Real.rpow_le_one hqRidge.le hqOne (by norm_num)
+    have hLambdaOne : 1 ≤ Lambda := Real.one_le_rpow hlog (by dsimp [lambda]; linarith)
+    nlinarith
+  have henergy := condition.measureReal_adaptiveLowFilterGaussian_complement_energy_inter_shell_le_trace_exp
+    (S := S) hn0 referenceShell
+    (measurableSet_initializationPostKickFiniteNetUpperReferenceShell target Lambda threshold _)
+    (fun z hz ↦ hz.2) (by
+      intro e high heh
+      rw [hreference]
+      exact strictReferenceCandidate_complementTrace_half_le_five_scale_on_finiteNetShell
+        hn0 hr target Lambda tau qRidge qThird Lambda ell threshold
+        heh hthreshold hqRidge hqThird hcube hLambda hell hbalance)
+  have hqInv : qRidge ^ (-(1 : ℝ) / 3) = qThird⁻¹ := by
+    dsimp only [qThird]
+    rw [show -(1 : ℝ) / 3 = -(1 / 3 : ℝ) by ring, Real.rpow_neg hqRidge.le]
+  have hSrepr : 5 * Lambda * qRidge ^ (-(1 : ℝ) / 3) * ell = S := by
+    rw [hqInv]
+    dsimp only [S]
+    ring
+  have hscalar : 24 * (2 * (n : ℝ) ^ (-(1 : ℝ) / 400)) ^ 2 +
+      6 * mu * S + 24 * (22 * (n : ℝ) ^ (-(1 : ℝ) / 400)) ^ 2 ≤ eps / 96 ^ 2 := by
+    have hb := hbudget mu Lambda (div_mul_cancel₀ qRidge hLambda.ne')
+    change 24 * (2 * (n : ℝ) ^ (-(1 : ℝ) / 400)) ^ 2 +
+      6 * mu * (5 * Lambda * qRidge ^ (-(1 : ℝ) / 3) * ell) +
+        24 * (22 * (n : ℝ) ^ (-(1 : ℝ) / 400)) ^ 2 ≤ eps / 96 ^ 2 at hb
+    rw [hSrepr] at hb
+    exact hb
+  have hhighJoint : P ({z | 2 * (n : ℝ) ^ (-(1 : ℝ) / 400) <
+      ‖initializationPostFirstKickOutputStrictHighField target (M := M)
+        (etaKick n r Lambda) tau z‖} ∩ shell) ≤ ENNReal.ofReal highFailure :=
+    (measure_mono Set.inter_subset_left).trans hhigh
+  have herrorGlobal := herror mu hmu shell mu⁻¹ covarianceError condition hreference
+  have herrorJoint : P.real (shell ∩ {z | 22 * (n : ℝ) ^ (-(1 : ℝ) / 400) <
+      ‖initializationPostFirstKickStrictComplementFieldError condition z‖}) ≤ 3 * t :=
+    (measureReal_mono Set.inter_subset_right).trans herrorGlobal
+  intro chi hcut
+  have hjoint := measureReal_initializationPostFirstKickSmoothLowFilter_initialField_badEvent_inter_shell_le_of_energy_charge
+    condition hn0 hsmall heps chi hcut (2 * (n : ℝ) ^ (-(1 : ℝ) / 400))
+    (22 * (n : ℝ) ^ (-(1 : ℝ) / 400)) S hscalar
+    highFailure (3 * t) (Real.exp (-(13 / 112 : ℝ) * S))
+    (by dsimp [highFailure]; positivity) hhighJoint herrorJoint henergy
+  have hThirdEq : qThird = L ^ (-Q / 3) := by
+    dsimp only [qThird, qRidge, logarithmicTailTolerance, L]
+    rw [← Real.rpow_mul hL.le]
+    congr 1
+    ring
+  have hS : S = 5 * L ^ (lambda + Ksh + Q / 3) := by
+    dsimp only [S, Lambda, ell]
+    rw [hThirdEq]
+    calc
+      _ = 5 * ((L ^ lambda * L ^ Ksh) / L ^ (-Q / 3)) := by ring
+      _ = _ := by rw [← Real.rpow_add hL, ← Real.rpow_sub hL]; congr 2; ring
+  have hgauss' : Real.exp (-(13 / 112 : ℝ) * S) ≤ t := by
+    rw [hS, show -(13 / 112 : ℝ) * (5 * L ^ (lambda + Ksh + Q / 3)) =
+      -(65 / 112 * L ^ (lambda + Ksh + Q / 3)) by ring]
+    exact hgauss
+  have hwidth' : 4 * (n : ℝ) ^ (-D) ≤ t := by linarith [hwidth]
+  have hupper' : P.real ((initializationActualStrictEnvironmentHigh (n := n) (r := r) M tau) ⁻¹'
+      referenceShell)ᶜ ≤ (100 * (D + 20) + 4) * t := by
+    rw [← Real.rpow_neg (Nat.cast_nonneg n)] at hupper
+    exact hupper.trans (by nlinarith)
+  have hshell : P.real shellᶜ ≤ (100 * (D + 26) + (100 * (D + 20) + 4)) * t := by
+    dsimp only [shell]
+    rw [compl_inter]
+    exact ((measureReal_union_le _ _).trans (add_le_add hprob hupper')).trans_eq (by ring)
+  let E : Set (InitializationCoordinate n r → ℝ) := {z | Real.sqrt eps / 96 <
+    ‖normalizedTangentSmoothSpectralLowFilter (decodeInitialization z).1
+      (simultaneousStep (decodeInitialization z).2
+        (populationGradient (decodeInitialization z).1 (decodeInitialization z).2 target.eval)
+        (etaKick n r Lambda)) chi mu
+      (initializationPostFirstKickOutputInitialAmplitudeField target (etaKick n r Lambda) z)‖}
+  have hsub : E ⊆ shellᶜ ∪ (shell ∩ E) := by
+    intro z hz
+    by_cases hs : z ∈ shell
+    · exact Or.inr ⟨hs, hz⟩
+    · exact Or.inl hs
+  exact ((measureReal_mono hsub).trans (measureReal_union_le _ _)).trans
+    ((add_le_add hshell hjoint).trans (by dsimp [highFailure]; nlinarith))
+
+#print axioms eventually_measureReal_actualLowFilterField_bad_le_logTail
+
 end
 
 end MMNNTrain

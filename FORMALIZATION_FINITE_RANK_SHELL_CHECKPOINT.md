@@ -798,3 +798,29 @@ The new comparison and scheduled probability theorem report only the
 standard three axioms. All existing public statements are preserved and
 no source module was added. This closes the repaired exposed event's
 probability gap, not the full complementary-field or entry theorem.
+
+## Actual adaptive low-filter tail assembled without analytic premises
+
+`eventually_measureReal_actualLowFilterField_bad_le_logTail` now combines
+the literal reference on the concrete source/score event with the repaired
+finite-net readable shell. On their intersection, its covariance error is
+below half the inverse-log ridge by the existing independent-exponent
+schedule. The localized Gaussian quadratic theorem uses the readable
+complement trace, not the reference record's coarse global dimension.
+The actual strict-high charge, zero-cutoff comparison-error charge, and
+generalized accuracy-margin scalar budget complete the field split.
+
+For `R>=2`, `D>0`, a normalized trigonometric target, `Q>0`, and the
+paper's margin `zeta+Ksh < (2/3)*Q`, the literal smooth low-filter field
+exceeds `sqrt(logTail(zeta))/96` with probability at most
+`1000*(D+26)*logTail(D)` eventually. Here
+`Ksh=(D+1)/3+3/4`, `lambda=2*Ksh+2`, and the ridge is
+`logTail(Q)/(log n)^lambda`. Accuracy `zeta` and confidence `D` are separate.
+There is no remaining covariance-comparison, reference-measurability,
+shell-geometry, component-tail, or Gaussian-trace assumption in this theorem.
+
+The edited paper owner passes the CPU-0 single-worker check and its new
+theorem reports only the standard three axioms. The large declaration uses
+a local 800000-heartbeat limit, matching the existing large paper splices;
+no whole-project rebuild or extra worker was introduced. No source module
+was added. Sharp full-field entry energy, target-projection integration,+capture, and tube preservation remain open; this is not the final theorem.
