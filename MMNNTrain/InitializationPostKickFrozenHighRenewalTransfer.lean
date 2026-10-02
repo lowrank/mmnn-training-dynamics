@@ -399,6 +399,117 @@ theorem
       simpa only [hmap, henv] using hcross
     _ ≤ _ := div_le_div_of_nonneg_right hrowActual hnR.le
 
+/-- The literal frozen-high curves supply their own analytic representation,
+unit frequencies, coefficient budgets and approximation bounds. Only the
+old/new geometric separation remains an analytic hypothesis. -/
+theorem eventually_norm_frozenHighCandidateSourceCross_le_fixedAmbientBudget
+    (target : RealTrigPolynomial) (Dnet : ℕ) {R D lambda : ℝ}
+    (hR : 2 ≤ R) (hD : 0 ≤ D) :
+    ∀ᶠ n : ℕ in Filter.atTop,
+      let r := logarithmicHiddenRank R n
+      let q := logarithmicTailTolerance n (D + 5)
+      let B := fullEntryGaussianTrainableThreshold n r q
+      let W := fullEntryGaussianOuterThreshold n r q
+      let expansion := (Real.log (n : ℝ)) ^ lambda
+      ∀ (M : ℕ) (z : InitializationCoordinate n r → ℝ)
+        (high : InitialAmplitudeEuclideanSpace n),
+      ‖high‖ ≤ Real.sqrt (n : ℝ) →
+      z ∈ initializationPostKickHilbertRenewalGoodEvent n r
+        (deterministicTubeRenewalTaylorDegree Dnet n) (deterministicTubeRenewalGridParameter n)
+        B B W B ((n : ℝ) ^ 5) ((n : ℝ) ^ 5) (deterministicTubeRenewalGridStep n)
+        ((n : ℝ) ^ ((1 : ℝ) / 5) / 2) →
+      let frozen := initializationPostFirstKickStrictFrozenHighSample
+        (nonAmplitudeEnvironmentTuple n r z) high
+      ∀ c U : ℝ, 0 < c → U / (6 * Real.sqrt (r : ℝ)) ≤ (n : ℝ) ^ 2 →
+      5000 * Real.log n ≤ 36 * c ^ 2 →
+      (∀ xy : deterministicTubeRenewalSourceSquare,
+        c ≤ Real.sqrt (∑ i,
+          (initializationPostFirstKickHiddenCurveContinuousMap target expansion frozen xy.1.1 i -
+            initializationInitialHiddenCurveContinuousMap frozen xy.2.1 i) ^ 2) /
+          Real.sqrt (r : ℝ)) →
+      (∀ xy : deterministicTubeRenewalSourceSquare,
+        Real.sqrt (∑ i,
+          (initializationPostFirstKickHiddenCurveContinuousMap target expansion frozen xy.1.1 i -
+            initializationInitialHiddenCurveContinuousMap frozen xy.2.1 i) ^ 2) /
+          Real.sqrt (r : ℝ) ≤ U) →
+      ‖(initializationPostFirstKickStrictReferenceCandidateFeatureMap target
+          (etaKick n r expansion) (nonAmplitudeEnvironmentTuple n r z) high).comp
+        (sourceShiftedLegendreL2HilbertEuclideanCompression
+          (nonAmplitudeEnvironmentTuple n r z) M).adjoint‖ ≤
+        (hilbertBernsteinRadius ((n : ℝ) * (128 * (2 * Real.exp (7 / 4)))) 8
+            ((n : ℝ) ^ ((1 : ℝ) / 5) / 2) +
+          32 * (n : ℝ) * (r : ℝ) * (1 / (n : ℝ) ^ 25) +
+          3 * (n : ℝ) * Real.exp (-21 * Real.log n)) / (n : ℝ) := by
+  have hnew := eventually_frozenHighPostKick_analyticSineCoefficientBudget
+    target (lambda := lambda) hR hD
+  have hold := eventually_frozenHighInitial_analyticSineCoefficientBudget target (R := R) hD
+  have herror := eventually_analyticSineAmbientGridApproximationError_le_n25 Dnet R
+  have hrank : ∀ᶠ n : ℕ in Filter.atTop, 0 < logarithmicHiddenRank R n :=
+    (tendsto_logarithmicHiddenRank_atTop (by linarith : 0 < R)).eventually
+      (Filter.eventually_gt_atTop 0)
+  filter_upwards [hnew, hold, herror, hrank, Filter.eventually_ge_atTop (2 : ℕ)] with
+    n hnew hold herror hrank hn
+  dsimp only at hnew hold herror ⊢
+  intro M z high hhigh hgood c U hc hprefactor hmargin hlower hupper
+  let r := logarithmicHiddenRank R n
+  let expansion := (Real.log (n : ℝ)) ^ lambda
+  let frozen := initializationPostFirstKickStrictFrozenHighSample
+    (nonAmplitudeEnvironmentTuple n r z) high
+  let cNew := initializationPostFirstKickAnalyticCenter target expansion frozen
+  let cOld := initializationInitialAnalyticCenter frozen
+  let aNew := initializationPostFirstKickAnalyticColumn target expansion frozen
+  let aOld := initializationInitialAnalyticColumn frozen
+  let omega := initializationInitialAnalyticFrequency frozen
+  let beta := initializationInitialAnalyticPhase frozen
+  have hfreq : ∀ j, |omega j| ≤ 1 :=
+    fullEntryEvent_initializationInitialAnalyticFrequency_abs_le_one _ _ _ _ z hgood.1
+  have hnewCurve (t : ℝ) :
+      (fun i ↦ analyticSineCurve cNew aNew omega beta t i) =
+        initializationPostFirstKickHiddenCurveContinuousMap target expansion frozen t :=
+    (initializationPostFirstKickHiddenCurveContinuousMap_eq_analyticSineCurve
+      target expansion frozen t).symm
+  have holdCurve (t : ℝ) :
+      (fun i ↦ analyticSineCurve cOld aOld omega beta t i) =
+        initializationInitialHiddenCurveContinuousMap frozen t :=
+    (initializationInitialHiddenCurveContinuousMap_eq_analyticSineCurve frozen t).symm
+  have hnewCoordinate (t : ℝ) (i : Fin r) :
+      analyticSineCurve cNew aNew omega beta t i =
+        initializationPostFirstKickHiddenCurveContinuousMap target expansion frozen t i :=
+    congrFun (hnewCurve t) i
+  have holdCoordinate (t : ℝ) (i : Fin r) :
+      analyticSineCurve cOld aOld omega beta t i =
+        initializationInitialHiddenCurveContinuousMap frozen t i :=
+    congrFun (holdCurve t) i
+  have hnewBudget := hnew z hgood.1 high hhigh
+  have holdBudget := hold z hgood.1 high
+  have hcross := norm_frozenHighCandidateSourceCross_le_of_uniformRenewal
+    (M := M) target (by omega : n ≠ 0) (by omega : r ≠ 0) expansion _ _ _ _
+    (deterministicTubeRenewalGridStep n) ((n : ℝ) ^ ((1 : ℝ) / 5) / 2)
+    (deterministicTubeRenewalGridStep_schedule_bounds hn).1
+    (deterministicTubeRenewalGridStep_schedule_bounds hn).2.1 z high hgood
+    cNew cOld aNew aOld omega omega beta beta hfreq hfreq hnewBudget holdBudget
+    hc hprefactor hmargin
+    (by simpa only [hnewCoordinate, holdCoordinate] using hlower)
+    (by simpa only [hnewCoordinate, holdCoordinate] using hupper)
+    (by funext t; exact hnewCurve t) (by funext t; exact holdCurve t)
+  have hnewError := herror cNew aNew hnewBudget
+  have holdError := herror cOld aOld holdBudget
+  have herrorTerm :
+      16 * (n : ℝ) * (r : ℝ) *
+        (analyticSineAmbientGridApproximationError n r
+            (deterministicTubeRenewalTaylorDegree Dnet n) aNew (deterministicTubeRenewalGridStep n) +
+          analyticSineAmbientGridApproximationError n r
+            (deterministicTubeRenewalTaylorDegree Dnet n) aOld (deterministicTubeRenewalGridStep n)) ≤
+        32 * (n : ℝ) * (r : ℝ) * (1 / (n : ℝ) ^ 25) := by
+    calc
+      _ ≤ 16 * (n : ℝ) * (r : ℝ) * ((1 / (n : ℝ) ^ 25) + (1 / (n : ℝ) ^ 25)) :=
+        mul_le_mul_of_nonneg_left (add_le_add hnewError holdError) (by positivity)
+      _ = _ := by ring
+  exact hcross.trans (div_le_div_of_nonneg_right
+    (add_le_add (add_le_add le_rfl herrorTerm) le_rfl) (Nat.cast_nonneg n))
+
+#print axioms eventually_norm_frozenHighCandidateSourceCross_le_fixedAmbientBudget
+
 end
 
 end MMNNTrain

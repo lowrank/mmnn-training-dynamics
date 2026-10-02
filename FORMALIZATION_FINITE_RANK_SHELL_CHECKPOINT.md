@@ -441,3 +441,28 @@ fixed-grid renewal transfer and the selected old/new geometric separation.
 This change does not assume that an arbitrary full-sample shell is preserved
 under conditioning, and it does not prove the missing point-score charge or
 the end-to-end theorem.
+
+## Literal frozen-high source-cross assembly
+
+`eventually_norm_frozenHighCandidateSourceCross_le_fixedAmbientBudget` now
+installs the concrete initialized old and frozen-high post-kick curves into
+the existing uniform-renewal cross estimate. Their centers, columns,
+frequencies and phases are the actual decoder-defined data. The proof
+supplies unit-frequency support, both `n^4` coefficient budgets, the fixed
+grid's positive step and reach, and its uniform `n^(-25)` approximation
+errors from existing owners.
+
+On the fixed-grid renewal event and for an exposed amplitude norm at most
+`sqrt n`, the resulting cross-operator bound is
+`(Bernstein + 32*n*r*n^(-25) + 3*n*exp(-21*log n))/n`.
+It is uniform over the compression degree. The population margin and
+normalized old/new lower and upper separation bounds remain explicit
+geometric hypotheses; no coefficient-budget, analytic-representation or
+approximation-error premise remains.
+
+The existing transfer owner passes its direct one-CPU check and the new
+declaration reports only the standard three axioms. No import or module was
+added. The next probability assembly must combine this bound with the
+canonical radius and renewal failure ledger using the amplitude-restricted
+candidate-tail theorem. The selected uniform separation and its point-score
+probability input remain open, as do capture and the final theorem.
