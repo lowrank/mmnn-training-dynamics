@@ -1078,14 +1078,13 @@ theorem eventually_normalizedPhysicalShell_analyticNet_safeParametrixBudget
   rcases hb z hz with ⟨hshell, hnet, hhalf⟩
   exact ⟨hshell, hnet, lt_of_le_of_lt hhalf (by norm_num)⟩
 
-/-- The actual common shell/net event supplies a quantitative empirical
-ridge on the target subspace, with a deterministic positive radius-based
-constant and the complete previously calibrated probability charge. -/
-theorem eventually_measureReal_normalizedPhysicalShell_empiricalTargetRidge_lower
+/-- The actual common event supplies the deterministic positive radius
+ridge for every manuscript target, including constant targets. -/
+theorem eventually_measureReal_normalizedPhysicalShell_empiricalTargetRidge_lower_allTargets
     {R D K lambda : ℝ} (hR : 2 ≤ R) (hD : 0 < D)
     (hKgap : (D + 1) / 3 + 3 / 8 < 2 * K) (hlambda : 10 * K < lambda)
     (target : RealTrigPolynomial) (htarget : populationNormSq target.eval = 1)
-    (hcenteredEnergy : 0 < target.centeredTargetL2Energy) (Dnet : ℕ) :
+    (Dnet : ℕ) :
     ∀ᶠ n : ℕ in atTop,
       let r := logarithmicHiddenRank R n
       let scale := (Real.log (n : ℝ)) ^ lambda
@@ -1135,9 +1134,39 @@ theorem eventually_measureReal_normalizedPhysicalShell_empiricalTargetRidge_lowe
   · intro z hz
     rcases hb z hz with ⟨hshell, hnet, hhalf⟩
     intro f hf
-    exact target.quadratic_lower_on_targetL2Subspace_of_analyticCurveNet_halfBudget_radius
+    exact target.quadratic_lower_on_targetL2Subspace_of_analyticCurveNet_halfBudget_radius_allTargets
       (show n ≠ 0 by omega) hr hN scale hB hB hW hB hstep hepsilon
-      hlower hupper hscale hcutoff hreach hnet hshell.1 hshell.2.1 hcenteredEnergy hhalf f hf
+      hlower hupper hscale hcutoff hreach hnet hshell.1 hshell.2.1 hhalf f hf
+
+/-- The actual common shell/net event supplies a quantitative empirical
+ridge on the target subspace, with a deterministic positive radius-based
+constant and the complete previously calibrated probability charge. -/
+theorem eventually_measureReal_normalizedPhysicalShell_empiricalTargetRidge_lower
+    {R D K lambda : ℝ} (hR : 2 ≤ R) (hD : 0 < D)
+    (hKgap : (D + 1) / 3 + 3 / 8 < 2 * K) (hlambda : 10 * K < lambda)
+    (target : RealTrigPolynomial) (htarget : populationNormSq target.eval = 1)
+    (hcenteredEnergy : 0 < target.centeredTargetL2Energy) (Dnet : ℕ) :
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let scale := (Real.log (n : ℝ)) ^ lambda
+      let upper := 3 * Real.sqrt (r : ℝ) * scale * (Real.log (n : ℝ)) ^ (2 * K)
+      let rho := 1 / (4 * (1 +
+        target.initializationPostFirstKickTargetHardCutoffParametrixNormRadius r upper) ^ 2)
+      let μ : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
+      0 < rho ∧
+      1 - (((200 * (D + 20) + 4) * logarithmicTailTolerance n D +
+        4 * ((n : ℝ) ^ D)⁻¹ + 10 * logarithmicTailTolerance n (D + 1)) +
+        (logarithmicTailTolerance n D + Real.exp (-((n : ℝ) ^ ((1 : ℝ) / 5) / 4)))) ≤
+        μ.real {z : InitializationCoordinate n r → ℝ |
+          ∀ f : Lp ℝ 2 normalizedIntervalMeasure, f ∈ target.targetL2Subspace →
+            rho * ‖f‖ ^ 2 ≤ inner ℝ
+              (normalizedOutputFeatureCovariance (decodeInitialization z).1
+                (simultaneousStep (decodeInitialization z).2
+                  (populationGradient (decodeInitialization z).1
+                    (decodeInitialization z).2 target.eval) (etaKick n r scale)) f) f} := by
+  clear hcenteredEnergy
+  exact eventually_measureReal_normalizedPhysicalShell_empiricalTargetRidge_lower_allTargets
+    hR hD hKgap hlambda target htarget Dnet
 
 /-- Absorb the fixed target-dependent norm-radius coefficient into one
 additional logarithmic power. The normalized ridge rate is uniform in rank. -/
@@ -1185,6 +1214,42 @@ theorem eventually_normalizedShell_radiusRidge_ge_logPower
     hr, mul_assoc C, ← Real.rpow_add hellpos, Real.rpow_neg hellpos.le, ← one_div]
   exact div_le_div_of_nonneg_left (by norm_num) (by positivity) hden
 
+/-- Every unit-norm manuscript target has the actual inverse-log ridge,
+without an extra centered-energy or nonconstant-target premise. -/
+theorem eventually_measureReal_normalizedPhysicalShell_empiricalTargetLogRidge_lower_allTargets
+    {R D K lambda : ℝ} (hR : 2 ≤ R) (hD : 0 < D)
+    (hKgap : (D + 1) / 3 + 3 / 8 < 2 * K) (hlambda : 10 * K < lambda)
+    (target : RealTrigPolynomial) (htarget : populationNormSq target.eval = 1)
+    (Dnet : ℕ) :
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let scale := (Real.log (n : ℝ)) ^ lambda
+      let rho := (Real.log (n : ℝ)) ^ (-(2 * lambda + 4 * K + 1))
+      let μ : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
+      1 - (((200 * (D + 20) + 4) * logarithmicTailTolerance n D +
+        4 * ((n : ℝ) ^ D)⁻¹ + 10 * logarithmicTailTolerance n (D + 1)) +
+        (logarithmicTailTolerance n D + Real.exp (-((n : ℝ) ^ ((1 : ℝ) / 5) / 4)))) ≤
+        μ.real {z : InitializationCoordinate n r → ℝ |
+          ∀ f : Lp ℝ 2 normalizedIntervalMeasure, f ∈ target.targetL2Subspace →
+            rho * ‖f‖ ^ 2 ≤ inner ℝ
+              (normalizedOutputFeatureCovariance (decodeInitialization z).1
+                (simultaneousStep (decodeInitialization z).2
+                  (populationGradient (decodeInitialization z).1
+                    (decodeInitialization z).2 target.eval) (etaKick n r scale)) f) f} := by
+  have hK : 0 ≤ K := by linarith
+  have hlambda0 : 0 ≤ lambda := by linarith
+  have hprob := eventually_measureReal_normalizedPhysicalShell_empiricalTargetRidge_lower_allTargets
+    hR hD hKgap hlambda target htarget Dnet
+  have hrate := eventually_normalizedShell_radiusRidge_ge_logPower target hK hlambda0
+  have hrank := (tendsto_logarithmicHiddenRank_atTop (by linarith : 0 < R)).eventually
+    (eventually_ge_atTop (1 : ℕ))
+  filter_upwards [hprob, hrate, hrank] with n hp hr hs
+  dsimp only at hp ⊢
+  apply hp.2.trans (measureReal_mono ?_)
+  intro z hz f hf
+  exact (mul_le_mul_of_nonneg_right (hr (logarithmicHiddenRank R n) (by omega))
+    (sq_nonneg ‖f‖)).trans (hz f hf)
+
 /-- The actual first-kick target covariance has the explicit inverse-log
 ridge rate, with the fully supplied shell/net probability bound. -/
 theorem eventually_measureReal_normalizedPhysicalShell_empiricalTargetLogRidge_lower
@@ -1207,22 +1272,14 @@ theorem eventually_measureReal_normalizedPhysicalShell_empiricalTargetLogRidge_l
                 (simultaneousStep (decodeInitialization z).2
                   (populationGradient (decodeInitialization z).1
                     (decodeInitialization z).2 target.eval) (etaKick n r scale)) f) f} := by
-  have hK : 0 ≤ K := by linarith
-  have hlambda0 : 0 ≤ lambda := by linarith
-  have hprob := eventually_measureReal_normalizedPhysicalShell_empiricalTargetRidge_lower
-    hR hD hKgap hlambda target htarget hcenteredEnergy Dnet
-  have hrate := eventually_normalizedShell_radiusRidge_ge_logPower target hK hlambda0
-  have hrank := (tendsto_logarithmicHiddenRank_atTop (by linarith : 0 < R)).eventually
-    (eventually_ge_atTop (1 : ℕ))
-  filter_upwards [hprob, hrate, hrank] with n hp hr hs
-  dsimp only at hp ⊢
-  apply hp.2.trans (measureReal_mono ?_)
-  intro z hz f hf
-  exact (mul_le_mul_of_nonneg_right (hr (logarithmicHiddenRank R n) (by omega))
-    (sq_nonneg ‖f‖)).trans (hz f hf)
+  clear hcenteredEnergy
+  exact eventually_measureReal_normalizedPhysicalShell_empiricalTargetLogRidge_lower_allTargets
+    hR hD hKgap hlambda target htarget Dnet
 
 end
 
+#print axioms eventually_measureReal_normalizedPhysicalShell_empiricalTargetRidge_lower_allTargets
+#print axioms eventually_measureReal_normalizedPhysicalShell_empiricalTargetLogRidge_lower_allTargets
 #print axioms eventually_normalizedShell_radiusRidge_ge_logPower
 #print axioms eventually_measureReal_normalizedPhysicalShell_empiricalTargetLogRidge_lower
 #print axioms eventually_measureReal_normalizedPhysicalShell_empiricalTargetRidge_lower

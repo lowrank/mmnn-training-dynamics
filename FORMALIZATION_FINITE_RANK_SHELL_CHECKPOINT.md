@@ -1868,3 +1868,41 @@ with one MMNN worker pinned to CPU 0. Both all-target interfaces have only
 the standard axioms. The retained historical centered-energy parameters
 produce harmless unused-variable warnings in the backwards-compatible
 wrappers; their original binder names were preserved intentionally.
+
+## Actual inverse-log target ridge now covers the manuscript target class
+
+`eventually_measureReal_normalizedPhysicalShell_empiricalTargetRidge_lower_allTargets`
+and `eventually_measureReal_normalizedPhysicalShell_empiricalTargetLogRidge_lower_allTargets`
+use the all-target analytic-net/radius bridge on the actual shell/net event.
+Their target hypothesis is precisely unit population norm; no centered-energy
+positivity or nonconstant-target assumption remains. The explicit inverse-log
+rate `ell^(-(2*lambda+4*K+1))` and complete previously proved failure charge
+are unchanged. The earlier rank-two statements and docstrings remain as
+backwards-compatible wrappers.
+
+This closes the target nondegeneracy gap for this first-kick empirical ridge
+route, but not the final training theorem. Larger-kick first-loss compatibility,
+the capture/tube closure, and the complete final trajectory assembly remain.
+No new source module or separate constant-target stochastic event was added.
+The edited actual-shell owner passed direct Lean 4.34.0-rc2 verification
+with one MMNN worker pinned to CPU 0. Both new all-target probability
+theorems use only the standard axioms. Historical wrapper premises retain
+their original binder names and produce only unused-variable warnings.
+
+## Twenty-commit publication checkpoint: actual all-target ridge route
+
+The twenty local commits following `12830c6` were checked as a committed
+publication snapshot, independently of unrelated worktree changes. The
+published import audit reached 1,468 tracked sources with no missing imports.
+The seven changed Lean owners and the existing constant-mode prerequisite
+were compiled sequentially from `git show HEAD`, with Lean 4.34.0-rc2 and
+one MMNN worker pinned to CPU 0. The isolated verification cache initially
+lacked that newly reached constant-mode artifact; compiling its committed
+source supplied it, and the complete targeted snapshot check passed.
+No whole-project rebuild or unrelated source staging was performed.
+
+The new actual all-target ridge theorems and their calibration path have
+only the standard axioms. All twenty commits use the configured author
+`YIMIN ZHONG <yzz0225@auburn.edu>`. The remote repository remains private.
+Hosted CI is a separate check; the preceding published run was still in
+progress at this checkpoint, so no hosted success is claimed here.
