@@ -2598,3 +2598,17 @@ Log: `/tmp/mmnn-selected-TA1-geometric-schedule.log`.
 Next: expose this prefix on the automatic net/TA1/actual-entry constructor,
 retaining the source-index horizon reserve, then lift the same event through
 the actual initialization probability bound.
+
+### Automatic actual-entry geometric constructor
+
+`eventually_selectedTA1FirstHitGeometric_of_net_TA1_and_actualEntry`
+derives the least-hit geometric certificate directly from the analytic-net,
+TA1, actual filtered entry, and entry-loss cap events. It supplies the scalar
+record internally and retains `tau+1` within the width-only logarithmic
+horizon. The already-captured case uses `tau=0`. The original hitting-only
+constructor is a projection with its docstring and signature preserved.
+
+The full edited owner passed single-worker CPU-0 Lean 4.34.0-rc2 verification,
+with only standard axioms: `/tmp/mmnn-actual-entry-geometric-constructor.log`.
+The probability extension and manuscript source-index adapter are drafted
+but are not counted as verified at this checkpoint.

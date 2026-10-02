@@ -1346,6 +1346,148 @@ theorem selectedTA1EntryExponentMargins
   · positivity
   · linarith
 
+set_option maxHeartbeats 4000000 in
+/-- The actual-entry constructor exports the least hit, its geometric prefix,
+and the source-index horizon reserve, without caller-supplied scalar budgets. -/
+theorem eventually_selectedTA1FirstHitGeometric_of_net_TA1_and_actualEntry
+    (target : RealTrigPolynomial)
+    {zeta Keff Ktgt Ksh deltaExp Dfield : ℝ}
+    (hzeta : 0 < zeta) (hKeff : 0 ≤ Keff) (hKtgt : 0 ≤ Ktgt)
+    (hKsh : 0 ≤ Ksh) (hdelta : 0 < deltaExp) (hDfield : 0 < Dfield)
+    (htarget : populationNormSq target.eval = 1) :
+    ∀ᶠ n : ℕ in atTop,
+      let R := selectedTA1CaptureRankScale zeta Keff Ktgt Ksh deltaExp
+      let r := logarithmicHiddenRank R n
+      let B := fullEntryGaussianTrainableThreshold n r (logarithmicTailTolerance n Dfield)
+      let W := fullEntryGaussianOuterThreshold n r (logarithmicTailTolerance n Dfield)
+      let kick := selectedTA1CaptureKick n zeta Keff Ktgt Ksh deltaExp
+      let late := selectedTA1CaptureEtaInfinity n zeta Ktgt Ksh deltaExp
+      ∀ (d L netN : ℕ) (radius step accuracy : ℝ) (chi : ℝ → ℝ),
+        TeXSmoothSpectralCutoff chi →
+        ∀ z : InitializationCoordinate n r → ℝ,
+          z ∈ initializationPostKickAnalyticCurveNetGoodEvent
+            n r d L netN B B W B radius step accuracy →
+          z ∈ initializationPostKickTA1InputGoodEvent R Dfield target n →
+          ‖normalizedTangentSmoothSpectralLowFilter (decodeInitialization z).1
+            ((initializedPopulationGradientRun target kick late z).postEntryTrajectory 0)
+            chi (selectedTA1CaptureMu n zeta Keff Ktgt Ksh deltaExp)
+            (residualL2 (decodeInitialization z).1
+              ((initializedPopulationGradientRun target kick late z).postEntryTrajectory 0)
+              target.continuous_eval)‖ ≤
+              Real.sqrt (selectedTA1CaptureEpsilon n zeta) / 32 →
+          initializedMMNNPostEntryLoss target kick late z 0 ≤ 2 →
+          let loss := initializedMMNNPostEntryLoss target kick late z
+          let epsilon := selectedTA1CaptureEpsilon n zeta
+          let rate := late * ((n : ℝ) *
+            selectedTA1CaptureMu n zeta Keff Ktgt Ksh deltaExp) / 2
+          ∃ tau : ℕ,
+            tau ≤ paperHorizon (loss 0) epsilon rate ∧
+            tau + 1 ≤ logarithmicHorizon n (selectedTimeExponent
+              (selectedTA1CaptureKanc zeta Ktgt Ksh deltaExp)
+              (selectedQExponent zeta Keff deltaExp)
+              (selectedTA1CaptureLambda zeta Ktgt Ksh deltaExp) deltaExp) ∧
+            loss tau ≤ epsilon ∧
+            (∀ t < tau, epsilon < loss t) ∧
+            (∀ t ≤ tau, loss t ≤ Real.exp (-rate * (t : ℝ)) * loss 0) := by
+  let R := selectedTA1CaptureRankScale zeta Keff Ktgt Ksh deltaExp
+  let lambda := selectedTA1CaptureLambda zeta Ktgt Ksh deltaExp
+  have hQ := selectedQExponent_pos hzeta.le hKeff hdelta
+  have hlam : 0 < lambda := selectedLambdaExponent_pos hzeta.le hKtgt hKsh hdelta
+  have hanc : 1 ≤ selectedAnchorExponent lambda := le_max_left _ _
+  have hR : 2 ≤ R := by
+    dsimp [R, selectedTA1CaptureRankScale, selectedRankExponent]
+    change 2 ≤ 4 * selectedAnchorExponent lambda +
+      3 * selectedQExponent zeta Keff deltaExp + 3 * lambda + zeta + deltaExp
+    linarith
+  have hcapture :=
+    eventually_initializedPostEntry_captureOrPL_geometric_and_captureBy_paperHorizon_of_selectedTA1NetSchedule
+      target hzeta hKeff hKtgt hKsh hdelta hDfield (by norm_num : (0 : ℝ) < 2) htarget
+  have hhorizon := eventually_selected_paperHorizon_succ_le_selectedLogarithmicHorizon
+    (selectedTA1CaptureKanc zeta Ktgt Ksh deltaExp)
+    (selectedQExponent zeta Keff deltaExp) lambda deltaExp zeta 2
+    ((by norm_num : (0 : ℝ) ≤ 1).trans hanc) hQ hlam hdelta hzeta (by norm_num)
+  have hcontrols := eventually_selected_stopped_rate_controls
+    (r := 1) (1 : ℝ) (selectedTA1CaptureKanc zeta Ktgt Ksh deltaExp)
+    (selectedQExponent zeta Keff deltaExp) lambda deltaExp
+    (by norm_num) (by norm_num) ((by norm_num : (0 : ℝ) ≤ 1).trans hanc) hQ hlam hdelta
+  have hradius := eventually_selectedTA1CaptureRadius_le_width
+    hzeta hKeff hKtgt hKsh hdelta (by norm_num : (0 : ℝ) < 2)
+  have hB := eventually_fullEntryGaussianTrainableThreshold_logarithmicRank_le_two
+    (R := R) hDfield.le
+  have hW := eventually_fullEntryGaussianOuterThreshold_logarithmicRank_le_two hR hDfield
+  have hrank := eventually_logarithmicHiddenRank_cast_le_two_mul (R := R)
+  have hkick := eventually_abs_etaKick_logKick_le_one_fiftieth R lambda
+  have hcoeff : ∀ᶠ n : ℕ in atTop, target.coefficientSum ≤ (n : ℝ) :=
+    tendsto_natCast_atTop_atTop.eventually (eventually_ge_atTop target.coefficientSum)
+  filter_upwards [hcapture, hradius, hB, hW, hrank, hkick, hcoeff,
+    eventually_ge_atTop (40 : ℕ), hhorizon, hcontrols]
+      with n hc hr hb hw hrank hk ht hn hh hcRate
+  dsimp only
+  intro d L netN radius step accuracy chi hcut z hnet hTA1 hfilter hentry
+  let E := initializedMMNNPostEntryLoss target
+    (selectedTA1CaptureKick n zeta Keff Ktgt Ksh deltaExp)
+    (selectedTA1CaptureEtaInfinity n zeta Ktgt Ksh deltaExp) z 0
+  have hh' : paperHorizon 2 (selectedTA1CaptureEpsilon n zeta)
+      (selectedTA1CaptureEtaInfinity n zeta Ktgt Ksh deltaExp *
+        ((n : ℝ) * selectedTA1CaptureMu n zeta Keff Ktgt Ksh deltaExp) / 2) + 1 ≤
+      logarithmicHorizon n (selectedTimeExponent
+        (selectedTA1CaptureKanc zeta Ktgt Ksh deltaExp)
+        (selectedQExponent zeta Keff deltaExp) lambda deltaExp) := by
+    simpa only [selectedTA1CaptureEpsilon, selectedTA1CaptureEtaInfinity,
+      selectedTA1CaptureMu, selectedTA1CaptureKanc, lambda] using hh.2.2.2
+  by_cases he : E ≤ selectedTA1CaptureEpsilon n zeta
+  · refine ⟨0, Nat.zero_le _, ?_, he, ?_, ?_⟩
+    · exact (Nat.succ_le_succ (Nat.zero_le _)).trans hh'
+    · intro t ht0
+      omega
+    · intro t ht0
+      have : t = 0 := by omega
+      subst t
+      simp
+  have he' : selectedTA1CaptureEpsilon n zeta < E := lt_of_not_ge he
+  have hB0 : 0 ≤ fullEntryGaussianTrainableThreshold n (logarithmicHiddenRank R n)
+      (logarithmicTailTolerance n Dfield) := Real.sqrt_nonneg _
+  have hW0 : 0 ≤ fullEntryGaussianOuterThreshold n (logarithmicHiddenRank R n)
+      (logarithmicTailTolerance n Dfield) := Real.sqrt_nonneg _
+  have hkick0 : 0 ≤ selectedTA1CaptureKick n zeta Keff Ktgt Ksh deltaExp := by
+    dsimp [selectedTA1CaptureKick, etaKick]
+    positivity
+  have hkick1 : selectedTA1CaptureKick n zeta Keff Ktgt Ksh deltaExp ≤ 1 := by
+    have h := le_trans (le_abs_self _) hk
+    change selectedTA1CaptureKick n zeta Keff Ktgt Ksh deltaExp ≤ 1 / 50 at h
+    linarith
+  let data : SelectedTA1ScheduledNetCaptureData target n zeta Keff Ktgt Ksh
+      deltaExp Dfield E :=
+    { d := d, L := L, netN := netN
+      B := fullEntryGaussianTrainableThreshold n (logarithmicHiddenRank R n)
+        (logarithmicTailTolerance n Dfield)
+      A := fullEntryGaussianTrainableThreshold n (logarithmicHiddenRank R n)
+        (logarithmicTailTolerance n Dfield)
+      H := fullEntryGaussianTrainableThreshold n (logarithmicHiddenRank R n)
+        (logarithmicTailTolerance n Dfield)
+      W := fullEntryGaussianOuterThreshold n (logarithmicHiddenRank R n)
+        (logarithmicTailTolerance n Dfield)
+      coreRadius := radius, step := step, epsilonNet := accuracy, scoreRadius := 0
+      hB := hB0, hA := hB0, hH0 := hB0, hW := hW0, hetaKick := hkick0
+      hBcap := hb, hAcap := hb, hHcap := hb, hWcap := hw
+      hn := hn, hrank := hrank, htargetCoeff := ht, hetaKickCap := hkick1
+      sample := z, hnet := hnet, hTA1 := hTA1, hentry := rfl
+      hrhoCap := hr E he' hentry, chi := chi, hcut := hcut
+      hentryFilter := hfilter.trans (by
+        have h := Real.sqrt_nonneg (selectedTA1CaptureEpsilon n zeta)
+        linarith) }
+  rcases (hc E he' hentry data).2 with ⟨tau, htau, hhit, hbefore, hgeo⟩
+  have hratePos : 0 < selectedTA1CaptureEtaInfinity n zeta Ktgt Ksh deltaExp *
+      ((n : ℝ) * selectedTA1CaptureMu n zeta Keff Ktgt Ksh deltaExp) / 2 := by
+    rcases hcRate with ⟨_, hlate, _, hnmu, _, _⟩
+    exact div_pos (mul_pos hlate hnmu) (by norm_num)
+  have hmono := paperHorizon_mono_of_target_lt hh.1 he' hentry hratePos
+  refine ⟨tau, htau, ?_, hhit, hbefore, hgeo⟩
+  exact (Nat.succ_le_succ (htau.trans hmono)).trans hh'
+
+
+#print axioms eventually_selectedTA1FirstHitGeometric_of_net_TA1_and_actualEntry
+
 /-- At large widths all scalar fields of the selected capture record follow
 from the schedule. On the net/TA1/actual-entry event, no caller-supplied
 record, stopped-radius fit, or one-step budget remains. -/
@@ -1382,70 +1524,14 @@ theorem eventually_selectedTA1Capture_of_net_TA1_and_actualEntry
               (selectedTA1CaptureKanc zeta Ktgt Ksh deltaExp)
               (selectedQExponent zeta Keff deltaExp)
               (selectedTA1CaptureLambda zeta Ktgt Ksh deltaExp) deltaExp)) := by
-  let R := selectedTA1CaptureRankScale zeta Keff Ktgt Ksh deltaExp
-  let lambda := selectedTA1CaptureLambda zeta Ktgt Ksh deltaExp
-  have hQ := selectedQExponent_pos hzeta.le hKeff hdelta
-  have hlam : 0 < lambda := selectedLambdaExponent_pos hzeta.le hKtgt hKsh hdelta
-  have hanc : 1 ≤ selectedAnchorExponent lambda := le_max_left _ _
-  have hR : 2 ≤ R := by
-    dsimp [R, selectedTA1CaptureRankScale, selectedRankExponent]
-    change 2 ≤ 4 * selectedAnchorExponent lambda +
-      3 * selectedQExponent zeta Keff deltaExp + 3 * lambda + zeta + deltaExp
-    linarith
-  have hcapture :=
-    eventually_initializedPostEntry_captureBy_selectedLogarithmicHorizon_of_selectedTA1NetSchedule
-      target hzeta hKeff hKtgt hKsh hdelta hDfield (by norm_num : (0 : ℝ) < 2) htarget
-  have hradius := eventually_selectedTA1CaptureRadius_le_width
-    hzeta hKeff hKtgt hKsh hdelta (by norm_num : (0 : ℝ) < 2)
-  have hB := eventually_fullEntryGaussianTrainableThreshold_logarithmicRank_le_two
-    (R := R) hDfield.le
-  have hW := eventually_fullEntryGaussianOuterThreshold_logarithmicRank_le_two hR hDfield
-  have hrank := eventually_logarithmicHiddenRank_cast_le_two_mul (R := R)
-  have hkick := eventually_abs_etaKick_logKick_le_one_fiftieth R lambda
-  have hcoeff : ∀ᶠ n : ℕ in atTop, target.coefficientSum ≤ (n : ℝ) :=
-    tendsto_natCast_atTop_atTop.eventually (eventually_ge_atTop target.coefficientSum)
-  filter_upwards [hcapture, hradius, hB, hW, hrank, hkick, hcoeff,
-    eventually_ge_atTop (40 : ℕ)] with n hc hr hb hw hrank hk ht hn
-  dsimp only
+  have h := eventually_selectedTA1FirstHitGeometric_of_net_TA1_and_actualEntry
+    target hzeta hKeff hKtgt hKsh hdelta hDfield htarget
+  filter_upwards [h] with n hn
+  dsimp only at hn ⊢
   intro d L netN radius step accuracy chi hcut z hnet hTA1 hfilter hentry
-  let E := initializedMMNNPostEntryLoss target
-    (selectedTA1CaptureKick n zeta Keff Ktgt Ksh deltaExp)
-    (selectedTA1CaptureEtaInfinity n zeta Ktgt Ksh deltaExp) z 0
-  by_cases he : E ≤ selectedTA1CaptureEpsilon n zeta
-  · exact ⟨0, Nat.zero_le _, he⟩
-  have he' : selectedTA1CaptureEpsilon n zeta < E := lt_of_not_ge he
-  have hB0 : 0 ≤ fullEntryGaussianTrainableThreshold n (logarithmicHiddenRank R n)
-      (logarithmicTailTolerance n Dfield) := Real.sqrt_nonneg _
-  have hW0 : 0 ≤ fullEntryGaussianOuterThreshold n (logarithmicHiddenRank R n)
-      (logarithmicTailTolerance n Dfield) := Real.sqrt_nonneg _
-  have hkick0 : 0 ≤ selectedTA1CaptureKick n zeta Keff Ktgt Ksh deltaExp := by
-    dsimp [selectedTA1CaptureKick, etaKick]
-    positivity
-  have hkick1 : selectedTA1CaptureKick n zeta Keff Ktgt Ksh deltaExp ≤ 1 := by
-    have h := le_trans (le_abs_self _) hk
-    change selectedTA1CaptureKick n zeta Keff Ktgt Ksh deltaExp ≤ 1 / 50 at h
-    linarith
-  let data : SelectedTA1ScheduledNetCaptureData target n zeta Keff Ktgt Ksh
-      deltaExp Dfield E :=
-    { d := d, L := L, netN := netN
-      B := fullEntryGaussianTrainableThreshold n (logarithmicHiddenRank R n)
-        (logarithmicTailTolerance n Dfield)
-      A := fullEntryGaussianTrainableThreshold n (logarithmicHiddenRank R n)
-        (logarithmicTailTolerance n Dfield)
-      H := fullEntryGaussianTrainableThreshold n (logarithmicHiddenRank R n)
-        (logarithmicTailTolerance n Dfield)
-      W := fullEntryGaussianOuterThreshold n (logarithmicHiddenRank R n)
-        (logarithmicTailTolerance n Dfield)
-      coreRadius := radius, step := step, epsilonNet := accuracy, scoreRadius := 0
-      hB := hB0, hA := hB0, hH0 := hB0, hW := hW0, hetaKick := hkick0
-      hBcap := hb, hAcap := hb, hHcap := hb, hWcap := hw
-      hn := hn, hrank := hrank, htargetCoeff := ht, hetaKickCap := hkick1
-      sample := z, hnet := hnet, hTA1 := hTA1, hentry := rfl
-      hrhoCap := hr E he' hentry, chi := chi, hcut := hcut
-      hentryFilter := hfilter.trans (by
-        have h := Real.sqrt_nonneg (selectedTA1CaptureEpsilon n zeta)
-        linarith) }
-  exact hc E he' hentry data
+  rcases hn d L netN radius step accuracy chi hcut z hnet hTA1 hfilter hentry with
+    ⟨tau, _, hbound, hhit, _, _⟩
+  exact ⟨tau, by omega, hhit⟩
 
 #print axioms eventually_selectedTA1Capture_of_net_TA1_and_actualEntry
 
