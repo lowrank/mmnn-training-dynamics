@@ -2377,3 +2377,26 @@ constitute the manuscript's capture proof.
 The edited radial-calibration owner passed direct Lean 4.34.0-rc2 verification
 with one worker pinned to CPU 0. Both new inverse-log rate theorems use only
 `propext`, `Classical.choice` and `Quot.sound`; no dependency rebuild was run.
+
+### Actual common event at the selected capture schedule
+
+`eventually_measureReal_actualRun_selectedCaptureCommonEvent_lower` combines
+the verified actual run's time-zero smooth-filter bound and first-loss cap
+with the scheduled analytic-net event and the initialized TA1 spatial input
+event. All four hold on one event with failure at most
+`18*log(n)^(-D) + exp(-n^(1/5)/4)`, at the already selected rank, ridge,
+kick and later learning rate. This is an unconditional initialization
+probability bound for each supplied smooth spectral cutoff, not a premise
+asking the caller for event probability or source alignment.
+
+The proof reuses the three existing probability estimates and two event
+intersection bounds. Giving the analytic net an explicit typed set binding
+also avoids a Lean 4.34.0-rc2 escaped-local-variable elaboration failure
+in the nested selected schedule. The complete edited shell owner passed
+direct verification with one worker pinned to CPU 0; the new theorem uses
+only `propext`, `Classical.choice` and `Quot.sound`.
+
+Next: specialize the existing selected stopped-capture argument to net-event
+inputs, retaining the older strict-core interfaces as wrappers, then supply
+those inputs from this common event. The final capture/main theorem is still
+open; this event bound alone does not establish tube invariance or hitting.

@@ -6,6 +6,7 @@ import MMNNTrain.Paper.ExactKickPointScoreScheduledClosure
 import MMNNTrain.PositiveRidgeLowFilterWidthOrder
 import MMNNTrain.InitializationPostKickFullActualLowFilterEntryBudget
 import MMNNTrain.ExponentLedger
+import MMNNTrain.InitializationPostKickCombinedFieldGoodEvent
 
 /-!
 # The scheduled exact-kick tail implies the physical derivative shell
@@ -1946,6 +1947,107 @@ theorem eventually_measureReal_actualRun_selectedCaptureEntry_le_paperRate
   exact h
 
 #print axioms eventually_measureReal_actualRun_selectedCaptureEntry_le_paperRate
+
+/-- The actual entry event, analytic net and initialized spatial-field package
+hold together at the selected capture schedule, with their supplied charges. -/
+theorem eventually_measureReal_actualRun_selectedCaptureCommonEvent_lower
+    {D zeta : ℝ} (hD : 0 < D) (hzeta : 0 < zeta)
+    (target : RealTrigPolynomial) (htarget : populationNormSq target.eval = 1) (Dnet : ℕ) :
+    let confidence : ℝ := D + 1
+    let K : ℝ := confidence + 2
+    let lambda : ℝ := 20 * K + 6 * zeta + 10 * confidence + 100
+    let Q : ℝ := lambda + 4 * K + 1
+    let R : ℝ := selectedRankExponent lambda Q lambda zeta (1 / 4)
+    let Mη := selectedStepExponent lambda (1 / 4)
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let scale := (Real.log (n : ℝ)) ^ lambda
+      let rho := (Real.log (n : ℝ)) ^ (-(Q + lambda))
+      let etaInfinity := MMNNTrain.etaInfinity n Mη
+      let δ := logarithmicTailTolerance n D
+      let B := fullEntryGaussianTrainableThreshold n r δ
+      let W := fullEntryGaussianOuterThreshold n r δ
+      let d := analyticCurveNetTaylorDegree (41 + Dnet) n
+      let L := analyticCurveNetPolynomialGridParameter 40 n
+      let radius := initializationPostFirstKickAnalyticTaylorCoefficientRadius
+        n r B B W B target scale
+      let step := postKickMixedAnalyticCurveCanonicalStep target n r L B B W B scale
+      let net : Set (InitializationCoordinate n r → ℝ) :=
+        initializationPostKickAnalyticCurveNetGoodEvent n r d L (n ^ 25 - 1)
+          B B W B radius step (postKickMixedRenewalHoeffdingAccuracy n)
+      let μ : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
+      ∀ chi : ℝ → ℝ, TeXSmoothSpectralCutoff chi →
+        1 - (18 * logarithmicTailTolerance n D +
+          Real.exp (-((n : ℝ) ^ ((1 : ℝ) / 5) / 4))) ≤
+          μ.real {z : InitializationCoordinate n r → ℝ |
+            z ∈ net ∧
+            z ∈ initializationPostKickTA1InputGoodEvent R D target n ∧
+            ‖normalizedTangentSmoothSpectralLowFilter
+              (initializedPopulationGradientRun target (etaKick n r scale) etaInfinity z).fixed
+              ((initializedPopulationGradientRun target
+                (etaKick n r scale) etaInfinity z).postEntryTrajectory 0) chi rho
+              (residualL2
+                (initializedPopulationGradientRun target (etaKick n r scale) etaInfinity z).fixed
+                ((initializedPopulationGradientRun target
+                  (etaKick n r scale) etaInfinity z).postEntryTrajectory 0)
+                target.continuous_eval)‖ ≤
+                Real.sqrt (logarithmicTailTolerance n zeta) / 32 ∧
+              initializedMMNNPostEntryLoss target (etaKick n r scale) etaInfinity z 0 ≤ 2} := by
+  let K := (D + 1) + 2
+  let lambda := 20 * K + 6 * zeta + 10 * (D + 1) + 100
+  let Q := lambda + 4 * K + 1
+  let R := selectedRankExponent lambda Q lambda zeta (1 / 4)
+  have hR : 2 ≤ R := by
+    have hledger := actualSmoothEntryExponents_selectedCaptureLedger hD hzeta
+    dsimp only at hledger
+    rcases hledger with ⟨_, _, _, _, _, _, hR, _, _⟩
+    exact hR
+  have hentry := eventually_measureReal_actualRun_selectedCaptureEntry_le_paperRate
+    hD hzeta target htarget Dnet
+  have hnet := eventually_measureReal_analyticCurveNetGoodEvent_renewalSchedule_lower
+    target Dnet (R := R) (Dtail := D) (by linarith) hD
+    (fun n ↦ (Real.log (n : ℝ)) ^ lambda)
+  have hTA1 := eventually_initializationPostKickTA1InputGoodEvent_failure_le
+    (R := R) (D := D) (target := target) hR hD
+  filter_upwards [hentry, hnet, hTA1] with n he hn ht
+  dsimp only at he hn ht ⊢
+  let r := logarithmicHiddenRank R n
+  let scale := (Real.log (n : ℝ)) ^ lambda
+  let δ := logarithmicTailTolerance n D
+  let B := fullEntryGaussianTrainableThreshold n r δ
+  let W := fullEntryGaussianOuterThreshold n r δ
+  let d := analyticCurveNetTaylorDegree (41 + Dnet) n
+  let L := analyticCurveNetPolynomialGridParameter 40 n
+  let radius := initializationPostFirstKickAnalyticTaylorCoefficientRadius n r B B W B target scale
+  let step := postKickMixedAnalyticCurveCanonicalStep target n r L B B W B scale
+  let net : Set (InitializationCoordinate n r → ℝ) :=
+    initializationPostKickAnalyticCurveNetGoodEvent n r d L (n ^ 25 - 1)
+    B B W B radius step (postKickMixedRenewalHoeffdingAccuracy n)
+  let μ : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
+  have hmeas : MeasurableSet net := by
+    exact (measurableSet_fullEntryEvent n r B B W B).inter
+      (measurableSet_initializationPostKickFiniteCurveNetEndpointGridBadEvent
+        (n := n) (N := n ^ 25 - 1)
+        (postKickAnalyticTaylorCoefficientGrid r d L radius step)
+        (postKickMixedRenewalHoeffdingAccuracy n)).compl
+  have hnetFailure : μ.real netᶜ ≤
+      logarithmicTailTolerance n D + Real.exp (-((n : ℝ) ^ ((1 : ℝ) / 5) / 4)) := by
+    have hsum := probReal_add_probReal_compl (μ := μ) hmeas
+    change 1 - (logarithmicTailTolerance n D +
+      Real.exp (-((n : ℝ) ^ ((1 : ℝ) / 5) / 4))) ≤ μ.real net at hn
+    linarith
+  intro chi hcut
+  have hfirst := measureReal_inter_compl_lower_of_measure_le μ _ netᶜ (he chi hcut) hnetFailure
+  have hsecond := measureReal_inter_compl_lower_of_measure_le μ _
+    (initializationPostKickTA1InputGoodEvent R D target n)ᶜ hfirst ht
+  simp only [compl_compl] at hsecond
+  refine le_trans ?_ (hsecond.trans (measureReal_mono ?_))
+  · linarith
+  · intro z hz
+    exact ⟨hz.1.2, hz.2, hz.1.1⟩
+
+#print axioms eventually_measureReal_actualRun_selectedCaptureCommonEvent_lower
+
 
 
 
