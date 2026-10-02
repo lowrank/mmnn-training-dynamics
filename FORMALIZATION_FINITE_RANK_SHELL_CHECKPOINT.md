@@ -1846,3 +1846,25 @@ actual inverse-log ridge event, preserving their older rank-two contracts.
 The edited safe-ridge owner and the required constant-mode prerequisite
 passed direct Lean 4.34.0-rc2 verification sequentially, with one MMNN worker
 pinned to CPU 0. The new all-target core uses only the standard axioms.
+
+## All-target analytic-net and deterministic-radius interfaces
+
+`quadratic_lower_on_targetL2Subspace_of_analyticCurveNet_safeParametrix_allTargets`
+uses the all-target calibrated core with the existing literal analytic-net
+covariance comparison. Its coefficient is the same exact safe ridge as
+before, without centered-energy positivity as an extra premise.
+`quadratic_lower_on_targetL2Subspace_of_analyticCurveNet_halfBudget_radius_allTargets`
+then retains the deterministic coefficient `1/(4*(1+normRadius)^2)`.
+The existing half-margin and denominator comparison proofs are shared,
+not reimplemented for a separate constant-target net.
+
+Both older rank-two interface statements and docstrings remain unchanged
+as wrappers. No new source module or additional stochastic event was added.
+Next: propagate this all-target interface to the actual radius and
+inverse-logarithmic ridge probability theorems, so their target assumptions
+match the manuscript rather than a nonconstant-only restriction.
+Both edited owners passed direct Lean 4.34.0-rc2 verification sequentially
+with one MMNN worker pinned to CPU 0. Both all-target interfaces have only
+the standard axioms. The retained historical centered-energy parameters
+produce harmless unused-variable warnings in the backwards-compatible
+wrappers; their original binder names were preserved intentionally.

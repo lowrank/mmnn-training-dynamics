@@ -166,9 +166,9 @@ theorem initializationPostFirstKick_safeParametrixBudget_of_explicit
   unfold initializationPostFirstKickTargetHardCutoffSafeParametrixNormConstant
   nlinarith
 
-/-- A fixed half-margin makes the empirical target ridge quantitative with
-a deterministic denominator, rather than a sample-dependent positive rate. -/
-theorem quadratic_lower_on_targetL2Subspace_of_analyticCurveNet_halfBudget_radius
+/-- The deterministic half-budget radius ridge covers every target,
+including the constant-mode degeneration. -/
+theorem quadratic_lower_on_targetL2Subspace_of_analyticCurveNet_halfBudget_radius_allTargets
     {n r d L N : ℕ} (hn : n ≠ 0) (hr : r ≠ 0) (hN : 0 < N)
     (target : RealTrigPolynomial) (expansion : ℝ)
     {B A W H step epsilon lower upper scale cutoff : ℝ}
@@ -187,7 +187,6 @@ theorem quadratic_lower_on_targetL2Subspace_of_analyticCurveNet_halfBudget_radiu
       n r target expansion lower)
     (hzUpper : z ∈ initializationPostFirstKickCompactifiedChordUniformNormUpperEvent
       n r target expansion upper)
-    (hcenteredEnergy : 0 < target.centeredTargetL2Energy)
     (hbudget : initializationPostFirstKickTargetHardCutoffDefectConstant
         hr target expansion hlower hupper hscale hcutoff hzLower hzUpper +
       initializationPostKickAnalyticCurveNetOperatorError
@@ -229,11 +228,53 @@ theorem quadratic_lower_on_targetL2Subspace_of_analyticCurveNet_halfBudget_radiu
         div_le_div_of_nonneg_left (by norm_num) (sq_pos_of_pos hsafe) hden
       _ ≤ (1 - budget) ^ 2 / safeB ^ 2 :=
         div_le_div_of_nonneg_right hnum (sq_nonneg _)
-  have hraw := target.quadratic_lower_on_targetL2Subspace_of_analyticCurveNet_safeParametrix
+  have hraw := target.quadratic_lower_on_targetL2Subspace_of_analyticCurveNet_safeParametrix_allTargets
     hn hr hN expansion hB hA hW hH hstep hepsilon hlower hupper hscale hcutoff hreach
-    hz hzLower hzUpper hcenteredEnergy (lt_of_le_of_lt hbudget (by norm_num)) f hf
+    hz hzLower hzUpper (lt_of_le_of_lt hbudget (by norm_num)) f hf
   exact (mul_le_mul_of_nonneg_right hcoefficient (sq_nonneg ‖f‖)).trans hraw
 
+/-- A fixed half-margin makes the empirical target ridge quantitative with
+a deterministic denominator, rather than a sample-dependent positive rate. -/
+theorem quadratic_lower_on_targetL2Subspace_of_analyticCurveNet_halfBudget_radius
+    {n r d L N : ℕ} (hn : n ≠ 0) (hr : r ≠ 0) (hN : 0 < N)
+    (target : RealTrigPolynomial) (expansion : ℝ)
+    {B A W H step epsilon lower upper scale cutoff : ℝ}
+    (hB : 0 ≤ B) (hA : 0 ≤ A) (hW : 0 ≤ W) (hH : 0 ≤ H)
+    (hstep : 0 < step) (hepsilon : 0 ≤ epsilon)
+    (hlower : 0 < lower) (hupper : 0 ≤ upper) (hscale : 0 < scale)
+    (hcutoff : 0 ≤ cutoff)
+    (hreach : 2 * initializationPostFirstKickAnalyticTaylorCoefficientRadius
+      n r B A W H target expansion ≤ step * L)
+    {z : InitializationCoordinate n r → ℝ}
+    (hz : z ∈ initializationPostKickAnalyticCurveNetGoodEvent
+      n r d L N B A W H
+        (initializationPostFirstKickAnalyticTaylorCoefficientRadius
+          n r B A W H target expansion) step epsilon)
+    (hzLower : z ∈ initializationPostFirstKickCompactifiedChordUniformEnergyLowerEvent
+      n r target expansion lower)
+    (hzUpper : z ∈ initializationPostFirstKickCompactifiedChordUniformNormUpperEvent
+      n r target expansion upper)
+    (hcenteredEnergy : 0 < target.centeredTargetL2Energy)
+    (hbudget : initializationPostFirstKickTargetHardCutoffDefectConstant
+        hr target expansion hlower hupper hscale hcutoff hzLower hzUpper +
+      initializationPostKickAnalyticCurveNetOperatorError
+          n r d L N B A W H step epsilon target expansion *
+        initializationPostFirstKickTargetHardCutoffSafeParametrixNormConstant
+          hr target expansion hlower hupper hscale hcutoff hzLower hzUpper ≤ 1 / 2)
+    (f : Lp ℝ 2 normalizedIntervalMeasure) (hf : f ∈ target.targetL2Subspace) :
+    (1 / (4 * (1 + initializationPostFirstKickTargetHardCutoffParametrixNormRadius
+      r target upper) ^ 2)) * ‖f‖ ^ 2 ≤
+      inner ℝ
+        (normalizedOutputFeatureCovariance (decodeInitialization z).1
+          (simultaneousStep (decodeInitialization z).2
+            (populationGradient (decodeInitialization z).1
+              (decodeInitialization z).2 target.eval) (etaKick n r expansion)) f) f := by
+  clear hcenteredEnergy
+  exact target.quadratic_lower_on_targetL2Subspace_of_analyticCurveNet_halfBudget_radius_allTargets
+    hn hr hN expansion hB hA hW hH hstep hepsilon hlower hupper hscale hcutoff hreach
+    hz hzLower hzUpper hbudget f hf
+
+#print axioms quadratic_lower_on_targetL2Subspace_of_analyticCurveNet_halfBudget_radius_allTargets
 #print axioms quadratic_lower_on_targetL2Subspace_of_analyticCurveNet_halfBudget_radius
 
 end RealTrigPolynomial
