@@ -2432,3 +2432,39 @@ sequentially with one CPU-0 worker; printed dependencies are standard only.
 Their scalar drift, Taylor, step and kernel-motion budgets are still explicit.
 The next selected-schedule specialization must discharge them and connect
 the actual common event; deterministic hitting alone is not the main theorem.
+
+### Selected net-only capture and width-only horizon
+
+`SelectedTA1ScheduledNetCaptureData` removes the strict source-alignment
+core from the selected-schedule capture inputs. The existing long scalar
+proof is shared by
+`eventually_initializedPostEntry_captureOrPL_and_captureBy_paperHorizon_of_selectedTA1NetSchedule`:
+the chosen late-step rate supplies the step, drift, Taylor and kernel-motion
+budgets uniformly for entry energies between the tolerance and a fixed cap.
+The needed uniform Jacobian/Hessian bounds reuse the pending
+`InitializationSelectedTA1RegularityEnvelopeBounds` scaffold.
+
+`eventually_initializedPostEntry_captureBy_selectedLogarithmicHorizon_of_selectedTA1NetSchedule`
+reuses the existing scalar horizon comparison to give the width-only
+logarithmic hitting horizon. There is no second copy of the long scalar
+capture proof. The fixed-rate strict-core interfaces are projections of the
+net-only result, with explicitly separate names/data. The published
+arbitrary-rate `SelectedTA1ScheduledCaptureData` and its original hitting
+theorem are preserved verbatim; replacing them was an API incompatibility
+in the older pending draft, not needed by the actual-event route.
+
+The required missing prerequisites and edited ancestors were checked
+sequentially with one CPU-0 Lean 4.34.0-rc2 worker. The regularity-envelope
+owner passed; the complete selected-capture owner also passed after expanding
+`div_pow` in an older squared-quotient scalar lemma. Both new capture/horizon
+results and retained compatibility results report only standard axioms.
+Logs: `/tmp/mmnn-net-capture-route.log` (prerequisite passes and the original
+quotient-rewrite failure), `/tmp/mmnn-selected-net-capture-final.log` (fixed
+scalar proof), and `/tmp/mmnn-selected-net-capture-compatible.log` (final
+successful owner check, including the unchanged published API).
+
+Next: supply this net-only data from the verified actual common event and
+the already available eventual threshold, rank, kick and stopped-radius caps.
+Then assemble the actual first-hitting probability and expose the stopped
+half-descent/geometric conclusions. Neither the conditional net-only result
+nor its horizon comparison alone is the unconditional main theorem.
