@@ -1200,3 +1200,28 @@ assembly, preserved refined interface, and localized budget theorem all
 have only the three standard axioms. The logarithmic interior/endpoint
 inequalities and empirical operator share remain explicit premises;
 proving these at the paper's schedules remains the next substantive gap.
+
+## Manuscript endpoint exponent and its eventual half-budget
+
+`tendsto_logPower_mul_sqrt_logLog` reuses Mathlib's logarithm-versus-power
+little-o theorem to prove that
+`(log n)^(p-lambda)*sqrt(c*log(log n))` tends to zero for every strict
+gap `p<lambda` and `c>=0`. No additional logarithmic power is spent.
+
+`localizedBoundaryContribution_le_logPower` proves the explicit endpoint
+bound with chord ratio `q<=9*(log n)^(4*K)` and doubled-cutoff width
+`320*(log n)^(2*K-lambda)*sqrt(c*log(log n))`. Its bound is
+`32000*V^2*(log n)^(10*K-lambda)*sqrt(c*log(log n))`.
+The exponent is exactly the manuscript's: eight powers from squaring the
+chord ratio and two from the window width.
+`eventually_localizedBoundaryContribution_le_half_budget` then discharges
+the endpoint half-budget at every positive fixed tolerance when
+`lambda>10*K`, uniformly over all admissible chord ratios.
+
+All three declarations passed direct Lean 4.34.0-rc2 verification in the
+existing refined-budget owner, with one worker pinned to CPU 0, and have
+only the three standard axioms. The remaining interior calculation still
+needs its manuscript-sharp kernel linearization bound; the existing
+chord-square estimate contains a window factor and must not silently be
+treated as the paper's window-independent weighted error. Actual scheduled
+chord inputs and the empirical operator share also remain to be integrated.

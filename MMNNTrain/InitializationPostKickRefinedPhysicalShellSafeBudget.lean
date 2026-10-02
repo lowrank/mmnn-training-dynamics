@@ -1,6 +1,7 @@
 import MMNNTrain.InitializationPostKickAnalyticCurveNetSafeBudgetWindowConstraint
 import MMNNTrain.InitializationPostKickFiniteDerivativeShellPhysical
 import MMNNTrain.InitializationPostKickPopulationGaussianTangentVariation
+import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
 /-!
 # Safe parametrix calibration from a refined physical shell
@@ -19,6 +20,82 @@ open Set
 noncomputable section
 
 namespace RealTrigPolynomial
+
+/-- The manuscript's logarithmic endpoint rate tends to zero for every
+strict exponent gap, without spending an extra power on `sqrt(log log n)`. -/
+theorem tendsto_logPower_mul_sqrt_logLog
+    {p lambda c : ℝ} (hgap : p < lambda) (hc : 0 ≤ c) :
+    Filter.Tendsto (fun n : ℕ ↦ (Real.log (n : ℝ)) ^ (p - lambda) *
+      Real.sqrt (c * Real.log (Real.log (n : ℝ)))) Filter.atTop (nhds 0) := by
+  have hlog : Filter.Tendsto (fun n : ℕ ↦ Real.log (n : ℝ))
+      Filter.atTop Filter.atTop := Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
+  have hratio :=
+    (isLittleO_log_rpow_rpow_atTop (1 / 2) (sub_pos.mpr hgap)).tendsto_div_nhds_zero.comp hlog
+  have h := hratio.const_mul (Real.sqrt c)
+  simp only [mul_zero] at h
+  apply h.congr'
+  filter_upwards [hlog.eventually (Filter.eventually_ge_atTop (1 : ℝ))] with n hn
+  have hpos : 0 ≤ Real.log (n : ℝ) := by linarith
+  dsimp only [Function.comp_apply]
+  rw [Real.sqrt_mul hc]
+  simp only [Real.sqrt_eq_rpow]
+  rw [show p - lambda = -(lambda - p) by ring, Real.rpow_neg hpos]
+  ring
+
+#print axioms tendsto_logPower_mul_sqrt_logLog
+
+/-- The localized endpoint factor has exactly the manuscript's exponent
+`10*K`: eight powers from the squared chord ratio and two from the window. -/
+theorem localizedBoundaryContribution_le_logPower
+    {ell K lambda c V q : ℝ} (hell : 1 ≤ ell) (hK : 0 ≤ K) (hV : 0 ≤ V)
+    (hq : 0 ≤ q) (hqUpper : q ≤ 9 * ell ^ (4 * K)) :
+    (V + q * V) ^ 2 *
+        (320 * ell ^ (2 * K - lambda) * Real.sqrt (c * Real.log ell)) ≤
+      32000 * V ^ 2 * ell ^ (10 * K - lambda) * Real.sqrt (c * Real.log ell) := by
+  have hellpos : 0 < ell := by linarith
+  have hpow : 1 ≤ ell ^ (4 * K) := Real.one_le_rpow hell (by positivity)
+  have hsum : V + q * V ≤ 10 * V * ell ^ (4 * K) := by
+    nlinarith [mul_le_mul_of_nonneg_right hqUpper hV,
+      mul_le_mul_of_nonneg_left hpow hV]
+  have hsquare : (V + q * V) ^ 2 ≤ (10 * V * ell ^ (4 * K)) ^ 2 :=
+    pow_le_pow_left₀ (by positivity) hsum 2
+  have hpowers : (ell ^ (4 * K)) ^ 2 * ell ^ (2 * K - lambda) =
+      ell ^ (10 * K - lambda) := by
+    rw [pow_two, ← Real.rpow_add hellpos, ← Real.rpow_add hellpos]
+    congr 1
+    ring
+  calc
+    _ ≤ (10 * V * ell ^ (4 * K)) ^ 2 *
+        (320 * ell ^ (2 * K - lambda) * Real.sqrt (c * Real.log ell)) :=
+      mul_le_mul_of_nonneg_right hsquare (by positivity)
+    _ = _ := by
+      calc
+        _ = 32000 * V ^ 2 * ((ell ^ (4 * K)) ^ 2 * ell ^ (2 * K - lambda)) *
+            Real.sqrt (c * Real.log ell) := by ring
+        _ = _ := by rw [hpowers]
+
+/-- At every positive tolerance, the manuscript's endpoint contribution is
+eventually within its reserved half-budget, uniformly over the chord ratio. -/
+theorem eventually_localizedBoundaryContribution_le_half_budget
+    {K lambda c V tolerance : ℝ} (hK : 0 ≤ K) (hgap : 10 * K < lambda)
+    (hc : 0 ≤ c) (hV : 0 ≤ V) (htolerance : 0 < tolerance) :
+    ∀ᶠ n : ℕ in Filter.atTop, ∀ q : ℝ, 0 ≤ q →
+      q ≤ 9 * (Real.log (n : ℝ)) ^ (4 * K) →
+      (V + q * V) ^ 2 *
+          (320 * (Real.log (n : ℝ)) ^ (2 * K - lambda) *
+            Real.sqrt (c * Real.log (Real.log (n : ℝ)))) ≤ tolerance ^ 2 / 2 := by
+  have hrate := (tendsto_logPower_mul_sqrt_logLog hgap hc).const_mul (32000 * V ^ 2)
+  simp only [mul_zero] at hrate
+  have hsmall := hrate.eventually (gt_mem_nhds (by positivity : 0 < tolerance ^ 2 / 2))
+  have hlog := (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop).eventually
+    (Filter.eventually_ge_atTop (1 : ℝ))
+  filter_upwards [hsmall, hlog] with n hn hlog
+  intro q hq hqupper
+  apply (localizedBoundaryContribution_le_logPower hlog hK hV hq hqupper).trans
+  simpa only [Function.comp_apply, mul_assoc] using hn.le
+
+#print axioms localizedBoundaryContribution_le_logPower
+#print axioms eventually_localizedBoundaryContribution_le_half_budget
 
 /-- Physical geometric data needed by the local Gaussian parametrix. -/
 def initializationPostFirstKickRefinedPhysicalParametrixShell
