@@ -27,6 +27,31 @@ noncomputable def selectedQExponent (zeta Keff deltaExp : ℝ) : ℝ :=
 noncomputable def selectedLambdaExponent (zeta Ktgt Ksh deltaExp : ℝ) : ℝ :=
   max (zeta + Ktgt + deltaExp) (2 * Ksh + (1 / 2) + deltaExp)
 
+/-- The manuscript's exact-kick exponents satisfy the local-calibration,
+Gaussian-tail, and cubic-window margins. Here `Kkick = D/3 + deltaExp/2` is
+the lower-score exponent, `Ksh = D/3 + deltaExp` controls curvature and the
+upper shell, and the target-parametrix exponent is `10 * Ksh`. These are only
+scalar margins; the analytic bounds at these scales remain to be proved from
+the scheduled events. -/
+theorem selectedLambdaExponent_exactKickWindowPowerMargins
+    {zeta D deltaExp : ℝ} (hzeta : 0 ≤ zeta) (hD : 0 < D)
+    (hdeltaExp : 0 < deltaExp) :
+    let Ksh := selectedShellExponent D deltaExp
+    let Kkick := D / 3 + deltaExp / 2
+    let lambda := selectedLambdaExponent zeta (selectedTargetExponent Ksh) Ksh deltaExp
+    0 < lambda - (4 * Ksh + 2 * Kkick) ∧
+      0 < 4 * Ksh - 2 * Kkick ∧
+      0 < 2 * lambda - 4 * Ksh - 6 * Kkick := by
+  dsimp only [selectedShellExponent, selectedTargetExponent, selectedLambdaExponent]
+  have hlambda : zeta + 10 * (D / 3 + deltaExp) + deltaExp ≤
+      max (zeta + 10 * (D / 3 + deltaExp) + deltaExp)
+        (2 * (D / 3 + deltaExp) + 1 / 2 + deltaExp) := le_max_left _ _
+  constructor
+  · nlinarith [hlambda, hzeta, hD, hdeltaExp]
+  constructor
+  · nlinarith [hD, hdeltaExp]
+  · nlinarith [hlambda, hzeta, hD, hdeltaExp]
+
 /-- The anchor exponent used by the terminal radius estimates. -/
 def selectedAnchorExponent (lambda : ℝ) : ℝ := max 1 lambda
 

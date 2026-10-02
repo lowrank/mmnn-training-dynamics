@@ -297,13 +297,10 @@ theorem eventually_fullEntryGaussianTrainableThreshold_le_four_div_quarter
   change fullEntryGaussianTrainableThreshold n r q ≤ 4 / (n : ℝ) ^ (1 / 4 : ℝ)
   exact (sq_le_sq₀ (Real.sqrt_nonneg _) hfour).mp (hBsq.trans_le hbound)
 
-/-- The exact Gaussian initial-residual cap schedule supplies the `O(log n)`
-input above on a concrete event.  The cap threshold is
-`2 (D + 3) log log n + 2`, so its existing tail is already at inverse-log
-scale; this theorem is the pathwise bias-correction projection of that event.
--/
-theorem eventually_outputBiasCorrection_le_n_inv_third_of_initialResidualCap
-    {R D lambda : ℝ} (hR : 0 ≤ R) (hD : 0 ≤ D) (hlambda : 0 ≤ lambda)
+/-- The scheduled residual-cap event bounds the initial residual by three
+logarithms, the scale used by the first-update correction estimates. -/
+theorem eventually_initializationExactResidualL2CapEvent_norm_le_threeLog
+    {R D : ℝ} (hR : 0 ≤ R) (hD : 0 ≤ D)
     (target : RealTrigPolynomial) (htarget : ‖target.evalL2‖ ≤ 1) :
     ∀ᶠ n : ℕ in atTop,
       let r := logarithmicHiddenRank R n
@@ -314,8 +311,8 @@ theorem eventually_outputBiasCorrection_le_n_inv_third_of_initialResidualCap
       ∀ z : InitializationCoordinate n r → ℝ,
         z ∈ initializationExactResidualL2CapEvent n r target
           (B + ‖target.evalL2‖ + Real.sqrt threshold) →
-        ‖initializationPostFirstKickOutputBiasCorrection target
-          (etaKick n r (ell ^ lambda)) z‖ ≤ (n : ℝ) ^ (-(1 : ℝ) / 3) := by
+        ‖residualL2 (decodeInitialization z).1 (decodeInitialization z).2
+          target.continuous_eval‖ ≤ 3 * ell := by
   have hB := eventually_fullEntryGaussianTrainableThreshold_le_four_div_quarter
     (R := R) hD
   have hquarter : Tendsto (fun n : ℕ ↦ (n : ℝ) ^ (1 / 4 : ℝ)) atTop atTop :=
@@ -323,12 +320,10 @@ theorem eventually_outputBiasCorrection_le_n_inv_third_of_initialResidualCap
       tendsto_natCast_atTop_atTop
   have hlog : Tendsto (fun n : ℕ ↦ Real.log (n : ℝ)) atTop atTop :=
     Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
-  have hscale := eventually_outputBiasCorrection_le_n_inv_third_of_residualLogCap
-    (R := R) hR hlambda target
   filter_upwards [hB, hquarter.eventually (eventually_ge_atTop 4),
-    hlog.eventually (eventually_ge_atTop (2 * (D + 3) + 2)), hscale,
-    eventually_ge_atTop (1 : ℕ)] with n hB hquarterN hlogLarge hscaleN hn
-  dsimp only at hB hscaleN ⊢
+    hlog.eventually (eventually_ge_atTop (2 * (D + 3) + 2)),
+    eventually_ge_atTop (1 : ℕ)] with n hB hquarterN hlogLarge hn
+  dsimp only at hB ⊢
   let r := logarithmicHiddenRank R n
   let ell := Real.log (n : ℝ)
   let B := fullEntryGaussianTrainableThreshold n r (logarithmicTailTolerance n D)
@@ -372,8 +367,36 @@ theorem eventually_outputBiasCorrection_le_n_inv_third_of_initialResidualCap
   intro z hz
   change ‖residualL2 (decodeInitialization z).1 (decodeInitialization z).2
       target.continuous_eval‖ ≤ B + ‖target.evalL2‖ + Real.sqrt threshold at hz
-  have hresidual := hz.trans hcap
-  exact hscaleN z hresidual
+  exact hz.trans hcap
+
+/-- The exact Gaussian initial-residual cap schedule supplies the `O(log n)`
+input above on a concrete event.  The cap threshold is
+`2 (D + 3) log log n + 2`, so its existing tail is already at inverse-log
+scale; this theorem is the pathwise bias-correction projection of that event.
+-/
+theorem eventually_outputBiasCorrection_le_n_inv_third_of_initialResidualCap
+    {R D lambda : ℝ} (hR : 0 ≤ R) (hD : 0 ≤ D) (hlambda : 0 ≤ lambda)
+    (target : RealTrigPolynomial) (htarget : ‖target.evalL2‖ ≤ 1) :
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let ell := Real.log (n : ℝ)
+      let B := fullEntryGaussianTrainableThreshold n r
+        (logarithmicTailTolerance n D)
+      let threshold := 2 * (D + 3) * Real.log ell + 2
+      ∀ z : InitializationCoordinate n r → ℝ,
+        z ∈ initializationExactResidualL2CapEvent n r target
+          (B + ‖target.evalL2‖ + Real.sqrt threshold) →
+        ‖initializationPostFirstKickOutputBiasCorrection target
+          (etaKick n r (ell ^ lambda)) z‖ ≤ (n : ℝ) ^ (-(1 : ℝ) / 3) := by
+  have hResidual := eventually_initializationExactResidualL2CapEvent_norm_le_threeLog
+    hR hD target htarget
+  have hscale := eventually_outputBiasCorrection_le_n_inv_third_of_residualLogCap
+    (R := R) hR hlambda target
+  filter_upwards [hResidual, hscale, eventually_ge_atTop (1 : ℕ)]
+    with n hResidual hscaleN hn
+  dsimp only at hResidual hscaleN ⊢
+  intro z hz
+  exact hscaleN z (hResidual z hz)
 
 /-- Any trainable quantile with the natural coarse `n⁻¹ᐟ⁴` envelope makes
 the exact bias correction eventually smaller than `1/16` at a polylog kick.

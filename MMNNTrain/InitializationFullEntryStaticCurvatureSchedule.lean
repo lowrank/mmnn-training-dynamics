@@ -21,6 +21,91 @@ def fullEntryGradientNormSqCap (target : RealTrigPolynomial) (n r : ℕ) (B A W 
   R ^ 2 + (n : ℝ) * R ^ 2 + (r : ℝ) * (((n : ℝ) * A * W) * R) ^ 2 +
     (r : ℝ) * (n : ℝ) * (((n : ℝ) * A * W) * R) ^ 2
 
+/-- Under unit-scale full-entry quantile caps, the concrete gradient envelope
+is below the eighth width power. This is the scalar input to the
+`prop: regularity ball` first-kick radius fit. -/
+theorem fullEntryGradientNormSqCap_le_pow_eight_of_caps
+    (target : RealTrigPolynomial) {n r : ℕ} (hn : 40 ≤ n)
+    (B A W : ℝ) (hB0 : 0 ≤ B) (hB : B ≤ 2) (hA0 : 0 ≤ A) (hA : A ≤ 2)
+    (hW0 : 0 ≤ W) (hW : W ≤ 2) (hrank : (r : ℝ) ≤ 2 * (n : ℝ))
+    (htarget : target.coefficientSum ≤ (n : ℝ)) :
+    fullEntryGradientNormSqCap target n r B A W ≤ (n : ℝ) ^ 8 := by
+  let N : ℝ := n
+  let R := fullEntryBaseResidualCap target n B A
+  let V := N * A * W * R
+  have hN40 : 40 ≤ N := by dsimp [N]; exact_mod_cast hn
+  have hN1 : 1 ≤ N := by linarith
+  have hR0 : 0 ≤ R := by
+    dsimp only [R, fullEntryBaseResidualCap]
+    exact add_nonneg (add_nonneg hB0 (mul_nonneg (by positivity) hA0))
+      target.coefficientSum_nonneg
+  have hR : R ≤ 4 * N := by
+    dsimp [R, fullEntryBaseResidualCap]
+    have hNA : N * A ≤ N * 2 := mul_le_mul_of_nonneg_left hA (by positivity)
+    have htarget' : target.coefficientSum ≤ N := by simpa only [N] using htarget
+    nlinarith [hB, hNA]
+  have hV0 : 0 ≤ V := by dsimp [V]; positivity
+  have hV : V ≤ 16 * N ^ 2 := by
+    dsimp [V]
+    calc
+      N * A * W * R ≤ N * 2 * 2 * (4 * N) := by gcongr
+      _ = 16 * N ^ 2 := by ring
+  have hrank' : (r : ℝ) ≤ 2 * N := by simpa only [N] using hrank
+  have hsqR : R ^ 2 ≤ 16 * N ^ 2 := by
+    have hsq := (sq_le_sq₀ hR0 (by positivity)).2 hR
+    nlinarith
+  have hsqV : V ^ 2 ≤ 256 * N ^ 4 := by
+    have hsq := (sq_le_sq₀ hV0 (by positivity)).2 hV
+    nlinarith
+  have hRterm : R ^ 2 + N * R ^ 2 ≤ 32 * N ^ 3 := by
+    calc
+      R ^ 2 + N * R ^ 2 ≤ 16 * N ^ 2 + N * (16 * N ^ 2) := by gcongr
+      _ ≤ 32 * N ^ 3 := by nlinarith [hN1]
+  have hVterm1 : (r : ℝ) * V ^ 2 ≤ 512 * N ^ 5 := by
+    calc
+      (r : ℝ) * V ^ 2 ≤ (2 * N) * (256 * N ^ 4) := by gcongr
+      _ = 512 * N ^ 5 := by ring
+  have hVterm2 : (r : ℝ) * N * V ^ 2 ≤ 512 * N ^ 6 := by
+    calc
+      (r : ℝ) * N * V ^ 2 ≤ (2 * N) * N * (256 * N ^ 4) := by gcongr
+      _ = 512 * N ^ 6 := by ring
+  have hlarge : 526 * N ^ 6 ≤ N ^ 8 := by
+    have hN2 : 1600 ≤ N ^ 2 := by nlinarith [sq_nonneg (N - 40)]
+    have hmul := mul_le_mul_of_nonneg_left (show 526 ≤ N ^ 2 by nlinarith [hN2])
+      (show 0 ≤ N ^ 6 by positivity)
+    nlinarith [hmul]
+  have hsmall : 32 * N ^ 3 + 512 * N ^ 5 + 512 * N ^ 6 ≤ 526 * N ^ 6 := by
+    have hfirst : 32 * N ^ 3 ≤ N ^ 6 := by
+      have hN3 : 32 ≤ N ^ 3 := by nlinarith [hN40]
+      have hmul := mul_le_mul_of_nonneg_left hN3 (show 0 ≤ N ^ 3 by positivity)
+      nlinarith [hmul]
+    have hsecond : 512 * N ^ 5 ≤ 13 * N ^ 6 := by
+      have hmul := mul_le_mul_of_nonneg_right (show 512 ≤ 13 * N by nlinarith [hN40])
+        (show 0 ≤ N ^ 5 by positivity)
+      nlinarith [hmul]
+    nlinarith [hfirst, hsecond]
+  change R ^ 2 + N * R ^ 2 + (r : ℝ) * V ^ 2 + (r : ℝ) * N * V ^ 2 ≤ N ^ 8
+  calc
+    _ = (R ^ 2 + N * R ^ 2) + ((r : ℝ) * V ^ 2 + (r : ℝ) * N * V ^ 2) := by ring
+    _ ≤ 32 * N ^ 3 + 512 * N ^ 5 + 512 * N ^ 6 := by
+      simpa [add_assoc] using add_le_add hRterm (add_le_add hVterm1 hVterm2)
+    _ ≤ N ^ 8 := hsmall.trans hlarge
+
+/-- The square-root gradient envelope fits the polynomial first-kick cap used
+by Proposition `prop: regularity ball`. -/
+theorem sqrt_fullEntryGradientNormSqCap_le_pow_four_of_caps
+    (target : RealTrigPolynomial) {n r : ℕ} (hn : 40 ≤ n)
+    (B A W : ℝ) (hB0 : 0 ≤ B) (hB : B ≤ 2) (hA0 : 0 ≤ A) (hA : A ≤ 2)
+    (hW0 : 0 ≤ W) (hW : W ≤ 2) (hrank : (r : ℝ) ≤ 2 * (n : ℝ))
+    (htarget : target.coefficientSum ≤ (n : ℝ)) :
+    Real.sqrt (fullEntryGradientNormSqCap target n r B A W) ≤ (n : ℝ) ^ 4 := by
+  have hcap := fullEntryGradientNormSqCap_le_pow_eight_of_caps target hn B A W
+    hB0 hB hA0 hA hW0 hW hrank htarget
+  apply Real.sqrt_le_iff.mpr
+  constructor
+  · positivity
+  · nlinarith [hcap]
+
 /-- The output-amplitude cap on the negative candidate segment from full entry. -/
 def fullEntryCandidateOutputAmplitudeCap
     (target : RealTrigPolynomial) (n : ℕ) (B A eta : ℝ) : ℝ :=
@@ -165,6 +250,9 @@ theorem fullEntryEvent_populationGradientStep_le_half_of_staticQuadraticSchedule
   simpa only [fixed, parameters, direction, R, U, E] using
     fullEntryEvent_populationGradientStep_le_half_of_quadratic_candidateCurvature
       target B A W H eta hB hA hW z hz heta hstable'
+
+#print axioms fullEntryGradientNormSqCap_le_pow_eight_of_caps
+#print axioms sqrt_fullEntryGradientNormSqCap_le_pow_four_of_caps
 
 end
 

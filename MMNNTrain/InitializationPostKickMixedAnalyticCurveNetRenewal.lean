@@ -495,15 +495,14 @@ theorem initializationPostKickMixedAnalyticCurveNetGoodEvent_deviation_le
   · exact hx
   · exact hy
 
-/-- On the literal mixed analytic-net event, the manuscript old--new
-separation estimate and the product-net deviation bound control the exact
-first amplitude correction. -/
-theorem norm_initializationPostFirstKickOutputAmplitudeCorrection_le_of_mixedAnalyticCurveNet
+/-- Shared deterministic estimate for the mixed analytic-net event, with the
+population-kernel bound passed in explicitly. -/
+theorem norm_initializationPostFirstKickOutputAmplitudeCorrection_le_of_mixedAnalyticCurveNet_and_population
     (target : RealTrigPolynomial) {n r d L N : ℕ}
     (hn : n ≠ 0) (hr : r ≠ 0) (hN : 0 < N)
-    {B A W H step epsilon expansion q Lambda s : ℝ}
+    {B A W H step epsilon expansion Lambda s : ℝ}
     (hB : 0 ≤ B) (hA : 0 ≤ A) (hW : 0 ≤ W) (hH : 0 ≤ H)
-    (hstep : 0 < step) (hepsilon : 0 ≤ epsilon) (hq : 0 ≤ q)
+    (hstep : 0 < step) (hepsilon : 0 ≤ epsilon)
     (hnewReach :
       2 * initializationPostFirstKickAnalyticTaylorCoefficientRadius
         n r B A W H target expansion ≤ step * L)
@@ -512,15 +511,11 @@ theorem norm_initializationPostFirstKickOutputAmplitudeCorrection_le_of_mixedAna
     {z : InitializationCoordinate n r → ℝ}
     (hz : z ∈ initializationPostKickMixedAnalyticCurveNetGoodEvent
       target n r d L N B A W H step epsilon expansion)
-    (hscore : ∀ x ∈ Icc (-1 : ℝ) 1,
-      initialHiddenKickPointScoreEnergyAtLeast
-        (nonAmplitudeEnvironmentTuple n r z) target.eval
-        (initializationOutputAmplitudeVector n r z) (decodeInitialization z).1 x q)
-    (hs : 2 ≤ s) (hLambda : 8 * s ^ 2 ≤ Lambda)
-    (hkick : Lambda / s ≤
-      Real.sqrt ((r : ℝ) * expansion ^ 2 * q) / Real.sqrt (r : ℝ))
-    (hold : Real.sqrt ((r : ℝ) * (((n : ℝ) + 1) * H) ^ 2) /
-      Real.sqrt (r : ℝ) ≤ s) :
+    (hpopulation : ∀ x ∈ Icc (-1 : ℝ) 1, ∀ y ∈ Icc (-1 : ℝ) 1,
+      postKickMixedCurvePopulationGaussianKernel r
+        (initializationPostFirstKickHiddenCurveContinuousMap target expansion z)
+        (initializationInitialHiddenCurveContinuousMap z) x y ≤
+          Real.exp (-((Lambda / (2 * s ^ 2)) ^ 2 / 6)) / 2) :
     ‖initializationPostFirstKickOutputAmplitudeCorrection target
         (etaKick n r expansion) z‖ ≤
       |etaKick n r expansion| * (n : ℝ) *
@@ -528,10 +523,10 @@ theorem norm_initializationPostFirstKickOutputAmplitudeCorrection_le_of_mixedAna
           (epsilon + ((r : ℝ) * W +
             postKickMixedAnalyticCurveCommonEnvelope
               target n r d L B A W H step expansion / 3) *
-            (2 * postKickMixedAnalyticCurveCommonApproximationError
-                target n r d B A W H step expansion +
-              postKickMixedAnalyticCurveCommonLipschitz
-                target n r d L B A W H step expansion * (4 / N)))) *
+          (2 * postKickMixedAnalyticCurveCommonApproximationError
+              target n r d B A W H step expansion +
+            postKickMixedAnalyticCurveCommonLipschitz
+              target n r d L B A W H step expansion * (4 / N)))) *
         ‖residualL2 (decodeInitialization z).1 (decodeInitialization z).2
           target.continuous_eval‖ := by
   let C := postKickMixedAnalyticCurveCommonEnvelope
@@ -583,6 +578,63 @@ theorem norm_initializationPostFirstKickOutputAmplitudeCorrection_le_of_mixedAna
     rw [Set.mem_singleton_iff.mp hTheta, Set.mem_singleton_iff.mp hPsi]
     exact initializationPostKickMixedAnalyticCurveNetGoodEvent_deviation_le
       target hn hr hN hB hA hW hH hstep hnewReach holdReach hz hx hy
+  apply norm_initializationPostFirstKickOutputAmplitudeCorrection_le_of_mixed_uniform_event
+    hn target expansion z
+      {(initializationPostFirstKickHiddenCurveContinuousMap target expansion z :
+        ℝ → Fin r → ℝ)}
+      {(initializationInitialHiddenCurveContinuousMap z : ℝ → Fin r → ℝ)}
+      (R := (r : ℝ) * W) (H := C) (L := K) (delta := D)
+      (epsilon := epsilon) (populationBound := renewal)
+  · dsimp only [renewal]
+    positivity
+  · exact htotal
+  · exact hrow
+  · exact Set.mem_singleton _
+  · exact Set.mem_singleton _
+  · exact hgood
+  · simpa only [renewal] using hpopulation
+
+/-- On the literal mixed analytic-net event, the manuscript old--new
+separation estimate and the product-net deviation bound control the exact
+first amplitude correction. -/
+theorem norm_initializationPostFirstKickOutputAmplitudeCorrection_le_of_mixedAnalyticCurveNet
+    (target : RealTrigPolynomial) {n r d L N : ℕ}
+    (hn : n ≠ 0) (hr : r ≠ 0) (hN : 0 < N)
+    {B A W H step epsilon expansion q Lambda s : ℝ}
+    (hB : 0 ≤ B) (hA : 0 ≤ A) (hW : 0 ≤ W) (hH : 0 ≤ H)
+    (hstep : 0 < step) (hepsilon : 0 ≤ epsilon) (hq : 0 ≤ q)
+    (hnewReach :
+      2 * initializationPostFirstKickAnalyticTaylorCoefficientRadius
+        n r B A W H target expansion ≤ step * L)
+    (holdReach :
+      2 * initializationInitialAnalyticTaylorCoefficientRadius n r H ≤ step * L)
+    {z : InitializationCoordinate n r → ℝ}
+    (hz : z ∈ initializationPostKickMixedAnalyticCurveNetGoodEvent
+      target n r d L N B A W H step epsilon expansion)
+    (hscore : ∀ x ∈ Icc (-1 : ℝ) 1,
+      initialHiddenKickPointScoreEnergyAtLeast
+        (nonAmplitudeEnvironmentTuple n r z) target.eval
+        (initializationOutputAmplitudeVector n r z) (decodeInitialization z).1 x q)
+    (hs : 2 ≤ s) (hLambda : 8 * s ^ 2 ≤ Lambda)
+    (hkick : Lambda / s ≤
+      Real.sqrt ((r : ℝ) * expansion ^ 2 * q) / Real.sqrt (r : ℝ))
+    (hold : Real.sqrt ((r : ℝ) * (((n : ℝ) + 1) * H) ^ 2) /
+      Real.sqrt (r : ℝ) ≤ s) :
+    ‖initializationPostFirstKickOutputAmplitudeCorrection target
+        (etaKick n r expansion) z‖ ≤
+      |etaKick n r expansion| * (n : ℝ) *
+        (Real.exp (-((Lambda / (2 * s ^ 2)) ^ 2 / 6)) / 2 +
+          (epsilon + ((r : ℝ) * W +
+            postKickMixedAnalyticCurveCommonEnvelope
+              target n r d L B A W H step expansion / 3) *
+            (2 * postKickMixedAnalyticCurveCommonApproximationError
+                target n r d B A W H step expansion +
+              postKickMixedAnalyticCurveCommonLipschitz
+                target n r d L B A W H step expansion * (4 / N)))) *
+        ‖residualL2 (decodeInitialization z).1 (decodeInitialization z).2
+          target.continuous_eval‖ := by
+  let renewal := Real.exp (-((Lambda / (2 * s ^ 2)) ^ 2 / 6)) / 2
+  have hfull : z ∈ fullEntryEvent n r B A W H := hz.1
   have hpopulation : ∀ x ∈ Icc (-1 : ℝ) 1, ∀ y ∈ Icc (-1 : ℝ) 1,
       postKickMixedCurvePopulationGaussianKernel r
         (initializationPostFirstKickHiddenCurveContinuousMap target expansion z)
@@ -598,21 +650,87 @@ theorem norm_initializationPostFirstKickOutputAmplitudeCorrection_le_of_mixedAna
           (etaKick n r expansion)))
       (hiddenCurve (decodeInitialization z).1 (decodeInitialization z).2) x y ≤ renewal
     exact hp x hx y hy
-  apply norm_initializationPostFirstKickOutputAmplitudeCorrection_le_of_mixed_uniform_event
-    hn target expansion z
-      {(initializationPostFirstKickHiddenCurveContinuousMap target expansion z :
-        ℝ → Fin r → ℝ)}
-      {(initializationInitialHiddenCurveContinuousMap z : ℝ → Fin r → ℝ)}
-      (R := (r : ℝ) * W) (H := C) (L := K) (delta := D)
-      (epsilon := epsilon) (populationBound := renewal)
-  · dsimp only [renewal]
-    positivity
-  · exact htotal
-  · exact hrow
-  · exact Set.mem_singleton _
-  · exact Set.mem_singleton _
-  · exact hgood
-  · exact hpopulation
+  exact norm_initializationPostFirstKickOutputAmplitudeCorrection_le_of_mixedAnalyticCurveNet_and_population
+    target hn hr hN hB hA hW hH hstep hepsilon hnewReach holdReach hz
+    (by simpa only [renewal] using hpopulation)
+
+/-- The scheduled initial-curve envelope supplies the old-curve scale for
+population renewal, avoiding the incompatible full-entry Gaussian-cap scale. -/
+theorem norm_initializationPostFirstKickOutputAmplitudeCorrection_le_of_mixedAnalyticCurveNet_and_envelope
+    (target : RealTrigPolynomial) {n r d L N : ℕ}
+    (hn : n ≠ 0) (hr : r ≠ 0) (hN : 0 < N)
+    {B A W H step epsilon expansion q Lambda s : ℝ}
+    (hB : 0 ≤ B) (hA : 0 ≤ A) (hW : 0 ≤ W) (hH : 0 ≤ H)
+    (hstep : 0 < step) (hepsilon : 0 ≤ epsilon) (hq : 0 ≤ q)
+    (hnewReach :
+      2 * initializationPostFirstKickAnalyticTaylorCoefficientRadius
+        n r B A W H target expansion ≤ step * L)
+    (holdReach :
+      2 * initializationInitialAnalyticTaylorCoefficientRadius n r H ≤ step * L)
+    {z : InitializationCoordinate n r → ℝ}
+    (hz : z ∈ initializationPostKickMixedAnalyticCurveNetGoodEvent
+      target n r d L N B A W H step epsilon expansion)
+    {Nenv : ℕ} {nodeBound energyBound anchorBound : ℝ}
+    (hNenv : 0 < Nenv) (hτ : 0 ≤ energyBound)
+    (hanchor : 0 ≤ anchorBound) (hnode : 0 ≤ nodeBound)
+    (hzEnvelope : z ∈ initializationInitialCurveEnvelopeGoodEvent
+      n r Nenv nodeBound energyBound anchorBound)
+    (hEnvelopeScale : anchorBound + nodeBound +
+      (Real.sqrt energyBound * Real.sqrt ((n : ℝ) * (4 : ℝ) ^ 11)) *
+        (1 / Nenv) ≤ s)
+    (hscore : ∀ x ∈ Icc (-1 : ℝ) 1,
+      initialHiddenKickPointScoreEnergyAtLeast
+        (nonAmplitudeEnvironmentTuple n r z) target.eval
+        (initializationOutputAmplitudeVector n r z) (decodeInitialization z).1 x q)
+    (hs : 2 ≤ s) (hLambda : 8 * s ^ 2 ≤ Lambda)
+    (hkick : Lambda / s ≤
+      Real.sqrt ((r : ℝ) * expansion ^ 2 * q) / Real.sqrt (r : ℝ)) :
+    ‖initializationPostFirstKickOutputAmplitudeCorrection target
+        (etaKick n r expansion) z‖ ≤
+      |etaKick n r expansion| * (n : ℝ) *
+        (Real.exp (-((Lambda / (2 * s ^ 2)) ^ 2 / 6)) / 2 +
+          (epsilon + ((r : ℝ) * W +
+            postKickMixedAnalyticCurveCommonEnvelope
+              target n r d L B A W H step expansion / 3) *
+          (2 * postKickMixedAnalyticCurveCommonApproximationError
+              target n r d B A W H step expansion +
+            postKickMixedAnalyticCurveCommonLipschitz
+              target n r d L B A W H step expansion * (4 / N)))) *
+        ‖residualL2 (decodeInitialization z).1 (decodeInitialization z).2
+          target.continuous_eval‖ := by
+  let renewal := Real.exp (-((Lambda / (2 * s ^ 2)) ^ 2 / 6)) / 2
+  have hseparation :=
+    initializationInitialCurveEnvelopeGoodEvent_uniformPointScoreEnergy_lower_oldNewSeparation_shellScale
+      hNenv hr hτ hanchor hnode hzEnvelope target.continuous_eval hn
+      expansion q Lambda s hq hscore hs hLambda hkick hEnvelopeScale
+  have hpopulation : ∀ x ∈ Icc (-1 : ℝ) 1, ∀ y ∈ Icc (-1 : ℝ) 1,
+      postKickMixedCurvePopulationGaussianKernel r
+        (initializationPostFirstKickHiddenCurveContinuousMap target expansion z)
+        (initializationInitialHiddenCurveContinuousMap z) x y ≤ renewal := by
+    intro x hx y hy
+    have hsep := hseparation x hx y hy
+    change postKickMixedCurvePopulationGaussianKernel r
+      (hiddenCurve (decodeInitialization z).1
+        (simultaneousStep (decodeInitialization z).2
+          (populationGradient (decodeInitialization z).1
+            (decodeInitialization z).2 target.eval) (etaKick n r expansion)))
+      (hiddenCurve (decodeInitialization z).1 (decodeInitialization z).2) x y ≤ renewal
+    apply postKickMixedCurvePopulationGaussianKernel_le_exp_sq_of_norm_separation
+      hr _ _ x y (Lambda / (2 * s ^ 2))
+    · have hLambdaNonneg : 0 ≤ Lambda := by
+        exact (by positivity : 0 ≤ 8 * s ^ 2).trans hLambda
+      exact div_nonneg hLambdaNonneg (by positivity)
+    · change Lambda / (2 * s ^ 2) ≤
+        ‖hiddenCurvePointEuclideanVector (decodeInitialization z).1
+            (simultaneousStep (decodeInitialization z).2
+              (populationGradient (decodeInitialization z).1
+                (decodeInitialization z).2 target.eval) (etaKick n r expansion)) x -
+          hiddenCurvePointEuclideanVector (decodeInitialization z).1
+            (decodeInitialization z).2 y‖ / Real.sqrt (r : ℝ)
+      exact hsep
+  exact norm_initializationPostFirstKickOutputAmplitudeCorrection_le_of_mixedAnalyticCurveNet_and_population
+    target hn hr hN hB hA hW hH hstep hepsilon hnewReach holdReach hz
+    (by simpa only [renewal] using hpopulation)
 
 /-- Manuscript-grid specialization of mixed renewal.  The deterministic
 canonical step removes both coefficient-box reach hypotheses; the point-score
@@ -668,6 +786,11 @@ theorem norm_initializationPostFirstKickOutputAmplitudeCorrection_le_of_mixedAna
   exact norm_initializationPostFirstKickOutputAmplitudeCorrection_le_of_mixedAnalyticCurveNet
     target (by omega) hr hN hB hA hW hH hstep hepsilon hq hnewReach holdReach
       hz hscore hs hLambda hkick hold
+
+#print axioms
+  norm_initializationPostFirstKickOutputAmplitudeCorrection_le_of_mixedAnalyticCurveNet_and_population
+#print axioms
+  norm_initializationPostFirstKickOutputAmplitudeCorrection_le_of_mixedAnalyticCurveNet_and_envelope
 
 end
 

@@ -39,9 +39,9 @@ theorem initializationPostFirstKickOutputResidual_eq_energySplit
 /-- The four numerical bounds in the manuscript imply the absolute entry
 energy cap `2`.  The stochastic work is exactly to supply the three displayed
 component estimates on one measurable good event. -/
-theorem initializedMMNNPostEntryLoss_zero_le_two_of_component_norms
+theorem initializationPostFirstKickOutputResidual_norm_le_two_of_component_norms
     (target : RealTrigPolynomial) {n r : ℕ} (hn : n ≠ 0)
-    (etaKick etaInfinity : ℝ) (z : InitializationCoordinate n r → ℝ)
+    (etaKick : ℝ) (z : InitializationCoordinate n r → ℝ)
     (htargetBias :
       ‖initializationPostFirstKickTargetBiasResidual target z‖ ≤ 9 / 8)
     (hinitialized :
@@ -49,7 +49,7 @@ theorem initializedMMNNPostEntryLoss_zero_le_two_of_component_norms
     (hcorrections :
       ‖initializationPostFirstKickOutputBiasCorrection target etaKick z‖ +
           ‖initializationPostFirstKickOutputAmplitudeCorrection target etaKick z‖ ≤ 1 / 8) :
-    initializedMMNNPostEntryLoss target etaKick etaInfinity z 0 ≤ 2 := by
+    ‖initializationPostFirstKickOutputResidual target etaKick z‖ ≤ 2 := by
   let e := initializationPostFirstKickOutputResidual target etaKick z
   have heq : e =
       initializationPostFirstKickTargetBiasResidual target z +
@@ -85,6 +85,25 @@ theorem initializedMMNNPostEntryLoss_zero_le_two_of_component_norms
             gcongr
             exact norm_add_le _ _
       _ ≤ 2 := by linarith
+  exact hnorm
+
+/-- The four numerical bounds in the manuscript imply the absolute entry
+energy cap `2`.  The stochastic work is exactly to supply the three displayed
+component estimates on one measurable good event. -/
+theorem initializedMMNNPostEntryLoss_zero_le_two_of_component_norms
+    (target : RealTrigPolynomial) {n r : ℕ} (hn : n ≠ 0)
+    (etaKick etaInfinity : ℝ) (z : InitializationCoordinate n r → ℝ)
+    (htargetBias :
+      ‖initializationPostFirstKickTargetBiasResidual target z‖ ≤ 9 / 8)
+    (hinitialized :
+      ‖initializationPostFirstKickOutputInitialAmplitudeField target etaKick z‖ ≤ 3 / 4)
+    (hcorrections :
+      ‖initializationPostFirstKickOutputBiasCorrection target etaKick z‖ +
+          ‖initializationPostFirstKickOutputAmplitudeCorrection target etaKick z‖ ≤ 1 / 8) :
+    initializedMMNNPostEntryLoss target etaKick etaInfinity z 0 ≤ 2 := by
+  have hnorm := initializationPostFirstKickOutputResidual_norm_le_two_of_component_norms
+    target hn etaKick z htargetBias hinitialized hcorrections
+  let e := initializationPostFirstKickOutputResidual target etaKick z
   have he_nonneg : 0 ≤ ‖e‖ := norm_nonneg _
   have he_sq : ‖e‖ ^ 2 ≤ 4 := by nlinarith
   have hloss : ‖e‖ ^ 2 = 2 *
@@ -103,5 +122,8 @@ theorem initializedMMNNPostEntryLoss_zero_le_two_of_component_norms
   nlinarith [he_sq]
 
 end
+
+#print axioms initializationPostFirstKickOutputResidual_norm_le_two_of_component_norms
+#print axioms initializedMMNNPostEntryLoss_zero_le_two_of_component_norms
 
 end MMNNTrain

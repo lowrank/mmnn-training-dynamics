@@ -1,4 +1,5 @@
 import MMNNTrain.InitializationFrozenHiddenTaylorChordJetExactScoreSmallTail
+import MMNNTrain.InitializationFrozenHiddenTaylorChordJetPaperKickSlackExactScoreTail
 import MMNNTrain.InitializationCompactifiedHiddenKickBridge
 import MMNNTrain.InitializationFirstKickScoreAmplitudePolynomialIntegrability
 import MMNNTrain.InitializationActualScoreGaussianPolynomialBridge
@@ -6,6 +7,7 @@ import MMNNTrain.InitializationActualScoreProjectedRowSpectralSchedule
 import MMNNTrain.InitializationAnchoredGaussianFieldFixedPoint
 import MMNNTrain.InitializationUniformSynthesisBounds
 import MMNNTrain.InitializationSignedQuadraticMatrixGaussianTail
+import MMNNTrain.InitializationChordJetDiskScoreRadiusAlignment
 import MMNNTrain.InnerKernelRegularity
 
 /-!
@@ -42,54 +44,24 @@ def initializationExactFirstKickUniformDisplacementEnergyLowerEvent
       (initialHiddenKickDisplacementDividedDifference z target.eval expansion
         p.1.1 p.1.2 i) ^ 2}
 
-/-- Rank-dimensional exact-score anti-concentration implies the paper-scale
-uniform lower bound for the literal first-kick displacement.  Only the
-shared energy/calibration, mesh, and score-radius hypotheses needed by that
-Gaussian tail are exposed; unit inner-frequency support is already an
-almost-sure initialization event. -/
-theorem measure_exactFirstKickUniformDisplacementEnergyLowerEvent_compl_le
-    {n r M N : ℕ} (target : RealTrigPolynomial)
-    {energyFloor amplitudeCap residualCap B A W H L K chartBound margin
-      scoreTailRadius expansion u : ℝ}
-    (hn : 0 < n) (hr : 0 < r) (hN : 0 < N)
-    (hrank : 2 * (M + 3) < r)
-    (hK : 0 < K) (hL : 1 ≤ L)
-    (hcenter : 1 ≤ ((n : ℝ) + 1) * H)
-    (hB : 0 ≤ B) (hA : 0 ≤ A) (hW : 0 ≤ W) (hH : 0 ≤ H)
-    (hfloor : 0 < energyFloor) (hresidual : 0 ≤ residualCap)
-    (hcalibration : 10 * residualCap ^ 2 ≤ 3 * K)
-    (hthreshold : 9 * Real.sqrt (6 * K) ≤ chartBound)
-    (hmesh : chartBound * (4 / N) ≤
-      Real.sqrt (energyFloor / 100) - margin)
-    (hscoreTailRadius : scoreTailRadius < margin - Real.sqrt (r : ℝ) *
-      initializationFullEntryScaledFactorialCauchyHiddenTaylorScoreComparisonEnvelope
-        n r M A L W H (B + target.coefficientSum) 1)
-    (hu : 0 ≤ u) (hscoreRadius : u ≤ scoreTailRadius) :
+/-- An unconditional small-tail bound for the compactified score transfers to
+the corresponding first-kick divided-difference energy event. -/
+theorem measure_exactFirstKickUniformDisplacementEnergyLowerEvent_compl_le_of_scoreTail
+    {n r : ℕ} (target : RealTrigPolynomial) (expansion u scoreRadius : ℝ)
+    (failure : ℝ≥0∞) (hn : n ≠ 0) (hu : 0 ≤ u)
+    (hscoreRadius : u ≤ scoreRadius)
+    (htail : (initializationProbabilitySpace n r :
+      Measure (InitializationCoordinate n r → ℝ))
+      (compactifiedExactScoreEndpointSmallEvent target scoreRadius) ≤ failure) :
     (initializationProbabilitySpace n r :
       Measure (InitializationCoordinate n r → ℝ))
         (initializationExactFirstKickUniformDisplacementEnergyLowerEvent
-          n r target expansion
-            ((Real.sqrt (r : ℝ) * |expansion| * u) ^ 2))ᶜ ≤
-      (initializationProbabilitySpace n r :
-        Measure (InitializationCoordinate n r → ℝ))
-          (initializationFrozenChordJetSharedTotalAmplitudeEnergyEvent
-            n r M target energyFloor amplitudeCap residualCap B A W H L)ᶜ +
-        (ENNReal.ofReal (Real.exp (-(r : ℝ))) +
-          ((N + 1) ^ 2 : ℕ) * ENNReal.ofReal (Real.exp (-(r : ℝ) / 32))) := by
+          n r target expansion ((Real.sqrt (r : ℝ) * |expansion| * u) ^ 2))ᶜ ≤ failure := by
   let μ : Measure (InitializationCoordinate n r → ℝ) :=
     initializationProbabilitySpace n r
-  let shared := initializationFrozenChordJetSharedTotalAmplitudeEnergyEvent
-    n r M target energyFloor amplitudeCap residualCap B A W H L
   let scoreSmall := compactifiedExactScoreEndpointSmallEvent
-    (n := n) (r := r) target scoreTailRadius
+    (n := n) (r := r) target scoreRadius
   let freq := allInnerFrequencyUnitEvent n r
-  have htail := measure_compactifiedExactScoreEndpointSmallEvent_le_chordJetRankTail
-    (N := N) (M := M) (target := target) (energyFloor := energyFloor)
-    (amplitudeCap := amplitudeCap) (residualCap := residualCap)
-    (B := B) (A := A) (W := W) (H := H) (L := L) (K := K)
-    (chartBound := chartBound) (margin := margin) (scoreRadius := scoreTailRadius)
-    hn hr hN hrank hK hL hcenter hB hA hW hH hfloor hresidual
-    hcalibration hthreshold hmesh hscoreTailRadius
   have hfreqBad : μ freqᶜ = 0 := by
     exact ae_iff.mp (ae_mem_allInnerFrequencyUnitEvent n r)
   have hgood : freq ∩ scoreSmallᶜ ⊆
@@ -107,10 +79,10 @@ theorem measure_exactFirstKickUniformDisplacementEnergyLowerEvent_compl_le
       (initialHiddenKickCompactifiedChordScore e target.eval a fixed
         p.1.1 p.1.2 i) ^ 2
     have hnot : ¬ ‖initialHiddenKickCompactifiedChordScoreEuclideanVector
-        e target.eval a fixed p.1.1 p.1.2‖ ≤ scoreTailRadius := by
+        e target.eval a fixed p.1.1 p.1.2‖ ≤ scoreRadius := by
       intro hs
       exact hzNotSmall ⟨p, hs⟩
-    have hrootStrict : scoreTailRadius < Real.sqrt S := by
+    have hrootStrict : scoreRadius < Real.sqrt S := by
       rw [← norm_initialHiddenKickCompactifiedChordScoreEuclideanVector]
       exact lt_of_not_ge hnot
     have hroot : u ≤ Real.sqrt S := le_trans hscoreRadius hrootStrict.le
@@ -129,7 +101,7 @@ theorem measure_exactFirstKickUniformDisplacementEnergyLowerEvent_compl_le
               p.1.1 p.1.2 i := by
       simpa only [e, a, fixed] using
         initialHiddenKickDisplacementDividedDifference_eq_compactifiedChordScore
-          z target.continuous_eval hn.ne' expansion p.1.1 p.1.2 hfrequency i
+          z target.continuous_eval hn expansion p.1.1 p.1.2 hfrequency i
     have hsqrt : (Real.sqrt (r : ℝ)) ^ 2 = (r : ℝ) :=
       Real.sq_sqrt (Nat.cast_nonneg r)
     have hscale : (-Real.sqrt (r : ℝ) * expansion) ^ 2 =
@@ -177,17 +149,150 @@ theorem measure_exactFirstKickUniformDisplacementEnergyLowerEvent_compl_le
   calc
     μ (initializationExactFirstKickUniformDisplacementEnergyLowerEvent
         n r target expansion ((Real.sqrt (r : ℝ) * |expansion| * u) ^ 2))ᶜ ≤
-        μ (freqᶜ ∪ scoreSmall) :=
-      measure_mono hcompl
-    _ ≤ μ freqᶜ + μ scoreSmall :=
-      measure_union_le _ _
-    _ ≤ μ sharedᶜ +
+        μ (freqᶜ ∪ scoreSmall) := measure_mono hcompl
+    _ ≤ μ freqᶜ + μ scoreSmall := measure_union_le _ _
+    _ ≤ failure := by
+      rw [hfreqBad, zero_add]
+      simpa only [μ, scoreSmall] using htail
+
+/-- Rank-dimensional exact-score anti-concentration implies the paper-scale
+uniform lower bound for the literal first-kick displacement.  Only the
+shared energy/calibration, mesh, and score-radius hypotheses needed by that
+Gaussian tail are exposed; unit inner-frequency support is already an
+almost-sure initialization event. -/
+theorem measure_exactFirstKickUniformDisplacementEnergyLowerEvent_compl_le
+    {n r M N : ℕ} (target : RealTrigPolynomial)
+    {energyFloor amplitudeCap residualCap B A W H L K chartBound margin
+      scoreTailRadius expansion u : ℝ}
+    (hn : 0 < n) (hr : 0 < r) (hN : 0 < N)
+    (hrank : 2 * (M + 3) < r)
+    (hK : 0 < K) (hL : 1 ≤ L)
+    (hcenter : 1 ≤ ((n : ℝ) + 1) * H)
+    (hB : 0 ≤ B) (hA : 0 ≤ A) (hW : 0 ≤ W) (hH : 0 ≤ H)
+    (hfloor : 0 < energyFloor) (hresidual : 0 ≤ residualCap)
+    (hcalibration : 10 * residualCap ^ 2 ≤ 3 * K)
+    (hthreshold : 9 * Real.sqrt (6 * K) ≤ chartBound)
+    (hmesh : chartBound * (4 / N) ≤
+      Real.sqrt (energyFloor / 100) - margin)
+    (hscoreTailRadius : scoreTailRadius < margin - Real.sqrt (r : ℝ) *
+      initializationFullEntryScaledFactorialCauchyHiddenTaylorScoreComparisonEnvelope
+        n r M A L W H (B + target.coefficientSum) 1)
+    (hu : 0 ≤ u) (hscoreRadius : u ≤ scoreTailRadius) :
+    (initializationProbabilitySpace n r :
+      Measure (InitializationCoordinate n r → ℝ))
+        (initializationExactFirstKickUniformDisplacementEnergyLowerEvent
+          n r target expansion
+            ((Real.sqrt (r : ℝ) * |expansion| * u) ^ 2))ᶜ ≤
+          (initializationProbabilitySpace n r :
+        Measure (InitializationCoordinate n r → ℝ))
+          (initializationFrozenChordJetSharedTotalAmplitudeEnergyEvent
+            n r M target energyFloor amplitudeCap residualCap B A W H L)ᶜ +
         (ENNReal.ofReal (Real.exp (-(r : ℝ))) +
           ((N + 1) ^ 2 : ℕ) * ENNReal.ofReal (Real.exp (-(r : ℝ) / 32))) := by
-      have hsum := add_le_add hfreqBad.le htail
-      simpa [μ, shared, scoreSmall, hfreqBad] using hsum
+  have htail := measure_compactifiedExactScoreEndpointSmallEvent_le_chordJetRankTail
+    (N := N) (M := M) (target := target) (energyFloor := energyFloor)
+    (amplitudeCap := amplitudeCap) (residualCap := residualCap)
+    (B := B) (A := A) (W := W) (H := H) (L := L) (K := K)
+    (chartBound := chartBound) (margin := margin) (scoreRadius := scoreTailRadius)
+    hn hr hN hrank hK hL hcenter hB hA hW hH hfloor hresidual
+    hcalibration hthreshold hmesh hscoreTailRadius
+  exact measure_exactFirstKickUniformDisplacementEnergyLowerEvent_compl_le_of_scoreTail
+    target expansion u scoreTailRadius
+    ((initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+      (initializationFrozenChordJetSharedTotalAmplitudeEnergyEvent
+        n r M target energyFloor amplitudeCap residualCap B A W H L)ᶜ +
+      (ENNReal.ofReal (Real.exp (-(r : ℝ))) +
+        ((N + 1) ^ 2 : ℕ) * ENNReal.ofReal (Real.exp (-(r : ℝ) / 32))))
+    hn.ne' hu hscoreRadius htail
 
 #print axioms measure_exactFirstKickUniformDisplacementEnergyLowerEvent_compl_le
+
+/-- The unconditional scheduled compactified-score tail gives the matching
+inverse-log failure schedule for the literal first-kick divided differences. -/
+theorem exists_pos_eventually_measure_exactFirstKickUniformDisplacementEnergyLowerEvent_compl_le
+    {R D : ℝ} (hR : 2 ≤ R) (hD : 0 ≤ D) (target : RealTrigPolynomial)
+    (expansion : ℝ) :
+    ∃ N₀ : ℕ, ∃ deltaEnv : ℝ, 0 < N₀ ∧ 0 < deltaEnv ∧
+      ∀ᶠ n : ℕ in Filter.atTop,
+        let r := logarithmicHiddenRank R n
+        let u := logarithmicTailTolerance n (D + 4)
+        (initializationProbabilitySpace n r :
+          Measure (InitializationCoordinate n r → ℝ))
+          (initializationExactFirstKickUniformDisplacementEnergyLowerEvent
+            n r target expansion ((Real.sqrt (r : ℝ) * |expansion| * u) ^ 2))ᶜ ≤
+          ENNReal.ofReal (9 * logarithmicTailTolerance n D) := by
+  obtain ⟨N₀, deltaEnv, hN₀, hdeltaEnv, htail⟩ :=
+    exists_eventually_compactifiedExactScoreEndpointSmallEvent_le_diskNineLogTail
+      hR hD target
+  refine ⟨N₀, deltaEnv, hN₀, hdeltaEnv, ?_⟩
+  have hlarge : ∀ᶠ n : ℕ in Filter.atTop, 1 < n :=
+    Filter.eventually_gt_atTop (1 : ℕ)
+  have htarget : ∀ᶠ n : ℕ in Filter.atTop,
+      (initializationProbabilitySpace n (logarithmicHiddenRank R n) :
+        Measure (InitializationCoordinate n (logarithmicHiddenRank R n) → ℝ))
+        (initializationExactFirstKickUniformDisplacementEnergyLowerEvent
+          n (logarithmicHiddenRank R n) target expansion
+            ((Real.sqrt (logarithmicHiddenRank R n : ℝ) * |expansion| *
+              logarithmicTailTolerance n (D + 4)) ^ 2))ᶜ ≤
+        ENNReal.ofReal (9 * logarithmicTailTolerance n D) := by
+    filter_upwards [htail, hlarge] with n htail hn
+    dsimp only at htail
+    let r := logarithmicHiddenRank R n
+    let u := logarithmicTailTolerance n (D + 4)
+    have hn0 : 0 < n := by omega
+    have hu : 0 ≤ u := (logarithmicTailTolerance_pos hn (D + 4)).le
+    have hscoreTail :
+        (initializationProbabilitySpace n r :
+          Measure (InitializationCoordinate n r → ℝ))
+          (compactifiedExactScoreEndpointSmallEvent target u) ≤
+          ENNReal.ofReal (9 * logarithmicTailTolerance n D) := by
+      simpa only [r, u] using htail
+    exact measure_exactFirstKickUniformDisplacementEnergyLowerEvent_compl_le_of_scoreTail
+      target expansion u u (ENNReal.ofReal (9 * logarithmicTailTolerance n D))
+      (Nat.ne_of_gt hn0) hu le_rfl hscoreTail
+  simpa only using htarget
+
+#print axioms
+  exists_pos_eventually_measure_exactFirstKickUniformDisplacementEnergyLowerEvent_compl_le
+
+/-- The new paper-kick chord-score schedule transfers directly to the exact
+first-kick divided differences at the selected TeX exponent
+`K = D / 3 + 3 / 8`. This closes only the compactified-chord component of
+`lem: exact kick lower`; the separate point-score branch remains independent. -/
+theorem exists_pos_eventually_exactFirstKickChord_lower_paperScale
+    {R D : ℝ} (hR : 2 ≤ R) (hD : 0 ≤ D) (target : RealTrigPolynomial)
+    (expansion : ℝ) :
+    ∃ N₀ : ℕ, ∃ deltaEnv : ℝ, 0 < N₀ ∧ 0 < deltaEnv ∧
+      ∀ᶠ n : ℕ in Filter.atTop,
+        let r := logarithmicHiddenRank R n
+        let u := logarithmicTailTolerance n (D / 3 + 3 / 8) / 40
+        (initializationProbabilitySpace n r :
+          Measure (InitializationCoordinate n r → ℝ))
+          (initializationExactFirstKickUniformDisplacementEnergyLowerEvent
+            n r target expansion ((Real.sqrt (r : ℝ) * |expansion| * u) ^ 2))ᶜ ≤
+          ENNReal.ofReal (9 * logarithmicTailTolerance n D) := by
+  obtain ⟨N₀, deltaEnv, hN₀, hdeltaEnv, htail⟩ :=
+    exists_eventually_compactifiedExactScoreEndpointSmallEvent_le_paperKickSlackRadius
+      hR hD target
+  refine ⟨N₀, deltaEnv, hN₀, hdeltaEnv, ?_⟩
+  filter_upwards [htail, Filter.eventually_gt_atTop (1 : ℕ)] with n htail hn
+  dsimp only at htail ⊢
+  let r := logarithmicHiddenRank R n
+  let u := logarithmicTailTolerance n (D / 3 + 3 / 8) / 40
+  have hn0 : n ≠ 0 := by omega
+  have hu : 0 ≤ u :=
+    div_nonneg (logarithmicTailTolerance_pos hn (D / 3 + 3 / 8)).le (by norm_num)
+  have hscoreTail :
+      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+        (compactifiedExactScoreEndpointSmallEvent target u) ≤
+        ENNReal.ofReal (9 * logarithmicTailTolerance n D) := by
+    simpa only [r, u] using htail
+  exact measure_exactFirstKickUniformDisplacementEnergyLowerEvent_compl_le_of_scoreTail
+    target expansion u u (ENNReal.ofReal (9 * logarithmicTailTolerance n D))
+      hn0 hu le_rfl hscoreTail
+
+#print axioms
+  exists_pos_eventually_exactFirstKickChord_lower_paperScale
 
 /-- The literal divided-difference kick is a degree-two polynomial in the
 initialized output amplitudes.  This is the exact compactified-chord
@@ -988,12 +1093,61 @@ theorem measureReal_exactScoreProjected_abs_gt_le_of_rowCovariance_rowFourth
             (n : ℝ))) := add_le_add hlinearTail hquadraticTail
     _ = _ := by simp [varianceProxy, varianceBound]
 
+/-- The existing outer-row covariance and fourth-moment good events provide
+the hypotheses of the fixed-environment exact-score tail.  The sample fixes
+the non-amplitude environment; the probability variable in the conclusion
+then supplies the independent trainable output amplitudes. -/
+theorem measureReal_exactScoreProjected_abs_gt_le_of_initializationRowGood
+    {n r : ℕ} (hn : 0 < n) (hr : 25 ≤ r)
+    (sample : InitializationCoordinate n r → ℝ) {T threshold tau R : ℝ}
+    (hT : T ≤ (n : ℝ) / (2 * (r : ℝ)))
+    (hcovGood : sample ∉ initializationOuterWeightProjectedEnergyFiniteNetBadEvent n r T)
+    (hfourthGood : sample ∈ initializationOuterRowFourthConcreteGoodEvent n r)
+    (target v : ℝ → ℝ) (w : Fin r → ℝ)
+    (htarget : Continuous target) (hv : Continuous v) (hunit : ∀ y, |v y| ≤ 1)
+    (hresidual : ∀ y, |initialResidualOffset (nonAmplitudeEnvironmentTuple n r sample)
+      target y| ≤ R)
+    (htrace : Real.sqrt (2 * (∑ i, w i ^ 2) / (3 * (r : ℝ))) ≤ threshold)
+    (htau : 0 ≤ tau)
+    (hschedule : tau * Real.sqrt
+      (Real.sqrt (2 * (n : ℝ) ^ 2 / (r : ℝ) ^ 2 * (∑ i, w i ^ 2) ^ 2) /
+        (n : ℝ)) / 3 ≤ 1 / 2) :
+    (initializationProbabilitySpace n r :
+      Measure (InitializationCoordinate n r → ℝ)).real
+      {z | threshold < |exactScoreProjectedAtInitialization
+        (nonAmplitudeEnvironmentTuple n r sample) target v w z|} ≤
+      2 * Real.exp (-((threshold / 3) ^ 2) /
+        (2 * (2 * R ^ 2 / (9 * (r : ℝ)) * ∑ i, w i ^ 2))) +
+      2 * Real.exp (-(tau * (threshold / 3) / 2) + (tau ^ 2 / 9) *
+        (Real.sqrt (2 * (n : ℝ) ^ 2 / (r : ℝ) ^ 2 * (∑ i, w i ^ 2) ^ 2) /
+          (n : ℝ))) := by
+  have hcovRaw := paperOuterRowCovarianceBound_of_not_projectedEnergyFiniteNetBadEvent
+    hr sample hT hcovGood
+  have hcov : paperOuterRowCovarianceBound
+      (fun k i ↦ initialOuterWeightFromEnvironment
+        (nonAmplitudeEnvironmentTuple n r sample) k i) := by
+    simpa only [initialOuterWeightFromEnvironment_nonAmplitudeEnvironmentTuple,
+      decodeInitialization_outerWeight] using hcovRaw
+  have hfourthRaw := (initializationOuterRowFourthConcreteGoodEvent_bounds
+    sample hfourthGood).2
+  have hfourth : exactKickOuterRowFourthBound
+      (fun k i ↦ initialOuterWeightFromEnvironment
+        (nonAmplitudeEnvironmentTuple n r sample) k i) := by
+    intro u
+    simpa only [exactKickOuterRowFourthBound,
+      initialOuterWeightFromEnvironment_nonAmplitudeEnvironmentTuple,
+      decodeInitialization_outerWeight] using hfourthRaw u
+  exact measureReal_exactScoreProjected_abs_gt_le_of_rowCovariance_rowFourth
+    hn (by omega) (nonAmplitudeEnvironmentTuple n r sample) target v w htarget hv hunit
+    hresidual hcov hfourth htrace htau hschedule
+
 #print axioms initialHiddenKickDisplacementDividedDifference_eq_amplitudePolynomial
 #print axioms exactScoreProjectedLinearVarianceProxy_le_of_rowCovariance
 #print axioms abs_exactScoreProjectedTraceShift_le_of_rowCovariance
 #print axioms measureReal_exactScoreProjectedCenteredQuadratic_abs_gt_le_of_rowFourth
 #print axioms measureReal_exactScoreProjectedCenteredQuadratic_abs_gt_le_innerKernelDerivative
 #print axioms measureReal_exactScoreProjected_abs_gt_le_of_rowCovariance_rowFourth
+#print axioms measureReal_exactScoreProjected_abs_gt_le_of_initializationRowGood
 
 end
 

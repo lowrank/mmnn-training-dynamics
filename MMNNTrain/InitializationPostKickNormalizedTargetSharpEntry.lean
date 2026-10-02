@@ -26,34 +26,6 @@ theorem norm_evalL2_eq_one_of_populationNormSq_eq_one
     exact htarget
   nlinarith [norm_nonneg target.evalL2]
 
-/-- Full entry controls the amplitude-free offset by the output-bias cap and
-the exact target `L²` norm. -/
-theorem norm_initialResidualL2Offset_le_fullEntry_add_targetNorm
-    (target : RealTrigPolynomial) {n r : ℕ} (B A W H : ℝ)
-    (z : InitializationCoordinate n r → ℝ)
-    (hz : z ∈ fullEntryEvent n r B A W H) :
-    ‖initialResidualL2Offset (nonAmplitudeEnvironmentTuple n r z) target‖ ≤
-      B + ‖target.evalL2‖ := by
-  have houtput := fullEntryEvent_decoded_outputBlock_bounds B A W H z hz
-  rw [initialResidualL2Offset]
-  calc
-    ‖initialOutputBiasFromEnvironment (nonAmplitudeEnvironmentTuple n r z) • oneL2 -
-        target.evalL2‖ ≤
-      ‖initialOutputBiasFromEnvironment (nonAmplitudeEnvironmentTuple n r z) • oneL2‖ +
-        ‖target.evalL2‖ := norm_sub_le _ _
-    _ = |(decodeInitialization z).2.outputBias| * ‖oneL2‖ + ‖target.evalL2‖ := by
-      rw [initialOutputBiasFromEnvironment_nonAmplitudeEnvironmentTuple, norm_smul,
-        Real.norm_eq_abs]
-    _ ≤ B + ‖target.evalL2‖ := by
-      have hmul : |(decodeInitialization z).2.outputBias| * ‖oneL2‖ ≤ B := by
-        calc
-        |(decodeInitialization z).2.outputBias| * ‖oneL2‖ ≤
-            |(decodeInitialization z).2.outputBias| * 1 :=
-          mul_le_mul_of_nonneg_left norm_oneL2_le_one (abs_nonneg _)
-        _ = |(decodeInitialization z).2.outputBias| := by ring
-        _ ≤ B := houtput.1
-      exact add_le_add hmul (le_refl _)
-
 /-- The literal target/bias part meets the sharp `9/8` entry budget for a
 unit-`L²` target and an output-bias cap at most `1/8`. -/
 theorem norm_initializationPostFirstKickTargetBiasResidual_le_of_normalized

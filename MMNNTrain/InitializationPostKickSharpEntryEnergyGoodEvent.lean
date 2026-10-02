@@ -70,29 +70,24 @@ theorem initializationPostKickSharpEntryEnergyGoodEvent_compl_eq_failure_union
     mem_compl_iff, mem_inter_iff, mem_union, mem_ofPred_eq]
   tauto
 
-/-- Membership supplies the three component bounds in the sharp deterministic
-assembly.  The two scalar assumptions involve only deterministic parameters. -/
-theorem initializedMMNNPostEntryLoss_zero_le_two_of_mem_sharpEntryEnergyGoodEvent
+/-- Membership in the sharp entry event supplies the three component norm
+bounds used by both the entry-energy and smooth-filter ledgers. -/
+theorem initializationPostFirstKickOutputResidual_component_norms_of_mem_sharpEntryEnergyGoodEvent
     (target : RealTrigPolynomial) {n r : ℕ} (hn : n ≠ 0)
-    (B A W H etaKick etaInfinity : ℝ) (hB : 0 ≤ B) (hA : 0 ≤ A)
-    (htargetBias : B + target.coefficientSum ≤ 9 / 8)
-    (hcorrections :
-      |etaKick| * ((n : ℝ) + 1) *
-        (B + (n : ℝ) * A + target.coefficientSum) ≤ 1 / 8)
+    (B A W H etaKick : ℝ) (hB : 0 ≤ B) (hA : 0 ≤ A)
     {z : InitializationCoordinate n r → ℝ}
     (hz : z ∈ initializationPostKickSharpEntryEnergyGoodEvent
-      target n r B A W H etaKick) :
-    initializedMMNNPostEntryLoss target etaKick etaInfinity z 0 ≤ 2 := by
+      target n r B A W H etaKick)
+    (htargetBias :
+      ‖initializationPostFirstKickTargetBiasResidual target z‖ ≤ 9 / 8)
+    (hcorrections :
+      |etaKick| * ((n : ℝ) + 1) *
+        (B + (n : ℝ) * A + target.coefficientSum) ≤ 1 / 8) :
+    ‖initializationPostFirstKickTargetBiasResidual target z‖ ≤ 9 / 8 ∧
+      ‖initializationPostFirstKickOutputInitialAmplitudeField target etaKick z‖ ≤ 3 / 4 ∧
+        ‖initializationPostFirstKickOutputBiasCorrection target etaKick z‖ +
+          ‖initializationPostFirstKickOutputAmplitudeCorrection target etaKick z‖ ≤ 1 / 8 := by
   have hzEntry : z ∈ fullEntryEvent n r B A W H := hz.1
-  have htarget :
-      ‖initializationPostFirstKickTargetBiasResidual target z‖ ≤ 9 / 8 := by
-    have hoffset := target.norm_initialResidualL2Offset_le_fullEntry B A W H z hzEntry
-    have heq : initializationPostFirstKickTargetBiasResidual target z =
-        initialResidualL2Offset (nonAmplitudeEnvironmentTuple n r z) target := by
-      unfold initializationPostFirstKickTargetBiasResidual initialResidualL2Offset
-      rw [initialOutputBiasFromEnvironment_nonAmplitudeEnvironmentTuple]
-    rw [heq]
-    exact hoffset.trans htargetBias
   have hinitialized :
       ‖initializationPostFirstKickOutputInitialAmplitudeField target etaKick z‖ ≤ 3 / 4 := by
     exact le_of_not_gt hz.2
@@ -114,6 +109,34 @@ theorem initializedMMNNPostEntryLoss_zero_le_two_of_mem_sharpEntryEnergyGoodEven
       _ = |etaKick| * ((n : ℝ) + 1) *
           (B + (n : ℝ) * A + target.coefficientSum) := by ring
       _ ≤ 1 / 8 := hcorrections
+  exact ⟨htargetBias, hinitialized, hcorrectionNorms⟩
+
+/-- Membership supplies the three component bounds in the sharp deterministic
+assembly, and hence the post-entry loss cap. The scalar assumptions involve
+only deterministic parameters. -/
+theorem initializedMMNNPostEntryLoss_zero_le_two_of_mem_sharpEntryEnergyGoodEvent
+    (target : RealTrigPolynomial) {n r : ℕ} (hn : n ≠ 0)
+    (B A W H etaKick etaInfinity : ℝ) (hB : 0 ≤ B) (hA : 0 ≤ A)
+    (htargetBias : B + target.coefficientSum ≤ 9 / 8)
+    (hcorrections :
+      |etaKick| * ((n : ℝ) + 1) *
+        (B + (n : ℝ) * A + target.coefficientSum) ≤ 1 / 8)
+    {z : InitializationCoordinate n r → ℝ}
+    (hz : z ∈ initializationPostKickSharpEntryEnergyGoodEvent
+      target n r B A W H etaKick) :
+    initializedMMNNPostEntryLoss target etaKick etaInfinity z 0 ≤ 2 := by
+  have hoffset := target.norm_initialResidualL2Offset_le_fullEntry B A W H z hz.1
+  have heq : initializationPostFirstKickTargetBiasResidual target z =
+      initialResidualL2Offset (nonAmplitudeEnvironmentTuple n r z) target := by
+    unfold initializationPostFirstKickTargetBiasResidual initialResidualL2Offset
+    rw [initialOutputBiasFromEnvironment_nonAmplitudeEnvironmentTuple]
+  have htarget :
+      ‖initializationPostFirstKickTargetBiasResidual target z‖ ≤ 9 / 8 := by
+    rw [heq]
+    exact hoffset.trans htargetBias
+  obtain ⟨htarget, hinitialized, hcorrectionNorms⟩ :=
+    initializationPostFirstKickOutputResidual_component_norms_of_mem_sharpEntryEnergyGoodEvent
+      target hn B A W H etaKick hB hA hz htarget hcorrections
   exact initializedMMNNPostEntryLoss_zero_le_two_of_component_norms
     target hn etaKick etaInfinity z htarget hinitialized hcorrectionNorms
 

@@ -33,11 +33,12 @@ theorem norm_evalL2_le_coefficientSum (target : RealTrigPolynomial) :
 
 /-- Full entry bounds the amplitude-free affine residual offset by the
 output-bias cap plus the target's deterministic `L²` envelope. -/
-theorem norm_initialResidualL2Offset_le_fullEntry
+theorem norm_initialResidualL2Offset_le_fullEntry_add_targetNorm
     (target : RealTrigPolynomial) {n r : ℕ} (B A W H : ℝ)
-    (z : InitializationCoordinate n r → ℝ) (hz : z ∈ fullEntryEvent n r B A W H) :
+    (z : InitializationCoordinate n r → ℝ)
+    (hz : z ∈ fullEntryEvent n r B A W H) :
     ‖initialResidualL2Offset (nonAmplitudeEnvironmentTuple n r z) target‖ ≤
-      B + target.coefficientSum := by
+      B + ‖target.evalL2‖ := by
   have houtput := fullEntryEvent_decoded_outputBlock_bounds B A W H z hz
   rw [initialResidualL2Offset]
   calc
@@ -48,7 +49,7 @@ theorem norm_initialResidualL2Offset_le_fullEntry
     _ = |(decodeInitialization z).2.outputBias| * ‖oneL2‖ + ‖target.evalL2‖ := by
       rw [initialOutputBiasFromEnvironment_nonAmplitudeEnvironmentTuple, norm_smul,
         Real.norm_eq_abs]
-    _ ≤ B + target.coefficientSum := by
+    _ ≤ B + ‖target.evalL2‖ := by
       apply add_le_add
       · calc
           |(decodeInitialization z).2.outputBias| * ‖oneL2‖ ≤
@@ -56,7 +57,20 @@ theorem norm_initialResidualL2Offset_le_fullEntry
             mul_le_mul_of_nonneg_left norm_oneL2_le_one (abs_nonneg _)
           _ = |(decodeInitialization z).2.outputBias| := by ring
           _ ≤ B := houtput.1
-      · exact target.norm_evalL2_le_coefficientSum
+      · exact le_rfl
+
+/-- The same offset bound with the target's coefficient envelope. -/
+theorem norm_initialResidualL2Offset_le_fullEntry
+    (target : RealTrigPolynomial) {n r : ℕ} (B A W H : ℝ)
+    (z : InitializationCoordinate n r → ℝ) (hz : z ∈ fullEntryEvent n r B A W H) :
+    ‖initialResidualL2Offset (nonAmplitudeEnvironmentTuple n r z) target‖ ≤
+      B + target.coefficientSum := by
+  calc
+    ‖initialResidualL2Offset (nonAmplitudeEnvironmentTuple n r z) target‖ ≤
+        B + ‖target.evalL2‖ :=
+      target.norm_initialResidualL2Offset_le_fullEntry_add_targetNorm B A W H z hz
+    _ ≤ B + target.coefficientSum := by
+      linarith [target.norm_evalL2_le_coefficientSum]
 
 /-- On the standard output-amplitude energy shell, a deterministic bound for
 the amplitude-free initial residual offset gives a sharp upper normalized

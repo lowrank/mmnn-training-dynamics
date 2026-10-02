@@ -535,3 +535,17 @@ only tracked prerequisite edit is the Euclidean exact/candidate score-family
 comparison. The remaining normal-response and H10 promotion owners are
 recorded in the subsequent integration checkpoint. No unrelated worktree
 paths are included in this group.
+
+## Recovered exact-score comparison and entry prerequisites
+
+The second verified group publishes the existing paper-kick slack comparison
+and its required tracked chord-energy, curvature, mixed-net renewal,
+residual-energy, exponent, output-bias, sharp-entry, and exact-kick edits.
+All twelve owners passed the same sequential direct checks. The full-entry
+residual-offset lemma is relocated to the residual-energy owner, rather
+than duplicated in the normalized-target owner. The exact-kick estimates
+and inspected entry estimates report only the standard three axioms.
+
+This group makes the previously unpublished normal-response/H10 route's
+prerequisites available from committed sources. It does not itself discharge
+the high-field hypothesis or prove capture or tube preservation.
