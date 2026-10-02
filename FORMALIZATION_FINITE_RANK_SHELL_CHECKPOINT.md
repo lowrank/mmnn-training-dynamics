@@ -1953,6 +1953,26 @@ The edited shell owner passed direct Lean 4.34.0-rc2 verification with one
 worker pinned to CPU 0. The new joint-event theorem uses only `propext`,
 `Classical.choice` and `Quot.sound`. No dependency rebuild was run.
 
+## Actual physical-shell basis defects at the selected shrinking rate
+
+`eventually_normalizedRefinedPhysicalShell_basisDefects_le_logRate` attaches
+the new scalar radial calibration to the actual normalized refined shell.
+Both literal affine defects, for `(a,b)=(1,0)` and `(-g.cosine(0),1)`, are
+at most `tolerance*log(n)^(-rate)` on that event. Its previously proved
+shell failure charge is unchanged. Rank positivity, window geometry and
+curvature calibration are supplied internally, not assumed as interfaces.
+
+The former fixed safe-basis theorem is now the zero-rate specialization
+of this shared proof. Its statement, binders and docstring are preserved.
+This reuses the same actual-event proof rather than maintaining a parallel
+kernel argument, and introduces no source module. Next: retain this shrinking
+defect when assembling the empirical covariance remainder and actual low-filter
+bound; initialized-output splitting and stopped-filter propagation still remain.
+The edited actual-shell owner passed direct Lean 4.34.0-rc2 verification
+with one worker pinned to CPU 0. The new rate theorem and the preserved
+safe-basis wrapper use only `propext`, `Classical.choice` and `Quot.sound`.
+No dependency rebuild or whole-project check was run.
+
 ## Shrinking radial parametrix budgets for the paper's fixed-filter route
 
 `eventually_localizedBoundaryContribution_le_logRate` and
