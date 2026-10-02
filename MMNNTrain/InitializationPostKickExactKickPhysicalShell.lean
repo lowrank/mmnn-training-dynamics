@@ -3,6 +3,7 @@ import MMNNTrain.InitializationPostKickExactKickH10DerivativeBridge
 import MMNNTrain.InitializationPostKickMixedNetDiagonalSchedule
 import MMNNTrain.InitializationFullEntryFactorialCauchyHiddenGoodEventFailure
 import MMNNTrain.Paper.ExactKickPointScoreScheduledClosure
+import MMNNTrain.PositiveRidgeLowFilterWidthOrder
 
 /-!
 # The scheduled exact-kick tail implies the physical derivative shell
@@ -1199,6 +1200,174 @@ theorem eventually_normalizedPhysicalShell_analyticNet_safeParametrixBudget
   intro z hz
   rcases hb z hz with ⟨hshell, hnet, hhalf⟩
   exact ⟨hshell, hnet, lt_of_le_of_lt hhalf (by norm_num)⟩
+
+/-- At the selected ridge scale, the safe norm term and shrinking
+reconstruction term both fit the target low-filter square rate. -/
+theorem eventually_normalizedShell_lowFilterCoefficient_le_logRate
+    (target : RealTrigPolynomial) {K lambda rate : ℝ}
+    (hK : 0 ≤ K) (hrate : 0 ≤ rate) (hgap : 10 * K + 2 * rate < lambda) :
+    ∀ᶠ n : ℕ in atTop,
+      let ell := Real.log (n : ℝ)
+      let rho := ell ^ (-(2 * lambda + 4 * K + 1))
+      1 ≤ ell ∧ ∀ r : ℕ, r ≠ 0 → ∀ B ε : ℝ,
+        0 ≤ B → B ≤ 1 +
+          target.initializationPostFirstKickTargetHardCutoffParametrixNormRadius r
+            (3 * Real.sqrt (r : ℝ) * ell ^ lambda * ell ^ (2 * K)) →
+        0 ≤ ε → ε ≤ (1 / 2 : ℝ) * ell ^ (-rate) →
+        2 * rho * B * (1 + ε) + 4 * ε ^ 2 ≤ 2 * ell ^ (-2 * rate) := by
+  let C : ℝ := 12 / Real.sqrt (6 * Real.pi) *
+    (1 + Real.sqrt target.centeredTargetL2Energy⁻¹ *
+      (|target.cosine 0| + target.coefficientSum))
+  have hC : 0 ≤ C := by
+    have hcoeff := target.coefficientSum_nonneg
+    dsimp only [C]
+    positivity
+  have hsmall := eventually_const_mul_log_rpow_le_log_rpow
+    (3 * (1 + C)) (lambda + 2 * K) (2 * lambda + 4 * K + 1 - 2 * rate)
+    (by linarith)
+  have hlog := (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop).eventually
+    (eventually_ge_atTop (1 : ℝ))
+  filter_upwards [hsmall, hlog] with n hn hell
+  change 1 ≤ Real.log (n : ℝ) at hell
+  have hellpos : 0 < Real.log (n : ℝ) := by linarith
+  dsimp only
+  refine ⟨hell, ?_⟩
+  intro r hr B ε hB hBupper hε hεupper
+  have hone : 1 ≤ (Real.log (n : ℝ)) ^ (lambda + 2 * K) :=
+    Real.one_le_rpow hell (by linarith)
+  rw [target.initializationPostFirstKickTargetHardCutoffParametrixNormRadius_normalizedShell hr,
+    mul_assoc C, ← Real.rpow_add hellpos] at hBupper
+  have hBbound : B ≤ (1 + C) * (Real.log (n : ℝ)) ^ (lambda + 2 * K) := by
+    nlinarith
+  have hmain : 3 * (Real.log (n : ℝ)) ^ (-(2 * lambda + 4 * K + 1)) * B ≤
+      (Real.log (n : ℝ)) ^ (-2 * rate) := by
+    calc
+      _ ≤ (Real.log (n : ℝ)) ^ (-(2 * lambda + 4 * K + 1)) *
+          (3 * (1 + C) * (Real.log (n : ℝ)) ^ (lambda + 2 * K)) := by
+        nlinarith [mul_le_mul_of_nonneg_left hBbound
+          (by positivity : 0 ≤ 3 * (Real.log (n : ℝ)) ^ (-(2 * lambda + 4 * K + 1)))]
+      _ ≤ (Real.log (n : ℝ)) ^ (-(2 * lambda + 4 * K + 1)) *
+          (Real.log (n : ℝ)) ^ (2 * lambda + 4 * K + 1 - 2 * rate) :=
+        mul_le_mul_of_nonneg_left hn (by positivity)
+      _ = _ := by rw [← Real.rpow_add hellpos]; congr 1; ring
+  have hweight : (Real.log (n : ℝ)) ^ (-rate) ≤ 1 :=
+    Real.rpow_le_one_of_one_le_of_nonpos hell (by linarith)
+  have hsquare := pow_le_pow_left₀ hε hεupper 2
+  have hpowers : ((Real.log (n : ℝ)) ^ (-rate)) ^ 2 =
+      (Real.log (n : ℝ)) ^ (-2 * rate) := by
+    rw [pow_two, ← Real.rpow_add hellpos]
+    congr 1
+    ring
+  rw [mul_pow, hpowers] at hsquare
+  have hhalf : ε ≤ 1 / 2 := by nlinarith
+  have hfactor := mul_le_mul_of_nonneg_left hhalf
+    (by positivity : 0 ≤ 2 * (Real.log (n : ℝ)) ^ (-(2 * lambda + 4 * K + 1)) * B)
+  nlinarith
+
+#print axioms eventually_normalizedShell_lowFilterCoefficient_le_logRate
+
+/-- With its actual shell/net probability ledger, every manuscript target
+subspace has the selected inverse-log bound for the full tangent low filter. -/
+theorem eventually_measureReal_normalizedPhysicalShell_fullActualTargetLowFilter_lower
+    {R D K lambda rate : ℝ} (hR : 2 ≤ R) (hD : 0 < D)
+    (hKgap : (D + 1) / 3 + 3 / 8 < 2 * K)
+    (hlambda : 10 * K + 2 * rate < lambda) (hrate : 0 ≤ rate)
+    (target : RealTrigPolynomial) (htarget : populationNormSq target.eval = 1) (Dnet : ℕ) :
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let scale := (Real.log (n : ℝ)) ^ lambda
+      let rho := (Real.log (n : ℝ)) ^ (-(2 * lambda + 4 * K + 1))
+      let μ : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
+      ∃ (hn : n ≠ 0) (hrho : 0 < rho),
+        1 - (((200 * (D + 20) + 4) * logarithmicTailTolerance n D +
+          4 * ((n : ℝ) ^ D)⁻¹ + 10 * logarithmicTailTolerance n (D + 1)) +
+          (logarithmicTailTolerance n D + Real.exp (-((n : ℝ) ^ ((1 : ℝ) / 5) / 4)))) ≤
+        μ.real {z : InitializationCoordinate n r → ℝ |
+          ∀ f : Lp ℝ 2 normalizedIntervalMeasure, f ∈ target.targetL2Subspace →
+            ‖positiveRidgeLowFilter
+                (populationL2TangentOperator (decodeInitialization z).1
+                  (simultaneousStep (decodeInitialization z).2
+                    (populationGradient (decodeInitialization z).1
+                      (decodeInitialization z).2 target.eval) (etaKick n r scale)))
+                (populationL2TangentOperator_quadratic_nonneg (decodeInitialization z).1
+                  (simultaneousStep (decodeInitialization z).2
+                    (populationGradient (decodeInitialization z).1
+                      (decodeInitialization z).2 target.eval) (etaKick n r scale)))
+                (mul_pos (Nat.cast_pos.mpr (Nat.pos_of_ne_zero hn)) hrho) f‖ ^ 2 ≤
+              2 * (Real.log (n : ℝ)) ^ (-2 * rate) * ‖f‖ ^ 2} := by
+  have hK : 0 ≤ K := by linarith
+  have hbudget := eventually_normalizedPhysicalShell_analyticNet_safeParametrixLogBudget
+    hR hD hKgap hlambda hrate target htarget Dnet
+  have hscalar := eventually_normalizedShell_lowFilterCoefficient_le_logRate target hK hrate hlambda
+  filter_upwards [hbudget, hscalar, eventually_ge_atTop 2] with n hn hs hn2
+  dsimp only at hn hs ⊢
+  rcases hn with ⟨hr, hlower, hupper, hscale, hcutoff, hp, hb⟩
+  let r := logarithmicHiddenRank R n
+  let scale := (Real.log (n : ℝ)) ^ lambda
+  let δ := logarithmicTailTolerance n D
+  let B := fullEntryGaussianTrainableThreshold n r δ
+  let W := fullEntryGaussianOuterThreshold n r δ
+  let d := analyticCurveNetTaylorDegree (41 + Dnet) n
+  let L := analyticCurveNetPolynomialGridParameter 40 n
+  let step := postKickMixedAnalyticCurveCanonicalStep target n r L B B W B scale
+  let epsilon := postKickMixedRenewalHoeffdingAccuracy n
+  have hB : 0 ≤ B := by dsimp only [B, fullEntryGaussianTrainableThreshold]; positivity
+  have hW : 0 ≤ W := by dsimp only [W, fullEntryGaussianOuterThreshold]; positivity
+  have hL : 0 < L := analyticCurveNetPolynomialGridParameter_pos (by norm_num) hn2
+  have hstep : 0 < step := postKickMixedAnalyticCurveCanonicalStep_pos target hB hB hW hB hL
+  have hepsilon : 0 ≤ epsilon := by
+    dsimp only [epsilon, postKickMixedRenewalHoeffdingAccuracy]; positivity
+  have hN : 0 < n ^ 25 - 1 := by
+    have : 1 < n ^ 25 := Nat.one_lt_pow (by omega) (by omega)
+    omega
+  have hreach := postKickMixedAnalyticCurve_newRadius_le_canonicalStep_mul
+    (n := n) (r := r) (B := B) (A := B) (W := W) (H := B) (expansion := scale) target hL
+  have hnzero : n ≠ 0 := by omega
+  have hell : 0 < Real.log (n : ℝ) := by linarith [hs.1]
+  have hrho : 0 < (Real.log (n : ℝ)) ^ (-(2 * lambda + 4 * K + 1)) := by positivity
+  refine ⟨hnzero, hrho, hp.trans (measureReal_mono ?_)⟩
+  intro z hz
+  rcases hb z hz with ⟨hshell, hnet, hsmall⟩
+  let cutoff := 160 * (Real.log (n : ℝ)) ^ (2 * K - lambda) *
+    Real.sqrt ((lambda + 10 * K + 1) * Real.log (Real.log (n : ℝ)))
+  let upper := 3 * Real.sqrt (r : ℝ) * scale * (Real.log (n : ℝ)) ^ (2 * K)
+  let lower := (r : ℝ) * scale ^ 2 / (9 * ((Real.log (n : ℝ)) ^ (2 * K)) ^ 2)
+  let error := initializationPostKickAnalyticCurveNetOperatorError
+    n r d L (n ^ 25 - 1) B B W B step epsilon target scale
+  have herror : 0 ≤ error := initializationPostKickAnalyticCurveNetOperatorError_nonneg
+    (n := n) (r := r) (d := d) (L := L) (N := n ^ 25 - 1)
+    hB hB hW hB hstep.le hepsilon target scale
+  have hoperator : ‖initializationPostFirstKickOutputFeatureCovariance
+      target (etaKick n r scale) z - postKickPopulationGaussianCovarianceOperator hr
+        (initializationPostFirstKickHiddenCurveContinuousMap target scale z)‖ ≤ error := by
+    simpa only [error, initializationPostKickAnalyticCurveNetOperatorError] using
+      norm_initializationPostFirstKickOutputFeatureCovariance_sub_population_le_of_analyticCurveNet
+        hnzero hr hN hB hB hW hB hstep hepsilon target scale hreach hnet
+  let normBound := RealTrigPolynomial.initializationPostFirstKickTargetHardCutoffSafeParametrixNormConstant
+    hr target scale hlower hupper hscale hcutoff hshell.1 hshell.2.1
+  let remainder := RealTrigPolynomial.initializationPostFirstKickTargetHardCutoffDefectConstant
+    hr target scale hlower hupper hscale hcutoff hshell.1 hshell.2.1 + error * normBound
+  have hnorm : 0 ≤ normBound :=
+    (target.initializationPostFirstKickTargetHardCutoffSafeParametrixNormConstant_pos
+      hr scale hlower hupper hscale hcutoff hshell.1 hshell.2.1).le
+  have hnormUpper : normBound ≤ 1 +
+      target.initializationPostFirstKickTargetHardCutoffParametrixNormRadius r upper := by
+    have h := target.initializationPostFirstKickTargetHardCutoffParametrixNormConstant_le_radius
+      hr scale hlower hupper hscale hcutoff hshell.1 hshell.2.1
+    dsimp only [normBound,
+      RealTrigPolynomial.initializationPostFirstKickTargetHardCutoffSafeParametrixNormConstant]
+    linarith
+  have hrem : 0 ≤ remainder := by
+    dsimp only [remainder, RealTrigPolynomial.initializationPostFirstKickTargetHardCutoffDefectConstant]
+    positivity
+  have hcoefficient := hs.2 r hr normBound remainder hnorm hnormUpper hrem hsmall
+  intro f hf
+  have hfilter := sq_norm_postFirstKickFullActualLowFilter_le_of_safeHardCutoffParametrix
+    target hnzero hr scale hlower hupper hscale hcutoff herror hrho
+      hshell.1 hshell.2.1 hoperator f hf
+  exact hfilter.trans (mul_le_mul_of_nonneg_right hcoefficient (sq_nonneg ‖f‖))
+
+#print axioms eventually_measureReal_normalizedPhysicalShell_fullActualTargetLowFilter_lower
 
 /-- The actual common event supplies the deterministic positive radius
 ridge for every manuscript target, including constant targets. -/

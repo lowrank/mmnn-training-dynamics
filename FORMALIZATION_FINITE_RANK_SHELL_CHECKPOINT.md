@@ -2051,6 +2051,33 @@ preserved all-target ridge, direct actual reconstruction transfer and its
 safe-hard-cutoff low-filter application use only `propext`, `Classical.choice`
 and `Quot.sound`. No dependency rebuild or whole-project check was run.
 
+## Actual all-target low-filter rate with the supplied probability ledger
+
+`eventually_normalizedShell_lowFilterCoefficient_le_logRate` selects
+`rho=log(n)^(-(2*lambda+4*K+1))` and absorbs the fixed target norm-radius
+coefficient. For a remainder at most `log(n)^(-rate)/2`, the finite-scale
+low-filter coefficient is at most `2*log(n)^(-2*rate)`. The same strict gap
+`lambda>10*K+2*rate` already used by the radial calibration suffices.
+
+`eventually_measureReal_normalizedPhysicalShell_fullActualTargetLowFilter_lower`
+applies this scalar result and the proved literal covariance comparison to
+the actual physical-shell/analytic-net event. It gives
+`||fullActualLowFilter(f)||^2 ≤ 2*log(n)^(-2*rate)*||f||^2`
+for every `f` in the manuscript target space, at the literal first update
+and full unnormalized tangent ridge `n*rho`, with the existing shell/net
+failure charge. No centered-energy, reconstruction, covariance-comparison,
+net-accuracy or event-probability estimate is a caller premise. Rank and
+width nonzeroness, ridge positivity, mesh reach and all scalar signs are
+supplied internally. No new source module was introduced.
+
+The edited shell owner passed direct Lean 4.34.0-rc2 verification with one
+worker pinned to CPU 0. Both new rate/probability theorems use only `propext`,
+`Classical.choice` and `Quot.sound`; no dependency rebuild or whole-project
+check was run. The target contribution to the fixed-filter entry estimate
+now has an actual selected-rate probability theorem. The initialized-output
+part of the entry residual and stopped-filter propagation/capture still remain;
+this is not yet the final first-hitting theorem.
+
 ## Shrinking radial parametrix budgets for the paper's fixed-filter route
 
 `eventually_localizedBoundaryContribution_le_logRate` and
