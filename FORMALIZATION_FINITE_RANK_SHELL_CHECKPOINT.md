@@ -366,3 +366,25 @@ renewal-event probability and scalar-radius inputs. The candidate's concrete
 coefficient budgets and old/new separation still need to be connected to the
 selected sample event. The literal uniform point-score charge and the
 post-entry stopped-dynamics assembly are not claimed finished.
+
+## Concrete frozen-high full-entry handoff
+
+The existing fixed-block invariance owner now proves
+`fullEntryEvent_postFirstKickStrictFrozenHighSample`: only the new exposed
+physical-amplitude threshold needs to be checked when transferring full
+entry to a frozen-high replacement. Every fixed support, outer-weight,
+output-bias and remaining hidden-coordinate constraint is inherited.
+
+`fullEntryEvent_actualStrictFrozenHighSample` discharges that check for the
+concrete actual strict-high projector, at amplitude threshold
+`sqrt n * A + 1`. It reuses the existing standardized-amplitude norm envelope
+and orthogonal star-projection contraction. It requires neither a new
+high-amplitude probability event nor a positive-cutoff assumption; nonzero
+width and the original full-entry bounds suffice.
+
+Both declarations pass the edited owner's direct one-CPU Lean 4.34.0-rc2
+check and use only the standard three axioms. This supplies the concrete
+full-entry input needed to reuse existing frozen-candidate coordinate and
+analytic-cover bounds. It does not yet calibrate the `n^4` coefficient budget
+at the selected schedule or establish the uniform point-score/separation
+event. No new source module was added.

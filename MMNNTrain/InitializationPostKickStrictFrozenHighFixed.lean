@@ -1,6 +1,8 @@
 import MMNNTrain.InitializationPostKickStrictReferenceCandidate
 import MMNNTrain.InitializationNonAmplitudeInvariance
 import MMNNTrain.FirstStepAlgebra
+import MMNNTrain.InitializationFullEntryEvent
+import MMNNTrain.InitializationStandardizedAmplitudeNormBound
 
 /-!
 Fixed-block invariance of the literal frozen-high replacement.
@@ -33,6 +35,109 @@ theorem initializationAgreesOnNonAmplitudeCoordinates_postFirstKickStrictFrozenH
   | outputBias => rfl
   | hiddenBias i => rfl
   | hiddenWeight i j => rfl
+
+/-- Full entry transfers to the frozen-high sample once its exposed
+amplitudes satisfy the new amplitude threshold. All other thresholds stay
+unchanged because the replacement preserves every non-amplitude coordinate. -/
+theorem fullEntryEvent_postFirstKickStrictFrozenHighSample
+    {n r : ℕ} {B A Anew W H : ℝ}
+    (z : InitializationCoordinate n r → ℝ) (high : InitialAmplitudeEuclideanSpace n)
+    (hz : z ∈ fullEntryEvent n r B A W H)
+    (hhigh : ∀ k, |(Real.sqrt (n : ℝ))⁻¹ * high k| < Anew) :
+    initializationPostFirstKickStrictFrozenHighSample
+      (nonAmplitudeEnvironmentTuple n r z) high ∈ fullEntryEvent n r B Anew W H := by
+  let frozen := initializationPostFirstKickStrictFrozenHighSample
+    (nonAmplitudeEnvironmentTuple n r z) high
+  have hagree := initializationAgreesOnNonAmplitudeCoordinates_postFirstKickStrictFrozenHighSample
+    z high
+  have hnonamp (c : InitializationCoordinate n r)
+      (hc : ∀ k, c ≠ .outputAmplitude k) : frozen c = z c := (hagree c hc).symm
+  have hweight (k : Fin n) (i : Fin r) : frozen (.outerWeight k i) = z (.outerWeight k i) :=
+    hnonamp _ (by intro k h; cases h)
+  have hfrequency (j : Fin n) : frozen (.innerFrequency j) = z (.innerFrequency j) :=
+    hnonamp _ (by intro k h; cases h)
+  have hphase (j : Fin n) : frozen (.innerPhase j) = z (.innerPhase j) :=
+    hnonamp _ (by intro k h; cases h)
+  have houterBias (k : Fin n) : frozen (.outerBias k) = z (.outerBias k) :=
+    hnonamp _ (by intro k h; cases h)
+  have hhiddenBias (i : Fin r) : frozen (.hiddenBias i) = z (.hiddenBias i) :=
+    hnonamp _ (by intro k h; cases h)
+  have hhiddenWeight (i : Fin r) (j : Fin n) :
+      frozen (.hiddenWeight i j) = z (.hiddenWeight i j) :=
+    hnonamp _ (by intro k h; cases h)
+  change frozen ∈ fullEntryEvent n r B Anew W H
+  refine ⟨⟨⟨?_, ?_⟩, ?_⟩, ?_⟩
+  · have houtput := hz.1.1.1
+    simp only [outputBlockGoodEvent, outputBlockBadEvent, Set.mem_compl_iff,
+      Set.mem_union, not_or] at houtput ⊢
+    constructor
+    · simpa only [outputBiasAbsTailEvent, Set.mem_ofPred_eq,
+        hnonamp .outputBias (by intro k h; cases h)] using houtput.1
+    · rw [mem_allOutputAmplitudeAbsTailEvent_iff]
+      rintro ⟨k, hk⟩
+      have heq : frozen (.outputAmplitude k) = (Real.sqrt (n : ℝ))⁻¹ * high k := rfl
+      rw [heq] at hk
+      exact (not_le_of_gt (hhigh k)) hk
+  · simpa only [outerWeightMatrixGoodEvent, outerWeightMatrixAbsTailEvent,
+      outerWeightRowAbsTailEvent, outerWeightAbsTailEvent,
+      Set.mem_compl_iff, Set.mem_iUnion, Set.mem_ofPred_eq,
+      hweight] using hz.1.1.2
+  · simpa only [allUniformFixedBlockEvent, Set.mem_ofPred_eq,
+      hfrequency, hphase, houterBias] using hz.1.2
+  · simpa only [remainingTrainableAbsTailEvent, outputBiasAbsTailEvent,
+      hiddenBiasAbsTailEvent, hiddenWeightAbsTailEvent, Set.mem_compl_iff,
+      Set.mem_union, Set.mem_iUnion, Set.mem_ofPred_eq,
+      hnonamp .outputBias (by intro k h; cases h),
+      hhiddenBias, hhiddenWeight] using hz.2
+
+#print axioms fullEntryEvent_postFirstKickStrictFrozenHighSample
+
+/-- Orthogonal contraction gives full entry for the concrete strict-high
+replacement, at the existing raised amplitude threshold `sqrt n * A + 1`.
+There is no extra high-amplitude event or probabilistic premise. -/
+theorem fullEntryEvent_actualStrictFrozenHighSample
+    {n r M : ℕ} (hn : n ≠ 0) {B A W H : ℝ} (hA : 0 ≤ A)
+    (z : InitializationCoordinate n r → ℝ) (tau : ℝ)
+    (hz : z ∈ fullEntryEvent n r B A W H) :
+    initializationPostFirstKickStrictFrozenHighSample (nonAmplitudeEnvironmentTuple n r z)
+      ((sourceActualCompressionStrictHighProjectionMatrix (M := M)
+        (nonAmplitudeEnvironmentTuple n r z) tau).toEuclideanLin
+          (initializationStandardizedOutputAmplitudeEuclideanVector n r z)) ∈
+      fullEntryEvent n r B (Real.sqrt (n : ℝ) * A + 1) W H := by
+  let e := nonAmplitudeEnvironmentTuple n r z
+  let xi := initializationStandardizedOutputAmplitudeEuclideanVector n r z
+  let high := (sourceActualCompressionStrictHighProjectionMatrix (M := M) e tau).toEuclideanLin xi
+  have htail : z ∉ allOutputAmplitudeAbsTailEvent n r A := by
+    intro htail
+    exact hz.1.1.1 (Or.inr htail)
+  have hxi : ‖xi‖ ≤ (n : ℝ) * A :=
+    norm_standardizedAmplitudeEuclidean_le_of_not_mem_allOutputTail z hA htail
+  have hhigh : ‖high‖ ≤ ‖xi‖ := by
+    let K : Submodule ℝ (InitialAmplitudeEuclideanSpace n) := LinearMap.range
+      (sourceShiftedLegendreHilbertOrthonormalCoordinateGramPositiveCutoff
+        (M := M) e (tau ^ 2)).toEuclideanLin
+    let _ : CompleteSpace K := FiniteDimensional.complete ℝ K
+    change ‖(sourceActualCompressionStrictHighProjectionMatrix (M := M) e tau).toEuclideanLin xi‖ ≤ _
+    rw [sourceActualCompressionStrictHighProjectionMatrix_toEuclideanLin_eq]
+    exact K.norm_starProjection_apply_le xi
+  have hnpos : 0 < (n : ℝ) := by exact_mod_cast Nat.pos_of_ne_zero hn
+  have hsqrt : 0 < Real.sqrt (n : ℝ) := Real.sqrt_pos.2 hnpos
+  apply fullEntryEvent_postFirstKickStrictFrozenHighSample z high hz
+  intro k
+  have hcoordinate : |high k| ≤ ‖high‖ := by
+    simpa only [Real.norm_eq_abs] using (PiLp.norm_apply_le high k)
+  have hk : |high k| ≤ (n : ℝ) * A := hcoordinate.trans (hhigh.trans hxi)
+  rw [abs_mul, abs_of_nonneg (inv_nonneg.mpr hsqrt.le)]
+  calc
+    (Real.sqrt (n : ℝ))⁻¹ * |high k| ≤ (Real.sqrt (n : ℝ))⁻¹ * ((n : ℝ) * A) :=
+      mul_le_mul_of_nonneg_left hk (inv_nonneg.mpr hsqrt.le)
+    _ = Real.sqrt (n : ℝ) * A := by
+      rw [show (n : ℝ) * A = (Real.sqrt (n : ℝ)) ^ 2 * A by
+        rw [Real.sq_sqrt hnpos.le]]
+      field_simp
+    _ < Real.sqrt (n : ℝ) * A + 1 := by linarith
+
+#print axioms fullEntryEvent_actualStrictFrozenHighSample
 
 /-- The frozen-high replacement has the exact same decoded fixed parameter
 block as the original initialization sample. -/
