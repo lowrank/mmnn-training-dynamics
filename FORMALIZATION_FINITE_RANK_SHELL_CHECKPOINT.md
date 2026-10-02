@@ -388,3 +388,33 @@ full-entry input needed to reuse existing frozen-candidate coordinate and
 analytic-cover bounds. It does not yet calibrate the `n^4` coefficient budget
 at the selected schedule or establish the uniform point-score/separation
 event. No new source module was added.
+
+## Concrete analytic coefficient budgets at the charged amplitude radius
+
+The candidate-ball analytic owner now proves both concrete budgets required
+by the fixed ambient-grid renewal transfer. On the shared full-entry event,
+the initialized old curve remains in the `n^4` center-plus-Frobenius ball
+after arbitrary amplitude replacement. For any fixed logarithmic kick,
+the literal frozen-high post-kick curve is also in that ball whenever
+`norm(high) ≤ sqrt n`. The proof transfers full entry with amplitude threshold
+`2` and applies the existing candidate-ball coefficient theorem at radius
+zero; it does not redo the coefficient-norm argument.
+
+The ordinary first-kick scalar schedule was refactored to share its small-cap
+arithmetic and eventual learning-rate estimate with this application. Its
+public statement is unchanged, and that owner is shorter after extracting
+the reusable calculations.
+
+`eventually_strictHighGaussianRadius_le_sqrt_width` verifies that the exact
+canonical finite-rank Gaussian radius is eventually below `sqrt n`. Thus the
+existing amplitude-tail good event supplies the norm premise of the new
+post-kick coefficient budget, without requiring a separately charged norm
+event. The three edited owners pass direct single-worker Lean 4.34.0-rc2
+checks, and both coefficient declarations and the Gaussian-radius comparison
+report only the standard three axioms. No import cycle or new module is
+introduced.
+
+The remaining candidate integration must apply these budgets inside the
+amplitude-good part of the tail argument and supply uniform old/new
+separation. The literal point-score probability estimate and final stopped
+dynamics are still not claimed complete.

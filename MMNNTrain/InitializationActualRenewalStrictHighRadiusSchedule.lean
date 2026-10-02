@@ -486,6 +486,27 @@ theorem eventually_initializationActualRenewalStrictHighRadius_lt_fourHundredthP
     initializationInitialAnalyticTaylorCoefficientRadius]
   positivity
 
+/-- The already charged finite-rank Gaussian radius is below the amplitude
+cap needed by the concrete frozen-high analytic coefficient budget. -/
+theorem eventually_strictHighGaussianRadius_le_sqrt_width
+    {R D : ℝ} (hR : 2 ≤ R) (hD : 0 ≤ D) :
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let delta := logarithmicTailTolerance n (D + 5) / 4
+      let M := generalDeltaStrictTailDegree n r delta 1 (1 / (n : ℝ) ^ 20)
+      Real.sqrt ((4 * (((r + 1) * (M + 1) : ℕ) : ℝ) / 3) *
+        (Real.log delta⁻¹ + 1 / 2)) ≤ Real.sqrt (n : ℝ) := by
+  have hcap := eventually_positiveFineLowerCutoffFiniteRankRadius_le_hundredthPower hR hD
+  filter_upwards [hcap, eventually_ge_atTop (1 : ℕ)] with n hcap hn
+  dsimp only at hcap ⊢
+  unfold initializationLowerCutoffFiniteRankGaussianRadius at hcap
+  have hpow : (n : ℝ) ^ ((1 : ℝ) / 100) ≤ Real.sqrt (n : ℝ) := by
+    rw [Real.sqrt_eq_rpow]
+    exact Real.rpow_le_rpow_of_exponent_le (by exact_mod_cast hn) (by norm_num)
+  linarith
+
+#print axioms eventually_strictHighGaussianRadius_le_sqrt_width
+
 /-- The fixed ambient-grid source-cross budget, uniformly over both analytic
 coefficient balls, fits the actual finite-rank strict-high field radius. -/
 theorem eventually_frozenHighAmbientRenewalRadius_lt_fourHundredthPower

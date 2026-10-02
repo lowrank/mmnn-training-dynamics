@@ -5,6 +5,7 @@ import MMNNTrain.InitializedRun
 import MMNNTrain.InnerKernel
 import MMNNTrain.TrainableMetric
 import MMNNTrain.InitializationPostKickMixedAnalyticCurveNetSchedule
+import MMNNTrain.InitializationPostKickStrictFrozenHighFixed
 
 /-!
 # Analytic-grid envelope on the literal post-entry candidate ball
@@ -422,6 +423,128 @@ theorem initializedPostEntryCandidate_analyticSineCoefficientBudget_of_ball
         _ = (n : ℝ) ^ 4 := by ring
 
 end
+
+/-- At the selected schedule the literal frozen-high post-kick curve lies
+in the `n^4` analytic coefficient ball whenever the exposed standardized
+amplitude norm is at most `sqrt n`. -/
+theorem eventually_frozenHighPostKick_analyticSineCoefficientBudget
+    (target : RealTrigPolynomial) {R D lambda : ℝ} (hR : 2 ≤ R) (hD : 0 ≤ D) :
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let q := logarithmicTailTolerance n (D + 5)
+      let B := fullEntryGaussianTrainableThreshold n r q
+      let W := fullEntryGaussianOuterThreshold n r q
+      let expansion := (Real.log (n : ℝ)) ^ lambda
+      ∀ z : InitializationCoordinate n r → ℝ, z ∈ fullEntryEvent n r B B W B →
+      ∀ high : InitialAmplitudeEuclideanSpace n, ‖high‖ ≤ Real.sqrt (n : ℝ) →
+      let frozen := initializationPostFirstKickStrictFrozenHighSample
+        (nonAmplitudeEnvironmentTuple n r z) high
+      ‖initializationPostFirstKickAnalyticCenter target expansion frozen‖ +
+        analyticSineColumnFrobeniusNorm
+          (initializationPostFirstKickAnalyticColumn target expansion frozen) ≤ (n : ℝ) ^ 4 := by
+  have hB := eventually_fullEntryGaussianTrainableThreshold_logarithmicRank_le_two
+    (R := R) (D := D + 5) (by linarith)
+  have hW := eventually_fullEntryGaussianOuterThreshold_logarithmicRank_le_two
+    (D := D + 5) hR (by linarith)
+  have heta := eventually_abs_etaKick_logKick_le_one_fiftieth R lambda
+  have hrank := eventually_logarithmicHiddenRank_cast_le_two_mul (R := R)
+  have htarget : ∀ᶠ n : ℕ in atTop, target.coefficientSum ≤ (n : ℝ) :=
+    tendsto_natCast_atTop_atTop.eventually (eventually_ge_atTop target.coefficientSum)
+  filter_upwards [eventually_ge_atTop (40 : ℕ), hB, hW, heta, hrank, htarget] with
+    n hn hB hW heta hrank htarget
+  dsimp only at hB hW ⊢
+  intro z hz high hhigh
+  let r := logarithmicHiddenRank R n
+  let q := logarithmicTailTolerance n (D + 5)
+  let B := fullEntryGaussianTrainableThreshold n r q
+  let W := fullEntryGaussianOuterThreshold n r q
+  let expansion := (Real.log (n : ℝ)) ^ lambda
+  let frozen := initializationPostFirstKickStrictFrozenHighSample
+    (nonAmplitudeEnvironmentTuple n r z) high
+  have hB0 : 0 ≤ B := Real.sqrt_nonneg _
+  have hW0 : 0 ≤ W := Real.sqrt_nonneg _
+  have hsqrt : 0 < Real.sqrt (n : ℝ) := Real.sqrt_pos.2 (by positivity)
+  have hentry : frozen ∈ fullEntryEvent n r B 2 W B := by
+    apply fullEntryEvent_postFirstKickStrictFrozenHighSample z high hz
+    intro k
+    have hcoordinate : |high k| ≤ ‖high‖ := by
+      simpa only [Real.norm_eq_abs] using (PiLp.norm_apply_le high k)
+    rw [abs_mul, abs_of_nonneg (inv_nonneg.mpr hsqrt.le)]
+    calc
+      _ ≤ (Real.sqrt (n : ℝ))⁻¹ * Real.sqrt (n : ℝ) :=
+        mul_le_mul_of_nonneg_left (hcoordinate.trans hhigh) (inv_nonneg.mpr hsqrt.le)
+      _ = 1 := inv_mul_cancel₀ hsqrt.ne'
+      _ < 2 := by norm_num
+  have hcap := postFirstKickHiddenWeightCoordinateUpper_le_sq_width_of_smallCaps
+    target (A := 2) hn hB0 (by norm_num) hW0 hB (by norm_num) hW hB htarget heta
+  let parameters := simultaneousStep (decodeInitialization frozen).2
+    (populationGradient (decodeInitialization frozen).1
+      (decodeInitialization frozen).2 target.eval) (etaKick n r expansion)
+  have hbudget := initializedPostEntryCandidate_analyticSineCoefficientBudget_of_ball
+    target B 2 W B expansion 0 hB0 (by norm_num) hW0 hB0 hn hrank
+    (by norm_num) (Nat.cast_nonneg n) hcap frozen hentry
+    parameters (by simp [parameters, trainableEuclideanDistance, r])
+  change ‖initializationPostFirstKickAnalyticCenter target expansion frozen‖ +
+    analyticSineColumnFrobeniusNorm
+      (initializationPostFirstKickAnalyticColumn target expansion frozen) ≤ _
+  rw [show initializationPostFirstKickAnalyticCenter target expansion frozen =
+      WithLp.toLp 2 parameters.hiddenBias by rfl,
+    show initializationPostFirstKickAnalyticColumn target expansion frozen =
+      (fun j ↦ WithLp.toLp 2 (fun i ↦ parameters.hiddenWeight i j)) by funext j; rfl]
+  exact hbudget
+
+#print axioms eventually_frozenHighPostKick_analyticSineCoefficientBudget
+
+/-- The initial analytic coefficient budget is unchanged by the frozen-high
+replacement and needs no amplitude norm premise. -/
+theorem eventually_frozenHighInitial_analyticSineCoefficientBudget
+    (target : RealTrigPolynomial) {R D : ℝ} (hD : 0 ≤ D) :
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let q := logarithmicTailTolerance n (D + 5)
+      let B := fullEntryGaussianTrainableThreshold n r q
+      let W := fullEntryGaussianOuterThreshold n r q
+      ∀ z : InitializationCoordinate n r → ℝ, z ∈ fullEntryEvent n r B B W B →
+      ∀ high : InitialAmplitudeEuclideanSpace n,
+      let frozen := initializationPostFirstKickStrictFrozenHighSample
+        (nonAmplitudeEnvironmentTuple n r z) high
+      ‖initializationInitialAnalyticCenter frozen‖ +
+        analyticSineColumnFrobeniusNorm (initializationInitialAnalyticColumn frozen) ≤
+          (n : ℝ) ^ 4 := by
+  have hB := eventually_fullEntryGaussianTrainableThreshold_logarithmicRank_le_two
+    (R := R) (D := D + 5) (by linarith)
+  have hrank := eventually_logarithmicHiddenRank_cast_le_two_mul (R := R)
+  filter_upwards [eventually_ge_atTop (40 : ℕ), hB, hrank] with n hn hB hrank
+  dsimp only at hB ⊢
+  intro z hz high
+  let r := logarithmicHiddenRank R n
+  let q := logarithmicTailTolerance n (D + 5)
+  let B := fullEntryGaussianTrainableThreshold n r q
+  let W := fullEntryGaussianOuterThreshold n r q
+  have hB0 : 0 ≤ B := Real.sqrt_nonneg _
+  have hW0 : 0 ≤ W := Real.sqrt_nonneg _
+  have hcap : postFirstKickHiddenWeightCoordinateUpper n r B B W B target 0 ≤
+      (n : ℝ) ^ 2 := by
+    simp only [postFirstKickHiddenWeightCoordinateUpper, etaKick, mul_zero,
+      zero_div, abs_zero, zero_mul, add_zero]
+    have hnreal : (40 : ℝ) ≤ n := by exact_mod_cast hn
+    nlinarith
+  have hbudget := initializedPostEntryCandidate_analyticSineCoefficientBudget_of_ball
+    target B B W B 0 0 hB0 hB0 hW0 hB0 hn hrank (by norm_num)
+    (Nat.cast_nonneg n) hcap z hz
+    (simultaneousStep (decodeInitialization z).2
+      (populationGradient (decodeInitialization z).1 (decodeInitialization z).2 target.eval)
+      (etaKick n r 0)) (by simp [trainableEuclideanDistance, r])
+  change ‖initializationInitialAnalyticCenter z‖ +
+    analyticSineColumnFrobeniusNorm (initializationInitialAnalyticColumn z) ≤ _
+  rw [show initializationInitialAnalyticCenter z =
+      WithLp.toLp 2 (decodeInitialization z).2.hiddenBias by rfl,
+    show initializationInitialAnalyticColumn z =
+      (fun j ↦ WithLp.toLp 2 (fun i ↦ (decodeInitialization z).2.hiddenWeight i j)) by
+        funext j; rfl]
+  simpa [simultaneousStep, etaKick] using hbudget
+
+#print axioms eventually_frozenHighInitial_analyticSineCoefficientBudget
 
 /-- The selected Gaussian schedule supplies the first-kick coordinate cap
 needed by the candidate-ball analytic-class bridge.  Thus the `n^4`
