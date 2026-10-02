@@ -247,6 +247,71 @@ theorem abs_two_mul_postKickPopulationKernel_sub_tangent_le_weighted_of_refinedS
     abs_postFirstKickHiddenCurveChordSq_sub_tangent_sq_le_of_refinedShell
       target expansion hremainder hzShell hx hy
 
+/-- Window-independent kernel coefficient from the radial Gaussian estimate. -/
+def postKickPopulationRadialKernelErrorCoefficient (r : ℕ) (scale remainder : ℝ) : ℝ :=
+  (2 * (1 / (6 * (r : ℝ))) * (Real.sqrt ((1 / (6 * (r : ℝ))) / 2))⁻¹) *
+    remainder / scale ^ 2
+
+/-- The actual refined shell supplies the sharp weighted kernel estimate;
+only the relative Taylor calibration depends on the local window. -/
+theorem abs_two_mul_postKickPopulationKernel_sub_tangent_le_radial_of_refinedShell
+    {n r : ℕ} (hr : r ≠ 0) (target : RealTrigPolynomial) (expansion : ℝ)
+    {z : InitializationCoordinate n r → ℝ}
+    {lower upper tangentLipschitz remainder scale U u x : ℝ}
+    (hlower : 0 ≤ lower) (hremainder : 0 ≤ remainder) (hscale : 0 < scale)
+    (hu : |u| ≤ U) (hx : x ∈ Icc (-1 : ℝ) 1)
+    (hy : x + u / scale ∈ Icc (-1 : ℝ) 1)
+    (hzShell : initializationPostFirstKickRefinedPhysicalParametrixShell
+      target expansion z lower upper tangentLipschitz remainder)
+    (hcalibration : remainder * (U / scale) ≤ Real.sqrt lower / 2) :
+    |2 * postKickPopulationGaussianCovarianceKernel r
+          (hiddenCurve (decodeInitialization z).1
+            (simultaneousStep (decodeInitialization z).2
+              (populationGradient (decodeInitialization z).1
+                (decodeInitialization z).2 target.eval)
+              (etaKick n r expansion))) x (x + u / scale) -
+        postKickPopulationTangentGaussianKernel scale
+          (initializationPostFirstKickTangentVector target expansion z x) u| ≤
+      postKickPopulationRadialKernelErrorCoefficient r scale remainder * |u| ^ 2 *
+        Real.exp (-((‖initializationPostFirstKickTangentVector target expansion z x‖ ^ 2 /
+          (48 * (r : ℝ) * scale ^ 2)) * u ^ 2)) := by
+  let tangent := initializationPostFirstKickTangentVector target expansion z x
+  let Theta := hiddenCurve (decodeInitialization z).1
+    (simultaneousStep (decodeInitialization z).2
+      (populationGradient (decodeInitialization z).1
+        (decodeInitialization z).2 target.eval) (etaKick n r expansion))
+  have hR : ‖WithLp.toLp 2 (fun i ↦ Theta (x + u / scale) i - Theta x i) -
+      (u / scale) • tangent‖ ≤ remainder * (u / scale) ^ 2 := by
+    change ‖initializationPostFirstKickHiddenChordVector target expansion z x
+      (x + u / scale) - (u / scale) • tangent‖ ≤ _
+    rw [initializationPostFirstKickHiddenChordVector_eq_tangent_add_remainder]
+    simpa only [tangent, add_sub_cancel_left] using hzShell.2.2.2 x hx (x + u / scale) hy
+  have hlow : Real.sqrt lower ≤ ‖tangent‖ :=
+    norm_initializationPostFirstKickTangentVector_ge_of_mem_uniformChordLower
+      hlower hzShell.1 hx
+  have hdelta : |u / scale| ≤ U / scale := by
+    rw [abs_div, abs_of_pos hscale]
+    exact div_le_div_of_nonneg_right hu hscale.le
+  have hsmall : remainder * |u / scale| ≤ ‖tangent‖ / 2 :=
+    (mul_le_mul_of_nonneg_left hdelta hremainder).trans
+      (hcalibration.trans (div_le_div_of_nonneg_right hlow (by norm_num)))
+  have hrel : remainder * (u / scale) ^ 2 ≤ |u / scale| * ‖tangent‖ / 2 := by
+    have h := mul_le_mul_of_nonneg_right hsmall (abs_nonneg (u / scale))
+    rw [mul_assoc, ← pow_two, sq_abs] at h
+    nlinarith
+  have h := abs_postKickGaussianKernel_sub_tangent_le_of_vectorRemainder
+    hr Theta tangent scale x u (remainder * (u / scale) ^ 2) hR hrel
+  dsimp only at h
+  have hexp : -((1 / (6 * (r : ℝ))) / 8) * (u / scale) ^ 2 * ‖tangent‖ ^ 2 =
+      -((‖tangent‖ ^ 2 / (48 * (r : ℝ) * scale ^ 2)) * u ^ 2) := by ring
+  rw [hexp] at h
+  convert h using 1
+  unfold postKickPopulationRadialKernelErrorCoefficient
+  rw [sq_abs]
+  ring
+
+#print axioms abs_two_mul_postKickPopulationKernel_sub_tangent_le_radial_of_refinedShell
+
 /-- The local-window affine-profile estimate with both derivative constants
 supplied by the refined physical shell. -/
 theorem abs_integral_postKickPopulation_local_affineProfile_error_le_of_refinedShell

@@ -1252,3 +1252,27 @@ Existing unrelated linter warnings in the owner remain. Next: insert the
 sharp remainder coefficient into the shared local Gaussian moment estimate
 and discharge the manuscript-scale interior bound. The full scheduled
 target parametrix and end-to-end theorem are still not established.
+
+## Actual refined-shell radial bound and reusable scalar integration
+
+`abs_two_mul_postKickPopulationKernel_sub_tangent_le_radial_of_refinedShell`
+specializes the sharp radial comparison to the literal post-kick curve.
+The existing refined shell supplies its Taylor remainder, and the diagonal
+lower-chord bound supplies the tangent floor. Its finite-window calibration
+is `remainder*(U/scale)<=sqrt(lower)/2`; the window appears only there,
+not in the new `postKickPopulationRadialKernelErrorCoefficient`.
+The retained Gaussian uses the manuscript's denominator `48*r*scale^2`.
+
+The existing uniform scalar-bound owner now has
+`abs_integral_kernel_profile_error_le_scalar_of_weighted_bounds`.
+It accepts arbitrary proved weighted kernel and profile-variation estimates
+and invokes the existing local-error integration plus the existing first,
+second, and third Gaussian moment bounds. Thus the sharp comparison can use
+the same scalar assembly without copying the integration proof.
+
+Both edited owners passed sequential direct Lean 4.34.0-rc2 checks with
+one worker pinned to CPU 0. The actual radial bound and generic scalar
+integration declaration have only the three standard axioms. No module
+was added and existing public statements were retained. Next: supply the
+literal profile-variation estimate to this shared assembly and derive the
+sharp interior radius; its scheduled asymptotic calibration remains open.

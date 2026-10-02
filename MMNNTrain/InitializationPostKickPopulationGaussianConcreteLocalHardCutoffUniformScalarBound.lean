@@ -233,6 +233,38 @@ theorem abs_integral_postKickPopulation_local_affineHardCutoffProfile_error_le_u
       unfold postKickPopulationGaussianLocalMomentErrorBound
       gcongr
 
+/-- Scalar Gaussian-moment assembly for any weighted kernel and profile
+estimates. The sharp radial comparison uses this without repeating integration. -/
+theorem abs_integral_kernel_profile_error_le_scalar_of_weighted_bounds
+    (K p : ℝ → ℝ) (p0 C1 C2 scale U q0 q1 : ℝ)
+    (hscale : 0 < scale) (hC1 : 0 ≤ C1) (hC2 : 0 ≤ C2)
+    (hq0 : 0 < q0) (hq1 : 0 < q1)
+    (hkernel : ∀ u, |u| ≤ U →
+      |K u - Real.exp (-q0 * u ^ 2)| ≤ C2 * |u| ^ 2 * Real.exp (-q1 * u ^ 2))
+    (hprofile : ∀ u, |u| ≤ U → |p u - p0| ≤ C1 * |u| / scale) :
+    |∫ u, (K u * p u - Real.exp (-q0 * u ^ 2) * p0)
+      ∂(volume.restrict (Icc (-U) U))| ≤
+      postKickPopulationGaussianLocalMomentErrorBound C1 C2 scale p0 q0 q1 := by
+  have hlocal := abs_integral_kernel_profile_local_error_le_twoWeight_gaussian_moments
+    K (fun u ↦ Real.exp (-q0 * u ^ 2)) (fun u ↦ Real.exp (-q1 * u ^ 2))
+    p p0 C1 C2 scale U hscale hC1 hC2
+    (fun _ _ ↦ Real.exp_nonneg _) (fun _ _ ↦ Real.exp_nonneg _) hkernel hprofile
+    ((integrable_abs_mul_exp_neg_mul_sq hq0).mono_measure Measure.restrict_le_self)
+    (by
+      simpa only [sq_abs, neg_mul] using
+        ((integrable_sq_mul_exp_neg_mul_sq hq1).mono_measure
+          (Measure.restrict_le_self : volume.restrict (Icc (-U) U) ≤ volume)))
+    ((integrable_abs_pow_three_mul_exp_neg_mul_sq hq1).mono_measure Measure.restrict_le_self)
+  have hfirst := integral_restrict_abs_mul_exp_neg_mul_sq_le_of_coeff_le hq0 le_rfl (U := U)
+  have hsecond := integral_restrict_sq_mul_exp_neg_mul_sq_le_of_coeff_le hq1 le_rfl (U := U)
+  have hthird := integral_restrict_abs_pow_three_mul_exp_neg_mul_sq_le_of_coeff_le
+    hq1 le_rfl (U := U)
+  apply hlocal.trans
+  unfold postKickPopulationGaussianLocalMomentErrorBound
+  gcongr
+
+#print axioms abs_integral_kernel_profile_error_le_scalar_of_weighted_bounds
+
 end
 
 end MMNNTrain
