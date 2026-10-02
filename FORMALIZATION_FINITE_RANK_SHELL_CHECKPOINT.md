@@ -1126,3 +1126,29 @@ standard axioms. The finite-scale window, defect-radius, and empirical
 operator calibrations remain explicit in the existing safe-budget theorem.
 Discharging these at the manuscript's logarithmic schedules is the next
 analytic task, not something established by the shell constructor alone.
+
+## Localized endpoint estimate required by the manuscript
+
+Auditing the target-parametrix proof against the existing refined defect
+radius exposed a genuine quantitative loss: its boundary action estimate
+uses the global half-kernel bound. With candidate size proportional to the
+kick scale, that radius cannot supply the manuscript's shrinking endpoint
+error at the proposed schedules. Merely proving more logarithmic limits
+for that coarse radius would not close the paper lemma.
+
+The existing initialized hard-cutoff boundary owner now reuses
+`integral_postKickPopulationGaussianCovarianceKernel_le_localizedSchur`.
+`abs_initializedHardCutoffAction_le_localizedSchur` bounds the literal
+action by candidate size times the localized Gaussian row mass.
+`integral_sq_initializedHardCutoffBoundaryDefect_le_localizedSchur`
+then gives the endpoint contribution
+`(V + C*localizedSchurBound)^2*(2*cutoff)` in place of the coarse
+`(V + C/2)^2*(2*cutoff)`. This retains the inverse chord-scale gain
+used by the manuscript's shell Schur estimate. The old public theorem
+and its statement are unchanged; no new module was introduced.
+
+The edited boundary owner passed direct Lean 4.34.0-rc2 verification,
+one worker pinned to CPU 0. Both new declarations have only the three
+standard axioms. Next: feed this sharper endpoint contribution into a
+shared L2 defect assembly, then discharge the scheduled scalar bounds.
+The old coarse refined radius must not be cited as closing this gap.
