@@ -2381,6 +2381,84 @@ theorem eventually_measure_actualStrictHighField_bad_le_concreteGeometryBudget
 
 #print axioms eventually_measure_actualStrictHighField_bad_le_concreteGeometryBudget
 
+/-- The polynomial and Bernstein width charges in fixed-ambient renewal
+are eventually no larger than two elementary inverse-width charges. -/
+theorem eventually_fixedAmbientRenewal_widthCharges_le_two_div_width :
+    ∀ᶠ n : ℕ in atTop,
+      ((n : ℝ) ^ (20 : ℝ))⁻¹ +
+        Real.exp (-((n : ℝ) ^ ((1 : ℝ) / 5) / 4)) ≤ 2 / (n : ℝ) := by
+  have hsmall := ((isLittleO_log_rpow_rpow_atTop 1
+    (by norm_num : (0 : ℝ) < 1 / 5)).comp_tendsto
+      tendsto_natCast_atTop_atTop).const_mul_left (4 : ℝ)
+  filter_upwards [hsmall.eventuallyLE, eventually_ge_atTop (2 : ℕ)] with n hs hn
+  have hnpos : 0 < (n : ℝ) := by exact_mod_cast (show 0 < n by omega)
+  have hnreal : (1 : ℝ) ≤ n := by exact_mod_cast (show 1 ≤ n by omega)
+  have hscale : 4 * Real.log (n : ℝ) ≤ (n : ℝ) ^ ((1 : ℝ) / 5) :=
+    (le_abs_self _).trans (by
+      simpa only [Function.comp_apply, Real.norm_eq_abs, Real.rpow_one,
+        abs_of_nonneg (Real.rpow_nonneg hnpos.le _)] using hs)
+  have hexp : Real.exp (-((n : ℝ) ^ ((1 : ℝ) / 5) / 4)) ≤ 1 / (n : ℝ) := by
+    calc
+      _ ≤ Real.exp (-Real.log (n : ℝ)) := Real.exp_le_exp.mpr (by linarith)
+      _ = 1 / (n : ℝ) := by rw [Real.exp_neg, Real.exp_log hnpos, one_div]
+  have hpoly : ((n : ℝ) ^ (20 : ℝ))⁻¹ ≤ 1 / (n : ℝ) := by
+    rw [← one_div]
+    apply one_div_le_one_div_of_le hnpos
+    simpa only [Real.rpow_one] using
+      Real.rpow_le_rpow_of_exponent_le hnreal (by norm_num : (1 : ℝ) ≤ 20)
+  calc
+    _ ≤ 1 / (n : ℝ) + 1 / (n : ℝ) := add_le_add hpoly hexp
+    _ = 2 / (n : ℝ) := by ring
+
+#print axioms eventually_fixedAmbientRenewal_widthCharges_le_two_div_width
+
+/-- A single inverse-logarithmic failure rate for the literal strict-high
+field, with all geometric and renewal charges discharged. -/
+theorem eventually_measure_actualStrictHighField_bad_le_logTail
+    (target : RealTrigPolynomial) (htarget : populationNormSq target.eval = 1)
+    (Dnet : ℕ) {R D : ℝ} (hR : 2 ≤ R) (hD : 0 ≤ D) :
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let q := logarithmicTailTolerance n (D + 5)
+      let M := generalDeltaStrictTailDegree n r (q / 4) 1 (1 / (n : ℝ) ^ 20)
+      let tau := renewalScalePositiveStrictCutoff n r M
+      let lambda := 2 * ((D + 1) / 3 + 3 / 4) + 2
+      let expansion := (Real.log (n : ℝ)) ^ lambda
+      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+        {z | 2 * (n : ℝ) ^ (-(1 : ℝ) / 400) <
+          ‖initializationPostFirstKickOutputStrictHighField target (n := n) (r := r) (M := M)
+            (etaKick n r expansion) tau z‖} ≤
+        ENNReal.ofReal ((100 * (D + 26) + 4) * logarithmicTailTolerance n D) := by
+  have htail := eventually_measure_actualStrictHighField_bad_le_concreteGeometryBudget
+    target htarget Dnet hR hD
+  have hwidth := eventually_fixedAmbientRenewal_widthCharges_le_two_div_width
+  have hpoly := eventually_const_div_width_lt_logarithmicTailTolerance 2 D
+  have hlog := (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop).eventually
+    (eventually_ge_atTop (1 : ℝ))
+  filter_upwards [htail, hwidth, hpoly, hlog, eventually_ge_atTop (2 : ℕ)]
+    with n htail hwidth hpoly hlog hn
+  dsimp only at htail ⊢
+  let t := logarithmicTailTolerance n D
+  let q := logarithmicTailTolerance n (D + 5)
+  have ht : 0 ≤ t := (logarithmicTailTolerance_pos (by omega) D).le
+  have hq : 0 ≤ q := (logarithmicTailTolerance_pos (by omega) (D + 5)).le
+  have hqle : q ≤ t :=
+    logarithmicTailTolerance_antitone_of_log_ge_one hlog (by linarith)
+  have hwidth' := hwidth.trans hpoly.le
+  calc
+    _ ≤ _ := htail
+    _ ≤ ENNReal.ofReal ((100 * (D + 26) + 2) * t) +
+        ENNReal.ofReal t + ENNReal.ofReal t :=
+      add_le_add (add_le_add (ENNReal.ofReal_le_ofReal (by nlinarith))
+        (ENNReal.ofReal_le_ofReal (by linarith))) le_rfl
+    _ = _ := by
+      rw [← ENNReal.ofReal_add (by positivity) ht,
+        ← ENNReal.ofReal_add (by positivity) ht]
+      congr 1
+      ring
+
+#print axioms eventually_measure_actualStrictHighField_bad_le_logTail
+
 end
 
 end MMNNTrain

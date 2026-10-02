@@ -704,3 +704,21 @@ adaptive-low-filter bridge import was checked for a backward dependency
 path; none exists. No new module or whole-project build was added. Full
 entry still needs the complementary/ridge reference integration; capture
 and tube preservation remain open. The end-to-end goal is not complete.
+
+## Actual strict-high tail has one inverse-logarithmic rate
+
+The remaining renewal width charges satisfy
+`n^(-20) + exp(-n^(1/5)/4) <= 2/n` eventually. This uses mathlib's
+logarithm-versus-positive-power asymptotic and the existing inverse-width
+versus inverse-log rate, not a new exponential-concentration argument.
+Consequently the actual strict-high tail at `2*n^(-1/400)` is bounded by
+`(100*(D+26)+4)*logarithmicTailTolerance n D`, with no remaining analytic
+or probability premises. The edited owner and both new declarations pass
+the single-worker CPU-0 check with only the standard three axioms.
+
+The next entry splice must install the already implemented frozen-candidate
+reference condition on the concrete source shell, schedule its covariance
+accuracy relative to the ridge, and supply the readable upper-reference
+shell. It must also align the kick/confidence exponents with the existing
+sharp first-update-loss theorem; that theorem currently uses the shifted
+exponent `Dtail=(D+1)+5`. No full-entry or trajectory closure is claimed here.
