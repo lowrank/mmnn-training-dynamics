@@ -69,6 +69,53 @@ def selectedTimeExponent
     (Kanc Q lambda deltaExp : ℝ) : ℝ :=
   selectedStepExponent Kanc deltaExp + Q + lambda + deltaExp
 
+/-- An already calibrated entry tolerance can use the existing capture ledger
+by reparameterizing its effective-profile exponent. -/
+theorem selectedQExponent_encode (zeta Q deltaExp : ℝ) :
+    selectedQExponent zeta ((2 / 3) * (Q - deltaExp) - zeta) deltaExp = Q := by
+  unfold selectedQExponent
+  ring
+
+/-- A calibrated kick above the shell baseline is exactly representable by
+the existing capture ledger; no second kick schedule is needed. -/
+theorem selectedLambdaExponent_encode (zeta lambda Ksh deltaExp : ℝ)
+    (hbaseline : 2 * Ksh + 1 / 2 + deltaExp ≤ lambda) :
+    selectedLambdaExponent zeta (lambda - zeta - deltaExp) Ksh deltaExp = lambda := by
+  unfold selectedLambdaExponent
+  rw [show zeta + (lambda - zeta - deltaExp) + deltaExp = lambda by ring]
+  exact max_eq_left hbaseline
+
+/-- The proved actual-entry exponents are compatible with the manuscript's
+existing stopped-capture ledger, with nonnegative profile/target parameters. -/
+theorem actualSmoothEntryExponents_selectedCaptureLedger
+    {D zeta : ℝ} (hD : 0 < D) (hzeta : 0 < zeta) :
+    let K := (D + 1) + 2
+    let lambda := 20 * K + 6 * zeta + 10 * (D + 1) + 100
+    let Q := lambda + 4 * K + 1
+    let Keff := (2 / 3 : ℝ) * (Q - 1 / 4) - zeta
+    let Ktgt := lambda - zeta - 1 / 4
+    0 ≤ K ∧ 0 ≤ Keff ∧ 0 ≤ Ktgt ∧
+      selectedQExponent zeta Keff (1 / 4) = Q ∧
+      selectedLambdaExponent zeta Ktgt K (1 / 4) = lambda ∧
+      selectedAnchorExponent lambda = lambda ∧
+      2 ≤ selectedRankExponent lambda Q lambda zeta (1 / 4) ∧
+      selectedStepExponent lambda (1 / 4) = 2 * lambda + 1 / 4 ∧
+      selectedTimeExponent lambda Q lambda (1 / 4) = 3 * lambda + Q + 1 / 2 := by
+  dsimp only
+  refine ⟨by linarith, ?_, ?_, selectedQExponent_encode _ _ _, ?_, ?_, ?_, rfl, ?_⟩
+  · linarith
+  · linarith
+  · exact selectedLambdaExponent_encode _ _ _ _ (by linarith)
+  · exact max_eq_right (by linarith)
+  · unfold selectedRankExponent
+    linarith
+  · unfold selectedTimeExponent selectedStepExponent
+    ring
+
+#print axioms selectedQExponent_encode
+#print axioms selectedLambdaExponent_encode
+#print axioms actualSmoothEntryExponents_selectedCaptureLedger
+
 /-- `Q` has the strict entry margin required by the effective-dimension
 estimate. -/
 theorem selectedQExponent_strict_margin

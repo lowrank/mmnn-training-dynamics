@@ -2290,8 +2290,6 @@ the manuscript failure-rate form, not an unsimplified width/net ledger.
 The final confidence-shift corollary will absorb its fixed coefficient while
 preserving target-independent parameter selection; stopped capture remains open.
 
-## Shrinking radial parametrix budgets for the paper's fixed-filter route
-
 ## Joint actual entry event with the requested paper probability
 
 `eventually_measureReal_actualRun_smoothEntryResidual_and_firstLoss_le_paperRate`
@@ -2319,7 +2317,24 @@ not a whole-project build or a proof of the still-open main theorem.
 The previous hosted run for
 `90d76b4` completed successfully; the upcoming push needs its own CI result.
 
-### Shrinking radial budgets
+## Actual entry exponents represented in the existing capture ledger
+
+`selectedQExponent_encode` and `selectedLambdaExponent_encode` express
+calibrated entry exponents using the existing capture selectors.
+`actualSmoothEntryExponents_selectedCaptureLedger` instantiates them for
+the proved paper-rate entry choice with slack `1/4`. Its profile and target
+parameters are nonnegative, the kick/tolerance selectors are exact, the
+anchor is `lambda`, and the selected rank exponent is at least two.
+The existing step exponent becomes `2*lambda+1/4`, and the time exponent
+becomes `3*lambda+Q+1/2`.
+
+The edited existing scalar-ledger owner passed direct Lean 4.34.0-rc2
+verification on one CPU-0 worker. All three new declarations use only
+standard axioms. This allows reuse of the stopped-capture scalar calculations
+without choosing a conflicting entry kick or ridge. It does not yet supply
+the capture data's spatial-ball events or prove unconditional first hitting.
+
+## Shrinking radial parametrix budgets for the paper's fixed-filter route
 
 `eventually_localizedBoundaryContribution_le_logRate` and
 `eventually_radialLocalizedRadius_le_logRate` strengthen the previously
