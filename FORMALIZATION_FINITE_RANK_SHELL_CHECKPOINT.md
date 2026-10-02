@@ -1662,3 +1662,23 @@ also remain. No new module or replacement public contract was introduced.
 The edited owner passed direct Lean 4.34.0-rc2 verification with one MMNN
 worker pinned to CPU 0. The new theorem uses only `propext`, `Classical.choice`
 and `Quot.sound`; no admitted proof or additional axiom was introduced.
+
+## Reuse the mixed-net inverse-power operator accuracy
+
+The existing `InitializationPostKickMixedNetDiagonalSchedule` already
+transfers mixed-net interpolation to the single-curve operator error.
+Its proof now exposes
+`eventually_initializationPostKickAnalyticCurveNetOperatorError_le_twiceRenewalAccuracy`,
+retaining the bound `2*n^(-2/5)` instead of weakening it to `1/128`.
+The old `...le_one_div_128` contract and docstring are preserved as a wrapper.
+The passoff, Gaussian quantile calibration, Taylor degree, coefficient grid,
+and endpoint mesh are reused, not reimplemented. No module was added.
+
+The schedule still requires the kick expansion to be eventually at most
+the width; logarithmic kick schedules satisfy this asymptotic restriction.
+Next: compare this inverse-width accuracy with the literal target-dependent
+safe operator tolerance on the normalized shell, and combine the already
+available diagonal failure charge with the actual basis-defect event.
+The edited owner passed direct Lean 4.34.0-rc2 verification with one MMNN
+worker pinned to CPU 0. Both the sharper theorem and preserved wrapper use
+only the standard axioms. The last published CI run remains in progress.

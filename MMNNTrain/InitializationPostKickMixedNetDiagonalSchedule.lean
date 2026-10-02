@@ -192,9 +192,9 @@ theorem initializationPostKickAnalyticCurveNetOperatorError_le_mixedPassoff
       (2 * Em + Km * (4 / (N : ℝ)))
   simpa only [add_comm] using add_le_add_left hmul epsilon
 
-/-- At the manuscript logarithmic-rank schedule, the empirical covariance
-comparison error meets the `1/128` localized-shell threshold. -/
-theorem eventually_initializationPostKickAnalyticCurveNetOperatorError_le_one_div_128
+/-- Keep the inverse-power accuracy supplied by the mixed renewal passoff,
+rather than replacing it by a fixed localized-shell threshold. -/
+theorem eventually_initializationPostKickAnalyticCurveNetOperatorError_le_twiceRenewalAccuracy
     (target : RealTrigPolynomial) (Dnet : ℕ) {R Dtail : ℝ}
     (hDtail : 0 ≤ Dtail) (expansion : ℕ → ℝ)
     (hexpansion : ∀ᶠ n : ℕ in atTop, |expansion n| ≤ (n : ℝ)) :
@@ -209,20 +209,11 @@ theorem eventually_initializationPostKickAnalyticCurveNetOperatorError_le_one_di
         target n r L B B W B (expansion n)
       initializationPostKickAnalyticCurveNetOperatorError
         n r d L (n ^ 25 - 1) B B W B step
-          (postKickMixedRenewalHoeffdingAccuracy n) target (expansion n) ≤ 1 / 128 := by
+          (postKickMixedRenewalHoeffdingAccuracy n) target (expansion n) ≤
+        2 * postKickMixedRenewalHoeffdingAccuracy n := by
   have hpass := eventually_postKickMixedAnalyticCurvePassoff_le_renewalAccuracy
     target Dnet (R := R) hDtail expansion hexpansion
-  have haccuracy : ∀ᶠ n : ℕ in atTop,
-      2 * postKickMixedRenewalHoeffdingAccuracy n ≤ 1 / 128 := by
-    have htend : Tendsto postKickMixedRenewalHoeffdingAccuracy atTop (𝓝 0) := by
-      change Tendsto (fun n : ℕ ↦ (n : ℝ) ^ (-(2 : ℝ) / 5)) atTop (𝓝 0)
-      simpa only [Function.comp_def, neg_div] using
-        (tendsto_rpow_neg_atTop (by norm_num : (0 : ℝ) < 2 / 5)).comp
-          tendsto_natCast_atTop_atTop
-    filter_upwards [htend.eventually (Iio_mem_nhds
-      (by norm_num : (0 : ℝ) < 1 / 256))] with n hn
-    linarith
-  filter_upwards [eventually_ge_atTop 2, hpass, haccuracy] with n hn hpass haccuracy
+  filter_upwards [eventually_ge_atTop 2, hpass] with n hn hpass
   dsimp only at hpass ⊢
   let r := logarithmicHiddenRank R n
   let δ := logarithmicTailTolerance n Dtail
@@ -248,12 +239,38 @@ theorem eventually_initializationPostKickAnalyticCurveNetOperatorError_le_one_di
       (B := B) (A := B) (W := W) (H := B) (step := step)
       (epsilon := epsilon) (expansion := expansion n)
       hB0 hB0 hW0 hB0 hstep
-  have htwice : initializationPostKickAnalyticCurveNetOperatorError
-      n r d L (n ^ 25 - 1) B B W B step epsilon target (expansion n) ≤
-      2 * epsilon := by
-    dsimp only [r, d, L, B, W, step, epsilon] at hpass ⊢
-    linarith
-  exact htwice.trans haccuracy
+  dsimp only [r, d, L, B, W, step, epsilon] at hpass hsingle ⊢
+  linarith
+
+/-- At the manuscript logarithmic-rank schedule, the empirical covariance
+comparison error meets the `1/128` localized-shell threshold. -/
+theorem eventually_initializationPostKickAnalyticCurveNetOperatorError_le_one_div_128
+    (target : RealTrigPolynomial) (Dnet : ℕ) {R Dtail : ℝ}
+    (hDtail : 0 ≤ Dtail) (expansion : ℕ → ℝ)
+    (hexpansion : ∀ᶠ n : ℕ in atTop, |expansion n| ≤ (n : ℝ)) :
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let δ := logarithmicTailTolerance n Dtail
+      let B := fullEntryGaussianTrainableThreshold n r δ
+      let W := fullEntryGaussianOuterThreshold n r δ
+      let d := analyticCurveNetTaylorDegree (41 + Dnet) n
+      let L := analyticCurveNetPolynomialGridParameter 40 n
+      let step := postKickMixedAnalyticCurveCanonicalStep
+        target n r L B B W B (expansion n)
+      initializationPostKickAnalyticCurveNetOperatorError
+        n r d L (n ^ 25 - 1) B B W B step
+          (postKickMixedRenewalHoeffdingAccuracy n) target (expansion n) ≤ 1 / 128 := by
+  have hbase := eventually_initializationPostKickAnalyticCurveNetOperatorError_le_twiceRenewalAccuracy
+    target Dnet (R := R) hDtail expansion hexpansion
+  have htend : Tendsto postKickMixedRenewalHoeffdingAccuracy atTop (𝓝 0) := by
+    change Tendsto (fun n : ℕ ↦ (n : ℝ) ^ (-(2 : ℝ) / 5)) atTop (𝓝 0)
+    simpa only [Function.comp_def, neg_div] using
+      (tendsto_rpow_neg_atTop (by norm_num : (0 : ℝ) < 2 / 5)).comp
+        tendsto_natCast_atTop_atTop
+  filter_upwards [hbase, htend.eventually (Iio_mem_nhds
+    (by norm_num : (0 : ℝ) < 1 / 256))] with n hn hsmall
+  dsimp only at hn ⊢
+  linarith
 
 /-- The selected Taylor grid has both the required inverse-power failure
 charge and the localized-shell operator accuracy on one common schedule. -/
@@ -311,5 +328,8 @@ theorem eventually_postKickAnalyticCurveNet_diagonalFailure_and_operatorError
   · exact herror
 
 end
+
+#print axioms eventually_initializationPostKickAnalyticCurveNetOperatorError_le_twiceRenewalAccuracy
+#print axioms eventually_initializationPostKickAnalyticCurveNetOperatorError_le_one_div_128
 
 end MMNNTrain
