@@ -1997,6 +1997,30 @@ No new source module or whole-project rebuild was introduced. Next: assemble
 the shrinking defect and weighted operator shares on the actual common event,
 then transfer this remainder to the actual low filter and initialized output.
 
+## Shrinking covariance reconstruction remainder on the actual common event
+
+`eventually_normalizedPhysicalShell_analyticNet_safeParametrixLogBudget`
+joins the actual shrinking basis defects and weighted empirical operator
+accuracy on the existing normalized physical-shell/analytic-net event.
+The literal remainder `defectConstant + operatorError*safeParametrixNorm`
+is at most `log(n)^(-rate)/2`, under `rate≥0` and
+`lambda>10*K+2*rate`. The shell/net probability ledger is unchanged.
+Neither radius, operator accuracy, basis norms nor probability is supplied
+as an additional caller premise.
+
+Each contribution fits a quarter of the shrinking rate. The defect proof
+uses the exact safe-basis normalization, and the operator proof uses the
+already proved parametrix norm-radius majorant. The fixed half-budget API
+is its zero-rate wrapper, with statement, binders and docstring preserved;
+no parallel kernel proof or source module was introduced.
+Next: use this literal remainder in the actual covariance resolvent and
+low-filter estimate, then complete the initialized-output and stopped-filter
+parts of the paper. A positive ridge alone is not the final capture theorem.
+The edited shell owner passed direct Lean 4.34.0-rc2 verification with
+one worker pinned to CPU 0. The new logarithmic remainder theorem and
+its fixed half-budget wrapper use only `propext`, `Classical.choice` and
+`Quot.sound`. No dependency rebuild or whole-project check was run.
+
 ## Shrinking radial parametrix budgets for the paper's fixed-filter route
 
 `eventually_localizedBoundaryContribution_le_logRate` and

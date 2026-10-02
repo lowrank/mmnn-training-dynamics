@@ -954,11 +954,12 @@ theorem eventually_normalizedRefinedPhysicalShell_safeBasisDefects
       hR hD hKgap (by simpa using hlambda) (by norm_num)
       target.initializationPostFirstKickSafeDefectBasisTolerance_pos target htarget
 
-/-- The actual shell and analytic net leave a fixed half-margin in the
-literal safe budget on their common event with its supplied probability. -/
-theorem eventually_normalizedPhysicalShell_analyticNet_safeParametrixHalfBudget
-    {R D K lambda : ℝ} (hR : 2 ≤ R) (hD : 0 < D)
-    (hKgap : (D + 1) / 3 + 3 / 8 < 2 * K) (hlambda : 10 * K < lambda)
+/-- The actual shell/net event supplies the literal covariance
+reconstruction remainder at the selected inverse-log rate. -/
+theorem eventually_normalizedPhysicalShell_analyticNet_safeParametrixLogBudget
+    {R D K lambda rate : ℝ} (hR : 2 ≤ R) (hD : 0 < D)
+    (hKgap : (D + 1) / 3 + 3 / 8 < 2 * K) (hlambda : 10 * K + 2 * rate < lambda)
+    (hrate : 0 ≤ rate)
     (target : RealTrigPolynomial) (htarget : populationNormSq target.eval = 1)
     (Dnet : ℕ) :
     ∀ᶠ n : ℕ in atTop,
@@ -998,16 +999,18 @@ theorem eventually_normalizedPhysicalShell_analyticNet_safeParametrixHalfBudget
             initializationPostKickAnalyticCurveNetOperatorError
                 n r d L (n ^ 25 - 1) B B W B step epsilon target scale *
               RealTrigPolynomial.initializationPostFirstKickTargetHardCutoffSafeParametrixNormConstant
-                hr target scale hlower hupper hscale hcutoff hz.1 hz.2.1 ≤ 1 / 2 := by
+                hr target scale hlower hupper hscale hcutoff hz.1 hz.2.1 ≤ (1 / 2 : ℝ) * ell ^ (-rate) := by
   have hK : 0 ≤ K := by linarith
   have hlambda0 : 0 ≤ lambda := by linarith
   have hRpos : 0 < R := by linarith
-  have hbasis := eventually_normalizedRefinedPhysicalShell_safeBasisDefects
-    hR hD hKgap hlambda target htarget
+  have hbasis := eventually_normalizedRefinedPhysicalShell_basisDefects_le_logRate
+    (tolerance := target.initializationPostFirstKickSafeDefectBasisTolerance)
+    hR hD hKgap hlambda hrate target.initializationPostFirstKickSafeDefectBasisTolerance_pos
+      target htarget
   have hnet := eventually_measureReal_analyticCurveNetGoodEvent_renewalSchedule_lower
     target Dnet hRpos hD (fun n ↦ (Real.log (n : ℝ)) ^ lambda)
-  have hoperator := eventually_normalizedShell_analyticCurveNetOperatorError_le_safeTolerance
-    target Dnet hRpos hD.le hK hlambda0
+  have hoperator := eventually_normalizedShell_weightedAnalyticCurveNetOperatorError_le_logRate
+    target Dnet (tolerance := 1 / 4) hRpos hD.le hK hlambda0 hrate (by norm_num)
   filter_upwards [hbasis, hnet, hoperator, eventually_ge_atTop 2] with n hb hn ho hn2
   dsimp only at hb hn ho ⊢
   rcases hb with ⟨hr, hlower, hupper, hscale, hcutoff, hp, hb⟩
@@ -1056,10 +1059,91 @@ theorem eventually_normalizedPhysicalShell_analyticNet_safeParametrixHalfBudget
   · intro z hz
     rcases hb z hz.1 with ⟨hshell, h0, h1⟩
     refine ⟨hshell, hz.2, ?_⟩
-    exact target.initializationPostFirstKick_safeParametrixBudget_le_half_of_basisRadii
-      hr scale B B W B hB hB hW hB hstep hepsilon hlower hupper hscale hcutoff hshell
-      (fun _ _ ↦ target.initializationPostFirstKickSafeDefectBasisTolerance)
-      h0 h1 le_rfl le_rfl ho
+    let w := (Real.log (n : ℝ)) ^ (-rate)
+    let s := Real.sqrt target.centeredTargetL2Energy⁻¹
+    let t := target.initializationPostFirstKickSafeDefectBasisTolerance
+    have hs : 0 ≤ s := Real.sqrt_nonneg _
+    have ht : t * (1 + s) = 1 / 4 := by
+      dsimp only [t, s, RealTrigPolynomial.initializationPostFirstKickSafeDefectBasisTolerance]
+      field_simp
+    have hdefect : RealTrigPolynomial.initializationPostFirstKickTargetHardCutoffDefectConstant
+        hr target scale hlower hupper hscale hcutoff hshell.1 hshell.2.1 ≤ w / 4 := by
+      unfold RealTrigPolynomial.initializationPostFirstKickTargetHardCutoffDefectConstant
+      calc
+        _ ≤ t * w + s * (t * w) := add_le_add h0 (mul_le_mul_of_nonneg_left h1 hs)
+        _ = (t * (1 + s)) * w := by ring
+        _ = w / 4 := by rw [ht]; ring
+    have herr := initializationPostKickAnalyticCurveNetOperatorError_nonneg
+      (n := n) (r := r) (d := d) (L := L) (N := n ^ 25 - 1)
+      hB hB hW hB hstep hepsilon target scale
+    have hnorm := target.initializationPostFirstKickTargetHardCutoffParametrixNormConstant_le_radius
+      hr scale hlower hupper hscale hcutoff hshell.1 hshell.2.1
+    have hnorm' : 1 +
+        RealTrigPolynomial.initializationPostFirstKickTargetHardCutoffParametrixNormConstant
+          hr target scale hlower hupper hscale hcutoff hshell.1 hshell.2.1 ≤
+        1 + target.initializationPostFirstKickTargetHardCutoffParametrixNormRadius r upper := by
+      linarith
+    have hop : initializationPostKickAnalyticCurveNetOperatorError
+        n r d L (n ^ 25 - 1) B B W B step epsilon target scale *
+        RealTrigPolynomial.initializationPostFirstKickTargetHardCutoffSafeParametrixNormConstant
+          hr target scale hlower hupper hscale hcutoff hshell.1 hshell.2.1 ≤ w / 4 := by
+      unfold RealTrigPolynomial.initializationPostFirstKickTargetHardCutoffSafeParametrixNormConstant
+      apply (mul_le_mul_of_nonneg_left hnorm' herr).trans
+      change initializationPostKickAnalyticCurveNetOperatorError
+        n r d L (n ^ 25 - 1) B B W B step epsilon target scale *
+        (1 + target.initializationPostFirstKickTargetHardCutoffParametrixNormRadius r upper) ≤ w / 4
+      convert ho using 1 <;> first | rfl | ring
+    change _ ≤ (1 / 2 : ℝ) * w
+    linarith
+
+/-- The actual shell and analytic net leave a fixed half-margin in the
+literal safe budget on their common event with its supplied probability. -/
+theorem eventually_normalizedPhysicalShell_analyticNet_safeParametrixHalfBudget
+    {R D K lambda : ℝ} (hR : 2 ≤ R) (hD : 0 < D)
+    (hKgap : (D + 1) / 3 + 3 / 8 < 2 * K) (hlambda : 10 * K < lambda)
+    (target : RealTrigPolynomial) (htarget : populationNormSq target.eval = 1)
+    (Dnet : ℕ) :
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let ell := Real.log (n : ℝ)
+      let scale := ell ^ lambda
+      let S := ell ^ (2 * K)
+      let lower := (r : ℝ) * scale ^ 2 / (9 * S ^ 2)
+      let upper := 3 * Real.sqrt (r : ℝ) * scale * S
+      let cutoff := 160 * ell ^ (2 * K - lambda) *
+        Real.sqrt ((lambda + 10 * K + 1) * Real.log ell)
+      let δ := logarithmicTailTolerance n D
+      let B := fullEntryGaussianTrainableThreshold n r δ
+      let W := fullEntryGaussianOuterThreshold n r δ
+      let d := analyticCurveNetTaylorDegree (41 + Dnet) n
+      let L := analyticCurveNetPolynomialGridParameter 40 n
+      let radius := initializationPostFirstKickAnalyticTaylorCoefficientRadius
+        n r B B W B target scale
+      let step := postKickMixedAnalyticCurveCanonicalStep target n r L B B W B scale
+      let epsilon := postKickMixedRenewalHoeffdingAccuracy n
+      let net := initializationPostKickAnalyticCurveNetGoodEvent
+        n r d L (n ^ 25 - 1) B B W B radius step epsilon
+      let shell := {z | target.initializationPostFirstKickRefinedPhysicalParametrixShell
+        scale z lower upper upper upper}
+      let μ : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
+      ∃ (hr : r ≠ 0) (hlower : 0 < lower) (hupper : 0 ≤ upper)
+        (hscale : 0 < scale) (hcutoff : 0 ≤ cutoff),
+        (1 - (((200 * (D + 20) + 4) * logarithmicTailTolerance n D +
+          4 * ((n : ℝ) ^ D)⁻¹ + 10 * logarithmicTailTolerance n (D + 1)) +
+          (δ + Real.exp (-((n : ℝ) ^ ((1 : ℝ) / 5) / 4)))) ≤
+          μ.real (shell ∩ net)) ∧
+        ∀ z ∈ shell ∩ net, ∃ hz : target.initializationPostFirstKickRefinedPhysicalParametrixShell
+          scale z lower upper upper upper,
+          z ∈ net ∧
+          RealTrigPolynomial.initializationPostFirstKickTargetHardCutoffDefectConstant
+              hr target scale hlower hupper hscale hcutoff hz.1 hz.2.1 +
+            initializationPostKickAnalyticCurveNetOperatorError
+                n r d L (n ^ 25 - 1) B B W B step epsilon target scale *
+              RealTrigPolynomial.initializationPostFirstKickTargetHardCutoffSafeParametrixNormConstant
+                hr target scale hlower hupper hscale hcutoff hz.1 hz.2.1 ≤ 1 / 2 := by
+  simpa only [neg_zero, Real.rpow_zero, mul_one] using
+    eventually_normalizedPhysicalShell_analyticNet_safeParametrixLogBudget
+      (rate := 0) hR hD hKgap (by simpa using hlambda) (by norm_num) target htarget Dnet
 
 /-- The actual normalized shell and the calibrated analytic net supply a
 common event with a strict literal safe-parametrix budget. No basis defect,
@@ -1374,6 +1458,7 @@ end
 #print axioms eventually_measureReal_normalizedPhysicalShell_empiricalTargetLogRidge_lower
 #print axioms eventually_measureReal_normalizedPhysicalShell_empiricalTargetRidge_lower
 #print axioms eventually_normalizedPhysicalShell_analyticNet_safeParametrixHalfBudget
+#print axioms eventually_normalizedPhysicalShell_analyticNet_safeParametrixLogBudget
 #print axioms eventually_normalizedPhysicalShell_analyticNet_safeParametrixBudget
 #print axioms eventually_normalizedRefinedPhysicalShell_safeBasisDefects
 #print axioms eventually_normalizedRefinedPhysicalShell_basisDefects_le_logRate
