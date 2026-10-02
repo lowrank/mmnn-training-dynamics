@@ -1512,3 +1512,23 @@ literal safe budget: scheduled geometric window/Taylor calibration, actual
 probabilistic shell membership, and the empirical operator share. Final
 capture and tube/trajectory closure still remain open; this is not the
 unconditional paper theorem.
+
+## Geometric window and relative Taylor calibration discharged
+
+`eventually_normalizedRadialShell_window_calibration` proves, at the same
+`lambda>10*K` schedule, that the normalized cutoff is nonnegative and at most
+one, `U/scale≤cutoff`, and the actual shell remainder coefficient satisfies
+`upper*(U/scale)≤sqrt(lower)/2`. These are precisely the scalar geometric
+conditions of the radial L2 theorem. The cutoff is exactly `4*U/scale`.
+The Taylor condition reduces through the verified rank-free chord ratio to
+the decay of `720*ell^(6*K-lambda)*sqrt(c*log ell)`; no stronger exponent
+restriction is imposed. The conclusion is uniform over all nonzero ranks.
+
+The existing owner passed direct Lean 4.34.0-rc2 verification on CPU 0 with
+one worker, and the theorem has only the standard axioms. No module was added.
+The scalar geometry and constant-tolerance radial radius calibration are now
+closed. Next: supply the actual probabilistic lower/upper/derivative shell
+at these normalized scales and the empirical operator share, then finish
+capture/tube closure. The existing lower-shell probability proof discards
+its stronger kick-scaled margin; the economical next step is to expose that
+margin in the shared proof and reuse its score/envelope tail ledger.

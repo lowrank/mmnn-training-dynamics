@@ -1734,6 +1734,91 @@ theorem eventually_radialLocalizedRadius_le_tolerance
 
 #print axioms eventually_radialLocalizedRadius_le_tolerance
 
+/-- The manuscript window eventually satisfies every scalar geometric
+condition in the radial L2 theorem at the same strict exponent gap. -/
+theorem eventually_normalizedRadialShell_window_calibration
+    {K lambda : ℝ} (hK : 0 ≤ K) (hgap : 10 * K < lambda) :
+    ∀ᶠ n : ℕ in Filter.atTop, 1 ≤ Real.log (n : ℝ) ∧
+      ∀ r : ℕ, r ≠ 0 →
+        let ell := Real.log (n : ℝ)
+        let scale := ell ^ lambda
+        let S := ell ^ (2 * K)
+        let lower := (r : ℝ) * scale ^ 2 / (9 * S ^ 2)
+        let upper := 3 * Real.sqrt (r : ℝ) * scale * S
+        let U := 40 * S * Real.sqrt ((lambda + 10 * K + 1) * Real.log ell)
+        let cutoff := 160 * ell ^ (2 * K - lambda) *
+          Real.sqrt ((lambda + 10 * K + 1) * Real.log ell)
+        0 ≤ cutoff ∧ 2 * cutoff ≤ 2 ∧ U / scale ≤ cutoff ∧
+          upper * (U / scale) ≤ Real.sqrt lower / 2 := by
+  have hc : 0 ≤ lambda + 10 * K + 1 := by linarith
+  have hcutRate := (tendsto_logPower_mul_sqrt_logLog
+    (by linarith : 2 * K < lambda) hc).const_mul 160
+  have hcalRate := (tendsto_logPower_mul_sqrt_logLog
+    (by linarith : 6 * K < lambda) hc).const_mul 720
+  simp only [mul_zero] at hcutRate hcalRate
+  have hlog := (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop).eventually
+    (Filter.eventually_ge_atTop (1 : ℝ))
+  filter_upwards [hcutRate.eventually (gt_mem_nhds (by norm_num : (0 : ℝ) < 1)),
+    hcalRate.eventually (gt_mem_nhds (by norm_num : (0 : ℝ) < 1)), hlog]
+    with n hcutSmall hcalSmall hell
+  change 1 ≤ Real.log (n : ℝ) at hell
+  refine ⟨hell, ?_⟩
+  intro r hr
+  let ell := Real.log (n : ℝ)
+  let scale := ell ^ lambda
+  let S := ell ^ (2 * K)
+  let lower := (r : ℝ) * scale ^ 2 / (9 * S ^ 2)
+  let upper := 3 * Real.sqrt (r : ℝ) * scale * S
+  let U := 40 * S * Real.sqrt ((lambda + 10 * K + 1) * Real.log ell)
+  let cutoff := 160 * ell ^ (2 * K - lambda) *
+    Real.sqrt ((lambda + 10 * K + 1) * Real.log ell)
+  have hellpos : 0 < ell := by dsimp only [ell]; linarith
+  have hrpos : 0 < (r : ℝ) := by exact_mod_cast Nat.pos_of_ne_zero hr
+  have hscale : 0 < scale := Real.rpow_pos_of_pos hellpos _
+  have hSpos : 0 < S := Real.rpow_pos_of_pos hellpos _
+  have hU : 0 ≤ U := by dsimp only [U]; positivity
+  have hcut : cutoff < 1 := by
+    simpa only [Function.comp_apply, cutoff, ell, mul_assoc] using hcutSmall
+  have hcutEq : cutoff = 4 * (U / scale) := by
+    dsimp only [cutoff, U, scale, S]
+    rw [Real.rpow_sub hellpos]
+    ring
+  have hpowers : S ^ 3 / scale = ell ^ (6 * K - lambda) := by
+    dsimp only [S, scale]
+    rw [← Real.rpow_natCast, ← Real.rpow_mul hellpos.le, ← Real.rpow_sub hellpos]
+    congr 1
+    ring
+  have hnormalized : 9 * S ^ 2 * (U / scale) ≤ 1 / 2 := by
+    calc
+      _ = (720 * ell ^ (6 * K - lambda) *
+          Real.sqrt ((lambda + 10 * K + 1) * Real.log ell)) / 2 := by
+        rw [← hpowers]
+        dsimp only [U]
+        ring
+      _ ≤ 1 / 2 := by
+        apply div_le_div_of_nonneg_right _ (by norm_num : (0 : ℝ) ≤ 2)
+        simpa only [Function.comp_apply, ell, mul_assoc] using hcalSmall.le
+  change 0 ≤ cutoff ∧ 2 * cutoff ≤ 2 ∧ U / scale ≤ cutoff ∧
+    upper * (U / scale) ≤ Real.sqrt lower / 2
+  refine ⟨?_, by linarith, ?_, ?_⟩
+  · dsimp only [cutoff]
+    positivity
+  · rw [hcutEq]
+    nlinarith [div_nonneg hU hscale.le]
+  · have hsqrt : 0 < Real.sqrt lower := by dsimp only [lower]; positivity
+    have hratio := normalizedPhysicalShell_upper_div_sqrt_lower hr hscale hSpos
+    change upper / Real.sqrt lower = 9 * S ^ 2 at hratio
+    have hdiv : (upper * (U / scale)) / Real.sqrt lower ≤ 1 / 2 := by
+      calc
+        _ = (upper / Real.sqrt lower) * (U / scale) := by ring
+        _ = 9 * S ^ 2 * (U / scale) := by rw [hratio]
+        _ ≤ _ := hnormalized
+    calc
+      _ ≤ (1 / 2) * Real.sqrt lower := (div_le_iff₀ hsqrt).mp hdiv
+      _ = _ := by ring
+
+#print axioms eventually_normalizedRadialShell_window_calibration
+
 /-- The sharp radius reuses the same interior calculation and the localized
 endpoint estimate, preserving the inverse chord-scale gain in the L2 bound. -/
 theorem norm_initializationPostFirstKick_affineHardCutoffParametrixDefectL2_le_localizedRadius
