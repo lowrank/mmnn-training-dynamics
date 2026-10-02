@@ -774,6 +774,30 @@ theorem
       hchargeFinite
   simpa only [μ, r, q, Kkick, KH10, u, N] using hscore
 
+/-- The zeroth-order part of the already scheduled H10 event controls the
+literal exact point-score vector on the entire source interval. -/
+theorem exactKickPointH10Scheduled_pointScore_norm_le_of_not_mem_failureEvent
+    {n r : ℕ} (hn : 0 < n) (hr : 25 ≤ r) (threshold K : ℝ)
+    (hthreshold : threshold ≤ (n : ℝ) / (2 * (r : ℝ)))
+    (hlog : 1 < Real.log (n : ℝ))
+    (target : RealTrigPolynomial) (htarget : populationNormSq target.eval = 1)
+    (z : InitializationCoordinate n r → ℝ)
+    (hz : z ∉ exactKickPointH10ScheduledChordFailureEvent n r threshold K target) :
+    ∀ x ∈ Icc (-1 : ℝ) 1,
+      ‖initialHiddenKickPointScoreEuclideanVector (nonAmplitudeEnvironmentTuple n r z)
+        target.eval (initializationOutputAmplitudeVector n r z)
+        (decodeInitialization z).1 x‖ ≤ 3 * (Real.log (n : ℝ)) ^ K := by
+  have h := (exactKickPointH10ScheduledChord_bounds_of_not_mem_failureEvent
+    hn hr threshold K hthreshold hlog target htarget z hz).2.2.2
+  intro x hx
+  have hzero := h ⟨0, by omega⟩ x hx
+  rw [norm_initialHiddenKickPointScoreEuclideanVector]
+  simpa [initialHiddenKickPointScoreIteratedDerivative, initialKickKernelIteratedDerivative,
+    initialHiddenKickPointScore,
+    exactKickH10FixedFromEnvironment_nonAmplitudeEnvironmentTuple] using hzero
+
+#print axioms exactKickPointH10Scheduled_pointScore_norm_le_of_not_mem_failureEvent
+
 end
 
 end MMNNTrain

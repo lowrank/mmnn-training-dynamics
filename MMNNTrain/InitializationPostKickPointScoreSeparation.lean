@@ -539,6 +539,61 @@ theorem initializationPostKickPointScore_oldNewSeparation_shellScale_of_initialB
 
 #print axioms initializationPostKickPointScore_oldNewSeparation_shellScale_of_initialBound
 
+/-- Uniform initial-point and exact-score envelopes bound every actual old/new
+distance. No entrywise hidden-coordinate cap is needed. -/
+theorem initializationPostKickPointScore_oldNewDistance_upper_of_initialBound
+    (target : RealTrigPolynomial) {n r : ℕ} (hn : n ≠ 0) (hr : r ≠ 0)
+    (z : InitializationCoordinate n r → ℝ) (expansion s scoreUpper : ℝ)
+    (hinitial : ∀ y ∈ Set.Icc (-1 : ℝ) 1,
+      ‖hiddenCurvePointEuclideanVector (decodeInitialization z).1
+        (decodeInitialization z).2 y‖ / Real.sqrt (r : ℝ) ≤ s)
+    (hscore : ∀ x ∈ Set.Icc (-1 : ℝ) 1,
+      ‖initialHiddenKickPointScoreEuclideanVector (nonAmplitudeEnvironmentTuple n r z)
+        target.eval (initializationOutputAmplitudeVector n r z)
+        (decodeInitialization z).1 x‖ ≤ scoreUpper) :
+    ∀ x ∈ Set.Icc (-1 : ℝ) 1, ∀ y ∈ Set.Icc (-1 : ℝ) 1,
+      ‖hiddenCurvePointEuclideanVector (decodeInitialization z).1
+          (simultaneousStep (decodeInitialization z).2
+            (populationGradient (decodeInitialization z).1 (decodeInitialization z).2
+              target.eval) (etaKick n r expansion)) x -
+        hiddenCurvePointEuclideanVector (decodeInitialization z).1
+          (decodeInitialization z).2 y‖ / Real.sqrt (r : ℝ) ≤
+        2 * s + |expansion| * scoreUpper := by
+  intro x hx y hy
+  rw [initializationPostFirstKickHiddenCurvePointEuclideanVector_eq
+    z target.continuous_eval hn expansion x]
+  let old := hiddenCurvePointEuclideanVector (decodeInitialization z).1
+    (decodeInitialization z).2
+  let score := initialHiddenKickPointScoreEuclideanVector
+    (nonAmplitudeEnvironmentTuple n r z) target.eval
+    (initializationOutputAmplitudeVector n r z) (decodeInitialization z).1 x
+  have hrroot : 0 < Real.sqrt (r : ℝ) :=
+    Real.sqrt_pos.2 (Nat.cast_pos.mpr (Nat.pos_of_ne_zero hr))
+  have hnorm : ‖old x + (-Real.sqrt (r : ℝ) * expansion) • score - old y‖ ≤
+      ‖old x‖ + Real.sqrt (r : ℝ) * |expansion| * ‖score‖ + ‖old y‖ := by
+    calc
+      _ ≤ ‖old x + (-Real.sqrt (r : ℝ) * expansion) • score‖ + ‖old y‖ :=
+        norm_sub_le _ _
+      _ ≤ (‖old x‖ + ‖(-Real.sqrt (r : ℝ) * expansion) • score‖) + ‖old y‖ :=
+        add_le_add (norm_add_le _ _) le_rfl
+      _ = _ := by
+        rw [norm_smul, Real.norm_eq_abs, abs_mul, abs_neg,
+          abs_of_nonneg (Real.sqrt_nonneg _)]
+  change ‖old x + (-Real.sqrt (r : ℝ) * expansion) • score - old y‖ /
+    Real.sqrt (r : ℝ) ≤ _
+  calc
+    _ ≤ (‖old x‖ + Real.sqrt (r : ℝ) * |expansion| * ‖score‖ + ‖old y‖) /
+        Real.sqrt (r : ℝ) := div_le_div_of_nonneg_right hnorm hrroot.le
+    _ = ‖old x‖ / Real.sqrt (r : ℝ) + |expansion| * ‖score‖ +
+        ‖old y‖ / Real.sqrt (r : ℝ) := by field_simp [ne_of_gt hrroot]
+    _ ≤ s + |expansion| * scoreUpper + s := by
+      exact add_le_add
+        (add_le_add (hinitial x hx)
+          (mul_le_mul_of_nonneg_left (hscore x hx) (abs_nonneg _))) (hinitial y hy)
+    _ = _ := by ring
+
+#print axioms initializationPostKickPointScore_oldNewDistance_upper_of_initialBound
+
 end
 
 end MMNNTrain

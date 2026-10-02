@@ -601,3 +601,33 @@ has no dependency path back to the renewal-transfer owner. No source module
 was added. The probability intersection and remaining shell/kick scheduling,
 upper geometry, high-field/entry integration, capture and tube preservation
 are not claimed closed by this deterministic scheduling result.
+
+## Literal frozen-high upper geometry from the existing H10 event
+
+The actual old/new point-distance upper estimate now follows from the exact
+first-kick vector identity, the initial-point envelope, and the exact
+point-score envelope. The source-L2 point comparison formerly embedded in
+the lower-separation proof is extracted and shared; the old lower theorem's
+statement and docstring are preserved and its proof delegates to that helper.
+
+The existing H10 grid-promotion owner exposes the zeroth-order score-vector
+cap `3*(log n)^K` directly from its already scheduled failure event. The
+renewal-transfer owner combines this with the same canonical positive-cutoff
+source radii and the proved normalized freezing error at most two. It gives
+the literal frozen-high cross-point upper bound
+`2*s + abs(expansion)*(3*(log n)^K) + 2` uniformly on the source square.
+No external score-upper, Taylor-representation, freezing-error, or projected
+row-threshold scheduling premise remains in this scheduled result.
+
+The three edited owners were checked sequentially, using the updated
+prerequisite OLeans, pinned to CPU 0 with one worker. The new and refactored
+declarations report only the standard three axioms. The added H10-owner
+import has no dependency path back to the renewal-transfer owner. No new
+source module or whole-project build was introduced.
+
+Both deterministic sides of the literal frozen-high geometry are now
+available on the point-score/H10, initial-envelope and canonical source
+events. Their probability intersection, selected lower-margin and upper
+prefactor scheduling, and installation in the candidate-tail theorem remain
+to be assembled. Capture, tube preservation and the final theorem remain
+open; this checkpoint does not claim unconditional entry geometry.
