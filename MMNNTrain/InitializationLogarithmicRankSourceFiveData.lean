@@ -27,7 +27,7 @@ theorem exists_sourceFiveRelativeBandData_logarithmicRank
               n delta (9 * rho * (n : ℝ)) <
           relativeBandReferenceEntryRadius n ((n : ℝ) ^ 5 * d) / 2 := by
   obtain ⟨d, hd, hfloor⟩ :=
-    exists_pos_eventually_fivePopulationReference_det_lower_logarithmicRank hR
+    RealTrigPolynomial.exists_pos_eventually_fivePopulationReference_det_lower_logarithmicRank hR
   obtain ⟨delta, rho, hdelta, hdelta_lt_one, hrho, hprofile⟩ :=
     exists_eventually_sourceFiveReference_profileParameters_logarithmicRank hR hd
   refine ⟨d, delta, rho, hd, hdelta, hdelta_lt_one, hrho, ?_⟩

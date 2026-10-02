@@ -84,7 +84,7 @@ theorem tendsto_diagonal_targetBasisTestPopulationReference_apply
         (target.centeredTargetL2BasisRepresentative j p.2)
   have hintegral : Tendsto (fun t : ℕ ↦ ∫ p, F t p ∂ν.prod ν) atTop
       (𝓝 (∫ p, f p ∂ν.prod ν)) := by
-    apply tendsto_integral_of_dominated_convergence D hmeas hDint
+    apply tendsto_integral_of_dominated_convergence (fun _ ↦ D) hmeas hDint
     · intro t
       exact Eventually.of_forall fun p ↦ hbound t p
     · exact Eventually.of_forall hlim
@@ -113,9 +113,9 @@ theorem tendsto_diagonal_targetBasisTestPopulationReference
     Tendsto (fun t : ℕ ↦
       initializationOuterFeatureMatrixFiberTargetBasisTestPopulationReference target t t)
       atTop (𝓝 (diagonalTargetBasisTestPopulationReferenceLimit target)) := by
-  rw [tendsto_pi_nhds]
+  apply tendsto_pi_nhds.mpr
   intro i
-  rw [tendsto_pi_nhds]
+  apply tendsto_pi_nhds.mpr
   intro j
   exact tendsto_diagonal_targetBasisTestPopulationReference_apply target i j
 

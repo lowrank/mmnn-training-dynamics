@@ -34,7 +34,7 @@ theorem eventually_sourceFive_widthCutoffMeshExcess_lt_normalizedDetFloor
     (tendsto_logarithmicHiddenRank_widthEnergyCharge_zero R).eventually
       (Iio_mem_nhds (half_pos ha))
   filter_upwards [eventually_gt_atTop 0, hrank, henergy] with n hn hrank henergy
-  have hnPos : 0 < n := Nat.ne_of_gt hn
+  have hnPos : 0 < n := hn
   have hrPos : 0 < logarithmicHiddenRank R n :=
     lt_of_lt_of_le Nat.zero_lt_one hrank
   exact initializationOuterFeatureMatrixFiberGaussianChordReferenceAbsTailMeshExcess_lt_of_choice

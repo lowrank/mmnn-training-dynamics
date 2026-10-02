@@ -299,6 +299,65 @@ theorem postKickPopulationAffineProfileCap_normalized
 #print axioms postKickPopulationAffineProfileVariationCoefficient_normalized
 #print axioms postKickPopulationAffineProfileCap_normalized
 
+/-- A target-dependent constant for the normalized degree-5 local error. -/
+def initializationPostFirstKickRadialLocalShellErrorConstant
+    (target : RealTrigPolynomial) (a b : ℝ) : ℝ :=
+  let c1 := 12 * (|b| * target.lipschitzEnvelope +
+    (|a| + |b| * target.coefficientSum)) / Real.sqrt (6 * Real.pi)
+  let p := 12 * (|a| + |b| * target.coefficientSum) / Real.sqrt (6 * Real.pi)
+  c1 * (Real.sqrt (Real.pi * 432) +
+      2 * 432 * Real.sqrt (2 * Real.pi * 432)) +
+    Real.sqrt 12 * p * (2 * 432 * Real.sqrt (2 * Real.pi * 432)) +
+    c1 * Real.sqrt 12 * (2 * 432 * (Real.sqrt (2 * Real.pi * 432) +
+      4 * 432 * Real.sqrt (4 * Real.pi * 432)))
+
+/-- The manuscript's normalized physical shell discharges all moment and
+coefficient premises, leaving precisely `S^5/scale` in the local error. -/
+theorem postKickPopulationGaussianLocalMomentErrorBound_le_normalizedPhysicalShell
+    {r : ℕ} (hr : r ≠ 0) (target : RealTrigPolynomial)
+    {scale S a b : ℝ} (hscale : 0 < scale) (hS : 1 ≤ S)
+    (hdominance : S ^ 2 ≤ scale) :
+    let lower := (r : ℝ) * scale ^ 2 / (9 * S ^ 2)
+    let upper := 3 * Real.sqrt (r : ℝ) * scale * S
+    postKickPopulationGaussianLocalMomentErrorBound
+      (postKickPopulationAffineProfileVariationCoefficient r scale upper upper target a b)
+      (postKickPopulationRadialKernelErrorCoefficient r scale upper) scale
+      (4 * upper * (|a| + |b| * target.coefficientSum) /
+        (Real.sqrt (6 * Real.pi * (r : ℝ)) * scale))
+      (lower / (6 * (r : ℝ) * scale ^ 2))
+      (lower / (48 * (r : ℝ) * scale ^ 2)) ≤
+      initializationPostFirstKickRadialLocalShellErrorConstant target a b * S ^ 5 / scale := by
+  have hrpos : 0 < (r : ℝ) := by exact_mod_cast Nat.pos_of_ne_zero hr
+  have hSpos : 0 < S := by linarith
+  have hcoeff := target.coefficientSum_nonneg
+  have hLip : 0 ≤ target.lipschitzEnvelope := by
+    unfold lipschitzEnvelope
+    positivity
+  have hq0 : ((r : ℝ) * scale ^ 2 / (9 * S ^ 2)) /
+      (6 * (r : ℝ) * scale ^ 2) = 1 / (54 * S ^ 2) := by
+    field_simp
+    ring
+  have hq1 : ((r : ℝ) * scale ^ 2 / (9 * S ^ 2)) /
+      (48 * (r : ℝ) * scale ^ 2) = 1 / (432 * S ^ 2) := by
+    field_simp
+    ring
+  dsimp only
+  rw [postKickPopulationAffineProfileVariationCoefficient_normalized hr target hscale,
+    postKickPopulationRadialKernelErrorCoefficient_normalized hr hscale,
+    postKickPopulationAffineProfileCap_normalized hr hscale, hq0, hq1]
+  have hInv0 : 1 / (1 / (54 * S ^ 2)) ≤ 432 * S ^ 2 := by
+    simp only [one_div, inv_inv]
+    nlinarith [sq_nonneg S]
+  have hInv1 : 1 / (1 / (432 * S ^ 2)) ≤ 432 * S ^ 2 := by
+    simp only [one_div, inv_inv, le_refl]
+  dsimp only [initializationPostFirstKickRadialLocalShellErrorConstant]
+  exact postKickPopulationGaussianLocalMomentErrorBound_le_of_inverseCoefficient
+    hS hscale hdominance (by positivity) (by positivity) (by positivity) (by positivity)
+    (by norm_num) (by positivity) (by positivity) (by positivity)
+    le_rfl le_rfl (by rw [abs_of_nonneg (by positivity)]) hInv0 hInv1
+
+#print axioms postKickPopulationGaussianLocalMomentErrorBound_le_normalizedPhysicalShell
+
 /-- The actual refined shell supplies the sharp weighted kernel estimate;
 only the relative Taylor calibration depends on the local window. -/
 theorem abs_two_mul_postKickPopulationKernel_sub_tangent_le_radial_of_refinedShell

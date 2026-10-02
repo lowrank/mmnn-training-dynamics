@@ -56,16 +56,16 @@ theorem sourceTrigonometricFiveRowGramDetEvent_compl_measureReal_le_explicitWidt
   have hmargin : 0 ≤ gamma - 5 * epsilon := by
     rw [hmargin_eq]
     positivity
+  have hzeroFin : Fin n := ⟨0, hnPos⟩
   have hfinite := relativeBandReferenceTail_fiveGramMargin_measureReal_le_explicitMargin
-    (0 : Fin n) hn hr hN delta eta (n : ℝ) hdelta.le hdelta_lt_one hdelta_rank heta
+    hzeroFin hn hr hN delta eta (n : ℝ) hdelta.le hdelta_lt_one hdelta_rank heta
     (Nat.cast_nonneg _) (show 0 ≤ (n : ℝ) ^ 5 * d by positivity) hpopulation hmesh hepsilon
   have hsource :=
     sourceTrigonometricFiveRowGramDetEvent_compl_measureReal_le_finiteFiveGramMarginBad
-      hn hmargin
+      (r := r) hn hmargin
   have hthreshold_eq : (gamma - 5 * epsilon) ^ 5 / (n : ℝ) ^ 5 = (d / 2500) ^ 5 := by
     rw [hmargin_eq]
     field_simp [hnReal_ne]
-    ring
   rw [hthreshold_eq] at hsource
   calc
     ((initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).map
@@ -126,7 +126,13 @@ theorem eventually_sourceFiveRelativeBandExplicitWidthCutoffCharge_lt
               n (logarithmicHiddenRank R n) delta (9 * rho * (n : ℝ)) +
           2 * (logarithmicHiddenRank R n : ℝ) * (n : ℝ) *
             Real.exp (-(3 * (n : ℝ) / 2))) := by
-    unfold initializationOuterFeatureMatrixFiberGaussianChordRelativeBandReferenceTailRankCharge
+    have hcharge : 0 ≤
+        initializationOuterFeatureMatrixFiberGaussianChordRelativeBandReferenceTailRankCharge
+          n (logarithmicHiddenRank R n) delta (9 * rho * (n : ℝ)) := by
+      unfold initializationOuterFeatureMatrixFiberGaussianChordRelativeBandReferenceTailRankCharge
+      exact add_nonneg
+        (uniformFixedBlockGaussianChordRelativeBandUniversalCharge_nonneg _ _)
+        (by positivity)
     positivity
   nlinarith
 
@@ -161,6 +167,7 @@ theorem exists_pos_eventually_sourceTrigonometricFiveRowGramDetEvent_compl_lt_lo
     exact initializationOuterFeatureMatrixFiberGaussianChordReferenceMeshResolutionChoice_pos
       n (logarithmicHiddenRank R n) (n : ℝ) (d / 100000)
   have htail := sourceTrigonometricFiveRowGramDetEvent_compl_measureReal_le_explicitWidthCutoff
+    (eta := 9 * rho * (n : ℝ))
     hnNe hrPos hN hd hdata.1 hdelta hdelta_lt_one hdata.2.1 (by positivity) (by
       intro i j
       exact hdata.2.2)

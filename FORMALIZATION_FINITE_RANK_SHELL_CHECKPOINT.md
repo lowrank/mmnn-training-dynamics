@@ -1419,3 +1419,41 @@ All three identities passed direct Lean 4.34.0-rc2 verification with one
 CPU-0 worker and only the standard axioms. No module was added. The next
 step is substitution into the verified common-floor moment estimate, then
 the logarithmic limit and Gaussian-tail calibration.
+
+## Literal normalized-shell local moment bound
+
+`postKickPopulationGaussianLocalMomentErrorBound_le_normalizedPhysicalShell`
+now instantiates the actual profile, radial Taylor, and Gaussian coefficients
+at `lower=r*scale^2/(9*S^2)` and `upper=L=M=3*sqrt(r)*scale*S`.
+It proves the local moment error is at most `C_target(a,b)*S^5/scale`, with
+an explicit target-dependent constant and no remaining coefficient or
+moment-bound hypotheses. The only scalar restrictions are `S ≥ 1`,
+positive scale, and `S^2 ≤ scale`; rank is arbitrary and nonzero.
+
+The edited owner passed direct single-worker CPU-0 verification on Lean
+4.34.0-rc2. The theorem has only the standard three axioms. No module was
+added. This discharges the normalized local moment calculation, not yet
+the tail contribution or the literal scheduled probabilistic shell. The
+twenty-commit batch passed its isolated intended-publication snapshot check.
+
+## Twenty-commit publication snapshot and prerequisite repairs
+
+The snapshot checked all thirteen changed Lean owners and eight additionally
+reachable dirty prerequisites, using their intended published sources rather
+than relying on local modified imports. Three unchanged published prerequisites
+retain the preceding batch's verified isolated artifacts. The current published
+import graph contains 1665 reachable modules, with no missing or untracked import.
+Only changed owners and the necessary prerequisite sources were elaborated;
+one Lean worker ran at a time, pinned to CPU 0.
+
+The check exposed failures in the old published target-reference limit. Seven
+already-present, small compatibility repairs were reviewed, reused, and verified
+in isolation: the diagonal/cofinal target-reference limits, target-density
+nonvanishing, target quadratic form, and source-five data/mesh/tail owners.
+They correct the dominating function, finite-product convergence application,
+namespace/finite-index elaboration, and explicit nonnegativity arguments;
+public theorem statements and docstrings remain unchanged. Their affected
+public proofs were axiom-audited and use only the standard three axioms.
+The unrelated wider-ridge scalar theorem and all other dirty edits were left
+out of publication. The final actual-field-tail owner passed against this
+isolated dependency set. Existing linter/deprecation warnings are nonfatal.

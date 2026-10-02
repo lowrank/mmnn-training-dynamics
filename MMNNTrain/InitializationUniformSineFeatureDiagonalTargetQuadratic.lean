@@ -54,11 +54,20 @@ private theorem integrable_diagonalTargetBasisTestPopulationReferenceLimit_entry
   refine Integrable.of_bound hmeas.aestronglyMeasurable D ?_
   filter_upwards with p
   rw [Real.norm_eq_abs, abs_mul, abs_mul]
-  rw [abs_of_nonneg (diagonalGaussianChordReferenceLimitKernel_nonneg p.1 p.2)]
+  have hkernel : 0 ≤ diagonalGaussianChordReferenceLimitKernel p.1 p.2 := by
+    unfold diagonalGaussianChordReferenceLimitKernel
+    exact div_nonneg (Real.exp_pos _).le (by norm_num)
+  rw [abs_of_nonneg hkernel]
+  have hkernel_le : diagonalGaussianChordReferenceLimitKernel p.1 p.2 ≤ 1 / 2 := by
+    have hq : 0 ≤ uniformSineChordSqMean p.1 p.2 :=
+      uniformSineChordSqMean_nonneg p.1 p.2
+    unfold diagonalGaussianChordReferenceLimitKernel
+    apply (div_le_div_iff_of_pos_right (by norm_num : (0 : ℝ) < 2)).mpr
+    exact Real.exp_le_one_iff.mpr (by nlinarith)
   have hleft : diagonalGaussianChordReferenceLimitKernel p.1 p.2 *
       |target.centeredTargetL2BasisRepresentative i p.1| ≤ (1 / 2 : ℝ) * C := by
     exact mul_le_mul
-      (diagonalGaussianChordReferenceLimitKernel_le_half p.1 p.2)
+      hkernel_le
       (target.abs_centeredTargetL2BasisRepresentative_le_envelope i p.1)
       (abs_nonneg _) (by norm_num)
   calc
@@ -188,6 +197,7 @@ theorem posDef_diagonalTargetBasisTestPopulationReferenceLimit_of_centeredTarget
       have hmatrix_nonneg :=
         (posSemidef_diagonalTargetBasisTestPopulationReferenceLimit target).dotProduct_mulVec_nonneg
           a
+      simp only [star_trivial] at hmatrix_nonneg
       rw [dotProduct_mulVec_diagonalTargetBasisTestPopulationReferenceLimit_eq_expQuadratic]
         at hmatrix_nonneg
       dsimp only [Q]

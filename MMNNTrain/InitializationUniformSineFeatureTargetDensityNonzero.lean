@@ -24,8 +24,7 @@ private theorem uniformSineFeatureTargetDensity_coefficient_sum_eq
     (∑ i, a i * target.centeredTargetL2BasisRepresentative i x) =
       a 0 + a 1 * (target.eval x - target.cosine 0) := by
   rw [Fin.sum_univ_two]
-  simp only [RealTrigPolynomial.centeredTargetL2BasisRepresentative]
-  ring
+  simp [RealTrigPolynomial.centeredTargetL2BasisRepresentative]
 
 /-- With positive centered target energy, the compact radial target density
 is nonzero for every nonzero two-target coefficient vector. -/

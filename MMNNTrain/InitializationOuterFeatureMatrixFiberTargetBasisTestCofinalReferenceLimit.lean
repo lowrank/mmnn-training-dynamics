@@ -81,8 +81,9 @@ theorem tendsto_targetBasisTestPopulationReference_apply_of_cofinal
           (target.centeredTargetL2BasisRepresentative j p.2)
   have hintegral : Tendsto (fun t ↦ ∫ p, F t p ∂nu.prod nu) atTop
       (𝓝 (∫ p, f p ∂nu.prod nu)) := by
-    apply tendsto_integral_of_dominated_convergence D hmeas hDint
-    · exact Eventually.of_forall fun t p ↦ hbound t p
+    apply tendsto_integral_of_dominated_convergence (fun _ ↦ D) hmeas hDint
+    · intro t
+      exact Eventually.of_forall fun p ↦ hbound t p
     · exact Eventually.of_forall hlim
   have href (t : ℕ) :
       initializationOuterFeatureMatrixFiberTargetBasisTestPopulationReference
@@ -114,9 +115,9 @@ theorem tendsto_targetBasisTestPopulationReference_of_cofinal
       initializationOuterFeatureMatrixFiberTargetBasisTestPopulationReference
         target (width t) (rank t))
       atTop (𝓝 (diagonalTargetBasisTestPopulationReferenceLimit target)) := by
-  rw [tendsto_pi_nhds]
+  apply tendsto_pi_nhds.mpr
   intro i
-  rw [tendsto_pi_nhds]
+  apply tendsto_pi_nhds.mpr
   intro j
   exact tendsto_targetBasisTestPopulationReference_apply_of_cofinal
     target width rank hwidth hrank i j
@@ -143,11 +144,13 @@ theorem exists_pos_eventually_targetBasisTestPopulationReference_det_lower_of_co
       d ≤ (initializationOuterFeatureMatrixFiberTargetBasisTestPopulationReference
         target (width t) (rank t)).det := by
   let D := (diagonalTargetBasisTestPopulationReferenceLimit target).det
-  refine ⟨D / 2, by dsimp only [D]; positivity, ?_⟩
+  refine ⟨D / 2, by positivity, ?_⟩
   filter_upwards [
     (tendsto_targetBasisTestPopulationReference_det_of_cofinal
       target width rank hwidth hrank).eventually
-        (Ioi_mem_nhds (by dsimp only [D]; linarith))] with t ht
+        (Ioi_mem_nhds (show D / 2 < D by
+          dsimp only [D]
+          linarith))] with t ht
   exact ht.le
 
 /-- Positive centered target energy supplies the cofinal target-reference
