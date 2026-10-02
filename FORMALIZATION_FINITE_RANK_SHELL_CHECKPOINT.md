@@ -1823,3 +1823,26 @@ the zero-centered-energy target space as the span of `oneL2`; reuse that
 one-dimensional case next instead of narrowing the main theorem to
 nonconstant targets. Capture/tube closure and compatible larger-kick
 first-loss bounds remain additional obligations.
+
+## Constant-target branch of the same safe ridge
+
+`quadratic_lower_on_targetL2Subspace_of_calibratedSafeHardCutoffParametrix_normalizedOutputCovariance_allTargets`
+extends the existing calibrated safe ridge without a centered-energy
+positivity premise. The positive-energy branch calls the existing rank-two
+theorem unchanged. At zero centered energy, the reused
+`TargetConstantModeProjection` theorem identifies the target subspace with
+the span of `oneL2`. The same parametrix operator reduces to its constant
+Riesz coordinate, its weighted defect constant becomes the literal constant
+defect norm, and its safe norm is `1+norm(q0)`. Those identities feed the
+existing normalized empirical/population ridge transfer. This is a
+one-dimensional specialization of the existing proof, not a new stochastic
+or covariance estimate.
+
+The original rank-two public theorem and docstring are unchanged. No source
+module was added. The previously missing local artifact for the existing
+constant-mode module was checked as the one necessary prerequisite.
+Next: use the all-target core in the analytic-net/radius bridge and the
+actual inverse-log ridge event, preserving their older rank-two contracts.
+The edited safe-ridge owner and the required constant-mode prerequisite
+passed direct Lean 4.34.0-rc2 verification sequentially, with one MMNN worker
+pinned to CPU 0. The new all-target core uses only the standard axioms.
