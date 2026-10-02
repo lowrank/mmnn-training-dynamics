@@ -731,6 +731,44 @@ theorem eventually_measureReal_actualPostKickChordLower_normalizedShell_compl_le
 
 #print axioms eventually_measureReal_actualPostKickChordLower_normalizedShell_compl_le
 
+/-- The previously proved actual upper shell covers the exact normalized
+parametrix upper bound; only event monotonicity is needed. -/
+theorem eventually_measureReal_actualPostKickChordUpper_normalizedShell_compl_le
+    {R D K lambda : ℝ} (hR : 2 ≤ R) (hD : 0 < D) (hK : 0 < K)
+    (hdominance : (1 / 2 : ℝ) < lambda + 2 * K)
+    (target : RealTrigPolynomial) (htarget : populationNormSq target.eval = 1) :
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let ell := Real.log (n : ℝ)
+      (initializationProbabilitySpace n r :
+        Measure (InitializationCoordinate n r → ℝ)).real
+        (initializationPostFirstKickCompactifiedChordUniformNormUpperEvent n r target
+          (ell ^ lambda) (3 * Real.sqrt (r : ℝ) * ell ^ lambda * ell ^ (2 * K)))ᶜ ≤
+        100 * (D + 20) * logarithmicTailTolerance n D +
+          2 * ((n : ℝ) ^ D)⁻¹ + 2 * logarithmicTailTolerance n D := by
+  have hprob := eventually_measureReal_exactKickPointH10_postKickUpper_scaled_compl_le
+    hR hD hK (by linarith : K < 2 * K) hdominance target htarget
+  filter_upwards [hprob] with n hn
+  let r := logarithmicHiddenRank R n
+  let ell := Real.log (n : ℝ)
+  have hupper : 2 * Real.sqrt (r : ℝ) * ell ^ lambda * ell ^ (2 * K) ≤
+      3 * Real.sqrt (r : ℝ) * ell ^ lambda * ell ^ (2 * K) := by
+    have hell : 0 ≤ ell := Real.log_natCast_nonneg n
+    have hp : 0 ≤ Real.sqrt (r : ℝ) * ell ^ lambda * ell ^ (2 * K) := by positivity
+    nlinarith only [hp]
+  have hsub :
+      (initializationPostFirstKickCompactifiedChordUniformNormUpperEvent n r target
+        (ell ^ lambda) (3 * Real.sqrt (r : ℝ) * ell ^ lambda * ell ^ (2 * K)))ᶜ ⊆
+      (initializationPostFirstKickCompactifiedChordUniformNormUpperEvent n r target
+        (ell ^ lambda) (2 * Real.sqrt (r : ℝ) * ell ^ lambda * ell ^ (2 * K)))ᶜ := by
+    intro z hz hsmall
+    apply hz
+    intro k
+    exact (hsmall k).trans hupper
+  exact (measureReal_mono hsub).trans hn
+
+#print axioms eventually_measureReal_actualPostKickChordUpper_normalizedShell_compl_le
+
 /-- The actual lower chord shell survives the canonical strict-high
 projection. Only the already proved source-tail ledger is added. -/
 theorem eventually_measureReal_frozenPostKickChordLower_compl_le

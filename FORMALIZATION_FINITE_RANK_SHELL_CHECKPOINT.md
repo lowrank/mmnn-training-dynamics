@@ -1565,3 +1565,21 @@ for arbitrary exponent choices. The edited paper owner passed direct Lean
 4.34.0-rc2 verification on CPU 0 with one worker; the new probability theorem
 has only the standard axioms. No module was added. Next: assemble this with
 the reusable actual upper and physical derivative shell probability bounds.
+
+## Actual normalized upper-shell probability by reuse
+
+`eventually_measureReal_actualPostKickChordUpper_normalizedShell_compl_le`
+specializes the existing scaled H10 upper-shell theorem and enlarges its
+factor 2 to the normalized factor 3 by event monotonicity. The actual upper
+event at `3*sqrt(r)*scale*S` has the same established H10/initial-envelope
+failure ledger. No probability or concentration argument was reproved.
+Its requirements are explicitly `D>0`, `K>0`, normalized target energy,
+and `lambda+2*K>1/2`, in addition to the existing rank schedule `R≥2`.
+
+The edited paper owner passed direct Lean 4.34.0-rc2 verification on CPU 0
+with one worker; the theorem has only the standard axioms. No module was
+added. Lower and upper normalized actual-event charges are now available.
+Next: retain the initial derivative envelope divided by the kick scale in
+the existing physical derivative proof, so it supplies the same normalized
+curvature/Taylor shell without charging an extra logarithmic power. Then
+intersect the shell events and discharge the empirical operator share.
