@@ -3094,6 +3094,50 @@ theorem eventually_exists_paperScheduledFirstUpdateLoss_le_two_event_of_largeKic
 
 #print axioms eventually_exists_paperScheduledFirstUpdateLoss_le_two_event_of_largeKickExponent
 
+/-- Reallocate the existing correction-event confidence so its literal
+first kick matches any sufficiently large chosen exponent. Both the requested
+failure charge and the entry tolerance follow by monotonicity. -/
+theorem eventually_measureReal_actualFirstUpdateCorrection_bad_le_logTail_of_largeKickExponent
+    (target : RealTrigPolynomial) (htarget : populationNormSq target.eval = 1)
+    {R D zeta lambda : ℝ} (hR : 2 ≤ R) (hD : 0 ≤ D) (Dnet : ℕ)
+    (hlambda : 2 * (((max D zeta + 1) + 5) / 3 + 3 / 4) + 2 ≤ lambda) :
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let expansion := (Real.log (n : ℝ)) ^ lambda
+      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).real
+        {z | Real.sqrt (logarithmicTailTolerance n zeta) / 96 <
+          ‖initializationPostFirstKickOutputBiasCorrection target (etaKick n r expansion) z‖ +
+          ‖initializationPostFirstKickOutputAmplitudeCorrection target (etaKick n r expansion) z‖} ≤
+        logarithmicTailTolerance n D := by
+  let base := max D zeta
+  let confidence := base + (3 / 2 : ℝ) *
+    (lambda - (2 * (((base + 1) + 5) / 3 + 3 / 4) + 2))
+  have hconfidence : base ≤ confidence := by dsimp only [confidence, base]; linarith
+  have hDconfidence : D ≤ confidence := (le_max_left D zeta).trans hconfidence
+  have hzetaconfidence : zeta ≤ confidence := (le_max_right D zeta).trans hconfidence
+  have hkick : 2 * (((confidence + 1) + 5) / 3 + 3 / 4) + 2 = lambda := by
+    dsimp only [confidence]
+    ring
+  have hbase := eventually_paperScheduledFirstUpdateCorrection_on_entryEvent
+    target htarget (R := R) (D := confidence) hR (hD.trans hDconfidence) Dnet
+  have hlog := (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop).eventually
+    (eventually_ge_atTop (1 : ℝ))
+  filter_upwards [hbase, hlog] with n hn hell
+  change 1 ≤ Real.log (n : ℝ) at hell
+  dsimp only at hn ⊢
+  rw [hkick] at hn
+  have hprob := logarithmicTailTolerance_antitone_of_log_ge_one hell hDconfidence
+  have hthreshold : Real.sqrt (logarithmicTailTolerance n confidence) / 96 ≤
+      Real.sqrt (logarithmicTailTolerance n zeta) / 96 :=
+    div_le_div_of_nonneg_right
+      (Real.sqrt_le_sqrt
+        (logarithmicTailTolerance_antitone_of_log_ge_one hell hzetaconfidence)) (by norm_num)
+  refine (measureReal_mono ?_).trans (hn.1.trans hprob)
+  intro z hz hgood
+  exact (not_lt_of_ge ((hn.2.1 z hgood).trans hthreshold)) hz
+
+#print axioms eventually_measureReal_actualFirstUpdateCorrection_bad_le_logTail_of_largeKickExponent
+
 end
 
 end MMNNTrain

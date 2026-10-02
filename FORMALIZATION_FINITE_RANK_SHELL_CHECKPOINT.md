@@ -2188,6 +2188,23 @@ the three component events, and close stopped-filter propagation/capture.
 
 ## Shrinking radial parametrix budgets for the paper's fixed-filter route
 
+## Actual correction tail matched to the selected entry kick
+
+`eventually_measureReal_actualFirstUpdateCorrection_bad_le_logTail_of_largeKickExponent`
+reuses the already proved residual/net/envelope correction event. Confidence
+reallocation starting from `max D zeta` realizes every sufficiently large
+chosen kick exponent. Monotonicity then gives an actual correction-sum tail
+at `sqrt(log(n)^(-zeta))/96`, with failure at most `log(n)^(-D)`.
+No mixed-net, residual-cap or envelope estimate is a caller premise, and the
+long correction proof is not duplicated.
+
+The edited paper-schedule owner passed direct Lean 4.34.0-rc2 verification
+on one CPU-0 worker. The new tail theorem reports only the standard three
+axioms. The actual target/bias, initialized-field and correction bounds
+can now be intersected at one physical kick and normalized ridge.
+
+### Shrinking radial budgets
+
 `eventually_localizedBoundaryContribution_le_logRate` and
 `eventually_radialLocalizedRadius_le_logRate` strengthen the previously
 constant-tolerance calibration to `tolerance*log(n)^(-rate)`, uniformly in
