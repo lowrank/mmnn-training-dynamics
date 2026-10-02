@@ -1390,3 +1390,19 @@ instantiated; the lemma alone does not discharge the scheduled interior gap.
 Both owners passed sequential direct Lean 4.34.0-rc2 checks with one worker
 pinned to CPU 0. New declarations have only the three standard axioms. The
 existing owners and integration assembly were reused; no module was added.
+
+## Gaussian moment budgets discharged from a coefficient floor
+
+The scalar-moment owner now derives all three moment budgets from
+`1/q0 ≤ A*S^2` and `1/q1 ≤ A*S^2`. A shared square-root mass estimate
+supplies the required degree-1 Gaussian masses; multiplication and `S ≥ 1`
+give the degree-3, degree-3, and degree-5 moment expressions.
+`postKickPopulationGaussianLocalMomentErrorBound_le_of_inverseCoefficient`
+combines these estimates with the previous mixed-term absorption. Its local
+error bound therefore requires coefficient/profile caps and one common
+Gaussian floor, rather than three independent moment hypotheses.
+
+The edited owner passed direct Lean 4.34.0-rc2 verification on CPU 0 with
+one worker, without new warnings. All three new declarations have only the
+standard axioms. No module was added. Next: instantiate the normalized
+physical-shell coefficients and logarithmic schedules, including the tails.
