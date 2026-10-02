@@ -1326,3 +1326,28 @@ standard axioms. No module was added; existing public signatures and
 docstrings were retained. Next: assemble this sharp local error with the
 already-proved Gaussian tails and localized endpoint contribution, then
 prove the scheduled interior calibration. The final theorem remains open.
+
+## Sharp local error assembled with both Gaussian tails
+
+`abs_initializationPostFirstKick_affineHardCutoffParametrixDefect_le_of_localBound`
+extracts the existing pointwise defect assembly: action/local-tail splitting,
+exact tangent Gaussian reference, and both uniform tail charges. It accepts
+any proved local integral error, so the tail argument is not copied for the
+new radial comparison. The original refined-shell theorem retains its
+complete public signature and docstring and now delegates to this assembly.
+
+`initializationPostFirstKickRadialAffineHardCutoffInteriorError` records
+the sharp scalar interior error, with the radial coefficient and uniform
+`48*r*scale^2` weight, plus the two existing Gaussian tails.
+`abs_initializationPostFirstKick_affineHardCutoffParametrixDefect_le_radialInterior`
+proves this bound for the literal initialized hard-cutoff parametrix defect.
+It feeds the already-verified uniform sharp local estimate directly to the
+shared local/tail assembly. No module was added.
+
+The edited owner passed direct Lean 4.34.0-rc2 verification with one worker
+pinned to CPU 0. The shared assembly, preserved legacy theorem, and actual
+radial interior theorem have only the three standard axioms. Next: combine
+this sharp interior bound with the localized endpoint contribution in the
+actual L2 radius, then discharge its logarithmic scalar calibration. Actual
+scheduled chord inputs, operator calibration, capture, and tube preservation
+remain necessary for the final theorem.
