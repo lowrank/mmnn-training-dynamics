@@ -919,3 +919,20 @@ lower transfer. The edited paper owner passed single-worker CPU-0
 verification and the new theorem has only the standard three axioms. Strict
 projection transport and empirical covariance localization remain to be
 joined before invoking the full-field Gaussian theorem.
+
+## Frozen strict-high internal chord lower shell
+
+`eventually_measureReal_frozenPostKickChordLower_compl_le` now proves the
+literal frozen strict-high curve has compactified chord energy at least
+`r*((log n)^2/8)^2`. It uses the same physical kick and canonical positive
+cutoff/source radii as the existing renewal/low-filter route. Its explicit
+failure ledger is `10*logTail(D+1)+3*logTail(D+5)+(4/3)*n^(-1/20)`.
+
+The proof composes the verified actual lower shell, existing source good
+event probability, existing projection chord error at most one, and existing
+deterministic lower-energy transport. No geometric or score-tail premise is
+left in this theorem. The edited paper owner again passed the CPU-0
+single-worker check; both new chord-shell theorems have only standard axioms.
+The remaining immediate full-field input is empirical covariance comparison
+for this same literal frozen curve, followed by shrinking Schur calibration
+and the existing conditional Gaussian norm-tail composition.

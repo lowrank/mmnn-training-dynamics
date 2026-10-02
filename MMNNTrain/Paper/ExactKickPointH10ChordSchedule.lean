@@ -653,6 +653,104 @@ theorem eventually_measureReal_actualPostKickChordLower_compl_le
 
 #print axioms eventually_measureReal_actualPostKickChordLower_compl_le
 
+/-- The actual lower chord shell survives the canonical strict-high
+projection. Only the already proved source-tail ledger is added. -/
+theorem eventually_measureReal_frozenPostKickChordLower_compl_le
+    {R D lambda : ℝ} (hR : 2 ≤ R) (hD : 0 ≤ D)
+    (hlambda : (D + 1) / 3 + 3 / 8 + 2 < lambda) (target : RealTrigPolynomial) :
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let q := logarithmicTailTolerance n (D + 5)
+      let M := generalDeltaStrictTailDegree n r (q / 4) 1 (1 / (n : ℝ) ^ 20)
+      let tau := renewalScalePositiveStrictCutoff n r M
+      (initializationProbabilitySpace n r :
+        Measure (InitializationCoordinate n r → ℝ)).real
+        {z | initializationPostFirstKickStrictFrozenHighSample
+          (initializationActualStrictEnvironmentHigh (n := n) (r := r) M tau z).1
+          (initializationActualStrictEnvironmentHigh (n := n) (r := r) M tau z).2 ∉
+            initializationPostFirstKickCompactifiedChordUniformEnergyLowerEvent n r target
+              ((Real.log (n : ℝ)) ^ lambda)
+              ((r : ℝ) * ((Real.log (n : ℝ)) ^ 2 / 8) ^ 2)} ≤
+        10 * logarithmicTailTolerance n (D + 1) +
+          (3 * q + (4 / 3 : ℝ) * (n : ℝ) ^ (-(1 : ℝ) / 20)) := by
+  have hlower := eventually_measureReal_actualPostKickChordLower_compl_le hR hD hlambda target
+  have hsource := eventually_measure_strictReferenceSourceGood_compl_le_canonicalLedger hR hD
+  have herror := eventually_positiveCutoff_projectionChordError_le_one_of_highRadiusCap
+    target R lambda (D + 5) (by linarith)
+  have hhigh := eventually_positiveStrictLocalizedHighSourceRadius_le_fortiethPower hR hD
+  have hrank := (tendsto_logarithmicHiddenRank_atTop (by linarith : 0 < R)).eventually
+    (eventually_ge_atTop 1)
+  have hlog := (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop).eventually
+    (eventually_ge_atTop (4 : ℝ))
+  filter_upwards [hlower, hsource, herror, hhigh, hrank, hlog, eventually_gt_atTop (1 : ℕ)]
+    with n hlower hsource herror hhigh hrank hlog hn
+  dsimp only at hlower hsource herror hhigh ⊢
+  change 4 ≤ Real.log (n : ℝ) at hlog
+  let r := logarithmicHiddenRank R n
+  let q := logarithmicTailTolerance n (D + 5)
+  let B := fullEntryGaussianTrainableThreshold n r q
+  let W := fullEntryGaussianOuterThreshold n r q
+  let M := generalDeltaStrictTailDegree n r (q / 4) 1 (1 / (n : ℝ) ^ 20)
+  let tau := renewalScalePositiveStrictCutoff n r M
+  let H := initializationStrictHighFiniteRankGaussianSourceRadius r M W (q / 4)
+  let C := (n : ℝ) ^ (-(1 : ℝ) / 10)
+  let ell := Real.log (n : ℝ)
+  let expansion := ell ^ lambda
+  let sourceGood := initializationPostKickStrictProjectionChordDistanceGoodEvent
+    n r M B B W B tau H C
+  let lowerGood := initializationPostFirstKickCompactifiedChordUniformEnergyLowerEvent
+    n r target expansion ((r : ℝ) * (ell ^ 2 / 4) ^ 2)
+  let μ : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
+  have hH : 0 ≤ H := by
+    dsimp [H, initializationStrictHighFiniteRankGaussianSourceRadius]
+    exact add_nonneg (mul_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)) (by norm_num)
+  have hC : 0 ≤ C := Real.rpow_nonneg (Nat.cast_nonneg n) _
+  have herror' : (r : ℝ) * |expansion| *
+      (C * (B + target.coefficientSum + 2 * H + C)) ≤ 1 := herror H hH hhigh
+  have hr : (1 : ℝ) ≤ r := by exact_mod_cast hrank
+  have hroot : 1 ≤ Real.sqrt (r : ℝ) := by simpa using Real.sqrt_le_sqrt hr
+  have hmargin : Real.sqrt ((r : ℝ) * (ell ^ 2 / 8) ^ 2) + 1 ≤
+      Real.sqrt ((r : ℝ) * (ell ^ 2 / 4) ^ 2) := by
+    rw [Real.sqrt_mul (Nat.cast_nonneg r), Real.sqrt_mul (Nat.cast_nonneg r),
+      Real.sqrt_sq (by positivity : 0 ≤ ell ^ 2 / 8),
+      Real.sqrt_sq (by positivity : 0 ≤ ell ^ 2 / 4)]
+    have hmul := mul_le_mul_of_nonneg_right hroot (sq_nonneg ell)
+    have hell : 4 ≤ ell := hlog
+    nlinarith
+  have hsub : {z | initializationPostFirstKickStrictFrozenHighSample
+      (initializationActualStrictEnvironmentHigh (n := n) (r := r) M tau z).1
+      (initializationActualStrictEnvironmentHigh (n := n) (r := r) M tau z).2 ∉
+        initializationPostFirstKickCompactifiedChordUniformEnergyLowerEvent n r target
+          expansion ((r : ℝ) * (ell ^ 2 / 8) ^ 2)} ⊆ sourceGoodᶜ ∪ lowerGoodᶜ := by
+    intro z hz
+    by_cases hs : z ∈ sourceGood
+    · right
+      intro hl
+      apply hz
+      apply strictProjectedFrozenSample_mem_compactifiedChordLower_of_original_of_chordDistance
+        target expansion tau (by positivity) (by positivity) hmargin hl
+      intro k
+      exact (norm_postFirstKickCompactifiedChord_sub_actualStrictFrozenHigh_le_of_mem_distanceGoodEvent
+        target (by omega : n ≠ 0) expansion (Real.sqrt_nonneg _) hH hC hs k.1.1 k.1.2).trans
+          herror'
+    · exact Or.inl hs
+  have hsource' : μ.real sourceGoodᶜ ≤
+      3 * q + (4 / 3 : ℝ) * (n : ℝ) ^ (-(1 : ℝ) / 20) := by
+    have htail : μ sourceGoodᶜ ≤ ENNReal.ofReal
+        (3 * q + (4 / 3 : ℝ) * (n : ℝ) ^ (-(1 : ℝ) / 20)) := by
+      simpa only [μ, sourceGood, initializationPostKickStrictProjectionChordDistanceGoodEvent,
+        r, q, B, W, M, tau, H, C] using hsource
+    exact (ENNReal.toReal_mono ENNReal.ofReal_ne_top htail).trans_eq
+      (ENNReal.toReal_ofReal (by
+        have := (logarithmicTailTolerance_pos hn (D + 5)).le
+        dsimp [q]
+        positivity))
+  exact (measureReal_mono hsub).trans ((measureReal_union_le _ _).trans
+    (by have hl : μ.real lowerGoodᶜ ≤ 10 * logarithmicTailTolerance n (D + 1) := hlower
+        linarith))
+
+#print axioms eventually_measureReal_frozenPostKickChordLower_compl_le
+
 end
 
 end MMNNTrain
