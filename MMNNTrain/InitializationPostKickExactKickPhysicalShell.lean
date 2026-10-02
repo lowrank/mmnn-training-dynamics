@@ -1,5 +1,7 @@
 import MMNNTrain.InitializationInitialCurveEnvelopeTailBridge
 import MMNNTrain.InitializationPostKickExactKickH10DerivativeBridge
+import MMNNTrain.InitializationPostKickMixedNetDiagonalSchedule
+import MMNNTrain.InitializationFullEntryFactorialCauchyHiddenGoodEventFailure
 
 /-!
 # The scheduled exact-kick tail implies the physical derivative shell
@@ -914,8 +916,117 @@ theorem eventually_normalizedRefinedPhysicalShell_safeBasisDefects
       (a := -target.cosine 0) (b := 1) hr _ _ hlower hupper hupper hupper hscale
       (by positivity) hc.1 hc.2.1 hc.2.2.1 hz hc.2.2.2).trans (h1 r hr)
 
+/-- The actual normalized shell and the calibrated analytic net supply a
+common event with a strict literal safe-parametrix budget. No basis defect,
+operator accuracy, shell geometry or event probability is a caller premise. -/
+theorem eventually_normalizedPhysicalShell_analyticNet_safeParametrixBudget
+    {R D K lambda : ℝ} (hR : 2 ≤ R) (hD : 0 < D)
+    (hKgap : (D + 1) / 3 + 3 / 8 < 2 * K) (hlambda : 10 * K < lambda)
+    (target : RealTrigPolynomial) (htarget : populationNormSq target.eval = 1)
+    (Dnet : ℕ) :
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let ell := Real.log (n : ℝ)
+      let scale := ell ^ lambda
+      let S := ell ^ (2 * K)
+      let lower := (r : ℝ) * scale ^ 2 / (9 * S ^ 2)
+      let upper := 3 * Real.sqrt (r : ℝ) * scale * S
+      let cutoff := 160 * ell ^ (2 * K - lambda) *
+        Real.sqrt ((lambda + 10 * K + 1) * Real.log ell)
+      let δ := logarithmicTailTolerance n D
+      let B := fullEntryGaussianTrainableThreshold n r δ
+      let W := fullEntryGaussianOuterThreshold n r δ
+      let d := analyticCurveNetTaylorDegree (41 + Dnet) n
+      let L := analyticCurveNetPolynomialGridParameter 40 n
+      let radius := initializationPostFirstKickAnalyticTaylorCoefficientRadius
+        n r B B W B target scale
+      let step := postKickMixedAnalyticCurveCanonicalStep target n r L B B W B scale
+      let epsilon := postKickMixedRenewalHoeffdingAccuracy n
+      let net := initializationPostKickAnalyticCurveNetGoodEvent
+        n r d L (n ^ 25 - 1) B B W B radius step epsilon
+      let shell := {z | target.initializationPostFirstKickRefinedPhysicalParametrixShell
+        scale z lower upper upper upper}
+      let μ : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
+      ∃ (hr : r ≠ 0) (hlower : 0 < lower) (hupper : 0 ≤ upper)
+        (hscale : 0 < scale) (hcutoff : 0 ≤ cutoff),
+        (1 - (((200 * (D + 20) + 4) * logarithmicTailTolerance n D +
+          4 * ((n : ℝ) ^ D)⁻¹ + 10 * logarithmicTailTolerance n (D + 1)) +
+          (δ + Real.exp (-((n : ℝ) ^ ((1 : ℝ) / 5) / 4)))) ≤
+          μ.real (shell ∩ net)) ∧
+        ∀ z ∈ shell ∩ net, ∃ hz : target.initializationPostFirstKickRefinedPhysicalParametrixShell
+          scale z lower upper upper upper,
+          z ∈ net ∧
+          RealTrigPolynomial.initializationPostFirstKickTargetHardCutoffDefectConstant
+              hr target scale hlower hupper hscale hcutoff hz.1 hz.2.1 +
+            initializationPostKickAnalyticCurveNetOperatorError
+                n r d L (n ^ 25 - 1) B B W B step epsilon target scale *
+              RealTrigPolynomial.initializationPostFirstKickTargetHardCutoffSafeParametrixNormConstant
+                hr target scale hlower hupper hscale hcutoff hz.1 hz.2.1 < 1 := by
+  have hK : 0 ≤ K := by linarith
+  have hlambda0 : 0 ≤ lambda := by linarith
+  have hRpos : 0 < R := by linarith
+  have hbasis := eventually_normalizedRefinedPhysicalShell_safeBasisDefects
+    hR hD hKgap hlambda target htarget
+  have hnet := eventually_measureReal_analyticCurveNetGoodEvent_renewalSchedule_lower
+    target Dnet hRpos hD (fun n ↦ (Real.log (n : ℝ)) ^ lambda)
+  have hoperator := eventually_normalizedShell_analyticCurveNetOperatorError_le_safeTolerance
+    target Dnet hRpos hD.le hK hlambda0
+  filter_upwards [hbasis, hnet, hoperator, eventually_ge_atTop 2] with n hb hn ho hn2
+  dsimp only at hb hn ho ⊢
+  rcases hb with ⟨hr, hlower, hupper, hscale, hcutoff, hp, hb⟩
+  let r := logarithmicHiddenRank R n
+  let scale := (Real.log (n : ℝ)) ^ lambda
+  let S := (Real.log (n : ℝ)) ^ (2 * K)
+  let lower := (r : ℝ) * scale ^ 2 / (9 * S ^ 2)
+  let upper := 3 * Real.sqrt (r : ℝ) * scale * S
+  let δ := logarithmicTailTolerance n D
+  let B := fullEntryGaussianTrainableThreshold n r δ
+  let W := fullEntryGaussianOuterThreshold n r δ
+  let d := analyticCurveNetTaylorDegree (41 + Dnet) n
+  let L := analyticCurveNetPolynomialGridParameter 40 n
+  let radius := initializationPostFirstKickAnalyticTaylorCoefficientRadius n r B B W B target scale
+  let step := postKickMixedAnalyticCurveCanonicalStep target n r L B B W B scale
+  let epsilon := postKickMixedRenewalHoeffdingAccuracy n
+  let net := initializationPostKickAnalyticCurveNetGoodEvent
+    n r d L (n ^ 25 - 1) B B W B radius step epsilon
+  let shell : Set (InitializationCoordinate n r → ℝ) :=
+    {z | target.initializationPostFirstKickRefinedPhysicalParametrixShell
+    scale z lower upper upper upper}
+  let μ : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
+  have hB : 0 ≤ B := by dsimp only [B, fullEntryGaussianTrainableThreshold]; positivity
+  have hW : 0 ≤ W := by dsimp only [W, fullEntryGaussianOuterThreshold]; positivity
+  have hL : 0 < L := analyticCurveNetPolynomialGridParameter_pos (by norm_num) hn2
+  have hstep : 0 ≤ step := (postKickMixedAnalyticCurveCanonicalStep_pos
+    target hB hB hW hB hL).le
+  have hepsilon : 0 ≤ epsilon := by
+    dsimp only [epsilon, postKickMixedRenewalHoeffdingAccuracy]; positivity
+  have hmeas : MeasurableSet net := by
+    exact (measurableSet_fullEntryEvent n r B B W B).inter
+      (measurableSet_initializationPostKickFiniteCurveNetEndpointGridBadEvent
+        (n := n) (N := n ^ 25 - 1)
+        (postKickAnalyticTaylorCoefficientGrid r d L radius step) epsilon).compl
+  have hcompl : μ.real netᶜ ≤ δ + Real.exp (-((n : ℝ) ^ ((1 : ℝ) / 5) / 4)) := by
+    have hsum := probReal_add_probReal_compl (μ := μ) hmeas
+    change 1 - (δ + Real.exp (-((n : ℝ) ^ ((1 : ℝ) / 5) / 4))) ≤ μ.real net at hn
+    linarith
+  have hinter := measureReal_inter_compl_lower_of_measure_le μ shell netᶜ hp hcompl
+  simp only [compl_compl] at hinter
+  refine ⟨hr, hlower, hupper, hscale, hcutoff, ?_, ?_⟩
+  · change 1 - (((200 * (D + 20) + 4) * logarithmicTailTolerance n D +
+        4 * ((n : ℝ) ^ D)⁻¹ + 10 * logarithmicTailTolerance n (D + 1)) +
+        (δ + Real.exp (-((n : ℝ) ^ ((1 : ℝ) / 5) / 4)))) ≤ μ.real (shell ∩ net)
+    linarith
+  · intro z hz
+    rcases hb z hz.1 with ⟨hshell, h0, h1⟩
+    refine ⟨hshell, hz.2, ?_⟩
+    exact target.initializationPostFirstKick_safeParametrixBudget_of_basisRadii
+      hr scale B B W B hB hB hW hB hstep hepsilon hlower hupper hscale hcutoff hshell
+      (fun _ _ ↦ target.initializationPostFirstKickSafeDefectBasisTolerance)
+      h0 h1 le_rfl le_rfl ho
+
 end
 
+#print axioms eventually_normalizedPhysicalShell_analyticNet_safeParametrixBudget
 #print axioms eventually_normalizedRefinedPhysicalShell_safeBasisDefects
 #print axioms measureReal_postFirstKickPhysicalSecondDerivativeCorrectionTailEvent_le_of_exactKickH10
 #print axioms eventually_measureReal_refinedSecondDerivativeGoodEvent_compl_le_exactKickH10Schedule

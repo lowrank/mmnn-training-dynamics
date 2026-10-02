@@ -370,8 +370,77 @@ theorem eventually_normalizedShell_analyticCurveNetOperatorError_le_safeToleranc
     simpa only [postKickMixedRenewalHoeffdingAccuracy, neg_div] using
       ht (logarithmicHiddenRank R n) hrne)
 
+/-- Full entry and the single-curve diagonal tests have the same supplied
+inverse-power failure charge as the reused mixed net. -/
+theorem eventually_measureReal_analyticCurveNetGoodEvent_renewalSchedule_lower
+    (target : RealTrigPolynomial) (Dnet : ℕ) {R Dtail : ℝ}
+    (hR : 0 < R) (hDtail : 0 < Dtail) (expansion : ℕ → ℝ) :
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let δ := logarithmicTailTolerance n Dtail
+      let B := fullEntryGaussianTrainableThreshold n r δ
+      let W := fullEntryGaussianOuterThreshold n r δ
+      let d := analyticCurveNetTaylorDegree (41 + Dnet) n
+      let L := analyticCurveNetPolynomialGridParameter 40 n
+      let radius := initializationPostFirstKickAnalyticTaylorCoefficientRadius
+        n r B B W B target (expansion n)
+      let step := postKickMixedAnalyticCurveCanonicalStep target n r L B B W B (expansion n)
+      1 - (δ + Real.exp (-((n : ℝ) ^ ((1 : ℝ) / 5) / 4))) ≤
+        (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).real
+          (initializationPostKickAnalyticCurveNetGoodEvent n r d L (n ^ 25 - 1)
+            B B W B radius step (postKickMixedRenewalHoeffdingAccuracy n)) := by
+  let radius : ℕ → ℝ := fun n ↦
+    let r := logarithmicHiddenRank R n
+    let δ := logarithmicTailTolerance n Dtail
+    let B := fullEntryGaussianTrainableThreshold n r δ
+    let W := fullEntryGaussianOuterThreshold n r δ
+    initializationPostFirstKickAnalyticTaylorCoefficientRadius n r B B W B target (expansion n)
+  let step : ℕ → ℝ := fun n ↦
+    let r := logarithmicHiddenRank R n
+    let δ := logarithmicTailTolerance n Dtail
+    let B := fullEntryGaussianTrainableThreshold n r δ
+    let W := fullEntryGaussianOuterThreshold n r δ
+    let L := analyticCurveNetPolynomialGridParameter 40 n
+    postKickMixedAnalyticCurveCanonicalStep target n r L B B W B (expansion n)
+  have hnet :=
+    eventually_measureReal_initializationPostKickFiniteCurveNetEndpointGridBadEvent_le_renewalSchedule
+      38 0 1 Dnet hR radius step
+  have hfull := eventually_fullEntryGaussianFailureBudget_sharedQuantile_logarithmicRank_le
+    hR hDtail
+  filter_upwards [hnet, hfull] with n hnet hfull
+  rw [show 38 + 0 + 1 + Dnet + 2 = 41 + Dnet by omega] at hnet
+  let r := logarithmicHiddenRank R n
+  let δ := logarithmicTailTolerance n Dtail
+  let B := fullEntryGaussianTrainableThreshold n r δ
+  let W := fullEntryGaussianOuterThreshold n r δ
+  let d := analyticCurveNetTaylorDegree (41 + Dnet) n
+  let L := analyticCurveNetPolynomialGridParameter 40 n
+  let μ : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
+  let bad := initializationPostKickFiniteCurveNetEndpointGridBadEvent
+    (n := n) (N := n ^ 25 - 1)
+    (postKickAnalyticTaylorCoefficientGrid r d L (radius n) (step n))
+    (postKickMixedRenewalHoeffdingAccuracy n)
+  have hB : 0 ≤ B := by dsimp only [B, fullEntryGaussianTrainableThreshold]; positivity
+  have hW : 0 ≤ W := by dsimp only [W, fullEntryGaussianOuterThreshold]; positivity
+  have hentry : 1 - δ ≤ μ.real (fullEntryEvent n r B B W B) := by
+    have hbase := initialization_fullEntry_measure_lower_bound_calibrated n r hB hB hW hB
+    dsimp only at hfull
+    change fullEntryGaussianFailureBudget n r B B W B ≤ δ at hfull
+    change 1 - fullEntryGaussianFailureBudget n r B B W B ≤
+      μ.real (fullEntryEvent n r B B W B) at hbase
+    linarith
+  have hbad : μ.real bad ≤ Real.exp (-((n : ℝ) ^ ((1 : ℝ) / 5) / 4)) := by
+    simpa only [r, d, L, μ, bad, Nat.add_zero] using hnet
+  have hinter := measureReal_inter_compl_lower_of_measure_le μ
+    (fullEntryEvent n r B B W B) bad hentry hbad
+  dsimp only
+  change 1 - (δ + Real.exp (-((n : ℝ) ^ ((1 : ℝ) / 5) / 4))) ≤
+    μ.real (fullEntryEvent n r B B W B ∩ badᶜ)
+  linarith
+
 end
 
+#print axioms eventually_measureReal_analyticCurveNetGoodEvent_renewalSchedule_lower
 #print axioms eventually_normalizedShell_analyticCurveNetOperatorError_le_safeTolerance
 #print axioms eventually_initializationPostKickAnalyticCurveNetOperatorError_le_twiceRenewalAccuracy
 #print axioms eventually_initializationPostKickAnalyticCurveNetOperatorError_le_one_div_128

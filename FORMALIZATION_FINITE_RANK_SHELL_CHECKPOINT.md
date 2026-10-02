@@ -1719,3 +1719,30 @@ separate final-theorem obligations.
 The edited diagonal-schedule owner also passed direct Lean 4.34.0-rc2
 verification with one MMNN worker pinned to CPU 0. Its new safe-tolerance
 theorem uses only the standard axioms; no additional module was created.
+
+## Actual shell and analytic net close the literal safe budget
+
+`eventually_measureReal_analyticCurveNetGoodEvent_renewalSchedule_lower`
+supplies the single-curve net's full-entry/diagonal event probability at the
+existing manuscript degree, coefficient grid, canonical step and `n^25-1`
+endpoint mesh. Its failure charge is `logTail(D)+exp(-n^(1/5)/4)`. It reuses
+the proved mixed-net diagonal tail and shared Gaussian quantile calibration.
+
+`eventually_normalizedPhysicalShell_analyticNet_safeParametrixBudget` then
+intersects that actual analytic-net event with the actual normalized physical
+shell. It supplies nonzero rank and positivity proofs, both literal basis
+defects, the calibrated operator-error bound, and the strict literal safe
+parametrix budget on the same event. The charge is the previously proved
+shell charge plus the preceding analytic-net charge; no independence is
+claimed or required. Its only mathematical premises are normalized target
+energy and the explicit exponent conditions already used for the shell.
+The natural number `Dnet` chooses the existing Taylor-net schedule.
+
+The result is a proved safe-budget event, not yet the final paper theorem.
+Next: transfer its analytic-net membership and strict budget through the
+existing empirical parametrix/ridge interface. Larger-kick first-loss
+compatibility and the capture/tube trajectory closure remain outstanding.
+Both edited owners passed direct Lean 4.34.0-rc2 verification sequentially,
+using one MMNN worker pinned to CPU 0. The new actual safe-budget event and
+the diagonal probability result use only `propext`, `Classical.choice` and
+`Quot.sound`. No new source module or admitted proof was introduced.
