@@ -1078,8 +1078,70 @@ theorem eventually_normalizedPhysicalShell_analyticNet_safeParametrixBudget
   rcases hb z hz with ⟨hshell, hnet, hhalf⟩
   exact ⟨hshell, hnet, lt_of_le_of_lt hhalf (by norm_num)⟩
 
+/-- The actual common shell/net event supplies a quantitative empirical
+ridge on the target subspace, with a deterministic positive radius-based
+constant and the complete previously calibrated probability charge. -/
+theorem eventually_measureReal_normalizedPhysicalShell_empiricalTargetRidge_lower
+    {R D K lambda : ℝ} (hR : 2 ≤ R) (hD : 0 < D)
+    (hKgap : (D + 1) / 3 + 3 / 8 < 2 * K) (hlambda : 10 * K < lambda)
+    (target : RealTrigPolynomial) (htarget : populationNormSq target.eval = 1)
+    (hcenteredEnergy : 0 < target.centeredTargetL2Energy) (Dnet : ℕ) :
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let scale := (Real.log (n : ℝ)) ^ lambda
+      let upper := 3 * Real.sqrt (r : ℝ) * scale * (Real.log (n : ℝ)) ^ (2 * K)
+      let rho := 1 / (4 * (1 +
+        target.initializationPostFirstKickTargetHardCutoffParametrixNormRadius r upper) ^ 2)
+      let μ : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
+      0 < rho ∧
+      1 - (((200 * (D + 20) + 4) * logarithmicTailTolerance n D +
+        4 * ((n : ℝ) ^ D)⁻¹ + 10 * logarithmicTailTolerance n (D + 1)) +
+        (logarithmicTailTolerance n D + Real.exp (-((n : ℝ) ^ ((1 : ℝ) / 5) / 4)))) ≤
+        μ.real {z : InitializationCoordinate n r → ℝ |
+          ∀ f : Lp ℝ 2 normalizedIntervalMeasure, f ∈ target.targetL2Subspace →
+            rho * ‖f‖ ^ 2 ≤ inner ℝ
+              (normalizedOutputFeatureCovariance (decodeInitialization z).1
+                (simultaneousStep (decodeInitialization z).2
+                  (populationGradient (decodeInitialization z).1
+                    (decodeInitialization z).2 target.eval) (etaKick n r scale)) f) f} := by
+  filter_upwards [eventually_normalizedPhysicalShell_analyticNet_safeParametrixHalfBudget
+    hR hD hKgap hlambda target htarget Dnet, eventually_ge_atTop 2] with n hn hn2
+  dsimp only at hn ⊢
+  rcases hn with ⟨hr, hlower, hupper, hscale, hcutoff, hp, hb⟩
+  let r := logarithmicHiddenRank R n
+  let scale := (Real.log (n : ℝ)) ^ lambda
+  let δ := logarithmicTailTolerance n D
+  let B := fullEntryGaussianTrainableThreshold n r δ
+  let W := fullEntryGaussianOuterThreshold n r δ
+  let d := analyticCurveNetTaylorDegree (41 + Dnet) n
+  let L := analyticCurveNetPolynomialGridParameter 40 n
+  let step := postKickMixedAnalyticCurveCanonicalStep target n r L B B W B scale
+  let epsilon := postKickMixedRenewalHoeffdingAccuracy n
+  have hB : 0 ≤ B := by dsimp only [B, fullEntryGaussianTrainableThreshold]; positivity
+  have hW : 0 ≤ W := by dsimp only [W, fullEntryGaussianOuterThreshold]; positivity
+  have hL : 0 < L := analyticCurveNetPolynomialGridParameter_pos (by norm_num) hn2
+  have hstep : 0 < step := postKickMixedAnalyticCurveCanonicalStep_pos target hB hB hW hB hL
+  have hepsilon : 0 ≤ epsilon := by
+    dsimp only [epsilon, postKickMixedRenewalHoeffdingAccuracy]; positivity
+  have hN : 0 < n ^ 25 - 1 := by
+    have : 1 < n ^ 25 := Nat.one_lt_pow (by omega) (by omega)
+    omega
+  have hreach := postKickMixedAnalyticCurve_newRadius_le_canonicalStep_mul
+    (n := n) (r := r) (B := B) (A := B) (W := W) (H := B) (expansion := scale) target hL
+  refine ⟨?_, hp.trans (measureReal_mono ?_)⟩
+  · have hrad := target.initializationPostFirstKickTargetHardCutoffParametrixNormRadius_nonneg
+      (logarithmicHiddenRank R n) hupper
+    positivity
+  · intro z hz
+    rcases hb z hz with ⟨hshell, hnet, hhalf⟩
+    intro f hf
+    exact target.quadratic_lower_on_targetL2Subspace_of_analyticCurveNet_halfBudget_radius
+      (show n ≠ 0 by omega) hr hN scale hB hB hW hB hstep hepsilon
+      hlower hupper hscale hcutoff hreach hnet hshell.1 hshell.2.1 hcenteredEnergy hhalf f hf
+
 end
 
+#print axioms eventually_measureReal_normalizedPhysicalShell_empiricalTargetRidge_lower
 #print axioms eventually_normalizedPhysicalShell_analyticNet_safeParametrixHalfBudget
 #print axioms eventually_normalizedPhysicalShell_analyticNet_safeParametrixBudget
 #print axioms eventually_normalizedRefinedPhysicalShell_safeBasisDefects

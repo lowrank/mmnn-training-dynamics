@@ -1770,3 +1770,30 @@ and bound its denominator by the calibrated target norm radius.
 All three edited owners passed direct Lean 4.34.0-rc2 verification
 sequentially, using one MMNN worker pinned to CPU 0. The strengthened shared
 assembly and actual half-budget event have only the standard axioms.
+
+## Actual empirical target ridge with deterministic denominator
+
+`quadratic_lower_on_targetL2Subspace_of_analyticCurveNet_halfBudget_radius`
+reuses the existing empirical safe-parametrix ridge theorem. The retained
+half-margin bounds its numerator below by `1/4`; the existing parametrix
+norm estimate bounds its denominator by `(1+normRadius)^2`. The resulting
+quadratic lower bound has deterministic coefficient
+`rho=1/(4*(1+normRadius)^2)`, rather than an uncontrolled sample-dependent
+positive rate. No covariance or parametrix proof is reimplemented.
+
+`eventually_measureReal_normalizedPhysicalShell_empiricalTargetRidge_lower`
+transfers the actual common shell/net event to the literal post-first-kick
+normalized output covariance. It proves `rho>0` and the complete prior
+probability lower bound for the event where every vector in the target L²
+subspace obeys that quadratic lower bound. The canonical-step reach and
+positive endpoint-mesh premises are supplied internally. The additional
+`centeredTargetL2Energy>0` premise is the existing rank-two target interface's
+nondegeneracy condition; it has not been silently omitted.
+
+Next: express the deterministic normalized-shell ridge as an explicit
+inverse-logarithmic rate, and connect target nondegeneracy to the manuscript
+target assumptions. This proves target-subspace coercivity at the first
+kick, not the full capture/tube trajectory or final training theorem.
+Both edited owners passed direct Lean 4.34.0-rc2 verification sequentially
+with one MMNN worker pinned to CPU 0. The quantitative transfer and actual
+probability theorem have only the standard axioms. No source module was added.
