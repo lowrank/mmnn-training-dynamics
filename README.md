@@ -1,7 +1,9 @@
 # MMNN training dynamics formalization
 
 Lean formalization of the deterministic and probabilistic closure of the
-finite-width first-hitting theorem in `MMNN_GD.tex`.
+finite-width first-hitting theorem. The original manuscript `MMNN_GD.tex`
+is preserved in Git history; its mathematical statements are written out in
+the theorem–Lean correspondence below.
 
 The canonical entry is `MMNNTrain.Paper.FiniteWidthFirstHitting`, proving
 `MMNNTrain.finiteWidthFirstHitting`. See

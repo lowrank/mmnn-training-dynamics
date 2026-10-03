@@ -1,6 +1,7 @@
 # Mathematical statements and Lean entry points
 
-This index writes out the mathematical statements in `MMNN_GD.tex` and names
+This index writes out the mathematical statements from the original manuscript
+`MMNN_GD.tex` (preserved in Git history at commit `005bade`) and names
 actual Lean declarations and their owning files. A matching label or filename
 is not evidence of mathematical equivalence. **Complete main theorem** means
 the entire quantified conclusion is proved; **supporting estimate** means the
