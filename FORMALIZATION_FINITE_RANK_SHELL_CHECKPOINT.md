@@ -2687,3 +2687,18 @@ Only the previously uncached, unchanged Mathlib floor/ceiling prerequisite
 was compiled additionally; no whole-project rebuild or cache deletion was
 performed. The finite-minimum projection and staged root export remain
 pending their separate checks.
+
+### Literal finite minimum
+
+`sourceFiniteWidthLossMinimum` expresses the minimum of the actual source
+losses at all indices from zero through the logarithmic horizon.
+`sourceFiniteWidthLossMinimum_le_of_mem` proves the manuscript's displayed
+minimum inequality on the same measurable least-hit event, using Mathlib's
+finite-set minimum and nonempty-range lemmas. It is not a substitute bound
+on a different terminal iterate.
+
+The complete edited headline owner passed again against the isolated
+committed dependency layer, with only standard axioms:
+`/tmp/mmnn-paper-main-finite-minimum.log`. The root export is next; only its
+one intended import is staged, leaving unrelated root worktree edits out
+of the commit.

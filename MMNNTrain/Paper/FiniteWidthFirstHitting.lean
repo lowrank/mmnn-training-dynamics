@@ -75,6 +75,31 @@ theorem measurableSet_sourceFiniteWidthFirstHittingEvent {n r : ℕ}
 
 #print axioms measurableSet_sourceFiniteWidthFirstHittingEvent
 
+/-- The literal finite minimum in the manuscript's hitting conclusion,
+including source iterate zero. The range is always nonempty. -/
+def sourceFiniteWidthLossMinimum {n r : ℕ} (target : RealTrigPolynomial)
+    (kick late : ℝ) (horizon : ℕ) (z : InitializationCoordinate n r → ℝ) : ℝ := by
+  classical
+  let losses := (Finset.range (horizon + 1)).image
+    (initializedPopulationGradientRun target kick late z).lossTrace
+  exact losses.min' (Finset.Nonempty.image
+    (Finset.nonempty_range_add_one (n := horizon)) _)
+
+/-- The least-hit event implies exactly the finite-minimum inequality
+`eq: main hitting conclusion`, not just a terminal-loss estimate. -/
+theorem sourceFiniteWidthLossMinimum_le_of_mem {n r : ℕ}
+    (target : RealTrigPolynomial) (kick late mu epsilon : ℝ) (horizon : ℕ)
+    (z : InitializationCoordinate n r → ℝ)
+    (hz : z ∈ sourceFiniteWidthFirstHittingEvent target kick late mu epsilon horizon) :
+    sourceFiniteWidthLossMinimum target kick late horizon z ≤ epsilon := by
+  classical
+  rcases hz with ⟨_, tau, _, htau, _, hhit, _, _⟩
+  unfold sourceFiniteWidthLossMinimum
+  exact (Finset.min'_le _ _ (Finset.mem_image.mpr
+    ⟨tau, Finset.mem_range.mpr (Nat.lt_succ_of_le htau), rfl⟩)).trans hhit
+
+#print axioms sourceFiniteWidthLossMinimum_le_of_mem
+
 /-- The least post-entry hit is the least source hit at or after iterate one.
 The source-index reserve comes from the selected scalar horizon ledger. -/
 theorem mem_sourceFiniteWidthFirstHittingEvent_of_postEntry
