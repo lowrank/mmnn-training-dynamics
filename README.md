@@ -16,6 +16,11 @@ file and full theorem statement on the right, without tactic implementations.
 Typeset versions: [PDF](blueprint/PROOF_BLUEPRINT.pdf) and
 [LaTeX source](blueprint/PROOF_BLUEPRINT.tex).
 
+The full mathematical proof, with a Lean source link at every numbered result,
+is in [paper/FULL_PROOF.md](paper/FULL_PROOF.md).
+Typeset editions: [PDF](paper/FULL_PROOF.pdf) and
+[LaTeX source](paper/FULL_PROOF.tex).
+
 ## Source organization
 
 The 1,695 modules are organized into 47 subject folders, each with a module index:
