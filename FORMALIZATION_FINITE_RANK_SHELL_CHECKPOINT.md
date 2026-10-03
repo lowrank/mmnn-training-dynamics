@@ -2702,3 +2702,33 @@ committed dependency layer, with only standard axioms:
 `/tmp/mmnn-paper-main-finite-minimum.log`. The root export is next; only its
 one intended import is staged, leaving unrelated root worktree edits out
 of the commit.
+
+### Final main-theorem publication gate
+
+The manuscript main theorem is now formalized end to end in
+`MMNNTrain/Paper/FiniteWidthFirstHitting.lean`, including the literal finite
+minimum projection and measurability of the complete probability event.
+Its only mathematical inputs are positive `D,zeta` and a unit-norm real
+trigonometric polynomial target; no analytic certificate, stopped-trajectory
+estimate, or measurability premise is supplied by the caller.
+
+The final exact committed-source check passed against the isolated committed
+dependency artifacts. All five printed headline/event/projection interfaces
+use only `propext`, `Classical.choice`, and `Quot.sound`. Log:
+`/tmp/mmnn-paper-main-final-committed.log`. The committed import audit finds
+1694 reachable project owners, all tracked; none requires an untracked
+draft. Earlier isolated checks cover the changed owners and the necessary
+dirty dependencies' committed versions.
+
+The proposed umbrella import was withdrawn after its check found dozens of
+uncached alternative-route modules outside the paper proof. Both the live
+and staged versions have had only that proposed import removed. Existing
+umbrella/worktree edits were preserved. Use the direct paper module rather
+than interpreting this checkpoint as a clean build of the legacy umbrella
+or a verification of every historical alternative module.
+
+`PAPER_MAIN_THEOREM.md` records the statement correspondence, direct entry
+point, and targeted build command. This audit checkpoint is the twentieth
+local commit since `af8a1c2`; the batch is ready for the requested normal
+push. Hosted CI for that publication remains a separate, unverified check
+until its run completes. No full-project rebuild or cache deletion was used.
