@@ -1,0 +1,1725 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=17mm]{geometry}
+\usepackage{fontspec}
+\directlua{luaotfload.add_fallback("blueprintmath", {"Noto Sans Math:mode=harf;"})}
+\setmainfont{DejaVu Serif}[RawFeature={fallback=blueprintmath}]
+\setsansfont{DejaVu Sans}[RawFeature={fallback=blueprintmath}]
+\setmonofont{DejaVu Sans Mono}[Scale=0.88,RawFeature={fallback=blueprintmath}]
+\usepackage{amsmath,amssymb}
+\usepackage{unicode-math}
+\setmathfont{Latin Modern Math}
+\usepackage{xcolor,booktabs,longtable,array,calc}
+\usepackage{paracol}
+\columnratio{0.36}
+\setlength{\columnsep}{7mm}
+\usepackage{fvextra}
+\RecustomVerbatimEnvironment{verbatim}{Verbatim}{breaklines=true,breakanywhere=true,fontsize=\small}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\usepackage{bookmark}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\small MMNN: proof blueprint}
+\fancyhead[R]{\sffamily\small Lean 4.34.0-rc2}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{14pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setcounter{secnumdepth}{0}
+\setlength{\emergencystretch}{4em}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\providecommand{\passthrough}[1]{#1}
+\hypersetup{pdftitle={MMNN project blueprint and two-column proof outline},pdfauthor={MMNN formalization project}}
+\title{\sffamily MMNN project blueprint\\[6pt]\large Two-column mathematical proof and Lean correspondence}
+\author{Source snapshot: \texttt{5bde383}}
+\date{Lean 4.34.0-rc2 / Mathlib v4.34.0-rc2}
+\begin{document}
+\maketitle
+\tableofcontents
+\clearpage
+This is a blueprint of the \textbf{actual Lean proof}, not a reconstruction from manuscript labels. It traces the constructive endpoint \nolinkurl{MMNNTrain.finiteWidthFirstHitting} and its principal supporting branches. The complete manuscript statement/declaration catalogue remains \href{../PAPER_THEOREM_INDEX.md}{PAPER\_THEOREM\_INDEX.md}.
+
+The right-hand column quotes \textbf{complete source theorem headers}, with all displayed hypotheses and conclusions, and links to their owning source lines. Only proof terms/tactic bodies are omitted; there are no ellipses in the quoted statements. Read these statements in namespace \nolinkurl{MMNNTrain}, with the imports and open declarations of their owner files. Definitions appearing in the statements have the meanings fixed below or in their linked owners.
+
+Source snapshot: commit \nolinkurl{5bde383}, Lean \textbf{4.34.0-rc2} and Mathlib \texttt{v4.34.0-rc2}. This document is a source audit, \textbf{not new proof verification}. After relocation, the local file-gate record contains 60/1,696 passes, including all 57 scaffolds and the three merges; the remaining route has not been certified locally at its new paths. The earlier pre-relocation headline audit reported only \nolinkurl{propext}, \nolinkurl{Classical.choice} and \nolinkurl{Quot.sound}; that historical result is not a claim that the relocated route has completed verification. See the \href{../docs/LEAN_REORGANIZATION_VERIFICATION.json}{file-gate report} and \href{../README.md\#verification}{README verification instructions}.
+
+\hypertarget{a.-mathematical-contract-and-normalization}{%
+\subsection{A. Mathematical contract and normalization}\label{a.-mathematical-contract-and-normalization}}
+
+Write \(\nu=\tfrac12\,dx\) on \([-1,1]\). The Lean definitions are
+
+\[
+\|h\|_{L^2(\nu)}^2=\int h(x)^2\,d\nu(x),\qquad
+\mathcal L(\vartheta)=\tfrac12\|f_\vartheta-g\|_{L^2(\nu)}^2
+=\tfrac14\int_{-1}^1(f_\vartheta(x)-g(x))^2\,dx.
+\]
+
+Thus the half in the loss is \textbf{in addition to} the half in the source measure. The target hypothesis is exactly \texttt{populationNormSq\ target.eval\ =\ 1}. The residual identity used by PL is \(\|e\|_{L^2(\nu)}^2=2\mathcal L\). These conventions come from \href{../MMNNTrain/Model/Calculus/PopulationLoss.lean\#L45}{PopulationLoss.lean}.
+
+The network is
+
+\[
+s_j(x)=\sin(w_jx+b_j),\quad
+\Theta_i(x)=c_i+\sum_j a_{ij}s_j(x),\quad
+f_\vartheta(x)=C+\sum_k A_k\sin(B_k+W_k\cdot\Theta(x)).
+\]
+
+Here \(w,b,W,B\) are fixed after initialization and \((C,A,c,a)\) are updated simultaneously. The independent laws are continuous uniforms \(w_j,b_j\) on \([-1,1]\), \(B_k\) on \([-\pi,\pi]\), outer weights \(W_{ki}\sim N(0,1/(3r))\), and each initially trainable coordinate \(\sim N(0,1/(3n))\). See \href{../MMNNTrain/Model/Network/Architecture.lean}{Architecture.lean} and \href{../MMNNTrain/Model/Initialization/Initialization.lean}{Initialization.lean}. No coordinate is resampled during training.
+
+For \(D,\zeta>0\), the headline chooses, before the target,
+
+\[
+\begin{aligned}
+K&=D+3, & \lambda&=20K+6\zeta+10(D+1)+100, & Q&=\lambda+4K+1,\\
+R&=7\lambda+3Q+\zeta+\tfrac14,
+&M_\eta&=2\lambda+\tfrac14,
+&M_T&=3\lambda+Q+\tfrac12.
+\end{aligned}
+\]
+
+At sufficiently large widths, set \(\ell=\log n\), \(r=\lceil\ell^R\rceil\), \(\Lambda=\ell^\lambda\), \(\mu=\ell^{-(Q+\lambda)}\), \(\varepsilon=\ell^{-\zeta}\), \(\eta_0=\sqrt r\Lambda/n\), \(\eta_\infty=1/(n\ell^{M_\eta})\), and \(H=\lfloor\ell^{M_T}\rfloor\). The actual rate is \(\eta_m=\eta_\infty+(\eta_0-\eta_\infty)(\eta_\infty/\eta_0)^m\). The positive-log identity \(\mu=\ell^{-Q}/\Lambda\) is proved in \href{../MMNNTrain/Dynamics/Descent/ManuscriptScalarCandidate.lean}{ManuscriptScalarCandidate.lean}.
+
+With initialization probability at least \(1-19\ell^{-D}\), source loss \(L_1\le2\) and there is a least source hit \(1\le\tau\le H\) such that
+
+\[
+L_\tau\le\varepsilon,\quad
+L_m>\varepsilon\ (1\le m<\tau),\quad
+L_m\le e^{-\eta_\infty n\mu(m-1)/2}L_1\ (1\le m\le\tau),\quad
+\tau\le1+\left\lceil\frac4{\eta_\infty n\mu}
+\log\frac{2L_1}{\varepsilon}\right\rceil.
+\]
+
+The minimum over indices \(0,\ldots,H\) is consequently at most \(\varepsilon\). There is no asserted geometric decay after the least hit. Only the eventual width threshold may depend on the target, including its coefficient sum and finite-dimensional target data; the exponents above do not.
+
+\hypertarget{b.-logical-blueprint}{%
+\subsection{B. Logical blueprint}\label{b.-logical-blueprint}}
+
+The core arrows below are proof-application dependencies, not merely imports. Rows in Sections 1--7 expand these branches; Section 8 records reusable contracts.
+
+\begin{verbatim}
+Actual product initialization + exact recursive GD
+  ├─ exact-score moments → H10 kick control → physical derivative shell
+  │    → target parametrix + empirical ridge → small entry low filter and L1 ≤ 2
+  ├─ deterministic analytic finite net → independent-row renewal concentration
+  │    → common analytic-net event
+  └─ residual/amplitude/first/matrix-field estimates → common TA1 event
+       ↓
+Common entry ∩ net ∩ TA1 event (failure ≤ 18δ + exp(−n^(1/5)/4))
+       ↓                     explicit exponent ledger discharges scalar margins
+Whole-ball regularity + kernel motion → readable-shell spatial bounds
+       ↓
+Stopped induction: candidate containment + first-exit Taylor + frozen-filter drift
+       ↓
+Capture-or-PL + half-descent → least post-entry hit and geometric prefix
+       ↓
+Stretched-exponential absorption → failure ≤ 19δ
+       ↓
+Source-index shift + measurable event + eventual threshold extraction
+       ↓
+finiteWidthFirstHitting → finite minimum of source losses ≤ ε
+\end{verbatim}
+
+The tube induction is simultaneous, not circular: conditional local descent gives an energy reserve, the reserve keeps accepted points and complete candidate steps in the tube, and local field/Hessian bounds then justify the next descent step. The loss cap along a candidate segment is established by a separate continuous first-exit argument.
+
+The cutoff used at the final application is \(\chi(t)=\min(1,\max(0,2-t))\). Despite the identifier \nolinkurl{TeXSmoothSpectralCutoff}, its contract consists of four scalar bounds and plateaus, \textbf{not a differentiability assumption}. The main application proves those four properties directly. The rational positive-ridge filter and this cutoff multiplier are distinct constructions, connected by explicit estimates.
+
+Conditional intermediate records such as \nolinkurl{ReadableShellSpatialBounds} and \nolinkurl{SelectedTA1ScheduledNetCaptureData} organize local estimates. They are \textbf{constructed inside the endpoint proof} from actual events and selected schedules, not assumed as analytic certificates by the final theorem. The older \texttt{Dynamics/Interfaces} modules are retained dependencies, not the canonical unconditional endpoint.
+
+\hypertarget{c.-whole-project-ownership-blueprint}{%
+\subsection{C. Whole-project ownership blueprint}\label{c.-whole-project-ownership-blueprint}}
+
+The 1,695 retained Lean modules are distributed across the 47 subject folders below. They are dependency/scaffold owners, not 1,695 independent manuscript theorems. The \href{../docs/LEAN_MODULE_MANIFEST.json}{ownership manifest} lists every file and declaration; each linked folder index lists its module owners. \nolinkurl{Scaffold} has an isolated local import closure; model-dependent helpers live under \texttt{Model/MathematicalAdapters}. Standard facts are reused from Mathlib.
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.50}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.50}}@{}}
+\toprule
+Subject folder & Mathematical responsibility \\
+\midrule
+\endhead
+\href{../MMNNTrain/Dynamics/Descent/README.md}{Dynamics/Descent} (19 owners) & Deterministic step, movement, curvature and fixed-filter descent estimates. \\
+\href{../MMNNTrain/Dynamics/Interfaces/README.md}{Dynamics/Interfaces} (3 owners) & Older conditional theorem interfaces retained as dependencies, not the unconditional main endpoint. \\
+\href{../MMNNTrain/Dynamics/Schedules/README.md}{Dynamics/Schedules} (15 owners) & Deterministic learning-rate/rank schedules and exponent-budget arithmetic. \\
+\href{../MMNNTrain/Dynamics/StoppedPath/README.md}{Dynamics/StoppedPath} (19 owners) & Stopped paths, tube/prefix tracking and capture-horizon estimates. \\
+\href{../MMNNTrain/Initialization/Compression/ComplexAnalytic/README.md}{Initialization/Compression/ComplexAnalytic} (68 owners) & Complex extensions, Cauchy envelopes, disk lattices and analytic tail calibration. \\
+\href{../MMNNTrain/Initialization/Compression/Legendre/README.md}{Initialization/Compression/Legendre} (9 owners) & Shifted Legendre tests, coefficients and normalized-source bases. \\
+\href{../MMNNTrain/Initialization/Compression/Spectral/README.md}{Initialization/Compression/Spectral} (67 owners) & Adaptive cutoff/compression, null/complement fields and effective-dimension bounds. \\
+\href{../MMNNTrain/Initialization/Compression/Taylor/README.md}{Initialization/Compression/Taylor} (55 owners) & Finite direct/source/hidden Taylor approximations and explicit remainder controls. \\
+\href{../MMNNTrain/Initialization/Conditioning/Amplitudes/README.md}{Initialization/Conditioning/Amplitudes} (41 owners) & Amplitude-coordinate environments, product decomposition and conditional moment controls. \\
+\href{../MMNNTrain/Initialization/Conditioning/OuterWeights/README.md}{Initialization/Conditioning/OuterWeights} (57 owners) & Outer-weight environments, projected energies, responses and conditional comparisons. \\
+\href{../MMNNTrain/Initialization/Covariance/README.md}{Initialization/Covariance} (136 owners) & Empirical outer-feature covariance, finite Gram matrices and five-direction margins. \\
+\href{../MMNNTrain/Initialization/EntryEvent/README.md}{Initialization/EntryEvent} (89 owners) & The common full-entry event, its tail estimates and rate calibration. \\
+\href{../MMNNTrain/Initialization/EntryKick/Covariance/README.md}{Initialization/EntryKick/Covariance} (9 owners) & Post-kick normalized covariance, parametrix and ridge transfers. \\
+\href{../MMNNTrain/Initialization/EntryKick/Fields/README.md}{Initialization/EntryKick/Fields} (36 owners) & Post-kick score/chord fields and analytic-curve comparisons. \\
+\href{../MMNNTrain/Initialization/EntryKick/Output/README.md}{Initialization/EntryKick/Output} (88 owners) & First-kick output/residual/amplitude controls and correction estimates. \\
+\href{../MMNNTrain/Initialization/EntryKick/PopulationGaussian/README.md}{Initialization/EntryKick/PopulationGaussian} (53 owners) & Post-kick population Gaussian covariance and local hard-cutoff/defect constructions. \\
+\href{../MMNNTrain/Initialization/EntryKick/Reference/README.md}{Initialization/EntryKick/Reference} (31 owners) & Post-kick strict-reference and safe-core installation and lower-bound adapters. \\
+\href{../MMNNTrain/Initialization/EntryKick/Schedules/README.md}{Initialization/EntryKick/Schedules} (12 owners) & Scheduled post-kick probability and Gaussian calibration bounds. \\
+\href{../MMNNTrain/Initialization/Fields/AdaptedGrids/README.md}{Initialization/Fields/AdaptedGrids} (33 owners) & Kernel-adapted chord grids: mesh, Gram, energy, covariance and scheduled small-ball estimates. \\
+\href{../MMNNTrain/Initialization/Fields/ChordJets/README.md}{Initialization/Fields/ChordJets} (61 owners) & Frozen chord-chart jets, derivatives, integrated energies and uniform controls. \\
+\href{../MMNNTrain/Initialization/Fields/FrozenResidual/README.md}{Initialization/Fields/FrozenResidual} (36 owners) & Frozen residual/cosine fields and associated weighted Gram estimates. \\
+\href{../MMNNTrain/Initialization/Fields/FrozenTaylor/README.md}{Initialization/Fields/FrozenTaylor} (116 owners) & Frozen hidden Taylor fields: coefficients, covariance, sections, and their tail adapters. \\
+\href{../MMNNTrain/Initialization/Fields/Residual/README.md}{Initialization/Fields/Residual} (7 owners) & Source-residual L² fields, finite tests and conditional norm bounds. \\
+\href{../MMNNTrain/Initialization/Fields/Score/README.md}{Initialization/Fields/Score} (108 owners) & Actual/environment-dependent point and chord score fields and finite-net estimates. \\
+\href{../MMNNTrain/Initialization/Fields/Uniform/README.md}{Initialization/Fields/Uniform} (142 owners) & Uniform sine, fixed-feature and hidden-quadratic field bounds. \\
+\href{../MMNNTrain/Initialization/ProbabilityBounds/README.md}{Initialization/ProbabilityBounds} (19 owners) & Elementary initialization tails, quadratic Gaussian estimates and probability-budget adapters. \\
+\href{../MMNNTrain/Initialization/Reference/README.md}{Initialization/Reference} (55 owners) & Strict-reference construction, finite-subspace margins and complement controls. \\
+\href{../MMNNTrain/Initialization/Schedules/README.md}{Initialization/Schedules} (8 owners) & Logarithmic-rank and explicit tail-degree schedule choices. \\
+\href{../MMNNTrain/Initialization/SourceOutput/README.md}{Initialization/SourceOutput} (21 owners) & Actual source-output L² representatives, bases, normalizations and moments. \\
+\href{../MMNNTrain/Initialization/Trajectory/README.md}{Initialization/Trajectory} (25 owners) & Probabilistic renewal, selected stopped-path controls and shared trajectory events. \\
+\href{../MMNNTrain/Model/Analysis/README.md}{Model/Analysis} (12 owners) & Normalized-source interval L² and smooth Sobolev-jet analysis. \\
+\href{../MMNNTrain/Model/Calculus/README.md}{Model/Calculus} (48 owners) & Model-specific differentiability, variation, loss and Taylor estimates. \\
+\href{../MMNNTrain/Model/Initialization/README.md}{Model/Initialization} (11 owners) & The actual independent initialization law, its marginals, support and moments. \\
+\href{../MMNNTrain/Model/MathematicalAdapters/README.md}{Model/MathematicalAdapters} (5 owners) & Mathematical helpers still coupled to the MMNN import graph; not isolated reusable scaffolds. \\
+\href{../MMNNTrain/Model/Network/README.md}{Model/Network} (9 owners) & Network parameters, trainable spaces and the exact initialized GD recursion. \\
+\href{../MMNNTrain/Model/Operators/README.md}{Model/Operators} (54 owners) & MMNN tangent operators, empirical covariance and ridge/filter adapters. \\
+\href{../MMNNTrain/Model/Target/README.md}{Model/Target} (35 owners) & The trigonometric target, normalized source measure and target-coordinate constructions. \\
+\href{../MMNNTrain/Paper/README.md}{Paper} (26 owners) & Paper-facing exact-kick, regularity, renewal and finite-width first-hitting proofs. \\
+\href{../MMNNTrain/Scaffold/Analysis/Analytic/README.md}{Scaffold/Analysis/Analytic} (1 owners) & Generic real-analytic sinc facts. \\
+\href{../MMNNTrain/Scaffold/Analysis/Asymptotics/README.md}{Scaffold/Analysis/Asymptotics} (1 owners) & Polynomial versus exponential decay estimates. \\
+\href{../MMNNTrain/Scaffold/Analysis/Inequalities/README.md}{Scaffold/Analysis/Inequalities} (1 owners) & Finite Hilbert coordinate-power inequalities. \\
+\href{../MMNNTrain/Scaffold/LinearAlgebra/README.md}{Scaffold/LinearAlgebra} (21 owners) & Finite Gram/projector/determinant/eigenvalue and subspace-approximation estimates. \\
+\href{../MMNNTrain/Scaffold/OperatorTheory/Ridge/README.md}{Scaffold/OperatorTheory/Ridge} (4 owners) & Generic finite-rank spectral/ridge/resolvent and Hilbert inverse-order estimates. \\
+\href{../MMNNTrain/Scaffold/Probability/Concentration/README.md}{Scaffold/Probability/Concentration} (7 owners) & Generic Hilbert Bernstein/cosh bounds, bounded empirical Hoeffding tails and finite unions. \\
+\href{../MMNNTrain/Scaffold/Probability/Conditioning/README.md}{Scaffold/Probability/Conditioning} (8 owners) & Generic conditional maps/kernels, tail integration and real-probability inequalities. \\
+\href{../MMNNTrain/Scaffold/Probability/Gaussian/README.md}{Scaffold/Probability/Gaussian} (5 owners) & Generic scalar Gaussian moments/Laplace identities and Hilbert sample/rank estimates. \\
+\href{../MMNNTrain/Scaffold/Probability/SmallBall/README.md}{Scaffold/Probability/SmallBall} (9 owners) & Generic scalar, five-coordinate and finite-dimensional Hilbert Gaussian small-ball bounds. \\
+\bottomrule
+\end{longtable}
+
+\hypertarget{d.-two-column-proof-outline}{%
+\subsection{D. Two-column proof outline}\label{d.-two-column-proof-outline}}
+
+The left column explains why each step is true and how it is used. The right column contains the corresponding full Lean theorem statement, without its implementation. A local conditional theorem is marked as such in its proof explanation; later rows show where its hypotheses are discharged.
+
+\hypertarget{model-gradient-and-random-experiment}{%
+\subsection{1. Model, gradient and random experiment}\label{model-gradient-and-random-experiment}}
+
+\begin{paracol}{2}
+\small\raggedright
+\textbf{The vector field is the population gradient.} Differentiate the population loss along every trainable direction. The residual--tangent integral equals the Euclidean/Frobenius gradient pairing. Consequently the recursively used vector field is the actual loss gradient, not an assumed gradient oracle.
+\switchcolumn
+{\scriptsize\color{blue!45!black}\nolinkurl{MMNNTrain/Model/Calculus/PopulationGradientTheorem.lean}\enspace(line 18)}\par
+\vspace{3pt}
+\begin{Verbatim}[fontsize=\scriptsize,breaklines=true,breakanywhere=true]
+MMNNTrain.isPopulationGradientAt_populationGradient
+\end{Verbatim}
+\vspace{2pt}
+\begin{Verbatim}[fontsize=\scriptsize,breaklines=true,breakanywhere=true]
+theorem isPopulationGradientAt_populationGradient {n r : ℕ}
+    (fixed : FixedParameters n r) (target : ℝ → ℝ)
+    (parameters : TrainableParameters n r) (htarget : Continuous target) :
+    IsPopulationGradientAt fixed target parameters
+      (populationGradient fixed parameters target)
+\end{Verbatim}
+\end{paracol}
+\par\vspace{6pt}\noindent\textcolor{black!20}{\rule{\linewidth}{0.4pt}}\par\vspace{8pt}
+\begin{paracol}{2}
+\small\raggedright
+\textbf{Use the exact simultaneous recursion.} Define the trajectory by natural recursion and check its update identity. Fixed parameters are unchanged; every trainable block is updated at the same time using the same population gradient and scheduled rate. This is a pointwise identity, before probability is introduced.
+\switchcolumn
+{\scriptsize\color{blue!45!black}\nolinkurl{MMNNTrain/Model/Network/InitializedRun.lean}\enspace(line 42)}\par
+\vspace{3pt}
+\begin{Verbatim}[fontsize=\scriptsize,breaklines=true,breakanywhere=true]
+MMNNTrain.populationGradientTrajectory_exact_update
+\end{Verbatim}
+\vspace{2pt}
+\begin{Verbatim}[fontsize=\scriptsize,breaklines=true,breakanywhere=true]
+theorem populationGradientTrajectory_exact_update {n r : ℕ}
+    (fixed : FixedParameters n r) (target : RealTrigPolynomial)
+    (etaKick etaInfinity : ℝ) (initial : TrainableParameters n r) (m : ℕ) :
+    populationGradientTrajectory fixed target etaKick etaInfinity initial (m + 1) =
+      simultaneousStep
+        (populationGradientTrajectory fixed target etaKick etaInfinity initial m)
+        (populationGradient fixed
+          (populationGradientTrajectory fixed target etaKick etaInfinity initial m)
+          target.eval)
+        (learningRate etaKick etaInfinity m)
+\end{Verbatim}
+\end{paracol}
+\par\vspace{6pt}\noindent\textcolor{black!20}{\rule{\linewidth}{0.4pt}}\par\vspace{8pt}
+\begin{paracol}{2}
+\small\raggedright
+\textbf{Sample the specified independent laws.} The sample space is a finite coordinate-function space with a product of the prescribed continuous uniform and centered Gaussian marginals. Coordinate projection has exactly the assigned law. Decoding gives the fixed/trainable blocks used by the same recursive run.
+\switchcolumn
+{\scriptsize\color{blue!45!black}\nolinkurl{MMNNTrain/Model/Initialization/Initialization.lean}\enspace(line 130)}\par
+\vspace{3pt}
+\begin{Verbatim}[fontsize=\scriptsize,breaklines=true,breakanywhere=true]
+MMNNTrain.initializationCoordinate_hasLaw
+\end{Verbatim}
+\vspace{2pt}
+\begin{Verbatim}[fontsize=\scriptsize,breaklines=true,breakanywhere=true]
+theorem initializationCoordinate_hasLaw (n r : ℕ)
+    (i : InitializationCoordinate n r) :
+    HasLaw (Function.eval i) (initializationMarginal n r i : Measure ℝ)
+      (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ))
+\end{Verbatim}
+\end{paracol}
+\par\vspace{6pt}\noindent\textcolor{black!20}{\rule{\linewidth}{0.4pt}}\par\vspace{8pt}
+\begin{paracol}{2}
+\small\raggedright
+\textbf{Identify the literal first hidden update.} At source iterate one, the hidden-coordinate update is the initial hidden curve minus the inner-kernel integral of the initialized residual paired with the outer response. This identity transfers score estimates to the real first kick rather than a surrogate update.
+\switchcolumn
+{\scriptsize\color{blue!45!black}\nolinkurl{MMNNTrain/Model/Network/InitializedRun.lean}\enspace(line 120)}\par
+\vspace{3pt}
+\begin{Verbatim}[fontsize=\scriptsize,breaklines=true,breakanywhere=true]
+MMNNTrain.initializedPopulationGradientRun_hiddenCoordinate_one_eq_integral_innerKernel
+\end{Verbatim}
+\vspace{2pt}
+\begin{Verbatim}[fontsize=\scriptsize,breaklines=true,breakanywhere=true]
+theorem initializedPopulationGradientRun_hiddenCoordinate_one_eq_integral_innerKernel
+    {n r : ℕ} (target : RealTrigPolynomial) (etaKick etaInfinity : ℝ)
+    (z : InitializationCoordinate n r → ℝ) (hn : n ≠ 0) (x : ℝ) (i : Fin r) :
+    hiddenCoordinate (decodeInitialization z).1
+        ((initializedPopulationGradientRun target etaKick etaInfinity z).trajectory 1) i x =
+      hiddenCoordinate (decodeInitialization z).1 (decodeInitialization z).2 i x -
+        (n : ℝ) * etaKick *
+          ∫ y, residual (decodeInitialization z).1 (decodeInitialization z).2 target.eval y *
+            hiddenTangentCoefficient (decodeInitialization z).1
+              (decodeInitialization z).2 i y *
+            innerKernel (decodeInitialization z).1 x y ∂normalizedIntervalMeasure
+\end{Verbatim}
+\end{paracol}
+\par\vspace{6pt}\noindent\textcolor{black!20}{\rule{\linewidth}{0.4pt}}\par\vspace{8pt}
+\begin{paracol}{2}
+\small\raggedright
+\textbf{Control the initialized residual.} Condition the source-output Gaussian field on its non-amplitude environment, then add bias/amplitude shell failures. Eventually the initial bias is at most one, amplitude norm at most two, and residual L²\allowbreak{} norm is bounded by a confidence-dependent constant times √(log log n). This supporting input is not yet the post-kick entry theorem.
+\switchcolumn
+{\scriptsize\color{blue!45!black}\nolinkurl{MMNNTrain/Paper/InitializedResidual.lean}\enspace(line 102)}\par
+\vspace{3pt}
+\begin{Verbatim}[fontsize=\scriptsize,breaklines=true,breakanywhere=true]
+MMNNTrain.eventually_initializationPaperInitialResidualLemma
+\end{Verbatim}
+\vspace{2pt}
+\begin{Verbatim}[fontsize=\scriptsize,breaklines=true,breakanywhere=true]
+theorem eventually_initializationPaperInitialResidualLemma
+    {R D : ℝ} (hD : 0 < D)
+    (target : RealTrigPolynomial) (htarget : populationNormSq target.eval = 1) :
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let δ := logarithmicTailTolerance n D
+      let E := initializationPaperInitialResidualGoodEvent R D n
+      (initializationProbabilitySpace n r :
+        Measure (InitializationCoordinate n r → ℝ)).real Eᶜ ≤
+          100 * (D + 20) * δ ∧
+      ∀ sample, sample ∈ E →
+        |(decodeInitialization sample).2.outputBias| ≤ 1 ∧
+        ‖(WithLp.toLp 2 (initializationOutputAmplitudeVector n r sample) :
+          EuclideanSpace ℝ (Fin n))‖ ≤ 2 ∧
+        ‖residualL2 (decodeInitialization sample).1 (decodeInitialization sample).2
+          target.continuous_eval‖ ≤
+            100 * (D + 20) * Real.sqrt (Real.log (Real.log (n : ℝ)))
+\end{Verbatim}
+\end{paracol}
+\par\vspace{6pt}\noindent\textcolor{black!20}{\rule{\linewidth}{0.4pt}}\par\vspace{8pt}
+
+\hypertarget{exact-kick-moments-and-physical-derivative-shell}{%
+\subsection{2. Exact-kick moments and physical derivative shell}\label{exact-kick-moments-and-physical-derivative-shell}}
+
+\begin{paracol}{2}
+\small\raggedright
+\textbf{Prove a conditional score moment bound.} Separate the frozen residual offset from the Gaussian amplitude dependence. Row-covariance and fourth-moment controls give exponential score tails; integrate those tails to obtain a Gamma-function pth-moment bound. The displayed environment hypotheses are discharged on good environments downstream, not assumed by the headline.
+\switchcolumn
+{\scriptsize\color{blue!45!black}\nolinkurl{MMNNTrain/Paper/ExactKickUpperMoment.lean}\enspace(line 212)}\par
+\vspace{3pt}
+\begin{Verbatim}[fontsize=\scriptsize,breaklines=true,breakanywhere=true]
+MMNNTrain.lintegral_initialHiddenKickScore_coordinate_abs_rpow_le_of_rowCovariance_rowFourth
+\end{Verbatim}
+\vspace{2pt}
+\begin{Verbatim}[fontsize=\scriptsize,breaklines=true,breakanywhere=true]
+theorem lintegral_initialHiddenKickScore_coordinate_abs_rpow_le_of_rowCovariance_rowFourth
+    {n r : ℕ} (hn : 0 < n) (hr : 0 < r)
+    (e : NonAmplitudeEnvironment n r) (target v : ℝ → ℝ) (i : Fin r)
+    (htarget : Continuous target) (hv : Continuous v)
+    (hunit : ∀ y, |v y| ≤ 1) {R traceLevel tau rate p : ℝ}
+    (hR : 0 < R)
+    (hresidual : ∀ y, |initialResidualOffset e target y| ≤ R)
+    (hcov : paperOuterRowCovarianceBound
+      (fun k j ↦ initialOuterWeightFromEnvironment e k j))
+    (hfourth : exactKickOuterRowFourthBound
+      (fun k j ↦ initialOuterWeightFromEnvironment e k j))
+    (htrace : Real.sqrt
+      (2 * (∑ j, (exactKickCoordinateProjectionVector i j) ^ 2) /
+        (3 * (r : ℝ))) ≤ traceLevel)
+    (htau : 0 ≤ tau)
+    (hschedule : tau * Real.sqrt
+      (Real.sqrt
+        (2 * (n : ℝ) ^ 2 / (r : ℝ) ^ 2 *
+          (∑ j, (exactKickCoordinateProjectionVector i j) ^ 2) ^ 2) /
+        (n : ℝ)) / 3 ≤ 1 / 2)
+    (hrate : 0 < rate) (hrateTau : 6 * rate ≤ tau) (hp : 0 < p) :
+    let μ : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
+    let a : ℝ := (r : ℝ) / (4 * R ^ 2)
+    let mass : ℝ := Real.sqrt
+      (2 * (n : ℝ) ^ 2 / (r : ℝ) ^ 2 *
+        (∑ j, (exactKickCoordinateProjectionVector i j) ^ 2) ^ 2) / (n : ℝ)
+    let tailConstant : ℝ := Real.exp (rate * traceLevel) +
+      2 * Real.exp (rate ^ 2 / (4 * a)) +
+      2 * Real.exp (tau ^ 2 / 9 * mass)
+    ∫⁻ z, ENNReal.ofReal
+      (|initialHiddenKickScore e target (initializationOutputAmplitudeVector n r z) v i| ^ p)
+      ∂μ ≤ ENNReal.ofReal (tailConstant * p * (1 / rate) ^ p * Real.Gamma p)
+\end{Verbatim}
+\end{paracol}
+\par\vspace{6pt}\noindent\textcolor{black!20}{\rule{\linewidth}{0.4pt}}\par\vspace{8pt}
+\begin{paracol}{2}
+\small\raggedright
+\textbf{Lift derivative moments to a Hilbert jet.} Apply coordinate moment estimates to the source derivatives, integrate their squared norms, and aggregate the finite derivative jet. The actual H¹⁰ object is a finite smooth L²\allowbreak{} jet, not an unproved identification with an arbitrary weak Sobolev space. Its pth moment has an explicit factorial/Gamma growth rate.
+\switchcolumn
+{\scriptsize\color{blue!45!black}\nolinkurl{MMNNTrain/Paper/ExactKickPointH10Moment.lean}\enspace(line 374)}\par
+\vspace{3pt}
+\begin{Verbatim}[fontsize=\scriptsize,breaklines=true,breakanywhere=true]
+MMNNTrain.lintegral_initialHiddenKickPointScoreH10RowEnergy_rpow_le
+\end{Verbatim}
+\vspace{2pt}
+\begin{Verbatim}[fontsize=\scriptsize,breaklines=true,breakanywhere=true]
+theorem lintegral_initialHiddenKickPointScoreH10RowEnergy_rpow_le
+    {n r : ℕ} (hn : 0 < n) (hr : 0 < r)
+    (e : NonAmplitudeEnvironment n r) (target : ℝ → ℝ)
+    (fixed : FixedParameters n r) (htarget : Continuous target)
+    (hfrequency : ∀ k, |fixed.innerFrequency k| ≤ 1)
+    {R p : ℝ} (hR : 2 ≤ R)
+    (hresidual : ∀ y, |initialResidualOffset e target y| ≤ R)
+    (hcov : paperOuterRowCovarianceBound
+      (fun k l ↦ initialOuterWeightFromEnvironment e k l))
+    (hfourth : exactKickOuterRowFourthBound
+      (fun k l ↦ initialOuterWeightFromEnvironment e k l))
+    (hRscale : R ^ 2 ≤ (r : ℝ) / 4) (hp : 2 ≤ p) :
+    let μ : Measure (InitializationCoordinate n r → ℝ) :=
+      initializationProbabilitySpace n r
+    ∫⁻ z, ENNReal.ofReal
+      (initialHiddenKickPointScoreH10RowEnergy e target
+        (initializationOutputAmplitudeVector n r z) fixed htarget hn hfrequency ^ p)
+      ∂μ ≤ ENNReal.ofReal
+        (6 * p * (12 * Real.sqrt 11 * R) ^ p * Real.Gamma p)
+\end{Verbatim}
+\end{paracol}
+\par\vspace{6pt}\noindent\textcolor{black!20}{\rule{\linewidth}{0.4pt}}\par\vspace{8pt}
+\begin{paracol}{2}
+\small\raggedright
+\textbf{Choose moments and take a finite union.} Choose the moment order logarithmically and absorb factorial growth into a logarithmic threshold. Integrate over good environments and union over the r hidden coordinates and nine derivative orders. Include the good-environment complement in the failure charge.
+\switchcolumn
+{\scriptsize\color{blue!45!black}\nolinkurl{MMNNTrain/Paper/ExactKickPointH10ScheduledTail.lean}\enspace(line 101)}\par
+\vspace{3pt}
+\begin{Verbatim}[fontsize=\scriptsize,breaklines=true,breakanywhere=true]
+MMNNTrain.eventually_measureReal_exactKickPointH10ScheduledTail_le
+\end{Verbatim}
+\vspace{2pt}
+\begin{Verbatim}[fontsize=\scriptsize,breaklines=true,breakanywhere=true]
+theorem eventually_measureReal_exactKickPointH10ScheduledTail_le
+    {R D K : ℝ} (hR : 2 ≤ R) (hD : 0 < D) (hK : 0 < K)
+    (target : RealTrigPolynomial)
+    (htarget : populationNormSq target.eval = 1) :
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let threshold := initializationOuterWeightProjectedEnergyNetThreshold n r
+        ((n : ℝ) ^ (-D))
+      let μ : Measure (InitializationCoordinate n r → ℝ) :=
+        initializationProbabilitySpace n r
+      let G := exactKickUpperAmplitudeMomentGoodSampleEvent n r threshold
+      μ.real (Gᶜ ∪ ⋃ ij : Fin r × Fin 9, {z |
+        (Real.log (n : ℝ)) ^ K / Real.sqrt (r : ℝ) <
+          |exactKickPointScoreH10CoordinateIntegratedEnergyFormula
+            (nonAmplitudeEnvironmentTuple n r z) target.eval
+            (initializationOutputAmplitudeVector n r z) ij.1 ij.2.1|}) ≤
+        100 * (D + 20) * logarithmicTailTolerance n D +
+          2 * ((n : ℝ) ^ D)⁻¹ + logarithmicTailTolerance n D
+\end{Verbatim}
+\end{paracol}
+\par\vspace{6pt}\noindent\textcolor{black!20}{\rule{\linewidth}{0.4pt}}\par\vspace{8pt}
+\begin{paracol}{2}
+\small\raggedright
+\textbf{Transfer score control to physical derivatives.} Intersect the initial curve-envelope event with the exact-kick H¹⁰ event. Bound each post-kick derivative as the sum of its initial derivative and its exact kick correction. The quoted event implication covers the physical derivative orders two through eight in Euclidean norm.
+\switchcolumn
+{\scriptsize\color{blue!45!black}\nolinkurl{MMNNTrain/Initialization/EntryKick/Output/InitializationPostKickExactKickPhysicalShell.lean}\enspace(line 264)}\par
+\vspace{3pt}
+\begin{Verbatim}[fontsize=\scriptsize,breaklines=true,breakanywhere=true]
+MMNNTrain.initializationPostFirstKickExactKickPhysicalDerivativeShellGoodEvent_bounds
+\end{Verbatim}
+\vspace{2pt}
+\begin{Verbatim}[fontsize=\scriptsize,breaklines=true,breakanywhere=true]
+theorem initializationPostFirstKickExactKickPhysicalDerivativeShellGoodEvent_bounds
+    {n r N : ℕ} {nodeBound energyBound anchorBound : ℝ}
+    (hN : 0 < N) (hτ : 0 ≤ energyBound) (hnode : 0 ≤ nodeBound)
+    (target : RealTrigPolynomial) (expansion threshold K : ℝ)
+    {z : InitializationCoordinate n r → ℝ}
+    (hz : z ∈ initializationPostFirstKickExactKickPhysicalDerivativeShellGoodEvent
+      (N := N) target nodeBound energyBound anchorBound threshold K)
+    (hn : 0 < n) (hr : 25 ≤ r)
+    (hthreshold : threshold ≤ (n : ℝ) / (2 * (r : ℝ)))
+    (hlog : 1 < Real.log (n : ℝ)) (htarget : populationNormSq target.eval = 1) :
+    ∀ m : Fin 7, ∀ x ∈ Icc (-1 : ℝ) 1,
+      ‖initializationPostFirstKickPhysicalHiddenDerivativeVector target expansion z
+        (m.1 + 2) x‖ ≤ Real.sqrt (r : ℝ) *
+          (nodeBound +
+            (Real.sqrt energyBound * Real.sqrt ((n : ℝ) * (4 : ℝ) ^ 11)) * (1 / N) +
+            3 * |expansion| * (Real.log (n : ℝ)) ^ K)
+\end{Verbatim}
+\end{paracol}
+\par\vspace{6pt}\noindent\textcolor{black!20}{\rule{\linewidth}{0.4pt}}\par\vspace{8pt}
+\begin{paracol}{2}
+\small\raggedright
+\textbf{Obtain the absolute entry-loss cap.} The exact first-update residual decomposition separates its Gaussian field and nonlinear corrections. The scheduled score/renewal estimates bound those components. Reallocating confidence realizes any sufficiently large kick exponent while retaining an event on which the first post-entry loss is at most two, uniformly in the later rate.
+\switchcolumn
+{\scriptsize\color{blue!45!black}\nolinkurl{MMNNTrain/Paper/ExactKickPointScoreScheduledClosure.lean}\enspace(line 3076)}\par
+\vspace{3pt}
+\begin{Verbatim}[fontsize=\scriptsize,breaklines=true,breakanywhere=true]
+MMNNTrain.eventually_exists_paperScheduledFirstUpdateLoss_le_two_event_of_largeKickExponent
+\end{Verbatim}
+\vspace{2pt}
+\begin{Verbatim}[fontsize=\scriptsize,breaklines=true,breakanywhere=true]
+theorem eventually_exists_paperScheduledFirstUpdateLoss_le_two_event_of_largeKickExponent
+    (target : RealTrigPolynomial) (htarget : populationNormSq target.eval = 1)
+    {R D lambda : ℝ} (hR : 2 ≤ R) (hD : 0 ≤ D) (Dnet : ℕ)
+    (hlambda : 2 * (((D + 1) + 5) / 3 + 3 / 4) + 2 ≤ lambda) :
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let expansion := (Real.log (n : ℝ)) ^ lambda
+      ∃ goodEvent : Set (InitializationCoordinate n r → ℝ),
+        (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).real
+          goodEventᶜ ≤ 2 * logarithmicTailTolerance n D ∧
+        ∀ etaInfinity z, z ∈ goodEvent →
+          initializedMMNNPostEntryLoss target (etaKick n r expansion) etaInfinity z 0 ≤ 2
+\end{Verbatim}
+\end{paracol}
+\par\vspace{6pt}\noindent\textcolor{black!20}{\rule{\linewidth}{0.4pt}}\par\vspace{8pt}
+
+\hypertarget{analytic-nets-renewal-and-low-filter-entry}{%
+\subsection{3. Analytic nets, renewal and low-filter entry}\label{analytic-nets-renewal-and-low-filter-entry}}
+
+\begin{paracol}{2}
+\small\raggedright
+\textbf{Approximate the analytic curve by finitely many jets.} For bounded frequencies, every fixed derivative of a sine curve has a factorial Taylor remainder. Quantize the finite Taylor coefficients to obtain a finite curve net; combine curve approximation with a source endpoint grid. This replaces an adaptive random-curve assertion by uniform control over a deterministic finite class.
+\switchcolumn
+{\scriptsize\color{blue!45!black}\nolinkurl{MMNNTrain/Initialization/Compression/Taylor/InitializationDeterministicAnalyticCurveNet.lean}\enspace(line 210)}\par
+\vspace{3pt}
+\begin{Verbatim}[fontsize=\scriptsize,breaklines=true,breakanywhere=true]
+MMNNTrain.analyticSineCurve_finiteJet_taylor_approximation
+\end{Verbatim}
+\vspace{2pt}
+\begin{Verbatim}[fontsize=\scriptsize,breaklines=true,breakanywhere=true]
+theorem analyticSineCurve_finiteJet_taylor_approximation
+    {n r : ℕ} (N₀ d : ℕ)
+    (c : EuclideanSpace ℝ (Fin r)) (a : Fin n → EuclideanSpace ℝ (Fin r))
+    (ω β : Fin n → ℝ) (hω : ∀ j, |ω j| ≤ 1) :
+    ∀ m ≤ N₀, ∀ x ∈ Icc (-1 : ℝ) 1,
+      ‖iteratedDeriv m (analyticSineCurve c a ω β) x -
+          taylorWithinEval (iteratedDeriv m (analyticSineCurve c a ω β)) d
+            (Icc (-1 : ℝ) 1) (-1) x‖ ≤
+        (Real.sqrt (n : ℝ) * analyticSineColumnFrobeniusNorm a) *
+          2 ^ (d + 1) / d.factorial
+\end{Verbatim}
+\end{paracol}
+\par\vspace{6pt}\noindent\textcolor{black!20}{\rule{\linewidth}{0.4pt}}\par\vspace{8pt}
+\begin{paracol}{2}
+\small\raggedright
+\textbf{Evaluate the population renewal kernel.} Integrate Gaussian outer rows and full-period phases to compute the weighted cosine--sine covariance vector. Its explicit Gaussian exponential prefactor is bounded in the renewal regime. Empirical mixed kernels can then be compared to this population quantity uniformly on the net.
+\switchcolumn
+{\scriptsize\color{blue!45!black}\nolinkurl{MMNNTrain/Paper/DeterministicTubeRenewal.lean}\enspace(line 397)}\par
+\vspace{3pt}
+\begin{Verbatim}[fontsize=\scriptsize,breaklines=true,breakanywhere=true]
+MMNNTrain.norm_postKickMixedCurvePopulationWeightedCosSinVector_le_renewal_envelope
+\end{Verbatim}
+\vspace{2pt}
+\begin{Verbatim}[fontsize=\scriptsize,breaklines=true,breakanywhere=true]
+theorem norm_postKickMixedCurvePopulationWeightedCosSinVector_le_renewal_envelope
+    {n r : ℕ} (hn : 1 ≤ n) (a b : Fin r → ℝ)
+    (hprefactor : (outerWeightVariance r : ℝ) *
+      Real.sqrt (∑ i, (a i - b i) ^ 2) / 2 ≤ (n : ℝ) ^ 2)
+    (hmargin : 5000 * Real.log n ≤
+      216 * ((outerWeightVariance r : ℝ) * ∑ i, (a i - b i) ^ 2 / 2)) :
+    ‖(WithLp.toLp 2 (postKickMixedCurvePopulationWeightedCosSinVector r a b) :
+        EuclideanSpace ℝ (Fin r))‖ ≤ Real.exp (-21 * Real.log n)
+\end{Verbatim}
+\end{paracol}
+\par\vspace{6pt}\noindent\textcolor{black!20}{\rule{\linewidth}{0.4pt}}\par\vspace{8pt}
+\begin{paracol}{2}
+\small\raggedright
+\textbf{Build the high-probability analytic-net event.} Use independent-row concentration on the finite coefficient/endpoint grids, pass grid estimates to the continuum with deterministic envelopes, and include full-entry failures. The resulting net event costs δ plus exp(−\allowbreak{}n\^{}(1/5)/4). It is one initialization event, not an independent fresh event at each GD iterate.
+\switchcolumn
+{\scriptsize\color{blue!45!black}\nolinkurl{MMNNTrain/Initialization/EntryKick/Schedules/InitializationPostKickMixedNetDiagonalSchedule.lean}\enspace(line 419)}\par
+\vspace{3pt}
+\begin{Verbatim}[fontsize=\scriptsize,breaklines=true,breakanywhere=true]
+MMNNTrain.eventually_measureReal_analyticCurveNetGoodEvent_renewalSchedule_lower
+\end{Verbatim}
+\vspace{2pt}
+\begin{Verbatim}[fontsize=\scriptsize,breaklines=true,breakanywhere=true]
+theorem eventually_measureReal_analyticCurveNetGoodEvent_renewalSchedule_lower
+    (target : RealTrigPolynomial) (Dnet : ℕ) {R Dtail : ℝ}
+    (hR : 0 < R) (hDtail : 0 < Dtail) (expansion : ℕ → ℝ) :
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let δ := logarithmicTailTolerance n Dtail
+      let B := fullEntryGaussianTrainableThreshold n r δ
+      let W := fullEntryGaussianOuterThreshold n r δ
+      let d := analyticCurveNetTaylorDegree (41 + Dnet) n
+      let L := analyticCurveNetPolynomialGridParameter 40 n
+      let radius := initializationPostFirstKickAnalyticTaylorCoefficientRadius
+        n r B B W B target (expansion n)
+      let step := postKickMixedAnalyticCurveCanonicalStep target n r L B B W B (expansion n)
+      1 - (δ + Real.exp (-((n : ℝ) ^ ((1 : ℝ) / 5) / 4))) ≤
+        (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).real
+          (initializationPostKickAnalyticCurveNetGoodEvent n r d L (n ^ 25 - 1)
+            B B W B radius step (postKickMixedRenewalHoeffdingAccuracy n))
+\end{Verbatim}
+\end{paracol}
+\par\vspace{6pt}\noindent\textcolor{black!20}{\rule{\linewidth}{0.4pt}}\par\vspace{8pt}
+\begin{paracol}{2}
+\small\raggedright
+\textbf{Transfer population covariance to the empirical operator.} On the analytic-net event, finite-grid accuracy and deterministic passoff errors bound the norm of empirical post-kick output covariance minus its population Gaussian covariance. This is the operator bridge consumed by the parametrix/ridge argument.
+\switchcolumn
+{\scriptsize\color{blue!45!black}\nolinkurl{MMNNTrain/Initialization/EntryKick/Fields/InitializationPostKickAnalyticCurveNetOperatorBound.lean}\enspace(line 54)}\par
+\vspace{3pt}
+\begin{Verbatim}[fontsize=\scriptsize,breaklines=true,breakanywhere=true]
+MMNNTrain.norm_initializationPostFirstKickOutputFeatureCovariance_sub_population_le_of_analyticCurveNet
+\end{Verbatim}
+\vspace{2pt}
+\begin{Verbatim}[fontsize=\scriptsize,breaklines=true,breakanywhere=true]
+theorem norm_initializationPostFirstKickOutputFeatureCovariance_sub_population_le_of_analyticCurveNet
+    {n r d L N : ℕ} (hn : n ≠ 0) (hr : r ≠ 0) (hN : 0 < N)
+    {B A W H step epsilon : ℝ}
+    (hB : 0 ≤ B) (hA : 0 ≤ A) (hW : 0 ≤ W) (hH : 0 ≤ H)
+    (hstep : 0 < step) (hepsilon : 0 ≤ epsilon)
+    (target : RealTrigPolynomial) (expansion : ℝ)
+    (hreach :
+      2 * initializationPostFirstKickAnalyticTaylorCoefficientRadius
+        n r B A W H target expansion ≤ step * L)
+    {z : InitializationCoordinate n r → ℝ}
+    (hz : z ∈ initializationPostKickAnalyticCurveNetGoodEvent
+      n r d L N B A W H
+        (initializationPostFirstKickAnalyticTaylorCoefficientRadius
+          n r B A W H target expansion) step epsilon) :
+    ‖initializationPostFirstKickOutputFeatureCovariance target
+        (etaKick n r expansion) z -
+      postKickPopulationGaussianCovarianceOperator hr
+        (initializationPostFirstKickHiddenCurveContinuousMap target expansion z)‖ ≤
+      epsilon +
+        ((r : ℝ) * W +
+          postKickAnalyticCurveCommonEnvelope n r d L
+            (postFirstKickHiddenWeightCoordinateUpper
+              n r B A W H target expansion)
+            (initializationPostFirstKickAnalyticTaylorCoefficientRadius
+              n r B A W H target expansion) step / 3) *
+        (2 * postKickAnalyticCurveGridApproximationError n r d
+            (postFirstKickHiddenWeightCoordinateUpper
+              n r B A W H target expansion) step +
+          postKickAnalyticCurveGridLipschitz r d L
+            (initializationPostFirstKickAnalyticTaylorCoefficientRadius
+              n r B A W H target expansion) step * (4 / N))
+\end{Verbatim}
+\end{paracol}
+\par\vspace{6pt}\noindent\textcolor{black!20}{\rule{\linewidth}{0.4pt}}\par\vspace{8pt}
+\begin{paracol}{2}
+\small\raggedright
+\textbf{Control the target ridge quadratic form.} Use the physical derivative shell to construct the target parametrix, including its constant mode, and make its basis defects and net covariance error smaller than the safe ridge budget. This gives a uniform ridge-resolvent quadratic bound over the concrete target L²\allowbreak{} subspace on a proved probability event.
+\switchcolumn
+{\scriptsize\color{blue!45!black}\nolinkurl{MMNNTrain/Initialization/EntryKick/Output/InitializationPostKickExactKickPhysicalShell.lean}\enspace(line 1287)}\par
+\vspace{3pt}
+\begin{Verbatim}[fontsize=\scriptsize,breaklines=true,breakanywhere=true]
+MMNNTrain.eventually_measureReal_normalizedPhysicalShell_actualTargetRidgeQuadratic_lower
+\end{Verbatim}
+\vspace{2pt}
+\begin{Verbatim}[fontsize=\scriptsize,breaklines=true,breakanywhere=true]
+theorem eventually_measureReal_normalizedPhysicalShell_actualTargetRidgeQuadratic_lower
+    {R D K lambda rate : ℝ} (hR : 2 ≤ R) (hD : 0 < D)
+    (hKgap : (D + 1) / 3 + 3 / 8 < 2 * K)
+    (hlambda : 10 * K + 2 * rate < lambda) (hrate : 0 ≤ rate)
+    (target : RealTrigPolynomial) (htarget : populationNormSq target.eval = 1) (Dnet : ℕ) :
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let scale := (Real.log (n : ℝ)) ^ lambda
+      let rho := (Real.log (n : ℝ)) ^ (-(2 * lambda + 4 * K + 1))
+      let μ : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
+      ∃ (hn : n ≠ 0) (hrho : 0 < rho),
+        1 - (((200 * (D + 20) + 4) * logarithmicTailTolerance n D +
+          4 * ((n : ℝ) ^ D)⁻¹ + 10 * logarithmicTailTolerance n (D + 1)) +
+          (logarithmicTailTolerance n D + Real.exp (-((n : ℝ) ^ ((1 : ℝ) / 5) / 4)))) ≤
+        μ.real {z : InitializationCoordinate n r → ℝ |
+          ∀ f : Lp ℝ 2 normalizedIntervalMeasure, f ∈ target.targetL2Subspace →
+            rho * inner ℝ (initializationPostFirstKickOutputFeatureCovarianceRidgeResolvent
+              target (etaKick n r scale) z rho hrho f) f ≤
+              2 * (Real.log (n : ℝ)) ^ (-2 * rate) * ‖f‖ ^ 2}
+\end{Verbatim}
+\end{paracol}
+\par\vspace{6pt}\noindent\textcolor{black!20}{\rule{\linewidth}{0.4pt}}\par\vspace{8pt}
+\begin{paracol}{2}
+\small\raggedright
+\textbf{Pass from output ridge to the full tangent low filter.} The full tangent covariance dominates the output-feature covariance. The corresponding resolvent order and quadratic estimate transfer target control to the full actual tangent operator. This quoted theorem concerns the rational positive-ridge filter; it is not being identified with the cutoff multiplier.
+\switchcolumn
+{\scriptsize\color{blue!45!black}\nolinkurl{MMNNTrain/Initialization/EntryKick/Output/InitializationPostKickExactKickPhysicalShell.lean}\enspace(line 1383)}\par
+\vspace{3pt}
+\begin{Verbatim}[fontsize=\scriptsize,breaklines=true,breakanywhere=true]
+MMNNTrain.eventually_measureReal_normalizedPhysicalShell_fullActualTargetLowFilter_lower
+\end{Verbatim}
+\vspace{2pt}
+\begin{Verbatim}[fontsize=\scriptsize,breaklines=true,breakanywhere=true]
+theorem eventually_measureReal_normalizedPhysicalShell_fullActualTargetLowFilter_lower
+    {R D K lambda rate : ℝ} (hR : 2 ≤ R) (hD : 0 < D)
+    (hKgap : (D + 1) / 3 + 3 / 8 < 2 * K)
+    (hlambda : 10 * K + 2 * rate < lambda) (hrate : 0 ≤ rate)
+    (target : RealTrigPolynomial) (htarget : populationNormSq target.eval = 1) (Dnet : ℕ) :
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let scale := (Real.log (n : ℝ)) ^ lambda
+      let rho := (Real.log (n : ℝ)) ^ (-(2 * lambda + 4 * K + 1))
+      let μ : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
+      ∃ (hn : n ≠ 0) (hrho : 0 < rho),
+        1 - (((200 * (D + 20) + 4) * logarithmicTailTolerance n D +
+          4 * ((n : ℝ) ^ D)⁻¹ + 10 * logarithmicTailTolerance n (D + 1)) +
+          (logarithmicTailTolerance n D + Real.exp (-((n : ℝ) ^ ((1 : ℝ) / 5) / 4)))) ≤
+        μ.real {z : InitializationCoordinate n r → ℝ |
+          ∀ f : Lp ℝ 2 normalizedIntervalMeasure, f ∈ target.targetL2Subspace →
+            ‖positiveRidgeLowFilter
+                (populationL2TangentOperator (decodeInitialization z).1
+                  (simultaneousStep (decodeInitialization z).2
+                    (populationGradient (decodeInitialization z).1
+                      (decodeInitialization z).2 target.eval) (etaKick n r scale)))
+                (populationL2TangentOperator_quadratic_nonneg (decodeInitialization z).1
+                  (simultaneousStep (decodeInitialization z).2
+                    (populationGradient (decodeInitialization z).1
+                      (decodeInitialization z).2 target.eval) (etaKick n r scale)))
+                (mul_pos (Nat.cast_pos.mpr (Nat.pos_of_ne_zero hn)) hrho) f‖ ^ 2 ≤
+              2 * (Real.log (n : ℝ)) ^ (-2 * rate) * ‖f‖ ^ 2}
+\end{Verbatim}
+\end{paracol}
+\par\vspace{6pt}\noindent\textcolor{black!20}{\rule{\linewidth}{0.4pt}}\par\vspace{8pt}
+\begin{paracol}{2}
+\small\raggedright
+\textbf{Assemble the cutoff-filtered entry residual.} Pass rational-ridge target control to the admissible cutoff multiplier. Decompose the actual post-kick residual into target/bias, initialized amplitude field, and exact first-update corrections; intersect their proved good events and use the triangle inequality. Their three √ε/96 budgets give √ε/32.
+\switchcolumn
+{\scriptsize\color{blue!45!black}\nolinkurl{MMNNTrain/Initialization/EntryKick/Output/InitializationPostKickExactKickPhysicalShell.lean}\enspace(line 1580)}\par
+\vspace{3pt}
+\begin{Verbatim}[fontsize=\scriptsize,breaklines=true,breakanywhere=true]
+MMNNTrain.eventually_measureReal_normalizedPhysicalShell_smoothEntryResidual_lower
+\end{Verbatim}
+\vspace{2pt}
+\begin{Verbatim}[fontsize=\scriptsize,breaklines=true,breakanywhere=true]
+theorem eventually_measureReal_normalizedPhysicalShell_smoothEntryResidual_lower
+    {R D K lambda zeta : ℝ} (hR : 2 ≤ R) (hD : 0 < D)
+    (hKgap : (D + 1) / 3 + 3 / 8 < 2 * K)
+    (hlambda : 10 * K + zeta + 2 < lambda) (hzeta : 0 < zeta)
+    (hfirst : 2 * (((max D zeta + 1) + 5) / 3 + 3 / 4) + 2 ≤ lambda)
+    (hmargin : zeta + (lambda - 2) / 2 < (2 / 3 : ℝ) * (lambda + 4 * K + 1))
+    (target : RealTrigPolynomial) (htarget : populationNormSq target.eval = 1) (Dnet : ℕ) :
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let scale := (Real.log (n : ℝ)) ^ lambda
+      let rho := (Real.log (n : ℝ)) ^ (-(2 * lambda + 4 * K + 1))
+      let μ : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
+      ∀ chi : ℝ → ℝ, TeXSmoothSpectralCutoff chi →
+        1 - ((((200 * (D + 20) + 4) * logarithmicTailTolerance n D +
+          4 * ((n : ℝ) ^ D)⁻¹ + 10 * logarithmicTailTolerance n (D + 1)) +
+          (logarithmicTailTolerance n D + Real.exp (-((n : ℝ) ^ ((1 : ℝ) / 5) / 4)))) +
+          3 * logarithmicTailTolerance n D) ≤
+          μ.real {z : InitializationCoordinate n r → ℝ |
+            ‖normalizedTangentSmoothSpectralLowFilter (decodeInitialization z).1
+              (simultaneousStep (decodeInitialization z).2
+                (populationGradient (decodeInitialization z).1
+                  (decodeInitialization z).2 target.eval) (etaKick n r scale))
+              chi rho (initializationPostFirstKickOutputResidual target (etaKick n r scale) z)‖ ≤
+                Real.sqrt (logarithmicTailTolerance n zeta) / 32}
+\end{Verbatim}
+\end{paracol}
+\par\vspace{6pt}\noindent\textcolor{black!20}{\rule{\linewidth}{0.4pt}}\par\vspace{8pt}
+\begin{paracol}{2}
+\small\raggedright
+\textbf{Put entry filter and first loss on the same actual-run event.} Choose explicit entry exponents, identify the first simultaneous update with postEntryTrajectory 0, and intersect the small-low-filter event with the absolute first-loss event. The conclusion is uniform in the late learning rate; scalar confidence absorption is performed in later assembly.
+\switchcolumn
+{\scriptsize\color{blue!45!black}\nolinkurl{MMNNTrain/Initialization/EntryKick/Output/InitializationPostKickExactKickPhysicalShell.lean}\enspace(line 1736)}\par
+\vspace{3pt}
+\begin{Verbatim}[fontsize=\scriptsize,breaklines=true,breakanywhere=true]
+MMNNTrain.eventually_measureReal_actualRun_smoothEntryResidual_and_firstLoss_selectedExponents
+\end{Verbatim}
+\vspace{2pt}
+\begin{Verbatim}[fontsize=\scriptsize,breaklines=true,breakanywhere=true]
+theorem eventually_measureReal_actualRun_smoothEntryResidual_and_firstLoss_selectedExponents
+    {R D zeta : ℝ} (hR : 2 ≤ R) (hD : 0 < D) (hzeta : 0 < zeta)
+    (target : RealTrigPolynomial) (htarget : populationNormSq target.eval = 1) (Dnet : ℕ) :
+    let K := D + 2
+    let lambda := 20 * K + 6 * zeta + 10 * D + 100
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let scale := (Real.log (n : ℝ)) ^ lambda
+      let rho := (Real.log (n : ℝ)) ^ (-(2 * lambda + 4 * K + 1))
+      let μ : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
+      ∀ chi : ℝ → ℝ, TeXSmoothSpectralCutoff chi →
+        1 - ((((200 * (D + 20) + 4) * logarithmicTailTolerance n D +
+          4 * ((n : ℝ) ^ D)⁻¹ + 10 * logarithmicTailTolerance n (D + 1)) +
+          (logarithmicTailTolerance n D + Real.exp (-((n : ℝ) ^ ((1 : ℝ) / 5) / 4)))) +
+          5 * logarithmicTailTolerance n D) ≤
+          μ.real {z : InitializationCoordinate n r → ℝ |
+            ∀ etaInfinity : ℝ,
+            ‖normalizedTangentSmoothSpectralLowFilter
+              (initializedPopulationGradientRun target (etaKick n r scale) etaInfinity z).fixed
+              ((initializedPopulationGradientRun target
+                (etaKick n r scale) etaInfinity z).postEntryTrajectory 0) chi rho
+              (residualL2
+                (initializedPopulationGradientRun target (etaKick n r scale) etaInfinity z).fixed
+                ((initializedPopulationGradientRun target
+                  (etaKick n r scale) etaInfinity z).postEntryTrajectory 0)
+                target.continuous_eval)‖ ≤
+                Real.sqrt (logarithmicTailTolerance n zeta) / 32 ∧
+              initializedMMNNPostEntryLoss target (etaKick n r scale) etaInfinity z 0 ≤ 2}
+\end{Verbatim}
+\end{paracol}
+\par\vspace{6pt}\noindent\textcolor{black!20}{\rule{\linewidth}{0.4pt}}\par\vspace{8pt}
+
+\hypertarget{shared-fields-and-spatial-regularity}{%
+\subsection{4. Shared fields and spatial regularity}\label{shared-fields-and-spatial-regularity}}
+
+\begin{paracol}{2}
+\small\raggedright
+\textbf{Extract pointwise first/matrix field bounds.} The combined field event excludes a bad projection or quadratic matrix field at any site in the ball and any unit direction. Taking its complement therefore yields both uniform pointwise bounds. These are initialization-field bounds, not an independence claim along the adaptive trajectory.
+\switchcolumn
+{\scriptsize\color{blue!45!black}\nolinkurl{MMNNTrain/Initialization/EntryKick/Output/InitializationPostKickCombinedFieldGoodEvent.lean}\enspace(line 141)}\par
+\vspace{3pt}
+\begin{Verbatim}[fontsize=\scriptsize,breaklines=true,breakanywhere=true]
+MMNNTrain.initializationPostKickCombinedFieldGoodEvent_bounds
+\end{Verbatim}
+\vspace{2pt}
+\begin{Verbatim}[fontsize=\scriptsize,breaklines=true,breakanywhere=true]
+theorem initializationPostKickCombinedFieldGoodEvent_bounds
+    {n r : ℕ} {radius Tfirst Tmatrix H : ℝ}
+    {sample : InitializationCoordinate n r → ℝ}
+    (hgood : sample ∈ initializationPostKickCombinedFieldGoodEvent
+      n r radius Tfirst Tmatrix H)
+    (z u : Fin r → ℝ) (hz : ∑ i, z i ^ 2 ≤ radius ^ 2)
+    (hu : ∑ i, u i ^ 2 = 1) :
+    |postKickAnchoredResponseProjection
+      (decodeInitialization sample).1.outerWeight
+      (decodeInitialization sample).1.outerBias z u
+      (initializationOutputAmplitudeVector n r sample)| ≤ Tfirst + H ∧
+    |postKickAnchoredMatrixFieldQuadratic
+      (decodeInitialization sample).1.outerWeight
+      (decodeInitialization sample).1.outerBias z u
+      (initializationOutputAmplitudeVector n r sample)| ≤ Tmatrix + H
+\end{Verbatim}
+\end{paracol}
+\par\vspace{6pt}\noindent\textcolor{black!20}{\rule{\linewidth}{0.4pt}}\par\vspace{8pt}
+\begin{paracol}{2}
+\small\raggedright
+\textbf{Charge the TA1 input event.} Intersect the exact residual cap with the scheduled regularity event. Their complement charges are 2δ and 14δ, so the common TA1 input event has failure at most 16δ. Its concrete components supply residual, anchored-field, amplitude and row controls downstream.
+\switchcolumn
+{\scriptsize\color{blue!45!black}\nolinkurl{MMNNTrain/Initialization/EntryKick/Output/InitializationPostKickCombinedFieldGoodEvent.lean}\enspace(line 525)}\par
+\vspace{3pt}
+\begin{Verbatim}[fontsize=\scriptsize,breaklines=true,breakanywhere=true]
+MMNNTrain.eventually_initializationPostKickTA1InputGoodEvent_failure_le
+\end{Verbatim}
+\vspace{2pt}
+\begin{Verbatim}[fontsize=\scriptsize,breaklines=true,breakanywhere=true]
+theorem eventually_initializationPostKickTA1InputGoodEvent_failure_le
+    {R D : ℝ} {target : RealTrigPolynomial}
+    (hR : 2 ≤ R) (hD : 0 < D) :
+    ∀ᶠ n : ℕ in atTop,
+      (initializationProbabilitySpace n (logarithmicHiddenRank R n) :
+        Measure (InitializationCoordinate n (logarithmicHiddenRank R n) → ℝ)).real
+        (initializationPostKickTA1InputGoodEvent R D target n)ᶜ ≤
+          16 * logarithmicTailTolerance n D
+\end{Verbatim}
+\end{paracol}
+\par\vspace{6pt}\noindent\textcolor{black!20}{\rule{\linewidth}{0.4pt}}\par\vspace{8pt}
+\begin{paracol}{2}
+\small\raggedright
+\textbf{Derive regularity on the whole trainable ball.} Transport anchored first/matrix fields through the post-kick amplitude change, use sharp row-energy and center-amplitude bounds, and control the entire trainable ball. Obtain actual network Jacobian and Hessian bounds uniformly for every parameter in that ball, not merely at sampled iterates.
+\switchcolumn
+{\scriptsize\color{blue!45!black}\nolinkurl{MMNNTrain/Paper/RegularityBall.lean}\enspace(line 1605)}\par
+\vspace{3pt}
+\begin{Verbatim}[fontsize=\scriptsize,breaklines=true,breakanywhere=true]
+MMNNTrain.initializedPostEntryRegularityBounds_on_trainableBall_of_scheduledNetGoodEvent_of_centerAmplitudeEnergy_sharpRows
+\end{Verbatim}
+\vspace{2pt}
+\begin{Verbatim}[fontsize=\scriptsize,breaklines=true,breakanywhere=true]
+theorem initializedPostEntryRegularityBounds_on_trainableBall_of_scheduledNetGoodEvent_of_centerAmplitudeEnergy_sharpRows
+    (target : RealTrigPolynomial) {n d L netN : ℕ} (rankScale D : ℝ)
+    (B A W H coreRadius step epsilonNet scoreRadius
+      etaKick etaInfinity ballRadius centerAmplitudeEnergy : ℝ)
+    (hB : 0 ≤ B) (hA : 0 ≤ A) (hW : 0 ≤ W) (hH0 : 0 ≤ H)
+    (hetaKick : 0 ≤ etaKick)
+    (hballRadius : 0 ≤ ballRadius)
+    (hn : 40 ≤ n) (hBcap : B ≤ 2) (hAcap : A ≤ 2) (hWcap : W ≤ 2)
+    (hHcap : H ≤ 2)
+    (hrank : (logarithmicHiddenRank rankScale n : ℝ) ≤ 2 * (n : ℝ))
+    (htarget : target.coefficientSum ≤ (n : ℝ)) (hetaKickCap : etaKick ≤ 1)
+    (hballRadiusCap : ballRadius ≤ (n : ℝ))
+    (sample : InitializationCoordinate n (logarithmicHiddenRank rankScale n) → ℝ)
+    (hnet : sample ∈ initializationPostKickAnalyticCurveNetGoodEvent
+      n (logarithmicHiddenRank rankScale n) d L netN B A W H coreRadius step epsilonNet)
+    (hgood : sample ∈ initializationPostKickRegularityBallScheduledGoodEvent
+      rankScale D n)
+    (hr : 0 < logarithmicHiddenRank rankScale n)
+    (hcenterAmplitude :
+      (∑ k, (((initializedPopulationGradientRun target etaKick etaInfinity sample).postEntryTrajectory
+        0).outputAmplitude k -
+        initializationOutputAmplitudeVector n (logarithmicHiddenRank rankScale n) sample k) ^ 2) ≤
+          centerAmplitudeEnergy) :
+    ∀ parameters,
+      trainableEuclideanDistance
+        ((initializedPopulationGradientRun target etaKick etaInfinity sample).postEntryTrajectory 0)
+        parameters ≤ ballRadius →
+      NetworkJacobianEnergyBound (decodeInitialization sample).1 parameters
+        (Real.sqrt (1 + (n : ℝ) + ((n : ℝ) + 1) *
+          (2 * ((postKickFirstFieldGaussianGridThreshold n D + 1 / (n : ℝ)) ^ 2 +
+            (2 * (n : ℝ) / (logarithmicHiddenRank rankScale n : ℝ)) *
+              (2 * ballRadius ^ 2 + 2 * centerAmplitudeEnergy))))) ∧
+      PointwiseNetworkHessianBound (decodeInitialization sample).1 parameters
+        (2 * Real.sqrt (((2 * (n : ℝ) /
+          (logarithmicHiddenRank rankScale n : ℝ)) * ((n : ℝ) + 1))) +
+          ((n : ℝ) + 1) *
+            (postKickMatrixFieldGaussianGridThreshold n
+                (logarithmicHiddenRank rankScale n) D + 1 / (n : ℝ) +
+              Real.sqrt ((2 * (n : ℝ) /
+                (logarithmicHiddenRank rankScale n : ℝ) ^ 2) *
+                (2 * ballRadius ^ 2 + 2 * centerAmplitudeEnergy))))
+\end{Verbatim}
+\end{paracol}
+\par\vspace{6pt}\noindent\textcolor{black!20}{\rule{\linewidth}{0.4pt}}\par\vspace{8pt}
+\begin{paracol}{2}
+\small\raggedright
+\textbf{Package spatial estimates without assuming a certificate.} Combine the actual net and TA1 memberships with the proved regularity bounds and kernel-motion envelope. Construct ReadableShellSpatialBounds at the literal first post-kick iterate. The remaining scalar motion fit is explicit here and is later discharged by the exponent ledger.
+\switchcolumn
+{\scriptsize\color{blue!45!black}\nolinkurl{MMNNTrain/Dynamics/Schedules/ScheduledFixedFilterSpatialCapture.lean}\enspace(line 741)}\par
+\vspace{3pt}
+\begin{Verbatim}[fontsize=\scriptsize,breaklines=true,breakanywhere=true]
+MMNNTrain.readableShellSpatialBounds_of_scheduledTA1NetGoodEvent
+\end{Verbatim}
+\vspace{2pt}
+\begin{Verbatim}[fontsize=\scriptsize,breaklines=true,breakanywhere=true]
+theorem readableShellSpatialBounds_of_scheduledTA1NetGoodEvent
+    (target : RealTrigPolynomial) {n d L netN : ℕ} (rankScale D : ℝ)
+    (B A W H coreRadius step epsilonNet scoreRadius
+      etaKick etaInfinity ballRadius E delta : ℝ)
+    (hB : 0 ≤ B) (hA : 0 ≤ A) (hW : 0 ≤ W) (hH0 : 0 ≤ H)
+    (hetaKick : 0 ≤ etaKick) (hballRadius : 0 ≤ ballRadius)
+    (hn : 40 ≤ n)
+    (hBcap : B ≤ 2) (hAcap : A ≤ 2) (hWcap : W ≤ 2)
+    (hHcap : H ≤ 2)
+    (hrank : (logarithmicHiddenRank rankScale n : ℝ) ≤ 2 * (n : ℝ))
+    (htargetCoeff : target.coefficientSum ≤ (n : ℝ))
+    (hetaKickCap : etaKick ≤ 1) (hballRadiusCap : ballRadius ≤ (n : ℝ))
+    (hE : 0 ≤ E)
+    (sample : InitializationCoordinate n (logarithmicHiddenRank rankScale n) → ℝ)
+    (hnet : sample ∈ initializationPostKickAnalyticCurveNetGoodEvent
+      n (logarithmicHiddenRank rankScale n) d L netN B A W H coreRadius step epsilonNet)
+    (hTA1 : sample ∈ initializationPostKickTA1InputGoodEvent rankScale D target n)
+    (hmoveBudget : scheduledTA1KernelMotionEnvelope target n
+      (logarithmicHiddenRank rankScale n) D etaKick ballRadius ≤ delta) :
+    let r := logarithmicHiddenRank rankScale n
+    let J := scheduledTA1JacobianEnvelope target n r D etaKick ballRadius
+    let Hf := scheduledTA1NetworkHessianEnvelope target n r D etaKick ballRadius
+    ReadableShellSpatialBounds (decodeInitialization sample).1
+      ((initializedPopulationGradientRun target etaKick etaInfinity sample).postEntryTrajectory 0)
+      target.eval ballRadius E J (populationLossDirectionalRegularityBound E J Hf) Hf delta
+\end{Verbatim}
+\end{paracol}
+\par\vspace{6pt}\noindent\textcolor{black!20}{\rule{\linewidth}{0.4pt}}\par\vspace{8pt}
+
+\hypertarget{deterministic-stopped-tube-closure}{%
+\subsection{5. Deterministic stopped-tube closure}\label{deterministic-stopped-tube-closure}}
+
+\begin{paracol}{2}
+\small\raggedright
+\textbf{Control every candidate segment geometrically.} If the accepted point is within 3ρ/4 of the center and the full next step has length at most ρ/10, the triangle inequality puts the complete candidate segment inside radius ρ. This lemma alone does not prove the accepted-radius or step-length estimates; those are established by the stopped induction.
+\switchcolumn
+{\scriptsize\color{blue!45!black}\nolinkurl{MMNNTrain/Dynamics/Descent/CandidateSegment.lean}\enspace(line 121)}\par
+\vspace{3pt}
+\begin{Verbatim}[fontsize=\scriptsize,breaklines=true,breakanywhere=true]
+MMNNTrain.ScheduledMMNNRun.postEntryCandidateSegment_center_distance_le
+\end{Verbatim}
+\vspace{2pt}
+\begin{Verbatim}[fontsize=\scriptsize,breaklines=true,breakanywhere=true]
+theorem ScheduledMMNNRun.postEntryCandidateSegment_center_distance_le {n r : ℕ}
+    (run : ScheduledMMNNRun n r) (t : ℕ) (s acceptedRadius stepRadius rho : ℝ)
+    (hstepRadius : 0 ≤ stepRadius) (hs : 0 ≤ s) (hsone : s ≤ 1)
+    (haccepted : trainableEuclideanDistance (run.postEntryTrajectory 0)
+      (run.postEntryTrajectory t) ≤ acceptedRadius)
+    (hstep : trainableEuclideanDistance (run.postEntryTrajectory t)
+      (run.postEntryTrajectory (t + 1)) ≤ stepRadius)
+    (hmargin : acceptedRadius + stepRadius ≤ rho) :
+    trainableEuclideanDistance (run.postEntryTrajectory 0)
+      (run.postEntryCandidateSegment t s) ≤ rho
+\end{Verbatim}
+\end{paracol}
+\par\vspace{6pt}\noindent\textcolor{black!20}{\rule{\linewidth}{0.4pt}}\par\vspace{8pt}
+\begin{paracol}{2}
+\small\raggedright
+\textbf{Avoid circular use of the loss-Hessian bound.} The readable-shell Hessian bound is available only where loss is at most 2E. Prove by a continuous first-exit argument that the whole gradient segment remains below 2E, then apply Taylor's theorem on that segment. Under ηH\_L ≤\allowbreak{} 1 this gives the usual half-descent inequality.
+\switchcolumn
+{\scriptsize\color{blue!45!black}\nolinkurl{MMNNTrain/Dynamics/Schedules/ScheduledFixedFilterSpatialCapture.lean}\enspace(line 934)}\par
+\vspace{3pt}
+\begin{Verbatim}[fontsize=\scriptsize,breaklines=true,breakanywhere=true]
+MMNNTrain.populationLoss_gradientStep_candidateTaylor_of_readableShell_firstExit
+\end{Verbatim}
+\vspace{2pt}
+\begin{Verbatim}[fontsize=\scriptsize,breaklines=true,breakanywhere=true]
+theorem populationLoss_gradientStep_candidateTaylor_of_readableShell_firstExit
+    {n r : ℕ} (fixed : FixedParameters n r)
+    (center parameters : TrainableParameters n r)
+    {target : ℝ → ℝ} (htarget : Continuous target)
+    (radius E eta HL : ℝ)
+    (hE : 0 < E) (heta : 0 ≤ eta) (hHL : 0 ≤ HL)
+    (hstart : populationLoss fixed parameters target ≤ E)
+    (hsegment : ∀ u ∈ Icc (-eta) 0,
+      trainableEuclideanDistance center
+        (parameterPerturb parameters (populationGradient fixed parameters target) u) ≤ radius)
+    (hspatialHessian : ∀ p,
+      trainableEuclideanDistance center p ≤ radius →
+      populationLoss fixed p target ≤ 2 * E →
+      ∀ direction,
+        |populationLossLineSecondVariationAlong fixed p direction target 0| ≤
+          HL * trainableNormSq direction)
+    (hstable : eta * HL ≤ 1) :
+    (∀ u ∈ Icc (-eta) 0,
+      populationLoss fixed
+        (parameterPerturb parameters (populationGradient fixed parameters target) u) target ≤ 2 * E) ∧
+    populationLoss fixed
+      (simultaneousStep parameters (populationGradient fixed parameters target) eta) target ≤
+      populationLoss fixed parameters target -
+        eta * (1 - HL * eta / 2) *
+          trainableNormSq (populationGradient fixed parameters target)
+\end{Verbatim}
+\end{paracol}
+\par\vspace{6pt}\noindent\textcolor{black!20}{\rule{\linewidth}{0.4pt}}\par\vspace{8pt}
+\begin{paracol}{2}
+\small\raggedright
+\textbf{Track the frozen low filter through a prefix.} Fix the spectral filter at entry. Write the exact residual update as tangent evolution plus a quadratic Taylor remainder. Contraction and telescoped half-descent bound the filter by its entry size plus drift and remainder. The scheduled bounds add as √ε/16 + √ε/32 + √ε/32 = √ε/8. Above ε this is at most ‖e‖/8, since ‖e‖²\allowbreak{}=2L. The fixed filter is not silently replaced by a moving one.
+\switchcolumn
+{\scriptsize\color{blue!45!black}\nolinkurl{MMNNTrain/Dynamics/Schedules/ScheduledFixedFilterTrackedCapsDescentPrefix.lean}\enspace(line 234)}\par
+\vspace{3pt}
+\begin{Verbatim}[fontsize=\scriptsize,breaklines=true,breakanywhere=true]
+MMNNTrain.ScheduledMMNNRun.smoothSpectralLowFilter_residual_bound_of_trackedCaps_halfDescent
+\end{Verbatim}
+\vspace{2pt}
+\begin{Verbatim}[fontsize=\scriptsize,breaklines=true,breakanywhere=true]
+theorem ScheduledMMNNRun.smoothSpectralLowFilter_residual_bound_of_trackedCaps_halfDescent
+    {n r : ℕ} (run : ScheduledMMNNRun n r) (hn : n ≠ 0)
+    (hgradient : ∀ parameters,
+      run.parameterGradient parameters =
+        populationGradient run.fixed parameters run.target.eval)
+    (chi : ℝ → ℝ) (hcut : TeXSmoothSpectralCutoff chi)
+    {mu : ℝ} (hmu : 0 < mu)
+    (hInfinity : 0 < run.etaInfinity)
+    (hKick : run.etaInfinity < run.etaKick)
+    (j : ℕ)
+    (hstepNorm : ∀ m < j,
+      learningRate run.etaKick run.etaInfinity (m + 1) *
+        ‖simultaneousGDTangentOperator run.fixed run.postEntryTrajectory m‖ ≤ 2)
+    (E radius acceptedRadius stepRadius centerOutputCap rowEnergy : ℝ)
+    (hradius : 0 ≤ radius) (hcenterCap : 0 ≤ centerOutputCap)
+    (houtput : ∀ k,
+      |(run.postEntryTrajectory 0).outputAmplitude k| ≤ centerOutputCap)
+    (hrow : ∀ k, (∑ i, run.fixed.outerWeight k i ^ 2) ≤ rowEnergy)
+    (hstepRadius : 0 ≤ stepRadius)
+    (haccepted : ∀ m < j,
+      trainableEuclideanDistance (run.postEntryTrajectory 0)
+        (run.postEntryTrajectory m) ≤ acceptedRadius)
+    (hcomplete : ∀ m < j,
+      trainableEuclideanDistance (run.postEntryTrajectory m)
+        (simultaneousStep (run.postEntryTrajectory m)
+          (populationGradient run.fixed (run.postEntryTrajectory m) run.target.eval)
+          (learningRate run.etaKick run.etaInfinity (m + 1))) ≤ stepRadius)
+    (hmargin : acceptedRadius + stepRadius ≤ radius)
+    (hentry : run.postEntryLossTrace 0 ≤ E)
+    (hdescent : ∀ m < j,
+      run.postEntryLossTrace (m + 1) ≤ run.postEntryLossTrace m -
+        learningRate run.etaKick run.etaInfinity (m + 1) / 2 *
+          trainableNormSq (run.parameterGradient (run.postEntryTrajectory m))) :
+    ‖normalizedTangentSmoothSpectralLowFilterCLM run.fixed
+        (run.postEntryTrajectory 0) chi mu
+        (simultaneousGDResidualL2 run.fixed run.target run.postEntryTrajectory j)‖ ≤
+      ‖normalizedTangentSmoothSpectralLowFilterCLM run.fixed
+        (run.postEntryTrajectory 0) chi mu
+        (simultaneousGDResidualL2 run.fixed run.target run.postEntryTrajectory 0)‖ +
+        (∑ m ∈ Finset.range j,
+          |learningRate run.etaKick run.etaInfinity (m + 1)| *
+            (2 * ‖simultaneousGDTangentOperator run.fixed run.postEntryTrajectory m -
+              simultaneousGDTangentOperator run.fixed run.postEntryTrajectory 0‖ *
+                ‖simultaneousGDResidualL2 run.fixed run.target
+                  run.postEntryTrajectory m‖)) +
+          2 * scheduledFixedFilterHessianCap n (centerOutputCap + radius) rowEnergy *
+            run.etaInfinity * E
+\end{Verbatim}
+\end{paracol}
+\par\vspace{6pt}\noindent\textcolor{black!20}{\rule{\linewidth}{0.4pt}}\par\vspace{8pt}
+\begin{paracol}{2}
+\small\raggedright
+\textbf{Convert small low filter and small drift to PL.} Finite-range spectral decomposition gives (3μ/2)‖e‖²\allowbreak{} ≤\allowbreak{} ⟨K₀e,e⟩\allowbreak{} + 6μ‖Pe‖²\allowbreak{}. If ‖Pe‖≤\allowbreak{}‖e‖/8 and ‖K−\allowbreak{}K₀‖≤\allowbreak{}μ/8, then ⟨Ke,e⟩\allowbreak{}≥\allowbreak{}(3/2−\allowbreak{}6/64−\allowbreak{}1/8)μ‖e‖²\allowbreak{}≥\allowbreak{}(μ/2)‖e‖²\allowbreak{}=μL. The exact width-normalized gradient-energy identity then gives nμL ≤\allowbreak{} ‖∇L‖²\allowbreak{}.
+\switchcolumn
+{\scriptsize\color{blue!45!black}\nolinkurl{MMNNTrain/Model/Operators/PositiveRidgeActualMovingPL.lean}\enspace(line 396)}\par
+\vspace{3pt}
+\begin{Verbatim}[fontsize=\scriptsize,breaklines=true,breakanywhere=true]
+MMNNTrain.populationGradient_pl_of_smoothSpectralLowFilter_and_movingKernel
+\end{Verbatim}
+\vspace{2pt}
+\begin{Verbatim}[fontsize=\scriptsize,breaklines=true,breakanywhere=true]
+theorem populationGradient_pl_of_smoothSpectralLowFilter_and_movingKernel
+    {n r : ℕ} (fixed : FixedParameters n r) (target : RealTrigPolynomial)
+    (entry parameters : TrainableParameters n r) (hn : n ≠ 0)
+    {mu : ℝ} (hmu : 0 < mu) (chi : ℝ → ℝ)
+    (hcut : TeXSmoothSpectralCutoff chi)
+    (hmove : ‖normalizedL2TangentOperator fixed parameters -
+        normalizedL2TangentOperator fixed entry‖ ≤ mu / 8)
+    (hlow : ‖normalizedTangentSmoothSpectralLowFilter fixed entry chi mu
+        (residualL2 fixed parameters target.continuous_eval)‖ ≤
+      ‖residualL2 fixed parameters target.continuous_eval‖ / 8) :
+    (n : ℝ) * mu * populationLoss fixed parameters target.eval ≤
+      trainableNormSq (populationGradient fixed parameters target.eval)
+\end{Verbatim}
+\end{paracol}
+\par\vspace{6pt}\noindent\textcolor{black!20}{\rule{\linewidth}{0.4pt}}\par\vspace{8pt}
+\begin{paracol}{2}
+\small\raggedright
+\textbf{Telescope descent into a path-energy budget.} Summing half-descent over the finite prefix yields Ση\_t‖∇L\_t‖²\allowbreak{} ≤\allowbreak{} 2E, because the final loss is nonnegative. Weighted Cauchy--Schwarz and η\_t≤\allowbreak{}2η∞ for post-entry steps give distance²\allowbreak{}≤\allowbreak{}2EΣη\_t≤\allowbreak{}4Eη∞t. These deterministic bounds work for the actual adaptive run and use no renewed probabilistic independence.
+\switchcolumn
+{\scriptsize\color{blue!45!black}\nolinkurl{MMNNTrain/Dynamics/StoppedPath/StoppedTrajectoryPrefix.lean}\enspace(line 75)}\par
+\vspace{3pt}
+\begin{Verbatim}[fontsize=\scriptsize,breaklines=true,breakanywhere=true]
+MMNNTrain.ScheduledMMNNRun.postEntryWeightedGradientEnergy_le_of_halfDescent
+\end{Verbatim}
+\vspace{2pt}
+\begin{Verbatim}[fontsize=\scriptsize,breaklines=true,breakanywhere=true]
+theorem ScheduledMMNNRun.postEntryWeightedGradientEnergy_le_of_halfDescent
+    {n r : ℕ} (run : ScheduledMMNNRun n r) (N : ℕ) (E : ℝ)
+    (hentry : run.postEntryLossTrace 0 ≤ E)
+    (hdescent : ∀ t < N, run.postEntryLossTrace (t + 1) ≤ run.postEntryLossTrace t -
+      learningRate run.etaKick run.etaInfinity (t + 1) / 2 *
+        trainableNormSq (run.parameterGradient (run.postEntryTrajectory t))) :
+    run.postEntryWeightedGradientEnergy N ≤ 2 * E
+\end{Verbatim}
+\end{paracol}
+\par\vspace{6pt}\noindent\textcolor{black!20}{\rule{\linewidth}{0.4pt}}\par\vspace{8pt}
+\begin{paracol}{2}
+\small\raggedright
+\textbf{Leave a strict accepted-radius reserve.} For ρ²\allowbreak{} = 32E/(nμ) log(2E/ε), the scheduled step-size inequality absorbs the ceiling in N = ceil(4/(η∞nμ) log(2E/ε)). It proves 4Eη∞N ≤\allowbreak{} (3ρ/4)²\allowbreak{}. Together with the energy budget this prevents accepted iterates from exiting the smaller ball.
+\switchcolumn
+{\scriptsize\color{blue!45!black}\nolinkurl{MMNNTrain/Dynamics/Descent/CandidateRadiusBudget.lean}\enspace(line 62)}\par
+\vspace{3pt}
+\begin{Verbatim}[fontsize=\scriptsize,breaklines=true,breakanywhere=true]
+MMNNTrain.manuscript_strict_candidate_radius_budget
+\end{Verbatim}
+\vspace{2pt}
+\begin{Verbatim}[fontsize=\scriptsize,breaklines=true,breakanywhere=true]
+theorem manuscript_strict_candidate_radius_budget
+    {E epsilon etaInfinity nmu : ℝ}
+    (hE : 0 < E) (hetaInfinity : 0 < etaInfinity) (hnmu : 0 < nmu)
+    (hstep : etaInfinity * nmu ≤ 1 / 4)
+    (hlog : 1 / 2 ≤ Real.log (2 * E / epsilon)) :
+    4 * E * etaInfinity *
+        paperHorizon E epsilon (etaInfinity * nmu / 2) ≤
+      (3 * paperStoppedRadius E epsilon nmu / 4) ^ 2
+\end{Verbatim}
+\end{paracol}
+\par\vspace{6pt}\noindent\textcolor{black!20}{\rule{\linewidth}{0.4pt}}\par\vspace{8pt}
+\begin{paracol}{2}
+\small\raggedright
+\textbf{Bootstrap radius and loss by strong induction.} Assume local half-descent only while radius≤\allowbreak{}3ρ/4 and loss≤\allowbreak{}E. Strong induction supplies these conditions at every earlier step, so the telescoped energy estimate proves the next radius bound and the last half-descent inequality proves the next loss bound. Thus both remain valid through N. PL is not needed to establish this bootstrap; it is applied afterward to force a hit.
+\switchcolumn
+{\scriptsize\color{blue!45!black}\nolinkurl{MMNNTrain/Dynamics/StoppedPath/StoppedTrajectoryRegion.lean}\enspace(line 15)}\par
+\vspace{3pt}
+\begin{Verbatim}[fontsize=\scriptsize,breaklines=true,breakanywhere=true]
+MMNNTrain.ScheduledMMNNRun.postEntry_stoppedRegion_of_local_halfDescent
+\end{Verbatim}
+\vspace{2pt}
+\begin{Verbatim}[fontsize=\scriptsize,breaklines=true,breakanywhere=true]
+theorem ScheduledMMNNRun.postEntry_stoppedRegion_of_local_halfDescent
+    {n r : ℕ} (run : ScheduledMMNNRun n r) (N : ℕ) (E rho : ℝ)
+    (hrho : 0 ≤ rho) (hInfinity : 0 < run.etaInfinity)
+    (hKick : run.etaInfinity < run.etaKick) (hentry : run.postEntryLossTrace 0 ≤ E)
+    (hbudget : 4 * E * run.etaInfinity * N ≤ rho ^ 2)
+    (hdescent : ∀ t < N,
+      trainableEuclideanDistance (run.postEntryTrajectory 0) (run.postEntryTrajectory t) ≤ rho →
+      run.postEntryLossTrace t ≤ E →
+      run.postEntryLossTrace (t + 1) ≤ run.postEntryLossTrace t -
+        learningRate run.etaKick run.etaInfinity (t + 1) / 2 *
+          trainableNormSq (run.parameterGradient (run.postEntryTrajectory t))) :
+    ∀ t ≤ N, trainableEuclideanDistance (run.postEntryTrajectory 0)
+      (run.postEntryTrajectory t) ≤ rho ∧ run.postEntryLossTrace t ≤ E
+\end{Verbatim}
+\end{paracol}
+\par\vspace{6pt}\noindent\textcolor{black!20}{\rule{\linewidth}{0.4pt}}\par\vspace{8pt}
+\begin{paracol}{2}
+\small\raggedright
+\textbf{Close tube, half-descent, capture-or-PL and hitting together.} Induct on the stopped prefix. Radius and loss reserves justify candidate Taylor descent; descent controls energy and movement; fixed-filter drift plus remainder budgets give capture-or-PL. If no hit occurred by N, PL and half-descent would force terminal loss below ε, a contradiction. The quoted theorem explicitly exports half-descent and hitting rather than hiding them in a certificate.
+\switchcolumn
+{\scriptsize\color{blue!45!black}\nolinkurl{MMNNTrain/Dynamics/Schedules/ScheduledFixedFilterSpatialCapture.lean}\enspace(line 1128)}\par
+\vspace{3pt}
+\begin{Verbatim}[fontsize=\scriptsize,breaklines=true,breakanywhere=true]
+MMNNTrain.ScheduledMMNNRun.captureOrPL_halfDescent_and_captureBy_paperHorizon_of_readableShell
+\end{Verbatim}
+\vspace{2pt}
+\begin{Verbatim}[fontsize=\scriptsize,breaklines=true,breakanywhere=true]
+theorem ScheduledMMNNRun.captureOrPL_halfDescent_and_captureBy_paperHorizon_of_readableShell
+    {n r : ℕ} (run : ScheduledMMNNRun n r) (hn : n ≠ 0)
+    (hgradient : ∀ parameters,
+      run.parameterGradient parameters =
+        populationGradient run.fixed parameters run.target.eval)
+    {mu eps E J HL Hf delta : ℝ}
+    (chi : ℝ → ℝ) (hcut : TeXSmoothSpectralCutoff chi)
+    (hmu : 0 < mu) (heps : 0 < eps) (hthreshold : eps < E)
+    (hInfinity : 0 < run.etaInfinity)
+    (hKick : run.etaInfinity < run.etaKick)
+    (hsmall : run.etaInfinity * ((n : ℝ) * mu) ≤ 1 / 4)
+    (hentry : run.postEntryLossTrace 0 = E)
+    (hJ : 0 ≤ J) (hHL : 0 ≤ HL) (hHf : 0 ≤ Hf)
+    (hstableLoss : 2 * run.etaInfinity * HL ≤ 1)
+    (hstableJacobian : 2 * run.etaInfinity * J ^ 2 ≤ 1)
+    (hdelta : delta ≤ mu / 8)
+    (hmargin : 4 * run.etaInfinity * Real.sqrt E * J ≤
+      paperStoppedRadius E eps ((n : ℝ) * mu) / 10)
+    (hentryFilter :
+      ‖normalizedTangentSmoothSpectralLowFilter run.fixed
+          (run.postEntryTrajectory 0) chi mu
+          (residualL2 run.fixed (run.postEntryTrajectory 0)
+            run.target.continuous_eval)‖ ≤ Real.sqrt eps / 16)
+    (hdriftBudget :
+      4 * ((n : ℝ) * delta) *
+        (paperHorizon E eps (run.etaInfinity * ((n : ℝ) * mu) / 2) : ℝ) *
+          run.etaInfinity * Real.sqrt (2 * E) ≤ Real.sqrt eps / 32)
+    (hTaylorBudget :
+      2 * Hf * run.etaInfinity * E ≤ Real.sqrt eps / 32)
+    (hspatial : ReadableShellSpatialBounds run.fixed
+      (run.postEntryTrajectory 0) run.target.eval
+      (paperStoppedRadius E eps ((n : ℝ) * mu)) E J HL Hf delta) :
+    ((∀ m ≤ paperHorizon E eps (run.etaInfinity * ((n : ℝ) * mu) / 2),
+      run.postEntryLossTrace m ≤ eps ∨
+        (n : ℝ) * mu * run.postEntryLossTrace m ≤
+          trainableNormSq (run.parameterGradient (run.postEntryTrajectory m))) ∧
+      HitsBy run.postEntryLossTrace eps
+        (paperHorizon E eps (run.etaInfinity * ((n : ℝ) * mu) / 2))) ∧
+      (∀ t < paperHorizon E eps (run.etaInfinity * ((n : ℝ) * mu) / 2),
+        run.postEntryLossTrace (t + 1) ≤ run.postEntryLossTrace t -
+          learningRate run.etaKick run.etaInfinity (t + 1) / 2 *
+            trainableNormSq (run.parameterGradient (run.postEntryTrajectory t)))
+\end{Verbatim}
+\end{paracol}
+\par\vspace{6pt}\noindent\textcolor{black!20}{\rule{\linewidth}{0.4pt}}\par\vspace{8pt}
+\begin{paracol}{2}
+\small\raggedright
+\textbf{Choose the least hit and retain its geometric prefix.} Use Nat.find on the proved nonempty set of hit times. Before this least time, the capture alternative is impossible, so PL is available. Half-descent gives L\_(t+1)≤\allowbreak{}L\_t−\allowbreak{}η\_t‖∇L\_t‖²\allowbreak{}/2≤\allowbreak{}(1−\allowbreak{}η∞nμ/2)L\_t. Iterate and compare (1−\allowbreak{}η∞nμ/2)\^{}t to exp(−\allowbreak{}η∞nμt/2). No decay assertion after the first hit is needed.
+\switchcolumn
+{\scriptsize\color{blue!45!black}\nolinkurl{MMNNTrain/Dynamics/StoppedPath/StoppedTrajectoryPrefix.lean}\enspace(line 289)}\par
+\vspace{3pt}
+\begin{Verbatim}[fontsize=\scriptsize,breaklines=true,breakanywhere=true]
+MMNNTrain.ScheduledMMNNRun.firstHit_geometric_of_halfDescent_captureOrPL
+\end{Verbatim}
+\vspace{2pt}
+\begin{Verbatim}[fontsize=\scriptsize,breaklines=true,breakanywhere=true]
+theorem ScheduledMMNNRun.firstHit_geometric_of_halfDescent_captureOrPL
+    {n r : ℕ} (run : ScheduledMMNNRun n r) (N : ℕ) (nmu epsilon : ℝ)
+    (hInfinity : 0 < run.etaInfinity) (hKick : run.etaInfinity < run.etaKick)
+    (hnmu : 0 ≤ nmu) (hrate : run.etaInfinity * nmu / 2 ≤ 1)
+    (hdescent : ∀ t < N,
+      run.postEntryLossTrace (t + 1) ≤ run.postEntryLossTrace t -
+        learningRate run.etaKick run.etaInfinity (t + 1) / 2 *
+          trainableNormSq (run.parameterGradient (run.postEntryTrajectory t)))
+    (hchoice : ∀ t ≤ N, run.postEntryLossTrace t ≤ epsilon ∨
+      nmu * run.postEntryLossTrace t ≤
+        trainableNormSq (run.parameterGradient (run.postEntryTrajectory t)))
+    (hhit : HitsBy run.postEntryLossTrace epsilon N) :
+    ∃ tau : ℕ, tau ≤ N ∧ run.postEntryLossTrace tau ≤ epsilon ∧
+      (∀ t < tau, epsilon < run.postEntryLossTrace t) ∧
+      (∀ t ≤ tau, run.postEntryLossTrace t ≤
+        Real.exp (-(run.etaInfinity * nmu / 2) * (t : ℝ)) * run.postEntryLossTrace 0)
+\end{Verbatim}
+\end{paracol}
+\par\vspace{6pt}\noindent\textcolor{black!20}{\rule{\linewidth}{0.4pt}}\par\vspace{8pt}
+
+\hypertarget{discharge-scalar-assumptions-and-combine-probabilities}{%
+\subsection{6. Discharge scalar assumptions and combine probabilities}\label{discharge-scalar-assumptions-and-combine-probabilities}}
+
+\begin{paracol}{2}
+\small\raggedright
+\textbf{Encode one compatible target-independent exponent ledger.} Set K=D+3, λ=20K+6ζ+10(D+1)+100 and Q=λ+4K+1. Encode these in the selected capture ledger with δ\_exp=1/4 and nonnegative effective/target exponents. The quoted algebra proves the parameter identities, R≥\allowbreak{}2, Mη=2λ+1/4 and MT=3λ+Q+1/2.
+\switchcolumn
+{\scriptsize\color{blue!45!black}\nolinkurl{MMNNTrain/Dynamics/Schedules/ExponentLedger.lean}\enspace(line 101)}\par
+\vspace{3pt}
+\begin{Verbatim}[fontsize=\scriptsize,breaklines=true,breakanywhere=true]
+MMNNTrain.actualSmoothEntryExponents_selectedCaptureLedger
+\end{Verbatim}
+\vspace{2pt}
+\begin{Verbatim}[fontsize=\scriptsize,breaklines=true,breakanywhere=true]
+theorem actualSmoothEntryExponents_selectedCaptureLedger
+    {D zeta : ℝ} (hD : 0 < D) (hzeta : 0 < zeta) :
+    let K := (D + 1) + 2
+    let lambda := 20 * K + 6 * zeta + 10 * (D + 1) + 100
+    let Q := lambda + 4 * K + 1
+    let Keff := (2 / 3 : ℝ) * (Q - 1 / 4) - zeta
+    let Ktgt := lambda - zeta - 1 / 4
+    0 ≤ K ∧ 0 ≤ Keff ∧ 0 ≤ Ktgt ∧
+      selectedQExponent zeta Keff (1 / 4) = Q ∧
+      selectedLambdaExponent zeta Ktgt K (1 / 4) = lambda ∧
+      selectedAnchorExponent lambda = lambda ∧
+      2 ≤ selectedRankExponent lambda Q lambda zeta (1 / 4) ∧
+      selectedStepExponent lambda (1 / 4) = 2 * lambda + 1 / 4 ∧
+      selectedTimeExponent lambda Q lambda (1 / 4) = 3 * lambda + Q + 1 / 2
+\end{Verbatim}
+\end{paracol}
+\par\vspace{6pt}\noindent\textcolor{black!20}{\rule{\linewidth}{0.4pt}}\par\vspace{8pt}
+\begin{paracol}{2}
+\small\raggedright
+\textbf{Turn net, TA1 and actual entry into a first-hit theorem.} The selected schedule proves Jacobian/Hessian step tests, radius ≤\allowbreak{} n, drift ≤\allowbreak{} μ/8, small remainder and movement budgets, and the source-index horizon reserve. Construct the capture data from event membership. If E≤\allowbreak{}ε, use post-entry hit zero; otherwise invoke the stopped-tube theorem. No scalar/capture record remains among the caller's hypotheses.
+\switchcolumn
+{\scriptsize\color{blue!45!black}\nolinkurl{MMNNTrain/Initialization/Trajectory/InitializationSelectedTA1ScheduledCapture.lean}\enspace(line 1363)}\par
+\vspace{3pt}
+\begin{Verbatim}[fontsize=\scriptsize,breaklines=true,breakanywhere=true]
+MMNNTrain.eventually_selectedTA1FirstHitGeometric_of_net_TA1_and_actualEntry
+\end{Verbatim}
+\vspace{2pt}
+\begin{Verbatim}[fontsize=\scriptsize,breaklines=true,breakanywhere=true]
+theorem eventually_selectedTA1FirstHitGeometric_of_net_TA1_and_actualEntry
+    (target : RealTrigPolynomial)
+    {zeta Keff Ktgt Ksh deltaExp Dfield : ℝ}
+    (hzeta : 0 < zeta) (hKeff : 0 ≤ Keff) (hKtgt : 0 ≤ Ktgt)
+    (hKsh : 0 ≤ Ksh) (hdelta : 0 < deltaExp) (hDfield : 0 < Dfield)
+    (htarget : populationNormSq target.eval = 1) :
+    ∀ᶠ n : ℕ in atTop,
+      let R := selectedTA1CaptureRankScale zeta Keff Ktgt Ksh deltaExp
+      let r := logarithmicHiddenRank R n
+      let B := fullEntryGaussianTrainableThreshold n r (logarithmicTailTolerance n Dfield)
+      let W := fullEntryGaussianOuterThreshold n r (logarithmicTailTolerance n Dfield)
+      let kick := selectedTA1CaptureKick n zeta Keff Ktgt Ksh deltaExp
+      let late := selectedTA1CaptureEtaInfinity n zeta Ktgt Ksh deltaExp
+      ∀ (d L netN : ℕ) (radius step accuracy : ℝ) (chi : ℝ → ℝ),
+        TeXSmoothSpectralCutoff chi →
+        ∀ z : InitializationCoordinate n r → ℝ,
+          z ∈ initializationPostKickAnalyticCurveNetGoodEvent
+            n r d L netN B B W B radius step accuracy →
+          z ∈ initializationPostKickTA1InputGoodEvent R Dfield target n →
+          ‖normalizedTangentSmoothSpectralLowFilter (decodeInitialization z).1
+            ((initializedPopulationGradientRun target kick late z).postEntryTrajectory 0)
+            chi (selectedTA1CaptureMu n zeta Keff Ktgt Ksh deltaExp)
+            (residualL2 (decodeInitialization z).1
+              ((initializedPopulationGradientRun target kick late z).postEntryTrajectory 0)
+              target.continuous_eval)‖ ≤
+              Real.sqrt (selectedTA1CaptureEpsilon n zeta) / 32 →
+          initializedMMNNPostEntryLoss target kick late z 0 ≤ 2 →
+          let loss := initializedMMNNPostEntryLoss target kick late z
+          let epsilon := selectedTA1CaptureEpsilon n zeta
+          let rate := late * ((n : ℝ) *
+            selectedTA1CaptureMu n zeta Keff Ktgt Ksh deltaExp) / 2
+          ∃ tau : ℕ,
+            tau ≤ paperHorizon (loss 0) epsilon rate ∧
+            tau + 1 ≤ logarithmicHorizon n (selectedTimeExponent
+              (selectedTA1CaptureKanc zeta Ktgt Ksh deltaExp)
+              (selectedQExponent zeta Keff deltaExp)
+              (selectedTA1CaptureLambda zeta Ktgt Ksh deltaExp) deltaExp) ∧
+            loss tau ≤ epsilon ∧
+            (∀ t < tau, epsilon < loss t) ∧
+            (∀ t ≤ tau, loss t ≤ Real.exp (-rate * (t : ℝ)) * loss 0)
+\end{Verbatim}
+\end{paracol}
+\par\vspace{6pt}\noindent\textcolor{black!20}{\rule{\linewidth}{0.4pt}}\par\vspace{8pt}
+\begin{paracol}{2}
+\small\raggedright
+\textbf{Intersect the actual initialization events.} Use real-measure complement/union inequalities: selected entry costs at most δ, the analytic net costs δ+exp(−\allowbreak{}n\^{}(1/5)/4), and TA1 costs 16δ. Their common event thus has probability at least 1−\allowbreak{}18δ−\allowbreak{}exp(−\allowbreak{}n\^{}(1/5)/4). No independence between these events is assumed.
+\switchcolumn
+{\scriptsize\color{blue!45!black}\nolinkurl{MMNNTrain/Initialization/EntryKick/Output/InitializationPostKickExactKickPhysicalShell.lean}\enspace(line 1966)}\par
+\vspace{3pt}
+\begin{Verbatim}[fontsize=\scriptsize,breaklines=true,breakanywhere=true]
+MMNNTrain.eventually_measureReal_actualRun_selectedCaptureCommonEvent_lower
+\end{Verbatim}
+\vspace{2pt}
+\begin{Verbatim}[fontsize=\scriptsize,breaklines=true,breakanywhere=true]
+theorem eventually_measureReal_actualRun_selectedCaptureCommonEvent_lower
+    {D zeta : ℝ} (hD : 0 < D) (hzeta : 0 < zeta)
+    (target : RealTrigPolynomial) (htarget : populationNormSq target.eval = 1) (Dnet : ℕ) :
+    let confidence : ℝ := D + 1
+    let K : ℝ := confidence + 2
+    let lambda : ℝ := 20 * K + 6 * zeta + 10 * confidence + 100
+    let Q : ℝ := lambda + 4 * K + 1
+    let R : ℝ := selectedRankExponent lambda Q lambda zeta (1 / 4)
+    let Mη := selectedStepExponent lambda (1 / 4)
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let scale := (Real.log (n : ℝ)) ^ lambda
+      let rho := (Real.log (n : ℝ)) ^ (-(Q + lambda))
+      let etaInfinity := MMNNTrain.etaInfinity n Mη
+      let δ := logarithmicTailTolerance n D
+      let B := fullEntryGaussianTrainableThreshold n r δ
+      let W := fullEntryGaussianOuterThreshold n r δ
+      let d := analyticCurveNetTaylorDegree (41 + Dnet) n
+      let L := analyticCurveNetPolynomialGridParameter 40 n
+      let radius := initializationPostFirstKickAnalyticTaylorCoefficientRadius
+        n r B B W B target scale
+      let step := postKickMixedAnalyticCurveCanonicalStep target n r L B B W B scale
+      let net : Set (InitializationCoordinate n r → ℝ) :=
+        initializationPostKickAnalyticCurveNetGoodEvent n r d L (n ^ 25 - 1)
+          B B W B radius step (postKickMixedRenewalHoeffdingAccuracy n)
+      let μ : Measure (InitializationCoordinate n r → ℝ) := initializationProbabilitySpace n r
+      ∀ chi : ℝ → ℝ, TeXSmoothSpectralCutoff chi →
+        1 - (18 * logarithmicTailTolerance n D +
+          Real.exp (-((n : ℝ) ^ ((1 : ℝ) / 5) / 4))) ≤
+          μ.real {z : InitializationCoordinate n r → ℝ |
+            z ∈ net ∧
+            z ∈ initializationPostKickTA1InputGoodEvent R D target n ∧
+            ‖normalizedTangentSmoothSpectralLowFilter
+              (initializedPopulationGradientRun target (etaKick n r scale) etaInfinity z).fixed
+              ((initializedPopulationGradientRun target
+                (etaKick n r scale) etaInfinity z).postEntryTrajectory 0) chi rho
+              (residualL2
+                (initializedPopulationGradientRun target (etaKick n r scale) etaInfinity z).fixed
+                ((initializedPopulationGradientRun target
+                  (etaKick n r scale) etaInfinity z).postEntryTrajectory 0)
+                target.continuous_eval)‖ ≤
+                Real.sqrt (logarithmicTailTolerance n zeta) / 32 ∧
+              initializedMMNNPostEntryLoss target (etaKick n r scale) etaInfinity z 0 ≤ 2}
+\end{Verbatim}
+\end{paracol}
+\par\vspace{6pt}\noindent\textcolor{black!20}{\rule{\linewidth}{0.4pt}}\par\vspace{8pt}
+\begin{paracol}{2}
+\small\raggedright
+\textbf{Push the common event through deterministic capture.} Choose χ(t)=min(1,max(0,2−\allowbreak{}t)), verify its four spectral cutoff inequalities, and apply the selected deterministic first-hit theorem pointwise on the common event. Measure monotonicity transfers the probability bound to the actual entry-loss, least-hit and geometric-prefix event.
+\switchcolumn
+{\scriptsize\color{blue!45!black}\nolinkurl{MMNNTrain/Initialization/EntryKick/Output/InitializationPostKickExactKickPhysicalShell.lean}\enspace(line 2066)}\par
+\vspace{3pt}
+\begin{Verbatim}[fontsize=\scriptsize,breaklines=true,breakanywhere=true]
+MMNNTrain.eventually_measureReal_actualRun_selectedFirstHitGeometric_lower
+\end{Verbatim}
+\vspace{2pt}
+\begin{Verbatim}[fontsize=\scriptsize,breaklines=true,breakanywhere=true]
+theorem eventually_measureReal_actualRun_selectedFirstHitGeometric_lower
+    {D zeta : ℝ} (hD : 0 < D) (hzeta : 0 < zeta)
+    (target : RealTrigPolynomial) (htarget : populationNormSq target.eval = 1) (Dnet : ℕ) :
+    let K : ℝ := (D + 1) + 2
+    let lambda : ℝ := 20 * K + 6 * zeta + 10 * (D + 1) + 100
+    let Q : ℝ := lambda + 4 * K + 1
+    let R : ℝ := selectedRankExponent lambda Q lambda zeta (1 / 4)
+    let Mη := selectedStepExponent lambda (1 / 4)
+    let MT := selectedTimeExponent lambda Q lambda (1 / 4)
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let kick := etaKick n r ((Real.log (n : ℝ)) ^ lambda)
+      let late := MMNNTrain.etaInfinity n Mη
+      1 - (18 * logarithmicTailTolerance n D +
+        Real.exp (-((n : ℝ) ^ ((1 : ℝ) / 5) / 4))) ≤
+        (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).real
+          {z | let loss := initializedMMNNPostEntryLoss target kick late z
+            let epsilon := logarithmicTailTolerance n zeta
+            let rate := late * ((n : ℝ) * (Real.log (n : ℝ)) ^ (-(Q + lambda))) / 2
+            loss 0 ≤ 2 ∧ ∃ tau : ℕ,
+              tau ≤ paperHorizon (loss 0) epsilon rate ∧
+              tau + 1 ≤ logarithmicHorizon n MT ∧ loss tau ≤ epsilon ∧
+              (∀ t < tau, epsilon < loss t) ∧
+              (∀ t ≤ tau, loss t ≤ Real.exp (-rate * (t : ℝ)) * loss 0)}
+\end{Verbatim}
+\end{paracol}
+\par\vspace{6pt}\noindent\textcolor{black!20}{\rule{\linewidth}{0.4pt}}\par\vspace{8pt}
+\begin{paracol}{2}
+\small\raggedright
+\textbf{Absorb the last stretched-exponential charge.} For every requested inverse-log exponent D, exp(−\allowbreak{}n\^{}(1/5)/4) is eventually at most (log n)\^{}(−\allowbreak{}D). This scalar comparison raises the common-event failure coefficient from 18 to 19 and produces the rate used by the headline.
+\switchcolumn
+{\scriptsize\color{blue!45!black}\nolinkurl{MMNNTrain/Initialization/EntryKick/Output/InitializationPostKickExactKickPhysicalShell.lean}\enspace(line 2200)}\par
+\vspace{3pt}
+\begin{Verbatim}[fontsize=\scriptsize,breaklines=true,breakanywhere=true]
+MMNNTrain.eventually_stretchedRenewalCharge_le_logTail
+\end{Verbatim}
+\vspace{2pt}
+\begin{Verbatim}[fontsize=\scriptsize,breaklines=true,breakanywhere=true]
+theorem eventually_stretchedRenewalCharge_le_logTail (D : ℝ) :
+    ∀ᶠ n : ℕ in atTop,
+      Real.exp (-((n : ℝ) ^ ((1 : ℝ) / 5) / 4)) ≤ logarithmicTailTolerance n D
+\end{Verbatim}
+\end{paracol}
+\par\vspace{6pt}\noindent\textcolor{black!20}{\rule{\linewidth}{0.4pt}}\par\vspace{8pt}
+\begin{paracol}{2}
+\small\raggedright
+\textbf{Obtain the actual post-entry probability theorem.} Combine the preceding inclusion with the stretched-exponential absorption. Obtain eventual probability at least 1−\allowbreak{}19δ for E≤\allowbreak{}2 and the least post-entry hit, geometric prefix, ceiling horizon and one-step source-index reserve. There is no analytic or trajectory certificate assumed in this theorem.
+\switchcolumn
+{\scriptsize\color{blue!45!black}\nolinkurl{MMNNTrain/Initialization/EntryKick/Output/InitializationPostKickExactKickPhysicalShell.lean}\enspace(line 2249)}\par
+\vspace{3pt}
+\begin{Verbatim}[fontsize=\scriptsize,breaklines=true,breakanywhere=true]
+MMNNTrain.eventually_measureReal_actualRun_selectedFirstHitGeometric_paperRate
+\end{Verbatim}
+\vspace{2pt}
+\begin{Verbatim}[fontsize=\scriptsize,breaklines=true,breakanywhere=true]
+theorem eventually_measureReal_actualRun_selectedFirstHitGeometric_paperRate
+    {D zeta : ℝ} (hD : 0 < D) (hzeta : 0 < zeta)
+    (target : RealTrigPolynomial) (htarget : populationNormSq target.eval = 1) (Dnet : ℕ) :
+    let K : ℝ := (D + 1) + 2
+    let lambda : ℝ := 20 * K + 6 * zeta + 10 * (D + 1) + 100
+    let Q : ℝ := lambda + 4 * K + 1
+    let R : ℝ := selectedRankExponent lambda Q lambda zeta (1 / 4)
+    let Mη := selectedStepExponent lambda (1 / 4)
+    let MT := selectedTimeExponent lambda Q lambda (1 / 4)
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let kick := etaKick n r ((Real.log (n : ℝ)) ^ lambda)
+      let late := MMNNTrain.etaInfinity n Mη
+      1 - 19 * logarithmicTailTolerance n D ≤
+        (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).real
+          {z | let loss := initializedMMNNPostEntryLoss target kick late z
+            let epsilon := logarithmicTailTolerance n zeta
+            let rate := late * ((n : ℝ) * (Real.log (n : ℝ)) ^ (-(Q + lambda))) / 2
+            loss 0 ≤ 2 ∧ ∃ tau : ℕ,
+              tau ≤ paperHorizon (loss 0) epsilon rate ∧
+              tau + 1 ≤ logarithmicHorizon n MT ∧ loss tau ≤ epsilon ∧
+              (∀ t < tau, epsilon < loss t) ∧
+              (∀ t ≤ tau, loss t ≤ Real.exp (-rate * (t : ℝ)) * loss 0)}
+\end{Verbatim}
+\end{paracol}
+\par\vspace{6pt}\noindent\textcolor{black!20}{\rule{\linewidth}{0.4pt}}\par\vspace{8pt}
+
+\hypertarget{measurability-source-indexing-and-the-final-theorem}{%
+\subsection{7. Measurability, source indexing and the final theorem}\label{measurability-source-indexing-and-the-final-theorem}}
+
+\begin{paracol}{2}
+\small\raggedright
+\textbf{Make each finite-time loss continuous.} Encode the actual trainable iterate together with unchanged fixed coordinates. Induct on the exact recurrence using continuity of the decoded gradient coordinates, then compose with the continuous decoded loss. This proves measurability of every scalar loss variable without a surrogate trajectory.
+\switchcolumn
+{\scriptsize\color{blue!45!black}\nolinkurl{MMNNTrain/Dynamics/StoppedPath/InitializedRunScalarContinuity.lean}\enspace(line 113)}\par
+\vspace{3pt}
+\begin{Verbatim}[fontsize=\scriptsize,breaklines=true,breakanywhere=true]
+MMNNTrain.continuous_initializedPopulationGradientRun_lossTrace
+\end{Verbatim}
+\vspace{2pt}
+\begin{Verbatim}[fontsize=\scriptsize,breaklines=true,breakanywhere=true]
+theorem continuous_initializedPopulationGradientRun_lossTrace {n r : ℕ}
+    (target : RealTrigPolynomial) (kick late : ℝ) (m : ℕ) :
+    Continuous (fun z : InitializationCoordinate n r → ℝ ↦
+      (initializedPopulationGradientRun target kick late z).lossTrace m)
+\end{Verbatim}
+\end{paracol}
+\par\vspace{6pt}\noindent\textcolor{black!20}{\rule{\linewidth}{0.4pt}}\par\vspace{8pt}
+\begin{paracol}{2}
+\small\raggedright
+\textbf{Make the complete first-hitting event measurable.} Loss comparisons are measurable; the logarithmic ceiling bound is measurable by measurable logarithm and natural ceiling. Express the existential hit time as a countable union and the pre-hit/geometric quantifiers as countable intersections. Intersect them with the source loss-one cap.
+\switchcolumn
+{\scriptsize\color{blue!45!black}\nolinkurl{MMNNTrain/Paper/FiniteWidthFirstHitting.lean}\enspace(line 47)}\par
+\vspace{3pt}
+\begin{Verbatim}[fontsize=\scriptsize,breaklines=true,breakanywhere=true]
+MMNNTrain.measurableSet_sourceFiniteWidthFirstHittingEvent
+\end{Verbatim}
+\vspace{2pt}
+\begin{Verbatim}[fontsize=\scriptsize,breaklines=true,breakanywhere=true]
+theorem measurableSet_sourceFiniteWidthFirstHittingEvent {n r : ℕ}
+    (target : RealTrigPolynomial) (kick late mu epsilon : ℝ) (horizon : ℕ) :
+    MeasurableSet (sourceFiniteWidthFirstHittingEvent (n := n) (r := r)
+      target kick late mu epsilon horizon)
+\end{Verbatim}
+\end{paracol}
+\par\vspace{6pt}\noindent\textcolor{black!20}{\rule{\linewidth}{0.4pt}}\par\vspace{8pt}
+\begin{paracol}{2}
+\small\raggedright
+\textbf{Translate post-entry time to source time.} The post-entry trace at t is source loss at t+1. Set τ\_source=τ\_post+1, rewrite m−\allowbreak{}1+1=m for m≥\allowbreak{}1, and expand paperHorizon into the displayed ceiling. The reserved +1 keeps the source hit inside the selected logarithmic horizon.
+\switchcolumn
+{\scriptsize\color{blue!45!black}\nolinkurl{MMNNTrain/Paper/FiniteWidthFirstHitting.lean}\enspace(line 117)}\par
+\vspace{3pt}
+\begin{Verbatim}[fontsize=\scriptsize,breaklines=true,breakanywhere=true]
+MMNNTrain.mem_sourceFiniteWidthFirstHittingEvent_of_postEntry
+\end{Verbatim}
+\vspace{2pt}
+\begin{Verbatim}[fontsize=\scriptsize,breaklines=true,breakanywhere=true]
+theorem mem_sourceFiniteWidthFirstHittingEvent_of_postEntry
+    {n r : ℕ} (target : RealTrigPolynomial) (kick late mu epsilon : ℝ)
+    (horizon : ℕ) (z : InitializationCoordinate n r → ℝ)
+    (hentry : initializedMMNNPostEntryLoss target kick late z 0 ≤ 2)
+    (h : ∃ tau : ℕ,
+      tau ≤ paperHorizon (initializedMMNNPostEntryLoss target kick late z 0) epsilon
+        (late * ((n : ℝ) * mu) / 2) ∧
+      tau + 1 ≤ horizon ∧
+      initializedMMNNPostEntryLoss target kick late z tau ≤ epsilon ∧
+      (∀ t < tau, epsilon < initializedMMNNPostEntryLoss target kick late z t) ∧
+      (∀ t ≤ tau, initializedMMNNPostEntryLoss target kick late z t ≤
+        Real.exp (-(late * ((n : ℝ) * mu) / 2) * (t : ℝ)) *
+          initializedMMNNPostEntryLoss target kick late z 0)) :
+    z ∈ sourceFiniteWidthFirstHittingEvent target kick late mu epsilon horizon
+\end{Verbatim}
+\end{paracol}
+\par\vspace{6pt}\noindent\textcolor{black!20}{\rule{\linewidth}{0.4pt}}\par\vspace{8pt}
+\begin{paracol}{2}
+\small\raggedright
+\textbf{Transfer the probability to the source-index event.} Apply the source-index inclusion to every sample in the actual post-entry event and use measure monotonicity. This gives the eventual source first-hitting probability bound at the chosen rank, rates, ridge and tolerance.
+\switchcolumn
+{\scriptsize\color{blue!45!black}\nolinkurl{MMNNTrain/Paper/FiniteWidthFirstHitting.lean}\enspace(line 159)}\par
+\vspace{3pt}
+\begin{Verbatim}[fontsize=\scriptsize,breaklines=true,breakanywhere=true]
+MMNNTrain.eventually_measureReal_sourceFiniteWidthFirstHittingEvent
+\end{Verbatim}
+\vspace{2pt}
+\begin{Verbatim}[fontsize=\scriptsize,breaklines=true,breakanywhere=true]
+theorem eventually_measureReal_sourceFiniteWidthFirstHittingEvent
+    {D zeta : ℝ} (hD : 0 < D) (hzeta : 0 < zeta)
+    (target : RealTrigPolynomial) (htarget : populationNormSq target.eval = 1) :
+    let K : ℝ := (D + 1) + 2
+    let lambda : ℝ := 20 * K + 6 * zeta + 10 * (D + 1) + 100
+    let Q : ℝ := lambda + 4 * K + 1
+    let R : ℝ := selectedRankExponent lambda Q lambda zeta (1 / 4)
+    let Mη := selectedStepExponent lambda (1 / 4)
+    let MT := selectedTimeExponent lambda Q lambda (1 / 4)
+    ∀ᶠ n : ℕ in atTop,
+      let r := logarithmicHiddenRank R n
+      let kick := etaKick n r ((Real.log (n : ℝ)) ^ lambda)
+      let late := MMNNTrain.etaInfinity n Mη
+      let mu := (Real.log (n : ℝ)) ^ (-(Q + lambda))
+      1 - 19 * logarithmicTailTolerance n D ≤
+        (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).real
+          (sourceFiniteWidthFirstHittingEvent target kick late mu
+            (logarithmicTailTolerance n zeta) (logarithmicHorizon n MT))
+\end{Verbatim}
+\end{paracol}
+\par\vspace{6pt}\noindent\textcolor{black!20}{\rule{\linewidth}{0.4pt}}\par\vspace{8pt}
+\begin{paracol}{2}
+\small\raggedright
+\textbf{Choose exponents before the target and extract n₀.} Positivity of the explicit exponents is algebraic. Only after fixing a normalized trigonometric target invoke the eventual probability theorem. Combine its eventual set with n≥\allowbreak{}2 and use eventually\_atTop to obtain one threshold n₀ valid for every n≥\allowbreak{}n₀. Thus n₀ may depend on the target, but all selected exponents do not.
+\switchcolumn
+{\scriptsize\color{blue!45!black}\nolinkurl{MMNNTrain/Paper/FiniteWidthFirstHitting.lean}\enspace(line 190)}\par
+\vspace{3pt}
+\begin{Verbatim}[fontsize=\scriptsize,breaklines=true,breakanywhere=true]
+MMNNTrain.finiteWidthFirstHitting
+\end{Verbatim}
+\vspace{2pt}
+\begin{Verbatim}[fontsize=\scriptsize,breaklines=true,breakanywhere=true]
+theorem finiteWidthFirstHitting
+    {D zeta : ℝ} (hD : 0 < D) (hzeta : 0 < zeta) :
+    let K : ℝ := (D + 1) + 2
+    let lambda : ℝ := 20 * K + 6 * zeta + 10 * (D + 1) + 100
+    let Q : ℝ := lambda + 4 * K + 1
+    let R : ℝ := selectedRankExponent lambda Q lambda zeta (1 / 4)
+    let Mη := selectedStepExponent lambda (1 / 4)
+    let MT := selectedTimeExponent lambda Q lambda (1 / 4)
+    0 < Q ∧ 0 < lambda ∧ 0 < R ∧ 0 < Mη ∧ 0 < MT ∧
+    ∀ target : RealTrigPolynomial, populationNormSq target.eval = 1 →
+      ∃ n0 : ℕ, 2 ≤ n0 ∧ ∀ n : ℕ, n0 ≤ n →
+        let r := logarithmicHiddenRank R n
+        let kick := etaKick n r ((Real.log (n : ℝ)) ^ lambda)
+        let late := MMNNTrain.etaInfinity n Mη
+        let mu := (Real.log (n : ℝ)) ^ (-(Q + lambda))
+        1 - 19 * logarithmicTailTolerance n D ≤
+          (initializationProbabilitySpace n r : Measure (InitializationCoordinate n r → ℝ)).real
+            (sourceFiniteWidthFirstHittingEvent target kick late mu
+              (logarithmicTailTolerance n zeta) (logarithmicHorizon n MT))
+\end{Verbatim}
+\end{paracol}
+\par\vspace{6pt}\noindent\textcolor{black!20}{\rule{\linewidth}{0.4pt}}\par\vspace{8pt}
+\begin{paracol}{2}
+\small\raggedright
+\textbf{Recover the literal finite-minimum conclusion.} The finite image of source losses at indices 0,\ldots,H is nonempty. The already proved hit τ is one of those indices; its value is at most ε. The finite minimum is no larger than that value. This is a derived deterministic conclusion, not an extra event hypothesis.
+\switchcolumn
+{\scriptsize\color{blue!45!black}\nolinkurl{MMNNTrain/Paper/FiniteWidthFirstHitting.lean}\enspace(line 102)}\par
+\vspace{3pt}
+\begin{Verbatim}[fontsize=\scriptsize,breaklines=true,breakanywhere=true]
+MMNNTrain.sourceFiniteWidthLossMinimum_le_of_mem
+\end{Verbatim}
+\vspace{2pt}
+\begin{Verbatim}[fontsize=\scriptsize,breaklines=true,breakanywhere=true]
+theorem sourceFiniteWidthLossMinimum_le_of_mem {n r : ℕ}
+    (target : RealTrigPolynomial) (kick late mu epsilon : ℝ) (horizon : ℕ)
+    (z : InitializationCoordinate n r → ℝ)
+    (hz : z ∈ sourceFiniteWidthFirstHittingEvent target kick late mu epsilon horizon) :
+    sourceFiniteWidthLossMinimum target kick late horizon z ≤ epsilon
+\end{Verbatim}
+\end{paracol}
+\par\vspace{6pt}\noindent\textcolor{black!20}{\rule{\linewidth}{0.4pt}}\par\vspace{8pt}
+
+\hypertarget{reusable-scaffold-contracts-supporting-not-additional-headline-assumptions}{%
+\subsection{8. Reusable scaffold contracts (supporting, not additional headline assumptions)}\label{reusable-scaffold-contracts-supporting-not-additional-headline-assumptions}}
+
+\begin{paracol}{2}
+\small\raggedright
+\textbf{Bounded empirical Hoeffding tails.} For an independent bounded family, Mathlib's sub-Gaussian theory gives the centered upper tail. Negating the family gives the merged lower tail. Callers must prove independence, measurability and interval bounds for their concrete rows.
+\switchcolumn
+{\scriptsize\color{blue!45!black}\nolinkurl{MMNNTrain/Scaffold/Probability/Concentration/FiniteEmpiricalMeanHoeffding.lean}\enspace(line 21)}\par
+\vspace{3pt}
+\begin{Verbatim}[fontsize=\scriptsize,breaklines=true,breakanywhere=true]
+MMNNTrain.measureReal_sum_centered_ge_le_of_iIndepFun_mem_Icc
+\end{Verbatim}
+\vspace{2pt}
+\begin{Verbatim}[fontsize=\scriptsize,breaklines=true,breakanywhere=true]
+theorem measureReal_sum_centered_ge_le_of_iIndepFun_mem_Icc
+    {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
+    {ι : Type*} (X : ι → Ω → ℝ) (h_indep : iIndepFun X μ) {a b ε : ℝ}
+    {s : Finset ι} (h_meas : ∀ i, AEMeasurable (X i) μ)
+    (h_bound : ∀ i, ∀ᵐ ω ∂μ, X i ω ∈ Set.Icc a b) (hε : 0 ≤ ε) :
+    μ.real {ω | ε ≤ ∑ i ∈ s, (X i ω - μ[X i])} ≤
+      Real.exp (-ε ^ 2 / (2 * ∑ _i ∈ s, boundedIntervalSubgaussianVariance a b))
+\end{Verbatim}
+\end{paracol}
+\par\vspace{6pt}\noindent\textcolor{black!20}{\rule{\linewidth}{0.4pt}}\par\vspace{8pt}
+\begin{paracol}{2}
+\small\raggedright
+\textbf{Gaussian fifth-direction small balls.} A finite-dimensional Hilbert Gaussian with covariance HH* and fifth singular value at least σ has five orthonormal nondegenerate projections. Their box-density bound implies a norm small-ball probability of order (u/σ)\^{}5, uniformly under deterministic translation. Concrete covariance and singular-margin hypotheses remain obligations for callers.
+\switchcolumn
+{\scriptsize\color{blue!45!black}\nolinkurl{MMNNTrain/Scaffold/Probability/SmallBall/GaussianHilbertCovarianceFiveSmallBall.lean}\enspace(line 133)}\par
+\vspace{3pt}
+\begin{Verbatim}[fontsize=\scriptsize,breaklines=true,breakanywhere=true]
+MMNNTrain.measure_norm_const_add_le_of_hilbertGaussian_fifthMargin
+\end{Verbatim}
+\vspace{2pt}
+\begin{Verbatim}[fontsize=\scriptsize,breaklines=true,breakanywhere=true]
+theorem measure_norm_const_add_le_of_hilbertGaussian_fifthMargin
+    {Ω E F : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+    [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
+    [MeasurableSpace F] [BorelSpace F]
+    (c : F) {Y : Ω → F} (hGaussian : HasGaussianLaw Y P) (H : E →ₗ[ℝ] F)
+    (hcovariance : ∀ a b : F,
+      cov[fun ω ↦ inner ℝ a (Y ω), fun ω ↦ inner ℝ b (Y ω); P] =
+        inner ℝ a ((H ∘ₗ H.adjoint) b))
+    {σ u : ℝ} (hσ : 0 < σ) (hsingular : σ ≤ H.singularValues 4) :
+    P {ω | ‖c + Y ω‖ ≤ u} ≤
+      (ENNReal.ofReal ((√(2 * Real.pi) * σ)⁻¹) * ENNReal.ofReal (2 * u)) ^ 5
+\end{Verbatim}
+\end{paracol}
+\par\vspace{6pt}\noindent\textcolor{black!20}{\rule{\linewidth}{0.4pt}}\par\vspace{8pt}
+\begin{paracol}{2}
+\small\raggedright
+\textbf{Hilbert Bernstein tail conversion.} A proved integrable cosh-MGF bound yields the explicit square-root-plus-linear Bernstein tail. The generic conversion assumes the MGF estimate; independent-product iteration and row moments are separate supporting owners. It is not, by itself, a theorem that arbitrary MMNN increments are independent.
+\switchcolumn
+{\scriptsize\color{blue!45!black}\nolinkurl{MMNNTrain/Scaffold/Probability/Concentration/HilbertBernstein.lean}\enspace(line 1270)}\par
+\vspace{3pt}
+\begin{Verbatim}[fontsize=\scriptsize,breaklines=true,breakanywhere=true]
+MMNNTrain.measureReal_norm_ge_le_of_cosh_mgf_bernstein
+\end{Verbatim}
+\vspace{2pt}
+\begin{Verbatim}[fontsize=\scriptsize,breaklines=true,breakanywhere=true]
+theorem measureReal_norm_ge_le_of_cosh_mgf_bernstein
+    {Ω E : Type*} [MeasurableSpace Ω] [NormedAddCommGroup E]
+    (μ : Measure Ω) [IsProbabilityMeasure μ] (X : Ω → E) {sigmaSquared L x : ℝ}
+    (hsigma : 0 < sigmaSquared) (hL : 0 ≤ L) (hx : 0 < x)
+    (hIntegrable :
+      Integrable
+        (fun ω ↦ Real.cosh
+          (hilbertBernsteinTilt sigmaSquared L x * ‖X ω‖)) μ)
+    (hMgf :
+      ∫ ω, Real.cosh
+          (hilbertBernsteinTilt sigmaSquared L x * ‖X ω‖) ∂μ ≤
+        Real.exp
+          (sigmaSquared * hilbertBernsteinTilt sigmaSquared L x ^ 2 /
+            (2 * (1 - hilbertBernsteinTilt sigmaSquared L x * L)))) :
+    μ.real {ω | hilbertBernsteinRadius sigmaSquared L x ≤ ‖X ω‖} ≤
+      2 * Real.exp (-x)
+\end{Verbatim}
+\end{paracol}
+\par\vspace{6pt}\noindent\textcolor{black!20}{\rule{\linewidth}{0.4pt}}\par\vspace{8pt}
+\begin{paracol}{2}
+\small\raggedright
+\textbf{Finite Hilbert coordinate moments.} For nonnegative coordinates and p≥\allowbreak{}2, use the power-mean/Hölder inequality to bound the pth power of their Euclidean norm by the cardinality factor times the sum of pth powers. This is the dimension bookkeeping used when coordinate estimates are promoted to a finite Hilbert jet.
+\switchcolumn
+{\scriptsize\color{blue!45!black}\nolinkurl{MMNNTrain/Scaffold/Analysis/Inequalities/FiniteHilbertRpow.lean}\enspace(line 22)}\par
+\vspace{3pt}
+\begin{Verbatim}[fontsize=\scriptsize,breaklines=true,breakanywhere=true]
+MMNNTrain.sqrt_sum_sq_rpow_le_card_mul_sum_rpow
+\end{Verbatim}
+\vspace{2pt}
+\begin{Verbatim}[fontsize=\scriptsize,breaklines=true,breakanywhere=true]
+theorem sqrt_sum_sq_rpow_le_card_mul_sum_rpow
+    {α : Type*} [Fintype α] (a : α → ℝ) {p : ℝ} (hp : 2 ≤ p)
+    (ha : ∀ i, 0 ≤ a i) :
+    (Real.sqrt (∑ i, (a i) ^ 2)) ^ p ≤
+      (Fintype.card α : ℝ) ^ (p / 2 - 1) * ∑ i, (a i) ^ p
+\end{Verbatim}
+\end{paracol}
+\par\vspace{6pt}\noindent\textcolor{black!20}{\rule{\linewidth}{0.4pt}}\par\vspace{8pt}
+
+\hypertarget{e.-source-audit-checks}{%
+\subsection{E. Source-audit checks}\label{e.-source-audit-checks}}
+
+The 47 quoted headers are extracted directly from their named owner files up to the top-level \texttt{:=}, never reconstructed from prose. The generator checks that each named theorem exists and that every folder has a purpose. To regenerate after intentional source changes, or audit that the saved document still matches the source:
+
+\begin{verbatim}
+node scripts/generate_proof_blueprint.mjs
+node scripts/generate_proof_blueprint.mjs --check
+\end{verbatim}
+
+These commands check documentation correspondence, not Lean elaboration, kernel acceptance, axiom closure, or semantic equivalence with a removed manuscript. For original manuscript statements and explicit support-versus-full statement boundaries, use \href{../PAPER_THEOREM_INDEX.md}{PAPER\_THEOREM\_INDEX.md}.
+\end{document}

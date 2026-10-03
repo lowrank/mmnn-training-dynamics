@@ -10,6 +10,12 @@ The canonical entry is `MMNNTrain.Paper.FiniteWidthFirstHitting`, proving
 [PAPER_THEOREM_INDEX.md](PAPER_THEOREM_INDEX.md) for the mathematical statement
 and manuscript-to-declaration correspondence.
 
+[PROOF_BLUEPRINT.md](blueprint/PROOF_BLUEPRINT.md) gives the whole-project blueprint and
+a two-column proof outline: mathematical reasoning on the left, owning Lean
+file and full theorem statement on the right, without tactic implementations.
+Typeset versions: [PDF](blueprint/PROOF_BLUEPRINT.pdf) and
+[LaTeX source](blueprint/PROOF_BLUEPRINT.tex).
+
 ## Source organization
 
 The 1,695 modules are organized into 47 subject folders, each with a module index:

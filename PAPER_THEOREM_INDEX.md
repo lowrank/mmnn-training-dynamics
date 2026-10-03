@@ -18,8 +18,10 @@ Notation for the main theorem: $\varepsilon=(\log n)^{-\zeta}$,
 $\Lambda=(\log n)^\lambda$, $q=(\log n)^{-Q}$, $\mu=q/\Lambda$,
 $r=\lceil(\log n)^R\rceil$, $\eta_0=\sqrt r\Lambda/n$, and
 $\eta_\infty=1/(n(\log n)^{M_\eta})$.
-The loss is $\mathcal L(\vartheta)=\frac12\int_{-1}^1
-(f_\vartheta(x)-g(x))^2\,dx$. The target is a fixed real trigonometric
+With $d\nu=\frac12\,dx$ on $[-1,1]$, the Lean loss is
+$\mathcal L(\vartheta)=\frac12\int(f_\vartheta(x)-g(x))^2\,d\nu(x)
+=\frac14\int_{-1}^1(f_\vartheta(x)-g(x))^2\,dx$.
+The target is a fixed real trigonometric
 polynomial with unit norm for this normalized source measure.
 The actual updates are $\vartheta_{m+1}=\vartheta_m-
 \eta_m\nabla\mathcal L(\vartheta_m)$; there is no new sampling between updates.
@@ -44,6 +46,9 @@ of $(C,A,c,a)$ is centered Gaussian with variance $1/(3n)$.
 These are the definitions `network` in `Architecture.lean` and
 `initializationProbabilitySpace` in `Initialization.lean`, not abstract
 replacement assumptions for the final theorem.
+
+For a source-audited dependency blueprint and a two-column mathematical proof
+with complete Lean theorem statements, see [PROOF_BLUEPRINT.md](blueprint/PROOF_BLUEPRINT.md).
 
 For every $D,\zeta>0$, choose positive exponents before choosing the target.
 For every unit-norm real trigonometric polynomial target, all sufficiently large
