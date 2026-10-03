@@ -1,0 +1,249 @@
+{
+  "toolchain": "leanprover/lean4:v4.34.0-rc2",
+  "workers": 1,
+  "cpu": 0,
+  "total": 1696,
+  "passed": {
+    "MMNNTrain/Scaffold/Probability/Concentration/FiniteEmpiricalMeanHoeffding.lean": {
+      "sha256": "c2fb77cd0a816c0f604090e99020a22a1483d767a0e08b3bbdd4cab675754870",
+      "seconds": 9.939
+    },
+    "MMNNTrain/Scaffold/Probability/SmallBall/GaussianScalarSmallBall.lean": {
+      "sha256": "6cb6a6aa8891c36fb7c67a219733a9dc0f12059ed6d15c7b86498de5ca39695b",
+      "seconds": 4.117
+    },
+    "MMNNTrain/Scaffold/Probability/SmallBall/GaussianFiveSmallBall.lean": {
+      "sha256": "fbd8ee2e798089bc9d4d0f70c6159e57c61b679670d33f164dcabd46a6b50e93",
+      "seconds": 2.992
+    },
+    "MMNNTrain/Scaffold/Probability/SmallBall/GaussianFiveCovarianceSmallBall.lean": {
+      "sha256": "0a273d03b0a6468d5bd78140f7f2a39e87887d75d13a6df8202ea9f6cd574b6d",
+      "seconds": 2.996
+    },
+    "MMNNTrain/Scaffold/LinearAlgebra/FiniteRankCodomainGramIntertwining.lean": {
+      "sha256": "5525b98a3526674c5f98cb4e22934eec4b8adb196547f1507527b1b28a19d065",
+      "seconds": 3.782
+    },
+    "MMNNTrain/Scaffold/LinearAlgebra/FiniteRankFiveCodomainEigenfamily.lean": {
+      "sha256": "127a959518265331833468353c99f40f5642b002301404016eb1cb8b15be70d8",
+      "seconds": 3.227
+    },
+    "MMNNTrain/Scaffold/Probability/SmallBall/GaussianHilbertCovarianceFiveSmallBall.lean": {
+      "sha256": "55f1f42049f6350ec7da18cb705c713c1d47d010d257274d9c0dcf803ea1127e",
+      "seconds": 5.173
+    },
+    "MMNNTrain/Scaffold/Probability/Conditioning/ConditionalKernelTailIntegration.lean": {
+      "sha256": "1c27936c419c1fd6410f964f2ed2d74b453c0d28b6df83f9aafc4c3cd91f85cf",
+      "seconds": 3.276
+    },
+    "MMNNTrain/Scaffold/Probability/Conditioning/ConditionalKernelTailIntegrationOnEvent.lean": {
+      "sha256": "3e707b17468b1341008303285a35fc4b24d8b9d96ecf6c30544f631a8624b65f",
+      "seconds": 6.903
+    },
+    "MMNNTrain/Scaffold/Probability/Conditioning/ParametricConditionalMap.lean": {
+      "sha256": "283ba0db44c1a31e572c5eb377fe0636076b653465dce1cb7f8ffb593ddae321",
+      "seconds": 6.523
+    },
+    "MMNNTrain/Scaffold/Probability/Conditioning/ParametricConditionalMapKernel.lean": {
+      "sha256": "f55904f2051ec84b27b5a726a763c8ff466ee312dbba5c7a3cd8b014a6f96f38",
+      "seconds": 5.761
+    },
+    "MMNNTrain/Scaffold/Probability/Conditioning/ConditionalKernelParametricBandTail.lean": {
+      "sha256": "9ed8498b9b7df1a4f276d9691d17bd02bb2afa1b1ed18b0c9770b927b4a8fd50",
+      "seconds": 5.99
+    },
+    "MMNNTrain/Scaffold/Probability/Conditioning/ConditionalKernelTailIntegrationUniform.lean": {
+      "sha256": "1b594af67ae63b5e5e25109953158e7282773897c890e38a3eeb324efc52a871",
+      "seconds": 6.151
+    },
+    "MMNNTrain/Scaffold/LinearAlgebra/FiniteFiveBoxPerturbation.lean": {
+      "sha256": "f70677600ccead450f78a875db1f20a1783ee0aefad542c75ea016fc0609a524",
+      "seconds": 4.326
+    },
+    "MMNNTrain/Scaffold/Probability/SmallBall/FiniteFiveBoxAntiConcentrationTransfer.lean": {
+      "sha256": "05153e47de3e7412c9065b59b40c486142b61a90807c39aff3466e1b4b6ee3b5",
+      "seconds": 3.475
+    },
+    "MMNNTrain/Scaffold/LinearAlgebra/FiniteFiveGramEntrywisePerturbation.lean": {
+      "sha256": "042a0001362c97291a60deeeb6cbef93b144472424f80a7847723d3ff679f6ab",
+      "seconds": 5.06
+    },
+    "MMNNTrain/Scaffold/Probability/Concentration/FiniteFiveGramEntrywiseUnion.lean": {
+      "sha256": "dce054f42832ea47d8d926f3c47e55bc0deff15f9378aa6d454faddf83b17656",
+      "seconds": 4.603
+    },
+    "MMNNTrain/Scaffold/LinearAlgebra/FiniteFiveGramMarginEvent.lean": {
+      "sha256": "ec766ad1d462486e4de78d26e301637f771da09ca2c6447b8108601ebd2934f5",
+      "seconds": 4.336
+    },
+    "MMNNTrain/Scaffold/LinearAlgebra/FiniteFiveGramDynamicCenterMarginEvent.lean": {
+      "sha256": "8c9816a15b3babd706fc265c7063340600bbd6efd9a83430c41b4e7051eed9fd",
+      "seconds": 4.928
+    },
+    "MMNNTrain/Scaffold/LinearAlgebra/FiniteFiveGramEigenvalueLowerBound.lean": {
+      "sha256": "4e91c997fa5bfaa1cf54c8a4041d3c4e6817861944ad781a30bd25012af84c91",
+      "seconds": 4.781
+    },
+    "MMNNTrain/Scaffold/Probability/Concentration/FiniteFiveGramEntrywiseUnionENNReal.lean": {
+      "sha256": "8adef1377974b96dfbd35f6886e179e3b2b6100754d00bcfafc57c76f1a57d07",
+      "seconds": 4.23
+    },
+    "MMNNTrain/Scaffold/LinearAlgebra/FiniteFiveGramQuadraticMarginDeterminant.lean": {
+      "sha256": "81b59a8816ce6a55ea5d6f2937a25ccf92d37a557444cdb8e8bb22a073668636",
+      "seconds": 4.28
+    },
+    "MMNNTrain/Scaffold/Probability/Concentration/FiniteFiveGramTwoSidedUnion.lean": {
+      "sha256": "75e8ae0bc4078ec60d3f4c575725f8f4494d791ee7ceef74adf4cce7d5193ddc",
+      "seconds": 4.574
+    },
+    "MMNNTrain/Scaffold/LinearAlgebra/FiniteMatrixGramProjector.lean": {
+      "sha256": "37eca3ac2129536b10025f391c6cde826de68304287f36bba628cf2271f9fea4",
+      "seconds": 4.015
+    },
+    "MMNNTrain/Scaffold/LinearAlgebra/FiniteFiveMatrixDeterminantStability.lean": {
+      "sha256": "67676830e8b2bde440545e85e489840d3ae5943fee6bc8d6f8b19f699009b3a6",
+      "seconds": 4.355
+    },
+    "MMNNTrain/Scaffold/LinearAlgebra/FiniteFiveMatrixDeterminantLipschitz.lean": {
+      "sha256": "f54a0caa892e517c6a651a58fec49947f7fb92967de42abcf5f25f86b9e0741a",
+      "seconds": 6.109
+    },
+    "MMNNTrain/Scaffold/Probability/SmallBall/FiniteIndependentAmplification.lean": {
+      "sha256": "8a957ff3e5951f54bef05d483fe12cefc8cccd99183110678275db0672fcee4c",
+      "seconds": 5.608
+    },
+    "MMNNTrain/Scaffold/LinearAlgebra/FiniteMatrixGramProjectorExact.lean": {
+      "sha256": "5532a28fb7dd941c5ea2d635f51c2b3595012ad088b2b2a4f031a44245200300",
+      "seconds": 6.868
+    },
+    "MMNNTrain/Scaffold/LinearAlgebra/FiniteMatrixGramSelector.lean": {
+      "sha256": "58cfa0f705ec17e2cbd19bcb717d09504895ee14a444978259a7c81c218c92ab",
+      "seconds": 10.8
+    },
+    "MMNNTrain/Scaffold/LinearAlgebra/OperatorQuadraticNearbyVector.lean": {
+      "sha256": "bc86275e9bbbafa8c85f75a0457aa887d9831f097f21f61ed0318cd470f9adae",
+      "seconds": 5.055
+    },
+    "MMNNTrain/Scaffold/LinearAlgebra/FiniteNetQuadraticLower.lean": {
+      "sha256": "899b7b3c840134ed84484f893d179af5865e9bd35c975b92f8b7895515ee7946",
+      "seconds": 5.808
+    },
+    "MMNNTrain/Scaffold/LinearAlgebra/FiniteRankFiveSingularValueCompactness.lean": {
+      "sha256": "8ff4da22d3ffe3e311b4b4cf524ea9fcca72adbf40f9f6846699e0f8a0a05b4a",
+      "seconds": 4.468
+    },
+    "MMNNTrain/Scaffold/LinearAlgebra/FiniteRankL2Energy.lean": {
+      "sha256": "1063602b82aae55b94f5ec1ba8c28189cea23b4110891cf688d7316fb3846fdd",
+      "seconds": 10.725
+    },
+    "MMNNTrain/Scaffold/OperatorTheory/Ridge/FiniteRankRidgeResolvent.lean": {
+      "sha256": "02d0032f373c9cb93f352ec7500a413941fe30e9fe15e2987a7771d90243c699",
+      "seconds": 8.213
+    },
+    "MMNNTrain/Scaffold/OperatorTheory/Ridge/FiniteResolventLowEigenvector.lean": {
+      "sha256": "b96e977a20883a1c4b80e7b21807dbc603dda7568359e074df86dc4f328d0fcb",
+      "seconds": 3.604
+    },
+    "MMNNTrain/Scaffold/OperatorTheory/Ridge/FiniteSpectralCutoffResolvent.lean": {
+      "sha256": "1262f3ed56db010234b287ce0537f138aa03385395288dab402e088ef61e3072",
+      "seconds": 5.916
+    },
+    "MMNNTrain/Scaffold/Probability/Concentration/FiniteTwoGramEntrywiseUnion.lean": {
+      "sha256": "3324d7fbb9e9b6905291d12dd7d6505f0e00a2a980cd69f002312f02be3e0020",
+      "seconds": 3.675
+    },
+    "MMNNTrain/Scaffold/Probability/SmallBall/GaussianFiniteFamilyHilbertSmallBall.lean": {
+      "sha256": "5110933259596e0bcfef6878f21fee19ba3b7090a52ac251b6563c8cc94bd11b",
+      "seconds": 3.84
+    },
+    "MMNNTrain/Scaffold/Probability/SmallBall/GaussianFiniteNetHilbertSmallBall.lean": {
+      "sha256": "9265571f72def82b3acbf505927ba08f794e9873901f137c2146cf20c72b30de",
+      "seconds": 4.079
+    },
+    "MMNNTrain/Scaffold/Probability/SmallBall/GaussianHilbertCovarianceFiveSmallBallEigenfamily.lean": {
+      "sha256": "f307954a5ee47e014bbc00134c5427be082301f96ec43c71469778ef0ae581b3",
+      "seconds": 4.266
+    },
+    "MMNNTrain/Scaffold/Probability/Gaussian/GaussianQuadraticLaplace.lean": {
+      "sha256": "518b941a3ade79b468c007ab259346aea1b51bb6a02afb06146016e239d08992",
+      "seconds": 5.542
+    },
+    "MMNNTrain/Scaffold/Probability/Gaussian/GaussianIsotropicRankLowerTail.lean": {
+      "sha256": "a7b290b2e980bde6df506aed34413a89816b78d84f3f9f2dffcba4aab52a306a",
+      "seconds": 5.158
+    },
+    "MMNNTrain/Scaffold/Probability/Gaussian/GaussianIsotropicRankCalibratedLowerTail.lean": {
+      "sha256": "0934f984925974ba9bb1ddf901531623d2e030a351d0a412e24c9e4c4870a22e",
+      "seconds": 5.187
+    },
+    "MMNNTrain/Scaffold/Probability/Gaussian/GaussianPhaseMoments.lean": {
+      "sha256": "d8cacb62f7ae47b0ae2eaab39a95696ddd04901553043822149a13100d3065c2",
+      "seconds": 5.594
+    },
+    "MMNNTrain/Scaffold/Probability/Gaussian/IndependentHilbertSampleMeanSecondMoment.lean": {
+      "sha256": "74a993f54254d6193345fc3f06f839ec97542ee2b38add0f8836a87ee41353ff",
+      "seconds": 4.711
+    },
+    "MMNNTrain/Scaffold/Probability/Conditioning/MeasureRealIntersectionTailLowerBound.lean": {
+      "sha256": "c2334ec39ec1b8c35d7f2b87d492c3e351f05fe5f206981a40ea091f9a7a36b0",
+      "seconds": 3.254
+    },
+    "MMNNTrain/Scaffold/Probability/Conditioning/MeasureRealProbabilityLowerBound.lean": {
+      "sha256": "4341b7c9075332c95a4796ffbe9d56d70579b95250620a790d7417c14b395641",
+      "seconds": 2.648
+    },
+    "MMNNTrain/Scaffold/LinearAlgebra/OperatorGramPerturbation.lean": {
+      "sha256": "059b3267e7fb00efcc148ea88f63889e647f59d551e1a846ddf36594867d7dff",
+      "seconds": 5.684
+    },
+    "MMNNTrain/Scaffold/Analysis/Asymptotics/PolynomialExponentialNatDecay.lean": {
+      "sha256": "5a6a75c0a4b22a7cddd036452a43e0c9abd2b34a2b82e3bb900fc374f9759144",
+      "seconds": 3.118
+    },
+    "MMNNTrain/Scaffold/OperatorTheory/Ridge/RealHilbertRidgeOrder.lean": {
+      "sha256": "50eec057bb68e4af1939f20637c4c83113437e0174526b1e60180c13d75fae09",
+      "seconds": 3.442
+    },
+    "MMNNTrain/Scaffold/Analysis/Analytic/RealSincAnalytic.lean": {
+      "sha256": "f3b45d35dd180864a21958b2188a298021256110b6c62713c29fa18d0c1b5b77",
+      "seconds": 2.988
+    },
+    "MMNNTrain/Scaffold/Analysis/Inequalities/FiniteHilbertRpow.lean": {
+      "sha256": "93a66b1839afa0cff8df0a7ca445f45d6c3d3ee6773eb3e37cf51ad675637b75",
+      "seconds": 2.949
+    },
+    "MMNNTrain/Scaffold/Probability/Concentration/HilbertBernstein.lean": {
+      "sha256": "9ba52fbab26cf049e448623854bd7dec3a9287617d3e76124fec3a9679b428e0",
+      "seconds": 26.11
+    },
+    "MMNNTrain/Scaffold/Probability/Concentration/HilbertBernsteinProduct.lean": {
+      "sha256": "8e8e948434d2b6eaf1bee0d317259377f134378b0741ff4f8623f7b7ab30cf1e",
+      "seconds": 6.665
+    },
+    "MMNNTrain/Scaffold/LinearAlgebra/UnitSubspaceApproximation.lean": {
+      "sha256": "4d7c02c5b06244a15eb1c512b5a2cb7d365ccdf96870d8ff4b0f522b27a76f18",
+      "seconds": 4.351
+    },
+    "MMNNTrain/Scaffold/LinearAlgebra/SubspaceQuadraticLowerApproximation.lean": {
+      "sha256": "0e981fe12481b55b47f8ac87aab2a0ee8c1fd55bd4933ef8f7d61fa19d6b9c06",
+      "seconds": 4.429
+    },
+    "MMNNTrain/Scaffold/LinearAlgebra/TwoByTwoGramLowerBound.lean": {
+      "sha256": "3cfc7a0e360c4a6f0624e14632307191f27b5cb91efa72a4252416e79c5257ed",
+      "seconds": 5.008
+    },
+    "MMNNTrain/Model/Network/Architecture.lean": {
+      "sha256": "f92d16098df536a2615bd257dfb60c015b6521168a24862bf009de3f2168ca25",
+      "seconds": 3.991
+    },
+    "MMNNTrain/Model/Calculus/PopulationLoss.lean": {
+      "sha256": "f89c15fc4bcd16edfb90e613e0a3c639ea0f9bfee8e06af6257b4393e49902fd",
+      "seconds": 4.21
+    },
+    "MMNNTrain/Model/Target/TargetRegularity.lean": {
+      "sha256": "43ab1020eb1d1120c2423cca55d2b2d04a18e350b825e69c2e510e5e641883d2",
+      "seconds": 4.385
+    }
+  },
+  "failed": null
+}

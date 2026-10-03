@@ -58,7 +58,7 @@ the actual recursive simultaneous GD run, not input assumptions.
 | The event contains the loss cap, least hit, pre-hit decay, and explicit hitting-time bound | `sourceFiniteWidthFirstHittingEvent` | [FiniteWidthFirstHitting.lean](MMNNTrain/Paper/FiniteWidthFirstHitting.lean) |
 | Minimum of losses from source index zero through the horizon is at most epsilon | `sourceFiniteWidthLossMinimum_le_of_mem` | [FiniteWidthFirstHitting.lean](MMNNTrain/Paper/FiniteWidthFirstHitting.lean) |
 | The entire probability event is measurable | `measurableSet_sourceFiniteWidthFirstHittingEvent` | [FiniteWidthFirstHitting.lean](MMNNTrain/Paper/FiniteWidthFirstHitting.lean) |
-| Probability estimate for least-hit geometry under the actual initialization | `eventually_measureReal_actualRun_selectedFirstHitGeometric_paperRate` | [InitializationPostKickExactKickPhysicalShell.lean](MMNNTrain/InitializationPostKickExactKickPhysicalShell.lean) |
+| Probability estimate for least-hit geometry under the actual initialization | `eventually_measureReal_actualRun_selectedFirstHitGeometric_paperRate` | [InitializationPostKickExactKickPhysicalShell.lean](MMNNTrain/Initialization/EntryKick/Output/InitializationPostKickExactKickPhysicalShell.lean) |
 
 The main proof uses sufficient, sometimes larger, exponent choices. It does not
 claim that its explicit choices coincide with the manuscript's minimal scalar
@@ -137,8 +137,8 @@ Lean correspondence:
 
 | Role / scope | Lean declaration | Owning file |
 | --- | --- | --- |
-| Stopped-prefix descent and least-hit scaffold | `ScheduledMMNNRun.firstHit_geometric_of_halfDescent_captureOrPL` | [StoppedTrajectoryPrefix.lean](MMNNTrain/StoppedTrajectoryPrefix.lean) |
-| Trajectory-to-capture scaffold | `TrajectoryConditions.captureBy_paperHorizon` | [Trajectory.lean](MMNNTrain/Trajectory.lean) |
+| Stopped-prefix descent and least-hit scaffold | `ScheduledMMNNRun.firstHit_geometric_of_halfDescent_captureOrPL` | [StoppedTrajectoryPrefix.lean](MMNNTrain/Dynamics/StoppedPath/StoppedTrajectoryPrefix.lean) |
+| Trajectory-to-capture scaffold | `TrajectoryConditions.captureBy_paperHorizon` | [Trajectory.lean](MMNNTrain/Dynamics/StoppedPath/Trajectory.lean) |
 
 These entries are supporting estimates or adapters; their inclusion does not assert
 that any one declaration proves the complete statement displayed above.
@@ -177,7 +177,7 @@ Lean correspondence:
 
 | Role / scope | Lean declaration | Owning file |
 | --- | --- | --- |
-| Shell effective-dimension estimates | `initializationPostFirstKick_readableEffectiveDimension_half_le_five_scale` | [InitializationPostKickReadableEffectiveDimension.lean](MMNNTrain/InitializationPostKickReadableEffectiveDimension.lean) |
+| Shell effective-dimension estimates | `initializationPostFirstKick_readableEffectiveDimension_half_le_five_scale` | [InitializationPostKickReadableEffectiveDimension.lean](MMNNTrain/Initialization/EntryKick/Output/InitializationPostKickReadableEffectiveDimension.lean) |
 
 These entries are supporting estimates or adapters; their inclusion does not assert
 that any one declaration proves the complete statement displayed above.
@@ -218,7 +218,7 @@ Lean correspondence:
 
 | Role / scope | Lean declaration | Owning file |
 | --- | --- | --- |
-| Parametrix-to-resolvent proof support | `resolvent_quadratic_le_of_parametrix_norm` | [TargetParametrixResolventTransfer.lean](MMNNTrain/TargetParametrixResolventTransfer.lean) |
+| Parametrix-to-resolvent proof support | `resolvent_quadratic_le_of_parametrix_norm` | [TargetParametrixResolventTransfer.lean](MMNNTrain/Model/Target/TargetParametrixResolventTransfer.lean) |
 
 These entries are supporting estimates or adapters; their inclusion does not assert
 that any one declaration proves the complete statement displayed above.
@@ -244,7 +244,7 @@ Lean correspondence:
 
 | Role / scope | Lean declaration | Owning file |
 | --- | --- | --- |
-| Empirical/population ridge proof support | `quadratic_lower_on_targetL2Subspace_of_populationParametrix_opNorm` | [TargetParametrixEmpiricalPopulationRidgeTransfer.lean](MMNNTrain/TargetParametrixEmpiricalPopulationRidgeTransfer.lean) |
+| Empirical/population ridge proof support | `quadratic_lower_on_targetL2Subspace_of_populationParametrix_opNorm` | [TargetParametrixEmpiricalPopulationRidgeTransfer.lean](MMNNTrain/Model/Target/TargetParametrixEmpiricalPopulationRidgeTransfer.lean) |
 
 These entries are supporting estimates or adapters; their inclusion does not assert
 that any one declaration proves the complete statement displayed above.
@@ -272,7 +272,7 @@ Lean correspondence:
 
 | Role / scope | Lean declaration | Owning file |
 | --- | --- | --- |
-| Operator/filter scaffold (legacy flat location) | `positiveRidgeLowFilter_relative_complement_coercive` | [PositiveRidgeLowFilter.lean](MMNNTrain/PositiveRidgeLowFilter.lean) |
+| Model-coupled operator/filter helper | `positiveRidgeLowFilter_relative_complement_coercive` | [PositiveRidgeLowFilter.lean](MMNNTrain/Model/Operators/PositiveRidgeLowFilter.lean) |
 
 These entries are supporting estimates or adapters; their inclusion does not assert
 that any one declaration proves the complete statement displayed above.
@@ -296,7 +296,7 @@ Lean correspondence:
 
 | Role / scope | Lean declaration | Owning file |
 | --- | --- | --- |
-| Nearby-operator coercivity with the rational ridge filter; not the three sharp spectral-filter conclusions above | `positiveRidgeLowFilter_moving_coercive` | [PositiveRidgeMovingCoercivity.lean](MMNNTrain/PositiveRidgeMovingCoercivity.lean) |
+| Nearby-operator coercivity with the rational ridge filter; not the three sharp spectral-filter conclusions above | `positiveRidgeLowFilter_moving_coercive` | [PositiveRidgeMovingCoercivity.lean](MMNNTrain/Model/Operators/PositiveRidgeMovingCoercivity.lean) |
 
 These entries are supporting estimates or adapters; their inclusion does not assert
 that any one declaration proves the complete statement displayed above.
@@ -317,7 +317,7 @@ Lean correspondence:
 
 | Role / scope | Lean declaration | Owning file |
 | --- | --- | --- |
-| Small rational-filter residual and operator drift imply quadratic coercivity; the network gradient identity is a further step | `positiveRidgeLowFilter_moving_coercive` | [PositiveRidgeMovingCoercivity.lean](MMNNTrain/PositiveRidgeMovingCoercivity.lean) |
+| Small rational-filter residual and operator drift imply quadratic coercivity; the network gradient identity is a further step | `positiveRidgeLowFilter_moving_coercive` | [PositiveRidgeMovingCoercivity.lean](MMNNTrain/Model/Operators/PositiveRidgeMovingCoercivity.lean) |
 
 These entries are supporting estimates or adapters; their inclusion does not assert
 that any one declaration proves the complete statement displayed above.
@@ -342,8 +342,8 @@ Lean correspondence:
 
 | Role / scope | Lean declaration | Owning file |
 | --- | --- | --- |
-| Fixed-filter residual-recursion scaffold | `finiteRangeSmoothSpectralMultiplier_residual_bound_of_drift_prefix` | [FixedEntryFilterResidualRecursion.lean](MMNNTrain/FixedEntryFilterResidualRecursion.lean) |
-| Actual-run moving-drift proof support | `sum_movingOperatorForcing_le` | [ActualFixedFilterMovingDriftBudget.lean](MMNNTrain/ActualFixedFilterMovingDriftBudget.lean) |
+| Fixed-filter residual-recursion scaffold | `finiteRangeSmoothSpectralMultiplier_residual_bound_of_drift_prefix` | [FixedEntryFilterResidualRecursion.lean](MMNNTrain/Dynamics/Descent/FixedEntryFilterResidualRecursion.lean) |
+| Actual-run moving-drift proof support | `sum_movingOperatorForcing_le` | [ActualFixedFilterMovingDriftBudget.lean](MMNNTrain/Dynamics/Descent/ActualFixedFilterMovingDriftBudget.lean) |
 
 These entries are supporting estimates or adapters; their inclusion does not assert
 that any one declaration proves the complete statement displayed above.
@@ -375,8 +375,8 @@ Lean correspondence:
 
 | Role / scope | Lean declaration | Owning file |
 | --- | --- | --- |
-| Stopped-prefix descent and least-hit scaffold | `ScheduledMMNNRun.firstHit_geometric_of_halfDescent_captureOrPL` | [StoppedTrajectoryPrefix.lean](MMNNTrain/StoppedTrajectoryPrefix.lean) |
-| Actual-run moving-drift proof support | `sum_movingOperatorForcing_le` | [ActualFixedFilterMovingDriftBudget.lean](MMNNTrain/ActualFixedFilterMovingDriftBudget.lean) |
+| Stopped-prefix descent and least-hit scaffold | `ScheduledMMNNRun.firstHit_geometric_of_halfDescent_captureOrPL` | [StoppedTrajectoryPrefix.lean](MMNNTrain/Dynamics/StoppedPath/StoppedTrajectoryPrefix.lean) |
+| Actual-run moving-drift proof support | `sum_movingOperatorForcing_le` | [ActualFixedFilterMovingDriftBudget.lean](MMNNTrain/Dynamics/Descent/ActualFixedFilterMovingDriftBudget.lean) |
 
 These entries are supporting estimates or adapters; their inclusion does not assert
 that any one declaration proves the complete statement displayed above.
@@ -425,8 +425,8 @@ Lean correspondence:
 
 | Role / scope | Lean declaration | Owning file |
 | --- | --- | --- |
-| Initialized spatial-capture adapter | `initializedPostEntry_captureOrPL_geometric_and_captureBy_paperHorizon_of_scheduledTA1NetGoodEvent` | [InitializationPostKickScheduledSpatialCapture.lean](MMNNTrain/InitializationPostKickScheduledSpatialCapture.lean) |
-| Deterministic spatial-capture proof | `ScheduledMMNNRun.firstHit_geometric_of_readableShell` | [ScheduledFixedFilterSpatialCapture.lean](MMNNTrain/ScheduledFixedFilterSpatialCapture.lean) |
+| Initialized spatial-capture adapter | `initializedPostEntry_captureOrPL_geometric_and_captureBy_paperHorizon_of_scheduledTA1NetGoodEvent` | [InitializationPostKickScheduledSpatialCapture.lean](MMNNTrain/Initialization/EntryKick/Schedules/InitializationPostKickScheduledSpatialCapture.lean) |
+| Deterministic spatial-capture proof | `ScheduledMMNNRun.firstHit_geometric_of_readableShell` | [ScheduledFixedFilterSpatialCapture.lean](MMNNTrain/Dynamics/Schedules/ScheduledFixedFilterSpatialCapture.lean) |
 
 These entries are supporting estimates or adapters; their inclusion does not assert
 that any one declaration proves the complete statement displayed above.
@@ -455,7 +455,7 @@ Lean correspondence:
 
 | Role / scope | Lean declaration | Owning file |
 | --- | --- | --- |
-| Uniform synthesis paper estimates | `eventually_initializationUniformSynthesisBounds` | [InitializationUniformSynthesisBounds.lean](MMNNTrain/InitializationUniformSynthesisBounds.lean) |
+| Uniform synthesis paper estimates | `eventually_initializationUniformSynthesisBounds` | [InitializationUniformSynthesisBounds.lean](MMNNTrain/Initialization/Fields/Uniform/InitializationUniformSynthesisBounds.lean) |
 
 Secondary manuscript reference: `lem: S op`.
 
@@ -615,7 +615,7 @@ Lean correspondence:
 
 | Role / scope | Lean declaration | Owning file |
 | --- | --- | --- |
-| Actual-initialization event and probability assembly | `eventually_measureReal_actualRun_selectedFirstHitGeometric_paperRate` | [InitializationPostKickExactKickPhysicalShell.lean](MMNNTrain/InitializationPostKickExactKickPhysicalShell.lean) |
+| Actual-initialization event and probability assembly | `eventually_measureReal_actualRun_selectedFirstHitGeometric_paperRate` | [InitializationPostKickExactKickPhysicalShell.lean](MMNNTrain/Initialization/EntryKick/Output/InitializationPostKickExactKickPhysicalShell.lean) |
 
 These entries are supporting estimates or adapters; their inclusion does not assert
 that any one declaration proves the complete statement displayed above.
@@ -885,7 +885,7 @@ Lean correspondence:
 
 | Role / scope | Lean declaration | Owning file |
 | --- | --- | --- |
-| Spectral-complement norm estimate only; not the complete H10 compression and Gaussian split statement. | `norm_sourceActualCompressionStrictHighComplement_apply_le` | [InitializationActualCompressionSpectralCutoff.lean](MMNNTrain/InitializationActualCompressionSpectralCutoff.lean) |
+| Spectral-complement norm estimate only; not the complete H10 compression and Gaussian split statement. | `norm_sourceActualCompressionStrictHighComplement_apply_le` | [InitializationActualCompressionSpectralCutoff.lean](MMNNTrain/Initialization/Compression/Spectral/InitializationActualCompressionSpectralCutoff.lean) |
 
 These entries are supporting estimates or adapters; their inclusion does not assert
 that any one declaration proves the complete statement displayed above.
@@ -919,7 +919,7 @@ Lean correspondence:
 
 | Role / scope | Lean declaration | Owning file |
 | --- | --- | --- |
-| Joint-shell probability adapter with explicit renewal/block-error hypotheses, not a standalone full proposition. | `measureReal_initializationPostFirstKickSmoothLowFilter_initialField_badEvent_inter_shell_le_of_renewal_and_blockError` | [InitializationPostKickAdaptiveLowFilterFieldBridge.lean](MMNNTrain/InitializationPostKickAdaptiveLowFilterFieldBridge.lean) |
+| Joint-shell probability adapter with explicit renewal/block-error hypotheses, not a standalone full proposition. | `measureReal_initializationPostFirstKickSmoothLowFilter_initialField_badEvent_inter_shell_le_of_renewal_and_blockError` | [InitializationPostKickAdaptiveLowFilterFieldBridge.lean](MMNNTrain/Initialization/EntryKick/Output/InitializationPostKickAdaptiveLowFilterFieldBridge.lean) |
 
 These entries are supporting estimates or adapters; their inclusion does not assert
 that any one declaration proves the complete statement displayed above.
@@ -1000,7 +1000,7 @@ Lean correspondence:
 | --- | --- | --- |
 | Paper-specific grid or probability-ledger proof step | `exactKickPointH10Scheduled_pointScore_norm_le_of_not_mem_failureEvent` | [ExactKickPointScoreH10GridPromotion.lean](MMNNTrain/Paper/ExactKickPointScoreH10GridPromotion.lean) |
 | Paper-specific grid or probability-ledger proof step | `eventually_measureReal_actualFirstUpdateCorrection_bad_le_logTail_of_largeKickExponent` | [ExactKickPointScoreScheduledClosure.lean](MMNNTrain/Paper/ExactKickPointScoreScheduledClosure.lean) |
-| Actual-initialization event and probability assembly | `eventually_measureReal_actualRun_selectedFirstHitGeometric_paperRate` | [InitializationPostKickExactKickPhysicalShell.lean](MMNNTrain/InitializationPostKickExactKickPhysicalShell.lean) |
+| Actual-initialization event and probability assembly | `eventually_measureReal_actualRun_selectedFirstHitGeometric_paperRate` | [InitializationPostKickExactKickPhysicalShell.lean](MMNNTrain/Initialization/EntryKick/Output/InitializationPostKickExactKickPhysicalShell.lean) |
 
 These entries are supporting estimates or adapters; their inclusion does not assert
 that any one declaration proves the complete statement displayed above.
@@ -1028,7 +1028,7 @@ Lean correspondence:
 
 | Role / scope | Lean declaration | Owning file |
 | --- | --- | --- |
-| MMNN-specific ball transport estimates | `initializedPostEntry_kernelMovement_le_of_scheduledRegularityBallEvent` | [InitializationPostKickMatrixFieldBallHiddenTransport.lean](MMNNTrain/InitializationPostKickMatrixFieldBallHiddenTransport.lean) |
+| MMNN-specific ball transport estimates | `initializedPostEntry_kernelMovement_le_of_scheduledRegularityBallEvent` | [InitializationPostKickMatrixFieldBallHiddenTransport.lean](MMNNTrain/Initialization/EntryKick/Output/InitializationPostKickMatrixFieldBallHiddenTransport.lean) |
 
 These entries are supporting estimates or adapters; their inclusion does not assert
 that any one declaration proves the complete statement displayed above.
@@ -1053,7 +1053,7 @@ Lean correspondence:
 
 | Role / scope | Lean declaration | Owning file |
 | --- | --- | --- |
-| MMNN-specific ball transport estimates | `initializedPostEntry_kernelMovement_le_of_scheduledRegularityBallEvent` | [InitializationPostKickMatrixFieldBallHiddenTransport.lean](MMNNTrain/InitializationPostKickMatrixFieldBallHiddenTransport.lean) |
+| MMNN-specific ball transport estimates | `initializedPostEntry_kernelMovement_le_of_scheduledRegularityBallEvent` | [InitializationPostKickMatrixFieldBallHiddenTransport.lean](MMNNTrain/Initialization/EntryKick/Output/InitializationPostKickMatrixFieldBallHiddenTransport.lean) |
 
 These entries are supporting estimates or adapters; their inclusion does not assert
 that any one declaration proves the complete statement displayed above.
@@ -1089,7 +1089,7 @@ Lean correspondence:
 | Role / scope | Lean declaration | Owning file |
 | --- | --- | --- |
 | Paper-proposition estimates | `eventually_initializedPostEntryRegularityBounds_on_trainableBall_of_selectedLedgerEvent` | [RegularityBall.lean](MMNNTrain/Paper/RegularityBall.lean) |
-| Selected regularity-envelope adapter | `eventually_selectedTA1_regularities_of_field_caps` | [InitializationSelectedTA1RegularityEnvelopeBounds.lean](MMNNTrain/InitializationSelectedTA1RegularityEnvelopeBounds.lean) |
+| Selected regularity-envelope adapter | `eventually_selectedTA1_regularities_of_field_caps` | [InitializationSelectedTA1RegularityEnvelopeBounds.lean](MMNNTrain/Initialization/Trajectory/InitializationSelectedTA1RegularityEnvelopeBounds.lean) |
 
 These entries are supporting estimates or adapters; their inclusion does not assert
 that any one declaration proves the complete statement displayed above.
@@ -1153,8 +1153,8 @@ Lean correspondence:
 
 | Role / scope | Lean declaration | Owning file |
 | --- | --- | --- |
-| Initialized spatial-capture adapter | `initializedPostEntry_captureOrPL_geometric_and_captureBy_paperHorizon_of_scheduledTA1NetGoodEvent` | [InitializationPostKickScheduledSpatialCapture.lean](MMNNTrain/InitializationPostKickScheduledSpatialCapture.lean) |
-| Deterministic spatial-capture proof | `ScheduledMMNNRun.firstHit_geometric_of_readableShell` | [ScheduledFixedFilterSpatialCapture.lean](MMNNTrain/ScheduledFixedFilterSpatialCapture.lean) |
+| Initialized spatial-capture adapter | `initializedPostEntry_captureOrPL_geometric_and_captureBy_paperHorizon_of_scheduledTA1NetGoodEvent` | [InitializationPostKickScheduledSpatialCapture.lean](MMNNTrain/Initialization/EntryKick/Schedules/InitializationPostKickScheduledSpatialCapture.lean) |
+| Deterministic spatial-capture proof | `ScheduledMMNNRun.firstHit_geometric_of_readableShell` | [ScheduledFixedFilterSpatialCapture.lean](MMNNTrain/Dynamics/Schedules/ScheduledFixedFilterSpatialCapture.lean) |
 
 These entries are supporting estimates or adapters; their inclusion does not assert
 that any one declaration proves the complete statement displayed above.
@@ -1203,9 +1203,9 @@ Lean correspondence:
 
 | Role / scope | Lean declaration | Owning file |
 | --- | --- | --- |
-| Selected-schedule capture assembly | `eventually_selectedTA1FirstHitGeometric_of_net_TA1_and_actualEntry` | [InitializationSelectedTA1ScheduledCapture.lean](MMNNTrain/InitializationSelectedTA1ScheduledCapture.lean) |
-| Selected regularity-envelope adapter | `eventually_selectedTA1_regularities_of_field_caps` | [InitializationSelectedTA1RegularityEnvelopeBounds.lean](MMNNTrain/InitializationSelectedTA1RegularityEnvelopeBounds.lean) |
-| Hyperparameter compatibility scaffold | `selectedTimeExponent_pos` | [ExponentLedger.lean](MMNNTrain/ExponentLedger.lean) |
+| Selected-schedule capture assembly | `eventually_selectedTA1FirstHitGeometric_of_net_TA1_and_actualEntry` | [InitializationSelectedTA1ScheduledCapture.lean](MMNNTrain/Initialization/Trajectory/InitializationSelectedTA1ScheduledCapture.lean) |
+| Selected regularity-envelope adapter | `eventually_selectedTA1_regularities_of_field_caps` | [InitializationSelectedTA1RegularityEnvelopeBounds.lean](MMNNTrain/Initialization/Trajectory/InitializationSelectedTA1RegularityEnvelopeBounds.lean) |
+| Hyperparameter compatibility scaffold | `selectedTimeExponent_pos` | [ExponentLedger.lean](MMNNTrain/Dynamics/Schedules/ExponentLedger.lean) |
 
 These entries are supporting estimates or adapters; their inclusion does not assert
 that any one declaration proves the complete statement displayed above.
@@ -1234,8 +1234,8 @@ Lean correspondence:
 
 | Role / scope | Lean declaration | Owning file |
 | --- | --- | --- |
-| Actual-initialization event and probability assembly | `eventually_measureReal_actualRun_selectedFirstHitGeometric_paperRate` | [InitializationPostKickExactKickPhysicalShell.lean](MMNNTrain/InitializationPostKickExactKickPhysicalShell.lean) |
-| Selected-schedule capture assembly | `eventually_selectedTA1FirstHitGeometric_of_net_TA1_and_actualEntry` | [InitializationSelectedTA1ScheduledCapture.lean](MMNNTrain/InitializationSelectedTA1ScheduledCapture.lean) |
+| Actual-initialization event and probability assembly | `eventually_measureReal_actualRun_selectedFirstHitGeometric_paperRate` | [InitializationPostKickExactKickPhysicalShell.lean](MMNNTrain/Initialization/EntryKick/Output/InitializationPostKickExactKickPhysicalShell.lean) |
+| Selected-schedule capture assembly | `eventually_selectedTA1FirstHitGeometric_of_net_TA1_and_actualEntry` | [InitializationSelectedTA1ScheduledCapture.lean](MMNNTrain/Initialization/Trajectory/InitializationSelectedTA1ScheduledCapture.lean) |
 
 These entries are supporting estimates or adapters; their inclusion does not assert
 that any one declaration proves the complete statement displayed above.
@@ -1299,7 +1299,7 @@ Lean correspondence:
 
 | Role / scope | Lean declaration | Owning file |
 | --- | --- | --- |
-| Scalar Gaussian quadratic Laplace identity only; not a standalone proof of the general Hilbert-covariance theorem. | `integral_exp_mul_sq_div_two_gaussianReal_zero` | [GaussianQuadraticLaplace.lean](MMNNTrain/GaussianQuadraticLaplace.lean) |
+| Scalar Gaussian quadratic Laplace identity only; not a standalone proof of the general Hilbert-covariance theorem. | `integral_exp_mul_sq_div_two_gaussianReal_zero` | [GaussianQuadraticLaplace.lean](MMNNTrain/Scaffold/Probability/Gaussian/GaussianQuadraticLaplace.lean) |
 
 These entries are supporting estimates or adapters; their inclusion does not assert
 that any one declaration proves the complete statement displayed above.
@@ -1337,7 +1337,7 @@ Lean correspondence:
 
 | Role / scope | Lean declaration | Owning file |
 | --- | --- | --- |
-| Finite-net fifth-margin transfer; requires the covering and covariance margin. Not the entire arbitrary-chart theorem. | `measure_exists_norm_le_of_hilbertGaussian_fifthMargin_of_finite_net` | [GaussianFiniteNetHilbertSmallBall.lean](MMNNTrain/GaussianFiniteNetHilbertSmallBall.lean) |
+| Finite-net fifth-margin transfer; requires the covering and covariance margin. Not the entire arbitrary-chart theorem. | `measure_exists_norm_le_of_hilbertGaussian_fifthMargin_of_finite_net` | [GaussianFiniteNetHilbertSmallBall.lean](MMNNTrain/Scaffold/Probability/SmallBall/GaussianFiniteNetHilbertSmallBall.lean) |
 
 These entries are supporting estimates or adapters; their inclusion does not assert
 that any one declaration proves the complete statement displayed above.
@@ -1355,7 +1355,7 @@ Lean correspondence:
 
 | Role / scope | Lean declaration | Owning file |
 | --- | --- | --- |
-| Conditional affine cosine characteristic identity for the actual outer row. | `initializationOuterWeightRowParametricLinearConditionalKernel_integral_cos_add` | [InitializationOuterWeightRowParametricGaussianPhase.lean](MMNNTrain/InitializationOuterWeightRowParametricGaussianPhase.lean) |
+| Conditional affine cosine characteristic identity for the actual outer row. | `initializationOuterWeightRowParametricLinearConditionalKernel_integral_cos_add` | [InitializationOuterWeightRowParametricGaussianPhase.lean](MMNNTrain/Initialization/Conditioning/OuterWeights/InitializationOuterWeightRowParametricGaussianPhase.lean) |
 
 These entries are supporting estimates or adapters; their inclusion does not assert
 that any one declaration proves the complete statement displayed above.
@@ -1473,7 +1473,7 @@ Lean correspondence:
 
 | Role / scope | Lean declaration | Owning file |
 | --- | --- | --- |
-| Taylor-degree entropy calibration, not by itself the complete deterministic covering lemma. | `analyticCurveNetTaylorDegree_entropy_scale` | [InitializationDeterministicAnalyticCurveNetCalibration.lean](MMNNTrain/InitializationDeterministicAnalyticCurveNetCalibration.lean) |
+| Taylor-degree entropy calibration, not by itself the complete deterministic covering lemma. | `analyticCurveNetTaylorDegree_entropy_scale` | [InitializationDeterministicAnalyticCurveNetCalibration.lean](MMNNTrain/Initialization/Compression/Taylor/InitializationDeterministicAnalyticCurveNetCalibration.lean) |
 
 These entries are supporting estimates or adapters; their inclusion does not assert
 that any one declaration proves the complete statement displayed above.
@@ -1513,29 +1513,29 @@ MMNN-specific proof support remains distinct from genuinely reusable scaffolding
 | Paper-specific moment, environment, or chord proof step: Lifts fixed-section derivative moments through the normalized source-L2 derivative norms into coordinate H10 moments. | `lintegral_initialHiddenKickPointScoreH10Coordinate_rpow_le` | [ExactKickPointH10CoordinateMoment.lean](MMNNTrain/Paper/ExactKickPointH10CoordinateMoment.lean) |
 | Paper-specific grid or probability-ledger proof step: An H10 derivative bound transfers a finite source-grid point-score lower bound to the full source interval. | `exactKickPointH10Scheduled_pointScore_norm_le_of_not_mem_failureEvent` | [ExactKickPointScoreH10GridPromotion.lean](MMNNTrain/Paper/ExactKickPointScoreH10GridPromotion.lean) |
 | Paper-specific grid or probability-ledger proof step: Combines the shared-energy and point-grid charges and supplies actual first-update correction and loss estimates. | `eventually_measureReal_actualFirstUpdateCorrection_bad_le_logTail_of_largeKickExponent` | [ExactKickPointScoreScheduledClosure.lean](MMNNTrain/Paper/ExactKickPointScoreScheduledClosure.lean) |
-| Actual-initialization event and probability assembly: Assembles the actual first-kick derivative shell, empirical ridge and entry-loss estimates, and selected capture probability. | `eventually_measureReal_actualRun_selectedFirstHitGeometric_paperRate` | [InitializationPostKickExactKickPhysicalShell.lean](MMNNTrain/InitializationPostKickExactKickPhysicalShell.lean) |
-| Selected-schedule capture assembly: Selected scalar margins assemble scheduled net and amplitude events with actual entry control into least-hit geometric capture. | `eventually_selectedTA1FirstHitGeometric_of_net_TA1_and_actualEntry` | [InitializationSelectedTA1ScheduledCapture.lean](MMNNTrain/InitializationSelectedTA1ScheduledCapture.lean) |
-| Initialized spatial-capture adapter: The scheduled net and entry-amplitude events plus explicit entry control yield capture-or-PL, prefix half-descent, and a least-hit geometric bound. | `initializedPostEntry_captureOrPL_geometric_and_captureBy_paperHorizon_of_scheduledTA1NetGoodEvent` | [InitializationPostKickScheduledSpatialCapture.lean](MMNNTrain/InitializationPostKickScheduledSpatialCapture.lean) |
-| Deterministic spatial-capture proof: Readable-shell spatial estimates imply candidate-step descent and capture, including a least hit and geometric loss decay. | `ScheduledMMNNRun.firstHit_geometric_of_readableShell` | [ScheduledFixedFilterSpatialCapture.lean](MMNNTrain/ScheduledFixedFilterSpatialCapture.lean) |
-| Stopped-prefix descent and least-hit scaffold: Local half-descent and PL before capture give a least epsilon hit, geometric prefix decay, and a weighted gradient-energy bound. | `ScheduledMMNNRun.firstHit_geometric_of_halfDescent_captureOrPL` | [StoppedTrajectoryPrefix.lean](MMNNTrain/StoppedTrajectoryPrefix.lean) |
-| Trajectory-to-capture scaffold: A trajectory satisfying the descent, stability, and PL conditions captures epsilon by the explicit paper horizon. | `TrajectoryConditions.captureBy_paperHorizon` | [Trajectory.lean](MMNNTrain/Trajectory.lean) |
-| MMNN-specific ball transport estimates: A whole-ball field event and row-energy bounds control hidden-block feature movement and normalized tangent-operator movement. | `initializedPostEntry_kernelMovement_le_of_scheduledRegularityBallEvent` | [InitializationPostKickMatrixFieldBallHiddenTransport.lean](MMNNTrain/InitializationPostKickMatrixFieldBallHiddenTransport.lean) |
-| Selected regularity-envelope adapter: Scheduled field caps imply the selected Jacobian and network-Hessian envelope bounds. | `eventually_selectedTA1_regularities_of_field_caps` | [InitializationSelectedTA1RegularityEnvelopeBounds.lean](MMNNTrain/InitializationSelectedTA1RegularityEnvelopeBounds.lean) |
-| Uniform synthesis paper estimates: Projected outer-row covariance bounds yield uniform pointwise and source-L2 synthesis norm estimates on a high-probability event. | `eventually_initializationUniformSynthesisBounds` | [InitializationUniformSynthesisBounds.lean](MMNNTrain/InitializationUniformSynthesisBounds.lean) |
-| Shell effective-dimension estimates: Derivative-energy and covariance-shell bounds imply an equal-cell approximation bound and a ridge effective-dimension estimate. | `initializationPostFirstKick_readableEffectiveDimension_half_le_five_scale` | [InitializationPostKickReadableEffectiveDimension.lean](MMNNTrain/InitializationPostKickReadableEffectiveDimension.lean) |
-| Parametrix-to-resolvent proof support: An approximate inverse with controlled norm and error gives a bound on the target resolvent quadratic form. | `resolvent_quadratic_le_of_parametrix_norm` | [TargetParametrixResolventTransfer.lean](MMNNTrain/TargetParametrixResolventTransfer.lean) |
-| Empirical/population ridge proof support: Population parametrix control and empirical operator deviation imply quadratic positivity on the target L2 subspace. | `quadratic_lower_on_targetL2Subspace_of_populationParametrix_opNorm` | [TargetParametrixEmpiricalPopulationRidgeTransfer.lean](MMNNTrain/TargetParametrixEmpiricalPopulationRidgeTransfer.lean) |
-| Operator/filter scaffold (legacy flat location): Defines a positive-ridge resolvent and low filter and proves resolvent quadratic estimates and complementary coercivity. | `positiveRidgeLowFilter_relative_complement_coercive` | [PositiveRidgeLowFilter.lean](MMNNTrain/PositiveRidgeLowFilter.lean) |
-| Operator-order scaffold (legacy flat location): A positive self-adjoint quadratic-form order reverses under supplied right inverses on a real Hilbert space. | `inner_rightInverse_le_of_quadratic_order` | [RealHilbertRidgeOrder.lean](MMNNTrain/RealHilbertRidgeOrder.lean) |
-| Fixed-filter residual-recursion scaffold: A fixed-filter residual recurrence is controlled by the accumulated commutator and forcing terms. | `finiteRangeSmoothSpectralMultiplier_residual_bound_of_drift_prefix` | [FixedEntryFilterResidualRecursion.lean](MMNNTrain/FixedEntryFilterResidualRecursion.lean) |
-| Actual-run moving-drift proof support: Half-descent bounds the post-entry loss and residual; summing kernel movement bounds the moving-operator forcing. | `sum_movingOperatorForcing_le` | [ActualFixedFilterMovingDriftBudget.lean](MMNNTrain/ActualFixedFilterMovingDriftBudget.lean) |
-| Hyperparameter compatibility scaffold: The selected logarithmic exponents satisfy positivity and the explicit scalar margin inequalities used downstream. | `selectedTimeExponent_pos` | [ExponentLedger.lean](MMNNTrain/ExponentLedger.lean) |
-| Actual-run measurability scaffold; no standalone manuscript label: At every finite time, the actual initialized GD iterate and its scalar loss are continuous functions of the initialization sample. | `continuous_initializedPopulationGradientRun_lossTrace` | [InitializedRunScalarContinuity.lean](MMNNTrain/InitializedRunScalarContinuity.lean) |
-| MMNN model-definition scaffold: Defines the sine-network output, its hidden curve, and the fixed and trainable parameter blocks. | `network` | [Architecture.lean](MMNNTrain/Architecture.lean) |
-| MMNN initialization-definition scaffold: The finite product of the specified Gaussian and uniform marginal laws defines the actual initialization probability space. | `initializationProbabilitySpace` | [Initialization.lean](MMNNTrain/Initialization.lean) |
-| Actual GD-definition scaffold: Population-gradient trajectories are defined recursively by the exact simultaneous step, with the actual initialized state as time zero. | `initializedPopulationGradientRun` | [InitializedRun.lean](MMNNTrain/InitializedRun.lean) |
-| Target and loss-definition scaffold: The source measure is normalized Lebesgue measure on [-1,1]; the population loss is the squared residual norm of a real trigonometric target. | `populationLoss` | [PopulationLoss.lean](MMNNTrain/PopulationLoss.lean) |
-| Schedule-definition scaffold: Defines the first-kick and late rates and proves the scheduled post-entry learning-rate comparisons. | `etaKick`<br>`etaInfinity` | [ScheduleParameters.lean](MMNNTrain/ScheduleParameters.lean) |
+| Actual-initialization event and probability assembly: Assembles the actual first-kick derivative shell, empirical ridge and entry-loss estimates, and selected capture probability. | `eventually_measureReal_actualRun_selectedFirstHitGeometric_paperRate` | [InitializationPostKickExactKickPhysicalShell.lean](MMNNTrain/Initialization/EntryKick/Output/InitializationPostKickExactKickPhysicalShell.lean) |
+| Selected-schedule capture assembly: Selected scalar margins assemble scheduled net and amplitude events with actual entry control into least-hit geometric capture. | `eventually_selectedTA1FirstHitGeometric_of_net_TA1_and_actualEntry` | [InitializationSelectedTA1ScheduledCapture.lean](MMNNTrain/Initialization/Trajectory/InitializationSelectedTA1ScheduledCapture.lean) |
+| Initialized spatial-capture adapter: The scheduled net and entry-amplitude events plus explicit entry control yield capture-or-PL, prefix half-descent, and a least-hit geometric bound. | `initializedPostEntry_captureOrPL_geometric_and_captureBy_paperHorizon_of_scheduledTA1NetGoodEvent` | [InitializationPostKickScheduledSpatialCapture.lean](MMNNTrain/Initialization/EntryKick/Schedules/InitializationPostKickScheduledSpatialCapture.lean) |
+| Deterministic spatial-capture proof: Readable-shell spatial estimates imply candidate-step descent and capture, including a least hit and geometric loss decay. | `ScheduledMMNNRun.firstHit_geometric_of_readableShell` | [ScheduledFixedFilterSpatialCapture.lean](MMNNTrain/Dynamics/Schedules/ScheduledFixedFilterSpatialCapture.lean) |
+| Stopped-prefix descent and least-hit scaffold: Local half-descent and PL before capture give a least epsilon hit, geometric prefix decay, and a weighted gradient-energy bound. | `ScheduledMMNNRun.firstHit_geometric_of_halfDescent_captureOrPL` | [StoppedTrajectoryPrefix.lean](MMNNTrain/Dynamics/StoppedPath/StoppedTrajectoryPrefix.lean) |
+| Trajectory-to-capture scaffold: A trajectory satisfying the descent, stability, and PL conditions captures epsilon by the explicit paper horizon. | `TrajectoryConditions.captureBy_paperHorizon` | [Trajectory.lean](MMNNTrain/Dynamics/StoppedPath/Trajectory.lean) |
+| MMNN-specific ball transport estimates: A whole-ball field event and row-energy bounds control hidden-block feature movement and normalized tangent-operator movement. | `initializedPostEntry_kernelMovement_le_of_scheduledRegularityBallEvent` | [InitializationPostKickMatrixFieldBallHiddenTransport.lean](MMNNTrain/Initialization/EntryKick/Output/InitializationPostKickMatrixFieldBallHiddenTransport.lean) |
+| Selected regularity-envelope adapter: Scheduled field caps imply the selected Jacobian and network-Hessian envelope bounds. | `eventually_selectedTA1_regularities_of_field_caps` | [InitializationSelectedTA1RegularityEnvelopeBounds.lean](MMNNTrain/Initialization/Trajectory/InitializationSelectedTA1RegularityEnvelopeBounds.lean) |
+| Uniform synthesis paper estimates: Projected outer-row covariance bounds yield uniform pointwise and source-L2 synthesis norm estimates on a high-probability event. | `eventually_initializationUniformSynthesisBounds` | [InitializationUniformSynthesisBounds.lean](MMNNTrain/Initialization/Fields/Uniform/InitializationUniformSynthesisBounds.lean) |
+| Shell effective-dimension estimates: Derivative-energy and covariance-shell bounds imply an equal-cell approximation bound and a ridge effective-dimension estimate. | `initializationPostFirstKick_readableEffectiveDimension_half_le_five_scale` | [InitializationPostKickReadableEffectiveDimension.lean](MMNNTrain/Initialization/EntryKick/Output/InitializationPostKickReadableEffectiveDimension.lean) |
+| Parametrix-to-resolvent proof support: An approximate inverse with controlled norm and error gives a bound on the target resolvent quadratic form. | `resolvent_quadratic_le_of_parametrix_norm` | [TargetParametrixResolventTransfer.lean](MMNNTrain/Model/Target/TargetParametrixResolventTransfer.lean) |
+| Empirical/population ridge proof support: Population parametrix control and empirical operator deviation imply quadratic positivity on the target L2 subspace. | `quadratic_lower_on_targetL2Subspace_of_populationParametrix_opNorm` | [TargetParametrixEmpiricalPopulationRidgeTransfer.lean](MMNNTrain/Model/Target/TargetParametrixEmpiricalPopulationRidgeTransfer.lean) |
+| Model-coupled operator/filter helper: Defines a positive-ridge resolvent and low filter and proves resolvent quadratic estimates and complementary coercivity. | `positiveRidgeLowFilter_relative_complement_coercive` | [PositiveRidgeLowFilter.lean](MMNNTrain/Model/Operators/PositiveRidgeLowFilter.lean) |
+| Reusable operator-order scaffold: A positive self-adjoint quadratic-form order reverses under supplied right inverses on a real Hilbert space. | `inner_rightInverse_le_of_quadratic_order` | [RealHilbertRidgeOrder.lean](MMNNTrain/Scaffold/OperatorTheory/Ridge/RealHilbertRidgeOrder.lean) |
+| Fixed-filter residual-recursion scaffold: A fixed-filter residual recurrence is controlled by the accumulated commutator and forcing terms. | `finiteRangeSmoothSpectralMultiplier_residual_bound_of_drift_prefix` | [FixedEntryFilterResidualRecursion.lean](MMNNTrain/Dynamics/Descent/FixedEntryFilterResidualRecursion.lean) |
+| Actual-run moving-drift proof support: Half-descent bounds the post-entry loss and residual; summing kernel movement bounds the moving-operator forcing. | `sum_movingOperatorForcing_le` | [ActualFixedFilterMovingDriftBudget.lean](MMNNTrain/Dynamics/Descent/ActualFixedFilterMovingDriftBudget.lean) |
+| Hyperparameter compatibility scaffold: The selected logarithmic exponents satisfy positivity and the explicit scalar margin inequalities used downstream. | `selectedTimeExponent_pos` | [ExponentLedger.lean](MMNNTrain/Dynamics/Schedules/ExponentLedger.lean) |
+| Actual-run measurability scaffold; no standalone manuscript label: At every finite time, the actual initialized GD iterate and its scalar loss are continuous functions of the initialization sample. | `continuous_initializedPopulationGradientRun_lossTrace` | [InitializedRunScalarContinuity.lean](MMNNTrain/Dynamics/StoppedPath/InitializedRunScalarContinuity.lean) |
+| MMNN model-definition scaffold: Defines the sine-network output, its hidden curve, and the fixed and trainable parameter blocks. | `network` | [Architecture.lean](MMNNTrain/Model/Network/Architecture.lean) |
+| MMNN initialization-definition scaffold: The finite product of the specified Gaussian and uniform marginal laws defines the actual initialization probability space. | `initializationProbabilitySpace` | [Initialization.lean](MMNNTrain/Model/Initialization/Initialization.lean) |
+| Actual GD-definition scaffold: Population-gradient trajectories are defined recursively by the exact simultaneous step, with the actual initialized state as time zero. | `initializedPopulationGradientRun` | [InitializedRun.lean](MMNNTrain/Model/Network/InitializedRun.lean) |
+| Target and loss-definition scaffold: The source measure is normalized Lebesgue measure on [-1,1]; the population loss is the squared residual norm of a real trigonometric target. | `populationLoss` | [PopulationLoss.lean](MMNNTrain/Model/Calculus/PopulationLoss.lean) |
+| Schedule-definition scaffold: Defines the first-kick and late rates and proves the scheduled post-entry learning-rate comparisons. | `etaKick`<br>`etaInfinity` | [ScheduleParameters.lean](MMNNTrain/Dynamics/Schedules/ScheduleParameters.lean) |
 
 ## Reusable scaffold folders
 
@@ -1545,32 +1545,14 @@ MMNN-specific proof support remains distinct from genuinely reusable scaffolding
 | Probability / concentration | A one-coordinate cosh integral inequality iterates over a finite product of independent laws | `hilbertBernstein_coshNormSum_pi_integrable_and_bound` | [HilbertBernsteinProduct.lean](MMNNTrain/Scaffold/Probability/Concentration/HilbertBernsteinProduct.lean) |
 | Analysis / inequalities | For nonnegative coordinates and p ≥ 2, the pth power of their Euclidean norm is bounded by card^(p/2−1) times the sum of coordinate pth powers | `sqrt_sum_sq_rpow_le_card_mul_sum_rpow` | [FiniteHilbertRpow.lean](MMNNTrain/Scaffold/Analysis/Inequalities/FiniteHilbertRpow.lean) |
 
-The three moved modules keep their public declaration names. Their import paths
-changed; direct importers and the source-reachability audit were updated. No
-compatibility shim modules were added. Other legacy flat support modules remain
-where they are; this is not a claim that all 1,698 modules have been reorganized.
+All retained modules are now classified by mathematical use into subject folders.
+Public declaration names are unchanged. Direct importers and the source audit
+follow the new paths; no compatibility shim modules were added. Three companion
+modules were merged into existing owners, leaving 1,695 modules.
+See [README.md](README.md) and
+[the complete ownership manifest](docs/LEAN_MODULE_MANIFEST.json).
 
-## Local verification of this reorganization
-
-- All 55 edited Lean owners, including the three moved scaffolds, changed
-  importers, annotated main modules, final theorem, and project umbrella passed.
-- Checks were sequential `taskset -c 0 lake env lean -j 1 <file> -o <olean>`
-  checks, in dependency order. No whole-project build was launched.
-- The final theorem's printed axioms remain `propext`, `Classical.choice`,
-  and `Quot.sound`; no mathematical theorem statements or proofs were rewritten.
-- The source-only reachability audit reports 1,698 retained modules, no missing
-  imports, and no unused modules relative to the retention roots.
-- All 126 project declaration references in the tables were checked against
-  actual declarations after stripping comments; all linked project files exist.
-- Existing dirty proof edits were preserved, including the moved Bernstein
-  source and the deterministic renewal-row source. These edited owners also passed.
-
-Local verification log: `/tmp/mmnn-module-reorganization-verification.log`.
-Hosted CI for this publication must be checked separately; the earlier
-published CI success does not certify this subsequent reorganization.
-
-Publication gate: the retained pending scalar-schedule owner
-`InitializationPostKickSharpEntryGaussianScalarSchedule.lean` also passed a
-one-worker check before committing. Its log is
-`/tmp/mmnn-publication-sharp-entry-check.log`. Together with the 55 checks
-above, this covers all 56 modified or relocated Lean owners in this publication.
+The correspondence describes preserved mathematical declarations. Verification
+of their newly relocated modules is tracked in
+[the file-gate report](docs/LEAN_REORGANIZATION_VERIFICATION.json);
+earlier successful builds do not certify the new module paths.

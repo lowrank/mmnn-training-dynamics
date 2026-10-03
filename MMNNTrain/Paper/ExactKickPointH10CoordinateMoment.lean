@@ -1,6 +1,6 @@
 import MMNNTrain.Paper.ExactKickPointH10ChordTail
 import MMNNTrain.Paper.ExactKickUpperMomentSchedule
-import MMNNTrain.NormalizedIntervalLpComparison
+import MMNNTrain.Model.Analysis.NormalizedIntervalLpComparison
 import MMNNTrain.Scaffold.Analysis.Inequalities.FiniteHilbertRpow
 import Mathlib.MeasureTheory.Integral.Prod
 

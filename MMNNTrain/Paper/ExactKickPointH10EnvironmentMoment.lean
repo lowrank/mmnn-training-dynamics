@@ -1,7 +1,7 @@
 import MMNNTrain.Paper.ExactKickPointH10Moment
 import MMNNTrain.Paper.ExactKickPointH10Measurability
 import MMNNTrain.Paper.ExactKickUpperEnvironmentConditional
-import MMNNTrain.InitializationNonAmplitudeAmplitudeReconstruction
+import MMNNTrain.Initialization.Conditioning.Amplitudes.InitializationNonAmplitudeAmplitudeReconstruction
 import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.MeasureTheory.Integral.Lebesgue.Map
 

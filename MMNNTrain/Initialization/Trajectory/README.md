@@ -1,0 +1,37 @@
+# Initialization/Trajectory
+
+Probabilistic renewal, selected stopped-path controls and shared trajectory events.
+
+25 module owners. Declaration namespaces and names are preserved.
+Folder membership is not a claim that an individual helper proves a whole paper lemma.
+
+See [source layout](../../../README.md) and
+[written theorem correspondence](../../../PAPER_THEOREM_INDEX.md).
+
+## Modules
+
+- [InitializationActualRenewalCrossOperatorAction](InitializationActualRenewalCrossOperatorAction.lean)
+- [InitializationActualRenewalCrossOperatorBound](InitializationActualRenewalCrossOperatorBound.lean)
+- [InitializationActualRenewalStrictHighRadiusSchedule](InitializationActualRenewalStrictHighRadiusSchedule.lean)
+- [InitializationHilbertComponentAssembly](InitializationHilbertComponentAssembly.lean)
+- [InitializationHorizonBudgetAsymptotics](InitializationHorizonBudgetAsymptotics.lean)
+- [InitializationPaperStoppedKernelScale](InitializationPaperStoppedKernelScale.lean)
+- [InitializationPaperStoppedRadiusBudget](InitializationPaperStoppedRadiusBudget.lean)
+- [InitializationPostEntryCandidateBallAnalyticGridEnvelope](InitializationPostEntryCandidateBallAnalyticGridEnvelope.lean)
+- [InitializationPostEntryTailCapture](InitializationPostEntryTailCapture.lean)
+- [InitializationRenewalRowSourceProjectionContraction](InitializationRenewalRowSourceProjectionContraction.lean)
+- [InitializationRenewalScalePositiveStrictCutoffTail](InitializationRenewalScalePositiveStrictCutoffTail.lean)
+- [InitializationSelectedPaperHorizonBudget](InitializationSelectedPaperHorizonBudget.lean)
+- [InitializationSelectedScoreEnergyAntiConcentration](InitializationSelectedScoreEnergyAntiConcentration.lean)
+- [InitializationSelectedStoppedRateControls](InitializationSelectedStoppedRateControls.lean)
+- [InitializationSelectedTA1RegularityEnvelopeBounds](InitializationSelectedTA1RegularityEnvelopeBounds.lean)
+- [InitializationSelectedTA1ScheduledCapture](InitializationSelectedTA1ScheduledCapture.lean)
+- [InitializationStoppedRegionAnalyticCurveNetCertificate](InitializationStoppedRegionAnalyticCurveNetCertificate.lean)
+- [InitializationStoppedRegionCanonicalBudget](InitializationStoppedRegionCanonicalBudget.lean)
+- [InitializationStoppedRegionCertificateAssembly](InitializationStoppedRegionCertificateAssembly.lean)
+- [InitializationStoppedRegionFullEntryProbability](InitializationStoppedRegionFullEntryProbability.lean)
+- [InitializationStoppedRegionHeadlineAssembly](InitializationStoppedRegionHeadlineAssembly.lean)
+- [InitializationTA1SpatialEnvelopeCaptureBudget](InitializationTA1SpatialEnvelopeCaptureBudget.lean)
+- [InitializationTA1SpatialEnvelopeSchedule](InitializationTA1SpatialEnvelopeSchedule.lean)
+- [InitializationTargetRidgeStoppedBallBridge](InitializationTargetRidgeStoppedBallBridge.lean)
+- [InitializationTargetRidgeStoppedBallRelativeTransport](InitializationTargetRidgeStoppedBallRelativeTransport.lean)

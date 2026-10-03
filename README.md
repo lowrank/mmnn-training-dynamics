@@ -3,23 +3,46 @@
 Lean formalization of the deterministic and probabilistic closure of the
 finite-width first-hitting theorem in `MMNN_GD.tex`.
 
-Verify only modified Lean targets, for example:
+The canonical entry is `MMNNTrain.Paper.FiniteWidthFirstHitting`, proving
+`MMNNTrain.finiteWidthFirstHitting`. See
+[PAPER_THEOREM_INDEX.md](PAPER_THEOREM_INDEX.md) for the mathematical statement
+and manuscript-to-declaration correspondence.
+
+## Source organization
+
+The 1,695 modules are organized into 47 subject folders, each with a module index:
+
+| Group | Purpose | Modules |
+| --- | --- | ---: |
+| `Model/` | Network, initialization law, target, calculus and operators | 174 |
+| `Dynamics/` | Deterministic descent, stopped paths and schedules | 56 |
+| `Initialization/` | Random fields, conditioning, compression, covariance, entry and tails | 1,382 |
+| `Scaffold/` | Reusable analysis, linear algebra, operator theory and probability | 57 |
+| `Paper/` | Paper-facing exact-kick, regularity, renewal and first-hitting proofs | 26 |
+
+Public theorem names and statements are unchanged. Three small companion modules
+were merged into their Hoeffding/Gaussian small-ball owners. The complete
+[ownership manifest](docs/LEAN_MODULE_MANIFEST.json) records old/new paths and
+declarations. Helpers whose imports still depend on MMNN stay outside Scaffold.
+
+## Verification
+
+Verify only modified Lean targets and necessary dependencies, for example:
 
 ```sh
-lake build MMNNTrain.ChangedModule
+taskset -c 0 lake env lean -j 1 MMNNTrain/Paper/FiniteWidthFirstHitting.lean
 ```
 
-`MMNNTrain/AxiomAudit.lean` is checked only when that file is modified.
+Cross-file changes require checking dependencies first. The source/import and
+mechanical-integrity audits pass; 60 of 1,696 relocated-route file gates passed,
+including all 57 scaffolds and the three merges. The remaining 1,636 are pending.
+This is not a fully verified post-relocation build.
 
-Start with [PROOF_ARCHITECTURE.md](PROOF_ARCHITECTURE.md) for the current
-critical path and file-consolidation policy. Use
-[PAPER_STATEMENT_MAP.md](PAPER_STATEMENT_MAP.md) to track each LaTeX statement.
-[FORMALIZATION_ROADMAP.md](FORMALIZATION_ROADMAP.md)
-and [FORMALIZATION_STATUS.md](FORMALIZATION_STATUS.md) retain historical
-work records; some older gap descriptions have since been superseded.
+```sh
+node scripts/audit_lean_sources.mjs --strict
+node scripts/audit_lean_reorganization.mjs
+taskset -c 0 node scripts/verify_lean_reorganization.mjs
+```
 
-## Publication policy
-
-The private GitHub `origin` is intentionally not pushed incrementally.  Run
-`scripts/push_gate.sh`; it permits publication only after 20 local commits
-are ahead of `origin/main`, preserving CI quota for substantial milestones.
+The verifier resumes from the [file-gate report](docs/LEAN_REORGANIZATION_VERIFICATION.json),
+checks dependency order with `lean -j 1`, and does not launch a project-wide Lake build.

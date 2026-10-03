@@ -1,0 +1,53 @@
+# Initialization/Conditioning/Amplitudes
+
+Amplitude-coordinate environments, product decomposition and conditional moment controls.
+
+41 module owners. Declaration namespaces and names are preserved.
+Folder membership is not a claim that an individual helper proves a whole paper lemma.
+
+See [source layout](../../../../README.md) and
+[written theorem correspondence](../../../../PAPER_THEOREM_INDEX.md).
+
+## Modules
+
+- [InitializationAllUniformSupport](InitializationAllUniformSupport.lean)
+- [InitializationAmplitudeBudgetCalibration](InitializationAmplitudeBudgetCalibration.lean)
+- [InitializationAmplitudeConditionalLaw](InitializationAmplitudeConditionalLaw.lean)
+- [InitializationAmplitudeEnvironment](InitializationAmplitudeEnvironment.lean)
+- [InitializationAmplitudeEuclideanDomain](InitializationAmplitudeEuclideanDomain.lean)
+- [InitializationAmplitudeFiniteAnalysis](InitializationAmplitudeFiniteAnalysis.lean)
+- [InitializationAmplitudeGaussianImages](InitializationAmplitudeGaussianImages.lean)
+- [InitializationAmplitudeGaussianVector](InitializationAmplitudeGaussianVector.lean)
+- [InitializationAmplitudeHilbertTaylorTail](InitializationAmplitudeHilbertTaylorTail.lean)
+- [InitializationAmplitudeKickRate](InitializationAmplitudeKickRate.lean)
+- [InitializationAmplitudeL2Fields](InitializationAmplitudeL2Fields.lean)
+- [InitializationAmplitudeL2HilbertFields](InitializationAmplitudeL2HilbertFields.lean)
+- [InitializationAmplitudeL2Pair](InitializationAmplitudeL2Pair.lean)
+- [InitializationAmplitudeLinearFields](InitializationAmplitudeLinearFields.lean)
+- [InitializationAmplitudeProjectedGaussian](InitializationAmplitudeProjectedGaussian.lean)
+- [InitializationAmplitudeSourceGram](InitializationAmplitudeSourceGram.lean)
+- [InitializationAmplitudeStandardization](InitializationAmplitudeStandardization.lean)
+- [InitializationAmplitudeTaylorField](InitializationAmplitudeTaylorField.lean)
+- [InitializationAmplitudeThresholdContraction](InitializationAmplitudeThresholdContraction.lean)
+- [InitializationAmplitudeThresholdSubspaces](InitializationAmplitudeThresholdSubspaces.lean)
+- [InitializationNonAmplitudeAmplitudeReconstruction](InitializationNonAmplitudeAmplitudeReconstruction.lean)
+- [InitializationNonAmplitudeContinuity](InitializationNonAmplitudeContinuity.lean)
+- [InitializationNonAmplitudeFrequencySupport](InitializationNonAmplitudeFrequencySupport.lean)
+- [InitializationNonAmplitudeInvariance](InitializationNonAmplitudeInvariance.lean)
+- [InitializationNonAmplitudeLift](InitializationNonAmplitudeLift.lean)
+- [InitializationNonAmplitudeLiftMeasurable](InitializationNonAmplitudeLiftMeasurable.lean)
+- [InitializationPhysicalAmplitudeEnergyShell](InitializationPhysicalAmplitudeEnergyShell.lean)
+- [InitializationPhysicalOutputAmplitudeEnergyTail](InitializationPhysicalOutputAmplitudeEnergyTail.lean)
+- [InitializationStandardizedAmplitudeEnergyShell](InitializationStandardizedAmplitudeEnergyShell.lean)
+- [InitializationStandardizedAmplitudeEnergyShellLogTail](InitializationStandardizedAmplitudeEnergyShellLogTail.lean)
+- [InitializationStandardizedAmplitudeEnergyShellLogThreshold](InitializationStandardizedAmplitudeEnergyShellLogThreshold.lean)
+- [InitializationStandardizedAmplitudeNormBound](InitializationStandardizedAmplitudeNormBound.lean)
+- [InitializationStandardizedOutputAmplitudeFourthMoment](InitializationStandardizedOutputAmplitudeFourthMoment.lean)
+- [InitializationStandardizedOutputAmplitudeNormWidthTail](InitializationStandardizedOutputAmplitudeNormWidthTail.lean)
+- [InitializationStandardizedOutputAmplitudeQuadraticChernoff](InitializationStandardizedOutputAmplitudeQuadraticChernoff.lean)
+- [InitializationStandardizedOutputAmplitudeQuadraticChernoffMassCap](InitializationStandardizedOutputAmplitudeQuadraticChernoffMassCap.lean)
+- [InitializationStandardizedOutputAmplitudeQuadraticChernoffSupport](InitializationStandardizedOutputAmplitudeQuadraticChernoffSupport.lean)
+- [InitializationStandardizedOutputAmplitudeQuadraticLaplace](InitializationStandardizedOutputAmplitudeQuadraticLaplace.lean)
+- [InitializationStandardizedOutputAmplitudeQuadraticUpperChernoff](InitializationStandardizedOutputAmplitudeQuadraticUpperChernoff.lean)
+- [InitializationStandardizedOutputAmplitudeRotationInvariance](InitializationStandardizedOutputAmplitudeRotationInvariance.lean)
+- [InitializationStandardizedOutputAmplitudeTails](InitializationStandardizedOutputAmplitudeTails.lean)

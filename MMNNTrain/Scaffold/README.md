@@ -29,9 +29,13 @@ The declaration namespace remains `MMNNTrain`; moving modules does not rename
 their public mathematical declarations. Existing theorem statements and proofs
 are preserved. No compatibility Lean files were added at the old locations.
 
-Other generic flat legacy modules have not yet been migrated into this layout.
-Move a future scaffold only after checking that it is genuinely general,
-updating its importers, and verifying the moved owner and changed importers.
+The remaining generic modules are grouped under Analysis, LinearAlgebra,
+OperatorTheory/Ridge, and Probability/{Conditioning,Concentration,Gaussian,SmallBall}.
+All local scaffold imports stay inside this directory. Model-dependent helpers
+live under Model/MathematicalAdapters instead.
 Prefer a Mathlib theorem when one already supplies the needed statement.
+
+See [README.md](../../README.md) for the taxonomy,
+companion merges, and verification status.
 
 The paper-to-declaration index is [PAPER_THEOREM_INDEX.md](../../PAPER_THEOREM_INDEX.md).

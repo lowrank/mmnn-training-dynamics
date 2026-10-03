@@ -1,6 +1,6 @@
 import MMNNTrain.Paper.ExactKickPointH10GoodEnvironmentTail
 import MMNNTrain.Paper.ExactKickUpperEnvironment
-import MMNNTrain.InitializationCompactifiedActualScoreLogEnergyScale
+import MMNNTrain.Initialization.Fields.Score.InitializationCompactifiedActualScoreLogEnergyScale
 
 /-!
 ## Mathematical correspondence

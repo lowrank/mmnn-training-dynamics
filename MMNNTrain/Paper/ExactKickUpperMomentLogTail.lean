@@ -1,5 +1,5 @@
 import MMNNTrain.Paper.ExactKickUpperMomentSchedule
-import MMNNTrain.InitializationFullEntryTailRate
+import MMNNTrain.Initialization.EntryEvent.InitializationFullEntryTailRate
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import Mathlib.MeasureTheory.Integral.Lebesgue.Markov
 

@@ -1,7 +1,7 @@
 import MMNNTrain.Paper.ExactKickPointH10ChordTail
 import MMNNTrain.Paper.ExactKickPointH10CoordinateMoment
 import MMNNTrain.Scaffold.Analysis.Inequalities.FiniteHilbertRpow
-import MMNNTrain.NormalizedIntervalLpComparison
+import MMNNTrain.Model.Analysis.NormalizedIntervalLpComparison
 import Mathlib.MeasureTheory.Integral.Prod
 
 /-!

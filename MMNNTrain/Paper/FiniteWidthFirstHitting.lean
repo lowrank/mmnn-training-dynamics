@@ -1,5 +1,5 @@
-import MMNNTrain.InitializationPostKickExactKickPhysicalShell
-import MMNNTrain.InitializedRunScalarContinuity
+import MMNNTrain.Initialization.EntryKick.Output.InitializationPostKickExactKickPhysicalShell
+import MMNNTrain.Dynamics.StoppedPath.InitializedRunScalarContinuity
 import Mathlib.MeasureTheory.Function.Floor
 
 /-!

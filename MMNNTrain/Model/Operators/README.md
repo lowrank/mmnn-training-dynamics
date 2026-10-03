@@ -1,0 +1,66 @@
+# Model/Operators
+
+MMNN tangent operators, empirical covariance and ridge/filter adapters.
+
+54 module owners. Declaration namespaces and names are preserved.
+Folder membership is not a claim that an individual helper proves a whole paper lemma.
+
+See [source layout](../../../README.md) and
+[written theorem correspondence](../../../PAPER_THEOREM_INDEX.md).
+
+## Modules
+
+- [EmpiricalPopulationRidgeOrder](EmpiricalPopulationRidgeOrder.lean)
+- [FiniteRankCovarianceRidgeEnergy](FiniteRankCovarianceRidgeEnergy.lean)
+- [FiniteSourceRidgeEffectiveDimension](FiniteSourceRidgeEffectiveDimension.lean)
+- [FiniteSourceRidgeEffectiveDimensionHilbertSchmidt](FiniteSourceRidgeEffectiveDimensionHilbertSchmidt.lean)
+- [FiniteSourceRidgeQuadraticMeasurability](FiniteSourceRidgeQuadraticMeasurability.lean)
+- [FiniteSourceRidgeQuadraticSpectral](FiniteSourceRidgeQuadraticSpectral.lean)
+- [InnerFeatureLipschitz](InnerFeatureLipschitz.lean)
+- [InnerKernel](InnerKernel.lean)
+- [InnerKernelCompactifiedChord](InnerKernelCompactifiedChord.lean)
+- [InnerKernelCompactifiedChordEndpointMesh](InnerKernelCompactifiedChordEndpointMesh.lean)
+- [InnerKernelCompactifiedChordMesh](InnerKernelCompactifiedChordMesh.lean)
+- [InnerKernelCompactifiedChordZMesh](InnerKernelCompactifiedChordZMesh.lean)
+- [InnerKernelCrossBounds](InnerKernelCrossBounds.lean)
+- [InnerKernelRegularity](InnerKernelRegularity.lean)
+- [IntegralRowSourceFiveTestL2Kernel](IntegralRowSourceFiveTestL2Kernel.lean)
+- [IntegralRowSourceL2Kernel](IntegralRowSourceL2Kernel.lean)
+- [L2TangentAnalysis](L2TangentAnalysis.lean)
+- [L2TangentCoordinateEnergy](L2TangentCoordinateEnergy.lean)
+- [L2TangentFeatures](L2TangentFeatures.lean)
+- [L2TangentRange](L2TangentRange.lean)
+- [L2TangentSpace](L2TangentSpace.lean)
+- [NormalizedL2TangentEnergyBridge](NormalizedL2TangentEnergyBridge.lean)
+- [NormalizedL2TangentOperator](NormalizedL2TangentOperator.lean)
+- [NormalizedOutputCovarianceParametrixRidge](NormalizedOutputCovarianceParametrixRidge.lean)
+- [NormalizedTangentEnergy](NormalizedTangentEnergy.lean)
+- [NormalizedUniformKernelOperatorBound](NormalizedUniformKernelOperatorBound.lean)
+- [OuterCovarianceApply](OuterCovarianceApply.lean)
+- [OuterCovarianceLowerPerturbation](OuterCovarianceLowerPerturbation.lean)
+- [OuterCovariancePL](OuterCovariancePL.lean)
+- [OuterCovariancePerturbation](OuterCovariancePerturbation.lean)
+- [OuterCovariancePerturbationPL](OuterCovariancePerturbationPL.lean)
+- [OuterCovarianceResidualLocalPerturbation](OuterCovarianceResidualLocalPerturbation.lean)
+- [OuterCovarianceTargetResidualStoppedBallPL](OuterCovarianceTargetResidualStoppedBallPL.lean)
+- [OuterCovarianceUpperBound](OuterCovarianceUpperBound.lean)
+- [OuterEmpiricalCovariance](OuterEmpiricalCovariance.lean)
+- [OuterFeatureL2](OuterFeatureL2.lean)
+- [OuterFeatureL2StoppedBall](OuterFeatureL2StoppedBall.lean)
+- [OuterFeatureLipschitz](OuterFeatureLipschitz.lean)
+- [OuterFeatureSynthesis](OuterFeatureSynthesis.lean)
+- [PositiveRidgeActualMovingPL](PositiveRidgeActualMovingPL.lean)
+- [PositiveRidgeFiniteRankBridge](PositiveRidgeFiniteRankBridge.lean)
+- [PositiveRidgeLowFilter](PositiveRidgeLowFilter.lean)
+- [PositiveRidgeLowFilterContraction](PositiveRidgeLowFilterContraction.lean)
+- [PositiveRidgeLowFilterWidthOrder](PositiveRidgeLowFilterWidthOrder.lean)
+- [PositiveRidgeMovingCoercivity](PositiveRidgeMovingCoercivity.lean)
+- [TangentAlgebra](TangentAlgebra.lean)
+- [TangentBounds](TangentBounds.lean)
+- [TangentEnergyFubini](TangentEnergyFubini.lean)
+- [TangentEnergyPositivity](TangentEnergyPositivity.lean)
+- [TangentIntegrability](TangentIntegrability.lean)
+- [TangentKernel](TangentKernel.lean)
+- [TangentKernelBounds](TangentKernelBounds.lean)
+- [TangentKernelCrossBounds](TangentKernelCrossBounds.lean)
+- [UniformTangentKernelBounds](UniformTangentKernelBounds.lean)
