@@ -3,6 +3,17 @@ import MMNNTrain.Schedule
 import Mathlib.Tactic
 
 /-!
+## Mathematical correspondence
+
+Role: Trajectory-to-capture scaffold.
+Mathematical content: A trajectory satisfying the descent, stability, and PL conditions captures
+epsilon by the explicit paper horizon.
+Lean entry: `TrajectoryConditions.captureBy_paperHorizon`.
+Manuscript references (secondary): `lem: decay`.
+A supporting module is not by itself a proof of the full referenced paper statement.
+-/
+
+/-!
 The deterministic ``capture from trajectory conditions'' reduction from
 `lem: decay` in `MMNN_GD.tex`.
 

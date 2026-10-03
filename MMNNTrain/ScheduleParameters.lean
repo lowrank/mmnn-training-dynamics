@@ -4,6 +4,18 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import Mathlib.Tactic
 
 /-!
+## Mathematical correspondence
+
+Role: Schedule-definition scaffold.
+Mathematical content: Defines the first-kick and late rates and proves the scheduled post-entry
+learning-rate comparisons.
+Lean entry: `etaKick`, `etaInfinity`.
+Manuscript references (secondary): `eq: hyperparameters introduction`, `eq: learning rate
+introduction`.
+A supporting module is not by itself a proof of the full referenced paper statement.
+-/
+
+/-!
 Concrete scalar parameters from `eq: hyperparameters introduction` and
 `eq: learning rate introduction` of `MMNN_GD.tex`.
 

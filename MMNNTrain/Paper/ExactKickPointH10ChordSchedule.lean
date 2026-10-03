@@ -4,6 +4,17 @@ import MMNNTrain.InitializationPostKickStrictProjectionUpperReferenceShell
 import MMNNTrain.InitializationFrozenHiddenTaylorChordJetPaperKickSlackExactScoreTail
 
 /-!
+## Mathematical correspondence
+
+Role: Paper-specific moment, environment, or chord proof step.
+Mathematical content: A scheduled coordinate H10 event controls chord envelopes and transfers them
+to frozen-reference covariance comparison bounds.
+Lean entry: `eventually_measureReal_frozenReferenceCovarianceNorm_bad_le`.
+Manuscript references (secondary): `lem: exact kick upper`.
+A supporting module is not by itself a proof of the full referenced paper statement.
+-/
+
+/-!
 # Uniform compactified-chord bounds from the scheduled point-score `H^10` tail
 
 The scheduled event controls each coordinate's point-score `H^10` norm at

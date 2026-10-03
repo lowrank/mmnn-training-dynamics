@@ -1,6 +1,17 @@
 import Mathlib.Analysis.InnerProductSpace.Adjoint
 
 /-!
+## Mathematical correspondence
+
+Role: Operator-order scaffold (legacy flat location).
+Mathematical content: A positive self-adjoint quadratic-form order reverses under supplied right
+inverses on a real Hilbert space.
+Lean entry: `inner_rightInverse_le_of_quadratic_order`.
+Manuscript references (secondary): `lem: filter-perturb`, `lem: operator facts`.
+A supporting module is not by itself a proof of the full referenced paper statement.
+-/
+
+/-!
 Real-Hilbert inverse order for the ridge comparison.  This supplies the
 finite algebraic step for which Mathlib's directly applicable C-star API is
 complex-only.

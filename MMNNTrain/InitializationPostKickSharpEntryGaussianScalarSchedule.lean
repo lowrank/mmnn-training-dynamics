@@ -164,6 +164,72 @@ theorem sharpEntryReferenceHalfRidgeGaussian_scalar_schedule
         div_le_div_of_nonneg_right hexponentSimple hmu.le
       _ = -(1 / (200 * mu)) := by field_simp [ne_of_gt hmu]
 
+/-- A wider reference ridge still admits a logarithmic Chernoff parameter
+provided the localized covariance is at most one sixteenth of the ridge.
+This is the scalar schedule needed when the capture ridge is fixed by the
+stopped-dynamics exponents rather than by the shell covariance itself. -/
+theorem sharpEntryReferenceHalfRidgeGaussian_scalar_schedule_of_covariance_dominated
+    {covarianceBound mu ell : ℝ} (hcovariance : 0 < covarianceBound)
+    (hmu : 0 < mu) (hell : 1 ≤ ell)
+    (hdominated : covarianceBound ≤ mu / 16)
+    (hlogCovariance : ell * covarianceBound ≤ 1 / 64) :
+    let c := mu * ell
+    let threshold := (4 / 9 : ℝ) / (covarianceBound + mu / 2)
+    0 ≤ c ∧
+      c * (covarianceBound / (mu / 2)) / 3 ≤ 1 / 8 ∧
+      (covarianceBound + mu / 2) * threshold ≤ (2 / 3 : ℝ) ^ 2 ∧
+      -(c * threshold / 2) + (4 / 21 : ℝ) * c * (mu / 2)⁻¹ ≤
+        -(8 / 567 : ℝ) * ell := by
+  let c := mu * ell
+  let threshold := (4 / 9 : ℝ) / (covarianceBound + mu / 2)
+  have hden : 0 < covarianceBound + mu / 2 := by positivity
+  refine ⟨by positivity, ?_, ?_, ?_⟩
+  · change c * (covarianceBound / (mu / 2)) / 3 ≤ 1 / 8
+    have hcancel : c * (covarianceBound / (mu / 2)) / 3 =
+        (2 / 3 : ℝ) * ell * covarianceBound := by
+      field_simp [ne_of_gt hmu] <;> ring
+    rw [hcancel]
+    nlinarith [hlogCovariance]
+  · change (covarianceBound + mu / 2) *
+        ((4 / 9 : ℝ) / (covarianceBound + mu / 2)) ≤ (2 / 3 : ℝ) ^ 2
+    field_simp [ne_of_gt hden]
+    norm_num
+  · have hreciprocal : (32 / 81 : ℝ) / mu ≤
+        (2 / 9 : ℝ) / (covarianceBound + mu / 2) := by
+      apply (div_le_div_iff₀ hmu hden).2
+      nlinarith [hdominated]
+    have hnegative : -((2 / 9 : ℝ) / (covarianceBound + mu / 2)) ≤
+        -((32 / 81 : ℝ) / mu) := neg_le_neg hreciprocal
+    have hthreshold : threshold / 2 =
+        (2 / 9 : ℝ) / (covarianceBound + mu / 2) := by
+      change (((4 / 9 : ℝ) / (covarianceBound + mu / 2)) / 2) = _
+      field_simp [ne_of_gt hden] <;> norm_num
+    have hpositive : (4 / 21 : ℝ) * (mu / 2)⁻¹ = (8 / 21 : ℝ) / mu := by
+      field_simp [ne_of_gt hmu] <;> norm_num
+    have hexponent : -(threshold / 2) +
+        (4 / 21 : ℝ) * (mu / 2)⁻¹ ≤ -(8 / 567 : ℝ) / mu := by
+      rw [hthreshold, hpositive]
+      have hconstant : -((32 / 81 : ℝ) / mu) + (8 / 21 : ℝ) / mu =
+          -(8 / 567 : ℝ) / mu := by
+          field_simp [ne_of_gt hmu] <;> norm_num
+      have hshift := add_le_add_right hnegative ((8 / 21 : ℝ) / mu)
+      have hshift' :
+          -((2 / 9 : ℝ) / (covarianceBound + mu / 2)) +
+            (8 / 21 : ℝ) / mu ≤
+          -((32 / 81 : ℝ) / mu) + (8 / 21 : ℝ) / mu := by
+        simpa [add_comm] using hshift
+      exact hshift'.trans_eq hconstant
+    have hell0 : 0 ≤ ell := by linarith
+    have hscaled := mul_le_mul_of_nonneg_left hexponent
+      (mul_nonneg hmu.le hell0)
+    change -(c * threshold / 2) + (4 / 21 : ℝ) * c * (mu / 2)⁻¹ ≤
+      -(8 / 567 : ℝ) * ell
+    calc
+      _ = c * (-(threshold / 2) + (4 / 21 : ℝ) * (mu / 2)⁻¹) := by ring
+      _ ≤ c * (-(8 / 567 : ℝ) / mu) := by simpa only [c] using hscaled
+      _ = -(8 / 567 : ℝ) * ell := by
+        field_simp [ne_of_gt hmu] <;> ring
+
 /-- The scalar choice inserted into the localized frozen-reference field
 tail.  The resulting charge is explicit and tends to zero whenever the
 localized covariance operator bound tends to zero. -/

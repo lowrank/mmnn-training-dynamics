@@ -7,6 +7,17 @@ import MMNNTrain.InitializationSelectedPaperHorizonBudget
 import MMNNTrain.InitializationPaperStoppedRadiusBudget
 
 /-!
+## Mathematical correspondence
+
+Role: Selected-schedule capture assembly.
+Mathematical content: Selected scalar margins assemble scheduled net and amplitude events with
+actual entry control into least-hit geometric capture.
+Lean entry: `eventually_selectedTA1FirstHitGeometric_of_net_TA1_and_actualEntry`.
+Manuscript references (secondary): `lem: final scalar check`, `thm: scalar capture`.
+A supporting module is not by itself a proof of the full referenced paper statement.
+-/
+
+/-!
 # Initialized capture under the manuscript-selected TA1 schedule
 
 This owner supplies the spatial delta, finite-horizon drift, and kernel-motion

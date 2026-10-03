@@ -26,6 +26,18 @@ This downstream paper module joins the scheduled shared-energy band to the
 existing one-dimensional H10 promotion.  The dependencies point toward the
 older exact-kick owner, so keeping this final splice downstream avoids an
 import cycle.  It also feeds that scheduled point-score failure into the
+
+/-!
+## Mathematical correspondence
+
+Role: Paper-specific grid or probability-ledger proof step.
+Mathematical content: Combines the shared-energy and point-grid charges and supplies actual
+first-update correction and loss estimates.
+Lean entry:
+`eventually_measureReal_actualFirstUpdateCorrection_bad_le_logTail_of_largeKickExponent`.
+Manuscript references (secondary): `lem: exact kick lower`, `prop: entry package`.
+A supporting module is not by itself a proof of the full referenced paper statement.
+-/
 existing residual-cap/mixed-net entry ledger.  This does not close the full
 entry package or stopped trajectory.
 -/

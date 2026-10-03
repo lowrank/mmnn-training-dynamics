@@ -2,6 +2,17 @@ import MMNNTrain.InitializedMainTheorem
 import MMNNTrain.InitializationDecodedJointRegularity
 
 /-!
+## Mathematical correspondence
+
+Role: Actual-run measurability scaffold; no standalone manuscript label.
+Mathematical content: At every finite time, the actual initialized GD iterate and its scalar loss
+are continuous functions of the initialization sample.
+Lean entry: `continuous_initializedPopulationGradientRun_lossTrace`.
+Manuscript references (secondary): `thm: main`.
+A supporting module is not by itself a proof of the full referenced paper statement.
+-/
+
+/-!
 # Scalar continuity of the exact initialized population-gradient run
 
 Reuse decoded gradient continuity through the concrete recurrence, without

@@ -2,6 +2,17 @@ import MMNNTrain.Paper.ExactKickPointH10ChordTail
 import MMNNTrain.Paper.ExactKickUpperMomentLogTail
 
 /-!
+## Mathematical correspondence
+
+Role: Paper-specific moment, environment, or chord proof step.
+Mathematical content: Coordinate moment bounds give a finite-union H10 failure estimate and then a
+compactified-chord failure estimate.
+Lean entry: `measure_iUnion_exactKickChord_abs_gt_scaled_logpow_le_of_H10Moments`.
+Manuscript references (secondary): `lem: exact kick upper`.
+A supporting module is not by itself a proof of the full referenced paper statement.
+-/
+
+/-!
 # Coordinate union adapter for the exact point-score `H^10` chord bound
 
 The deterministic chord estimate reduces every hidden-coordinate chord to

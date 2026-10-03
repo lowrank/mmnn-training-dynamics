@@ -18,6 +18,18 @@ import MMNNTrain.InitializationPositiveStrictLocalizedProjectionErrorScale
 import MMNNTrain.InitializationPostKickNormalizedKernelTransport
 
 /-!
+## Mathematical correspondence
+
+Role: Paper-proposition estimates.
+Mathematical content: Whole-ball Gaussian field and row-energy caps bound the Jacobian and network
+Hessian and assemble selected-schedule regularity estimates.
+Lean entry:
+`eventually_initializedPostEntryRegularityBounds_on_trainableBall_of_selectedLedgerEvent`.
+Manuscript references (secondary): `prop: regularity ball`.
+A supporting module is not by itself a proof of the full referenced paper statement.
+-/
+
+/-!
 # Proposition `prop: regularity ball`: Jacobian and network-Hessian components
 
 The whole-hidden-ball first-field event controls the initialized response at

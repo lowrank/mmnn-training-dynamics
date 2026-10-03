@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths:
       - 'MMNNTrain/**/*.lean'
+      - 'MMNNTrain.lean'
+      - 'scripts/audit_lean_sources.mjs'
       - 'lean-toolchain'
       - 'lakefile.toml'
       - 'lake-manifest.json'
@@ -48,6 +50,9 @@ jobs:
           use-github-cache: false
           use-mathlib-cache: true
 
+      - name: Audit retained Lean sources
+        run: node scripts/audit_lean_sources.mjs --strict
+
       - name: Check changed Lean files only
         shell: bash
         env:
@@ -66,7 +71,7 @@ jobs:
           fi
 
           mapfile -t files < <(git diff --name-only --diff-filter=ACMR "$base" "$HEAD_SHA" \
-            -- 'MMNNTrain/*.lean')
+            -- 'MMNNTrain/*.lean' 'MMNNTrain.lean')
           if ((${#files[@]} == 0)); then
             echo "No Lean source files changed; workflow configuration was parsed successfully."
             exit 0

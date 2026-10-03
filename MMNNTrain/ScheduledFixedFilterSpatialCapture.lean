@@ -9,6 +9,17 @@ import Mathlib.Analysis.InnerProductSpace.Rayleigh
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Analysis.Complex.ExponentialBounds
 
+/-!
+## Mathematical correspondence
+
+Role: Deterministic spatial-capture proof.
+Mathematical content: Readable-shell spatial estimates imply candidate-step descent and capture,
+including a least hit and geometric loss decay.
+Lean entry: `ScheduledMMNNRun.firstHit_geometric_of_readableShell`.
+Manuscript references (secondary): `lem: decay iii`, `thm: post entry closure`.
+A supporting module is not by itself a proof of the full referenced paper statement.
+-/
+
 set_option maxHeartbeats 1000000
 
 /-!

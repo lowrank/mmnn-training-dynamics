@@ -1,5 +1,5 @@
 import MMNNTrain.InitializationOuterRowEnergyChiSquareTail
-import MMNNTrain.Scaffold.HilbertBernstein
+import MMNNTrain.Scaffold.Probability.Concentration.HilbertBernstein
 
 /-!
 # Uniform moments of initialized outer-row energy

@@ -4,6 +4,18 @@ import MMNNTrain.InitializationOuterFeatureRowAffineGaussianCovariance
 import MMNNTrain.InitializationOuterWeightRowParametricGaussianPhase
 
 /-!
+## Mathematical correspondence
+
+Role: Paper-specific renewal proof step.
+Mathematical content: Computes the weighted sine/cosine population cross-kernels and bounds them by
+an explicit renewal envelope.
+Lean entry:
+`integral_outerFeatureRowPair_weighted_sin_cos_affine_covariance_abs_le_renewal_envelope`.
+Manuscript references (secondary): `lem: deterministic tube renewal`.
+A supporting module is not by itself a proof of the full referenced paper statement.
+-/
+
+/-!
 # `lem: deterministic tube renewal`
 
 This paper-lemma owner currently formalizes Step 1: the population old--new

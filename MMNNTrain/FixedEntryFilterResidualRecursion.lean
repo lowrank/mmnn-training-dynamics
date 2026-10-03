@@ -2,6 +2,17 @@ import MMNNTrain.PositiveRidgeLowFilter
 import MMNNTrain.FiniteSourceRidgeQuadraticSpectral
 
 /-!
+## Mathematical correspondence
+
+Role: Fixed-filter residual-recursion scaffold.
+Mathematical content: A fixed-filter residual recurrence is controlled by the accumulated commutator
+and forcing terms.
+Lean entry: `finiteRangeSmoothSpectralMultiplier_residual_bound_of_drift_prefix`.
+Manuscript references (secondary): `lem: reduction i`, `lem: Plow e_m`.
+A supporting module is not by itself a proof of the full referenced paper statement.
+-/
+
+/-!
 # A fixed entry filter along an exact residual recursion
 
 The entry filter is held fixed while the tangent operator moves.  This is the

@@ -4,6 +4,17 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import Mathlib.MeasureTheory.Integral.Lebesgue.Markov
 
 /-!
+## Mathematical correspondence
+
+Role: Paper-specific moment, environment, or chord proof step.
+Mathematical content: The ceiling of log log n chooses a moment order; factorial and Markov bounds
+give an inverse-log coordinate tail.
+Lean entry: `measure_exactKickCoordinate_abs_gt_scaled_logpow_le_of_moment`.
+Manuscript references (secondary): `lem: exact kick upper`.
+A supporting module is not by itself a proof of the full referenced paper statement.
+-/
+
+/-!
 # Inverse-log calibration of exact-kick coordinate moments
 
 The moment order is the ceiling of `log log n`, plus one.  The scalar

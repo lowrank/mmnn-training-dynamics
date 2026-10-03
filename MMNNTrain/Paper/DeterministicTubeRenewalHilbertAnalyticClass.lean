@@ -13,6 +13,17 @@ import MMNNTrain.InitializationFullEntryGaussianBudgetNonneg
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
 /-!
+## Mathematical correspondence
+
+Role: Paper-specific renewal proof step.
+Mathematical content: Extends finite-grid Hilbert renewal estimates to deterministic analytic sine
+curves with explicit approximation error.
+Lean entry: `eventually_selectedTubeRenewalTubePopulationMargins`.
+Manuscript references (secondary): `lem: deterministic tube renewal`.
+A supporting module is not by itself a proof of the full referenced paper statement.
+-/
+
+/-!
 # Uniform Hilbert renewal control on the manuscript analytic class
 
 The fixed coefficient grid of radius `n^5` covers every unit-frequency sine

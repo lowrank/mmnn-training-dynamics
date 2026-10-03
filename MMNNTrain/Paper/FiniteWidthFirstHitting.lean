@@ -3,6 +3,18 @@ import MMNNTrain.InitializedRunScalarContinuity
 import Mathlib.MeasureTheory.Function.Floor
 
 /-!
+## Mathematical correspondence
+
+Role: Complete main theorem.
+Mathematical content: For each confidence and accuracy exponent, target-independent schedules give
+actual GD first hitting with high probability, entry loss at most two, and pre-hit geometric decay.
+Lean entry: `finiteWidthFirstHitting`, `sourceFiniteWidthLossMinimum_le_of_mem`.
+Manuscript references (secondary): `thm: main`, `eq: main hitting conclusion`, `eq: main geometric
+conclusion`, `eq: main explicit horizon`.
+A supporting module is not by itself a proof of the full referenced paper statement.
+-/
+
+/-!
 # Manuscript finite-width first hitting
 
 This owner reindexes the verified actual-initialization stopped certificate

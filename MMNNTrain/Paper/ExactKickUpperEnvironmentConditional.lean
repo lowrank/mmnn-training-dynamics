@@ -10,6 +10,17 @@ import MMNNTrain.Paper.ExactKick
 import MMNNTrain.TargetPopulationBounds
 
 /-!
+## Mathematical correspondence
+
+Role: Paper-specific moment, environment, or chord proof step.
+Mathematical content: Defines and proves measurability of the non-amplitude environment conditions
+needed by the exact-kick moment estimate.
+Lean entry: `measurableSet_exactKickUpperAmplitudeMomentGoodSampleEvent`.
+Manuscript references (secondary): `lem: exact kick upper`.
+A supporting module is not by itself a proof of the full referenced paper statement.
+-/
+
+/-!
 # Non-amplitude good environments for exact-kick moments
 
 This event contains only conditions on the complementary initialization

@@ -10,6 +10,18 @@ import MMNNTrain.InitializationPostKickCombinedFieldGoodEvent
 import MMNNTrain.InitializationSelectedTA1ScheduledCapture
 
 /-!
+## Mathematical correspondence
+
+Role: Actual-initialization event and probability assembly.
+Mathematical content: Assembles the actual first-kick derivative shell, empirical ridge and
+entry-loss estimates, and selected capture probability.
+Lean entry: `eventually_measureReal_actualRun_selectedFirstHitGeometric_paperRate`.
+Manuscript references (secondary): `lem: readable shell renewal`, `prop: entry package`, `thm:
+scalar capture`, `thm: main`.
+A supporting module is not by itself a proof of the full referenced paper statement.
+-/
+
+/-!
 # The scheduled exact-kick tail implies the physical derivative shell
 
 Intersect the initialized analytic-curve envelope with the exact-kick

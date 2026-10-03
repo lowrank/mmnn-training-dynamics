@@ -1,4 +1,4 @@
-import MMNNTrain.Scaffold.HilbertBernstein
+import MMNNTrain.Scaffold.Probability.Concentration.HilbertBernstein
 import MMNNTrain.InitializationLowerCutoffFineRadiusCap
 import MMNNTrain.InitializationPostKickNormalizedTargetSharpEntry
 import MMNNTrain.InitializationStrictLocalizedCovarianceFineScheduledLedger

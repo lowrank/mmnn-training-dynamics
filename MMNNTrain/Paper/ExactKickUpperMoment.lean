@@ -4,6 +4,17 @@ import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.MeasureTheory.Integral.Layercake
 
 /-!
+## Mathematical correspondence
+
+Role: Paper-specific moment, environment, or chord proof step.
+Mathematical content: Converts exponential scalar tails to real-power moments and applies that
+conversion to fixed-section exact-kick coordinates.
+Lean entry: `lintegral_initialHiddenKickScore_coordinate_abs_rpow_le_of_rowCovariance_rowFourth`.
+Manuscript references (secondary): `lem: exact kick upper`.
+A supporting module is not by itself a proof of the full referenced paper statement.
+-/
+
+/-!
 # Layer-cake moments for the exact-kick score tails
 
 The fixed-section exact-score theorem in `Paper/ExactKick` gives a Gaussian

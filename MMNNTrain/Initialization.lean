@@ -4,6 +4,17 @@ import Mathlib.Probability.Distributions.Gaussian.Real
 import Mathlib.Probability.UniformOn
 
 /-!
+## Mathematical correspondence
+
+Role: MMNN initialization-definition scaffold.
+Mathematical content: The finite product of the specified Gaussian and uniform marginal laws defines
+the actual initialization probability space.
+Lean entry: `initializationProbabilitySpace`.
+Manuscript references (secondary): `eq: initialization introduction`.
+A supporting module is not by itself a proof of the full referenced paper statement.
+-/
+
+/-!
 The manuscript's finite-index initialization law.
 
 Mathlib's `ProbabilityTheory.uniformOn` is a normalized *counting* measure

@@ -3,6 +3,17 @@ import MMNNTrain.FirstStepKernel
 import MMNNTrain.Initialization
 
 /-!
+## Mathematical correspondence
+
+Role: Actual GD-definition scaffold.
+Mathematical content: Population-gradient trajectories are defined recursively by the exact
+simultaneous step, with the actual initialized state as time zero.
+Lean entry: `initializedPopulationGradientRun`.
+Manuscript references (secondary): `eq: gd`.
+A supporting module is not by itself a proof of the full referenced paper statement.
+-/
+
+/-!
 The actual (non-implicit) MMNN population-gradient trajectory and its
 pullback to the finite-product initialization space.  Defining the recurrence
 by natural recursion is preferable to choosing a trajectory: it makes every

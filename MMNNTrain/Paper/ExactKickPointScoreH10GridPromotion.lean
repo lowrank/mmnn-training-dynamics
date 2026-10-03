@@ -11,6 +11,17 @@ import MMNNTrain.InitializationFullEntryGaussianBudgetLogarithmicRank
 import MMNNTrain.InitializationKernelAdaptedChordGridGaussianQuantileAdmissibility
 
 /-!
+## Mathematical correspondence
+
+Role: Paper-specific grid or probability-ledger proof step.
+Mathematical content: An H10 derivative bound transfers a finite source-grid point-score lower bound
+to the full source interval.
+Lean entry: `exactKickPointH10Scheduled_pointScore_norm_le_of_not_mem_failureEvent`.
+Manuscript references (secondary): `lem: exact kick lower`, `prop: entry package`.
+A supporting module is not by itself a proof of the full referenced paper statement.
+-/
+
+/-!
 # One-dimensional H10 promotion for the literal point score
 
 The scheduled point-score H10 event bounds the exact compactified divided-

@@ -1,8 +1,19 @@
 import MMNNTrain.Paper.ExactKickPointH10ChordTail
 import MMNNTrain.Paper.ExactKickUpperMomentSchedule
 import MMNNTrain.NormalizedIntervalLpComparison
-import MMNNTrain.Paper.FiniteHilbertRpow
+import MMNNTrain.Scaffold.Analysis.Inequalities.FiniteHilbertRpow
 import Mathlib.MeasureTheory.Integral.Prod
+
+/-!
+## Mathematical correspondence
+
+Role: Paper-specific moment, environment, or chord proof step.
+Mathematical content: Lifts fixed-section derivative moments through the normalized source-L2
+derivative norms into coordinate H10 moments.
+Lean entry: `lintegral_initialHiddenKickPointScoreH10Coordinate_rpow_le`.
+Manuscript references (secondary): `lem: exact kick upper`.
+A supporting module is not by itself a proof of the full referenced paper statement.
+-/
 
 /-!
 # Fixed-environment moments for derivative sections of point-score `H^10`

@@ -2,6 +2,18 @@ import MMNNTrain.Paper.ExactKickPointH10EnvironmentMoment
 import MMNNTrain.Paper.ExactKickPointH10FiniteUnion
 
 /-!
+## Mathematical correspondence
+
+Role: Paper-specific moment, environment, or chord proof step.
+Mathematical content: Unions the good-environment coordinate derivative moment tails over the hidden
+coordinates and derivative starts.
+Lean entry:
+`measure_iUnion_exactKickPointH10CoordinateDerivative_goodEnvironment_abs_gt_scaled_logpow_le`.
+Manuscript references (secondary): `lem: exact kick upper`.
+A supporting module is not by itself a proof of the full referenced paper statement.
+-/
+
+/-!
 # Good-environment finite union for exact-kick point-score derivatives
 
 The fixed-environment high-moment estimate is applied to the globally

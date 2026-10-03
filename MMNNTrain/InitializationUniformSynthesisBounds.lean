@@ -6,6 +6,17 @@ import Mathlib.Analysis.InnerProductSpace.Adjoint
 import Mathlib.MeasureTheory.Function.LpSeminorm.Basic
 
 /-!
+## Mathematical correspondence
+
+Role: Uniform synthesis paper estimates.
+Mathematical content: Projected outer-row covariance bounds yield uniform pointwise and source-L2
+synthesis norm estimates on a high-probability event.
+Lean entry: `eventually_initializationUniformSynthesisBounds`.
+Manuscript references (secondary): `lem: S op`.
+A supporting module is not by itself a proof of the full referenced paper statement.
+-/
+
+/-!
 # Uniform synthesis bounds (`MMNN_GD.tex`, `lem: S op`)
 
 This paper-result file records the simultaneous sine and cosine-tangent

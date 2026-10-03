@@ -24,6 +24,18 @@ import Mathlib.Algebra.Polynomial.Basis
 import Mathlib.Algebra.Polynomial.Roots
 import Mathlib.Topology.ContinuousMap.Polynomial
 
+/-!
+## Mathematical correspondence
+
+Role: Supporting estimates, not a claim of standalone full-lemma closure.
+Mathematical content: Proves point-kernel approximation and reference five-direction margins, and a
+fixed-fibre Gaussian small-ball bound given an adapted positive determinant.
+Lean entry:
+`exists_measure_map_frozenHiddenTaylorConditionalReferenceCosineEnergy_le_of_kernelAdapted_det_pos`.
+Manuscript references (secondary): `lem: surrogate five nondegeneracy`.
+A supporting module is not by itself a proof of the full referenced paper statement.
+-/
+
 
 /-!
 # `lem: surrogate five nondegeneracy`

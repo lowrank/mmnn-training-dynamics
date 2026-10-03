@@ -7,6 +7,17 @@ import MMNNTrain.LogarithmicHiddenRankTailRate
 import MMNNTrain.InitializationSourceHilbertJointMeasurability
 
 /-!
+## Mathematical correspondence
+
+Role: Paper-lemma owner.
+Mathematical content: One scheduled event bounds the initial output bias, amplitude norm, and
+initial source residual with the stated logarithmic failure rate.
+Lean entry: `eventually_initializationPaperInitialResidualLemma`.
+Manuscript references (secondary): `lem: initial residual`.
+A supporting module is not by itself a proof of the full referenced paper statement.
+-/
+
+/-!
 # Lemma `lem: initial residual`
 
 This is the paper proof's event: the output bias is bounded, the physical

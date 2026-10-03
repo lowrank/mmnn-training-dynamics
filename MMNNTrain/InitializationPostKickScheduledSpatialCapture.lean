@@ -1,6 +1,18 @@
 import MMNNTrain.ScheduledFixedFilterSpatialCapture
 
 /-!
+## Mathematical correspondence
+
+Role: Initialized spatial-capture adapter.
+Mathematical content: The scheduled net and entry-amplitude events plus explicit entry control yield
+capture-or-PL, prefix half-descent, and a least-hit geometric bound.
+Lean entry:
+`initializedPostEntry_captureOrPL_geometric_and_captureBy_paperHorizon_of_scheduledTA1NetGoodEvent`.
+Manuscript references (secondary): `lem: decay iii`, `thm: post entry closure`.
+A supporting module is not by itself a proof of the full referenced paper statement.
+-/
+
+/-!
 # Initialized post-kick capture from the paper's `T A₁` event
 
 This wrapper specializes the stopped-region theorem to the exact initialized

@@ -11,6 +11,17 @@ import MMNNTrain.InitializationChordJetDiskScoreRadiusAlignment
 import MMNNTrain.InnerKernelRegularity
 
 /-!
+## Mathematical correspondence
+
+Role: Supporting estimates, not a claim of standalone full-lemma closure.
+Mathematical content: Proves the literal simultaneous-kick identities and projected
+linear-plus-quadratic Gaussian tail estimates under explicit row and environment hypotheses.
+Lean entry: `measureReal_exactScoreProjected_abs_gt_le_of_rowCovariance_rowFourth`.
+Manuscript references (secondary): `lem: exact kick lower`, `lem: exact kick upper`.
+A supporting module is not by itself a proof of the full referenced paper statement.
+-/
+
+/-!
 # Exact first-kick lower and upper estimates
 
 This module owns proof steps for the tightly related first-update labels

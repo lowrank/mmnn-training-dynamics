@@ -10,6 +10,17 @@ import Mathlib.Analysis.InnerProductSpace.Rayleigh
 import Mathlib.Analysis.InnerProductSpace.Symmetric
 
 /-!
+## Mathematical correspondence
+
+Role: Paper-lemma owner.
+Mathematical content: A common scheduled event bounds entry amplitude displacement, source-L2
+response, and the response matrix norm over the analytic curve class.
+Lean entry: `eventually_initializationPostKickTA1_paperLemma`.
+Manuscript references (secondary): `lem: T A_1`.
+A supporting module is not by itself a proof of the full referenced paper statement.
+-/
+
+/-!
 # Lemma `lem: T A₁`: schedule-calibrated entry fields
 
 This paper-facing owner performs the scalar calibration after the common

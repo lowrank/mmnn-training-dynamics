@@ -1,5 +1,10 @@
 # LaTeX statement map
 
+> Historical migration notes below are preserved, including earlier open-gap
+> assessments. For current written-out mathematical statements, actual Lean
+> declaration names, and owning files, use [PAPER_THEOREM_INDEX.md](PAPER_THEOREM_INDEX.md).
+> The completed main theorem is documented in [PAPER_MAIN_THEOREM.md](PAPER_MAIN_THEOREM.md).
+
 `MMNN_GD.tex` has 39 named theorem, proposition, and lemma statements. The
 intended final layout is one cohesive Lean module per paper statement (or a
 small group of tightly coupled statements), plus reusable mathematical and

@@ -6,6 +6,17 @@ import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Tactic
 
 /-!
+## Mathematical correspondence
+
+Role: Target and loss-definition scaffold.
+Mathematical content: The source measure is normalized Lebesgue measure on [-1,1]; the population
+loss is the squared residual norm of a real trigonometric target.
+Lean entry: `populationLoss`.
+Manuscript references (secondary): `eq: target introduction`, `eq: main hitting conclusion`.
+A supporting module is not by itself a proof of the full referenced paper statement.
+-/
+
+/-!
 The normalized population loss and fixed trigonometric targets from the
 main theorem.  The loss is defined on the actual MMNN output; later
 calculus work will identify its parameter gradient.

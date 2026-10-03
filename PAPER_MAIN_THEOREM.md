@@ -5,6 +5,10 @@ The direct proof entry point is
 Import `MMNNTrain.Paper.FiniteWidthFirstHitting` and use
 `MMNNTrain.finiteWidthFirstHitting`.
 
+For the written-out manuscript statements, Lean declaration names, and
+owning files, see [PAPER_THEOREM_INDEX.md](PAPER_THEOREM_INDEX.md). It explicitly
+distinguishes complete paper-facing results from partial support estimates.
+
 This theorem has no analytic certificate or trajectory estimate among its
 assumptions. It selects explicit positive exponents from `D,zeta` before
 quantifying the unit-norm real trigonometric polynomial target, then gives
@@ -50,13 +54,15 @@ checked in an isolated artifact layer to exclude three unrelated dirty
 dependencies. All printed headline/adapter axioms are limited to `propext`,
 `Classical.choice`, and `Quot.sound`; the new owners contain no `sorry`.
 
-The older `MMNNTrain.lean` umbrella remains a separate legacy library entry
-point. Its many uncached alternative-route modules were not rebuilt merely
-to export this theorem, and unrelated worktree edits were preserved.
-This completion concerns the manuscript main theorem, not an audit or
-cleanup of every historical alternative proof module in the repository.
+`MMNNTrain.lean` now imports this main-theorem route directly. Unreachable
+alternative modules have been removed from the project and preserved in a
+local archive; see `CLEANUP_SOURCE_INVENTORY.md`. All transitive main-theorem
+and scaffold imports remain. This cleanup does not claim that the retained
+modules have already been consolidated or minimized declaration by declaration.
 
 Detailed per-commit evidence is recorded in
 [`FORMALIZATION_FINITE_RANK_SHELL_CHECKPOINT.md`](FORMALIZATION_FINITE_RANK_SHELL_CHECKPOINT.md).
-Hosted CI for the final publication is a separate check and must not be
-reported as passed before it completes.
+Hosted CI for the final theorem publication, commit `546cfc2`, passed in
+[run 37081266505](https://github.com/lowrank/mmnn-training-dynamics/actions/runs/37081266505).
+The subsequent source cleanup and module reorganization were checked locally;
+their hosted CI result must be checked separately.

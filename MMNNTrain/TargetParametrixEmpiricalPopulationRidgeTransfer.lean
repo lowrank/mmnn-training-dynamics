@@ -2,6 +2,17 @@ import MMNNTrain.TargetParametrixRidgeTransfer
 import MMNNTrain.InitializationPostKickPopulationGaussianConcreteL2Defect
 
 /-!
+## Mathematical correspondence
+
+Role: Empirical/population ridge proof support.
+Mathematical content: Population parametrix control and empirical operator deviation imply quadratic
+positivity on the target L2 subspace.
+Lean entry: `quadratic_lower_on_targetL2Subspace_of_populationParametrix_opNorm`.
+Manuscript references (secondary): `lem: readable target ridge`.
+A supporting module is not by itself a proof of the full referenced paper statement.
+-/
+
+/-!
 # Empirical-population target parametrix transfer
 
 This deterministic bridge separates the concrete population right-inverse

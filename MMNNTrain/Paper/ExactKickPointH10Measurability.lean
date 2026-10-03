@@ -9,6 +9,17 @@ import MMNNTrain.CompactifiedChartH3Embedding
 import Mathlib.MeasureTheory.Integral.Prod
 
 /-!
+## Mathematical correspondence
+
+Role: Paper-specific moment, environment, or chord proof step.
+Mathematical content: Identifies the H10 energies with measurable finite sums of parameterized
+source integrals on the unit-frequency event.
+Lean entry: `measurable_initialHiddenKickPointScoreH10RowEnergy_on_unitFrequency`.
+Manuscript references (secondary): `lem: exact kick upper`.
+A supporting module is not by itself a proof of the full referenced paper statement.
+-/
+
+/-!
 # Measurability of the exact-kick `H^10` row energy
 
 The H10 norm in the point-score module is defined on the unit-frequency

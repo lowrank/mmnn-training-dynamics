@@ -6,6 +6,17 @@ import MMNNTrain.InitializationPostKickNormalizedKernelTransport
 import MMNNTrain.InitializationPostKickProjectedRowAmplitudeTransport
 
 /-!
+## Mathematical correspondence
+
+Role: MMNN-specific ball transport estimates.
+Mathematical content: A whole-ball field event and row-energy bounds control hidden-block feature
+movement and normalized tangent-operator movement.
+Lean entry: `initializedPostEntry_kernelMovement_le_of_scheduledRegularityBallEvent`.
+Manuscript references (secondary): `prop: kernel perturbation`, `lem: response transport`.
+A supporting module is not by itself a proof of the full referenced paper statement.
+-/
+
+/-!
 # Actual hidden-response transport from the localized matrix-field event
 
 The initialized Gaussian field is only controlled on a declared hidden-site

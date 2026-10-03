@@ -3,6 +3,17 @@ import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Tactic
 
 /-!
+## Mathematical correspondence
+
+Role: MMNN model-definition scaffold.
+Mathematical content: Defines the sine-network output, its hidden curve, and the fixed and trainable
+parameter blocks.
+Lean entry: `network`.
+Manuscript references (secondary): `eq: model introduction`.
+A supporting module is not by itself a proof of the full referenced paper statement.
+-/
+
+/-!
 The finite-width MMNN architecture in `eq: model introduction`.
 
 The fixed and trainable blocks are separated at the type level: the future

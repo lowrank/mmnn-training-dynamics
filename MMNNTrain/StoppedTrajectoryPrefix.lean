@@ -1,6 +1,17 @@
 import MMNNTrain.StoppedPathUniformBall
 
 /-!
+## Mathematical correspondence
+
+Role: Stopped-prefix descent and least-hit scaffold.
+Mathematical content: Local half-descent and PL before capture give a least epsilon hit, geometric
+prefix decay, and a weighted gradient-energy bound.
+Lean entry: `ScheduledMMNNRun.firstHit_geometric_of_halfDescent_captureOrPL`.
+Manuscript references (secondary): `lem: decay`, `lem: decay ii`, `eq: main geometric conclusion`.
+A supporting module is not by itself a proof of the full referenced paper statement.
+-/
+
+/-!
 Finite stopped-trajectory closure for the concrete post-entry MMNN run.
 -/
 

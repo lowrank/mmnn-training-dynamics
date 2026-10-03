@@ -5,6 +5,18 @@ import MMNNTrain.InitializationOuterFeatureMatrixConditionalLaw
 import MMNNTrain.Paper.DeterministicTubeRenewalHilbertRow
 
 /-!
+## Mathematical correspondence
+
+Role: Paper-specific renewal proof step.
+Mathematical content: Applies Hilbert-row concentration on the existing analytic Taylor grid and
+transfers the grid event to first-kick curves.
+Lean entry:
+`norm_sum_initializationPostFirstKickThreeBlockRowL2_le_of_hilbertRenewalGoodEvent_of_score_and_initialCurveEnvelope`.
+Manuscript references (secondary): `lem: deterministic tube renewal`.
+A supporting module is not by itself a proof of the full referenced paper statement.
+-/
+
+/-!
 # Hilbert concentration on the existing analytic Taylor grid
 
 This is the finite-grid concentration interface for `lem: deterministic tube

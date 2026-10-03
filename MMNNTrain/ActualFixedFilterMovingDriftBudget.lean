@@ -1,6 +1,17 @@
 import MMNNTrain.ActualFixedFilterDescentTaylorBudget
 
 /-!
+## Mathematical correspondence
+
+Role: Actual-run moving-drift proof support.
+Mathematical content: Half-descent bounds the post-entry loss and residual; summing kernel movement
+bounds the moving-operator forcing.
+Lean entry: `sum_movingOperatorForcing_le`.
+Manuscript references (secondary): `lem: Plow e_m`, `lem: decay ii`.
+A supporting module is not by itself a proof of the full referenced paper statement.
+-/
+
+/-!
 # The moving-kernel charge in a scheduled finite prefix
 
 Half descent controls every residual norm by the entry energy.  The

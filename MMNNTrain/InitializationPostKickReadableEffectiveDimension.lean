@@ -2,6 +2,17 @@ import MMNNTrain.InitializationReadableEffectiveDimension
 import MMNNTrain.InitializationPostKickHiddenDerivativeEnergyBridge
 
 /-!
+## Mathematical correspondence
+
+Role: Shell effective-dimension estimates.
+Mathematical content: Derivative-energy and covariance-shell bounds imply an equal-cell
+approximation bound and a ridge effective-dimension estimate.
+Lean entry: `initializationPostFirstKick_readableEffectiveDimension_half_le_five_scale`.
+Manuscript references (secondary): `lem: readable effective dimension`.
+A supporting module is not by itself a proof of the full referenced paper statement.
+-/
+
+/-!
 # Post-kick readable effective dimension
 
 This is the paper-facing composition of the equal-cell projection argument

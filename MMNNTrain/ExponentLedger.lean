@@ -1,6 +1,17 @@
 import Mathlib.Tactic
 
 /-!
+## Mathematical correspondence
+
+Role: Hyperparameter compatibility scaffold.
+Mathematical content: The selected logarithmic exponents satisfy positivity and the explicit scalar
+margin inequalities used downstream.
+Lean entry: `selectedTimeExponent_pos`.
+Manuscript references (secondary): `lem: final scalar check`.
+A supporting module is not by itself a proof of the full referenced paper statement.
+-/
+
+/-!
 The ordered scalar choices in Lemma `lem: final scalar check` of
 `MMNN_GD.tex`.  This module deliberately proves only algebraic consequences
 of the displayed ledger; analytic constants such as `K_tgt` remain inputs

@@ -3,6 +3,17 @@ import MMNNTrain.ExponentLedger
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
 /-!
+## Mathematical correspondence
+
+Role: Selected regularity-envelope adapter.
+Mathematical content: Scheduled field caps imply the selected Jacobian and network-Hessian envelope
+bounds.
+Lean entry: `eventually_selectedTA1_regularities_of_field_caps`.
+Manuscript references (secondary): `prop: regularity ball`, `lem: final scalar check`.
+A supporting module is not by itself a proof of the full referenced paper statement.
+-/
+
+/-!
 # Selected-schedule stopped-ball regularity envelopes
 
 This module turns the already established scheduled first- and second-field

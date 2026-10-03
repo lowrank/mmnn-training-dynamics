@@ -3,6 +3,17 @@ import Mathlib.Analysis.InnerProductSpace.Adjoint
 import Mathlib.Analysis.InnerProductSpace.Positive
 
 /-!
+## Mathematical correspondence
+
+Role: Operator/filter scaffold (legacy flat location).
+Mathematical content: Defines a positive-ridge resolvent and low filter and proves resolvent
+quadratic estimates and complementary coercivity.
+Lean entry: `positiveRidgeLowFilter_relative_complement_coercive`.
+Manuscript references (secondary): `lem: filters`, `lem: operator facts`.
+A supporting module is not by itself a proof of the full referenced paper statement.
+-/
+
+/-!
 The rational low filter associated to a positive ridge.
 
 For a positive operator `K`, the exact filter `μ (K + μ I)⁻¹` replaces a

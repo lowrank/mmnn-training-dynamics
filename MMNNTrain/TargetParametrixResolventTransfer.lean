@@ -1,6 +1,17 @@
 import MMNNTrain.TargetParametrixRidgeTransfer
 
 /-!
+## Mathematical correspondence
+
+Role: Parametrix-to-resolvent proof support.
+Mathematical content: An approximate inverse with controlled norm and error gives a bound on the
+target resolvent quadratic form.
+Lean entry: `resolvent_quadratic_le_of_parametrix_norm`.
+Manuscript references (secondary): `lem: readable target parametrix`.
+A supporting module is not by itself a proof of the full referenced paper statement.
+-/
+
+/-!
 The algebraic target-parametrix transfer for a positive resolvent.
 
 The population parametrix and the empirical-to-population resolvent comparison
