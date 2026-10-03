@@ -2668,3 +2668,22 @@ Next: derive measurability of the complete headline event from these scalar
 loss maps. The isolated committed-route check has also identified missing
 links for newer unchanged artifacts in its older temporary layer; those
 links have been added without replacing its verified isolated outputs.
+
+### Measurable full headline event
+
+`measurableSet_sourceFiniteWidthFirstHittingEvent` proves measurability of
+the entire entry-cap/least-hit/geometric-prefix/explicit-ceiling event.
+It reuses exact-iterate scalar continuity, Mathlib's natural-ceiling
+measurability, and countable unions/intersections over the time indices.
+No event measurability is left as an assumption of the headline.
+
+The committed dependency-route check passed after repairing its temporary
+artifact links. Logs: `/tmp/mmnn-published-first-hitting-headline.log`
+(verified prefix) and `/tmp/mmnn-published-first-hitting-resume.log`
+(verified remainder and success marker). The updated headline owner then
+passed against that isolated committed artifact layer, with only standard
+axioms: `/tmp/mmnn-paper-main-event-measurability.log`.
+Only the previously uncached, unchanged Mathlib floor/ceiling prerequisite
+was compiled additionally; no whole-project rebuild or cache deletion was
+performed. The finite-minimum projection and staged root export remain
+pending their separate checks.

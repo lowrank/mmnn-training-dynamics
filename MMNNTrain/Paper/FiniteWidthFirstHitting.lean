@@ -1,4 +1,6 @@
 import MMNNTrain.InitializationPostKickExactKickPhysicalShell
+import MMNNTrain.InitializedRunScalarContinuity
+import Mathlib.MeasureTheory.Function.Floor
 
 /-!
 # Manuscript finite-width first hitting
@@ -27,6 +29,51 @@ def sourceFiniteWidthFirstHittingEvent {n r : ℕ} (target : RealTrigPolynomial)
       (∀ m, 1 ≤ m → m < tau → epsilon < loss m) ∧
       (∀ m, 1 ≤ m → m ≤ tau → loss m ≤
         Real.exp (-(late * ((n : ℝ) * mu) / 2) * ((m - 1 : ℕ) : ℝ)) * loss 1)}
+
+/-- The full headline event is measurable under the actual product law:
+its scalar losses are continuous, and all time quantifiers are countable. -/
+theorem measurableSet_sourceFiniteWidthFirstHittingEvent {n r : ℕ}
+    (target : RealTrigPolynomial) (kick late mu epsilon : ℝ) (horizon : ℕ) :
+    MeasurableSet (sourceFiniteWidthFirstHittingEvent (n := n) (r := r)
+      target kick late mu epsilon horizon) := by
+  let loss := fun (m : ℕ) (z : InitializationCoordinate n r → ℝ) ↦
+    (initializedPopulationGradientRun target kick late z).lossTrace m
+  have hl : ∀ m, Measurable (loss m) := fun m ↦
+    (continuous_initializedPopulationGradientRun_lossTrace target kick late m).measurable
+  have harg : Measurable (fun z ↦ (4 / (late * ((n : ℝ) * mu))) *
+      Real.log (2 * loss 1 z / epsilon)) :=
+    measurable_const.mul (((measurable_const.mul (hl 1)).div_const epsilon).log)
+  have hceil : Measurable (fun z ↦ 1 + ⌈(4 / (late * ((n : ℝ) * mu))) *
+      Real.log (2 * loss 1 z / epsilon)⌉₊) := measurable_const.add harg.nat_ceil
+  have hs : ∀ tau : ℕ, MeasurableSet {z | 1 ≤ tau ∧ tau ≤ horizon ∧
+      tau ≤ 1 + ⌈(4 / (late * ((n : ℝ) * mu))) * Real.log (2 * loss 1 z / epsilon)⌉₊ ∧
+      loss tau z ≤ epsilon ∧
+      (∀ m, 1 ≤ m → m < tau → epsilon < loss m z) ∧
+      (∀ m, 1 ≤ m → m ≤ tau → loss m z ≤
+        Real.exp (-(late * ((n : ℝ) * mu) / 2) * ((m - 1 : ℕ) : ℝ)) * loss 1 z)} := by
+    intro tau
+    by_cases h1 : 1 ≤ tau
+    · by_cases hN : tau ≤ horizon
+      · have hb : MeasurableSet {z | ∀ m, 1 ≤ m → m < tau → epsilon < loss m z} := by
+          simpa only [Set.ofPred_forall] using MeasurableSet.iInter (fun m ↦
+            MeasurableSet.iInter (fun (_ : 1 ≤ m) ↦
+              MeasurableSet.iInter (fun (_ : m < tau) ↦
+                measurableSet_lt measurable_const (hl m))))
+        have hg : MeasurableSet {z | ∀ m, 1 ≤ m → m ≤ tau → loss m z ≤
+            Real.exp (-(late * ((n : ℝ) * mu) / 2) * ((m - 1 : ℕ) : ℝ)) * loss 1 z} := by
+          simpa only [Set.ofPred_forall, Pi.mul_apply] using MeasurableSet.iInter (fun m ↦
+            MeasurableSet.iInter (fun (_ : 1 ≤ m) ↦
+              MeasurableSet.iInter (fun (_ : m ≤ tau) ↦
+                measurableSet_le (hl m) (measurable_const.mul (hl 1)))))
+        simpa only [h1, hN, true_and, Set.ofPred_and] using
+          (measurableSet_le measurable_const hceil).inter
+            ((measurableSet_le (hl tau) measurable_const).inter (hb.inter hg))
+      · simp [hN]
+    · simp [h1]
+  simpa only [sourceFiniteWidthFirstHittingEvent, Set.ofPred_and, Set.ofPred_exists] using
+    (measurableSet_le (hl 1) measurable_const).inter (MeasurableSet.iUnion hs)
+
+#print axioms measurableSet_sourceFiniteWidthFirstHittingEvent
 
 /-- The least post-entry hit is the least source hit at or after iterate one.
 The source-index reserve comes from the selected scalar horizon ledger. -/
